@@ -1,0 +1,120 @@
+import { DataTypes } from 'sequelize';
+import db from '../helpers/databaseConfig';
+import {UserMapWithRole} from '../interface/auth';
+
+class RoleModel{
+	
+	private roles;
+	private users_roles;
+
+	constructor() {
+		this.roles = db.define("roles", {
+			id:{
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement:true,
+				primaryKey: true
+			},
+			name:{
+				type: DataTypes.STRING,
+				allowNull: false,
+			},
+			status:{
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			created_at:{
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by:{
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at:{
+				type: DataTypes.DATE
+			},
+			updated_by:{
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+		
+		this.users_roles = db.define("users_roles", {
+			id:{
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement:true,
+				primaryKey: true
+			},
+			user_id:{
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			role_id:{
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			created_at:{
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by:{
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at:{
+				type: DataTypes.DATE
+			},
+			updated_by:{
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+	}
+
+	public async userMapWithRole(data: UserMapWithRole, callback: Function) : Promise<any>{
+		try {
+			let error = true;
+			let roleIdExist = await this.roles.findOne({where: {id:data.roleId, status:1} });
+
+			if(roleIdExist === null){
+				return callback(error,'AUTH0003')
+			}
+
+			let userIdExistWithSameRole = await this.users_roles.findOne({where: {role_id:data.roleId, user_id:data.userId} });
+
+			if(userIdExistWithSameRole !== null){
+				return callback(error,'AUTH0004')
+			}
+
+			const assignRole = await this.users_roles.create(data);
+
+			if(assignRole.id){
+				error = false;	
+			}
+			return callback(error,null);
+
+		} catch (error) {
+			return callback(true,error)
+		}
+	}
+
+	public async findRoleId(user_id:number, callback: Function): Promise<any>{
+		let roleIdList = await this.users_roles.findAll({where: {user_id: user_id} ,attributes:['role_id']});
+		roleIdList = JSON.parse(JSON.stringify(roleIdList));
+		let rolesArr =[];
+		roleIdList.forEach(element => {
+			rolesArr.push(element.role_id);
+		});
+		return callback(rolesArr)
+	}
+
+
+}
+
+export default new RoleModel();

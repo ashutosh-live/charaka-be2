@@ -1,0 +1,18 @@
+
+{
+    "compilerOptions": {
+      "target": "es6",     
+      "module": "commonjs",
+      "outDir": "dist"  ,
+      "resolveJsonModule": true,
+      "typeRoots": ["src/global.d.ts" ],
+      "baseUrl": ".",
+      "moduleResolution": "node",
+    },
+    "include": [
+      "src/**/*.ts", "src/server.ts"
+    ],
+    "exclude": [
+      "node_modules"
+    ]
+ }

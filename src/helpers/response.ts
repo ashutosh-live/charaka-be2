@@ -1,0 +1,127 @@
+const responseCode = {
+    // General error code
+    'GEN0001':{
+        code:'GEN0001',
+        msg:"Inavlid Api call"
+    },
+    'GEN0002':{
+        code:'GEN0002',
+        msg:"Invalid Or unauthorized User"
+    },
+    'GEN0003':{
+        code: 'GEN0002',
+        msg: 'Validation Error.'
+    },
+    'GEN0004':{
+        code: 'GEN0004',
+        msg: 'Something went wrong!'
+    },
+    'GEN0005':{
+        code: 'GEN0005',
+        msg: 'Unauthorized access'
+    },
+    // validation error code
+    'VAL0001':{
+        code:'VAL0001',
+        msg:'E-mail already in use'
+    },
+    'VAL0002':{
+        code:'VAL0002',
+        msg:'Current and New Password should not be same.'
+    },
+    'VAL0003':{
+        code:'VAL0003',
+        msg:'New and Confirm Password should be same.'
+    },
+    'VAL0004':{
+        code:'VAL0004',
+        msg:'Invalid User.'
+    },
+    'VAL0005':{
+        code:'VAL0005',
+        msg:'Invalid current password!'
+    },
+    'VAL0006':{
+        code:'VAL0006',
+        msg:'User Profile is not activated!'
+    },
+    'VAL0007':{
+        code:'VAL0007',
+        msg:'Invalid Food category!'
+    },
+    
+
+
+    // auth error code
+    'AUTH0001':{
+        code: 'AUTH0001',
+        msg: 'User Created Successfully.'
+    },
+    'AUTH0002':{
+        code: 'AUTH0002',
+        msg: 'Failed To Create User.'
+    },
+    'AUTH0003':{
+        code: 'AUTH0003',
+        msg: 'Invalid role id.'
+    },
+    'AUTH0004':{
+        code: 'AUTH0004',
+        msg: 'Role already assign to this user.'
+    },
+    'AUTH0005':{
+        code: 'AUTH0005',
+        msg: 'Invalid Login Id.'
+    },
+    'AUTH0006':{
+        code: 'AUTH0006',
+        msg: 'Invalid Password.'
+    },
+    'AUTH0007':{
+        code: 'AUTH0007',
+        msg: 'Login Successfully.'
+    },
+    'AUTH0008':{
+        code: 'AUTH0008',
+        msg: 'Invalid Email Id.'
+    },
+    'AUTH0009':{
+        code: 'AUTH0009',
+        msg: 'Password Updated Successfully.'
+    },
+    'AUTH0010':{
+        code: 'AUTH0010',
+        msg: 'Profile Updated Successfully.'
+    },
+    'AUTH0011':{
+        code: 'AUTH0011',
+        msg: 'Status Updated Successfully.'
+    },
+    'AUTH0012':{
+        code: 'AUTH0012',
+        msg: 'User Deleted Successfully.'
+    },
+    'AUTH0013':{
+        code: 'AUTH0013',
+        msg: 'Get User detail Successfully.'
+    },
+    'AUTH0014':{
+        code: 'AUTH0014',
+        msg: 'Get User List Successfully.'
+    },
+
+
+    // Plant error code
+    'PLANT0001':{
+        code: 'PLANT0001',
+        msg: 'Plant save Successfully.'
+    },
+    'PLANT0002':{
+        code: 'PLANT0002',
+        msg: 'Failed To save plant.'
+    },
+};
+
+//   
+
+export default responseCode;
