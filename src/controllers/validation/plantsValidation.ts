@@ -9,7 +9,10 @@ class AddPlants {
 
 	public addPlants(){
 		return [
-			body("commonName").matches(/^[a-zA-Z]{1,50}$/).trim().withMessage("Common name has not empty and non-alphanumeric characters."),
+			body("commonName").isLength({ min: 1, max:50 }).trim().withMessage("Common name has not empty and non-alphanumeric characters."),
+			body("scientificName").isLength({ min: 1, max:100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
+			body("partOfThePlant").isLength({ min: 1, max:20 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
+			body("species").isLength({ min: 1, max:50 }).trim().withMessage("Species has not empty and non-alphanumeric characters."),
 			body("foodCategoryId").isNumeric().withMessage("Invalid Food Category.").custom((value) => {
 					return new Promise(function(resolve, reject) {
 						foodCategoryModel.foodCategoryIsExist(value,function(error,data){							
@@ -21,23 +24,53 @@ class AddPlants {
 							});
 						});
 				}),
-			body("family").matches(/^[a-zA-Z]{1,50}$/).trim().withMessage("Family has not empty."),
-			body("foodGroup").matches(/^[a-zA-Z]{1,50}$/).trim().withMessage("Food Group has not empty."),
-			body("foodSubGroup").isLength({ min: 5, max:250 }).withMessage("Food Sub Group has not empty."),
-			body("enableRating").isLength({ min: 5, max:250 }).withMessage("Enable Rating has not empty."),
-			body("use").isLength({ min: 5, max:250 }).withMessage("Use has not empty."),
-			body("sourceDatabase").isLength({ min: 5, max:250 }).withMessage("Source Database has not empty."),
-			body("description").isLength({ min: 5, max:250 }).withMessage("Description has not empty."),
+			body("genus").isLength({ min: 1, max:50 }).trim().withMessage("Genus has not empty."),
+			body("family").isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
+			body("edibleRating").isLength({ min: 1, max:100 }).withMessage("Edible Rating has not empty."),
+			body("description").isLength({ min: 1, max:500 }).withMessage("Description has not empty."),
+			body("edibleParts").isLength({ min: 1, max:250 }).withMessage("Edible parts has not empty."),
+			body("sourceDatabase").isLength({ min: 1, max:250 }).withMessage("Source Database has not empty."),
 
 
 			// Sanitize fields.
 			body("commonName").escape(),
 			body("foodCategoryId").escape(),
+			body("scientificName").escape(),
+			body("partOfThePlant").escape(),
+			body("species").escape(),
+			body("genus").escape(),
 			body("family").escape(),
-			body("foodGroup").escape(),
-			body("foodSubGroup").escape(),
-			body("enableRating").escape(),
-			body("use").escape(),
+			body("edibleRating").escape(),
+			body("edibleParts").escape(),
+			body("sourceDatabase").escape(),
+			body("description").escape(),
+
+		]
+	}
+
+	public updatePlants(){
+		return [
+			body("commonName").optional().isLength({ min: 1, max:50 }).trim().withMessage("Common name has not empty and non-alphanumeric characters."),
+			body("scientificName").optional().isLength({ min: 1, max:100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
+			body("partOfThePlant").optional().isLength({ min: 1, max:20 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
+			body("species").optional().isLength({ min: 1, max:50 }).trim().withMessage("Species has not empty and non-alphanumeric characters."),
+			body("genus").optional().isLength({ min: 1, max:50 }).trim().withMessage("Genus has not empty."),
+			body("family").optional().isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
+			body("edibleRating").optional().isLength({ min: 1, max:100 }).withMessage("Edible Rating has not empty."),
+			body("description").optional().isLength({ min: 1, max:500 }).withMessage("Description has not empty."),
+			body("edibleParts").optional().isLength({ min: 1, max:250 }).withMessage("Edible parts has not empty."),
+			body("sourceDatabase").optional().isLength({ min: 1, max:250 }).withMessage("Source Database has not empty."),
+
+
+			// Sanitize fields.
+			body("commonName").escape(),
+			body("scientificName").escape(),
+			body("partOfThePlant").escape(),
+			body("species").escape(),
+			body("genus").escape(),
+			body("family").escape(),
+			body("edibleRating").escape(),
+			body("edibleParts").escape(),
 			body("sourceDatabase").escape(),
 			body("description").escape(),
 

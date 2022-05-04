@@ -3,19 +3,38 @@ interface AddPlant{
     commonName: string,
     scientificName: string,
     foodCategoryId: number,
+    partOfThePlant: string,
+    species: string,
+    genus: string,
     family: string,
-    foodGroup: string,
-    foodSubGroup: string,
-    enableRating: string,
-    enableUses: string,
-    enableParts: string,
-    use: string,
-    sourceDatabase: string,
+    edibleRating: string,
     description: string,
+    edibleParts: string,
+    sourceDatabase: string,
+    sourceDatabaseId: number,
     status: number,
     createdBy: number,
     createdAt: string
 }
+
+interface UpdatePlant{
+    plantId:number,
+    commonName: string | unknown,
+    scientificName: string | unknown,
+    partOfThePlant: string | unknown,
+    species: string | unknown,
+    genus: string | unknown,
+    family: string | unknown,
+    edibleRating: string | unknown,
+    description: string | unknown,
+    edibleParts: string | unknown,
+    sourceDatabase: string | unknown,
+    sourceDatabaseId: number | unknown,
+    status: number | unknown,
+    updatedBy: number | unknown,
+    updatedAt: string | unknown
+}
+
 interface PlantMapWithFoodCat{
     plantId:number,
     foodCategoryId: number,
@@ -23,4 +42,4 @@ interface PlantMapWithFoodCat{
     createdAt: string
 }
 
-export {AddPlant,PlantMapWithFoodCat};
+export {AddPlant,PlantMapWithFoodCat,UpdatePlant};

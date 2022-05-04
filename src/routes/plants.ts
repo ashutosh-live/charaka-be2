@@ -2,9 +2,9 @@
 import * as express from 'express';
 import PlantsController from  "../controllers/plantsController";
 
-/* GET home page. */
 
 class Plants {
+
     private plantsController: PlantsController;
     private router: express.Router;
 
@@ -13,13 +13,35 @@ class Plants {
         this.plantsController = new PlantsController();
         this.router = express.Router();
     }
+
     public route(): any {
 
         this.router.post("/add",this.plantsController.addPlants());
-        // this.router.get("/list",this.plantsController.plantList());
-        // this.router.get("/detail/:plantId",this.plantsController.plantDetail());
-        // this.router.put("/edit/:plantId",this.plantsController.editPlant());
-        // this.router.delete("/delet/:plantId",this.plantsController.deletPlant());
+        this.router.get("/list",this.plantsController.plantList());
+        this.router.get("/detail/:plantId",this.plantsController.plantDetail());
+        this.router.put("/update/:plantId",this.plantsController.updatePlant());
+        // this.router.delete("/delete/:plantId",this.plantsController.deletePlant());
+
+
+        // this.router.post("/add-regions",this.plantsController.addPlantRegions());
+        // this.router.get("/get-regions-list/:plantId",this.plantsController.getPlantRegionsList());
+        // this.router.get("/get-regions-detail/:plantRegionId",this.plantsController.getPlantRegionsDetail());
+
+        // this.router.post("/add-product-categories",this.plantsController.addPlantProductCat());
+        // this.router.put("/update-product-categories/:plantProductCatId",this.plantsController.updatePlantProductCat());
+        // this.router.get("/get-product-categories-list/:plantId",this.plantsController.getPlantProductCatList());
+        // this.router.get("/get-product-categories-detail/:plantProductCatId",this.plantsController.getProductCatDetail());
+        // this.router.delete("/product-categories/:plantProductCatId",this.plantsController.deleteProductCatByid());
+        // this.router.delete("/all-product-categories/:plantId",this.plantsController.deleteProductCat());
+
+        // this.router.post("/add-food-categories",this.plantsController.addPlantFoodCat());
+        // this.router.put("/update-food-categories/:plantFoodCatId",this.plantsController.updatePlantFoodCat());
+        // this.router.get("/get-food-categories-list/:plantId",this.plantsController.getPlantFoodCatList());
+        // this.router.get("/get-food-categories-detail/:plantFoodCatId",this.plantsController.getFoodCatDetail());
+        // this.router.delete("/food-categories/:plantFoodCatId",this.plantsController.deleteFoodCatByid());
+        // this.router.delete("/all-food-categories/:plantId",this.plantsController.deleteFoodCat());
+
+        // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
 
         return this.router;
     }

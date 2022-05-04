@@ -120,6 +120,18 @@ const responseCode = {
         code: 'PLANT0002',
         msg: 'Failed To save plant.'
     },
+    'PLANT0003':{
+        code: 'PLANT0003',
+        msg: 'Plant updated successfully.'
+    },
+    'PLANT0004':{
+        code: 'PLANT0004',
+        msg: 'Get Plant Detail successfully.'
+    },
+    'PLANT0005':{
+        code: 'PLANT0005',
+        msg: 'Get Plant list successfully.'
+    },
 };
 
 //   

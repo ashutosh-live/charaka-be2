@@ -1,6 +1,6 @@
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddPlant } from '../interface/plant';
+import { AddPlant, UpdatePlant } from '../interface/plant';
 import foodCategoryModel from './foodCategoryModel';
 
 class FoodCategory {
@@ -55,7 +55,6 @@ class FoodCategory {
 			},
 			status: {
 				type: DataTypes.INTEGER,
-				allowNull: false,
 				defaultValue: 0
 			},
 			created_at: {
@@ -84,16 +83,17 @@ class FoodCategory {
 		try {
 			let error = true;
 
+			
 			let dbSet = {
 				name: plantSet.commonName,
 				scientific_name: plantSet.scientificName,
+				part_of_the_plant: plantSet.partOfThePlant,
+				species: plantSet.species,
+				genus: plantSet.genus,
 				family: plantSet.family,
-				foodSubGroup: plantSet.foodSubGroup,
-				enable_rating: plantSet.enableRating,
-				enable_parts: plantSet.enableParts,
-				use: plantSet.use,
-				source_database: plantSet.sourceDatabase,
+				edible_rating: plantSet.edibleRating,
 				description: plantSet.description,
+				edible_parts: plantSet.edibleParts,
 				status: plantSet.status,
 				created_by: plantSet.createdBy,
 				created_at: plantSet.createdAt
@@ -107,16 +107,119 @@ class FoodCategory {
 					if (!err) {
 						error = false;
 					}
-					return callback(error);
+					return callback(error,plantData.id);
 				})
 			}else{
-				return callback(error)
+				return callback(error,null)
 
 			}
 
 		} catch (error) {
 			
 			return callback(true, error)
+		}
+	}
+
+	public async updatePlants(plantSet:UpdatePlant, callback: Function): Promise<any> {
+		try {
+			let error = false;
+
+			
+			let dbSet: { [k: string]: any } = {
+				updated_at:plantSet.updatedAt,
+				updated_by:plantSet.updatedBy
+			}
+
+			if(plantSet.commonName){
+				dbSet.name = plantSet.commonName; 
+			}
+
+			if(plantSet.scientificName){
+				dbSet.scientific_name = plantSet.scientificName; 
+			}
+
+			if(plantSet.partOfThePlant){
+				dbSet.part_of_the_plant = plantSet.partOfThePlant; 
+			}
+
+			if(plantSet.species){
+				dbSet.species = plantSet.species; 
+			}
+
+			if(plantSet.genus){
+				dbSet.genus = plantSet.genus; 
+			}
+
+			if(plantSet.family){
+				dbSet.family = plantSet.family; 
+			}
+
+			if(plantSet.edibleRating){
+				dbSet.edible_rating = plantSet.edibleRating; 
+			}
+
+			if(plantSet.edibleParts){
+				dbSet.edible_parts = plantSet.edibleParts; 
+			}
+
+			if(plantSet.status){
+				dbSet.status = plantSet.status; 
+			}
+			
+			await this.plants.update(dbSet, {
+				where: {
+					id: plantSet.plantId
+				}
+			});
+
+			
+			return callback(error,plantSet.plantId);
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
+
+	public async getPlantDetail(plantId: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let plantData = await this.plants.findOne({
+				where: { id: plantId }
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+			
+			if (plantData === null) {
+				check = true;
+			}
+			return callback(check, plantData,"PLANT0004")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"GEN0004")
+		}
+	}
+
+	public async getPlantList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let plantsData = await this.plants.findAll();
+
+			plantsData = JSON.parse(JSON.stringify(plantsData));
+			
+			if (plantsData === null) {
+				check = true;
+			}
+			return callback(check, plantsData,"PLANT0005")
+
+		} catch (error) {
+			
+			return callback(true, null,"GEN0004")
 		}
 	}
 }

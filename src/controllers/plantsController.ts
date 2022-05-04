@@ -36,15 +36,15 @@ class PlantsController {
      *             - commonName
      *             - scientificName
      *             - foodCategoryId
+     *             - partOfThePlant
+     *             - species
+     *             - genus
      *             - family
-     *             - foodGroup
-     *             - foodSubGroup
-     *             - enableRating
-     *             - enableUses
-     *             - enableParts
-     *             - use
-     *             - sourceDatabase
+     *             - edibleRating
      *             - description
+     *             - edibleParts
+     *             - sourceDatabase
+     *             - sourceDatabaseId
      *           properties:
      *             commonName:
      *               type: string
@@ -52,19 +52,23 @@ class PlantsController {
      *               type: string
      *             foodCategoryId:
      *               type: number
+     *             partOfThePlant:
+     *               type: string
+     *             species:
+     *               type: string
+     *             genus:
+     *               type: string
      *             family:
      *               type: string
-     *             foodGroup:
+     *             edibleRating:
      *               type: string
-     *             foodSubGroup:
+     *             description:
      *               type: string
-     *             enableRating:
-     *               type: string
-     *             use:
+     *             edibleParts:
      *               type: string
      *             sourceDatabase:
      *               type: string
-     *             description:
+     *             sourceDatabaseId:
      *               type: string
      *       - name: token
      *         in: header
@@ -89,27 +93,27 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantata = {
+                        let plantData = {
                             commonName: request.body.commonName,
                             scientificName: request.body.scientificName,
+                            partOfThePlant: request.body.partOfThePlant,
                             foodCategoryId: request.body.foodCategoryId,
+                            species: request.body.species,
+                            genus: request.body.genus,
                             family: request.body.family,
-                            foodGroup: request.body.foodGroup,
-                            foodSubGroup: request.body.foodSubGroup,
-                            enableRating: request.body.enableRating,
-                            enableUses: request.body.enableUses,
-                            enableParts: request.body.enableParts,
-                            use: request.body.use,
-                            sourceDatabase: request.body.sourceDatabase,
+                            edibleRating: request.body.edibleRating,
                             description: request.body.description,
+                            edibleParts: request.body.edibleParts,
+                            sourceDatabase: request.body.sourceDatabase,
+                            sourceDatabaseId: request.body.sourceDatabaseId,
                             status: parseInt(process.env.DEFAULT_PLANTS_STATUS_ID),
                             createdBy: request.body.headerUser.id,
                             createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
-                        plantsModel.addPlants(plantata, function (error: boolean) {
+                        plantsModel.addPlants(plantData, function (error: boolean,data: any) {
                             if (!error) {
-                                return apiResponse.successResponse(response, "PLANT0001");
+                                return apiResponse.successResponseWithData(response, "PLANT0001",data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -119,6 +123,221 @@ class PlantsController {
                     }
                 } catch (error) {
                     //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/update/{plantId}:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update plants Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - commonName
+     *             - scientificName
+     *             - partOfThePlant
+     *             - species
+     *             - genus
+     *             - family
+     *             - edibleRating
+     *             - description
+     *             - edibleParts
+     *             - sourceDatabase
+     *             - sourceDatabaseId
+     *           properties:
+     *             commonName:
+     *               type: string
+     *             scientificName:
+     *               type: string
+     *             partOfThePlant:
+     *               type: string
+     *             species:
+     *               type: string
+     *             genus:
+     *               type: string
+     *             family:
+     *               type: string
+     *             edibleRating:
+     *               type: string
+     *             description:
+     *               type: string
+     *             edibleParts:
+     *               type: string
+     *             sourceDatabase:
+     *               type: string
+     *             sourceDatabaseId:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant updated Successfully
+     * 
+     */
+
+    public updatePlant(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updatePlants(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData = {
+                            plantId: parseInt(request.params.plantId),
+                            commonName: request.body.commonName?request.body.commonName:null,
+                            scientificName: request.body.scientificName?request.body.scientificName:null,
+                            partOfThePlant: request.body.partOfThePlant?request.body.partOfThePlant:null,
+                            species: request.body.species?request.body.species:null,
+                            genus: request.body.genus?request.body.genus:null,
+                            family: request.body.family?request.body.family:null,
+                            edibleRating: request.body.edibleRating?request.body.edibleRating:null,
+                            description: request.body.description?request.body.description:null,
+                            edibleParts: request.body.edibleParts?request.body.edibleParts:null,
+                            sourceDatabase: request.body.sourceDatabase?request.body.sourceDatabase:null,
+                            sourceDatabaseId: request.body.sourceDatabaseId?request.body.sourceDatabaseId:null,
+                            status: request.body.status?parseInt(request.body.status):null,
+                            updatedBy: request.body.headerUser.id,
+                            updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        plantsModel.updatePlants(plantData, function (error: boolean,data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0003",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/detail/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants detail by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants detail by plant ID
+     *     responses:
+     *       200:
+     *         description: Get plant detail Successfully.
+     * 
+     */
+
+    public plantDetail(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        plantsModel.getPlantDetail(parseInt(request.params.plantId), function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants list
+     *     responses:
+     *       200:
+     *         description: Get plant list Successfully.
+     * 
+     */
+
+    public plantList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        plantsModel.getPlantList(function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
