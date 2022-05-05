@@ -50,9 +50,9 @@ class Plants {
 
         this.router.put("/update-task",this.plantsController.updatePlantTask());
         this.router.post("/get-task-list",this.plantsController.getPlantTaskList());
-        // this.router.get("/get-task-detail/:plantTaskId",this.plantsController.getPlantTaskDetail());
-        // this.router.delete("/task/:plantTaskId",this.plantsController.deletePlantTaskByid());
-        // this.router.delete("/all-task/:plantId",this.plantsController.deletePlantTask());
+        this.router.get("/get-task-detail/:plantTaskId",this.plantsController.getPlantTaskDetail());
+        this.router.delete("/task/:plantTaskId",this.plantsController.deletePlantTaskByid());
+        this.router.delete("/all-task/:plantId",this.plantsController.deletePlantTask());
         // this.router.get("/search-tasks",this.plantsController.seachTasks());
 
         

@@ -143,6 +143,15 @@ class AddPlants {
             (0, express_validator_1.body)("source").optional().isLength({ min: 1, max: 50 }).withMessage("Invalid Source."),
             (0, express_validator_1.body)("page").optional().isNumeric().withMessage("page Should be numaric."),
             (0, express_validator_1.body)("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
+            (0, express_validator_1.body)("source").escape(),
+            (0, express_validator_1.body)("page").escape(),
+            (0, express_validator_1.body)("limit").escape(),
+            (0, express_validator_1.body)("dueDateTo").escape(),
+            (0, express_validator_1.body)("dueDateFrom").escape(),
+            (0, express_validator_1.body)("assignedTo").escape(),
+            (0, express_validator_1.body)("assignedFrom").escape(),
+            (0, express_validator_1.body)("lastUpdatedBy").escape(),
+            (0, express_validator_1.body)("status").escape()
         ];
     }
 }

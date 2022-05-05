@@ -501,6 +501,59 @@ class Plants {
 			return callback(true, error)
 		}
 	}
+
+	public async getPlantTaskDetail(plantTaskId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsData = await this.plantsTasks.findOne({
+				where:{'id':plantTaskId},
+				attributes: [["plant_id","plantId"],[Sequelize.col('research_stage.name'),'statusName'],[Sequelize.col("plant.scientific_name"),"scientificName"],[Sequelize.col("plant.source_database"),"sourceDatabase"],['assigned_to', 'assignedTo'],['comment', 'comment'],['research_stage_id', 'researchStageId'],['due_date', 'dueDate'],['created_by', 'createdBy'],['created_at', 'createdAt'],['updated_by', 'updatedBy'],['completed_at', 'completedAt'],['status', 'status']],
+				include: [{
+					model: this.plants,
+					attributes:[],
+					required:true
+				},{
+					model: this.researchStages,
+					attributes:[],
+					required:true
+				}]
+			});
+
+			plantsData = JSON.parse(JSON.stringify(plantsData));
+			return callback(false, plantsData)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
+	public async deletePlantTaskByid(plantTaskId: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.plantsTasks.destroy({
+				where:{'id':plantTaskId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			return callback(true)
+		}
+	}
+
+	public async deletePlantTask(plantId: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.plantsTasks.destroy({
+				where:{'plant_id':plantId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			return callback(true)
+		}
+	}
 }
 
 export default new Plants();

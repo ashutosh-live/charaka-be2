@@ -36,9 +36,9 @@ class Plants {
         // this.router.delete("/all-functionalities/:plantId",this.plantsController.deleteFunctionalities());
         this.router.put("/update-task", this.plantsController.updatePlantTask());
         this.router.post("/get-task-list", this.plantsController.getPlantTaskList());
-        // this.router.get("/get-task-detail/:plantTaskId",this.plantsController.getPlantTaskDetail());
-        // this.router.delete("/task/:plantTaskId",this.plantsController.deletePlantTaskByid());
-        // this.router.delete("/all-task/:plantId",this.plantsController.deletePlantTask());
+        this.router.get("/get-task-detail/:plantTaskId", this.plantsController.getPlantTaskDetail());
+        this.router.delete("/task/:plantTaskId", this.plantsController.deletePlantTaskByid());
+        this.router.delete("/all-task/:plantId", this.plantsController.deletePlantTask());
         // this.router.get("/search-tasks",this.plantsController.seachTasks());
         // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());

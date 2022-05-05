@@ -151,8 +151,18 @@ class AddPlants {
 			body("page").optional().isNumeric().withMessage("page Should be numaric."),
 			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
 
+			body("source").escape(),
+			body("page").escape(),
+			body("limit").escape(),
+			body("dueDateTo").escape(),
+			body("dueDateFrom").escape(),
+			body("assignedTo").escape(),
+			body("assignedFrom").escape(),
+			body("lastUpdatedBy").escape(),
+			body("status").escape()
 		];
 	}
+
 }
 
 export default AddPlants;

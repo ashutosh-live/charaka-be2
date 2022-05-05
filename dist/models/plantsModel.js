@@ -456,5 +456,55 @@ class Plants {
             }
         });
     }
+    getPlantTaskDetail(plantTaskId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsData = yield this.plantsTasks.findOne({
+                    where: { 'id': plantTaskId },
+                    attributes: [["plant_id", "plantId"], [sequelize_1.Sequelize.col('research_stage.name'), 'statusName'], [sequelize_1.Sequelize.col("plant.scientific_name"), "scientificName"], [sequelize_1.Sequelize.col("plant.source_database"), "sourceDatabase"], ['assigned_to', 'assignedTo'], ['comment', 'comment'], ['research_stage_id', 'researchStageId'], ['due_date', 'dueDate'], ['created_by', 'createdBy'], ['created_at', 'createdAt'], ['updated_by', 'updatedBy'], ['completed_at', 'completedAt'], ['status', 'status']],
+                    include: [{
+                            model: this.plants,
+                            attributes: [],
+                            required: true
+                        }, {
+                            model: this.researchStages,
+                            attributes: [],
+                            required: true
+                        }]
+                });
+                plantsData = JSON.parse(JSON.stringify(plantsData));
+                return callback(false, plantsData);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    deletePlantTaskByid(plantTaskId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                yield this.plantsTasks.destroy({
+                    where: { 'id': plantTaskId }
+                });
+                return callback(false);
+            }
+            catch (error) {
+                return callback(true);
+            }
+        });
+    }
+    deletePlantTask(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                yield this.plantsTasks.destroy({
+                    where: { 'plant_id': plantId }
+                });
+                return callback(false);
+            }
+            catch (error) {
+                return callback(true);
+            }
+        });
+    }
 }
 exports.default = new Plants();

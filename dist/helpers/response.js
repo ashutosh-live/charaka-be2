@@ -141,6 +141,10 @@ const responseCode = {
         code: 'PLANT0008',
         msg: 'Invalid Status Id.'
     },
+    'PLANT0009': {
+        code: 'PLANT0009',
+        msg: 'Plant task deleted successfully.'
+    },
 };
 //   
 exports.default = responseCode;

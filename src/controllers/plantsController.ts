@@ -506,6 +506,168 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /plants/get-task-detail/{plantTaskId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants task detail by plant task ID
+     *     parameters:
+     *       - in: path
+     *         name: plantTaskId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants task detail by plant task ID
+     *     responses:
+     *       200:
+     *         description: Plant task detail Successfully.
+     * 
+     */
+
+
+    public getPlantTaskDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantTaskDetail(parseInt(request.params.plantTaskId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0006",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/task/{plantTaskId}:
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete plants task detail by plant task ID
+     *     parameters:
+     *       - in: path
+     *         name: plantTaskId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete plants task detail by plant task ID
+     *     responses:
+     *       200:
+     *         description: Plant Task Delete Successfully.
+     * 
+     */
+
+    public deletePlantTaskByid(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.deletePlantTaskByid(parseInt(request.params.plantTaskId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "PLANT0009");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/all-task/{plantId}:
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete plants task list by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete plants task list by plant ID
+     *     responses:
+     *       200:
+     *         description: Plant Task list Delete Successfully.
+     * 
+     */
+
+    public deletePlantTask(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.deletePlantTask(parseInt(request.params.plantId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "PLANT0009");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 }
 
 export default PlantsController;
