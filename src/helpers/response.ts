@@ -130,7 +130,19 @@ const responseCode = {
     },
     'PLANT0005':{
         code: 'PLANT0005',
-        msg: 'Get Plant list successfully.'
+        msg: 'Plant list display Successfully.'
+    },
+    'PLANT0006':{
+        code: 'PLANT0006',
+        msg: 'Plant Tasks updated successfully.'
+    },
+    'PLANT0007':{
+        code: 'PLANT0007',
+        msg: 'Invalid plant Id.'
+    },
+    'PLANT0008':{
+        code: 'PLANT0008',
+        msg: 'Invalid Status Id.'
     },
 };
 

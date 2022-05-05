@@ -2,7 +2,10 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_validator_1 = require("express-validator");
 const foodCategoryModel_1 = require("../../models/foodCategoryModel");
+const plantsModel_1 = require("../../models/plantsModel");
 const response_1 = require("../../helpers/response");
+const userModel_1 = require("../../models/userModel");
+const researchStagesModel_1 = require("../../models/researchStagesModel");
 // valication for registation request
 class AddPlants {
     addPlants() {
@@ -66,6 +69,80 @@ class AddPlants {
             (0, express_validator_1.body)("edibleParts").escape(),
             (0, express_validator_1.body)("sourceDatabase").escape(),
             (0, express_validator_1.body)("description").escape(),
+        ];
+    }
+    updatePlantTask() {
+        return [
+            (0, express_validator_1.body)("*.plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    plantsModel_1.default.plantIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0007'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("*.assignedTo").isNumeric().withMessage("User Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    userModel_1.default.userIsExist(value, function (error, data) {
+                        if (error) {
+                            reject(response_1.default['VAL0004'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("*.researchStageId").isNumeric().withMessage("Status Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    researchStagesModel_1.default.researchStageIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0008'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("*.comment").optional().isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
+            (0, express_validator_1.body)("*.dueDate").isDate().withMessage("Invalid Due Date.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    var specific_date = new Date(value);
+                    var current_date = new Date();
+                    if (current_date.getTime() > specific_date.getTime()) {
+                        reject("Due Date should grater than current date");
+                    }
+                    else {
+                        resolve(false);
+                    }
+                });
+            }),
+            (0, express_validator_1.body)("*.status").optional().isNumeric().withMessage("Status Should be numaric."),
+            // Sanitize fields.
+            (0, express_validator_1.body)("*.plantId").escape(),
+            (0, express_validator_1.body)("*.assignedTo").escape(),
+            (0, express_validator_1.body)("*.researchStageId").escape(),
+            (0, express_validator_1.body)("*.comment").escape(),
+            (0, express_validator_1.body)("*.dueDate").escape(),
+            (0, express_validator_1.body)("*.status").escape()
+        ];
+    }
+    getPlantTaskList() {
+        return [
+            (0, express_validator_1.body)("status").optional().isNumeric().withMessage("Status Id Should be numaric."),
+            (0, express_validator_1.body)("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numaric."),
+            (0, express_validator_1.body)("assignedFrom").optional().isNumeric().withMessage("User Id Should be numaric."),
+            (0, express_validator_1.body)("assignedTo").optional().isNumeric().withMessage("User Id Should be numaric."),
+            (0, express_validator_1.body)("dueDateFrom").optional().isDate().withMessage("Invalid Date Formate."),
+            (0, express_validator_1.body)("dueDateTo").optional().isDate().withMessage("Invalid Date Formate."),
+            (0, express_validator_1.body)("source").optional().isLength({ min: 1, max: 50 }).withMessage("Invalid Source."),
+            (0, express_validator_1.body)("page").optional().isNumeric().withMessage("page Should be numaric."),
+            (0, express_validator_1.body)("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
         ];
     }
 }

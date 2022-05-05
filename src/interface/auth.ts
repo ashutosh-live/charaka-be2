@@ -5,7 +5,7 @@ interface Registration{
     email: string,
     password: string,
     status: number,
-    createdBy: number,
+    createdBy: string| any,
     createdAt: string
 }
 
@@ -15,22 +15,22 @@ interface Login{
 }
 
 interface UserMapWithRole{
-    userId: number,
+    userId: number |any,
     roleId: number
 }
 
 interface UpdatePassword{
-    userId: number,
+    userId: number|any,
     password: string
 }
 
 interface UpdateProfile{
-    userId: number,
+    userId: number|any,
     firstName?: string | unknown,
     lastName?: string | unknown,
     phone?: number | unknown,
     address?: string | unknown,
-    updatedBy?: string | unknown,
+    updatedBy:any,
     updatedAt?: string | unknown
 
 }

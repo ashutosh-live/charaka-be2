@@ -110,7 +110,7 @@ class PlantsController {
                             sourceDatabase: request.body.sourceDatabase,
                             sourceDatabaseId: request.body.sourceDatabaseId,
                             status: parseInt(process.env.DEFAULT_PLANTS_STATUS_ID),
-                            createdBy: request.body.headerUser.id,
+                            createdBy: request.headers.userId,
                             createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         };
                         plantsModel_1.default.addPlants(plantData, function (error, data) {
@@ -221,7 +221,7 @@ class PlantsController {
                             sourceDatabase: request.body.sourceDatabase ? request.body.sourceDatabase : null,
                             sourceDatabaseId: request.body.sourceDatabaseId ? request.body.sourceDatabaseId : null,
                             status: request.body.status ? parseInt(request.body.status) : null,
-                            updatedBy: request.body.headerUser.id,
+                            updatedBy: request.headers.userId,
                             updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         };
                         plantsModel_1.default.updatePlants(plantData, function (error, data) {
@@ -325,6 +325,156 @@ class PlantsController {
                             else {
                                 return apiResponse_1.default.successResponseWithData(response, code, data);
                             }
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/update-task:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update plants task Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: Array
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: array
+     *           items:
+     *             type: object
+     *             required:
+     *               - plantId
+     *             properties:
+     *               plantId:
+     *                 type: number
+     *               assignedTo:
+     *                 type: number
+     *               researchStageId:
+     *                 type: number
+     *               comment:
+     *                 type: string
+     *               dueDate:
+     *                 type: string
+     *               status:
+     *                 type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant save Successfully
+     *
+     */
+    updatePlantTask() {
+        return [
+            jwt_1.authenticateJWT,
+            this.plantsValidation.updatePlantTask(),
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.updatePlantTask(request, function (error) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponse(response, "PLANT0006");
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/get-task-list:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Get plants Task List Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - status
+     *             - lastUpdatedBy
+     *             - assignedFrom
+     *             - assignedTo
+     *             - dueDateFrom
+     *             - dueDateTo
+     *             - source
+     *             - page
+     *             - limit
+     *           properties:
+     *             status:
+     *               type: number
+     *             lastUpdatedBy:
+     *               type: number
+     *             assignedFrom:
+     *               type: number
+     *             assignedTo:
+     *               type: number
+     *             dueDateFrom:
+     *               type: string
+     *             dueDateTo:
+     *               type: string
+     *             source:
+     *               type: string
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant list display Successfully
+     *
+     */
+    getPlantTaskList() {
+        return [
+            jwt_1.authenticateJWT,
+            this.plantsValidation.getPlantTaskList(),
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getPlantTaskList(request, function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0006", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
                         });
                     }
                 }

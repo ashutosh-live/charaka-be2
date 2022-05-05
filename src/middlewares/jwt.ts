@@ -16,7 +16,8 @@ const authenticateJWT = (request: Request, response: Response, next: NextFunctio
                 return apiResponse.unauthorizedResponse(response, "GEN0005");
             }
 
-            request.body.headerUser = user;
+            request.headers.userId = user.id;
+            
             
             next();
         });

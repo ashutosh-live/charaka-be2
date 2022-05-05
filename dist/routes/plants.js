@@ -28,6 +28,19 @@ class Plants {
         // this.router.get("/get-food-categories-detail/:plantFoodCatId",this.plantsController.getFoodCatDetail());
         // this.router.delete("/food-categories/:plantFoodCatId",this.plantsController.deleteFoodCatByid());
         // this.router.delete("/all-food-categories/:plantId",this.plantsController.deleteFoodCat());
+        // this.router.post("/add-functionalities",this.plantsController.addFunctionalities());
+        // this.router.put("/update-functionalities/:plantFunctionalitiesId",this.plantsController.updatePlantFunctionalities());
+        // this.router.get("/get-functionalities-list/:plantId",this.plantsController.getPlantFunctionalities());
+        // this.router.get("/get-functionalities-detail/:plantFunctionalitiesId",this.plantsController.getPlantFunctionalitiesDetail());
+        // this.router.delete("/functionalities/:plantFunctionalitiesId",this.plantsController.deleteFunctionalitiesByid());
+        // this.router.delete("/all-functionalities/:plantId",this.plantsController.deleteFunctionalities());
+        this.router.put("/update-task", this.plantsController.updatePlantTask());
+        this.router.post("/get-task-list", this.plantsController.getPlantTaskList());
+        // this.router.get("/get-task-detail/:plantTaskId",this.plantsController.getPlantTaskDetail());
+        // this.router.delete("/task/:plantTaskId",this.plantsController.deletePlantTaskByid());
+        // this.router.delete("/all-task/:plantId",this.plantsController.deletePlantTask());
+        // this.router.get("/search-tasks",this.plantsController.seachTasks());
+        // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
         return this.router;
     }

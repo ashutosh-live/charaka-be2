@@ -13,7 +13,7 @@ interface AddPlant{
     sourceDatabase: string,
     sourceDatabaseId: number,
     status: number,
-    createdBy: number,
+    createdBy: number|any,
     createdAt: string
 }
 
@@ -31,14 +31,14 @@ interface UpdatePlant{
     sourceDatabase: string | unknown,
     sourceDatabaseId: number | unknown,
     status: number | unknown,
-    updatedBy: number | unknown,
+    updatedBy: number | any,
     updatedAt: string | unknown
 }
 
 interface PlantMapWithFoodCat{
     plantId:number,
     foodCategoryId: number,
-    createdBy: number,
+    createdBy: number|any,
     createdAt: string
 }
 

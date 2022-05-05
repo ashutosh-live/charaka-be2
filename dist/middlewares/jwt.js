@@ -12,7 +12,7 @@ const authenticateJWT = (request, response, next) => {
             if (err) {
                 return apiResponse_1.default.unauthorizedResponse(response, "GEN0005");
             }
-            request.body.headerUser = user;
+            request.headers.userId = user.id;
             next();
         });
     }

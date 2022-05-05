@@ -1,6 +1,9 @@
 import { body,check }  from  "express-validator";
 import foodCategoryModel from  "../../models/foodCategoryModel";
+import plantsModel from  "../../models/plantsModel";
 import responseCode from '../../helpers/response';
+import userModel from  "../../models/userModel";
+import researchStagesModel from  "../../models/researchStagesModel";
 
 // valication for registation request
 
@@ -75,6 +78,80 @@ class AddPlants {
 			body("description").escape(),
 
 		]
+	}
+
+	public updatePlantTask(){
+		return [
+			body("*.plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantsModel.plantIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("*.assignedTo").isNumeric().withMessage("User Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					userModel.userIsExist(value,function(error,data){							
+							if (error) {
+								reject(responseCode['VAL0004'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("*.researchStageId").isNumeric().withMessage("Status Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					researchStagesModel.researchStageIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0008'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("*.comment").optional().isLength({ min: 1, max:500 }).withMessage("Comment length should be less then 500 characters."),
+			body("*.dueDate").isDate().withMessage("Invalid Due Date.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					var specific_date = new Date(value);
+					var current_date = new Date();
+					if(current_date.getTime() > specific_date.getTime()){
+						reject("Due Date should grater than current date");
+					}else{
+						resolve(false);
+					}
+				});
+			}),
+			body("*.status").optional().isNumeric().withMessage("Status Should be numaric."),
+
+			// Sanitize fields.
+			body("*.plantId").escape(),
+			body("*.assignedTo").escape(),
+			body("*.researchStageId").escape(),
+			body("*.comment").escape(),
+			body("*.dueDate").escape(),
+			body("*.status").escape()
+		]
+	}
+
+	public getPlantTaskList(){
+		return [
+			body("status").optional().isNumeric().withMessage("Status Id Should be numaric."),
+			body("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numaric."),
+			body("assignedFrom").optional().isNumeric().withMessage("User Id Should be numaric."),
+			body("assignedTo").optional().isNumeric().withMessage("User Id Should be numaric."),
+			body("dueDateFrom").optional().isDate().withMessage("Invalid Date Formate."),
+			body("dueDateTo").optional().isDate().withMessage("Invalid Date Formate."),
+			body("source").optional().isLength({ min: 1, max:50 }).withMessage("Invalid Source."),
+			body("page").optional().isNumeric().withMessage("page Should be numaric."),
+			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
+
+		];
 	}
 }
 

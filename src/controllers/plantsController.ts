@@ -107,7 +107,7 @@ class PlantsController {
                             sourceDatabase: request.body.sourceDatabase,
                             sourceDatabaseId: request.body.sourceDatabaseId,
                             status: parseInt(process.env.DEFAULT_PLANTS_STATUS_ID),
-                            createdBy: request.body.headerUser.id,
+                            createdBy: request.headers.userId,
                             createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
@@ -224,7 +224,7 @@ class PlantsController {
                             sourceDatabase: request.body.sourceDatabase?request.body.sourceDatabase:null,
                             sourceDatabaseId: request.body.sourceDatabaseId?request.body.sourceDatabaseId:null,
                             status: request.body.status?parseInt(request.body.status):null,
-                            updatedBy: request.body.headerUser.id,
+                            updatedBy: request.headers.userId,
                             updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
@@ -335,6 +335,168 @@ class PlantsController {
                                 return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/update-task:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update plants task Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: Array
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: array
+     *           items:
+     *             type: object
+     *             required:
+     *               - plantId
+     *             properties:
+     *               plantId:
+     *                 type: number
+     *               assignedTo:
+     *                 type: number
+     *               researchStageId:
+     *                 type: number
+     *               comment:
+     *                 type: string
+     *               dueDate:
+     *                 type: string
+     *               status:
+     *                 type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant save Successfully
+     * 
+     */
+
+    public updatePlantTask(): any{
+        return [
+            authenticateJWT,
+            this.plantsValidation.updatePlantTask(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.updatePlantTask(request, function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "PLANT0006");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/get-task-list:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Get plants Task List Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - status
+     *             - lastUpdatedBy
+     *             - assignedFrom
+     *             - assignedTo
+     *             - dueDateFrom
+     *             - dueDateTo
+     *             - source
+     *             - page
+     *             - limit
+     *           properties:
+     *             status:
+     *               type: number
+     *             lastUpdatedBy:
+     *               type: number
+     *             assignedFrom:
+     *               type: number
+     *             assignedTo:
+     *               type: number
+     *             dueDateFrom:
+     *               type: string
+     *             dueDateTo:
+     *               type: string
+     *             source:
+     *               type: string
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant list display Successfully
+     * 
+     */
+
+    public getPlantTaskList(): any{
+        return [
+            authenticateJWT,
+            this.plantsValidation.getPlantTaskList(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantTaskList(request, function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0006",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
                     }
 
                 } catch (err) {

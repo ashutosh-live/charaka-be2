@@ -74,7 +74,7 @@ class AuthController {
                             email: request.body.email,
                             password: request.body.password,
                             status: parseInt(process.env.DEFAULT_USER_STATUS_ID),
-                            createdBy: request.body.headerUser.id || 1,
+                            createdBy: request.headers.userId || 1,
                             createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         };
                         userModel_1.default.registration(userData, function (error) {
@@ -211,7 +211,7 @@ class AuthController {
                         return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
                     }
                     else {
-                        let userId = parseInt(request.body.headerUser.id);
+                        let userId = request.headers.userId;
                         let password = request.body.newPassword;
                         userModel_1.default.updatePassword({ userId, password }, function (error, code) {
                             if (error) {
@@ -275,12 +275,12 @@ class AuthController {
                     }
                     else {
                         let data = {
-                            userId: request.body.headerUser && request.body.headerUser.id ? parseInt(request.body.headerUser.id) : 0,
+                            userId: request.headers && request.headers.userId ? request.headers.userId : 0,
                             // firstName: request.body.firstName ? request.body.firstName:null,
                             // lastName: request.body.lastName ? request.body.lastName:null,
                             phone: request.body.phone ? request.body.phone : null,
                             address: request.body.address ? request.body.address : null,
-                            updatedBy: request.body.headerUser && request.body.headerUser.id ? parseInt(request.body.headerUser.id) : null,
+                            updatedBy: request.headers.userId ? request.headers.userId : null,
                             updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         };
                         userModel_1.default.updateProfile(data, function (error, code) {
@@ -347,7 +347,7 @@ class AuthController {
                         let data = {
                             userId: request.body.userId ? parseInt(request.body.userId) : null,
                             statusId: request.body.statusId,
-                            updatedBy: request.body.headerUser && request.body.headerUser.id ? parseInt(request.body.headerUser.id) : null,
+                            updatedBy: request.headers.userId ? request.headers.userId : null,
                             updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         };
                         userModel_1.default.updateUserStatus(data, function (error, code) {
