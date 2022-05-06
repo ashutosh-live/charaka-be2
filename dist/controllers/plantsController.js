@@ -39,16 +39,6 @@ class PlantsController {
      *           required:
      *             - commonName
      *             - scientificName
-     *             - foodCategoryId
-     *             - partOfThePlant
-     *             - species
-     *             - genus
-     *             - family
-     *             - edibleRating
-     *             - description
-     *             - edibleParts
-     *             - sourceDatabase
-     *             - sourceDatabaseId
      *           properties:
      *             commonName:
      *               type: string
@@ -617,6 +607,527 @@ class PlantsController {
                         plantsModel_1.default.deletePlantTask(parseInt(request.params.plantId), function (error) {
                             if (!error) {
                                 return apiResponse_1.default.successResponse(response, "PLANT0009");
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/add-regions:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add plants regions Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - regionId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             regionId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant save Successfully
+     *
+     */
+    addPlantRegions() {
+        return [
+            jwt_1.authenticateJWT,
+            this.plantsValidation.addPlantRegions(),
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        let regionData = {
+                            plantId: request.body.plantId,
+                            regionId: request.body.regionId,
+                            createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                            createdBy: request.headers.userId || 0
+                        };
+                        plantsModel_1.default.addPlantRegions(regionData, function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "REGION0002", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/get-regions-list/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants resgions list by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants resgions list by plant ID
+     *     responses:
+     *       200:
+     *         description: Plant resgions list display Successfully.
+     *
+     */
+    getPlantRegionsList() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getPlantRegionsList(parseInt(request.params.plantId), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "REGION0003", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/get-regions-detail/{plantRegionId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants resgions details by plant region ID
+     *     parameters:
+     *       - in: path
+     *         name: plantRegionId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants resgions details by plant region ID
+     *     responses:
+     *       200:
+     *         description: Plant resgions details display Successfully.
+     *
+     */
+    getPlantRegionsDetail() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getPlantRegionsDetail(parseInt(request.params.plantRegionId), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "REGION0004", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/add-functionalities:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     summary: Add plants functionalities Api
+     *     description:
+     *       Add plants functionalities Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - functionalityId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             functionalityId:
+     *               type: number
+     *             explanation:
+     *               type: string
+     *             bioActiveCompounds:
+     *               type: string
+     *             comment:
+     *               type: string
+     *             source:
+     *               type: string
+     *             editableParts:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant functionalities save Successfully
+     *
+     */
+    addFunctionalities() {
+        return [
+            jwt_1.authenticateJWT,
+            this.plantsValidation.addFunctionalities(),
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        let functionalitiesData = {
+                            plantId: request.body.plantId,
+                            functionalityId: request.body.functionalityId,
+                            explanation: request.body.explanation ? request.body.explanation : null,
+                            bioActiveCompounds: request.body.bioActiveCompounds ? request.body.bioActiveCompounds : null,
+                            comment: request.body.comment ? request.body.comment : null,
+                            editableParts: request.body.editableParts ? request.body.editableParts : null,
+                            source: request.body.source ? request.body.source : null,
+                            createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                            createdBy: request.headers.userId || 0
+                        };
+                        plantsModel_1.default.addFunctionalities(functionalitiesData, function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0010", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/update-functionalities/{plantFunctionalitiesId}:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     summary: update plants functionalities Api
+     *     description:
+     *       update plants functionalities Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: plantFunctionalitiesId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             functionalityId:
+     *               type: number
+     *             explanation:
+     *               type: string
+     *             bioActiveCompounds:
+     *               type: string
+     *             comment:
+     *               type: string
+     *             source:
+     *               type: string
+     *             editableParts:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant functionalities updated Successfully
+     *
+     */
+    updatePlantFunctionalities() {
+        return [
+            jwt_1.authenticateJWT,
+            this.plantsValidation.updatePlantFunctionalities(),
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        let functionalitiesData = {
+                            plantFunctionalitiesId: request.params.plantFunctionalitiesId,
+                            plantId: request.body.plantId ? request.body.plantId : null,
+                            functionalityId: request.body.functionalityId ? request.body.functionalityId : null,
+                            explanation: request.body.explanation ? request.body.explanation : null,
+                            bioActiveCompounds: request.body.bioActiveCompounds ? request.body.bioActiveCompounds : null,
+                            comment: request.body.comment ? request.body.comment : null,
+                            editableParts: request.body.editableParts ? request.body.editableParts : null,
+                            source: request.body.source ? request.body.source : null,
+                            updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                            updatedBy: request.headers.userId || 0
+                        };
+                        plantsModel_1.default.updatePlantFunctionalities(functionalitiesData, function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0010", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/get-functionalities-list/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants functionalities list by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants functionalities list by plant ID
+     *     responses:
+     *       200:
+     *         description: plants functionalities list display Successfully.
+     *
+     */
+    getPlantFunctionalities() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getPlantFunctionalities(parseInt(request.params.plantId), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0013", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/get-functionalities-detail/{plantFunctionalitiesId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants functionalities detail by plant Functionalities ID
+     *     parameters:
+     *       - in: path
+     *         name: plantFunctionalitiesId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants functionalities detail by plant Functionalities ID
+     *     responses:
+     *       200:
+     *         description: plants functionalities details display Successfully.
+     *
+     */
+    getPlantFunctionalitiesDetail() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getPlantFunctionalitiesDetail(parseInt(request.params.plantFunctionalitiesId), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0014", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/functionalities/{plantFunctionalitiesId}:
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete plants functionalities detail by plant functionalities ID
+     *     parameters:
+     *       - in: path
+     *         name: plantFunctionalitiesId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description:  Delete plants functionalities detail by plant functionalities ID
+     *     responses:
+     *       200:
+     *         description: Plant functionalities Delete Successfully.
+     *
+     */
+    deleteFunctionalitiesByid() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.deleteFunctionalitiesByid(parseInt(request.params.plantFunctionalitiesId), function (error) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponse(response, "PLANT0015");
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/all-functionalities/{plantId}:
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete plants functionalities by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description:  Delete plants functionalities by plant ID
+     *     responses:
+     *       200:
+     *         description: Plant functionalities Delete Successfully.
+     *
+     */
+    deleteFunctionalities() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.deleteFunctionalities(parseInt(request.params.plantId), function (error) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponse(response, "PLANT0015");
                             }
                             return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
                         });

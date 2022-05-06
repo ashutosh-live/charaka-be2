@@ -23,9 +23,9 @@ class Plants {
         // this.router.delete("/delete/:plantId",this.plantsController.deletePlant());
 
 
-        // this.router.post("/add-regions",this.plantsController.addPlantRegions());
-        // this.router.get("/get-regions-list/:plantId",this.plantsController.getPlantRegionsList());
-        // this.router.get("/get-regions-detail/:plantRegionId",this.plantsController.getPlantRegionsDetail());
+        this.router.post("/add-regions",this.plantsController.addPlantRegions());
+        this.router.get("/get-regions-list/:plantId",this.plantsController.getPlantRegionsList());
+        this.router.get("/get-regions-detail/:plantRegionId",this.plantsController.getPlantRegionsDetail());
 
         // this.router.post("/add-product-categories",this.plantsController.addPlantProductCat());
         // this.router.put("/update-product-categories/:plantProductCatId",this.plantsController.updatePlantProductCat());
@@ -41,12 +41,12 @@ class Plants {
         // this.router.delete("/food-categories/:plantFoodCatId",this.plantsController.deleteFoodCatByid());
         // this.router.delete("/all-food-categories/:plantId",this.plantsController.deleteFoodCat());
 
-        // this.router.post("/add-functionalities",this.plantsController.addFunctionalities());
-        // this.router.put("/update-functionalities/:plantFunctionalitiesId",this.plantsController.updatePlantFunctionalities());
-        // this.router.get("/get-functionalities-list/:plantId",this.plantsController.getPlantFunctionalities());
-        // this.router.get("/get-functionalities-detail/:plantFunctionalitiesId",this.plantsController.getPlantFunctionalitiesDetail());
-        // this.router.delete("/functionalities/:plantFunctionalitiesId",this.plantsController.deleteFunctionalitiesByid());
-        // this.router.delete("/all-functionalities/:plantId",this.plantsController.deleteFunctionalities());
+        this.router.post("/add-functionalities",this.plantsController.addFunctionalities());
+        this.router.put("/update-functionalities/:plantFunctionalitiesId",this.plantsController.updatePlantFunctionalities());
+        this.router.get("/get-functionalities-list/:plantId",this.plantsController.getPlantFunctionalities());
+        this.router.get("/get-functionalities-detail/:plantFunctionalitiesId",this.plantsController.getPlantFunctionalitiesDetail());
+        this.router.delete("/functionalities/:plantFunctionalitiesId",this.plantsController.deleteFunctionalitiesByid());
+        this.router.delete("/all-functionalities/:plantId",this.plantsController.deleteFunctionalities());
 
         this.router.put("/update-task",this.plantsController.updatePlantTask());
         this.router.post("/get-task-list",this.plantsController.getPlantTaskList());

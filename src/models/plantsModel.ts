@@ -1,7 +1,8 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddPlant, UpdatePlant } from '../interface/plant';
+import { AddPlant, UpdatePlant,AddFunctionalities,UpdateFunctionalities } from '../interface/plant';
+import { addPlantRegions } from '../interface/region';
 import foodCategoryModel from './foodCategoryModel';
 import * as moment from 'moment';
 import * as _ from  'lodash';
@@ -11,6 +12,8 @@ class Plants {
 	private plants;
 	private plantsTasks;
 	private researchStages;
+	private plantsRegions;
+	private plantsFunctionalities;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -158,6 +161,89 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+		this.plantsRegions =  db.define("plants_regions", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			region_id: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0,
+				allowNull: false,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsFunctionalities =  db.define("plants_functionalities", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			functionality_id: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0,
+				allowNull: false,
+			},
+			explanation: {
+				type: DataTypes.STRING,
+			},
+			bio_active_compounds: {
+				type: DataTypes.STRING,
+			},
+			editable_parts: {
+				type: DataTypes.STRING,
+			},
+			source: {
+				type: DataTypes.STRING,
+			},
+			comment: {
+				type: DataTypes.STRING,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
 				type: DataTypes.INTEGER,
@@ -545,6 +631,217 @@ class Plants {
 		try {
 			
 			await this.plantsTasks.destroy({
+				where:{'plant_id':plantId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			return callback(true)
+		}
+	}
+
+	public async addPlantRegions(regionsData: addPlantRegions, callback: Function): Promise<any>{
+		try {
+			let error = true;
+
+			
+			let dbSet = {
+				plant_id  : regionsData.plantId,
+				region_id: regionsData.regionId,
+				created_by: regionsData.createdBy,
+				created_at: regionsData.createdAt
+			}
+
+			let plantsRegionsData = await this.plantsRegions.create(dbSet);
+
+			if (plantsRegionsData.id) {
+				error = false;
+			}
+
+			return callback(error,plantsRegionsData.id)
+
+		
+		} catch (error) {
+			
+			return callback(true)
+		}
+	}
+
+	public async getPlantRegionsList(plantId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsRegionsData = await this.plantsRegions.findAll({
+				where:{'plant_id':plantId}
+			});
+
+			plantsRegionsData = JSON.parse(JSON.stringify(plantsRegionsData));
+			return callback(false, plantsRegionsData)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getPlantRegionsDetail(plantRegionId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsRegionsData = await this.plantsRegions.findOne({
+				where:{'id':plantRegionId}
+			});
+
+			plantsRegionsData = JSON.parse(JSON.stringify(plantsRegionsData));
+			return callback(false, plantsRegionsData)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, error)
+		}
+	}
+
+	public async addFunctionalities(functionalitiesData: AddFunctionalities, callback: Function): Promise<any>{
+		try {
+
+			let error = true;
+
+			
+			let dbSet = {
+				plant_id: functionalitiesData.plantId,
+				functionality_id: functionalitiesData.functionalityId,
+				explanation: functionalitiesData.explanation,
+				bio_active_compounds: functionalitiesData.bioActiveCompounds,
+				comment: functionalitiesData.comment,
+				editable_parts: functionalitiesData.editableParts,
+				source: functionalitiesData.source,
+				created_by: functionalitiesData.createdBy,
+				created_at: functionalitiesData.createdAt
+			}
+
+			let plantsFunctionalities = await this.plantsFunctionalities.create(dbSet);
+
+			if (plantsFunctionalities.id) {
+				error = false;
+			}
+
+			return callback(error,plantsFunctionalities.id)			
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, error)
+		}
+	}
+
+
+	public async updatePlantFunctionalities(functionalitiesData: UpdateFunctionalities, callback: Function): Promise<any>{
+		try {
+
+			let error = false;
+
+			let dbSet: { [k: string]: any } = {
+				updated_at:functionalitiesData.updatedAt,
+				updated_by:functionalitiesData.updatedBy
+			}
+
+			if(functionalitiesData.plantId){
+				dbSet.plant_id = functionalitiesData.plantId; 
+			}
+
+			if(functionalitiesData.functionalityId){
+				dbSet.functionality_id = functionalitiesData.functionalityId; 
+			}
+
+			if(functionalitiesData.explanation){
+				dbSet.explanation = functionalitiesData.explanation; 
+			}
+
+			if(functionalitiesData.bioActiveCompounds){
+				dbSet.bio_active_compounds = functionalitiesData.bioActiveCompounds; 
+			}
+
+			if(functionalitiesData.comment){
+				dbSet.comment = functionalitiesData.comment; 
+			}
+
+			if(functionalitiesData.source){
+				dbSet.source = functionalitiesData.source; 
+			}
+
+			if(functionalitiesData.editableParts){
+				dbSet.editable_parts = functionalitiesData.editableParts; 
+			}
+			
+			await this.plantsFunctionalities.update(dbSet, {
+				where: {
+					id: functionalitiesData.plantFunctionalitiesId
+				}
+			});
+
+			
+			return callback(error,functionalitiesData.plantFunctionalitiesId);
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getPlantFunctionalities(plantId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
+				where:{'plant_id':plantId}
+			});
+
+			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+			return callback(false, plantsFunctionalities)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getPlantFunctionalitiesDetail(plantFunctionalitiesId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsFunctionalities = await this.plantsFunctionalities.findOne({
+				where:{'id':plantFunctionalitiesId}
+			});
+
+			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+			return callback(false, plantsFunctionalities)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, error)
+		}
+	}
+
+	public async deleteFunctionalitiesByid(plantFunctionalitiesId: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.plantsFunctionalities.destroy({
+				where:{'id':plantFunctionalitiesId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			return callback(true)
+		}
+	}
+
+	public async deleteFunctionalities(plantId: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.plantsFunctionalities.destroy({
 				where:{'plant_id':plantId}
 			});
 

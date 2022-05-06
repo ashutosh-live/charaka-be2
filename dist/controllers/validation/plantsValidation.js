@@ -6,6 +6,8 @@ const plantsModel_1 = require("../../models/plantsModel");
 const response_1 = require("../../helpers/response");
 const userModel_1 = require("../../models/userModel");
 const researchStagesModel_1 = require("../../models/researchStagesModel");
+const regionModel_1 = require("../../models/regionModel");
+const functionalityModel_1 = require("../../models/functionalityModel");
 // valication for registation request
 class AddPlants {
     addPlants() {
@@ -152,6 +154,114 @@ class AddPlants {
             (0, express_validator_1.body)("assignedFrom").escape(),
             (0, express_validator_1.body)("lastUpdatedBy").escape(),
             (0, express_validator_1.body)("status").escape()
+        ];
+    }
+    addPlantRegions() {
+        return [
+            (0, express_validator_1.body)("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    plantsModel_1.default.plantIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0007'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("regionId").isNumeric().withMessage("Region Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    regionModel_1.default.regionIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['REGION0001'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("plantId").escape(),
+            (0, express_validator_1.body)("regionId").escape(),
+        ];
+    }
+    addFunctionalities() {
+        return [
+            (0, express_validator_1.body)("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    plantsModel_1.default.plantIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0007'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("functionalityId").isNumeric().withMessage("Functionality Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    functionalityModel_1.default.functionalityIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0011'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("explanation").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid explanation."),
+            (0, express_validator_1.body)("bioActiveCompounds").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid Bio Active Compounds."),
+            (0, express_validator_1.body)("comment").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid comment."),
+            (0, express_validator_1.body)("source").optional().isLength({ min: 1, max: 250 }).withMessage("Invalid Source."),
+            (0, express_validator_1.body)("editableParts").optional().isLength({ min: 1, max: 250 }).withMessage("Invalid editable Parts."),
+            (0, express_validator_1.body)("plantIdfunctionalityId").escape(),
+            (0, express_validator_1.body)("functionalityId").escape(),
+            (0, express_validator_1.body)("bioActiveCompounds").escape(),
+            (0, express_validator_1.body)("comment").escape(),
+            (0, express_validator_1.body)("source").escape(),
+            (0, express_validator_1.body)("editableParts").escape(),
+        ];
+    }
+    updatePlantFunctionalities() {
+        return [
+            (0, express_validator_1.body)("plantId").optional().isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    plantsModel_1.default.plantIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0007'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("functionalityId").optional().isNumeric().withMessage("Functionality Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    functionalityModel_1.default.functionalityIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0011'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("explanation").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid explanation."),
+            (0, express_validator_1.body)("bioActiveCompounds").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid Bio Active Compounds."),
+            (0, express_validator_1.body)("comment").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid comment."),
+            (0, express_validator_1.body)("source").optional().isLength({ min: 1, max: 250 }).withMessage("Invalid Source."),
+            (0, express_validator_1.body)("editableParts").optional().isLength({ min: 1, max: 250 }).withMessage("Invalid editable Parts."),
+            (0, express_validator_1.body)("plantIdfunctionalityId").escape(),
+            (0, express_validator_1.body)("functionalityId").escape(),
+            (0, express_validator_1.body)("bioActiveCompounds").escape(),
+            (0, express_validator_1.body)("comment").escape(),
+            (0, express_validator_1.body)("source").escape(),
+            (0, express_validator_1.body)("editableParts").escape(),
         ];
     }
 }

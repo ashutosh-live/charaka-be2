@@ -166,6 +166,88 @@ class Plants {
         }, {
             timestamps: false
         });
+        this.plantsRegions = databaseConfig_1.default.define("plants_regions", {
+            id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            region_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                defaultValue: 0,
+                allowNull: false,
+            },
+            created_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            created_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+        this.plantsFunctionalities = databaseConfig_1.default.define("plants_functionalities", {
+            id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            functionality_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                defaultValue: 0,
+                allowNull: false,
+            },
+            explanation: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            bio_active_compounds: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            editable_parts: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            source: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            comment: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            created_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            created_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            updated_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
         this.plants.hasMany(this.plantsTasks, { foreignKey: 'plant_id' });
         this.plantsTasks.belongsTo(this.plants, { foreignKey: 'plant_id' });
         this.researchStages.hasMany(this.plantsTasks, { foreignKey: 'research_stage_id' });
@@ -497,6 +579,182 @@ class Plants {
         return __awaiter(this, void 0, void 0, function* () {
             try {
                 yield this.plantsTasks.destroy({
+                    where: { 'plant_id': plantId }
+                });
+                return callback(false);
+            }
+            catch (error) {
+                return callback(true);
+            }
+        });
+    }
+    addPlantRegions(regionsData, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let error = true;
+                let dbSet = {
+                    plant_id: regionsData.plantId,
+                    region_id: regionsData.regionId,
+                    created_by: regionsData.createdBy,
+                    created_at: regionsData.createdAt
+                };
+                let plantsRegionsData = yield this.plantsRegions.create(dbSet);
+                if (plantsRegionsData.id) {
+                    error = false;
+                }
+                return callback(error, plantsRegionsData.id);
+            }
+            catch (error) {
+                return callback(true);
+            }
+        });
+    }
+    getPlantRegionsList(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsRegionsData = yield this.plantsRegions.findAll({
+                    where: { 'plant_id': plantId }
+                });
+                plantsRegionsData = JSON.parse(JSON.stringify(plantsRegionsData));
+                return callback(false, plantsRegionsData);
+            }
+            catch (error) {
+                console.log(error);
+                return callback(true, error);
+            }
+        });
+    }
+    getPlantRegionsDetail(plantRegionId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsRegionsData = yield this.plantsRegions.findOne({
+                    where: { 'id': plantRegionId }
+                });
+                plantsRegionsData = JSON.parse(JSON.stringify(plantsRegionsData));
+                return callback(false, plantsRegionsData);
+            }
+            catch (error) {
+                console.log(error);
+                return callback(true, error);
+            }
+        });
+    }
+    addFunctionalities(functionalitiesData, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let error = true;
+                let dbSet = {
+                    plant_id: functionalitiesData.plantId,
+                    functionality_id: functionalitiesData.functionalityId,
+                    explanation: functionalitiesData.explanation,
+                    bio_active_compounds: functionalitiesData.bioActiveCompounds,
+                    comment: functionalitiesData.comment,
+                    editable_parts: functionalitiesData.editableParts,
+                    source: functionalitiesData.source,
+                    created_by: functionalitiesData.createdBy,
+                    created_at: functionalitiesData.createdAt
+                };
+                let plantsFunctionalities = yield this.plantsFunctionalities.create(dbSet);
+                if (plantsFunctionalities.id) {
+                    error = false;
+                }
+                return callback(error, plantsFunctionalities.id);
+            }
+            catch (error) {
+                console.log(error);
+                return callback(true, error);
+            }
+        });
+    }
+    updatePlantFunctionalities(functionalitiesData, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let error = false;
+                let dbSet = {
+                    updated_at: functionalitiesData.updatedAt,
+                    updated_by: functionalitiesData.updatedBy
+                };
+                if (functionalitiesData.plantId) {
+                    dbSet.plant_id = functionalitiesData.plantId;
+                }
+                if (functionalitiesData.functionalityId) {
+                    dbSet.functionality_id = functionalitiesData.functionalityId;
+                }
+                if (functionalitiesData.explanation) {
+                    dbSet.explanation = functionalitiesData.explanation;
+                }
+                if (functionalitiesData.bioActiveCompounds) {
+                    dbSet.bio_active_compounds = functionalitiesData.bioActiveCompounds;
+                }
+                if (functionalitiesData.comment) {
+                    dbSet.comment = functionalitiesData.comment;
+                }
+                if (functionalitiesData.source) {
+                    dbSet.source = functionalitiesData.source;
+                }
+                if (functionalitiesData.editableParts) {
+                    dbSet.editable_parts = functionalitiesData.editableParts;
+                }
+                yield this.plantsFunctionalities.update(dbSet, {
+                    where: {
+                        id: functionalitiesData.plantFunctionalitiesId
+                    }
+                });
+                return callback(error, functionalitiesData.plantFunctionalitiesId);
+            }
+            catch (error) {
+                console.log(error);
+                return callback(true, error);
+            }
+        });
+    }
+    getPlantFunctionalities(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsFunctionalities = yield this.plantsFunctionalities.findAll({
+                    where: { 'plant_id': plantId }
+                });
+                plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+                return callback(false, plantsFunctionalities);
+            }
+            catch (error) {
+                console.log(error);
+                return callback(true, error);
+            }
+        });
+    }
+    getPlantFunctionalitiesDetail(plantFunctionalitiesId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsFunctionalities = yield this.plantsFunctionalities.findOne({
+                    where: { 'id': plantFunctionalitiesId }
+                });
+                plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+                return callback(false, plantsFunctionalities);
+            }
+            catch (error) {
+                console.log(error);
+                return callback(true, error);
+            }
+        });
+    }
+    deleteFunctionalitiesByid(plantFunctionalitiesId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                yield this.plantsFunctionalities.destroy({
+                    where: { 'id': plantFunctionalitiesId }
+                });
+                return callback(false);
+            }
+            catch (error) {
+                return callback(true);
+            }
+        });
+    }
+    deleteFunctionalities(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                yield this.plantsFunctionalities.destroy({
                     where: { 'plant_id': plantId }
                 });
                 return callback(false);

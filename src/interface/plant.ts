@@ -1,3 +1,27 @@
+interface AddFunctionalities{
+    plantId:number | any,
+    functionalityId:number | any,
+    explanation?:string,
+    bioActiveCompounds?:string,
+    comment?: string,
+    editableParts?: string,
+    source?: string,
+    createdBy: number|any,
+    createdAt: string
+}
+
+interface UpdateFunctionalities{
+    plantFunctionalitiesId: number|any,
+    plantId?:number | any,
+    functionalityId?:number | any,
+    explanation?:string,
+    bioActiveCompounds?:string,
+    comment?: string,
+    editableParts?: string,
+    source?: string,
+    updatedBy: number|any,
+    updatedAt: string
+}
 
 interface AddPlant{
     commonName: string,
@@ -42,4 +66,4 @@ interface PlantMapWithFoodCat{
     createdAt: string
 }
 
-export {AddPlant,PlantMapWithFoodCat,UpdatePlant};
+export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities};

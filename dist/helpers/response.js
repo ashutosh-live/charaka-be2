@@ -115,7 +115,7 @@ const responseCode = {
     },
     'PLANT0002': {
         code: 'PLANT0002',
-        msg: 'Failed To save plant.'
+        msg: 'Action Failed.'
     },
     'PLANT0003': {
         code: 'PLANT0003',
@@ -145,6 +145,46 @@ const responseCode = {
         code: 'PLANT0009',
         msg: 'Plant task deleted successfully.'
     },
+    'PLANT0010': {
+        code: 'PLANT0010',
+        msg: 'Plant functionalities save Successfully.'
+    },
+    'PLANT0011': {
+        code: 'PLANT0011',
+        msg: 'Invalid Functionality Id.'
+    },
+    'PLANT0012': {
+        code: 'PLANT0012',
+        msg: 'Plant functionalities updated Successfully.'
+    },
+    'PLANT0013': {
+        code: 'PLANT0013',
+        msg: 'Plant functionalities list display Successfully.'
+    },
+    'PLANT0014': {
+        code: 'PLANT0014',
+        msg: 'Plant functionalities detail display Successfully.'
+    },
+    'PLANT0015': {
+        code: 'PLANT0015',
+        msg: 'Plant functionalities Delete Successfully.'
+    },
+    'REGION0001': {
+        code: 'REGION0001',
+        msg: 'Invalid Region Id.'
+    },
+    'REGION0002': {
+        code: 'REGION0002',
+        msg: 'Plants Region save successfully.'
+    },
+    'REGION0003': {
+        code: 'REGION0003',
+        msg: 'Plant resgions list display Successfully.'
+    },
+    'REGION0004': {
+        code: 'REGION0004',
+        msg: 'Plant resgions details display Successfully.'
+    }
 };
 //   
 exports.default = responseCode;
