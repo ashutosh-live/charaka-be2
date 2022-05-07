@@ -75,6 +75,18 @@ class AddPlants {
     }
     updatePlantTask() {
         return [
+            (0, express_validator_1.body)("*.plantStatusId").isNumeric().withMessage("Plant Status Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    plantsModel_1.default.plantStatusIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0007'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
             (0, express_validator_1.body)("*.plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
                 return new Promise(function (resolve, reject) {
                     plantsModel_1.default.plantIdIsExist(value, function (error, data) {
@@ -136,7 +148,8 @@ class AddPlants {
     }
     getPlantTaskList() {
         return [
-            (0, express_validator_1.body)("status").optional().isNumeric().withMessage("Status Id Should be numaric."),
+            (0, express_validator_1.body)("plantStatusId").optional().isNumeric().withMessage("Plant Status Id Should be numaric."),
+            (0, express_validator_1.body)("taskStatus").optional().isNumeric().withMessage("Task Status Id Should be numaric."),
             (0, express_validator_1.body)("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numaric."),
             (0, express_validator_1.body)("assignedFrom").optional().isNumeric().withMessage("User Id Should be numaric."),
             (0, express_validator_1.body)("assignedTo").optional().isNumeric().withMessage("User Id Should be numaric."),
@@ -215,8 +228,10 @@ class AddPlants {
             (0, express_validator_1.body)("explanation").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid explanation."),
             (0, express_validator_1.body)("bioActiveCompounds").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid Bio Active Compounds."),
             (0, express_validator_1.body)("comment").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid comment."),
+            (0, express_validator_1.body)("sourceLink").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid Source Link."),
             (0, express_validator_1.body)("source").optional().isLength({ min: 1, max: 250 }).withMessage("Invalid Source."),
             (0, express_validator_1.body)("editableParts").optional().isLength({ min: 1, max: 250 }).withMessage("Invalid editable Parts."),
+            (0, express_validator_1.body)("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric."),
             (0, express_validator_1.body)("plantIdfunctionalityId").escape(),
             (0, express_validator_1.body)("functionalityId").escape(),
             (0, express_validator_1.body)("bioActiveCompounds").escape(),
@@ -251,11 +266,13 @@ class AddPlants {
                     });
                 });
             }),
+            (0, express_validator_1.body)("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric."),
             (0, express_validator_1.body)("explanation").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid explanation."),
             (0, express_validator_1.body)("bioActiveCompounds").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid Bio Active Compounds."),
             (0, express_validator_1.body)("comment").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid comment."),
             (0, express_validator_1.body)("source").optional().isLength({ min: 1, max: 250 }).withMessage("Invalid Source."),
             (0, express_validator_1.body)("editableParts").optional().isLength({ min: 1, max: 250 }).withMessage("Invalid editable Parts."),
+            (0, express_validator_1.body)("sourceLink").optional().isLength({ min: 1, max: 500 }).withMessage("Invalid Source Link."),
             (0, express_validator_1.body)("plantIdfunctionalityId").escape(),
             (0, express_validator_1.body)("functionalityId").escape(),
             (0, express_validator_1.body)("bioActiveCompounds").escape(),

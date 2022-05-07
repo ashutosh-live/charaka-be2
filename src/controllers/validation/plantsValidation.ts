@@ -84,6 +84,17 @@ class AddPlants {
 
 	public updatePlantTask(){
 		return [
+			body("*.plantStatusId").isNumeric().withMessage("Plant Status Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantsModel.plantStatusIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
 			body("*.plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					plantsModel.plantIdIsExist(value,function(error,data){							
@@ -143,7 +154,8 @@ class AddPlants {
 
 	public getPlantTaskList(){
 		return [
-			body("status").optional().isNumeric().withMessage("Status Id Should be numaric."),
+			body("plantStatusId").optional().isNumeric().withMessage("Plant Status Id Should be numaric."),
+			body("taskStatus").optional().isNumeric().withMessage("Task Status Id Should be numaric."),
 			body("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numaric."),
 			body("assignedFrom").optional().isNumeric().withMessage("User Id Should be numaric."),
 			body("assignedTo").optional().isNumeric().withMessage("User Id Should be numaric."),
@@ -222,9 +234,10 @@ class AddPlants {
 			body("explanation").optional().isLength({ min: 1, max:500 }).withMessage("Invalid explanation."),
 			body("bioActiveCompounds").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Bio Active Compounds."),
 			body("comment").optional().isLength({ min: 1, max:500 }).withMessage("Invalid comment."),
+			body("sourceLink").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Source Link."),
 			body("source").optional().isLength({ min: 1, max:250 }).withMessage("Invalid Source."),
 			body("editableParts").optional().isLength({ min: 1, max:250 }).withMessage("Invalid editable Parts."),
-
+			body("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric."),
 			body("plantIdfunctionalityId").escape(),
 			body("functionalityId").escape(),
 			body("bioActiveCompounds").escape(),
@@ -259,11 +272,13 @@ class AddPlants {
 						});
 					});
 			}),
+			body("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric."),
 			body("explanation").optional().isLength({ min: 1, max:500 }).withMessage("Invalid explanation."),
 			body("bioActiveCompounds").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Bio Active Compounds."),
 			body("comment").optional().isLength({ min: 1, max:500 }).withMessage("Invalid comment."),
 			body("source").optional().isLength({ min: 1, max:250 }).withMessage("Invalid Source."),
 			body("editableParts").optional().isLength({ min: 1, max:250 }).withMessage("Invalid editable Parts."),
+			body("sourceLink").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Source Link."),
 
 			body("plantIdfunctionalityId").escape(),
 			body("functionalityId").escape(),

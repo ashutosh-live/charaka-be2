@@ -6,6 +6,8 @@ interface AddFunctionalities{
     comment?: string,
     editableParts?: string,
     source?: string,
+    sourceId?: number,
+    sourceLink?: string,
     createdBy: number|any,
     createdAt: string
 }
@@ -19,6 +21,8 @@ interface UpdateFunctionalities{
     comment?: string,
     editableParts?: string,
     source?: string,
+    sourceId?: number,
+    sourceLink?: string,
     updatedBy: number|any,
     updatedAt: string
 }

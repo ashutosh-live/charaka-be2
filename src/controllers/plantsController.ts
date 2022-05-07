@@ -355,8 +355,11 @@ class PlantsController {
      *             type: object
      *             required:
      *               - plantId
+     *               - plantStatusId
      *             properties:
      *               plantId:
+     *                 type: number
+     *               plantStatusId:
      *                 type: number
      *               assignedTo:
      *                 type: number
@@ -411,12 +414,12 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/get-task-list:
+     * /plants/get-plant-list:
      *   post:
      *     tags:
      *       - PlantsController
      *     description:
-     *       Get plants Task List Api
+     *       Get plants List Api
      *     produces:
      *       - application/json
      *     parameters:
@@ -427,17 +430,12 @@ class PlantsController {
      *         schema:
      *           type: object
      *           required:
-     *             - status
-     *             - lastUpdatedBy
-     *             - assignedFrom
-     *             - assignedTo
-     *             - dueDateFrom
-     *             - dueDateTo
-     *             - source
      *             - page
      *             - limit
      *           properties:
-     *             status:
+     *             plantStatusId:
+     *               type: number
+     *             taskStatus:
      *               type: number
      *             lastUpdatedBy:
      *               type: number
@@ -497,14 +495,14 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/get-task-detail/{plantTaskId}:
+     * /plants/get-task-detail/{plantId}:
      *   get:
      *     tags:
      *       - PlantsController
-     *     summary: Get a plants task detail by plant task ID
+     *     summary: Get a plants task detail by plant ID
      *     parameters:
      *       - in: path
-     *         name: plantTaskId
+     *         name: plantId
      *         schema:
      *           type: integer
      *         required: true
@@ -512,7 +510,7 @@ class PlantsController {
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get a plants task detail by plant task ID
+     *         description: Get a plants task detail by plant ID
      *     responses:
      *       200:
      *         description: Plant task detail Successfully.
@@ -531,7 +529,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantTaskDetail(parseInt(request.params.plantTaskId), function (error: boolean, data:any) {
+                        plantsModel.getPlantTaskDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0006",data);
@@ -871,6 +869,10 @@ class PlantsController {
      *               type: string
      *             source:
      *               type: string
+     *             sourceId:
+     *               type: number
+     *             sourceLink:
+     *               type: string
      *             editableParts:
      *               type: string
      *       - name: token
@@ -901,6 +903,8 @@ class PlantsController {
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
                             editableParts:request.body.editableParts? request.body.editableParts: null,
+                            sourceId:request.body.sourceId? request.body.sourceId: null,
+                            sourceLink:request.body.sourceLink? request.body.sourceLink: null,
                             source:request.body.source? request.body.source: null,
                             createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             createdBy: request.headers.userId  || 0
@@ -959,6 +963,10 @@ class PlantsController {
      *               type: string
      *             source:
      *               type: string
+     *             sourceId:
+     *               type: number
+     *             sourceLink:
+     *               type: string
      *             editableParts:
      *               type: string
      *       - name: token
@@ -992,6 +1000,8 @@ class PlantsController {
                             comment:request.body.comment? request.body.comment: null,
                             editableParts:request.body.editableParts? request.body.editableParts: null,
                             source:request.body.source? request.body.source: null,
+                            sourceId:request.body.sourceId? request.body.sourceId: null,
+                            sourceLink:request.body.sourceLink? request.body.sourceLink: null,
                             updatedAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             updatedBy: request.headers.userId  || 0
                         } 
@@ -1229,6 +1239,61 @@ class PlantsController {
             }
         ]
     }
+
+    /**
+     * @swagger
+     * /plants/search?scientificName={scientificName}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants list detail by suggestion
+     *     parameters:
+     *       - in: path
+     *         name: scientificName
+     *         schema:
+     *           type: string
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants list detail by suggestion
+     *     responses:
+     *       200:
+     *         description: Plant list display Successfully.
+     * 
+     */
+
+
+    public seachPlants(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.seachTasks(request.query, function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0013",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
 }
 

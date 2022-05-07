@@ -6,6 +6,7 @@ import { addPlantRegions } from '../interface/region';
 import foodCategoryModel from './foodCategoryModel';
 import * as moment from 'moment';
 import * as _ from  'lodash';
+import { log } from 'util';
 
 class Plants {
 
@@ -14,6 +15,7 @@ class Plants {
 	private researchStages;
 	private plantsRegions;
 	private plantsFunctionalities;
+	private status;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -252,11 +254,48 @@ class Plants {
 				timestamps: false
 		});
 
-		this.plants.hasMany(this.plantsTasks,{foreignKey: 'plant_id'});
-		this.plantsTasks.belongsTo(this.plants,{foreignKey: 'plant_id'});
+		this.status =  db.define("statuses", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
 
-		this.researchStages.hasMany(this.plantsTasks,{foreignKey: 'research_stage_id'});
-		this.plantsTasks.belongsTo(this.researchStages,{foreignKey: 'research_stage_id'});
+		this.plants.hasOne(this.plantsTasks,{as:'plants_task',foreignKey: 'plant_id'});
+		this.plantsTasks.belongsTo(this.plants,{foreignKey: 'id'});
+
+		this.status.hasMany(this.plants,{foreignKey: 'id'});
+		this.plants.belongsTo(this.status,{as:'statusTable',foreignKey: 'status'});
+
+		// this.researchStages.hasMany(this.plantsTasks,{foreignKey: 'research_stage_id'});
+		// this.plantsTasks.belongsTo(this.researchStages,{foreignKey: 'research_stage_id'});
 	}
 
 
@@ -422,7 +461,7 @@ class Plants {
 						due_date: element.dueDate ? moment(element.dueDate). format("YYYY-MM-DD HH:mm:ss") : null,
 						status: element.status ? element.status : 1,
 						created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-						created_by: request.headers.userId? request.headers.userId: 0,
+						created_by: request.headers.userId? request.headers.userId: 0
 					});
 				}else{
 					let tempDataSet: { [k: string]: any } = {
@@ -455,6 +494,15 @@ class Plants {
 						}
 					});				
 				}
+
+				if(element.plantStatusId){
+					await this.plants.update({status:element.plantStatusId}, {
+						where: {
+							id: element.plantId
+						}
+					});		
+				}
+
 				if(count == request.body.length){
 		
 					if(insertData.length > 0){
@@ -494,6 +542,101 @@ class Plants {
 		}
 	}
 
+	// public async getPlantTaskList(request: Request, callback: Function): Promise<any>{
+	// 	try {
+	// 		let limit = request.body.limit ? request.body.limit : 10;
+	// 		let page = request.body.page ? request.body.page : 1;
+	// 		let offset = 0 + (page - 1) * limit
+	// 		let condition: { [k: string]: any } = {};
+	// 		condition = {
+	// 			attributes: [["plant_id","plantId"],[Sequelize.col('research_stage.name'),'statusName'],[Sequelize.col("plant.scientific_name"),"scientificName"],[Sequelize.col("plant.source_database"),"sourceDatabase"],['assigned_to', 'assignedTo'],['comment', 'comment'],['research_stage_id', 'researchStageId'],['due_date', 'dueDate'],['created_by', 'createdBy'],['created_at', 'createdAt'],['updated_by', 'updatedBy'],['completed_at', 'completedAt'],['status', 'status']],
+	// 			include: [{
+	// 				model: this.plants,
+	// 				attributes:[],
+	// 				required:true
+	// 			},{
+	// 				model: this.researchStages,
+	// 				attributes:[],
+	// 				required:true
+	// 			}],
+	// 			offset: offset,
+	// 			limit: limit,
+	// 			order:[
+	// 				[Sequelize.literal("plants_tasks.id"), "DESC"]
+	// 			]
+	// 		};
+	// 		if(request.body.source){
+	// 			condition.include[0].where = {
+	// 				source_database: request.body.source
+	// 			};
+	// 		}
+	// 		let whereCondition :{ [k: string]: any } = {}
+
+	// 		if(request.body.assignedTo){
+	// 			whereCondition.assigned_to = request.body.assignedTo;
+	// 		}
+			
+	// 		if(request.body.assignedFrom){
+	// 			whereCondition.created_by = request.body.assignedFrom;
+	// 		}
+			
+	// 		if(request.body.status){
+	// 			whereCondition.research_stage_id = request.body.status;
+	// 		}
+	// 		if(request.body.lastUpdatedBy){
+	// 			whereCondition.updated_by = request.body.lastUpdatedBy;
+	// 		}
+	// 		if(request.body.dueDateFrom){
+	// 			whereCondition['Op.gte'] = {due_date : request.body.dueDateFrom};
+	// 		}
+	// 		if(request.body.dueDateTo){
+	// 			whereCondition['Op.lte'] = {due_date : request.body.dueDateTo};
+	// 		}
+
+
+	// 		if(!_.isEmpty(whereCondition)){				
+	// 			condition.where = whereCondition;
+	// 		}
+
+			
+	// 		let plantsData = await this.plantsTasks.findAll(condition);
+	// 		plantsData = JSON.parse(JSON.stringify(plantsData));
+			
+	// 		let plantsTasksCount = await this.plantsTasks.findAll({
+	// 			attributes: [['research_stage_id','statusId'],[Sequelize.col('research_stage.name'),'statusName'],[Sequelize.fn("COUNT", Sequelize.col("plants_tasks.id")), "count"]],
+	// 			include: [{
+	// 				model: this.plants,
+	// 				attributes:[],
+	// 				required:true
+	// 			},{
+	// 				model: this.researchStages,
+	// 				attributes:[],
+	// 				required:true
+	// 			}],
+	// 			offset: offset,
+	// 			limit: limit,
+	// 			order:[
+	// 				[Sequelize.literal("plants_tasks.id"), "DESC"]
+	// 			],
+	// 			group: ['plants_tasks.research_stage_id']
+	// 		});
+	// 		plantsTasksCount = JSON.parse(JSON.stringify(plantsTasksCount));
+
+	// 		let data ={
+	// 			plantsData,
+	// 			plantsTasksCount	
+	// 		}
+
+	// 		return callback(false, data)
+
+
+	// 	} catch (error) {
+			
+	// 		return callback(true, error)
+	// 	}
+	// }
+
+
 	public async getPlantTaskList(request: Request, callback: Function): Promise<any>{
 		try {
 			let limit = request.body.limit ? request.body.limit : 10;
@@ -501,27 +644,56 @@ class Plants {
 			let offset = 0 + (page - 1) * limit
 			let condition: { [k: string]: any } = {};
 			condition = {
-				attributes: [["plant_id","plantId"],[Sequelize.col('research_stage.name'),'statusName'],[Sequelize.col("plant.scientific_name"),"scientificName"],[Sequelize.col("plant.source_database"),"sourceDatabase"],['assigned_to', 'assignedTo'],['comment', 'comment'],['research_stage_id', 'researchStageId'],['due_date', 'dueDate'],['created_by', 'createdBy'],['created_at', 'createdAt'],['updated_by', 'updatedBy'],['completed_at', 'completedAt'],['status', 'status']],
+				attributes: [
+					["id","plantId"],
+					["scientific_name","scientificName"],
+					["source_database","sourceDatabase"],
+					["status","plantStatusId"],
+					['created_by', 'createdBy'],
+					['created_at', 'createdAt'],
+					['updated_by', 'updatedBy'],
+					[Sequelize.col('statusTable.name'),'plantStatusName'],
+					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
+					[Sequelize.col('plants_task.comment'), 'comment'],
+					[Sequelize.col('plants_task.due_date'), 'dueDate'],
+					[Sequelize.col('plants_task.status'), 'taskStatus'],
+					[Sequelize.col('plants_task.created_by'), 'taskCreatedBy'],
+					[Sequelize.col('plants_task.created_at'), 'taskCreatedAt'],
+					[Sequelize.col('plants_task.updated_by'), 'taskUpdatedAt']
+				],
 				include: [{
-					model: this.plants,
+					model: this.plantsTasks,
+					as:'plants_task',
 					attributes:[],
 					required:true
 				},{
-					model: this.researchStages,
+					model: this.status,
+					as:"statusTable",
 					attributes:[],
 					required:true
 				}],
 				offset: offset,
-				limit: limit,
+				limit: parseInt(limit),
 				order:[
-					[Sequelize.literal("plants_tasks.id"), "DESC"]
+					[Sequelize.literal("plants.id"), "DESC"]
 				]
 			};
+
+			let plantWhereCondition :{ [k: string]: any } = {}
+
 			if(request.body.source){
-				condition.include[0].where = {
-					source_database: request.body.source
-				};
+					plantWhereCondition.source_database= request.body.source
 			}
+
+			if(request.body.plantStatusId){
+					plantWhereCondition.status= request.body.plantStatusId
+			}
+
+			if(!_.isEmpty(plantWhereCondition)){				
+				condition.where = plantWhereCondition;
+			}
+
+
 			let whereCondition :{ [k: string]: any } = {}
 
 			if(request.body.assignedTo){
@@ -532,8 +704,8 @@ class Plants {
 				whereCondition.created_by = request.body.assignedFrom;
 			}
 			
-			if(request.body.status){
-				whereCondition.research_stage_id = request.body.status;
+			if(request.body.taskStatus){
+				whereCondition.status = request.body.taskStatus;
 			}
 			if(request.body.lastUpdatedBy){
 				whereCondition.updated_by = request.body.lastUpdatedBy;
@@ -545,61 +717,80 @@ class Plants {
 				whereCondition['Op.lte'] = {due_date : request.body.dueDateTo};
 			}
 
-
+			
 			if(!_.isEmpty(whereCondition)){				
-				condition.where = whereCondition;
+				condition.include[0].where = whereCondition;
 			}
-
 			
-			let plantsData = await this.plantsTasks.findAll(condition);
+			let plantsData = await this.plants.findAll(condition);
+			// console.log("plantsData ==>",plantsData);
+			
 			plantsData = JSON.parse(JSON.stringify(plantsData));
-			
-			let plantsTasksCount = await this.plantsTasks.findAll({
-				attributes: [['research_stage_id','statusId'],[Sequelize.col('research_stage.name'),'statusName'],[Sequelize.fn("COUNT", Sequelize.col("plants_tasks.id")), "count"]],
+
+			let plantsCount = await this.plants.findAll({
+				attributes: [
+					['status','plantStatusId'],
+					[Sequelize.col('statusTable.name'),'plantStatusName'],
+					[Sequelize.fn("COUNT", "plants.id"), "count"]
+				],
 				include: [{
-					model: this.plants,
-					attributes:[],
-					required:true
-				},{
-					model: this.researchStages,
+					model: this.status,
+					as:"statusTable",
 					attributes:[],
 					required:true
 				}],
-				offset: offset,
-				limit: limit,
 				order:[
-					[Sequelize.literal("plants_tasks.id"), "DESC"]
+					[Sequelize.literal("plants.id"), "DESC"]
 				],
-				group: ['plants_tasks.research_stage_id']
+				group: ['plants.status']
 			});
-			plantsTasksCount = JSON.parse(JSON.stringify(plantsTasksCount));
+			plantsCount = JSON.parse(JSON.stringify(plantsCount));
 
 			let data ={
 				plantsData,
-				plantsTasksCount	
+				plantsCount	
 			}
 
 			return callback(false, data)
 
 
 		} catch (error) {
+			console.log(error);
 			
 			return callback(true, error)
 		}
 	}
 
-	public async getPlantTaskDetail(plantTaskId: number, callback: Function): Promise<any>{
+	public async getPlantTaskDetail(plantId: number, callback: Function): Promise<any>{
 		try {
 
-			let plantsData = await this.plantsTasks.findOne({
-				where:{'id':plantTaskId},
-				attributes: [["plant_id","plantId"],[Sequelize.col('research_stage.name'),'statusName'],[Sequelize.col("plant.scientific_name"),"scientificName"],[Sequelize.col("plant.source_database"),"sourceDatabase"],['assigned_to', 'assignedTo'],['comment', 'comment'],['research_stage_id', 'researchStageId'],['due_date', 'dueDate'],['created_by', 'createdBy'],['created_at', 'createdAt'],['updated_by', 'updatedBy'],['completed_at', 'completedAt'],['status', 'status']],
+			let plantsData = await this.plants.findOne({
+				where:{'id':plantId},
+				attributes: [
+					["id","plantId"],
+					["scientific_name","scientificName"],
+					["source_database","sourceDatabase"],
+					["status","plantStatusId"],
+					['created_by', 'createdBy'],
+					['created_at', 'createdAt'],
+					['updated_by', 'updatedBy'],
+					[Sequelize.col('statusTable.name'),'plantStatusName'],
+					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
+					[Sequelize.col('plants_task.comment'), 'comment'],
+					[Sequelize.col('plants_task.due_date'), 'dueDate'],
+					[Sequelize.col('plants_task.status'), 'taskStatus'],
+					[Sequelize.col('plants_task.created_by'), 'taskCreatedBy'],
+					[Sequelize.col('plants_task.created_at'), 'taskCreatedAt'],
+					[Sequelize.col('plants_task.updated_by'), 'taskUpdatedAt']
+				],
 				include: [{
-					model: this.plants,
+					model: this.plantsTasks,
+					as:'plants_task',
 					attributes:[],
 					required:true
 				},{
-					model: this.researchStages,
+					model: this.status,
+					as:"statusTable",
 					attributes:[],
 					required:true
 				}]
@@ -716,6 +907,8 @@ class Plants {
 				comment: functionalitiesData.comment,
 				editable_parts: functionalitiesData.editableParts,
 				source: functionalitiesData.source,
+				source_id: functionalitiesData.sourceId,
+				source_link: functionalitiesData.sourceLink,
 				created_by: functionalitiesData.createdBy,
 				created_at: functionalitiesData.createdAt
 			}
@@ -768,6 +961,14 @@ class Plants {
 
 			if(functionalitiesData.source){
 				dbSet.source = functionalitiesData.source; 
+			}
+
+			if(functionalitiesData.sourceId){
+				dbSet.source_id = functionalitiesData.sourceId; 
+			}
+
+			if(functionalitiesData.sourceLink){
+				dbSet.source_link = functionalitiesData.sourceLink; 
 			}
 
 			if(functionalitiesData.editableParts){
@@ -849,6 +1050,84 @@ class Plants {
 
 		} catch (error) {
 			return callback(true)
+		}
+	}
+
+	public async plantStatusIdIsExist(id: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { id: id ,status:1};
+
+
+			let categoryData = await this.status.findOne({
+				where: queryObject
+			})
+
+			if (categoryData !== null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
+	public async seachTasks(searchObject, callback: Function): Promise<any> {
+		try{
+			let condition: { [k: string]: any } = {};
+			condition = {
+				attributes: [
+					["id","plantId"],
+					["scientific_name","scientificName"],
+					["source_database","sourceDatabase"],
+					["status","plantStatusId"],
+					['created_by', 'createdBy'],
+					['created_at', 'createdAt'],
+					['updated_by', 'updatedBy'],
+					[Sequelize.col('statusTable.name'),'plantStatusName'],
+					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
+					[Sequelize.col('plants_task.comment'), 'comment'],
+					[Sequelize.col('plants_task.due_date'), 'dueDate'],
+					[Sequelize.col('plants_task.status'), 'taskStatus'],
+					[Sequelize.col('plants_task.created_by'), 'taskCreatedBy'],
+					[Sequelize.col('plants_task.created_at'), 'taskCreatedAt'],
+					[Sequelize.col('plants_task.updated_by'), 'taskUpdatedAt']
+				],
+				include: [{
+					model: this.plantsTasks,
+					as:'plants_task',
+					attributes:[],
+					required:true
+				},{
+					model: this.status,
+					as:"statusTable",
+					attributes:[],
+					required:true
+				}],
+				order:[
+					[Sequelize.literal("plants.id"), "DESC"]
+				]
+			};
+
+			let plantWhereCondition :{ [k: string]: any } = {}
+
+			if(searchObject.scientificName){
+					plantWhereCondition.scientific_name = {[Op.like] : "%"+searchObject.scientificName+"%"};
+			}
+
+			if(!_.isEmpty(plantWhereCondition)){				
+				condition.where = plantWhereCondition;
+			}
+			
+			let plantsData = await this.plants.findAll(condition);
+			
+			plantsData = JSON.parse(JSON.stringify(plantsData));
+
+			return callback(false, plantsData)
+
+		}catch(error){
+			return callback(true, error)
 		}
 	}
 }
