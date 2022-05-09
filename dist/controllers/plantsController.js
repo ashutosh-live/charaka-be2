@@ -1441,5 +1441,191 @@ class PlantsController {
             })
         ];
     }
+    /**
+     * @swagger
+     * /plants/physico-chemical:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update physico chemical
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             meltingFreezingPoint:
+     *               type: string
+     *             boilingPoint:
+     *               type: string
+     *             pka:
+     *               type: string
+     *             phMaximumConcentration:
+     *               type: string
+     *             ec:
+     *               type: string
+     *             moisture:
+     *               type: string
+     *             coefficentOfExpansion:
+     *               type: string
+     *             porosity:
+     *               type: string
+     *             density:
+     *               type: string
+     *             flammability:
+     *               type: string
+     *             thermalStability:
+     *               type: string
+     *             viscosity:
+     *               type: string
+     *             gelificationEmulsification:
+     *               type: string
+     *             crystallization:
+     *               type: string
+     *             adhesiveStrength:
+     *               type: string
+     *             cohesiveStrength:
+     *               type: string
+     *             leaveningPower:
+     *               type: string
+     *             micMlcMicrobial:
+     *               type: string
+     *             oxidation:
+     *               type: string
+     *             compressiveStrength:
+     *               type: string
+     *             tensileStrength:
+     *               type: string
+     *             shearResistance:
+     *               type: string
+     *             impact:
+     *               type: string
+     *             others:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant updated Successfully
+     *
+     */
+    updatePhysicoChemicalPlant() {
+        return [
+            jwt_1.authenticateJWT,
+            this.plantsValidation.updatePhysicoChemicalPlant(),
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        let plantData = {
+                            plant_id: request.body.plantId ? request.body.plantId : 0,
+                            updated_by: request.headers.userId,
+                            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                            created_by: request.headers.userId,
+                            created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                        };
+                        request.body.meltingFreezingPoint ? plantData.melting_freezing_point = request.body.meltingFreezingPoint : null;
+                        request.body.boilingPoint ? plantData.boiling_point = request.body.boilingPoint : null;
+                        request.body.pka ? plantData.pka = request.body.pka : null;
+                        request.body.phMaximumConcentration ? plantData.ph_maximum_concentration = request.body.phMaximumConcentration : null;
+                        request.body.ec ? plantData.ec = request.body.ec : null;
+                        request.body.moisture ? plantData.moisture = request.body.moisture : null;
+                        request.body.coefficentOfExpansion ? plantData.coefficent_of_expansion = request.body.coefficentOfExpansion : null;
+                        request.body.porosity ? plantData.porosity = request.body.porosity : null;
+                        request.body.density ? plantData.density = request.body.density : null;
+                        request.body.flammability ? plantData.flammability = request.body.flammability : null;
+                        request.body.thermalStability ? plantData.thermal_stability = request.body.thermalStability : null;
+                        request.body.viscosity ? plantData.viscosity = request.body.viscosity : null;
+                        request.body.gelificationEmulsification ? plantData.gelification_emulsification = request.body.gelificationEmulsification : null;
+                        request.body.crystallization ? plantData.crystallization = request.body.crystallization : null;
+                        request.body.adhesiveStrength ? plantData.adhesive_strength = request.body.adhesiveStrength : null;
+                        request.body.cohesiveStrength ? plantData.cohesive_strength = request.body.cohesiveStrength : null;
+                        request.body.leaveningPower ? plantData.leavening_power = request.body.leaveningPower : null;
+                        request.body.micMlcMicrobial ? plantData.mic_mlc_microbial = request.body.micMlcMicrobial : null;
+                        request.body.oxidation ? plantData.oxidation = request.body.oxidation : null;
+                        request.body.compressiveStrength ? plantData.compressive_strength = request.body.compressiveStrength : null;
+                        request.body.tensileStrength ? plantData.tensile_strength = request.body.tensileStrength : null;
+                        request.body.shearResistance ? plantData.shearResistance = request.body.shearResistance : null;
+                        request.body.impact ? plantData.tensile_strength = request.body.impact : null;
+                        request.body.others ? plantData.others = request.body.others : null;
+                        plantsModel_1.default.updatePhysicoChemicalPlant(plantData, function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "GEN0006", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/get-physico-chemical-detail/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants physico detail by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants physico detail by plant ID
+     *     responses:
+     *       200:
+     *         description: plants physico detail display Successfully.
+     *
+     */
+    getPhysicoChemicalDetail() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getPhysicoChemicalDetail(parseInt(request.params.plantId), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0022", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
 }
 exports.default = PlantsController;

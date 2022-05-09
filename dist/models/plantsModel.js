@@ -324,6 +324,109 @@ class Plants {
         }, {
             timestamps: false
         });
+        this.plantsPhysico = databaseConfig_1.default.define("plants_physicochemical_properties", {
+            id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            melting_freezing_point: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            boiling_point: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            pka: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            ph_maximum_concentration: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            ec: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            moisture: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            coefficent_of_expansion: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            porosity: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            density: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            flammability: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            thermal_stability: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            viscosity: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            gelification_emulsification: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            crystallization: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            adhesive_strength: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            cohesive_strength: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            leavening_power: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            mic_mlc_microbial: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            oxidation: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            compressive_strength: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            tensile_strength: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            shear_resistance: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            impact: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            others: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            created_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            created_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            updated_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
         this.plants.hasOne(this.plantsTasks, { as: 'plants_task', foreignKey: 'plant_id' });
         this.plantsTasks.belongsTo(this.plants, { foreignKey: 'id' });
         this.status.hasMany(this.plants, { foreignKey: 'id' });
@@ -1102,6 +1205,47 @@ class Plants {
                 });
                 plantsImages = JSON.parse(JSON.stringify(plantsImages));
                 return callback(false, plantsImages);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    updatePhysicoChemicalPlant(plantData, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsSet = yield this.plantsPhysico.findOne({
+                    where: { 'plant_id': plantData.plant_id }
+                });
+                console.log(plantsSet);
+                if (plantsSet !== null) {
+                    delete plantData.created_at;
+                    delete plantData.created_by;
+                    yield this.plantsPhysico.update(plantData, {
+                        where: { 'plant_id': plantData.plant_id }
+                    });
+                }
+                else {
+                    delete plantData.updated_at;
+                    delete plantData.updated_by;
+                    yield this.plantsPhysico.create(plantData);
+                }
+                return callback(false);
+            }
+            catch (error) {
+                console.log(error);
+                return callback(true);
+            }
+        });
+    }
+    getPhysicoChemicalDetail(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsPhysico = yield this.plantsPhysico.findOne({
+                    where: { 'plant_id': plantId }
+                });
+                plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+                return callback(false, plantsPhysico);
             }
             catch (error) {
                 return callback(true, error);

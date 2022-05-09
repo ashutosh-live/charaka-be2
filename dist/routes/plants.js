@@ -38,15 +38,12 @@ class Plants {
         // this.router.get("/get-food-categories-detail/:plantFoodCatId",this.plantsController.getFoodCatDetail());
         // this.router.delete("/food-categories/:plantFoodCatId",this.plantsController.deleteFoodCatByid());
         // this.router.delete("/all-food-categories/:plantId",this.plantsController.deleteFoodCat());
-        // this.router.put("/physico-chemical/:plantId",this.plantsController.updatePhysicoChemicalPlant());
-        // this.router.get("/get-physico-chemical-detail/:plantId",this.plantsController.getPhysicoChemicalDetail());
-        // this.router.delete("/physico-chemical/:plantId",this.plantsController.deletePhysicoChemicalByid());
+        this.router.put("/physico-chemical", this.plantsController.updatePhysicoChemicalPlant());
+        this.router.get("/get-physico-chemical-detail/:plantId", this.plantsController.getPhysicoChemicalDetail());
         // this.router.put("/nutrional-information/:plantId",this.plantsController.updateNutrionalInformationPlant());
         // this.router.get("/get-nutrional-information-detail/:plantId",this.plantsController.getNutrionalInformationDetail());
-        // this.router.delete("/nutrional-information/:plantId",this.plantsController.deleteNutrionalInformationByid());
         // this.router.put("/Organoleptic/:plantId",this.plantsController.updateOrganolepticPlant());
         // this.router.get("/get-Organoleptic-detail/:plantId",this.plantsController.getOrganolepticDetail());
-        // this.router.delete("/Organoleptic/:plantId",this.plantsController.deleteOrganolepticByid());
         this.router.post("/add-functionalities", this.plantsController.addFunctionalities());
         this.router.put("/update-functionalities/:plantFunctionalitiesId", this.plantsController.updatePlantFunctionalities());
         this.router.get("/get-functionalities-list/:plantId", this.plantsController.getPlantFunctionalities());

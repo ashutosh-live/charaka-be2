@@ -24,6 +24,10 @@ const responseCode = {
         code: 'GEN0005',
         msg: 'Unauthorized access'
     },
+    'GEN0006':{
+        code: 'GEN0006',
+        msg: 'Data Updated successfully'
+    },
 
 
 
@@ -202,6 +206,10 @@ const responseCode = {
     'PLANT0021':{
         code: 'PLANT0021',
         msg: 'plants images detail display Successfully.'
+    },
+    'PLANT0022':{
+        code: 'PLANT0022',
+        msg: 'plants physico detail display Successfully.'
     },
 
     'REGION0001':{

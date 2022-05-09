@@ -289,6 +289,51 @@ class AddPlants {
 
 		]
 	}
+
+	updatePhysicoChemicalPlant(){
+		return[
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					console.log(value);
+					
+					plantsModel.plantIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("meltingFreezingPoint").optional().isLength({ min: 1, max:250 }).withMessage("meltingFreezingPoint less than 250 char."),
+			body("boilingPoint").optional().isLength({ min: 1, max:250 }).withMessage("boilingPoint less than 250 char."),
+			body("pka").optional().isLength({ min: 1, max:250 }).withMessage("pka less than 250 char."),
+			body("phMaximumConcentration").optional().isLength({ min: 1, max:250 }).withMessage("phMaximumConcentration less than 250 char."),
+			body("ec").optional().isLength({ min: 1, max:250 }).withMessage("ec less than 250 char."),
+			body("moisture").optional().isLength({ min: 1, max:250 }).withMessage("moisture less than 250 char."),
+			body("coefficentOfExpansion").optional().isLength({ min: 1, max:250 }).withMessage("coefficentOfExpansion less than 250 char."),
+			body("porosity").optional().isLength({ min: 1, max:250 }).withMessage("porosity less than 250 char."),
+			body("density").optional().isLength({ min: 1, max:250 }).withMessage("density less than 250 char."),
+			body("flammability").optional().isLength({ min: 1, max:250 }).withMessage("flammability less than 250 char."),
+			body("thermalStability").optional().isLength({ min: 1, max:250 }).withMessage("thermalStability less than 250 char."),
+			body("viscosity").optional().isLength({ min: 1, max:250 }).withMessage("viscosity less than 250 char."),
+			body("gelificationEmulsification").optional().isLength({ min: 1, max:250 }).withMessage("gelificationEmulsification less than 250 char."),
+			body("crystallization").optional().isLength({ min: 1, max:250 }).withMessage("crystallization less than 250 char."),
+			body("adhesiveStrength").optional().isLength({ min: 1, max:250 }).withMessage("adhesiveStrength less than 250 char."),
+			body("cohesiveStrength").optional().isLength({ min: 1, max:250 }).withMessage("cohesiveStrength less than 250 char."),
+
+			body("leaveningPower").optional().isLength({ min: 1, max:250 }).withMessage("leaveningPower less than 250 char."),
+			body("micMlcMicrobial").optional().isLength({ min: 1, max:250 }).withMessage("micMlcMicrobial less than 250 char."),
+			body("oxidation").optional().isLength({ min: 1, max:250 }).withMessage("oxidation less than 250 char."),
+			body("compressiveStrength").optional().isLength({ min: 1, max:250 }).withMessage("compressiveStrength less than 250 char."),
+			body("tensileStrength").optional().isLength({ min: 1, max:250 }).withMessage("tensileStrength less than 250 char."),
+			body("shearResistance").optional().isLength({ min: 1, max:250 }).withMessage("shearResistance less than 250 char."),
+			body("impact").optional().isLength({ min: 1, max:250 }).withMessage("impact less than 250 char."),
+			body("others").optional().isLength({ min: 1, max:250 }).withMessage("others less than 250 char."),
+
+		]
+	}
+
 }
 
 export default AddPlants;

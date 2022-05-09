@@ -17,6 +17,7 @@ class Plants {
 	private plantsFunctionalities;
 	private status;
 	private plantsImages;
+	private plantsPhysico;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -310,6 +311,110 @@ class Plants {
 				type: DataTypes.INTEGER,
 			},
 			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsPhysico = db.define("plants_physicochemical_properties", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			melting_freezing_point: {
+				type: DataTypes.STRING,
+			},
+			boiling_point: {
+				type: DataTypes.STRING,
+			},
+			pka: {
+				type: DataTypes.INTEGER,
+			},
+			ph_maximum_concentration: {
+				type: DataTypes.STRING,
+			},
+			ec: {
+				type: DataTypes.STRING,
+			},
+			moisture: {
+				type: DataTypes.INTEGER,
+			},
+			coefficent_of_expansion: {
+				type: DataTypes.STRING,
+			},
+			porosity: {
+				type: DataTypes.STRING,
+			},
+			density: {
+				type: DataTypes.INTEGER,
+			},
+			flammability: {
+				type: DataTypes.STRING,
+			},
+			thermal_stability: {
+				type: DataTypes.STRING,
+			},
+			viscosity: {
+				type: DataTypes.INTEGER,
+			},
+			gelification_emulsification: {
+				type: DataTypes.STRING,
+			},
+			crystallization: {
+				type: DataTypes.INTEGER,
+			},
+			adhesive_strength: {
+				type: DataTypes.STRING,
+			},
+			cohesive_strength: {
+				type: DataTypes.STRING,
+			},
+			leavening_power: {
+				type: DataTypes.INTEGER,
+			},
+			mic_mlc_microbial: {
+				type: DataTypes.STRING,
+			},
+			oxidation: {
+				type: DataTypes.INTEGER,
+			},
+			compressive_strength: {
+				type: DataTypes.STRING,
+			},
+			tensile_strength: {
+				type: DataTypes.STRING,
+			},
+			shear_resistance: {
+				type: DataTypes.INTEGER,
+			},
+			impact: {
+				type: DataTypes.INTEGER,
+			},
+			others: {
 				type: DataTypes.INTEGER,
 			},
 			created_at: {
@@ -1236,6 +1341,52 @@ class Plants {
 
 			plantsImages = JSON.parse(JSON.stringify(plantsImages));
 			return callback(false, plantsImages)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async updatePhysicoChemicalPlant(plantData, callback: Function): Promise<any>{
+		try {
+			let plantsSet = await this.plantsPhysico.findOne({
+				where:{'plant_id':plantData.plant_id}
+			});
+			console.log(plantsSet);
+			
+			if(plantsSet !== null){
+				delete plantData.created_at;
+				delete plantData.created_by;
+				await this.plantsPhysico.update(plantData,{
+					where:{'plant_id':plantData.plant_id}
+				});
+	
+			}else{
+				delete plantData.updated_at;
+				delete plantData.updated_by;
+				await this.plantsPhysico.create(plantData);
+			}
+
+
+			return callback(false)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true)
+		}
+	}
+
+	public async getPhysicoChemicalDetail(plantId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsPhysico = await this.plantsPhysico.findOne({
+				where:{'plant_id':plantId}
+			});
+
+			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			return callback(false, plantsPhysico)
 
 		} catch (error) {
 			
