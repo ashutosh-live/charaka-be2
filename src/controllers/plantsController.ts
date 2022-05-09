@@ -1,11 +1,12 @@
 import { Request, Response } from 'express';
 import * as moment from 'moment';
+import * as randomstring from 'randomstring';
 import { validationResult } from "express-validator";
 import PlantsValidation from "./validation/plantsValidation";
 import plantsModel from "../models/plantsModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
-
+import s3 from "../helpers/S3";
 class PlantsController {
     private plantsValidation: PlantsValidation;
 
@@ -1294,6 +1295,274 @@ class PlantsController {
         ]
     }
 
+
+    /**
+     * @swagger
+     * /plants/save-files/{plantId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add plants Api
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: formData
+     *         name: images1
+     *         type: file
+     *         required: true
+     *       - in: formData
+     *         name: images2
+     *         type: file
+     *         required: true
+     *       - in: formData
+     *         name: images3
+     *         type: file
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant images uploaded Successfully
+     * 
+     */
+
+    public saveFilesPlant(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let pantId = request.params.plantId
+                        let subFolderName = randomstring.generate({
+                            length: 6,
+                            charset: 'alphabetic'
+                        });
+                        s3.fileUploadOnLocal('uploadPlantDocs', subFolderName, request, response, ['images'], function (err) {
+
+                            if (err) {
+                                return apiResponse.ErrorResponseWithMsg(response, "GEN0000",err);
+                            }else{
+                                s3.uploadFilesS3('plants/images', 'uploadPlantDocs/original', subFolderName, pantId, function (err, docName) {
+                                   if(err){
+                                     return apiResponse.ErrorResponse(response, "PLANT0018");
+
+                                   }else{
+                                    let files = [];
+                                        docName.forEach(function (name, index) {
+                                            files.push({
+                                                "plant_id": request.params.plantId,
+                                                "file_name": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
+                                                "file_path": name,
+                                                "status": 1,
+                                                "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
+                                                "created_by": request.headers.userId  || 0,
+                                                "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                                            });
+                                        });
+
+                                        plantsModel.saveFileData(files, function (error: boolean) {
+
+                                            if (!error) {
+                                                return apiResponse.successResponseWithData(response, "PLANT0016",files);
+                                            }
+                
+                                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                                        })
+                                   }
+                                    
+                                });
+                            }
+                            
+
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/plant-image/{imageId}:
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete plants images by image ID
+     *     parameters:
+     *       - in: path
+     *         name: imageId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description:  Delete plants images by image ID
+     *     responses:
+     *       200:
+     *         description: Plant image Deleted Successfully.
+     * 
+     */
+
+    public deleteImagePlant(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.deleteImagePlant(parseInt(request.params.imageId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "PLANT0019");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+
+    /**
+     * @swagger
+     * /plants/plant-image-list/{plantId}?statusId={statusId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants image list by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: statusId
+     *         schema:
+     *           type: string
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants image list by plant ID
+     *     responses:
+     *       200:
+     *         description: plants images list display Successfully.
+     * 
+     */
+
+    public getImagePlantList(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getImagePlantList(parseInt(request.params.plantId),(request.query.statusId ? request.query.statusId :1) , function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0020",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/plant-image-detail/{imageId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants image detail by image ID
+     *     parameters:
+     *       - in: path
+     *         name: imageId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants image detail by image ID
+     *     responses:
+     *       200:
+     *         description: plants images detail display Successfully.
+     * 
+     */
+
+    public getImagePlantDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getImagePlantDetail(parseInt(request.params.imageId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0021",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

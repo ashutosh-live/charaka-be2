@@ -281,6 +281,49 @@ class Plants {
         }, {
             timestamps: false
         });
+        this.plantsImages = databaseConfig_1.default.define("plants_images", {
+            id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            file_name: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            file_path: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            default: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            status: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            created_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            created_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            updated_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
         this.plants.hasOne(this.plantsTasks, { as: 'plants_task', foreignKey: 'plant_id' });
         this.plantsTasks.belongsTo(this.plants, { foreignKey: 'id' });
         this.status.hasMany(this.plants, { foreignKey: 'id' });
@@ -1001,6 +1044,64 @@ class Plants {
                 let plantsData = yield this.plants.findAll(condition);
                 plantsData = JSON.parse(JSON.stringify(plantsData));
                 return callback(false, plantsData);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    saveFileData(files, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let error = true;
+                let imagesData = yield this.plantsImages.bulkCreate(files);
+                if (imagesData !== null) {
+                    error = false;
+                }
+                return callback(error);
+            }
+            catch (error) {
+                return callback(true);
+            }
+        });
+    }
+    deleteImagePlant(imageId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                console.log(imageId);
+                yield this.plantsImages.update({ status: 2 }, {
+                    where: { 'id': imageId }
+                });
+                return callback(false);
+            }
+            catch (error) {
+                console.log(error);
+                return callback(true);
+            }
+        });
+    }
+    getImagePlantList(plantId, statusId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsImages = yield this.plantsImages.findAll({
+                    where: { 'plant_id': plantId, 'status': statusId }
+                });
+                plantsImages = JSON.parse(JSON.stringify(plantsImages));
+                return callback(false, plantsImages);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    getImagePlantDetail(imageId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsImages = yield this.plantsImages.findOne({
+                    where: { 'id': imageId }
+                });
+                plantsImages = JSON.parse(JSON.stringify(plantsImages));
+                return callback(false, plantsImages);
             }
             catch (error) {
                 return callback(true, error);

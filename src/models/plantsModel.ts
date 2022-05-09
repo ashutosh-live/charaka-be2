@@ -16,6 +16,7 @@ class Plants {
 	private plantsRegions;
 	private plantsFunctionalities;
 	private status;
+	private plantsImages;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -263,6 +264,50 @@ class Plants {
 			},
 			name: {
 				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsImages =  db.define("plants_images", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			file_name: {
+				type: DataTypes.STRING,
+			},
+			file_path: {
+				type: DataTypes.STRING,
+			},
+			default: {
+				type: DataTypes.INTEGER,
 			},
 			status: {
 				type: DataTypes.INTEGER,
@@ -1127,6 +1172,73 @@ class Plants {
 			return callback(false, plantsData)
 
 		}catch(error){
+			return callback(true, error)
+		}
+	}
+
+	public async saveFileData(files, callback: Function): Promise<any> {
+		try {
+			let error = true;
+			
+			let imagesData = await this.plantsImages.bulkCreate(files);
+
+			if(imagesData !== null){
+				error = false;
+			}
+
+			return callback(error)
+
+		} catch (error) {
+			
+			return callback(true)
+		}	
+	}
+
+	public async deleteImagePlant(imageId: number, callback: Function): Promise<any>{
+		try {
+			console.log(imageId);
+			
+			await this.plantsImages.update({status:2},{
+				where:{'id':imageId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true)
+		}
+	}
+
+	public async getImagePlantList(plantId: number,statusId:any, callback: Function): Promise<any>{
+		try {
+
+			let plantsImages = await this.plantsImages.findAll({
+				where:{'plant_id':plantId, 'status':statusId}
+			});
+
+			plantsImages = JSON.parse(JSON.stringify(plantsImages));
+			return callback(false, plantsImages)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getImagePlantDetail(imageId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsImages = await this.plantsImages.findOne({
+				where:{'id':imageId}
+			});
+
+			plantsImages = JSON.parse(JSON.stringify(plantsImages));
+			return callback(false, plantsImages)
+
+		} catch (error) {
+			
 			return callback(true, error)
 		}
 	}

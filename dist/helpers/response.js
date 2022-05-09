@@ -2,6 +2,10 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const responseCode = {
     // General error code
+    'GEN0000': {
+        code: 'GEN0000',
+        msg: ""
+    },
     'GEN0001': {
         code: 'GEN0001',
         msg: "Inavlid Api call"
@@ -168,6 +172,30 @@ const responseCode = {
     'PLANT0015': {
         code: 'PLANT0015',
         msg: 'Plant functionalities Delete Successfully.'
+    },
+    'PLANT0016': {
+        code: 'PLANT0016',
+        msg: 'Plant images uploaded Successfully.'
+    },
+    'PLANT0017': {
+        code: 'PLANT0017',
+        msg: 'invalid image upload.'
+    },
+    'PLANT0018': {
+        code: 'PLANT0018',
+        msg: 'Error occured while uploading file.'
+    },
+    'PLANT0019': {
+        code: 'PLANT0019',
+        msg: 'Plant image Deleted Successfully.'
+    },
+    'PLANT0020': {
+        code: 'PLANT0020',
+        msg: 'plants images list display Successfully.'
+    },
+    'PLANT0021': {
+        code: 'PLANT0021',
+        msg: 'plants images detail display Successfully.'
     },
     'REGION0001': {
         code: 'REGION0001',

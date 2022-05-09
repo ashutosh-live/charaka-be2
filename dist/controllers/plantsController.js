@@ -10,11 +10,13 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const moment = require("moment");
+const randomstring = require("randomstring");
 const express_validator_1 = require("express-validator");
 const plantsValidation_1 = require("./validation/plantsValidation");
 const plantsModel_1 = require("../models/plantsModel");
 const apiResponse_1 = require("../helpers/apiResponse");
 const jwt_1 = require("../middlewares/jwt");
+const S3_1 = require("../helpers/S3");
 class PlantsController {
     constructor() {
         this.plantsValidation = new plantsValidation_1.default();
@@ -1186,6 +1188,248 @@ class PlantsController {
                         plantsModel_1.default.seachTasks(request.query, function (error, data) {
                             if (!error) {
                                 return apiResponse_1.default.successResponseWithData(response, "PLANT0013", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/save-files/{plantId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add plants Api
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: formData
+     *         name: images1
+     *         type: file
+     *         required: true
+     *       - in: formData
+     *         name: images2
+     *         type: file
+     *         required: true
+     *       - in: formData
+     *         name: images3
+     *         type: file
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant images uploaded Successfully
+     *
+     */
+    saveFilesPlant() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        let pantId = request.params.plantId;
+                        let subFolderName = randomstring.generate({
+                            length: 6,
+                            charset: 'alphabetic'
+                        });
+                        S3_1.default.fileUploadOnLocal('uploadPlantDocs', subFolderName, request, response, ['images'], function (err) {
+                            if (err) {
+                                return apiResponse_1.default.ErrorResponseWithMsg(response, "GEN0000", err);
+                            }
+                            else {
+                                S3_1.default.uploadFilesS3('plants/images', 'uploadPlantDocs/original', subFolderName, pantId, function (err, docName) {
+                                    if (err) {
+                                        return apiResponse_1.default.ErrorResponse(response, "PLANT0018");
+                                    }
+                                    else {
+                                        let files = [];
+                                        docName.forEach(function (name, index) {
+                                            files.push({
+                                                "plant_id": request.params.plantId,
+                                                "file_name": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
+                                                "file_path": name,
+                                                "status": 1,
+                                                "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1) ? 1 : 0,
+                                                "created_by": request.headers.userId || 0,
+                                                "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                            });
+                                        });
+                                        plantsModel_1.default.saveFileData(files, function (error) {
+                                            if (!error) {
+                                                return apiResponse_1.default.successResponseWithData(response, "PLANT0016", files);
+                                            }
+                                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                                        });
+                                    }
+                                });
+                            }
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/plant-image/{imageId}:
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete plants images by image ID
+     *     parameters:
+     *       - in: path
+     *         name: imageId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description:  Delete plants images by image ID
+     *     responses:
+     *       200:
+     *         description: Plant image Deleted Successfully.
+     *
+     */
+    deleteImagePlant() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.deleteImagePlant(parseInt(request.params.imageId), function (error) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponse(response, "PLANT0019");
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/plant-image-list/{plantId}?statusId={statusId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants image list by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: statusId
+     *         schema:
+     *           type: string
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants image list by plant ID
+     *     responses:
+     *       200:
+     *         description: plants images list display Successfully.
+     *
+     */
+    getImagePlantList() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getImagePlantList(parseInt(request.params.plantId), (request.query.statusId ? request.query.statusId : 1), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0020", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/plant-image-detail/{imageId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants image detail by image ID
+     *     parameters:
+     *       - in: path
+     *         name: imageId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants image detail by image ID
+     *     responses:
+     *       200:
+     *         description: plants images detail display Successfully.
+     *
+     */
+    getImagePlantDetail() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getImagePlantDetail(parseInt(request.params.imageId), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0021", data);
                             }
                             return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
                         });
