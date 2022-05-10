@@ -205,6 +205,14 @@ const responseCode = {
         code: 'PLANT0022',
         msg: 'plants physico detail display Successfully.'
     },
+    'PLANT0023': {
+        code: 'PLANT0023',
+        msg: 'plants nutrional information detail display Successfully.'
+    },
+    'PLANT0024': {
+        code: 'PLANT0024',
+        msg: 'plants organoleptic detail display Successfully.'
+    },
     'REGION0001': {
         code: 'REGION0001',
         msg: 'Invalid Region Id.'

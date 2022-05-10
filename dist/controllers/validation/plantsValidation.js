@@ -285,7 +285,6 @@ class AddPlants {
         return [
             (0, express_validator_1.body)("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
                 return new Promise(function (resolve, reject) {
-                    console.log(value);
                     plantsModel_1.default.plantIdIsExist(value, function (error, data) {
                         if (!error) {
                             reject(response_1.default['PLANT0007'].msg);
@@ -320,6 +319,65 @@ class AddPlants {
             (0, express_validator_1.body)("shearResistance").optional().isLength({ min: 1, max: 250 }).withMessage("shearResistance less than 250 char."),
             (0, express_validator_1.body)("impact").optional().isLength({ min: 1, max: 250 }).withMessage("impact less than 250 char."),
             (0, express_validator_1.body)("others").optional().isLength({ min: 1, max: 250 }).withMessage("others less than 250 char."),
+        ];
+    }
+    updateNutrionalInformationPlant() {
+        return [
+            (0, express_validator_1.body)("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    plantsModel_1.default.plantIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0007'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("calories").optional().isLength({ min: 1, max: 250 }).withMessage("calories less than 250 char."),
+            (0, express_validator_1.body)("proteins").optional().isLength({ min: 1, max: 250 }).withMessage("proteins less than 250 char."),
+            (0, express_validator_1.body)("netCarbohydrates").optional().isLength({ min: 1, max: 250 }).withMessage("netCarbohydrates less than 250 char."),
+            (0, express_validator_1.body)("freeSugars").optional().isLength({ min: 1, max: 250 }).withMessage("freeSugars less than 250 char."),
+            (0, express_validator_1.body)("sodium").optional().isLength({ min: 1, max: 250 }).withMessage("sodium less than 250 char."),
+            (0, express_validator_1.body)("totalFats").optional().isLength({ min: 1, max: 250 }).withMessage("totalFats less than 250 char."),
+            (0, express_validator_1.body)("saturatedFats").optional().isLength({ min: 1, max: 250 }).withMessage("saturatedFats less than 250 char."),
+            (0, express_validator_1.body)("monoInsaturatedFats").optional().isLength({ min: 1, max: 250 }).withMessage("monoInsaturatedFats less than 250 char."),
+            (0, express_validator_1.body)("polyInsaturatedFats").optional().isLength({ min: 1, max: 250 }).withMessage("polyInsaturatedFats less than 250 char."),
+            (0, express_validator_1.body)("transFats").optional().isLength({ min: 1, max: 250 }).withMessage("transFats less than 250 char."),
+            (0, express_validator_1.body)("cholesterol").optional().isLength({ min: 1, max: 250 }).withMessage("cholesterol less than 250 char."),
+            (0, express_validator_1.body)("totalFiber").optional().isLength({ min: 1, max: 250 }).withMessage("totalFiber less than 250 char."),
+            (0, express_validator_1.body)("solubleFiber").optional().isLength({ min: 1, max: 250 }).withMessage("solubleFiber less than 250 char."),
+            (0, express_validator_1.body)("insolubleFiber").optional().isLength({ min: 1, max: 250 }).withMessage("insolubleFiber less than 250 char."),
+            (0, express_validator_1.body)("vitamins").optional().isLength({ min: 1, max: 250 }).withMessage("vitamins less than 250 char."),
+            (0, express_validator_1.body)("minerals").optional().isLength({ min: 1, max: 250 }).withMessage("minerals less than 250 char.")
+        ];
+    }
+    updateOrganolepticPlant() {
+        return [
+            (0, express_validator_1.body)("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    plantsModel_1.default.plantIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0007'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("formShapeSize").optional().isLength({ min: 1, max: 250 }).withMessage("formShapeSize less than 250 char."),
+            (0, express_validator_1.body)("tastePurgeTrap").optional().isLength({ min: 1, max: 250 }).withMessage("tastePurgeTrap less than 250 char."),
+            (0, express_validator_1.body)("juiciness").optional().isLength({ min: 1, max: 250 }).withMessage("juiciness less than 250 char."),
+            (0, express_validator_1.body)("greasiness").optional().isLength({ min: 1, max: 250 }).withMessage("greasiness less than 250 char."),
+            (0, express_validator_1.body)("texture").optional().isLength({ min: 1, max: 250 }).withMessage("texture less than 250 char."),
+            (0, express_validator_1.body)("hardness").optional().isLength({ min: 1, max: 250 }).withMessage("hardness less than 250 char."),
+            (0, express_validator_1.body)("plasticity").optional().isLength({ min: 1, max: 250 }).withMessage("plasticity less than 250 char."),
+            (0, express_validator_1.body)("elasticity").optional().isLength({ min: 1, max: 250 }).withMessage("elasticity less than 250 char."),
+            (0, express_validator_1.body)("smell").optional().isLength({ min: 1, max: 250 }).withMessage("smell less than 250 char."),
+            (0, express_validator_1.body)("sound").optional().isLength({ min: 1, max: 250 }).withMessage("sound less than 250 char."),
+            (0, express_validator_1.body)("colorAppearance").optional().isLength({ min: 1, max: 250 }).withMessage("colorAppearance less than 250 char.")
         ];
     }
 }

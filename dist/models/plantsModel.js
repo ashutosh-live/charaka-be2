@@ -427,6 +427,149 @@ class Plants {
         }, {
             timestamps: false
         });
+        this.plantsNutrional = databaseConfig_1.default.define("plants_nutrional_properties", {
+            id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            calories: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            proteins: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            net_carbohydrates: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            free_sugars: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            sodium: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            total_fats: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            saturated_fats: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            mono_insaturated_fats: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            poly_insaturated_fats: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            trans_fats: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            cholesterol: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            total_fiber: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            soluble_fiber: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            insoluble_fiber: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            vitamins: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            minerals: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            created_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            created_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            updated_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+        this.plantsOrganoleptic = databaseConfig_1.default.define("plants_organoleptic_sensory_properties", {
+            id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            form_shape_size: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            taste_purge_trap: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            juiciness: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            greasiness: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            texture: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            hardness: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            plasticity: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            elasticity: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            sound: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            smell: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            color_appearance: {
+                type: sequelize_1.DataTypes.STRING,
+            },
+            created_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            created_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            updated_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
         this.plants.hasOne(this.plantsTasks, { as: 'plants_task', foreignKey: 'plant_id' });
         this.plantsTasks.belongsTo(this.plants, { foreignKey: 'id' });
         this.status.hasMany(this.plants, { foreignKey: 'id' });
@@ -1217,7 +1360,6 @@ class Plants {
                 let plantsSet = yield this.plantsPhysico.findOne({
                     where: { 'plant_id': plantData.plant_id }
                 });
-                console.log(plantsSet);
                 if (plantsSet !== null) {
                     delete plantData.created_at;
                     delete plantData.created_by;
@@ -1242,6 +1384,86 @@ class Plants {
         return __awaiter(this, void 0, void 0, function* () {
             try {
                 let plantsPhysico = yield this.plantsPhysico.findOne({
+                    where: { 'plant_id': plantId }
+                });
+                plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+                return callback(false, plantsPhysico);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    updateNutrionalInformationPlant(plantData, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsSet = yield this.plantsNutrional.findOne({
+                    where: { 'plant_id': plantData.plant_id }
+                });
+                if (plantsSet !== null) {
+                    delete plantData.created_at;
+                    delete plantData.created_by;
+                    yield this.plantsNutrional.update(plantData, {
+                        where: { 'plant_id': plantData.plant_id }
+                    });
+                }
+                else {
+                    delete plantData.updated_at;
+                    delete plantData.updated_by;
+                    yield this.plantsNutrional.create(plantData);
+                }
+                return callback(false);
+            }
+            catch (error) {
+                console.log(error);
+                return callback(true);
+            }
+        });
+    }
+    getNutrionalInformationDetail(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsPhysico = yield this.plantsNutrional.findOne({
+                    where: { 'plant_id': plantId }
+                });
+                plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+                return callback(false, plantsPhysico);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    updateOrganolepticPlant(plantData, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsSet = yield this.plantsOrganoleptic.findOne({
+                    where: { 'plant_id': plantData.plant_id }
+                });
+                if (plantsSet !== null) {
+                    delete plantData.created_at;
+                    delete plantData.created_by;
+                    yield this.plantsOrganoleptic.update(plantData, {
+                        where: { 'plant_id': plantData.plant_id }
+                    });
+                }
+                else {
+                    delete plantData.updated_at;
+                    delete plantData.updated_by;
+                    yield this.plantsOrganoleptic.create(plantData);
+                }
+                return callback(false);
+            }
+            catch (error) {
+                console.log(error);
+                return callback(true);
+            }
+        });
+    }
+    getOrganolepticDetail(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsPhysico = yield this.plantsOrganoleptic.findOne({
                     where: { 'plant_id': plantId }
                 });
                 plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));

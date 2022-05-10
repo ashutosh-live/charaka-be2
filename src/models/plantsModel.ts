@@ -18,6 +18,8 @@ class Plants {
 	private status;
 	private plantsImages;
 	private plantsPhysico;
+	private plantsNutrional;
+	private plantsOrganoleptic;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -416,6 +418,151 @@ class Plants {
 			},
 			others: {
 				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsNutrional = db.define("plants_nutrional_properties", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			calories: {
+				type: DataTypes.STRING,
+			},
+			proteins: {
+				type: DataTypes.STRING,
+			},
+			net_carbohydrates: {
+				type: DataTypes.INTEGER,
+			},
+			free_sugars: {
+				type: DataTypes.STRING,
+			},
+			sodium: {
+				type: DataTypes.STRING,
+			},
+			total_fats: {
+				type: DataTypes.INTEGER,
+			},
+			saturated_fats: {
+				type: DataTypes.STRING,
+			},
+			mono_insaturated_fats: {
+				type: DataTypes.STRING,
+			},
+			poly_insaturated_fats: {
+				type: DataTypes.INTEGER,
+			},
+			trans_fats: {
+				type: DataTypes.STRING,
+			},
+			cholesterol: {
+				type: DataTypes.STRING,
+			},
+			total_fiber: {
+				type: DataTypes.INTEGER,
+			},
+			soluble_fiber: {
+				type: DataTypes.STRING,
+			},
+			insoluble_fiber: {
+				type: DataTypes.INTEGER,
+			},
+			vitamins: {
+				type: DataTypes.STRING,
+			},
+			minerals: {
+				type: DataTypes.STRING,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsOrganoleptic = db.define("plants_organoleptic_sensory_properties", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			form_shape_size: {
+				type: DataTypes.STRING,
+			},
+			taste_purge_trap: {
+				type: DataTypes.STRING,
+			},
+			juiciness: {
+				type: DataTypes.INTEGER,
+			},
+			greasiness: {
+				type: DataTypes.STRING,
+			},
+			texture: {
+				type: DataTypes.STRING,
+			},
+			hardness: {
+				type: DataTypes.STRING,
+			},
+			plasticity: {
+				type: DataTypes.STRING,
+			},
+			elasticity: {
+				type: DataTypes.STRING,
+			},
+			sound: {
+				type: DataTypes.STRING,
+			},
+			smell: {
+				type: DataTypes.INTEGER,
+			},
+			color_appearance: {
+				type: DataTypes.STRING,
 			},
 			created_at: {
 				type: DataTypes.DATE,
@@ -1353,7 +1500,6 @@ class Plants {
 			let plantsSet = await this.plantsPhysico.findOne({
 				where:{'plant_id':plantData.plant_id}
 			});
-			console.log(plantsSet);
 			
 			if(plantsSet !== null){
 				delete plantData.created_at;
@@ -1382,6 +1528,96 @@ class Plants {
 		try {
 
 			let plantsPhysico = await this.plantsPhysico.findOne({
+				where:{'plant_id':plantId}
+			});
+
+			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			return callback(false, plantsPhysico)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async updateNutrionalInformationPlant(plantData, callback: Function): Promise<any>{
+		try {
+			let plantsSet = await this.plantsNutrional.findOne({
+				where:{'plant_id':plantData.plant_id}
+			});
+			
+			if(plantsSet !== null){
+				delete plantData.created_at;
+				delete plantData.created_by;
+				await this.plantsNutrional.update(plantData,{
+					where:{'plant_id':plantData.plant_id}
+				});
+	
+			}else{
+				delete plantData.updated_at;
+				delete plantData.updated_by;
+				await this.plantsNutrional.create(plantData);
+			}
+
+
+			return callback(false)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true)
+		}
+	}
+
+	public async getNutrionalInformationDetail(plantId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsPhysico = await this.plantsNutrional.findOne({
+				where:{'plant_id':plantId}
+			});
+
+			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			return callback(false, plantsPhysico)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async updateOrganolepticPlant(plantData, callback: Function): Promise<any>{
+		try {
+			let plantsSet = await this.plantsOrganoleptic.findOne({
+				where:{'plant_id':plantData.plant_id}
+			});
+			
+			if(plantsSet !== null){
+				delete plantData.created_at;
+				delete plantData.created_by;
+				await this.plantsOrganoleptic.update(plantData,{
+					where:{'plant_id':plantData.plant_id}
+				});
+	
+			}else{
+				delete plantData.updated_at;
+				delete plantData.updated_by;
+				await this.plantsOrganoleptic.create(plantData);
+			}
+
+
+			return callback(false)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true)
+		}
+	}
+
+	public async getOrganolepticDetail(plantId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsPhysico = await this.plantsOrganoleptic.findOne({
 				where:{'plant_id':plantId}
 			});
 

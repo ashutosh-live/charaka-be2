@@ -1768,6 +1768,352 @@ class PlantsController {
         ]
     }
 
+
+    /**
+     * @swagger
+     * /plants/nutrional-information:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update nutrional information
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             calories:
+     *               type: string
+     *             proteins:
+     *               type: string
+     *             netCarbohydrates:
+     *               type: string
+     *             freeSugars:
+     *               type: string
+     *             sodium:
+     *               type: string
+     *             totalFats:
+     *               type: string
+     *             saturatedFats:
+     *               type: string
+     *             monoInsaturatedFats:
+     *               type: string
+     *             polyInsaturatedFats:
+     *               type: string
+     *             transFats:
+     *               type: string
+     *             cholesterol:
+     *               type: string
+     *             totalFiber:
+     *               type: string
+     *             solubleFiber:
+     *               type: string
+     *             insolubleFiber:
+     *               type: string
+     *             vitamins:
+     *               type: string
+     *             minerals:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Data updated Successfully
+     * 
+     */
+
+    public updateNutrionalInformationPlant(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updateNutrionalInformationPlant(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData: {[k:string]:any} ={
+                            plant_id: request.body.plantId ? request.body.plantId : 0,
+                            updated_by: request.headers.userId,
+                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            created_by: request.headers.userId,
+                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        request.body.calories ? plantData.calories = request.body.calories : null;
+                        request.body.proteins ? plantData.proteins = request.body.proteins : null;
+                        request.body.netCarbohydrates ? plantData.net_carbohydrates = request.body.netCarbohydrates : null;
+                        request.body.freeSugars ? plantData.free_sugars = request.body.freeSugars : null;
+                        request.body.sodium ? plantData.sodium = request.body.sodium : null;
+                        request.body.totalFats ? plantData.total_fats = request.body.totalFats : null;
+
+                        request.body.saturatedFats ? plantData.saturated_fats = request.body.saturatedFats : null;
+                        request.body.monoInsaturatedFats ? plantData.mono_insaturated_fats = request.body.monoInsaturatedFats : null;
+
+                        request.body.polyInsaturatedFats ? plantData.poly_insaturated_fats = request.body.polyInsaturatedFats : null;
+
+                        request.body.transFats ? plantData.trans_fats = request.body.transFats : null;
+                        request.body.cholesterol ? plantData.cholesterol = request.body.cholesterol : null;
+                        request.body.totalFiber ? plantData.total_fiber = request.body.totalFiber : null;
+
+                        request.body.solubleFiber ? plantData.soluble_fiber = request.body.solubleFiber : null;
+
+                        request.body.insolubleFiber ? plantData.insoluble_fiber = request.body.insolubleFiber : null;
+                        request.body.vitamins ? plantData.vitamins = request.body.vitamins : null;
+
+                        request.body.minerals ? plantData.minerals = request.body.minerals : null;
+
+
+                        plantsModel.updateNutrionalInformationPlant(plantData, function (error: boolean,data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/get-nutrional-information-detail/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants nutrional information detail by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants nutrional information detail by plant ID
+     *     responses:
+     *       200:
+     *         description: plants nutrional information detail display Successfully.
+     * 
+     */
+
+    public getNutrionalInformationDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getNutrionalInformationDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0023",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/organoleptic:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update organoleptic
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             formShapeSize:
+     *               type: string
+     *             tastePurgeTrap:
+     *               type: string
+     *             juiciness:
+     *               type: string
+     *             greasiness:
+     *               type: string
+     *             texture:
+     *               type: string
+     *             hardness:
+     *               type: string
+     *             plasticity:
+     *               type: string
+     *             elasticity:
+     *               type: string
+     *             smell:
+     *               type: string
+     *             sound:
+     *               type: string
+     *             colorAppearance:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Data updated Successfully
+     * 
+     */
+
+    public updateOrganolepticPlant(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updateOrganolepticPlant(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData: {[k:string]:any} ={
+                            plant_id: request.body.plantId ? request.body.plantId : 0,
+                            updated_by: request.headers.userId,
+                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            created_by: request.headers.userId,
+                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        request.body.formShapeSize ? plantData.form_shape_size = request.body.formShapeSize : null;
+                        request.body.tastePurgeTrap ? plantData.taste_purge_trap = request.body.tastePurgeTrap : null;
+                        request.body.juiciness ? plantData.juiciness = request.body.juiciness : null;
+                        request.body.greasiness ? plantData.greasiness = request.body.greasiness : null;
+                        request.body.texture ? plantData.texture = request.body.texture : null;
+                        request.body.hardness ? plantData.hardness = request.body.hardness : null;
+
+                        request.body.plasticity ? plantData.plasticity = request.body.plasticity : null;
+                        request.body.elasticity ? plantData.elasticity = request.body.elasticity : null;
+
+                        request.body.smell ? plantData.smell = request.body.smell : null;
+
+                        request.body.sound ? plantData.sound = request.body.sound : null;
+                        request.body.colorAppearance ? plantData.color_appearance = request.body.colorAppearance : null;
+
+                        plantsModel.updateOrganolepticPlant(plantData, function (error: boolean,data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/get-organoleptic-detail/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants organoleptic detail by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants organoleptic detail by plant ID
+     *     responses:
+     *       200:
+     *         description: plants organoleptic detail display Successfully.
+     * 
+     */
+
+    public getOrganolepticDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getOrganolepticDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0024",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 }
 
 export default PlantsController;
