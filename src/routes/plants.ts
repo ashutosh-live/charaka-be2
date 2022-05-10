@@ -39,19 +39,19 @@ class Plants {
         this.router.get("/get-regions-list/:plantId",this.plantsController.getPlantRegionsList());
         this.router.get("/get-regions-detail/:plantRegionId",this.plantsController.getPlantRegionsDetail());
 
-        // this.router.post("/add-product-categories",this.plantsController.addPlantProductCat());
+        this.router.post("/add-product-categories",this.plantsController.addPlantProductCat());
         // this.router.put("/update-product-categories/:plantProductCatId",this.plantsController.updatePlantProductCat());
-        // this.router.get("/get-product-categories-list/:plantId",this.plantsController.getPlantProductCatList());
-        // this.router.get("/get-product-categories-detail/:plantProductCatId",this.plantsController.getProductCatDetail());
-        // this.router.delete("/product-categories/:plantProductCatId",this.plantsController.deleteProductCatByid());
-        // this.router.delete("/all-product-categories/:plantId",this.plantsController.deleteProductCat());
+        this.router.get("/get-product-categories-list/:plantId",this.plantsController.getPlantProductCatList());
+        this.router.get("/get-product-categories-detail/:plantProductCatId",this.plantsController.getProductCatDetail());
+        this.router.delete("/product-categories/:plantProductCatId",this.plantsController.deleteProductCatByid());
+        this.router.delete("/all-product-categories/:plantId",this.plantsController.deleteProductCat());
 
-        // this.router.post("/add-food-categories",this.plantsController.addPlantFoodCat());
+        this.router.post("/add-food-categories",this.plantsController.addPlantFoodCat());
         // this.router.put("/update-food-categories/:plantFoodCatId",this.plantsController.updatePlantFoodCat());
-        // this.router.get("/get-food-categories-list/:plantId",this.plantsController.getPlantFoodCatList());
-        // this.router.get("/get-food-categories-detail/:plantFoodCatId",this.plantsController.getFoodCatDetail());
-        // this.router.delete("/food-categories/:plantFoodCatId",this.plantsController.deleteFoodCatByid());
-        // this.router.delete("/all-food-categories/:plantId",this.plantsController.deleteFoodCat());
+        this.router.get("/get-food-categories-list/:plantId",this.plantsController.getPlantFoodCatList());
+        this.router.get("/get-food-categories-detail/:plantFoodCatId",this.plantsController.getFoodCatDetail());
+        this.router.delete("/food-categories/:plantFoodCatId",this.plantsController.deleteFoodCatByid());
+        this.router.delete("/all-food-categories/:plantId",this.plantsController.deleteFoodCat());
 
         this.router.put("/physico-chemical",this.plantsController.updatePhysicoChemicalPlant());
         this.router.get("/get-physico-chemical-detail/:plantId",this.plantsController.getPhysicoChemicalDetail());

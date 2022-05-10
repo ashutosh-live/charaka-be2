@@ -213,6 +213,34 @@ const responseCode = {
         code: 'PLANT0024',
         msg: 'plants organoleptic detail display Successfully.'
     },
+    'PLANT0025': {
+        code: 'PLANT0025',
+        msg: 'Plant product categories save Successfully.'
+    },
+    'PLANT0026': {
+        code: 'PLANT0026',
+        msg: 'Invalid plant category Id.'
+    },
+    'PLANT0027': {
+        code: 'PLANT0027',
+        msg: 'plants product categories display Successfully.'
+    },
+    'PLANT0028': {
+        code: 'PLANT0028',
+        msg: 'Plant product categories Delete Successfully.'
+    },
+    'PLANT0029': {
+        code: 'PLANT0029',
+        msg: 'Plant food categories save Successfully.'
+    },
+    'PLANT0030': {
+        code: 'PLANT0030',
+        msg: 'Plant food categories display Successfully.'
+    },
+    'PLANT0031': {
+        code: 'PLANT0031',
+        msg: 'Plant food categories Delete Successfully.'
+    },
     'REGION0001': {
         code: 'REGION0001',
         msg: 'Invalid Region Id.'

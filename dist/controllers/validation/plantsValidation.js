@@ -8,6 +8,7 @@ const userModel_1 = require("../../models/userModel");
 const researchStagesModel_1 = require("../../models/researchStagesModel");
 const regionModel_1 = require("../../models/regionModel");
 const functionalityModel_1 = require("../../models/functionalityModel");
+const productCategoryModel_1 = require("../../models/productCategoryModel");
 // valication for registation request
 class AddPlants {
     addPlants() {
@@ -378,6 +379,62 @@ class AddPlants {
             (0, express_validator_1.body)("smell").optional().isLength({ min: 1, max: 250 }).withMessage("smell less than 250 char."),
             (0, express_validator_1.body)("sound").optional().isLength({ min: 1, max: 250 }).withMessage("sound less than 250 char."),
             (0, express_validator_1.body)("colorAppearance").optional().isLength({ min: 1, max: 250 }).withMessage("colorAppearance less than 250 char.")
+        ];
+    }
+    addPlantProductCat() {
+        return [
+            (0, express_validator_1.body)("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    plantsModel_1.default.plantIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0007'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("productCategoryId").isNumeric().withMessage("product Category Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    productCategoryModel_1.default.productCategoryIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0026'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+        ];
+    }
+    addPlantFoodCat() {
+        return [
+            (0, express_validator_1.body)("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    plantsModel_1.default.plantIdIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['PLANT0007'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            (0, express_validator_1.body)("foodCategoryId").isNumeric().withMessage("Invalid Food Category.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    foodCategoryModel_1.default.foodCategoryIsExist(value, function (error, data) {
+                        if (!error) {
+                            reject(response_1.default['VAL0007'].msg);
+                        }
+                        else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
         ];
     }
 }

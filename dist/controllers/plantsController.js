@@ -1936,5 +1936,527 @@ class PlantsController {
             })
         ];
     }
+    /**
+     * @swagger
+     * /plants/add-product-categories:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add plants product categories
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - productCategoryId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             productCategoryId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant product categories save Successfully
+     *
+     */
+    addPlantProductCat() {
+        return [
+            jwt_1.authenticateJWT,
+            this.plantsValidation.addPlantProductCat(),
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        let plantData = {
+                            plantId: request.body.plantId,
+                            productCategoryId: request.body.productCategoryId,
+                            status: 1,
+                            createdBy: request.headers.userId,
+                            createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                        };
+                        plantsModel_1.default.addPlantProductCat(plantData, function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0025", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/get-product-categories-list/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants product categories by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants product categories by plant ID
+     *     responses:
+     *       200:
+     *         description: plants product categories display Successfully.
+     *
+     */
+    getPlantProductCatList() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getPlantProductCatList(parseInt(request.params.plantId), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0027", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/get-product-categories-detail/{plantProductCatId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants product categories detail by plant categories ID
+     *     parameters:
+     *       - in: path
+     *         name: plantProductCatId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants product categories detail by plant categories ID
+     *     responses:
+     *       200:
+     *         description: plants product categories display Successfully.
+     *
+     */
+    getProductCatDetail() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getProductCatDetail(parseInt(request.params.plantProductCatId), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0027", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/product-categories/{plantProductCatId}:
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete plants product categories by plant categories ID
+     *     parameters:
+     *       - in: path
+     *         name: plantProductCatId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete plants product categories by plant categories ID
+     *     responses:
+     *       200:
+     *         description: Plant product categories Delete Successfully.
+     *
+     */
+    deleteProductCatByid() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.deleteProductCatByid(parseInt(request.params.plantProductCatId), function (error) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponse(response, "PLANT0028");
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/all-product-categories/{plantId}:
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete all plants product categories by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete all plants product categories by plant ID
+     *     responses:
+     *       200:
+     *         description: Plant product categories Delete Successfully.
+     *
+     */
+    deleteProductCat() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.deleteProductCat(parseInt(request.params.plantId), function (error) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponse(response, "PLANT0028");
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/add-food-categories:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add plants food categories
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - foodCategoryId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             foodCategoryId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant food categories save Successfully
+     *
+     */
+    addPlantFoodCat() {
+        return [
+            jwt_1.authenticateJWT,
+            this.plantsValidation.addPlantFoodCat(),
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        let plantData = {
+                            plantId: request.body.plantId,
+                            foodCategoryId: request.body.foodCategoryId,
+                            status: 1,
+                            createdBy: request.headers.userId,
+                            createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                        };
+                        plantsModel_1.default.addPlantFoodCat(plantData, function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0029", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/get-food-categories-list/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants food categories by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a food product categories by plant ID
+     *     responses:
+     *       200:
+     *         description: plants food categories display Successfully.
+     *
+     */
+    getPlantFoodCatList() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getPlantFoodCatList(parseInt(request.params.plantId), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0030", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/get-food-categories-detail/{plantFoodCatId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants food categories detail by plant categories ID
+     *     parameters:
+     *       - in: path
+     *         name: plantFoodCatId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants food categories detail by plant categories ID
+     *     responses:
+     *       200:
+     *         description: plants food categories display Successfully.
+     *
+     */
+    getFoodCatDetail() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.getFoodCatDetail(parseInt(request.params.plantFoodCatId), function (error, data) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponseWithData(response, "PLANT0030", data);
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/food-categories/{plantFoodCatId}:
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete plants food categories by plant categories ID
+     *     parameters:
+     *       - in: path
+     *         name: plantFoodCatId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete plants food categories by plant categories ID
+     *     responses:
+     *       200:
+     *         description: Plant food categories Delete Successfully.
+     *
+     */
+    deleteFoodCatByid() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.deleteFoodCatByid(parseInt(request.params.plantFoodCatId), function (error) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponse(response, "PLANT0031");
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
+    /**
+     * @swagger
+     * /plants/all-food-categories/{plantId}:
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete all plants food categories by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete all food product categories by plant ID
+     *     responses:
+     *       200:
+     *         description: Plant Food categories Delete Successfully.
+     *
+     */
+    deleteFoodCat() {
+        return [
+            jwt_1.authenticateJWT,
+            (request, response) => __awaiter(this, void 0, void 0, function* () {
+                try {
+                    const errors = (0, express_validator_1.validationResult)(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse_1.default.validationErrorWithData(response, "GEN0003", errors.array());
+                    }
+                    else {
+                        plantsModel_1.default.deleteFoodCat(parseInt(request.params.plantId), function (error) {
+                            if (!error) {
+                                return apiResponse_1.default.successResponse(response, "PLANT0031");
+                            }
+                            return apiResponse_1.default.unauthorizedResponse(response, "PLANT0002");
+                        });
+                    }
+                }
+                catch (err) {
+                    return apiResponse_1.default.ErrorResponse(response, "GEN0004");
+                }
+            })
+        ];
+    }
 }
 exports.default = PlantsController;

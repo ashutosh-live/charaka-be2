@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddPlant, UpdatePlant,AddFunctionalities,UpdateFunctionalities } from '../interface/plant';
+import { AddPlant, UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat, PlantFoodCat } from '../interface/plant';
 import { addPlantRegions } from '../interface/region';
 import foodCategoryModel from './foodCategoryModel';
 import * as moment from 'moment';
@@ -20,6 +20,8 @@ class Plants {
 	private plantsPhysico;
 	private plantsNutrional;
 	private plantsOrganoleptic;
+	private plantsCat;
+	private plantsFoodCategories;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -577,6 +579,81 @@ class Plants {
 				type: DataTypes.DATE,
 				allowNull: false,
 				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsCat = db.define("plants_product_categories", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+			},
+			product_category_id: {
+				type: DataTypes.INTEGER,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsFoodCategories = db.define("plants_food_categories", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			food_category_id: {
+				type: DataTypes.INTEGER,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
 			},
 			updated_by: {
 				type: DataTypes.INTEGER,
@@ -1627,6 +1704,186 @@ class Plants {
 		} catch (error) {
 			
 			return callback(true, error)
+		}
+	}
+
+	public async addPlantProductCat(plantSet:PlantProductCat, callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			
+			let dbSet = {
+				plant_id: plantSet.plantId,
+				product_category_id: plantSet.productCategoryId,
+				status: plantSet.status,
+				created_by: plantSet.createdBy,
+				created_at: plantSet.createdAt
+			}
+
+			let plantData = await this.plantsCat.create(dbSet);
+
+			if (plantData.id) {
+				error = false;
+			}
+			
+			return callback(error,plantData.id)
+
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getPlantProductCatList(plantId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsCat = await this.plantsCat.findAll({
+				where:{'plant_id':plantId}
+			});
+
+			plantsCat = JSON.parse(JSON.stringify(plantsCat));
+			return callback(false, plantsCat)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getProductCatDetail(plantProductCatId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsCat = await this.plantsCat.findOne({
+				where:{'id':plantProductCatId}
+			});
+
+			plantsCat = JSON.parse(JSON.stringify(plantsCat));
+			return callback(false, plantsCat)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async deleteProductCatByid(plantProductCatId: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.plantsCat.destroy({
+				where:{'id':plantProductCatId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			
+			return callback(true)
+		}
+	}
+
+	public async deleteProductCat(plantId: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.plantsCat.destroy({
+				where:{'plant_id':plantId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			
+			return callback(true)
+		}
+	}
+
+	public async addPlantFoodCat(plantSet:PlantFoodCat, callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			
+			let dbSet = {
+				plant_id: plantSet.plantId,
+				food_category_id: plantSet.foodCategoryId,
+				status: plantSet.status,
+				created_by: plantSet.createdBy,
+				created_at: plantSet.createdAt
+			}
+
+			let plantData = await this.plantsFoodCategories.create(dbSet);
+
+			if (plantData.id) {
+				error = false;
+			}
+			
+			return callback(error,plantData.id)
+
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getPlantFoodCatList(plantId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsCat = await this.plantsFoodCategories.findAll({
+				where:{'plant_id':plantId}
+			});
+
+			plantsCat = JSON.parse(JSON.stringify(plantsCat));
+			return callback(false, plantsCat)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getFoodCatDetail(plantFoodCatId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsCat = await this.plantsFoodCategories.findOne({
+				where:{'id':plantFoodCatId}
+			});
+
+			plantsCat = JSON.parse(JSON.stringify(plantsCat));
+			return callback(false, plantsCat)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async deleteFoodCatByid(plantFoodCatId: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.plantsFoodCategories.destroy({
+				where:{'id':plantFoodCatId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			
+			return callback(true)
+		}
+	}
+
+	public async deleteFoodCat(plantId: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.plantsFoodCategories.destroy({
+				where:{'plant_id':plantId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			
+			return callback(true)
 		}
 	}
 }

@@ -6,6 +6,7 @@ import userModel from  "../../models/userModel";
 import researchStagesModel from  "../../models/researchStagesModel";
 import regionModel from '../../models/regionModel';
 import functionalityModel from '../../models/functionalityModel';
+import productCategoryModel from '../../models/productCategoryModel';
 
 // valication for registation request
 
@@ -391,6 +392,63 @@ class AddPlants {
 			body("smell").optional().isLength({ min: 1, max:250 }).withMessage("smell less than 250 char."),
 			body("sound").optional().isLength({ min: 1, max:250 }).withMessage("sound less than 250 char."),
 			body("colorAppearance").optional().isLength({ min: 1, max:250 }).withMessage("colorAppearance less than 250 char.")
+		]
+	}
+
+	public addPlantProductCat(){
+		return[
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					
+					plantsModel.plantIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("productCategoryId").isNumeric().withMessage("product Category Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					
+					productCategoryModel.productCategoryIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0026'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+		]
+	}
+
+	public addPlantFoodCat(){
+		return[
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					
+					plantsModel.plantIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("foodCategoryId").isNumeric().withMessage("Invalid Food Category.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					foodCategoryModel.foodCategoryIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['VAL0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
 		]
 	}
 }

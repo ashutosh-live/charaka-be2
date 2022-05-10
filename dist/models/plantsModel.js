@@ -570,6 +570,79 @@ class Plants {
         }, {
             timestamps: false
         });
+        this.plantsCat = databaseConfig_1.default.define("plants_product_categories", {
+            id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            product_category_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            status: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            created_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            created_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            updated_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+        this.plantsFoodCategories = databaseConfig_1.default.define("plants_food_categories", {
+            id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false
+            },
+            food_category_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+            status: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 0
+            },
+            created_at: {
+                type: sequelize_1.DataTypes.DATE,
+                allowNull: false,
+                defaultValue: sequelize_1.DataTypes.NOW
+            },
+            created_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: sequelize_1.DataTypes.DATE
+            },
+            updated_by: {
+                type: sequelize_1.DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
         this.plants.hasOne(this.plantsTasks, { as: 'plants_task', foreignKey: 'plant_id' });
         this.plantsTasks.belongsTo(this.plants, { foreignKey: 'id' });
         this.status.hasMany(this.plants, { foreignKey: 'id' });
@@ -1471,6 +1544,158 @@ class Plants {
             }
             catch (error) {
                 return callback(true, error);
+            }
+        });
+    }
+    addPlantProductCat(plantSet, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let error = true;
+                let dbSet = {
+                    plant_id: plantSet.plantId,
+                    product_category_id: plantSet.productCategoryId,
+                    status: plantSet.status,
+                    created_by: plantSet.createdBy,
+                    created_at: plantSet.createdAt
+                };
+                let plantData = yield this.plantsCat.create(dbSet);
+                if (plantData.id) {
+                    error = false;
+                }
+                return callback(error, plantData.id);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    getPlantProductCatList(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsCat = yield this.plantsCat.findAll({
+                    where: { 'plant_id': plantId }
+                });
+                plantsCat = JSON.parse(JSON.stringify(plantsCat));
+                return callback(false, plantsCat);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    getProductCatDetail(plantProductCatId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsCat = yield this.plantsCat.findOne({
+                    where: { 'id': plantProductCatId }
+                });
+                plantsCat = JSON.parse(JSON.stringify(plantsCat));
+                return callback(false, plantsCat);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    deleteProductCatByid(plantProductCatId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                yield this.plantsCat.destroy({
+                    where: { 'id': plantProductCatId }
+                });
+                return callback(false);
+            }
+            catch (error) {
+                return callback(true);
+            }
+        });
+    }
+    deleteProductCat(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                yield this.plantsCat.destroy({
+                    where: { 'plant_id': plantId }
+                });
+                return callback(false);
+            }
+            catch (error) {
+                return callback(true);
+            }
+        });
+    }
+    addPlantFoodCat(plantSet, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let error = true;
+                let dbSet = {
+                    plant_id: plantSet.plantId,
+                    food_category_id: plantSet.foodCategoryId,
+                    status: plantSet.status,
+                    created_by: plantSet.createdBy,
+                    created_at: plantSet.createdAt
+                };
+                let plantData = yield this.plantsFoodCategories.create(dbSet);
+                if (plantData.id) {
+                    error = false;
+                }
+                return callback(error, plantData.id);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    getPlantFoodCatList(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsCat = yield this.plantsFoodCategories.findAll({
+                    where: { 'plant_id': plantId }
+                });
+                plantsCat = JSON.parse(JSON.stringify(plantsCat));
+                return callback(false, plantsCat);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    getFoodCatDetail(plantFoodCatId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                let plantsCat = yield this.plantsFoodCategories.findOne({
+                    where: { 'id': plantFoodCatId }
+                });
+                plantsCat = JSON.parse(JSON.stringify(plantsCat));
+                return callback(false, plantsCat);
+            }
+            catch (error) {
+                return callback(true, error);
+            }
+        });
+    }
+    deleteFoodCatByid(plantFoodCatId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                yield this.plantsFoodCategories.destroy({
+                    where: { 'id': plantFoodCatId }
+                });
+                return callback(false);
+            }
+            catch (error) {
+                return callback(true);
+            }
+        });
+    }
+    deleteFoodCat(plantId, callback) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                yield this.plantsFoodCategories.destroy({
+                    where: { 'plant_id': plantId }
+                });
+                return callback(false);
+            }
+            catch (error) {
+                return callback(true);
             }
         });
     }
