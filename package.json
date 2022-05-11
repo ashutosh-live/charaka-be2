@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "sync": "npx typesync",
     "build": "tsc",
-    "ts-dev": "ts-node ./src/server.ts",
+    "ts-dev": "nodemon ./src/server.ts",
     "start": "node ./dist/server.js",
     "js-dev": "nodemon ./dist/server.js",
     "prod": "npm run build && npm run start"
@@ -53,7 +53,8 @@
     "moment": "^2.29.2",
     "morgan": "^1.10.0",
     "mysql2": "^2.3.3",
-    "nodemailer": "^6.7.3",
+    "nodemailer": "^6.7.5",
+    "otp-generator": "^4.0.0",
     "sequelize": "^6.18.0",
     "swagger-jsdoc": "^6.2.0",
     "swagger-ui-express": "^4.3.0",
