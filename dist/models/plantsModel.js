@@ -1302,7 +1302,7 @@ class Plants {
         return __awaiter(this, void 0, void 0, function* () {
             try {
                 let check = false;
-                let queryObject = { id: id, status: 1 };
+                let queryObject = { id: id };
                 let categoryData = yield this.status.findOne({
                     where: queryObject
                 });

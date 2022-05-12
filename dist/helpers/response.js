@@ -30,6 +30,10 @@ const responseCode = {
         code: 'GEN0006',
         msg: 'Data Updated successfully'
     },
+    'GEN0007': {
+        code: 'GEN0007',
+        msg: 'Action Failed.'
+    },
     // validation error code
     'VAL0001': {
         code: 'VAL0001',
@@ -240,6 +244,42 @@ const responseCode = {
     'PLANT0031': {
         code: 'PLANT0031',
         msg: 'Plant food categories Delete Successfully.'
+    },
+    'ADTIVE0001': {
+        code: 'ADTIVE0001',
+        msg: 'Additive save Successfully.'
+    },
+    'ADTIVE0002': {
+        code: 'ADTIVE0002',
+        msg: 'Additive updated Successfully.'
+    },
+    'ADTIVE0003': {
+        code: 'ADTIVE0003',
+        msg: 'Get additives detail Successfully.'
+    },
+    'ADTIVE0004': {
+        code: 'ADTIVE0004',
+        msg: 'Get additives list Successfully.'
+    },
+    'ADTIVE0005': {
+        code: 'ADTIVE0005',
+        msg: 'Task save Successfully.'
+    },
+    'ADTIVE0006': {
+        code: 'ADTIVE0006',
+        msg: 'Invalid status id.'
+    },
+    'ADTIVE0007': {
+        code: 'ADTIVE0007',
+        msg: 'Invalid additive id.'
+    },
+    'ADTIVE0008': {
+        code: 'ADTIVE0008',
+        msg: 'Additive task detail Successfully.'
+    },
+    'ADTIVE0009': {
+        code: 'ADTIVE0009',
+        msg: 'Additive Task Delete Successfully.'
     },
     'REGION0001': {
         code: 'REGION0001',

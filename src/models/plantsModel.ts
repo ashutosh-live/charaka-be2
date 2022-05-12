@@ -1430,7 +1430,7 @@ class Plants {
 	public async plantStatusIdIsExist(id: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			let queryObject = { id: id ,status:1};
+			let queryObject = { id: id };
 
 
 			let categoryData = await this.status.findOne({

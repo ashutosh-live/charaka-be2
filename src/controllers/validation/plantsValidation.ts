@@ -291,7 +291,7 @@ class AddPlants {
 		]
 	}
 
-	updatePhysicoChemicalPlant(){
+	public updatePhysicoChemicalPlant(){
 		return[
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
