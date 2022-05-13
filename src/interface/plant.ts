@@ -1,3 +1,48 @@
+interface AddFunctionalities{
+    plantId:number | any,
+    functionalityId:number | any,
+    explanation?:string,
+    bioActiveCompounds?:string,
+    comment?: string,
+    editableParts?: string,
+    source?: string,
+    sourceId?: number,
+    sourceLink?: string,
+    createdBy: number|any,
+    createdAt: string
+}
+
+interface PlantProductCat{
+    plantId: number|string,
+    productCategoryId: number|string,
+    status: number,
+    createdBy: number|any,
+    createdAt: string
+}
+
+
+interface PlantFoodCat{
+    plantId: number|string,
+    foodCategoryId: number|string,
+    status: number,
+    createdBy: number|any,
+    createdAt: string
+}
+
+interface UpdateFunctionalities{
+    plantFunctionalitiesId: number|any,
+    plantId?:number | any,
+    functionalityId?:number | any,
+    explanation?:string,
+    bioActiveCompounds?:string,
+    comment?: string,
+    editableParts?: string,
+    source?: string,
+    sourceId?: number,
+    sourceLink?: string,
+    updatedBy: number|any,
+    updatedAt: string
+}
 
 interface AddPlant{
     commonName: string,
@@ -42,4 +87,4 @@ interface PlantMapWithFoodCat{
     createdAt: string
 }
 
-export {AddPlant,PlantMapWithFoodCat,UpdatePlant};
+export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat};

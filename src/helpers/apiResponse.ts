@@ -31,6 +31,15 @@ class ApiResponse {
 		};
 		return res.status(500).json(data);
 	};
+
+	public ErrorResponseWithMsg (res, code, msg): Promise<Response> {
+		var data = {
+			status: false,
+			code: code,
+			message: msg
+		};
+		return res.status(500).json(data);
+	};
 	
 	public notFoundResponse (res, code): Promise<Response> {
 		var data = {

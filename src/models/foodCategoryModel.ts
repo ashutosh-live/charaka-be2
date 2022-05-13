@@ -1,11 +1,13 @@
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import { PlantMapWithFoodCat } from '../interface/plant';
+import { AdditivesMapWithFoodCat } from '../interface/additives';
 
 class FoodCategory {
 
 	private foodCategory;
 	private plantsFoodCategories;
+	private additivesFoodCategories;
 
 	constructor() {
 		this.foodCategory = db.define("food_categories", {
@@ -84,6 +86,44 @@ class FoodCategory {
 				timestamps: false
 		});
 
+		this.additivesFoodCategories = db.define("additives_food_categories", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			additive_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			food_category_id: {
+				type: DataTypes.INTEGER,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
 	}
 
 
@@ -117,7 +157,31 @@ class FoodCategory {
 			}
 
 
-			const mapId = await this.plantsFoodCategories.create({plant_id:data.plantId,food_category_id:data.foodCategoryId,created_by: data.createdBy,created_at: data.createdAt});
+			const mapId = await this.plantsFoodCategories.create({plant_id:data.plantId,food_category_id:data.foodCategoryId, status:1,created_by: data.createdBy,created_at: data.createdAt});
+
+			if(mapId.id){
+				error = false;	
+			}
+			return callback(error,null);
+
+		} catch (error) {
+			
+			return callback(true,error)
+		}
+	}
+
+
+	public async additivesMapWithFoodCat(data: AdditivesMapWithFoodCat, callback: Function) : Promise<any>{
+		try {
+			let error = true;
+			let foodCategoryExist = await this.foodCategory.findOne({where: {id:data.foodCategoryId, status:1} });
+
+			if(foodCategoryExist === null){
+				return callback(error,'VAL0007')
+			}
+
+
+			const mapId = await this.additivesFoodCategories.create({additive_id:data.additivesId,food_category_id:data.foodCategoryId,status:1,created_by: data.createdBy,created_at: data.createdAt});
 
 			if(mapId.id){
 				error = false;	
