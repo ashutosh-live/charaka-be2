@@ -27,7 +27,7 @@ class Additives {
         this.router.get("/get-task-detail/:additiveId",this.additivesController.getAdditiveTaskDetail());
         this.router.delete("/task/:additiveTaskId",this.additivesController.deleteAdditiveTaskByid());
         // this.router.delete("/all-task/:plantId",this.plantsController.deletePlantTask());
-        // this.router.get("/search",this.plantsController.seachPlants());
+        this.router.get("/search",this.additivesController.seachAdditives());
 
 
         // this.router.post("/add-regions",this.plantsController.addPlantRegions());

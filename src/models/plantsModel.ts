@@ -1459,21 +1459,9 @@ class Plants {
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
-					[Sequelize.col('statusTable.name'),'plantStatusName'],
-					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
-					[Sequelize.col('plants_task.comment'), 'comment'],
-					[Sequelize.col('plants_task.due_date'), 'dueDate'],
-					[Sequelize.col('plants_task.status'), 'taskStatus'],
-					[Sequelize.col('plants_task.created_by'), 'taskCreatedBy'],
-					[Sequelize.col('plants_task.created_at'), 'taskCreatedAt'],
-					[Sequelize.col('plants_task.updated_by'), 'taskUpdatedAt']
+					[Sequelize.col('statusTable.name'),'plantStatusName']
 				],
 				include: [{
-					model: this.plantsTasks,
-					as:'plants_task',
-					attributes:[],
-					required:true
-				},{
 					model: this.status,
 					as:"statusTable",
 					attributes:[],

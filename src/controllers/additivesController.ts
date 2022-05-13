@@ -182,7 +182,7 @@ class PlantsController {
      * /additives/detail/{additiveId}:
      *   get:
      *     tags:
-     *       - AdditiveController
+     *       - AdditivesController
      *     summary: Get a additives detail by additive ID
      *     parameters:
      *       - in: path
@@ -1125,59 +1125,59 @@ class PlantsController {
     //     ]
     // }
 
-    // /**
-    //  * @swagger
-    //  * /plants/search?scientificName={scientificName}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants list detail by suggestion
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: scientificName
-    //  *         schema:
-    //  *           type: string
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants list detail by suggestion
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant list display Successfully.
-    //  * 
-    //  */
+    /**
+     * @swagger
+     * /additives/search?name={name}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives list detail by suggestion
+     *     parameters:
+     *       - in: path
+     *         name: name
+     *         schema:
+     *           type: string
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives list detail by suggestion
+     *     responses:
+     *       200:
+     *         description: Additives list display Successfully.
+     * 
+     */
 
 
-    // public seachPlants(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
+    public seachAdditives(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
 
-    //                     plantsModel.seachTasks(request.query, function (error: boolean, data:any) {
+                        additivesModel.seachTasks(request.query, function (error: boolean, data:any) {
 
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0013",data);
-    //                         }
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0004",data);
+                            }
 
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
 
-    //                 }
+                    }
 
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 
     // /**

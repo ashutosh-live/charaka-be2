@@ -1289,63 +1289,54 @@ class Additives {
 	// 	}
 	// }
 
-	// public async seachTasks(searchObject, callback: Function): Promise<any> {
-	// 	try{
-	// 		let condition: { [k: string]: any } = {};
-	// 		condition = {
-	// 			attributes: [
-	// 				["id","plantId"],
-	// 				["scientific_name","scientificName"],
-	// 				["source_database","sourceDatabase"],
-	// 				["status","plantStatusId"],
-	// 				['created_by', 'createdBy'],
-	// 				['created_at', 'createdAt'],
-	// 				['updated_by', 'updatedBy'],
-	// 				[Sequelize.col('statusTable.name'),'plantStatusName'],
-	// 				[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
-	// 				[Sequelize.col('plants_task.comment'), 'comment'],
-	// 				[Sequelize.col('plants_task.due_date'), 'dueDate'],
-	// 				[Sequelize.col('plants_task.status'), 'taskStatus'],
-	// 				[Sequelize.col('plants_task.created_by'), 'taskCreatedBy'],
-	// 				[Sequelize.col('plants_task.created_at'), 'taskCreatedAt'],
-	// 				[Sequelize.col('plants_task.updated_by'), 'taskUpdatedAt']
-	// 			],
-	// 			include: [{
-	// 				model: this.plantsTasks,
-	// 				as:'plants_task',
-	// 				attributes:[],
-	// 				required:true
-	// 			},{
-	// 				model: this.status,
-	// 				as:"statusTable",
-	// 				attributes:[],
-	// 				required:true
-	// 			}],
-	// 			order:[
-	// 				[Sequelize.literal("plants.id"), "DESC"]
-	// 			]
-	// 		};
+	public async seachTasks(searchObject, callback: Function): Promise<any> {
+		try{
+			let condition: { [k: string]: any } = {};
+			condition = {
+				attributes: [
+					["id","additiveId"],
+					["name","name"],
+					["number","number"],
+					["max_level","maxLevel"],
+					["status","additivesStatusId"],
+					['created_by', 'createdBy'],
+					['created_at', 'createdAt'],
+					['updated_by', 'updatedBy'],
+					[Sequelize.col('researchStageTable.name'),'plantStatusName']
+				],
+				include: [{
+					model: this.researchStages,
+					as:"researchStageTable",
+					attributes:[],
+					required:true
+				}],
+				order:[
+					[Sequelize.literal("additives.id"), "DESC"]
+				]
+			};
 
-	// 		let plantWhereCondition :{ [k: string]: any } = {}
+			let additivesWhereCondition :{ [k: string]: any } = {}
 
-	// 		if(searchObject.scientificName){
-	// 				plantWhereCondition.scientific_name = {[Op.like] : "%"+searchObject.scientificName+"%"};
-	// 		}
+			if(searchObject.name){
+				additivesWhereCondition.name = {[Op.like] : "%"+searchObject.name+"%"};
+			}
 
-	// 		if(!_.isEmpty(plantWhereCondition)){				
-	// 			condition.where = plantWhereCondition;
-	// 		}
+			if(!_.isEmpty(additivesWhereCondition)){				
+				condition.where = additivesWhereCondition;
+			}
 			
-	// 		let plantsData = await this.plants.findAll(condition);
+			let additivesData = await this.additives.findAll(condition);
 			
-	// 		plantsData = JSON.parse(JSON.stringify(plantsData));
+			additivesData = JSON.parse(JSON.stringify(additivesData));
 
-	// 		return callback(false, plantsData)
+			return callback(false, additivesData)
 
-	// 	}catch(error){
-	// 		return callback(true, error)
-	// 	}
-	// }
+		}catch(error){
+			console.log(error);
+			
+			return callback(true, error)
+		}
+	}
 
 	// public async saveFileData(files, callback: Function): Promise<any> {
 	// 	try {
