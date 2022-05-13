@@ -109,7 +109,10 @@ const responseCode = {
         code: 'AUTH0014',
         msg: 'Get User List Successfully.'
     },
-
+    'AUTH0015':{
+        code: 'AUTH0015',
+        msg: 'OTP verified Successfully.'
+    },
 
 
     // Plant error code
