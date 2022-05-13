@@ -540,590 +540,549 @@ class PlantsController {
         ]
     }
 
-    // /**
-    //  * @swagger
-    //  * /plants/add-regions:
-    //  *   post:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     description:
-    //  *       Add plants regions Api
-    //  *     produces:
-    //  *       - application/json
-    //  *     parameters:
-    //  *       - name: body
-    //  *         description: object
-    //  *         in: body
-    //  *         required: true
-    //  *         schema:
-    //  *           type: object
-    //  *           required:
-    //  *             - plantId
-    //  *             - regionId
-    //  *           properties:
-    //  *             plantId:
-    //  *               type: number
-    //  *             regionId:
-    //  *               type: number
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant save Successfully
-    //  * 
-    //  */
+    /**
+     * @swagger
+     * /additives/add-regions:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Add additives regions Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - additiveId
+     *             - regionId
+     *           properties:
+     *             additiveId:
+     *               type: number
+     *             regionId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additives region save Successfully
+     * 
+     */
 
-    // public addPlantRegions(): any{
-    //     return[
-    //         authenticateJWT,
-    //         this.plantsValidation.addPlantRegions(),
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-    //                     let regionData = {
-    //                         plantId:request.body.plantId,
-    //                         regionId:request.body.regionId,
-    //                         createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-    //                         createdBy: request.headers.userId  || 0
-    //                     } 
-    //                     plantsModel.addPlantRegions(regionData, function (error: boolean,data: any) {
+    public addAdditivesRegions(): any{
+        return[
+            authenticateJWT,
+            this.additivesValidation.addAdditivesRegions(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let regionData = {
+                            additiveId: request.body.additiveId,
+                            regionId:request.body.regionId,
+                            createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            createdBy: request.headers.userId  || 0
+                        } 
+                        additivesModel.addAdditivesRegions(regionData, function (error: boolean,data: any) {
 
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "REGION0002", data);
-    //                         }
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0010", data);
+                            }
 
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
 
-    //                 }
+                    }
 
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/get-regions-list/{plantId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants resgions list by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants resgions list by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant resgions list display Successfully.
-    //  * 
-    //  */
-
-    // public getPlantRegionsList(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.getPlantRegionsList(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "REGION0003",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 
-    // /**
-    //  * @swagger
-    //  * /plants/get-regions-detail/{plantRegionId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants resgions details by plant region ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantRegionId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants resgions details by plant region ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant resgions details display Successfully.
-    //  * 
-    //  */
+    /**
+     * @swagger
+     * /additives/get-regions-list/{additiveId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives resgions list by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives resgions list by plant ID
+     *     responses:
+     *       200:
+     *         description: Additive resgions list display Successfully.
+     * 
+     */
 
-    // public getPlantRegionsDetail(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
+    public getAdditivesRegionsList(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
 
-    //                     plantsModel.getPlantRegionsDetail(parseInt(request.params.plantRegionId), function (error: boolean, data:any) {
+                        additivesModel.getAdditivesRegionsList(parseInt(request.params.additiveId), function (error: boolean, data:any) {
 
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "REGION0004",data);
-    //                         }
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0011",data);
+                            }
 
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
 
-    //                 }
+                    }
 
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 
+    /**
+     * @swagger
+     * /additives/get-regions-detail/{additiveRegionId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additive resgions details by additive region ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveRegionId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives resgions details by additive region ID
+     *     responses:
+     *       200:
+     *         description: additives resgions details display Successfully.
+     * 
+     */
 
-    // /**
-    //  * @swagger
-    //  * /plants/add-functionalities:
-    //  *   post:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Add plants functionalities Api
-    //  *     description:
-    //  *       Add plants functionalities Api
-    //  *     produces:
-    //  *       - application/json
-    //  *     parameters:
-    //  *       - name: body
-    //  *         description: object
-    //  *         in: body
-    //  *         required: true
-    //  *         schema:
-    //  *           type: object
-    //  *           required:
-    //  *             - plantId
-    //  *             - functionalityId
-    //  *           properties:
-    //  *             plantId:
-    //  *               type: number
-    //  *             functionalityId:
-    //  *               type: number
-    //  *             explanation:
-    //  *               type: string
-    //  *             bioActiveCompounds:
-    //  *               type: string
-    //  *             comment:
-    //  *               type: string
-    //  *             source:
-    //  *               type: string
-    //  *             sourceId:
-    //  *               type: number
-    //  *             sourceLink:
-    //  *               type: string
-    //  *             editableParts:
-    //  *               type: string
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant functionalities save Successfully
-    //  * 
-    //  */
+    public getAdditiveRegionsDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
 
-    // public addFunctionalities(): any{
-    //     return[
-    //         authenticateJWT,
-    //         this.plantsValidation.addFunctionalities(),
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-    //                     let functionalitiesData = {
-    //                         plantId:request.body.plantId,
-    //                         functionalityId:request.body.functionalityId,
-    //                         explanation:request.body.explanation? request.body.explanation: null,
-    //                         bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
-    //                         comment:request.body.comment? request.body.comment: null,
-    //                         editableParts:request.body.editableParts? request.body.editableParts: null,
-    //                         sourceId:request.body.sourceId? request.body.sourceId: null,
-    //                         sourceLink:request.body.sourceLink? request.body.sourceLink: null,
-    //                         source:request.body.source? request.body.source: null,
-    //                         createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-    //                         createdBy: request.headers.userId  || 0
-    //                     } 
-    //                     plantsModel.addFunctionalities(functionalitiesData, function (error: boolean,data: any) {
+                        additivesModel.getAdditiveRegionsDetail(parseInt(request.params.additiveRegionId), function (error: boolean, data:any) {
 
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0010", data);
-    //                         }
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0012",data);
+                            }
 
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
 
-    //                 }
+                    }
 
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
-    // /**
-    //  * @swagger
-    //  * /plants/update-functionalities/{plantFunctionalitiesId}:
-    //  *   put:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: update plants functionalities Api
-    //  *     description:
-    //  *       update plants functionalities Api
-    //  *     produces:
-    //  *       - application/json
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantFunctionalitiesId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: body
-    //  *         description: object
-    //  *         in: body
-    //  *         required: true
-    //  *         schema:
-    //  *           type: object
-    //  *           properties:
-    //  *             plantId:
-    //  *               type: number
-    //  *             functionalityId:
-    //  *               type: number
-    //  *             explanation:
-    //  *               type: string
-    //  *             bioActiveCompounds:
-    //  *               type: string
-    //  *             comment:
-    //  *               type: string
-    //  *             source:
-    //  *               type: string
-    //  *             sourceId:
-    //  *               type: number
-    //  *             sourceLink:
-    //  *               type: string
-    //  *             editableParts:
-    //  *               type: string
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant functionalities updated Successfully
-    //  * 
-    //  */
 
-    // public updatePlantFunctionalities(): any{
-    //     return[
-    //         authenticateJWT,
-    //         this.plantsValidation.updatePlantFunctionalities(),
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
+    /**
+     * @swagger
+     * /additives/add-functionalities:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Add additives functionalities Api
+     *     description:
+     *       Add additives functionalities Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - additiveId
+     *             - functionalityId
+     *           properties:
+     *             additiveId:
+     *               type: number
+     *             functionalityId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additives functionalities save Successfully
+     * 
+     */
+
+    public addFunctionalities(): any{
+        return[
+            authenticateJWT,
+            this.additivesValidation.addFunctionalities(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let functionalitiesData = {
+                            additiveId:request.body.additiveId,
+                            functionalityId:request.body.functionalityId,
+                            createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            createdBy: request.headers.userId  || 0
+                        } 
+                        additivesModel.addFunctionalities(functionalitiesData, function (error: boolean,data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0013", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /additives/update-functionalities/{additiveFunctionalitiesId}:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     summary: update additives functionalities Api
+     *     description:
+     *       update additives functionalities Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: additiveFunctionalitiesId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             additiveId:
+     *               type: number
+     *             functionalityId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additives functionalities updated Successfully
+     * 
+     */
+
+    public updateAdditiveFunctionalities(): any{
+        return[
+            authenticateJWT,
+            // this.additivesValidation.updateAdditiveFunctionalities(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
                         
-    //                     let functionalitiesData = {
-    //                         plantFunctionalitiesId: request.params.plantFunctionalitiesId,
-    //                         plantId:request.body.plantId ? request.body.plantId : null,
-    //                         functionalityId:request.body.functionalityId ? request.body.functionalityId : null,
-    //                         explanation:request.body.explanation? request.body.explanation: null,
-    //                         bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
-    //                         comment:request.body.comment? request.body.comment: null,
-    //                         editableParts:request.body.editableParts? request.body.editableParts: null,
-    //                         source:request.body.source? request.body.source: null,
-    //                         sourceId:request.body.sourceId? request.body.sourceId: null,
-    //                         sourceLink:request.body.sourceLink? request.body.sourceLink: null,
-    //                         updatedAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-    //                         updatedBy: request.headers.userId  || 0
-    //                     } 
-    //                     plantsModel.updatePlantFunctionalities(functionalitiesData, function (error: boolean,data: any) {
+                        let functionalitiesData = {
+                            additiveFunctionalitiesId: request.params.additiveFunctionalitiesId,
+                            additiveId:request.body.additiveId ? request.body.additiveId : null,
+                            functionalityId:request.body.functionalityId ? request.body.functionalityId : null,
+                            updatedAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            updatedBy: request.headers.userId  || 0
+                        } 
 
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0010", data);
-    //                         }
+                        
+                        additivesModel.updateAdditiveFunctionalities(functionalitiesData, function (error: boolean,data: any) {
 
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0014", data);
+                            }
 
-    //                 }
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
 
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 
-    // /**
-    //  * @swagger
-    //  * /plants/get-functionalities-list/{plantId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants functionalities list by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants functionalities list by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants functionalities list display Successfully.
-    //  * 
-    //  */
+    /**
+     * @swagger
+     * /additives/get-functionalities-list/{additiveId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives functionalities list by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives functionalities list by additive ID
+     *     responses:
+     *       200:
+     *         description: Additives functionalities list display Successfully.
+     * 
+     */
 
-    // public getPlantFunctionalities(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
+    public getAdditiveFunctionalities(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
 
-    //                     plantsModel.getPlantFunctionalities(parseInt(request.params.plantId), function (error: boolean, data:any) {
+                        additivesModel.getAdditiveFunctionalities(parseInt(request.params.additiveId), function (error: boolean, data:any) {
 
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0013",data);
-    //                         }
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0015",data);
+                            }
 
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
 
-    //                 }
+                    }
 
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/get-functionalities-detail/{plantFunctionalitiesId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants functionalities detail by plant Functionalities ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantFunctionalitiesId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants functionalities detail by plant Functionalities ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants functionalities details display Successfully.
-    //  * 
-    //  */
-
-    // public getPlantFunctionalitiesDetail(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.getPlantFunctionalitiesDetail(parseInt(request.params.plantFunctionalitiesId), function (error: boolean, data:any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0014",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 
-    // /**
-    //  * @swagger
-    //  * /plants/functionalities/{plantFunctionalitiesId}:
-    //  *   delete:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Delete plants functionalities detail by plant functionalities ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantFunctionalitiesId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description:  Delete plants functionalities detail by plant functionalities ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant functionalities Delete Successfully.
-    //  * 
-    //  */
+    /**
+     * @swagger
+     * /additives/get-functionalities-detail/{additiveFunctionalitiesId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives functionalities detail by additive Functionalities ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveFunctionalitiesId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives functionalities detail by additive Functionalities ID
+     *     responses:
+     *       200:
+     *         description: Additives functionalities details display Successfully.
+     * 
+     */
 
-    // public deleteFunctionalitiesByid(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {                    
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
+    public getAdditiveFunctionalitiesDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
 
-    //                     plantsModel.deleteFunctionalitiesByid(parseInt(request.params.plantFunctionalitiesId), function (error: boolean) {
+                        additivesModel.getAdditiveFunctionalitiesDetail(parseInt(request.params.additiveFunctionalitiesId), function (error: boolean, data:any) {
 
-    //                         if (!error) {
-    //                             return apiResponse.successResponse(response, "PLANT0015");
-    //                         }
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0016",data);
+                            }
 
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
 
-    //                 }
+                    }
 
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/functionalities/{additiveFunctionalitiesId}:
+     *   delete:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Delete additives functionalities detail by additive functionalities ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveFunctionalitiesId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description:  Delete additives functionalities detail by additive functionalities ID
+     *     responses:
+     *       200:
+     *         description: Additives functionalities Delete Successfully.
+     * 
+     */
+
+    public deleteFunctionalitiesByid(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.deleteFunctionalitiesByid(parseInt(request.params.additiveFunctionalitiesId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "ADTIVE0017");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 
 
-    // /**
-    //  * @swagger
-    //  * /plants/all-functionalities/{plantId}:
-    //  *   delete:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Delete plants functionalities by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description:  Delete plants functionalities by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant functionalities Delete Successfully.
-    //  * 
-    //  */
+    /**
+     * @swagger
+     * /additives/all-functionalities/{additiveId}:
+     *   delete:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Delete Additives functionalities by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description:  Delete Additives functionalities by additive ID
+     *     responses:
+     *       200:
+     *         description: Additives functionalities Delete Successfully.
+     * 
+     */
 
-    // public deleteFunctionalities(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {                    
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
+    public deleteFunctionalities(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
 
-    //                     plantsModel.deleteFunctionalities(parseInt(request.params.plantId), function (error: boolean) {
+                        additivesModel.deleteFunctionalities(parseInt(request.params.additiveId), function (error: boolean) {
 
-    //                         if (!error) {
-    //                             return apiResponse.successResponse(response, "PLANT0015");
-    //                         }
+                            if (!error) {
+                                return apiResponse.successResponse(response, "ADTIVE0017");
+                            }
 
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
 
-    //                 }
+                    }
 
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
     /**
      * @swagger
@@ -1180,477 +1139,201 @@ class PlantsController {
     }
 
 
-    // /**
-    //  * @swagger
-    //  * /plants/save-files/{plantId}:
-    //  *   post:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     description:
-    //  *       Add plants Api
-    //  *     consumes:
-    //  *       - multipart/form-data
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - in: formData
-    //  *         name: images1
-    //  *         type: file
-    //  *         required: true
-    //  *       - in: formData
-    //  *         name: images2
-    //  *         type: file
-    //  *         required: true
-    //  *       - in: formData
-    //  *         name: images3
-    //  *         type: file
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant images uploaded Successfully
-    //  * 
-    //  */
+    /**
+     * @swagger
+     * /additives/physico-chemical:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update physico chemical
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - additiveId
+     *           properties:
+     *             additiveId:
+     *               type: number
+     *             meltingFreezingPoint:
+     *               type: string
+     *             boilingPoint:
+     *               type: string
+     *             pka:
+     *               type: string
+     *             phMaximumConcentration:
+     *               type: string
+     *             moisture:
+     *               type: string
+     *             coefficentOfExpansion:
+     *               type: string
+     *             porosity:
+     *               type: string
+     *             density:
+     *               type: string
+     *             flammability:
+     *               type: string
+     *             thermalStability:
+     *               type: string
+     *             viscosity:
+     *               type: string
+     *             gelificationEmulsification:
+     *               type: string
+     *             crystallization:
+     *               type: string
+     *             adhesiveStrength:
+     *               type: string
+     *             cohesiveStrength:
+     *               type: string
+     *             leaveningPower:
+     *               type: string
+     *             micMlcMicrobial:
+     *               type: string
+     *             oxidation:
+     *               type: string
+     *             compressiveStrength:
+     *               type: string
+     *             tensileStrength:
+     *               type: string
+     *             shearResistance:
+     *               type: string
+     *             others:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additives updated Successfully
+     * 
+     */
 
-    // public saveFilesPlant(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-    //                     let pantId = request.params.plantId
-    //                     let subFolderName = randomstring.generate({
-    //                         length: 6,
-    //                         charset: 'alphabetic'
-    //                     });
-    //                     s3.fileUploadOnLocal('uploadPlantDocs', subFolderName, request, response, ['images'], function (err) {
+    public updatePhysicoChemicalAdditives(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.updatePhysicoChemicalAdditives(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
 
-    //                         if (err) {
-    //                             return apiResponse.ErrorResponseWithMsg(response, "GEN0000",err);
-    //                         }else{
-    //                             s3.uploadFilesS3('plants/images', 'uploadPlantDocs/original', subFolderName, pantId, function (err, docName) {
-    //                                if(err){
-    //                                  return apiResponse.ErrorResponse(response, "PLANT0018");
+                        let additiveData: {[k:string]:any} ={
+                            additive_id: request.body.additiveId ? request.body.additiveId : 0,
+                            updated_by: request.headers.userId,
+                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            created_by: request.headers.userId,
+                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
 
-    //                                }else{
-    //                                 let files = [];
-    //                                     docName.forEach(function (name, index) {
-    //                                         files.push({
-    //                                             "plant_id": request.params.plantId,
-    //                                             "file_name": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
-    //                                             "file_path": name,
-    //                                             "status": 1,
-    //                                             "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
-    //                                             "created_by": request.headers.userId  || 0,
-    //                                             "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-    //                                         });
-    //                                     });
+                        request.body.meltingFreezingPoint ? additiveData.melting_freezing_point = request.body.meltingFreezingPoint : null;
+                        request.body.boilingPoint ? additiveData.boiling_point = request.body.boilingPoint : null;
+                        request.body.pka ? additiveData.pka = request.body.pka : null;
+                        request.body.phMaximumConcentration ? additiveData.ph_maximum_concentration = request.body.phMaximumConcentration : null;
+                        request.body.moisture ? additiveData.moisture = request.body.moisture : null;
+                        request.body.coefficentOfExpansion ? additiveData.coefficent_of_expansion = request.body.coefficentOfExpansion : null;
+                        request.body.porosity ? additiveData.porosity = request.body.porosity : null;
+                        request.body.density ? additiveData.density = request.body.density : null;
+                        request.body.flammability ? additiveData.flammability = request.body.flammability : null;
+                        request.body.thermalStability ? additiveData.thermal_stability = request.body.thermalStability : null;
+                        request.body.viscosity ? additiveData.viscosity = request.body.viscosity : null;
 
-    //                                     plantsModel.saveFileData(files, function (error: boolean) {
+                        request.body.gelificationEmulsification ? additiveData.gelification_emulsification = request.body.gelificationEmulsification : null;
+                        request.body.crystallization ? additiveData.crystallization = request.body.crystallization : null;
+                        request.body.adhesiveStrength ? additiveData.adhesive_strength = request.body.adhesiveStrength : null;
+                        request.body.cohesiveStrength ? additiveData.cohesive_strength = request.body.cohesiveStrength : null;
+                        request.body.leaveningPower ? additiveData.leavening_power = request.body.leaveningPower : null;
+                        request.body.micMlcMicrobial ? additiveData.mic_mlc_microbial = request.body.micMlcMicrobial : null;
+                        request.body.oxidation ? additiveData.oxidation = request.body.oxidation : null;
+                        request.body.compressiveStrength ? additiveData.compressive_strength = request.body.compressiveStrength : null;
+                        request.body.tensileStrength ? additiveData.tensile_strength = request.body.tensileStrength : null;
+                        request.body.shearResistance ? additiveData.shearResistance = request.body.shearResistance : null;
+                        request.body.others ? additiveData.others = request.body.others : null;
 
-    //                                         if (!error) {
-    //                                             return apiResponse.successResponseWithData(response, "PLANT0016",files);
-    //                                         }
-                
-    //                                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                                     })
-    //                                }
-                                    
-    //                             });
-    //                         }
-                            
 
-    //                     })
+                        additivesModel.updatePhysicoChemicalAdditives(additiveData, function (error: boolean,data: any) {
 
-    //                 }
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                            }
 
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
 
-    // /**
-    //  * @swagger
-    //  * /plants/plant-image/{imageId}:
-    //  *   delete:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Delete plants images by image ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: imageId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description:  Delete plants images by image ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant image Deleted Successfully.
-    //  * 
-    //  */
 
-    // public deleteImagePlant(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {                    
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.deleteImagePlant(parseInt(request.params.imageId), function (error: boolean) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponse(response, "PLANT0019");
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 
 
-    // /**
-    //  * @swagger
-    //  * /plants/plant-image-list/{plantId}?statusId={statusId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants image list by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - in: path
-    //  *         name: statusId
-    //  *         schema:
-    //  *           type: string
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants image list by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants images list display Successfully.
-    //  * 
-    //  */
+    /**
+     * @swagger
+     * /additives/get-physico-chemical-detail/{additiveId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a Additives physico detail by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a Additives physico detail by additive ID
+     *     responses:
+     *       200:
+     *         description: Additives physico detail display Successfully.
+     * 
+     */
 
-    // public getImagePlantList(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
+    public getPhysicoChemicalDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
 
-    //                     plantsModel.getImagePlantList(parseInt(request.params.plantId),(request.query.statusId ? request.query.statusId :1) , function (error: boolean, data:any) {
+                        additivesModel.getPhysicoChemicalDetail(parseInt(request.params.additiveId), function (error: boolean, data:any) {
 
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0020",data);
-    //                         }
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0018",data);
+                            }
 
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
 
-    //                 }
+                    }
 
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/plant-image-detail/{imageId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants image detail by image ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: imageId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants image detail by image ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants images detail display Successfully.
-    //  * 
-    //  */
-
-    // public getImagePlantDetail(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.getImagePlantDetail(parseInt(request.params.imageId), function (error: boolean, data:any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0021",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/physico-chemical:
-    //  *   put:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     description:
-    //  *       Update physico chemical
-    //  *     produces:
-    //  *       - application/json
-    //  *     parameters:
-    //  *       - name: body
-    //  *         description: object
-    //  *         in: body
-    //  *         required: true
-    //  *         schema:
-    //  *           type: object
-    //  *           required:
-    //  *             - plantId
-    //  *           properties:
-    //  *             plantId:
-    //  *               type: number
-    //  *             meltingFreezingPoint:
-    //  *               type: string
-    //  *             boilingPoint:
-    //  *               type: string
-    //  *             pka:
-    //  *               type: string
-    //  *             phMaximumConcentration:
-    //  *               type: string
-    //  *             ec:
-    //  *               type: string
-    //  *             moisture:
-    //  *               type: string
-    //  *             coefficentOfExpansion:
-    //  *               type: string
-    //  *             porosity:
-    //  *               type: string
-    //  *             density:
-    //  *               type: string
-    //  *             flammability:
-    //  *               type: string
-    //  *             thermalStability:
-    //  *               type: string
-    //  *             viscosity:
-    //  *               type: string
-    //  *             gelificationEmulsification:
-    //  *               type: string
-    //  *             crystallization:
-    //  *               type: string
-    //  *             adhesiveStrength:
-    //  *               type: string
-    //  *             cohesiveStrength:
-    //  *               type: string
-    //  *             leaveningPower:
-    //  *               type: string
-    //  *             micMlcMicrobial:
-    //  *               type: string
-    //  *             oxidation:
-    //  *               type: string
-    //  *             compressiveStrength:
-    //  *               type: string
-    //  *             tensileStrength:
-    //  *               type: string
-    //  *             shearResistance:
-    //  *               type: string
-    //  *             impact:
-    //  *               type: string
-    //  *             others:
-    //  *               type: string
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant updated Successfully
-    //  * 
-    //  */
-
-    // public updatePhysicoChemicalPlant(): any {
-    //     return [
-    //         authenticateJWT,
-    //         this.plantsValidation.updatePhysicoChemicalPlant(),
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 // Extract the validation errors from a request.
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     let plantData: {[k:string]:any} ={
-    //                         plant_id: request.body.plantId ? request.body.plantId : 0,
-    //                         updated_by: request.headers.userId,
-    //                         updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-    //                         created_by: request.headers.userId,
-    //                         created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
-    //                     };
-
-    //                     request.body.meltingFreezingPoint ? plantData.melting_freezing_point = request.body.meltingFreezingPoint : null;
-    //                     request.body.boilingPoint ? plantData.boiling_point = request.body.boilingPoint : null;
-    //                     request.body.pka ? plantData.pka = request.body.pka : null;
-    //                     request.body.phMaximumConcentration ? plantData.ph_maximum_concentration = request.body.phMaximumConcentration : null;
-    //                     request.body.ec ? plantData.ec = request.body.ec : null;
-    //                     request.body.moisture ? plantData.moisture = request.body.moisture : null;
-    //                     request.body.coefficentOfExpansion ? plantData.coefficent_of_expansion = request.body.coefficentOfExpansion : null;
-    //                     request.body.porosity ? plantData.porosity = request.body.porosity : null;
-    //                     request.body.density ? plantData.density = request.body.density : null;
-    //                     request.body.flammability ? plantData.flammability = request.body.flammability : null;
-    //                     request.body.thermalStability ? plantData.thermal_stability = request.body.thermalStability : null;
-    //                     request.body.viscosity ? plantData.viscosity = request.body.viscosity : null;
-
-    //                     request.body.gelificationEmulsification ? plantData.gelification_emulsification = request.body.gelificationEmulsification : null;
-    //                     request.body.crystallization ? plantData.crystallization = request.body.crystallization : null;
-    //                     request.body.adhesiveStrength ? plantData.adhesive_strength = request.body.adhesiveStrength : null;
-    //                     request.body.cohesiveStrength ? plantData.cohesive_strength = request.body.cohesiveStrength : null;
-    //                     request.body.leaveningPower ? plantData.leavening_power = request.body.leaveningPower : null;
-    //                     request.body.micMlcMicrobial ? plantData.mic_mlc_microbial = request.body.micMlcMicrobial : null;
-    //                     request.body.oxidation ? plantData.oxidation = request.body.oxidation : null;
-    //                     request.body.compressiveStrength ? plantData.compressive_strength = request.body.compressiveStrength : null;
-    //                     request.body.tensileStrength ? plantData.tensile_strength = request.body.tensileStrength : null;
-    //                     request.body.shearResistance ? plantData.shearResistance = request.body.shearResistance : null;
-    //                     request.body.impact ? plantData.tensile_strength = request.body.impact : null;
-    //                     request.body.others ? plantData.others = request.body.others : null;
-
-
-    //                     plantsModel.updatePhysicoChemicalPlant(plantData, function (error: boolean,data: any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "GEN0006",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-
-    //                 }
-    //             } catch (error) {
-    //                 //throw error in json response with status 500.
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/get-physico-chemical-detail/{plantId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants physico detail by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants physico detail by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants physico detail display Successfully.
-    //  * 
-    //  */
-
-    // public getPhysicoChemicalDetail(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.getPhysicoChemicalDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0022",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 
     // /**

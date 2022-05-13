@@ -257,7 +257,7 @@ const responseCode = {
     },
     'ADTIVE0002':{
         code: 'ADTIVE0002',
-        msg: 'Additive updated Successfully.'
+        msg: 'Additives updated Successfully.'
     },
     'ADTIVE0003':{
         code: 'ADTIVE0003',
@@ -286,6 +286,42 @@ const responseCode = {
     'ADTIVE0009':{
         code: 'ADTIVE0009',
         msg: 'Additive Task Delete Successfully.'
+    },
+    'ADTIVE0010':{
+        code: 'ADTIVE0010',
+        msg: 'Additives region save Successfully.'
+    },
+    'ADTIVE0011':{
+        code: 'ADTIVE0011',
+        msg: 'Additive resgions list display Successfully.'
+    },
+    'ADTIVE0012':{
+        code: 'ADTIVE0012',
+        msg: 'Additive resgions detail display Successfully.'
+    },
+    'ADTIVE0013':{
+        code: 'ADTIVE0013',
+        msg: 'Additives functionalities save Successfully.'
+    },
+    'ADTIVE0014':{
+        code: 'ADTIVE0014',
+        msg: 'Additives functionalities updated Successfully.'
+    },
+    'ADTIVE0015':{
+        code: 'ADTIVE0015',
+        msg: 'Additives functionalities list display Successfully.'
+    },
+    'ADTIVE0016':{
+        code: 'ADTIVE0016',
+        msg: 'Additives functionalities details display Successfully.'
+    },
+    'ADTIVE0017':{
+        code: 'ADTIVE0017',
+        msg: 'Additives functionalities deleted Successfully.'
+    },
+    'ADTIVE0018':{
+        code: 'ADTIVE0018',
+        msg: 'Additives physico detail display Successfully.'
     },
 
 

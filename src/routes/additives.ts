@@ -30,9 +30,9 @@ class Additives {
         this.router.get("/search",this.additivesController.seachAdditives());
 
 
-        // this.router.post("/add-regions",this.plantsController.addPlantRegions());
-        // this.router.get("/get-regions-list/:plantId",this.plantsController.getPlantRegionsList());
-        // this.router.get("/get-regions-detail/:plantRegionId",this.plantsController.getPlantRegionsDetail());
+        this.router.post("/add-regions",this.additivesController.addAdditivesRegions());
+        this.router.get("/get-regions-list/:additiveId",this.additivesController.getAdditivesRegionsList());
+        this.router.get("/get-regions-detail/:additiveRegionId",this.additivesController.getAdditiveRegionsDetail());
 
         // this.router.post("/add-product-categories",this.plantsController.addPlantProductCat());
         // // this.router.put("/update-product-categories/:plantProductCatId",this.plantsController.updatePlantProductCat());
@@ -48,8 +48,8 @@ class Additives {
         // this.router.delete("/food-categories/:plantFoodCatId",this.plantsController.deleteFoodCatByid());
         // this.router.delete("/all-food-categories/:plantId",this.plantsController.deleteFoodCat());
 
-        // this.router.put("/physico-chemical",this.plantsController.updatePhysicoChemicalPlant());
-        // this.router.get("/get-physico-chemical-detail/:plantId",this.plantsController.getPhysicoChemicalDetail());
+        this.router.put("/physico-chemical",this.additivesController.updatePhysicoChemicalAdditives());
+        this.router.get("/get-physico-chemical-detail/:additiveId",this.additivesController.getPhysicoChemicalDetail());
 
         // this.router.put("/nutrional-information",this.plantsController.updateNutrionalInformationPlant());
         // this.router.get("/get-nutrional-information-detail/:plantId",this.plantsController.getNutrionalInformationDetail());
@@ -58,12 +58,12 @@ class Additives {
         // this.router.get("/get-organoleptic-detail/:plantId",this.plantsController.getOrganolepticDetail());
 
 
-        // this.router.post("/add-functionalities",this.plantsController.addFunctionalities());
-        // this.router.put("/update-functionalities/:plantFunctionalitiesId",this.plantsController.updatePlantFunctionalities());
-        // this.router.get("/get-functionalities-list/:plantId",this.plantsController.getPlantFunctionalities());
-        // this.router.get("/get-functionalities-detail/:plantFunctionalitiesId",this.plantsController.getPlantFunctionalitiesDetail());
-        // this.router.delete("/functionalities/:plantFunctionalitiesId",this.plantsController.deleteFunctionalitiesByid());
-        // this.router.delete("/all-functionalities/:plantId",this.plantsController.deleteFunctionalities());
+        this.router.post("/add-functionalities",this.additivesController.addFunctionalities());
+        this.router.put("/update-functionalities/:additiveFunctionalitiesId",this.additivesController.updateAdditiveFunctionalities());
+        this.router.get("/get-functionalities-list/:additiveId",this.additivesController.getAdditiveFunctionalities());
+        this.router.get("/get-functionalities-detail/:additiveFunctionalitiesId",this.additivesController.getAdditiveFunctionalitiesDetail());
+        this.router.delete("/functionalities/:additiveFunctionalitiesId",this.additivesController.deleteFunctionalitiesByid());
+        this.router.delete("/all-functionalities/:additiveId",this.additivesController.deleteFunctionalities());
 
         
 
