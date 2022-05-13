@@ -11,7 +11,7 @@ let transporter = nodemailer.createTransport({
 	}
 });
 
-exports.send = function (from, to, subject, html)
+exports.send = function (from, to, subject, html, callback)
 {
 	// send mail with defined transport object
 	// visit https://nodemailer.com/ for more options
@@ -21,5 +21,9 @@ exports.send = function (from, to, subject, html)
 		subject: subject, // Subject line e.g. 'Hello ✔'
 		//text: text, // plain text body e.g. Hello world?
 		html: html // html body e.g. '<b>Hello world?</b>'
+	}, function(err, result) {
+		if(callback) {
+			callback(err, result);
+		}
 	});
 };

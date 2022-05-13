@@ -25,19 +25,20 @@ class OtpModel {
         timestamps: false,
       }
     );
+    this.otps.sync();
   }
 
   public async getOTPByUserId(user_id: number, callback: Function){
       this.otps.findOne({
         where: {
           user_id:user_id,
-          expiration_time: {
-            [Op.lte] : Sequelize.literal("NOW()")
-          }
+          // expiration_time: {
+          //   [Op.lte] : Sequelize.literal("NOW()")
+          // }
         }
-      }).then(function(otpObj){
-        console.log(otpObj);
-        callback(otpObj ? null: 'Not found', otpObj);
+      }).then(function(otpObj,x){
+        console.log({otpObj,x});
+        callback( null, otpObj);
       }).catch(function(error){
         callback(error, null)
       });

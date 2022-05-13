@@ -8,7 +8,7 @@ import otpModel from "../models/otpModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
 const otpGenerator = require("otp-generator");
-const nodemailer = require("nodemailer");
+const mailer = require("../helpers/mailer");
 
 class AuthController {
     private authValidation: AuthValidation;
@@ -212,7 +212,6 @@ class AuthController {
                 true,
                 async function (error, data) {
                   if (!error) {
-
                     //Generate OTP
                     const otp = otpGenerator.generate(6, {
                       lowerCaseAlphabets: false,
@@ -221,39 +220,17 @@ class AuthController {
                     });
                     const minutesToExpire = 10;
                     await otpModel.insertNewOtp(data.id, otp + '', minutesToExpire);
-                    // Create nodemailer transporter
-                    const emailConfig = {
-                      host: process.env.EMAIL_SMTP_HOST,
-                      port: process.env.EMAIL_SMTP_PORT,
-                      secure: false,
-                      auth: {
-                        user: `${process.env.EMAIL_SMTP_USERNAME}`,
-                        pass: `${process.env.EMAIL_SMTP_PASSWORD}`,
-                      },
-                    }
-                    const transporter = nodemailer.createTransport(emailConfig);
-
-                    const mailOptions = {
-                      from: `${process.env.EMAIL_ADDRESS}`,
-                      to: `${email}`,
-                      subject: 'OTP for reset password',
-                      text: `Your otp for resetting password is ${otp}. 
-                      Please don't share it with anyone. 
-                      This OTP will expire in ${minutesToExpire} minutes.`,
-                    };
-                    
-                    await transporter.verify();
-                    
-                    //Send Email
-                    transporter.sendMail(mailOptions, (err, result) => {
+                    // code for sending email
+                    mailer.send(process.env.EMAIL_ADDRESS, email, 'OTP for reset password', `Your otp for resetting password is ${otp}. 
+                    Please don't share it with anyone. 
+                    This OTP will expire in ${minutesToExpire} minutes.`, (err, result) => {
                       if (err) {
                         console.error(err);
                         return response.status(400).send({ Status: "Failure", Details: err });
-                      } else {
-                        console.log(result);
+                      } else{
                         return apiResponse.successResponseWithData(
                           response,
-                          "AUTH0007",
+                          "AUTH0016",
                           {
                             message: "OTP sent successfully",
                           }
@@ -262,17 +239,17 @@ class AuthController {
                     });
                   } else {
                     return apiResponse.unauthorizedResponse(response, "AUTH0005");
-                  }
+                  } 
                 }
               );
-            }
+            } 
           } catch (error) {
-            console.log(error);
             return apiResponse.ErrorResponse(response, error);
           }
-        },
-      ];
+        }
+      ]
     }
+                    
 
     /**
      * @swagger
@@ -317,7 +294,6 @@ class AuthController {
             //     errors.array()
             //   );
             // } else {
-              console.log('rex was here');
               userModel.emailIsExist(
                 request.body.email,
                 true,
@@ -325,21 +301,20 @@ class AuthController {
                   if (!error) {
                     const otp = (request.body.otp || '').trim();
                     otpModel.getOTPByUserId(data.id, function (error, otpObj) {
-                      console.log(otpObj, otp);
                       if(otpObj && otpObj.otp === otp) {
                         return apiResponse.successResponseWithData(
                           response,
-                          "AUTH0007",
+                          "AUTH0015",
                           {
                             message: "Success",
                           }
                         );                      
                       } else {
-                        return apiResponse.unauthorizedResponse(response, "AUTH0005");
+                        return apiResponse.unauthorizedResponse(response, "AUTH0017");
                       }
                     });
                   } else {
-                    return apiResponse.ErrorResponse(response, error);
+                    return apiResponse.unauthorizedResponse(response, "AUTH0005");
                   } 
                 }
               );
@@ -408,7 +383,6 @@ class AuthController {
               if (!error) {
                 const otp = (request.body.otp || '').trim();
                 otpModel.getOTPByUserId(data.id, function(error:any, otpObj:any ){
-                  console.log(otpObj, otp);
                   if(otpObj && otpObj.otp === otp) {
                     let newPassword = (request.body.newPassword || '').trim();
                     userModel.updatePassword({
@@ -423,11 +397,11 @@ class AuthController {
                         }
                     });
                   } else {
-                    return apiResponse.unauthorizedResponse(response, "AUTH0005");
+                    return apiResponse.unauthorizedResponse(response, "AUTH0017");
                   }
                 });
               } else {
-                return apiResponse.ErrorResponse(response, error);
+                return apiResponse.unauthorizedResponse(response, "AUTH0005");
               }
             }
           );

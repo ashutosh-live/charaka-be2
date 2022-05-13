@@ -48,7 +48,6 @@ class AuthValidation {
   }
 
   public otpVerification() {
-	  return [];
     return [
       body("email")
         .isEmail()
@@ -62,7 +61,6 @@ class AuthValidation {
     ];
   }
   public passwordResetting() {
-	return [];
     return [
       body("email")
         .isEmail()
