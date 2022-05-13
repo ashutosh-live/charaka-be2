@@ -7,7 +7,7 @@ import userModel from "../models/userModel";
 import otpModel from "../models/otpModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
-const otpGenerator = require("otp-generator");
+import * as randomstring from 'randomstring';
 const mailer = require("../helpers/mailer");
 
 class AuthController {
@@ -213,10 +213,9 @@ class AuthController {
                 async function (error, data) {
                   if (!error) {
                     //Generate OTP
-                    const otp = otpGenerator.generate(6, {
-                      lowerCaseAlphabets: false,
-                      upperCaseAlphabets: false,
-                      specialChars: false,
+                    const otp = randomstring.generate({
+                        length: 6,
+                        charset: 'alphabetic'
                     });
                     const minutesToExpire = 10;
                     await otpModel.insertNewOtp(data.id, otp + '', minutesToExpire);
@@ -225,7 +224,6 @@ class AuthController {
                     Please don't share it with anyone. 
                     This OTP will expire in ${minutesToExpire} minutes.`, (err, result) => {
                       if (err) {
-                        console.error(err);
                         return response.status(400).send({ Status: "Failure", Details: err });
                       } else{
                         return apiResponse.successResponseWithData(
