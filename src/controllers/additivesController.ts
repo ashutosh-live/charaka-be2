@@ -1336,931 +1336,745 @@ class PlantsController {
     }
 
 
-    // /**
-    //  * @swagger
-    //  * /plants/nutrional-information:
-    //  *   put:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     description:
-    //  *       Update nutrional information
-    //  *     produces:
-    //  *       - application/json
-    //  *     parameters:
-    //  *       - name: body
-    //  *         description: object
-    //  *         in: body
-    //  *         required: true
-    //  *         schema:
-    //  *           type: object
-    //  *           required:
-    //  *             - plantId
-    //  *           properties:
-    //  *             plantId:
-    //  *               type: number
-    //  *             calories:
-    //  *               type: string
-    //  *             proteins:
-    //  *               type: string
-    //  *             netCarbohydrates:
-    //  *               type: string
-    //  *             freeSugars:
-    //  *               type: string
-    //  *             sodium:
-    //  *               type: string
-    //  *             totalFats:
-    //  *               type: string
-    //  *             saturatedFats:
-    //  *               type: string
-    //  *             monoInsaturatedFats:
-    //  *               type: string
-    //  *             polyInsaturatedFats:
-    //  *               type: string
-    //  *             transFats:
-    //  *               type: string
-    //  *             cholesterol:
-    //  *               type: string
-    //  *             totalFiber:
-    //  *               type: string
-    //  *             solubleFiber:
-    //  *               type: string
-    //  *             insolubleFiber:
-    //  *               type: string
-    //  *             vitamins:
-    //  *               type: string
-    //  *             minerals:
-    //  *               type: string
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *     responses:
-    //  *       200:
-    //  *         description: Data updated Successfully
-    //  * 
-    //  */
-
-    // public updateNutrionalInformationPlant(): any {
-    //     return [
-    //         authenticateJWT,
-    //         this.plantsValidation.updateNutrionalInformationPlant(),
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 // Extract the validation errors from a request.
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     let plantData: {[k:string]:any} ={
-    //                         plant_id: request.body.plantId ? request.body.plantId : 0,
-    //                         updated_by: request.headers.userId,
-    //                         updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-    //                         created_by: request.headers.userId,
-    //                         created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
-    //                     };
-
-    //                     request.body.calories ? plantData.calories = request.body.calories : null;
-    //                     request.body.proteins ? plantData.proteins = request.body.proteins : null;
-    //                     request.body.netCarbohydrates ? plantData.net_carbohydrates = request.body.netCarbohydrates : null;
-    //                     request.body.freeSugars ? plantData.free_sugars = request.body.freeSugars : null;
-    //                     request.body.sodium ? plantData.sodium = request.body.sodium : null;
-    //                     request.body.totalFats ? plantData.total_fats = request.body.totalFats : null;
-
-    //                     request.body.saturatedFats ? plantData.saturated_fats = request.body.saturatedFats : null;
-    //                     request.body.monoInsaturatedFats ? plantData.mono_insaturated_fats = request.body.monoInsaturatedFats : null;
-
-    //                     request.body.polyInsaturatedFats ? plantData.poly_insaturated_fats = request.body.polyInsaturatedFats : null;
-
-    //                     request.body.transFats ? plantData.trans_fats = request.body.transFats : null;
-    //                     request.body.cholesterol ? plantData.cholesterol = request.body.cholesterol : null;
-    //                     request.body.totalFiber ? plantData.total_fiber = request.body.totalFiber : null;
-
-    //                     request.body.solubleFiber ? plantData.soluble_fiber = request.body.solubleFiber : null;
-
-    //                     request.body.insolubleFiber ? plantData.insoluble_fiber = request.body.insolubleFiber : null;
-    //                     request.body.vitamins ? plantData.vitamins = request.body.vitamins : null;
-
-    //                     request.body.minerals ? plantData.minerals = request.body.minerals : null;
-
-
-    //                     plantsModel.updateNutrionalInformationPlant(plantData, function (error: boolean,data: any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "GEN0006",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-
-    //                 }
-    //             } catch (error) {
-    //                 //throw error in json response with status 500.
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/get-nutrional-information-detail/{plantId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants nutrional information detail by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants nutrional information detail by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants nutrional information detail display Successfully.
-    //  * 
-    //  */
-
-    // public getNutrionalInformationDetail(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.getNutrionalInformationDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0023",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/organoleptic:
-    //  *   put:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     description:
-    //  *       Update organoleptic
-    //  *     produces:
-    //  *       - application/json
-    //  *     parameters:
-    //  *       - name: body
-    //  *         description: object
-    //  *         in: body
-    //  *         required: true
-    //  *         schema:
-    //  *           type: object
-    //  *           required:
-    //  *             - plantId
-    //  *           properties:
-    //  *             plantId:
-    //  *               type: number
-    //  *             formShapeSize:
-    //  *               type: string
-    //  *             tastePurgeTrap:
-    //  *               type: string
-    //  *             juiciness:
-    //  *               type: string
-    //  *             greasiness:
-    //  *               type: string
-    //  *             texture:
-    //  *               type: string
-    //  *             hardness:
-    //  *               type: string
-    //  *             plasticity:
-    //  *               type: string
-    //  *             elasticity:
-    //  *               type: string
-    //  *             smell:
-    //  *               type: string
-    //  *             sound:
-    //  *               type: string
-    //  *             colorAppearance:
-    //  *               type: string
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *     responses:
-    //  *       200:
-    //  *         description: Data updated Successfully
-    //  * 
-    //  */
-
-    // public updateOrganolepticPlant(): any {
-    //     return [
-    //         authenticateJWT,
-    //         this.plantsValidation.updateOrganolepticPlant(),
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 // Extract the validation errors from a request.
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     let plantData: {[k:string]:any} ={
-    //                         plant_id: request.body.plantId ? request.body.plantId : 0,
-    //                         updated_by: request.headers.userId,
-    //                         updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-    //                         created_by: request.headers.userId,
-    //                         created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
-    //                     };
-
-    //                     request.body.formShapeSize ? plantData.form_shape_size = request.body.formShapeSize : null;
-    //                     request.body.tastePurgeTrap ? plantData.taste_purge_trap = request.body.tastePurgeTrap : null;
-    //                     request.body.juiciness ? plantData.juiciness = request.body.juiciness : null;
-    //                     request.body.greasiness ? plantData.greasiness = request.body.greasiness : null;
-    //                     request.body.texture ? plantData.texture = request.body.texture : null;
-    //                     request.body.hardness ? plantData.hardness = request.body.hardness : null;
-
-    //                     request.body.plasticity ? plantData.plasticity = request.body.plasticity : null;
-    //                     request.body.elasticity ? plantData.elasticity = request.body.elasticity : null;
-
-    //                     request.body.smell ? plantData.smell = request.body.smell : null;
-
-    //                     request.body.sound ? plantData.sound = request.body.sound : null;
-    //                     request.body.colorAppearance ? plantData.color_appearance = request.body.colorAppearance : null;
-
-    //                     plantsModel.updateOrganolepticPlant(plantData, function (error: boolean,data: any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "GEN0006",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-
-    //                 }
-    //             } catch (error) {
-    //                 //throw error in json response with status 500.
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-    // /**
-    //  * @swagger
-    //  * /plants/get-organoleptic-detail/{plantId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants organoleptic detail by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants organoleptic detail by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants organoleptic detail display Successfully.
-    //  * 
-    //  */
-
-    // public getOrganolepticDetail(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.getOrganolepticDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0024",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/add-product-categories:
-    //  *   post:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     description:
-    //  *       Add plants product categories
-    //  *     produces:
-    //  *       - application/json
-    //  *     parameters:
-    //  *       - name: body
-    //  *         description: object
-    //  *         in: body
-    //  *         required: true
-    //  *         schema:
-    //  *           type: object
-    //  *           required:
-    //  *             - plantId
-    //  *             - productCategoryId
-    //  *           properties:
-    //  *             plantId:
-    //  *               type: number
-    //  *             productCategoryId:
-    //  *               type: number
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant product categories save Successfully
-    //  * 
-    //  */
-
-    // public addPlantProductCat(): any {
-    //     return [
-    //         authenticateJWT,
-    //         this.plantsValidation.addPlantProductCat(),
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 // Extract the validation errors from a request.
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     let plantData = {
-    //                         plantId: request.body.plantId,
-    //                         productCategoryId: request.body.productCategoryId,
-    //                         status: 1,
-    //                         createdBy: request.headers.userId,
-    //                         createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
-    //                     };
-
-    //                     plantsModel.addPlantProductCat(plantData, function (error: boolean,data: any) {
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0025",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-
-    //                 }
-    //             } catch (error) {
-    //                 //throw error in json response with status 500.
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/get-product-categories-list/{plantId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants product categories by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants product categories by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants product categories display Successfully.
-    //  * 
-    //  */
-
-    // public getPlantProductCatList(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.getPlantProductCatList(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0027",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/get-product-categories-detail/{plantProductCatId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants product categories detail by plant categories ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantProductCatId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants product categories detail by plant categories ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants product categories display Successfully.
-    //  * 
-    //  */
-
-    // public getProductCatDetail(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.getProductCatDetail(parseInt(request.params.plantProductCatId), function (error: boolean, data:any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0027",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/product-categories/{plantProductCatId}:
-    //  *   delete:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Delete plants product categories by plant categories ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantProductCatId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Delete plants product categories by plant categories ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant product categories Delete Successfully.
-    //  * 
-    //  */
-
-    // public deleteProductCatByid(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {                    
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.deleteProductCatByid(parseInt(request.params.plantProductCatId), function (error: boolean) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponse(response, "PLANT0028");
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/all-product-categories/{plantId}:
-    //  *   delete:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Delete all plants product categories by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Delete all plants product categories by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant product categories Delete Successfully.
-    //  * 
-    //  */
-
-    // public deleteProductCat(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {                    
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.deleteProductCat(parseInt(request.params.plantId), function (error: boolean) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponse(response, "PLANT0028");
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/add-food-categories:
-    //  *   post:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     description:
-    //  *       Add plants food categories
-    //  *     produces:
-    //  *       - application/json
-    //  *     parameters:
-    //  *       - name: body
-    //  *         description: object
-    //  *         in: body
-    //  *         required: true
-    //  *         schema:
-    //  *           type: object
-    //  *           required:
-    //  *             - plantId
-    //  *             - foodCategoryId
-    //  *           properties:
-    //  *             plantId:
-    //  *               type: number
-    //  *             foodCategoryId:
-    //  *               type: number
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant food categories save Successfully
-    //  * 
-    //  */
-
-    // public addPlantFoodCat(): any {
-    //     return [
-    //         authenticateJWT,
-    //         this.plantsValidation.addPlantFoodCat(),
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 // Extract the validation errors from a request.
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     let plantData = {
-    //                         plantId: request.body.plantId,
-    //                         foodCategoryId: request.body.foodCategoryId,
-    //                         status: 1,
-    //                         createdBy: request.headers.userId,
-    //                         createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
-    //                     };
-
-    //                     plantsModel.addPlantFoodCat(plantData, function (error: boolean,data: any) {
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0029",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-
-    //                 }
-    //             } catch (error) {
-    //                 //throw error in json response with status 500.
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/get-food-categories-list/{plantId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants food categories by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a food product categories by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants food categories display Successfully.
-    //  * 
-    //  */
-
-    // public getPlantFoodCatList(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.getPlantFoodCatList(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0030",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/get-food-categories-detail/{plantFoodCatId}:
-    //  *   get:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Get a plants food categories detail by plant categories ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantFoodCatId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Get a plants food categories detail by plant categories ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: plants food categories display Successfully.
-    //  * 
-    //  */
-
-    // public getFoodCatDetail(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.getFoodCatDetail(parseInt(request.params.plantFoodCatId), function (error: boolean, data:any) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponseWithData(response, "PLANT0030",data);
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-    // /**
-    //  * @swagger
-    //  * /plants/food-categories/{plantFoodCatId}:
-    //  *   delete:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Delete plants food categories by plant categories ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantFoodCatId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Delete plants food categories by plant categories ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant food categories Delete Successfully.
-    //  * 
-    //  */
-
-    // public deleteFoodCatByid(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {                    
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.deleteFoodCatByid(parseInt(request.params.plantFoodCatId), function (error: boolean) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponse(response, "PLANT0031");
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
-
-
-    // /**
-    //  * @swagger
-    //  * /plants/all-food-categories/{plantId}:
-    //  *   delete:
-    //  *     tags:
-    //  *       - PlantsController
-    //  *     summary: Delete all plants food categories by plant ID
-    //  *     parameters:
-    //  *       - in: path
-    //  *         name: plantId
-    //  *         schema:
-    //  *           type: integer
-    //  *         required: true
-    //  *       - name: token
-    //  *         in: header
-    //  *         type: string
-    //  *         required: true
-    //  *         description: Delete all food product categories by plant ID
-    //  *     responses:
-    //  *       200:
-    //  *         description: Plant Food categories Delete Successfully.
-    //  * 
-    //  */
-
-    // public deleteFoodCat(): any{
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {                    
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-
-    //                     plantsModel.deleteFoodCat(parseInt(request.params.plantId), function (error: boolean) {
-
-    //                         if (!error) {
-    //                             return apiResponse.successResponse(response, "PLANT0031");
-    //                         }
-
-    //                         return apiResponse.unauthorizedResponse(response, "PLANT0002");
-    //                     })
-
-    //                 }
-
-    //             } catch (err) {
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+    /**
+     * @swagger
+     * /additives/organoleptic:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update organoleptic
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - additiveId
+     *           properties:
+     *             additiveId:
+     *               type: number
+     *             formShapeSize:
+     *               type: string
+     *             tastePurgeTrap:
+     *               type: string
+     *             juiciness:
+     *               type: string
+     *             greasiness:
+     *               type: string
+     *             texture:
+     *               type: string
+     *             hardness:
+     *               type: string
+     *             plasticity:
+     *               type: string
+     *             elasticity:
+     *               type: string
+     *             smell:
+     *               type: string
+     *             colorAppearance:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Data updated Successfully
+     * 
+     */
+
+    public updateOrganolepticAdditives(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.updateOrganolepticAdditives(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let additivesData: {[k:string]:any} ={
+                            additive_id: request.body.additiveId ? request.body.additiveId : 0,
+                            updated_by: request.headers.userId,
+                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            created_by: request.headers.userId,
+                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        request.body.formShapeSize ? additivesData.form_shape_size = request.body.formShapeSize : null;
+                        request.body.tastePurgeTrap ? additivesData.taste_purge_trap = request.body.tastePurgeTrap : null;
+                        request.body.juiciness ? additivesData.juiciness = request.body.juiciness : null;
+                        request.body.greasiness ? additivesData.greasiness = request.body.greasiness : null;
+                        request.body.texture ? additivesData.texture = request.body.texture : null;
+                        request.body.hardness ? additivesData.hardness = request.body.hardness : null;
+
+                        request.body.plasticity ? additivesData.plasticity = request.body.plasticity : null;
+                        request.body.elasticity ? additivesData.elasticity = request.body.elasticity : null;
+
+                        request.body.smell ? additivesData.smell = request.body.smell : null;
+
+                        request.body.colorAppearance ? additivesData.color_appearance = request.body.colorAppearance : null;
+
+                        additivesModel.updateOrganolepticAdditives(additivesData, function (error: boolean,data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /additives/get-organoleptic-detail/{additiveId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives organoleptic detail by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives organoleptic detail by additive ID
+     *     responses:
+     *       200:
+     *         description: additive organoleptic detail display Successfully.
+     * 
+     */
+
+    public getOrganolepticDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getOrganolepticDetail(parseInt(request.params.additiveId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0019",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/add-product-categories:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Add additives product categories
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - additiveId
+     *             - productCategoryId
+     *           properties:
+     *             additiveId:
+     *               type: number
+     *             productCategoryId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: additive product categories save Successfully
+     * 
+     */
+
+    public addAdditiveProductCat(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.addAdditiveProductCat(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let data = {
+                            additiveId: request.body.additiveId,
+                            productCategoryId: request.body.productCategoryId,
+                            status: 1,
+                            createdBy: request.headers.userId,
+                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        additivesModel.addAdditiveProductCat(data, function (error: boolean,data: any) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0020",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/get-product-categories-list/{additiveId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives product categories by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives product categories by additive ID
+     *     responses:
+     *       200:
+     *         description: additives product categories display Successfully.
+     * 
+     */
+
+    public getAdditiveProductCatList(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getAdditiveProductCatList(parseInt(request.params.additiveId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0021",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/get-product-categories-detail/{additiveProductCatId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives product categories detail by additive categories ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveProductCatId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives product categories detail by additive categories ID
+     *     responses:
+     *       200:
+     *         description: additives product categories display Successfully.
+     * 
+     */
+
+    public getProductCatDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getProductCatDetail(parseInt(request.params.additiveProductCatId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0021",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0004");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/product-categories/{additiveProductCatId}:
+     *   delete:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Delete additives product categories by additive categories ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveProductCatId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete additives product categories by additive categories ID
+     *     responses:
+     *       200:
+     *         description: Additive product categories Delete Successfully.
+     * 
+     */
+
+    public deleteProductCatByid(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.deleteProductCatByid(parseInt(request.params.additiveProductCatId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "ADTIVE0022");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/all-product-categories/{additiveId}:
+     *   delete:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Delete all additives product categories by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete all additives product categories by additive ID
+     *     responses:
+     *       200:
+     *         description: Additive product categories Delete Successfully.
+     * 
+     */
+
+    public deleteProductCat(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.deleteProductCat(parseInt(request.params.additiveId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "ADTIVE0022");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/add-food-categories:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Add additives food categories
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - additiveId
+     *             - foodCategoryId
+     *           properties:
+     *             additiveId:
+     *               type: number
+     *             foodCategoryId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additive food categories save Successfully
+     * 
+     */
+
+    public addAdditiveFoodCat(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.addAdditiveFoodCat(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData = {
+                            additiveId: request.body.additiveId,
+                            foodCategoryId: request.body.foodCategoryId,
+                            status: 1,
+                            createdBy: request.headers.userId,
+                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        additivesModel.addAdditiveFoodCat(plantData, function (error: boolean,data: any) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0023",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/get-food-categories-list/{additiveId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives food categories by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a food product categories by additive ID
+     *     responses:
+     *       200:
+     *         description: Additive food categories display Successfully.
+     * 
+     */
+
+    public getAdditiveFoodCatList(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getAdditiveFoodCatList(parseInt(request.params.additiveId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0024",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/get-food-categories-detail/{additiveFoodCatId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives food categories detail by additive categories ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveFoodCatId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives food categories detail by additive categories ID
+     *     responses:
+     *       200:
+     *         description: Additive food categories display Successfully.
+     * 
+     */
+
+    public getFoodCatDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getFoodCatDetail(parseInt(request.params.additiveFoodCatId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0024",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /additives/food-categories/{additiveFoodCatId}:
+     *   delete:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Delete additives food categories by additive categories ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveFoodCatId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete additives food categories by additive categories ID
+     *     responses:
+     *       200:
+     *         description: Additive food categories Delete Successfully.
+     * 
+     */
+
+    public deleteFoodCatByid(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.deleteFoodCatByid(parseInt(request.params.additiveFoodCatId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "ADTIVE0025");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/all-food-categories/{additiveId}:
+     *   delete:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Delete all additives food categories by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete all food product categories by additive ID
+     *     responses:
+     *       200:
+     *         description: Additive Food categories Delete Successfully.
+     * 
+     */
+
+    public deleteFoodCat(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.deleteFoodCat(parseInt(request.params.additiveId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "ADTIVE0025");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 
 }

@@ -5,8 +5,8 @@ interface AddFunctionalities{
     createdAt: string
 }
 
-interface PlantProductCat{
-    plantId: number|string,
+interface AdditiveProductCat{
+    additiveId: number|string,
     productCategoryId: number|string,
     status: number,
     createdBy: number|any,
@@ -14,8 +14,8 @@ interface PlantProductCat{
 }
 
 
-interface PlantFoodCat{
-    plantId: number|string,
+interface AdditiveFoodCat{
+    additiveId: number|string,
     foodCategoryId: number|string,
     status: number,
     createdBy: number|any,
@@ -57,4 +57,4 @@ interface AdditivesMapWithFoodCat{
     createdAt: string
 }
 
-export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat};
+export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat};

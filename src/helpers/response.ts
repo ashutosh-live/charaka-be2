@@ -228,7 +228,7 @@ const responseCode = {
     },
     'PLANT0026':{
         code: 'PLANT0026',
-        msg: 'Invalid plant category Id.'
+        msg: 'Invalid product category Id.'
     },
     'PLANT0027':{
         code: 'PLANT0027',
@@ -322,6 +322,34 @@ const responseCode = {
     'ADTIVE0018':{
         code: 'ADTIVE0018',
         msg: 'Additives physico detail display Successfully.'
+    },
+    'ADTIVE0019':{
+        code: 'ADTIVE0019',
+        msg: 'Additive organoleptic detail display Successfully.'
+    },
+    'ADTIVE0020':{
+        code: 'ADTIVE0020',
+        msg: 'Additive product categories save Successfully.'
+    },
+    'ADTIVE0021':{
+        code: 'ADTIVE0021',
+        msg: 'Additives product categories display Successfully.'
+    },
+    'ADTIVE0022':{
+        code: 'ADTIVE0022',
+        msg: 'Additive product categories Delete Successfully.'
+    },
+    'ADTIVE0023':{
+        code: 'ADTIVE0023',
+        msg: 'Additive food categories save Successfully.'
+    },
+    'ADTIVE0024':{
+        code: 'ADTIVE0024',
+        msg: 'Additive food categories display Successfully.'
+    },
+    'ADTIVE0025':{
+        code: 'ADTIVE0025',
+        msg: 'Additive food categories Delete Successfully.'
     },
 
 

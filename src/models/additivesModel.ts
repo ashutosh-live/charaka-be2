@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddAdditives, UpdateAdditives, AddFunctionalities,UpdateFunctionalities } from '../interface/additives';
+import { AddAdditives, UpdateAdditives, AddFunctionalities,UpdateFunctionalities, AdditiveProductCat, AdditiveFoodCat } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
 import foodCategoryModel from './foodCategoryModel';
 import * as moment from 'moment';
@@ -256,50 +256,6 @@ class Additives {
 		// 		timestamps: false
 		// });
 
-		// this.plantsImages =  db.define("plants_images", {
-		// 	id: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 		autoIncrement: true,
-		// 		primaryKey: true
-		// 	},
-		// 	plant_id: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 	},
-		// 	file_name: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	file_path: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	default: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	status: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	created_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	created_by: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 	},
-		// 	updated_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	updated_by: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// }, {
-		// 		timestamps: false
-		// });
-
 		this.additivesPhysico = db.define("additives_physicochemical_mechanical_properties", {
 			id: {
 				type: DataTypes.INTEGER,
@@ -398,225 +354,142 @@ class Additives {
 				timestamps: false
 		});
 
-		// this.plantsNutrional = db.define("plants_nutrional_properties", {
-		// 	id: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 		autoIncrement: true,
-		// 		primaryKey: true
-		// 	},
-		// 	plant_id: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 	},
-		// 	calories: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	proteins: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	net_carbohydrates: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	free_sugars: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	sodium: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	total_fats: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	saturated_fats: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	mono_insaturated_fats: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	poly_insaturated_fats: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	trans_fats: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	cholesterol: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	total_fiber: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	soluble_fiber: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	insoluble_fiber: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	vitamins: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	minerals: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	created_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	created_by: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 	},
-		// 	updated_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	updated_by: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// }, {
-		// 		timestamps: false
-		// });
+		this.additivesOrganoleptic = db.define("additives_organoleptic_sensory_properties", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			additive_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			form_shape_size: {
+				type: DataTypes.STRING,
+			},
+			taste_purge_trap: {
+				type: DataTypes.STRING,
+			},
+			juiciness: {
+				type: DataTypes.INTEGER,
+			},
+			greasiness: {
+				type: DataTypes.STRING,
+			},
+			texture: {
+				type: DataTypes.STRING,
+			},
+			hardness: {
+				type: DataTypes.STRING,
+			},
+			plasticity: {
+				type: DataTypes.STRING,
+			},
+			elasticity: {
+				type: DataTypes.STRING,
+			},
+			smell: {
+				type: DataTypes.INTEGER,
+			},
+			color_appearance: {
+				type: DataTypes.STRING,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
 
-		// this.plantsOrganoleptic = db.define("plants_organoleptic_sensory_properties", {
-		// 	id: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 		autoIncrement: true,
-		// 		primaryKey: true
-		// 	},
-		// 	plant_id: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 	},
-		// 	form_shape_size: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	taste_purge_trap: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	juiciness: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	greasiness: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	texture: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	hardness: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	plasticity: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	elasticity: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	sound: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	smell: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	color_appearance: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	created_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	created_by: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 	},
-		// 	updated_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	updated_by: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// }, {
-		// 		timestamps: false
-		// });
+		this.additivesCat = db.define("additives_product_categories", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			additive_id: {
+				type: DataTypes.INTEGER,
+			},
+			product_category_id: {
+				type: DataTypes.INTEGER,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
 
-		// this.plantsCat = db.define("plants_product_categories", {
-		// 	id: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 		autoIncrement: true,
-		// 		primaryKey: true
-		// 	},
-		// 	plant_id: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	product_category_id: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	status: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	created_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	created_by: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 	},
-		// 	updated_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	updated_by: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// }, {
-		// 		timestamps: false
-		// });
-
-		// this.plantsFoodCategories = db.define("plants_food_categories", {
-		// 	id: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 		autoIncrement: true,
-		// 		primaryKey: true
-		// 	},
-		// 	plant_id: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false
-		// 	},
-		// 	food_category_id: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	status: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 		defaultValue: 0
-		// 	},
-		// 	created_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	created_by: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 	},
-		// 	updated_at: {
-		// 		type: DataTypes.DATE
-		// 	},
-		// 	updated_by: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// }, {
-		// 		timestamps: false
-		// });
+		this.additivesFoodCategories = db.define("additives_food_categories", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			additive_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			food_category_id: {
+				type: DataTypes.INTEGER,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
 
 		this.additives.hasOne(this.additivesTasks,{as:'additives_task',foreignKey: 'additive_id'});
 		this.additivesTasks.belongsTo(this.additives,{foreignKey: 'id'});
@@ -1332,275 +1205,231 @@ class Additives {
 		}
 	}
 
-	// public async updateNutrionalInformationPlant(plantData, callback: Function): Promise<any>{
-	// 	try {
-	// 		let plantsSet = await this.plantsNutrional.findOne({
-	// 			where:{'plant_id':plantData.plant_id}
-	// 		});
+
+	public async updateOrganolepticAdditives(additiveData, callback: Function): Promise<any>{
+		try {
+			let additiveSet = await this.additivesOrganoleptic.findOne({
+				where:{'additive_id':additiveData.additive_id}
+			});
 			
-	// 		if(plantsSet !== null){
-	// 			delete plantData.created_at;
-	// 			delete plantData.created_by;
-	// 			await this.plantsNutrional.update(plantData,{
-	// 				where:{'plant_id':plantData.plant_id}
-	// 			});
+			if(additiveSet !== null){
+				delete additiveData.created_at;
+				delete additiveData.created_by;
+				await this.additivesOrganoleptic.update(additiveData,{
+					where:{'additive_id':additiveData.additive_id}
+				});
 	
-	// 		}else{
-	// 			delete plantData.updated_at;
-	// 			delete plantData.updated_by;
-	// 			await this.plantsNutrional.create(plantData);
-	// 		}
+			}else{
+				delete additiveData.updated_at;
+				delete additiveData.updated_by;
+				await this.additivesOrganoleptic.create(additiveData);
+			}
 
 
-	// 		return callback(false)
+			return callback(false)
 
-	// 	} catch (error) {
-	// 		console.log(error);
+		} catch (error) {
+			console.log(error);
 			
-	// 		return callback(true)
-	// 	}
-	// }
+			return callback(true)
+		}
+	}
 
-	// public async getNutrionalInformationDetail(plantId: number, callback: Function): Promise<any>{
-	// 	try {
-
-	// 		let plantsPhysico = await this.plantsNutrional.findOne({
-	// 			where:{'plant_id':plantId}
-	// 		});
-
-	// 		plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
-	// 		return callback(false, plantsPhysico)
-
-	// 	} catch (error) {
+	public async getOrganolepticDetail(additiveId: number, callback: Function): Promise<any>{
+		try {
 			
-	// 		return callback(true, error)
-	// 	}
-	// }
+			let additivePhysico = await this.additivesOrganoleptic.findOne({
+				where:{'additive_id':additiveId}
+			});
 
-	// public async updateOrganolepticPlant(plantData, callback: Function): Promise<any>{
-	// 	try {
-	// 		let plantsSet = await this.plantsOrganoleptic.findOne({
-	// 			where:{'plant_id':plantData.plant_id}
-	// 		});
+			additivePhysico = JSON.parse(JSON.stringify(additivePhysico));
+			return callback(false, additivePhysico)
+
+		} catch (error) {
 			
-	// 		if(plantsSet !== null){
-	// 			delete plantData.created_at;
-	// 			delete plantData.created_by;
-	// 			await this.plantsOrganoleptic.update(plantData,{
-	// 				where:{'plant_id':plantData.plant_id}
-	// 			});
-	
-	// 		}else{
-	// 			delete plantData.updated_at;
-	// 			delete plantData.updated_by;
-	// 			await this.plantsOrganoleptic.create(plantData);
-	// 		}
+			return callback(true, error)
+		}
+	}
 
-
-	// 		return callback(false)
-
-	// 	} catch (error) {
-	// 		console.log(error);
-			
-	// 		return callback(true)
-	// 	}
-	// }
-
-	// public async getOrganolepticDetail(plantId: number, callback: Function): Promise<any>{
-	// 	try {
-
-	// 		let plantsPhysico = await this.plantsOrganoleptic.findOne({
-	// 			where:{'plant_id':plantId}
-	// 		});
-
-	// 		plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
-	// 		return callback(false, plantsPhysico)
-
-	// 	} catch (error) {
-			
-	// 		return callback(true, error)
-	// 	}
-	// }
-
-	// public async addPlantProductCat(plantSet:PlantProductCat, callback: Function): Promise<any> {
-	// 	try {
-	// 		let error = true;
+	public async addAdditiveProductCat(additiveSet:AdditiveProductCat, callback: Function): Promise<any> {
+		try {
+			let error = true;
 
 			
-	// 		let dbSet = {
-	// 			plant_id: plantSet.plantId,
-	// 			product_category_id: plantSet.productCategoryId,
-	// 			status: plantSet.status,
-	// 			created_by: plantSet.createdBy,
-	// 			created_at: plantSet.createdAt
-	// 		}
+			let dbSet = {
+				additive_id: additiveSet.additiveId,
+				product_category_id: additiveSet.productCategoryId,
+				status: additiveSet.status,
+				created_by: additiveSet.createdBy,
+				created_at: additiveSet.createdAt
+			}
 
-	// 		let plantData = await this.plantsCat.create(dbSet);
+			let additiveData = await this.additivesCat.create(dbSet);
 
-	// 		if (plantData.id) {
-	// 			error = false;
-	// 		}
+			if (additiveData.id) {
+				error = false;
+			}
 			
-	// 		return callback(error,plantData.id)
+			return callback(error,additiveData.id)
 
 
-	// 	} catch (error) {
+		} catch (error) {
 			
-	// 		return callback(true, error)
-	// 	}
-	// }
+			return callback(true, error)
+		}
+	}
 
-	// public async getPlantProductCatList(plantId: number, callback: Function): Promise<any>{
-	// 	try {
+	public async getAdditiveProductCatList(additiveId: number, callback: Function): Promise<any>{
+		try {
 
-	// 		let plantsCat = await this.plantsCat.findAll({
-	// 			where:{'plant_id':plantId}
-	// 		});
+			let additivesCat = await this.additivesCat.findAll({
+				where:{'additive_id':additiveId}
+			});
 
-	// 		plantsCat = JSON.parse(JSON.stringify(plantsCat));
-	// 		return callback(false, plantsCat)
+			additivesCat = JSON.parse(JSON.stringify(additivesCat));
+			return callback(false, additivesCat)
 
-	// 	} catch (error) {
+		} catch (error) {
 			
-	// 		return callback(true, error)
-	// 	}
-	// }
+			return callback(true, error)
+		}
+	}
 
-	// public async getProductCatDetail(plantProductCatId: number, callback: Function): Promise<any>{
-	// 	try {
+	public async getProductCatDetail(additiveProductCatId: number, callback: Function): Promise<any>{
+		try {
 
-	// 		let plantsCat = await this.plantsCat.findOne({
-	// 			where:{'id':plantProductCatId}
-	// 		});
+			let additivesCat = await this.additivesCat.findOne({
+				where:{'id':additiveProductCatId}
+			});
 
-	// 		plantsCat = JSON.parse(JSON.stringify(plantsCat));
-	// 		return callback(false, plantsCat)
+			additivesCat = JSON.parse(JSON.stringify(additivesCat));
+			return callback(false, additivesCat)
 
-	// 	} catch (error) {
+		} catch (error) {
 			
-	// 		return callback(true, error)
-	// 	}
-	// }
+			return callback(true, error)
+		}
+	}
 
-	// public async deleteProductCatByid(plantProductCatId: number, callback: Function): Promise<any>{
-	// 	try {
+	public async deleteProductCatByid(additiveProductCatId: number, callback: Function): Promise<any>{
+		try {
 			
-	// 		await this.plantsCat.destroy({
-	// 			where:{'id':plantProductCatId}
-	// 		});
+			await this.additivesCat.destroy({
+				where:{'id':additiveProductCatId}
+			});
 
-	// 		return callback(false)
+			return callback(false)
 
-	// 	} catch (error) {
+		} catch (error) {
 			
-	// 		return callback(true)
-	// 	}
-	// }
+			return callback(true)
+		}
+	}
 
-	// public async deleteProductCat(plantId: number, callback: Function): Promise<any>{
-	// 	try {
+	public async deleteProductCat(additiveId: number, callback: Function): Promise<any>{
+		try {
 			
-	// 		await this.plantsCat.destroy({
-	// 			where:{'plant_id':plantId}
-	// 		});
+			await this.additivesCat.destroy({
+				where:{'additive_id':additiveId}
+			});
 
-	// 		return callback(false)
+			return callback(false)
 
-	// 	} catch (error) {
+		} catch (error) {
 			
-	// 		return callback(true)
-	// 	}
-	// }
+			return callback(true)
+		}
+	}
 
-	// public async addPlantFoodCat(plantSet:PlantFoodCat, callback: Function): Promise<any> {
-	// 	try {
-	// 		let error = true;
+	public async addAdditiveFoodCat(additiveSet:AdditiveFoodCat, callback: Function): Promise<any> {
+		try {
+			let error = true;
 
 			
-	// 		let dbSet = {
-	// 			plant_id: plantSet.plantId,
-	// 			food_category_id: plantSet.foodCategoryId,
-	// 			status: plantSet.status,
-	// 			created_by: plantSet.createdBy,
-	// 			created_at: plantSet.createdAt
-	// 		}
+			let dbSet = {
+				additive_id: additiveSet.additiveId,
+				food_category_id: additiveSet.foodCategoryId,
+				status: additiveSet.status,
+				created_by: additiveSet.createdBy,
+				created_at: additiveSet.createdAt
+			}
 
-	// 		let plantData = await this.plantsFoodCategories.create(dbSet);
+			let additiveData = await this.additivesFoodCategories.create(dbSet);
 
-	// 		if (plantData.id) {
-	// 			error = false;
-	// 		}
+			if (additiveData.id) {
+				error = false;
+			}
 			
-	// 		return callback(error,plantData.id)
+			return callback(error,additiveData.id)
 
 
-	// 	} catch (error) {
+		} catch (error) {
 			
-	// 		return callback(true, error)
-	// 	}
-	// }
+			return callback(true, error)
+		}
+	}
 
-	// public async getPlantFoodCatList(plantId: number, callback: Function): Promise<any>{
-	// 	try {
+	public async getAdditiveFoodCatList(additiveId: number, callback: Function): Promise<any>{
+		try {
 
-	// 		let plantsCat = await this.plantsFoodCategories.findAll({
-	// 			where:{'plant_id':plantId}
-	// 		});
+			let additiveCat = await this.additivesFoodCategories.findAll({
+				where:{'additive_id':additiveId}
+			});
 
-	// 		plantsCat = JSON.parse(JSON.stringify(plantsCat));
-	// 		return callback(false, plantsCat)
+			additiveCat = JSON.parse(JSON.stringify(additiveCat));
+			return callback(false, additiveCat)
 
-	// 	} catch (error) {
+		} catch (error) {
 			
-	// 		return callback(true, error)
-	// 	}
-	// }
+			return callback(true, error)
+		}
+	}
 
-	// public async getFoodCatDetail(plantFoodCatId: number, callback: Function): Promise<any>{
-	// 	try {
+	public async getFoodCatDetail(additiveFoodCatId: number, callback: Function): Promise<any>{
+		try {
 
-	// 		let plantsCat = await this.plantsFoodCategories.findOne({
-	// 			where:{'id':plantFoodCatId}
-	// 		});
+			let additivesCat = await this.additivesFoodCategories.findOne({
+				where:{'id':additiveFoodCatId}
+			});
 
-	// 		plantsCat = JSON.parse(JSON.stringify(plantsCat));
-	// 		return callback(false, plantsCat)
+			additivesCat = JSON.parse(JSON.stringify(additivesCat));
+			return callback(false, additivesCat)
 
-	// 	} catch (error) {
+		} catch (error) {
 			
-	// 		return callback(true, error)
-	// 	}
-	// }
+			return callback(true, error)
+		}
+	}
 
-	// public async deleteFoodCatByid(plantFoodCatId: number, callback: Function): Promise<any>{
-	// 	try {
+	public async deleteFoodCatByid(additiveFoodCatId: number, callback: Function): Promise<any>{
+		try {
 			
-	// 		await this.plantsFoodCategories.destroy({
-	// 			where:{'id':plantFoodCatId}
-	// 		});
+			await this.additivesFoodCategories.destroy({
+				where:{'id':additiveFoodCatId}
+			});
 
-	// 		return callback(false)
+			return callback(false)
 
-	// 	} catch (error) {
+		} catch (error) {
 			
-	// 		return callback(true)
-	// 	}
-	// }
+			return callback(true)
+		}
+	}
 
-	// public async deleteFoodCat(plantId: number, callback: Function): Promise<any>{
-	// 	try {
+	public async deleteFoodCat(additiveId: number, callback: Function): Promise<any>{
+		try {
 			
-	// 		await this.plantsFoodCategories.destroy({
-	// 			where:{'plant_id':plantId}
-	// 		});
+			await this.additivesFoodCategories.destroy({
+				where:{'additive_id':additiveId}
+			});
 
-	// 		return callback(false)
+			return callback(false)
 
-	// 	} catch (error) {
+		} catch (error) {
 			
-	// 		return callback(true)
-	// 	}
-	// }
+			return callback(true)
+		}
+	}
 }
 
 export default new Additives();

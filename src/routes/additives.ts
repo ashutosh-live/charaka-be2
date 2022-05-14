@@ -34,28 +34,25 @@ class Additives {
         this.router.get("/get-regions-list/:additiveId",this.additivesController.getAdditivesRegionsList());
         this.router.get("/get-regions-detail/:additiveRegionId",this.additivesController.getAdditiveRegionsDetail());
 
-        // this.router.post("/add-product-categories",this.plantsController.addPlantProductCat());
-        // // this.router.put("/update-product-categories/:plantProductCatId",this.plantsController.updatePlantProductCat());
-        // this.router.get("/get-product-categories-list/:plantId",this.plantsController.getPlantProductCatList());
-        // this.router.get("/get-product-categories-detail/:plantProductCatId",this.plantsController.getProductCatDetail());
-        // this.router.delete("/product-categories/:plantProductCatId",this.plantsController.deleteProductCatByid());
-        // this.router.delete("/all-product-categories/:plantId",this.plantsController.deleteProductCat());
+        this.router.post("/add-product-categories",this.additivesController.addAdditiveProductCat());
+        // this.router.put("/update-product-categories/:additiveProductCatId",this.additivesController.updateAdditiveProductCat());
+        this.router.get("/get-product-categories-list/:additiveId",this.additivesController.getAdditiveProductCatList());
+        this.router.get("/get-product-categories-detail/:additiveProductCatId",this.additivesController.getProductCatDetail());
+        this.router.delete("/product-categories/:additiveProductCatId",this.additivesController.deleteProductCatByid());
+        this.router.delete("/all-product-categories/:additiveId",this.additivesController.deleteProductCat());
 
-        // this.router.post("/add-food-categories",this.plantsController.addPlantFoodCat());
-        // // this.router.put("/update-food-categories/:plantFoodCatId",this.plantsController.updatePlantFoodCat());
-        // this.router.get("/get-food-categories-list/:plantId",this.plantsController.getPlantFoodCatList());
-        // this.router.get("/get-food-categories-detail/:plantFoodCatId",this.plantsController.getFoodCatDetail());
-        // this.router.delete("/food-categories/:plantFoodCatId",this.plantsController.deleteFoodCatByid());
-        // this.router.delete("/all-food-categories/:plantId",this.plantsController.deleteFoodCat());
+        this.router.post("/add-food-categories",this.additivesController.addAdditiveFoodCat());
+        // this.router.put("/update-food-categories/:plantFoodCatId",this.plantsController.updatePlantFoodCat());
+        this.router.get("/get-food-categories-list/:additiveId",this.additivesController.getAdditiveFoodCatList());
+        this.router.get("/get-food-categories-detail/:additiveFoodCatId",this.additivesController.getFoodCatDetail());
+        this.router.delete("/food-categories/:additiveFoodCatId",this.additivesController.deleteFoodCatByid());
+        this.router.delete("/all-food-categories/:additiveId",this.additivesController.deleteFoodCat());
 
         this.router.put("/physico-chemical",this.additivesController.updatePhysicoChemicalAdditives());
         this.router.get("/get-physico-chemical-detail/:additiveId",this.additivesController.getPhysicoChemicalDetail());
 
-        // this.router.put("/nutrional-information",this.plantsController.updateNutrionalInformationPlant());
-        // this.router.get("/get-nutrional-information-detail/:plantId",this.plantsController.getNutrionalInformationDetail());
-
-        // this.router.put("/organoleptic",this.plantsController.updateOrganolepticPlant());
-        // this.router.get("/get-organoleptic-detail/:plantId",this.plantsController.getOrganolepticDetail());
+        this.router.put("/organoleptic",this.additivesController.updateOrganolepticAdditives());
+        this.router.get("/get-organoleptic-detail/:additiveId",this.additivesController.getOrganolepticDetail());
 
 
         this.router.post("/add-functionalities",this.additivesController.addFunctionalities());
