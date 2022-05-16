@@ -856,9 +856,12 @@ class PlantsController {
      *           type: object
      *           required:
      *             - plantId
+     *             - plantPartId
      *             - functionalityId
      *           properties:
      *             plantId:
+     *               type: number
+     *             plantPartId:
      *               type: number
      *             functionalityId:
      *               type: number
@@ -899,6 +902,7 @@ class PlantsController {
                     } else {
                         let functionalitiesData = {
                             plantId:request.body.plantId,
+                            plantPartId:request.body.plantPartId,
                             functionalityId:request.body.functionalityId,
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
@@ -954,6 +958,8 @@ class PlantsController {
      *           properties:
      *             plantId:
      *               type: number
+     *             plantPartId:
+     *               type: number
      *             functionalityId:
      *               type: number
      *             explanation:
@@ -995,6 +1001,7 @@ class PlantsController {
                         let functionalitiesData = {
                             plantFunctionalitiesId: request.params.plantFunctionalitiesId,
                             plantId:request.body.plantId ? request.body.plantId : null,
+                            plantPartId:request.body.plantPartId ? request.body.plantPartId : null,
                             functionalityId:request.body.functionalityId ? request.body.functionalityId : null,
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
@@ -1061,6 +1068,64 @@ class PlantsController {
                     } else {
 
                         plantsModel.getPlantFunctionalities(parseInt(request.params.plantId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0013",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/get-functionalities-by-plantpart/{plantId}/{plantPartId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants functionalities list by plant part ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: plantPartId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants functionalities list by plant part ID
+     *     responses:
+     *       200:
+     *         description: plants functionalities list display Successfully.
+     * 
+     */
+
+    public getPlantFunctionalitiesByPlantPartId(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantFunctionalitiesByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0013",data);
@@ -1169,6 +1234,64 @@ class PlantsController {
                     } else {
 
                         plantsModel.deleteFunctionalitiesByid(parseInt(request.params.plantFunctionalitiesId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "PLANT0015");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/functionalities-deleted-by-plantpart/{plantId}/{plantPartId):
+     *   delete:
+     *     tags:
+     *       - PlantsController
+     *     summary: Delete plants functionalities by plant part ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: plantPartId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description:  Delete plants functionalities by plant part ID
+     *     responses:
+     *       200:
+     *         description: Plant functionalities Delete Successfully.
+     * 
+     */
+
+    public deleteFunctionalitiesByPlantPartId(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.deleteFunctionalitiesByPlantPartId(parseInt(request.params.plantId), parseInt(request.params.plantPartId), function (error: boolean) {
 
                             if (!error) {
                                 return apiResponse.successResponse(response, "PLANT0015");
@@ -1585,8 +1708,11 @@ class PlantsController {
      *           type: object
      *           required:
      *             - plantId
+     *             - plantPartId
      *           properties:
      *             plantId:
+     *               type: number
+     *             plantPartId:
      *               type: number
      *             meltingFreezingPoint:
      *               type: string
@@ -1661,6 +1787,7 @@ class PlantsController {
 
                         let plantData: {[k:string]:any} ={
                             plant_id: request.body.plantId ? request.body.plantId : 0,
+                            plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
                             updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             created_by: request.headers.userId,
@@ -1768,6 +1895,64 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /plants/get-physico-chemical-detail-by-plantpart/{plantId}/{plantPartId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants physico detail by plant part ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: plantPartId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants physico detail by plant part ID
+     *     responses:
+     *       200:
+     *         description: plants physico detail display Successfully.
+     * 
+     */
+
+    public getPhysicoChemicalDetailByPlantPartId(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPhysicoChemicalDetailByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0022",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
     /**
      * @swagger
@@ -1788,8 +1973,11 @@ class PlantsController {
      *           type: object
      *           required:
      *             - plantId
+     *             - plantPartId
      *           properties:
      *             plantId:
+     *               type: number
+     *             plantPartId:
      *               type: number
      *             calories:
      *               type: string
@@ -1848,6 +2036,7 @@ class PlantsController {
 
                         let plantData: {[k:string]:any} ={
                             plant_id: request.body.plantId ? request.body.plantId : 0,
+                            plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
                             updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             created_by: request.headers.userId,
@@ -1951,6 +2140,64 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /plants/get-nutrional-information-detail-by-plantpart/{plantId}/{plantPartId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants nutrional information detail by plant part ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: plantPartId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants nutrional information detail by plant part ID
+     *     responses:
+     *       200:
+     *         description: plants nutrional information detail display Successfully.
+     * 
+     */
+
+    public getNutrionalInformationDetailByPlantPartId(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getNutrionalInformationDetailByPlantPartId(parseInt(request.params.plantId), parseInt(request.params.plantPartId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0023",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
     /**
      * @swagger
@@ -1971,8 +2218,11 @@ class PlantsController {
      *           type: object
      *           required:
      *             - plantId
+     *             - plantPantId
      *           properties:
      *             plantId:
+     *               type: number
+     *             plantPartId:
      *               type: number
      *             formShapeSize:
      *               type: string
@@ -2021,6 +2271,7 @@ class PlantsController {
 
                         let plantData: {[k:string]:any} ={
                             plant_id: request.body.plantId ? request.body.plantId : 0,
+                            plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
                             updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             created_by: request.headers.userId,
@@ -2097,6 +2348,65 @@ class PlantsController {
                     } else {
 
                         plantsModel.getOrganolepticDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0024",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/get-organoleptic-detail-by-plantpart/{plantId}/{plantPartId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants organoleptic detail by plant part ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: plantPartId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants organoleptic detail by plant part ID
+     *     responses:
+     *       200:
+     *         description: plants organoleptic detail display Successfully.
+     * 
+     */
+
+    public getOrganolepticDetailByPlantPartId(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getOrganolepticDetailByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0024",data);

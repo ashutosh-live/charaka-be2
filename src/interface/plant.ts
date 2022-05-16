@@ -1,5 +1,6 @@
 interface AddFunctionalities{
     plantId:number | any,
+    plantPartId:number | any,
     functionalityId:number | any,
     explanation?:string,
     bioActiveCompounds?:string,
@@ -32,6 +33,7 @@ interface PlantFoodCat{
 interface UpdateFunctionalities{
     plantFunctionalitiesId: number|any,
     plantId?:number | any,
+    plantPartId?:number | any,
     functionalityId?:number | any,
     explanation?:string,
     bioActiveCompounds?:string,

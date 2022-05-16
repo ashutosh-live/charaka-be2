@@ -250,6 +250,10 @@ const responseCode = {
         code: 'PLANT0031',
         msg: 'Plant food categories Delete Successfully.'
     },
+    'PLANT0032':{
+        code: 'PLANT0032',
+        msg: 'Invalid Plant Parts Id.'
+    },
 
     'ADTIVE0001':{
         code: 'ADTIVE0001',

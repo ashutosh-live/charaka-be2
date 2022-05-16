@@ -219,6 +219,10 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
 			functionality_id: {
 				type: DataTypes.INTEGER,
 				defaultValue: 0,
@@ -232,6 +236,12 @@ class Plants {
 			},
 			editable_parts: {
 				type: DataTypes.STRING,
+			},
+			source_link: {
+				type: DataTypes.STRING,
+			},
+			source_id: {
+				type: DataTypes.INTEGER,
 			},
 			source: {
 				type: DataTypes.STRING,
@@ -349,6 +359,10 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
 			melting_freezing_point: {
 				type: DataTypes.STRING,
 			},
@@ -453,6 +467,10 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
 			calories: {
 				type: DataTypes.STRING,
 			},
@@ -530,6 +548,10 @@ class Plants {
 				primaryKey: true
 			},
 			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			plant_part_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
@@ -1275,6 +1297,7 @@ class Plants {
 			
 			let dbSet = {
 				plant_id: functionalitiesData.plantId,
+				plant_part_id: functionalitiesData.plantPartId,
 				functionality_id: functionalitiesData.functionalityId,
 				explanation: functionalitiesData.explanation,
 				bio_active_compounds: functionalitiesData.bioActiveCompounds,
@@ -1315,6 +1338,10 @@ class Plants {
 
 			if(functionalitiesData.plantId){
 				dbSet.plant_id = functionalitiesData.plantId; 
+			}
+
+			if(functionalitiesData.plantPartId){
+				dbSet.plant_part_id = functionalitiesData.plantPartId; 
 			}
 
 			if(functionalitiesData.functionalityId){
@@ -1382,6 +1409,23 @@ class Plants {
 		}
 	}
 
+	public async getPlantFunctionalitiesByPlantPartId(plantId: number, plantPartId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
+				where:{'plant_id':plantId, 'plant_part_id': plantPartId}
+			});
+
+			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+			return callback(false, plantsFunctionalities)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, error)
+		}
+	}
+
 	public async getPlantFunctionalitiesDetail(plantFunctionalitiesId: number, callback: Function): Promise<any>{
 		try {
 
@@ -1418,6 +1462,20 @@ class Plants {
 			
 			await this.plantsFunctionalities.destroy({
 				where:{'plant_id':plantId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			return callback(true)
+		}
+	}
+
+	public async deleteFunctionalitiesByPlantPartId(plantId: number, plantPartId: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.plantsFunctionalities.destroy({
+				where:{'plant_id':plantId, 'plant_part_id': plantPartId}
 			});
 
 			return callback(false)
@@ -1563,14 +1621,14 @@ class Plants {
 	public async updatePhysicoChemicalPlant(plantData, callback: Function): Promise<any>{
 		try {
 			let plantsSet = await this.plantsPhysico.findOne({
-				where:{'plant_id':plantData.plant_id}
+				where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 			});
 			
 			if(plantsSet !== null){
 				delete plantData.created_at;
 				delete plantData.created_by;
 				await this.plantsPhysico.update(plantData,{
-					where:{'plant_id':plantData.plant_id}
+					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 				});
 	
 			}else{
@@ -1605,17 +1663,33 @@ class Plants {
 		}
 	}
 
+	public async getPhysicoChemicalDetailByPlantPartId(plantId: number, plantPartId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsPhysico = await this.plantsPhysico.findOne({
+				where:{'plant_id':plantId,'plant_part_id':plantPartId}
+			});
+
+			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			return callback(false, plantsPhysico)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
 	public async updateNutrionalInformationPlant(plantData, callback: Function): Promise<any>{
 		try {
 			let plantsSet = await this.plantsNutrional.findOne({
-				where:{'plant_id':plantData.plant_id}
+				where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 			});
 			
 			if(plantsSet !== null){
 				delete plantData.created_at;
 				delete plantData.created_by;
 				await this.plantsNutrional.update(plantData,{
-					where:{'plant_id':plantData.plant_id}
+					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 				});
 	
 			}else{
@@ -1650,17 +1724,33 @@ class Plants {
 		}
 	}
 
+	public async getNutrionalInformationDetailByPlantPartId(plantId: number,plantPartId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsPhysico = await this.plantsNutrional.findOne({
+				where:{'plant_id':plantId,'plant_part_id':plantPartId}
+			});
+
+			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			return callback(false, plantsPhysico)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
 	public async updateOrganolepticPlant(plantData, callback: Function): Promise<any>{
 		try {
 			let plantsSet = await this.plantsOrganoleptic.findOne({
-				where:{'plant_id':plantData.plant_id}
+				where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 			});
 			
 			if(plantsSet !== null){
 				delete plantData.created_at;
 				delete plantData.created_by;
 				await this.plantsOrganoleptic.update(plantData,{
-					where:{'plant_id':plantData.plant_id}
+					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 				});
 	
 			}else{
@@ -1684,6 +1774,22 @@ class Plants {
 
 			let plantsPhysico = await this.plantsOrganoleptic.findOne({
 				where:{'plant_id':plantId}
+			});
+
+			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			return callback(false, plantsPhysico)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getOrganolepticDetailByPlantPartId(plantId: number, plantPartId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsPhysico = await this.plantsOrganoleptic.findOne({
+				where:{'plant_id':plantId,'plant_part_id':plantPartId}
 			});
 
 			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));

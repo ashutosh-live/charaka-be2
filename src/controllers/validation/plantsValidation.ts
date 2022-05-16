@@ -6,6 +6,7 @@ import userModel from  "../../models/userModel";
 import researchStagesModel from  "../../models/researchStagesModel";
 import regionModel from '../../models/regionModel';
 import functionalityModel from '../../models/functionalityModel';
+import plantPartsModel from '../../models/plantPartsModel';
 import productCategoryModel from '../../models/productCategoryModel';
 
 // valication for registation request
@@ -221,6 +222,17 @@ class AddPlants {
 						});
 					});
 			}),
+			body("plantPartId").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0032'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
 			body("functionalityId").isNumeric().withMessage("Functionality Id Should be numaric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					functionalityModel.functionalityIsExist(value,function(error,data){							
@@ -256,6 +268,17 @@ class AddPlants {
 					plantsModel.plantIdIsExist(value,function(error,data){							
 							if (!error) {
 								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0032'].msg);
 							}else{
 								resolve(false);
 							}
@@ -305,6 +328,17 @@ class AddPlants {
 						});
 					});
 			}),
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0032'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
 			body("meltingFreezingPoint").optional().isLength({ min: 1, max:250 }).withMessage("meltingFreezingPoint less than 250 char."),
 			body("boilingPoint").optional().isLength({ min: 1, max:250 }).withMessage("boilingPoint less than 250 char."),
 			body("pka").optional().isLength({ min: 1, max:250 }).withMessage("pka less than 250 char."),
@@ -348,6 +382,17 @@ class AddPlants {
 						});
 					});
 			}),
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0032'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
 			body("calories").optional().isLength({ min: 1, max:250 }).withMessage("calories less than 250 char."),
 			body("proteins").optional().isLength({ min: 1, max:250 }).withMessage("proteins less than 250 char."),
 			body("netCarbohydrates").optional().isLength({ min: 1, max:250 }).withMessage("netCarbohydrates less than 250 char."),
@@ -375,6 +420,17 @@ class AddPlants {
 					plantsModel.plantIdIsExist(value,function(error,data){							
 							if (!error) {
 								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0032'].msg);
 							}else{
 								resolve(false);
 							}
@@ -451,6 +507,6 @@ class AddPlants {
 			}),
 		]
 	}
-}
+} 
 
 export default AddPlants;
