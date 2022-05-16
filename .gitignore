@@ -45,3 +45,12 @@ Thumbs.db
 *.mov
 *.wmv
 
+.env
+
+dist/*
+
+dist
+
+/dist/*
+
+/dist
