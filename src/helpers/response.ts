@@ -123,6 +123,18 @@ const responseCode = {
         code: 'AUTH0014',
         msg: 'Get User List Successfully.'
     },
+    'AUTH0015':{
+        code: 'AUTH0015',
+        msg: 'OTP verified Successfully.'
+    },
+    'AUTH0016':{
+        code: 'AUTH0016',
+        msg: 'OTP sent Successfully.'
+    },
+    'AUTH0017':{
+        code:'AUTH0017',
+        msg: 'Invalid/expired OTP.'
+    },
 
 
     // Plant error code

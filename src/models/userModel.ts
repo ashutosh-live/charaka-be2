@@ -109,13 +109,10 @@ class UserModel {
 				where: queryObject
 			})
 
-			if (userData === null) {
-				check = true;
-			}
-			return callback(check, null)
+			return callback(userData ? null: 'Not found', userData);
 
 		} catch (error) {
-			return callback(true, error)
+			return callback(error, null)
 		}
 	}
 
@@ -203,9 +200,9 @@ class UserModel {
 			});
 
 			if (userDetailUpdated) {
-				callback(false, "AUTH0009");
+				return callback(false, "AUTH0009");
 			}
-			callback(true, "GEN0004");
+			return callback(true, "GEN0004");
 
 		} catch (error) {
 			return callback(true, "GEN0004")

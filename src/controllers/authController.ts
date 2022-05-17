@@ -4,9 +4,11 @@ import * as jwt from "jsonwebtoken";
 import { validationResult } from "express-validator";
 import AuthValidation from "./validation/authValidation";
 import userModel from "../models/userModel";
+import otpModel from "../models/otpModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
-
+import * as randomstring from 'randomstring';
+const mailer = require("../helpers/mailer");
 
 class AuthController {
     private authValidation: AuthValidation;
@@ -163,6 +165,252 @@ class AuthController {
             }];
 
     }
+
+    /**
+     * @swagger
+     * /auth/forgot-password:
+     *   post:
+     *     tags:
+     *       - AuthController
+     *     description: forgot password Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: forgot password object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - email
+     *           properties:
+     *             email:
+     *               type: string
+     *     responses:
+     *       200:
+     *         description: eamil sent Successfully
+     *
+     */
+
+    public forgotPassword(): any {
+      return [
+        this.authValidation.forgotPassword(),
+        async (request: Request, response: Response) => {
+          try {
+            const errors = validationResult(request);
+            if (!errors.isEmpty()) {
+              return apiResponse.validationErrorWithData(
+                response,
+                "GEN0003",
+                errors.array()
+              );
+            } else {
+              const email = (request.body.email || '').trim();
+              userModel.emailIsExist(
+                email,
+                true,
+                async function (error, data) {
+                  if (!error) {
+                    //Generate OTP
+                    const otp = randomstring.generate({
+                        length: 6,
+                        charset: 'alphabetic'
+                    });
+                    const minutesToExpire = 10;
+                    await otpModel.insertNewOtp(data.id, otp + '', minutesToExpire);
+                    // code for sending email
+                    mailer.send(process.env.EMAIL_ADDRESS, email, 'OTP for reset password', `Your otp for resetting password is ${otp}. 
+                    Please don't share it with anyone. 
+                    This OTP will expire in ${minutesToExpire} minutes.`, (err, result) => {
+                      if (err) {
+                        return response.status(400).send({ Status: "Failure", Details: err });
+                      } else{
+                        return apiResponse.successResponseWithData(
+                          response,
+                          "AUTH0016",
+                          {
+                            message: "OTP sent successfully",
+                          }
+                        );
+                      }
+                    });
+                  } else {
+                    return apiResponse.unauthorizedResponse(response, "AUTH0005");
+                  } 
+                }
+              );
+            } 
+          } catch (error) {
+            return apiResponse.ErrorResponse(response, error);
+          }
+        }
+      ]
+    }
+                    
+
+    /**
+     * @swagger
+     * /auth/verify-otp:
+     *   post:
+     *     tags:
+     *       - AuthController
+     *     description: otp Verification Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: otp Verification object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - email
+     *             - otp
+     *           properties:
+     *             email:
+     *               type: string
+     *             otp:
+     *               type: string
+     *     responses:
+     *       200:
+     *         description: otp verified Successfully
+     *
+     */
+
+    public otpVerification(): any {
+      return [
+        this.authValidation.otpVerification(),
+        async (request: Request, response: Response) => {
+          try {
+            const errors = validationResult(request);
+            // if (!errors.isEmpty()) {
+            //   return apiResponse.validationErrorWithData(
+            //     response,
+            //     "GEN0003",
+            //     errors.array()
+            //   );
+            // } else {
+              userModel.emailIsExist(
+                request.body.email,
+                true,
+                async function (error, data) {
+                  if (!error) {
+                    const otp = (request.body.otp || '').trim();
+                    otpModel.getOTPByUserId(data.id, function (error, otpObj) {
+                      if(otpObj && otpObj.otp === otp) {
+                        return apiResponse.successResponseWithData(
+                          response,
+                          "AUTH0015",
+                          {
+                            message: "Success",
+                          }
+                        );                      
+                      } else {
+                        return apiResponse.unauthorizedResponse(response, "AUTH0017");
+                      }
+                    });
+                  } else {
+                    return apiResponse.unauthorizedResponse(response, "AUTH0005");
+                  } 
+                }
+              );
+            // }
+          } catch (error) {
+            return apiResponse.ErrorResponse(response, error);
+          }
+        },
+      ];
+    }
+
+
+/**
+ * @swagger
+ * /auth/reset-password:
+ *   post:
+ *     tags:
+ *       - AuthController
+ *     description: reset password Api
+ *     produces:
+ *       - application/json
+ *     parameters:
+ *       - name: body
+ *         description: reset password object
+ *         in: body
+ *         required: true
+ *         schema:
+ *           type: object
+ *           required:
+ *             - email
+ *             - otp
+ *             - newPassword
+ *             - confirmPassword
+ *           properties:
+ *             email:
+ *               type: string
+ *             otp:
+ *               type: string
+ *             newPassword:
+ *               type: string
+ *             confirmPassword:
+ *               type: string
+ *     responses:
+ *       200:
+ *         description: reset password Successfully
+ *
+ */
+
+ public passwordResetting(): any {
+  return [
+    this.authValidation.passwordResetting(),
+    async (request: Request, response: Response) => {
+      try {
+        const errors = validationResult(request);
+        if (!errors.isEmpty()) {
+            return apiResponse.validationErrorWithData(
+                response,
+                "GEN0003",
+                errors.array()
+            );
+        } else {
+          userModel.emailIsExist(
+            request.body.email,
+            true,
+            async function (error, data) {
+              if (!error) {
+                const otp = (request.body.otp || '').trim();
+                otpModel.getOTPByUserId(data.id, function(error:any, otpObj:any ){
+                  if(otpObj && otpObj.otp === otp) {
+                    let newPassword = (request.body.newPassword || '').trim();
+                    userModel.updatePassword({
+                      password: newPassword,
+                      userId: data.id
+                    }, async function (error:any, code:any) {
+                        if (error) {
+                          return apiResponse.ErrorResponse(response, code);
+                        } else {
+                          await otpModel.deleteOtp(data.id);
+                          return apiResponse.successResponse(response, code);
+                        }
+                    });
+                  } else {
+                    return apiResponse.unauthorizedResponse(response, "AUTH0017");
+                  }
+                });
+              } else {
+                return apiResponse.unauthorizedResponse(response, "AUTH0005");
+              }
+            }
+          );
+        }
+    } catch (error) {
+        // return apiResponse.ErrorResponse(response, error);
+      }
+    },
+  ];
+}
+
 
     /**
      * @swagger
