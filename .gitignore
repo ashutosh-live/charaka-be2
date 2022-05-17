@@ -45,7 +45,9 @@ Thumbs.db
 *.mov
 *.wmv
 
-/dist/*
+.env
+
+dist/*
 
 /dist
 .vscode/
