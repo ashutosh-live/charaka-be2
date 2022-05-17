@@ -39,6 +39,60 @@ class AuthValidation {
 		]
 	}
 	
+  public forgotPassword() {
+    return [
+      body("email")
+        .isEmail()
+        .withMessage("Email must be a valid email address."),
+    ];
+  }
+
+  public otpVerification() {
+    return [
+      body("email")
+        .isEmail()
+        .withMessage("Email must be a valid email address."),
+      body("otp")
+        .isLength({ min: 6 })
+        .trim()
+        .withMessage("otp must be specified."),
+      body("email").escape(),
+      body("otp").escape(),
+    ];
+  }
+  public passwordResetting() {
+    return [
+      body("email")
+        .isEmail()
+        .withMessage("Email must be a valid email address."),
+      body("otp")
+        .isLength({ min: 6 })
+        .trim()
+        .withMessage("otp must be specified."),
+      body("email").escape(),
+      body("otp").escape(),
+      body("newPassword")
+        .matches(
+          /^(?=.*\d)(?=.*[@$.!%*#?&])(?=.*[a-zA-Z])[a-zA-Z\d@$.!%*#?&]{6,}$/,
+          "i"
+        )
+        .trim()
+        .withMessage(
+          "at least 6 characters in length, one lowercase/uppercase letter, one digit and a special character(@$.!%*#?&)."
+        ),
+
+      body("confirmPassword").custom((value, { req }) => {
+        return new Promise(function (resolve, reject) {
+          if (value == req.body.newPassword) {
+            resolve(true);
+          } else {
+            reject(responseCode["VAL0003"].msg);
+          }
+        });
+      }),
+    ];
+  }
+
 	public changePassword(){
 		return [
 			body("currentPassword").custom((password,{req}) => {		

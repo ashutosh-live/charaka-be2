@@ -15,6 +15,9 @@ class Auth {
     }
     public route(): any {
 
+        this.router.post("/forgot-password", this.authController.forgotPassword());
+        this.router.post("/verify-otp", this.authController.otpVerification());
+        this.router.post("/reset-password", this.authController.passwordResetting());
         this.router.post("/register",this.authController.register());
         this.router.post("/login",this.authController.login());
         this.router.get("/user-details/:userId",this.authController.userDetail());
