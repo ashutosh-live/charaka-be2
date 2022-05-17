@@ -46,6 +46,8 @@ class Plants {
         this.router.delete("/product-categories/:plantProductCatId",this.plantsController.deleteProductCatByid());
         this.router.delete("/all-product-categories/:plantId",this.plantsController.deleteProductCat());
 
+        
+
         this.router.post("/add-food-categories",this.plantsController.addPlantFoodCat());
         // this.router.put("/update-food-categories/:plantFoodCatId",this.plantsController.updatePlantFoodCat());
         this.router.get("/get-food-categories-list/:plantId",this.plantsController.getPlantFoodCatList());

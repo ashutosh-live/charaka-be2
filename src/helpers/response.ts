@@ -318,9 +318,27 @@ const responseCode = {
     'REGION0004':{
         code: 'REGION0004',
         msg: 'Plant resgions details display Successfully.'
-    }
-};
+    },
+
 
 //   
+'PRODUCT0001' : {
+    code: 'PRODUCT0001',
+    msg: 'User product saved successfully.'
+},
+'PRODUCT0002' : {
+    code: 'PRODUCT0002',
+    msg: 'Could not save product details.'
+},
+'PRODUCT0026' : {
+    code: 'PRODUCT0026',
+    msg: 'Invalid product category Id.'
+},
+'PRODUCT0007':{
+    code: 'PRODUCT0007',
+    msg: 'Invalid product Id.'
+}
 
+
+};
 export default responseCode;
