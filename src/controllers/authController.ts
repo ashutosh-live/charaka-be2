@@ -215,7 +215,7 @@ class AuthController {
                     //Generate OTP
                     const otp = randomstring.generate({
                         length: 6,
-                        charset: 'alphabetic'
+                        charset: 'numeric'
                     });
                     const minutesToExpire = 10;
                     await otpModel.insertNewOtp(data.id, otp + '', minutesToExpire);

@@ -6,7 +6,7 @@ class OtpModel {
 
   constructor() {
     this.otps = db.define(
-      "otp",
+      "reset_password_request",
       {
         id: {
           type: DataTypes.INTEGER,
