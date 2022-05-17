@@ -25,6 +25,7 @@ class OtpModel {
         timestamps: false,
       }
     );
+    this.otps.sync();
   }
 
   public async getOTPByUserId(user_id: number, callback: Function){

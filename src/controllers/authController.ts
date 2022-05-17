@@ -228,7 +228,7 @@ class AuthController {
                       } else{
                         return apiResponse.successResponseWithData(
                           response,
-                          "AUTH0015",
+                          "AUTH0016",
                           {
                             message: "OTP sent successfully",
                           }
@@ -241,7 +241,7 @@ class AuthController {
                 }
               );
             } 
-          } catch (error) {  
+          } catch (error) {
             return apiResponse.ErrorResponse(response, error);
           }
         }
@@ -302,17 +302,17 @@ class AuthController {
                       if(otpObj && otpObj.otp === otp) {
                         return apiResponse.successResponseWithData(
                           response,
-                          "AUTH0007",
+                          "AUTH0015",
                           {
                             message: "Success",
                           }
                         );                      
                       } else {
-                        return apiResponse.unauthorizedResponse(response, "AUTH0005");
+                        return apiResponse.unauthorizedResponse(response, "AUTH0017");
                       }
                     });
                   } else {
-                    return apiResponse.ErrorResponse(response, error);
+                    return apiResponse.unauthorizedResponse(response, "AUTH0005");
                   } 
                 }
               );
@@ -395,11 +395,11 @@ class AuthController {
                         }
                     });
                   } else {
-                    return apiResponse.unauthorizedResponse(response, "AUTH0005");
+                    return apiResponse.unauthorizedResponse(response, "AUTH0017");
                   }
                 });
               } else {
-                return apiResponse.ErrorResponse(response, error);
+                return apiResponse.unauthorizedResponse(response, "AUTH0005");
               }
             }
           );
