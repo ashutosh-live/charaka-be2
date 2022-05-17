@@ -240,7 +240,7 @@ const responseCode = {
     },
     'PLANT0026':{
         code: 'PLANT0026',
-        msg: 'Invalid plant category Id.'
+        msg: 'Invalid product category Id.'
     },
     'PLANT0027':{
         code: 'PLANT0027',
@@ -262,6 +262,18 @@ const responseCode = {
         code: 'PLANT0031',
         msg: 'Plant food categories Delete Successfully.'
     },
+    'PLANT0032':{
+        code: 'PLANT0032',
+        msg: 'Invalid Plant Parts Id.'
+    },
+    'PLANT0033':{
+        code: 'PLANT0033',
+        msg: 'Plant Count display Successfully.'
+    },
+    'PLANT0034':{
+        code: 'PLANT0034',
+        msg: 'Plant source list display Successfully.'
+    },
 
     'ADTIVE0001':{
         code: 'ADTIVE0001',
@@ -269,7 +281,7 @@ const responseCode = {
     },
     'ADTIVE0002':{
         code: 'ADTIVE0002',
-        msg: 'Additive updated Successfully.'
+        msg: 'Additives updated Successfully.'
     },
     'ADTIVE0003':{
         code: 'ADTIVE0003',
@@ -298,6 +310,70 @@ const responseCode = {
     'ADTIVE0009':{
         code: 'ADTIVE0009',
         msg: 'Additive Task Delete Successfully.'
+    },
+    'ADTIVE0010':{
+        code: 'ADTIVE0010',
+        msg: 'Additives region save Successfully.'
+    },
+    'ADTIVE0011':{
+        code: 'ADTIVE0011',
+        msg: 'Additive resgions list display Successfully.'
+    },
+    'ADTIVE0012':{
+        code: 'ADTIVE0012',
+        msg: 'Additive resgions detail display Successfully.'
+    },
+    'ADTIVE0013':{
+        code: 'ADTIVE0013',
+        msg: 'Additives functionalities save Successfully.'
+    },
+    'ADTIVE0014':{
+        code: 'ADTIVE0014',
+        msg: 'Additives functionalities updated Successfully.'
+    },
+    'ADTIVE0015':{
+        code: 'ADTIVE0015',
+        msg: 'Additives functionalities list display Successfully.'
+    },
+    'ADTIVE0016':{
+        code: 'ADTIVE0016',
+        msg: 'Additives functionalities details display Successfully.'
+    },
+    'ADTIVE0017':{
+        code: 'ADTIVE0017',
+        msg: 'Additives functionalities deleted Successfully.'
+    },
+    'ADTIVE0018':{
+        code: 'ADTIVE0018',
+        msg: 'Additives physico detail display Successfully.'
+    },
+    'ADTIVE0019':{
+        code: 'ADTIVE0019',
+        msg: 'Additive organoleptic detail display Successfully.'
+    },
+    'ADTIVE0020':{
+        code: 'ADTIVE0020',
+        msg: 'Additive product categories save Successfully.'
+    },
+    'ADTIVE0021':{
+        code: 'ADTIVE0021',
+        msg: 'Additives product categories display Successfully.'
+    },
+    'ADTIVE0022':{
+        code: 'ADTIVE0022',
+        msg: 'Additive product categories Delete Successfully.'
+    },
+    'ADTIVE0023':{
+        code: 'ADTIVE0023',
+        msg: 'Additive food categories save Successfully.'
+    },
+    'ADTIVE0024':{
+        code: 'ADTIVE0024',
+        msg: 'Additive food categories display Successfully.'
+    },
+    'ADTIVE0025':{
+        code: 'ADTIVE0025',
+        msg: 'Additive food categories Delete Successfully.'
     },
 
 

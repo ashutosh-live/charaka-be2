@@ -1,19 +1,12 @@
 interface AddFunctionalities{
-    plantId:number | any,
+    additiveId:number | any,
     functionalityId:number | any,
-    explanation?:string,
-    bioActiveCompounds?:string,
-    comment?: string,
-    editableParts?: string,
-    source?: string,
-    sourceId?: number,
-    sourceLink?: string,
     createdBy: number|any,
     createdAt: string
 }
 
-interface PlantProductCat{
-    plantId: number|string,
+interface AdditiveProductCat{
+    additiveId: number|string,
     productCategoryId: number|string,
     status: number,
     createdBy: number|any,
@@ -21,8 +14,8 @@ interface PlantProductCat{
 }
 
 
-interface PlantFoodCat{
-    plantId: number|string,
+interface AdditiveFoodCat{
+    additiveId: number|string,
     foodCategoryId: number|string,
     status: number,
     createdBy: number|any,
@@ -30,16 +23,9 @@ interface PlantFoodCat{
 }
 
 interface UpdateFunctionalities{
-    plantFunctionalitiesId: number|any,
-    plantId?:number | any,
+    additiveFunctionalitiesId: number|any,
+    additiveId?:number | any,
     functionalityId?:number | any,
-    explanation?:string,
-    bioActiveCompounds?:string,
-    comment?: string,
-    editableParts?: string,
-    source?: string,
-    sourceId?: number,
-    sourceLink?: string,
     updatedBy: number|any,
     updatedAt: string
 }
@@ -71,4 +57,4 @@ interface AdditivesMapWithFoodCat{
     createdAt: string
 }
 
-export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat};
+export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat};
