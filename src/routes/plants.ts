@@ -22,12 +22,16 @@ class Plants {
         this.router.put("/update/:plantId",this.plantsController.updatePlant());
         // this.router.delete("/delete/:plantId",this.plantsController.deletePlant());
 
+        this.router.get("/source-list",this.plantsController.getSourceList());
+
+
         this.router.post("/save-files/:plantId",this.plantsController.saveFilesPlant());
         this.router.delete("/plant-image/:imageId",this.plantsController.deleteImagePlant());
         this.router.get("/plant-image-list/:plantId",this.plantsController.getImagePlantList());
         this.router.get("/plant-image-detail/:imageId",this.plantsController.getImagePlantDetail());
 
         this.router.put("/update-task",this.plantsController.updatePlantTask());
+        this.router.get("/get-plant-count",this.plantsController.getPlantCount());
         this.router.post("/get-plant-list",this.plantsController.getPlantTaskList());
         this.router.get("/get-task-detail/:plantId",this.plantsController.getPlantTaskDetail());
         this.router.delete("/task/:plantTaskId",this.plantsController.deletePlantTaskByid());

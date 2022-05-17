@@ -820,6 +820,30 @@ class Plants {
 		}
 	}
 
+	public async getSourceList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let plantData = await this.plants.findAll({
+				attributes: [
+					[Sequelize.fn('DISTINCT', Sequelize.col('source_database')) ,'source']
+				]
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+			
+			if (plantData === null) {
+				check = true;
+			}
+			return callback(check, plantData,"PLANT0004")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"GEN0004")
+		}
+	}
+
 	public async getPlantList(callback: Function): Promise<any> {
 		try {
 			let check = false;
@@ -1032,6 +1056,41 @@ class Plants {
 	// 	}
 	// }
 
+	public async getPlantCount(callback: Function): Promise<any> {
+		try {
+				
+			let plantsCount = await this.plants.findAll({
+				attributes: [
+					['status','plantStatusId'],
+					[Sequelize.col('statusTable.name'),'plantStatusName'],
+					[Sequelize.fn("COUNT", "plants.id"), "count"]
+				],
+				include: [{
+					model: this.status,
+					as:"statusTable",
+					attributes:[],
+					required:true
+				}],
+				group: ['plants.status']
+			});
+			const totalCount = await this.plants.count();
+
+
+			plantsCount = JSON.parse(JSON.stringify(plantsCount));
+
+			plantsCount.forEach(data => {				
+				data.percentage = ((data.count/totalCount)*100).toFixed(2);
+			});
+
+			return callback(false, plantsCount,"PLANT0033")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"GEN0004")
+		}
+	}
+
 
 	public async getPlantTaskList(request: Request, callback: Function): Promise<any>{
 		try {
@@ -1071,7 +1130,7 @@ class Plants {
 				offset: offset,
 				limit: parseInt(limit),
 				order:[
-					[Sequelize.literal("plants.id"), "DESC"]
+					["id", "DESC"]
 				]
 			};
 
@@ -1135,12 +1194,16 @@ class Plants {
 					attributes:[],
 					required:true
 				}],
-				order:[
-					[Sequelize.literal("plants.id"), "DESC"]
-				],
 				group: ['plants.status']
 			});
+			const totalCount = await this.plants.count();
+
+
 			plantsCount = JSON.parse(JSON.stringify(plantsCount));
+
+			plantsCount.forEach(data => {				
+				data.percentage = ((data.count/totalCount)*100).toFixed(2);
+			});
 
 			let data ={
 				plantsData,

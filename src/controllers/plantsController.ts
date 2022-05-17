@@ -288,6 +288,53 @@ class PlantsController {
         ]
     }
 
+
+    /**
+     * @swagger
+     * /plants/source-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants source list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants source list
+     *     responses:
+     *       200:
+     *         description: Plant source list display Successfully.
+     * 
+     */
+
+    public getSourceList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        plantsModel.getSourceList( function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
     /**
      * @swagger
      * /plants/list:
@@ -412,6 +459,52 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /plants/get-plant-count:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants count
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants count
+     *     responses:
+     *       200:
+     *         description: Get plant count Successfully.
+     * 
+     */
+
+    public getPlantCount(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        plantsModel.getPlantCount(function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
     /**
      * @swagger
@@ -430,9 +523,6 @@ class PlantsController {
      *         required: true
      *         schema:
      *           type: object
-     *           required:
-     *             - page
-     *             - limit
      *           properties:
      *             plantStatusId:
      *               type: number

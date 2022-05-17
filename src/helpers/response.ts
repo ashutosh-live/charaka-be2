@@ -254,6 +254,14 @@ const responseCode = {
         code: 'PLANT0032',
         msg: 'Invalid Plant Parts Id.'
     },
+    'PLANT0033':{
+        code: 'PLANT0033',
+        msg: 'Plant Count display Successfully.'
+    },
+    'PLANT0034':{
+        code: 'PLANT0034',
+        msg: 'Plant source list display Successfully.'
+    },
 
     'ADTIVE0001':{
         code: 'ADTIVE0001',
