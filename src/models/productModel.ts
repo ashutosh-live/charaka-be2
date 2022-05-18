@@ -1,5 +1,5 @@
 const sequelize_1 = require("sequelize");
-const databaseConfig_1 = require("../../dist/helpers/databaseConfig");
+const databaseConfig_1 = require("../helpers/databaseConfig");
 class productModel {
     private product;
     private productPhoto;
