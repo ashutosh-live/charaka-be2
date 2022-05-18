@@ -2,7 +2,7 @@ import * as express from 'express';
 import AuthRouter from './auth';
 import PlantsRouter from './plants';
 import AdditivesRouter from './additives';
-import UserProductsRouter from './userProducts';
+import UserProductsRouter from './products';
 
 /* GET home page. */
 
@@ -24,7 +24,7 @@ class Api{
 		this.app.use("/auth/", this.authRouter.route());
 		this.app.use("/plants/", this.plantsRouter.route());
 		this.app.use("/additives/", this.additivesRouter.route());
-		this.app.use("/user-products/", this.userProductsRouter.route());
+		this.app.use("/products/", this.userProductsRouter.route());
 
         
 		return this.app;

@@ -3,10 +3,10 @@ import { Request, Response } from 'express';
 // import * as randomstring from 'randomstring';
 import { validationResult } from "express-validator";
 import productsValidation from "./validation/productsValidation";
-import userProductModel from "../models/userProductModel";
+import productModel from "../models/productModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
-class UserProductsController {
+class productsController {
     private productsValidation: productsValidation;
 
     constructor() {
@@ -14,12 +14,12 @@ class UserProductsController {
     }
     /**
      * @swagger
-     * /user-products/add-user-product:
+     * /products/add
      *   post:
      *     tags:
-     *       - UserProductsController
+     *       - productsController
      *     description: 
-     *      Add user product 
+     *      add Product 
      *     produces:
      *       - application/json
      *     parameters:
@@ -50,10 +50,10 @@ class UserProductsController {
      * 
      */
 
-    public addUserProduct(): any {
+    public addProduct(): any {
     return [
         authenticateJWT,
-        this.productsValidation.addUserProduct(),
+        this.productsValidation.addProduct(),
         async (request: Request, response: Response) => {
             try {
                 // Extract the validation errors from a request.
@@ -70,9 +70,9 @@ class UserProductsController {
                         status: 1
                     };
 
-                    userProductModel.addUserProduct(productData, function (error, userProductObj) {
+                    productModel.addProduct(productData, function (error, productObj) {
                         if (!error) {
-                            return apiResponse.successResponseWithData(response, "PRODUCT0001",userProductObj);
+                            return apiResponse.successResponseWithData(response, "PRODUCT0001",productObj);
                         }
 
                         return apiResponse.unauthorizedResponse(response, "PRODUCT0002");
@@ -90,4 +90,4 @@ class UserProductsController {
 
 }
 
-export default UserProductsController;
+export default productsController;

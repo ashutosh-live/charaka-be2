@@ -8,8 +8,8 @@ import regionModel from '../../models/regionModel';
 import functionalityModel from '../../models/functionalityModel';
 import productCategoryModel from '../../models/productCategoryModel';
 
-class AddUserProduct {
-    public addUserProduct(){
+class AddProduct {
+    public addProduct(){
         return [
             body("product_name").isLength({ min: 1, max:50 }).trim().withMessage("Product name cannot be empty."),
             body("product_category_id").isNumeric().withMessage("Invalid product Category.").custom((value) => {
@@ -34,4 +34,4 @@ class AddUserProduct {
     }
 }
 
-export default AddUserProduct;
+export default AddProduct;
