@@ -7,7 +7,7 @@ import productModel from "../models/productModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
 import productCategoryModel from '../models/productCategoryModel';
-class productsController {
+class ProductsController {
     private productsValidation: productsValidation;
 
     constructor() {
@@ -15,10 +15,10 @@ class productsController {
     }
     /**
      * @swagger
-     * /products/add
+     * /products/add:
      *   post:
      *     tags:
-     *       - productsController
+     *       - ProductsController
      *     description: 
      *      add Product 
      *     produces:
@@ -133,4 +133,4 @@ class productsController {
 
 }
 
-export default productsController;
+export default ProductsController;
