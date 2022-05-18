@@ -97,6 +97,10 @@ class ProductsController {
      *       - ProductsController
      *     summary: Get a Products Categories list
      *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
      *         description: Get a products categories list
      *     responses:
      *       200:
