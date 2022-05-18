@@ -8,7 +8,7 @@ import otpModel from "../models/otpModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
 import * as randomstring from 'randomstring';
-const mailer = require("../helpers/mailer");
+import * as mailer from "../helpers/mailer";
 
 class AuthController {
     private authValidation: AuthValidation;
@@ -298,19 +298,18 @@ class AuthController {
                 async function (error, data) {
                   if (!error) {
                     const otp = (request.body.otp || '').trim();
-                    otpModel.getOTPByUserId(data.id, function (error, otpObj) {
-                      if(otpObj && otpObj.otp === otp) {
-                        return apiResponse.successResponseWithData(
-                          response,
-                          "AUTH0015",
-                          {
-                            message: "Success",
-                          }
-                        );                      
-                      } else {
-                        return apiResponse.unauthorizedResponse(response, "AUTH0017");
-                      }
-                    });
+                    const otpObj = await otpModel.getOTPByUserId(data.id);
+                    if(otpObj && otpObj.otp === otp) {
+                      return apiResponse.successResponseWithData(
+                        response,
+                        "AUTH0015",
+                        {
+                          message: "Success",
+                        }
+                      );                      
+                    } else {
+                      return apiResponse.unauthorizedResponse(response, "AUTH0017");
+                    }
                   } else {
                     return apiResponse.unauthorizedResponse(response, "AUTH0005");
                   } 
@@ -380,24 +379,23 @@ class AuthController {
             async function (error, data) {
               if (!error) {
                 const otp = (request.body.otp || '').trim();
-                otpModel.getOTPByUserId(data.id, function(error:any, otpObj:any ){
-                  if(otpObj && otpObj.otp === otp) {
-                    let newPassword = (request.body.newPassword || '').trim();
-                    userModel.updatePassword({
-                      password: newPassword,
-                      userId: data.id
-                    }, async function (error:any, code:any) {
-                        if (error) {
-                          return apiResponse.ErrorResponse(response, code);
-                        } else {
-                          await otpModel.deleteOtp(data.id);
-                          return apiResponse.successResponse(response, code);
-                        }
-                    });
-                  } else {
-                    return apiResponse.unauthorizedResponse(response, "AUTH0017");
-                  }
-                });
+                const otpObj = await otpModel.getOTPByUserId(data.id);
+                if(otpObj && otpObj.otp === otp) {
+                  let newPassword = (request.body.newPassword || '').trim();
+                  userModel.updatePassword({
+                    password: newPassword,
+                    userId: data.id
+                  }, async function (error:any, code:any) {
+                      if (error) {
+                        return apiResponse.ErrorResponse(response, code);
+                      } else {
+                        await otpModel.deleteOtp(data.id);
+                        return apiResponse.successResponse(response, code);
+                      }
+                  });
+                } else {
+                  return apiResponse.unauthorizedResponse(response, "AUTH0017");
+                }
               } else {
                 return apiResponse.unauthorizedResponse(response, "AUTH0005");
               }

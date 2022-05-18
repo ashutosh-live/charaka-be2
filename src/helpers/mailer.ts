@@ -1,9 +1,11 @@
-const nodemailer = require("nodemailer");
+import * as nodemailer from 'nodemailer';
 
 // create reusable transporter object using the default SMTP transport
+const emailSMTPHost = process.env.EMAIL_SMTP_HOST + '';
+const emailSMTPPort = +process.env.EMAIL_SMTP_PORT;
 let transporter = nodemailer.createTransport({
-	host: process.env.EMAIL_SMTP_HOST,
-	port: process.env.EMAIL_SMTP_PORT,
+	host: emailSMTPHost,
+	port: emailSMTPPort,
 	//secure: process.env.EMAIL_SMTP_SECURE, // lack of ssl commented this. You can uncomment it.
 	auth: {
 		user: process.env.EMAIL_SMTP_USERNAME,
@@ -11,7 +13,7 @@ let transporter = nodemailer.createTransport({
 	}
 });
 
-exports.send = function (from, to, subject, html, callback)
+const send = function (from, to, subject, html, callback)
 {
 	// send mail with defined transport object
 	// visit https://nodemailer.com/ for more options
@@ -21,9 +23,11 @@ exports.send = function (from, to, subject, html, callback)
 		subject: subject, // Subject line e.g. 'Hello ✔'
 		//text: text, // plain text body e.g. Hello world?
 		html: html // html body e.g. '<b>Hello world?</b>'
-	}, function(err, result) {
+	}, function(err, result):any {
 		if(callback) {
 			callback(err, result);
 		}
 	});
 };
+
+export {send};

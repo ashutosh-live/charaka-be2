@@ -12,7 +12,7 @@ class Products {
     }
     public route(): any {
         this.router.get("/categories/list", this.productsController.productsCategoriesList());
-        this.router.post("products/add",this.productsController.addProduct());
+        this.router.post("/add",this.productsController.addProduct());
         return this.router;
     }
 }

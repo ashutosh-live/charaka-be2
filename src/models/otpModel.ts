@@ -1,4 +1,4 @@
-import moment = require("moment");
+import * as moment from "moment";
 import { DataTypes, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 class OtpModel {
@@ -28,20 +28,15 @@ class OtpModel {
     this.otps.sync();
   }
 
-  public async getOTPByUserId(user_id: number, callback: Function){
-      this.otps.findOne({
+  public async getOTPByUserId(user_id: number){
+    return await this.otps.findOne({
         where: {
           user_id:user_id,
           // expiration_time: {
           //   [Op.lte] : Sequelize.literal("NOW()")
           // }
         }
-      }).then(function(otpObj,x){
-        console.log({otpObj,x});
-        callback( null, otpObj);
-      }).catch(function(error){
-        callback(error, null)
-      });
+    });
   }
   
   public async insertNewOtp(user_id: number, otp: string, expiration_minutes): Promise<any>{
@@ -50,7 +45,7 @@ class OtpModel {
         user_id: user_id
       } 
     });
-    await this.otps.create({
+    return await this.otps.create({
       user_id: user_id,
       otp: otp,
       expiration_time: Sequelize.literal(`NOW() + INTERVAL ${expiration_minutes} MINUTE`)
