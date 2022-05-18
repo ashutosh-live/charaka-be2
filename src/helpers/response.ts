@@ -394,6 +394,13 @@ const responseCode = {
     'REGION0004':{
         code: 'REGION0004',
         msg: 'Plant resgions details display Successfully.'
+    },
+
+
+    //Product error codes
+    'PROD0001': {
+        code: 'PROD0001',
+        msg: 'Product categories list display Successfully.'
     }
 };
 
