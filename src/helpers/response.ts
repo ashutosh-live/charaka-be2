@@ -428,6 +428,10 @@ const responseCode = {
     'PRODUCT0011': {
         code: 'PRODUCT0011',
         msg: 'Product categories list display Successfully.'
+    },
+    'PRODUCT0012': {
+        code: 'PRODUCT0011',
+        msg: 'Product list display Successfully.'
     }
 };
 export default responseCode;

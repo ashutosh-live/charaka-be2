@@ -100,6 +100,24 @@ class productModel {
             callback(error, null)
         });
     }
+
+    public async getProductsList(callback: Function): Promise<any> {
+        try {
+            let check = false;
+            let productsData = await this.product.findAll();
+
+            productsData = JSON.parse(JSON.stringify(productsData));
+
+            if (productsData === null) {
+                check = true;
+            }
+            return callback(check, productsData, "PRODUCT0012")
+
+        } catch (error) {
+
+            return callback(true, null, "GEN0004")
+        }
+    }
 }
 
 export default new productModel();
