@@ -1,10 +1,93 @@
-import { authenticateJWT } from "../middlewares/jwt";
+import { Request, Response } from 'express';
+// import * as moment from 'moment';
+// import * as randomstring from 'randomstring';
 import { validationResult } from "express-validator";
-import apiResponse from '../helpers/apiResponse';
+import productsValidation from "./validation/productsValidation";
+import productModel from "../models/productModel";
+import apiResponse from "../helpers/apiResponse";
+import {authenticateJWT} from "../middlewares/jwt";
 import productCategoryModel from '../models/productCategoryModel';
+class productsController {
+    private productsValidation: productsValidation;
 
-class ProductsController {
-    constructor() { }
+    constructor() {
+        this.productsValidation = new productsValidation();
+    }
+    /**
+     * @swagger
+     * /products/add
+     *   post:
+     *     tags:
+     *       - productsController
+     *     description: 
+     *      add Product 
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - product_name
+     *             - product_category_id
+     *             - product_description
+     *           properties:
+     *             product_name:
+     *               type: string
+     *             product_category_id:
+     *               type: number
+     *             product_description:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description:  product  save Successfully
+     * 
+     */
+
+    public addProduct(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addProduct(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let productData = {
+                            user_id: +request.headers.userId,
+                            product_category_id: +request.body.product_category_id,
+                            product_name: request.body.product_name,
+                            description: request.body.product_description,
+                            status: 1
+                        };
+
+                        productModel.addProduct(productData, function (error, productObj) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PRODUCT0001",productObj);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PRODUCT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
     /**
      * @swagger
@@ -14,10 +97,6 @@ class ProductsController {
      *       - ProductsController
      *     summary: Get a Products Categories list
      *     parameters:
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
      *         description: Get a products categories list
      *     responses:
      *       200:
@@ -25,7 +104,7 @@ class ProductsController {
      * 
      */
 
-    public productsCategoriesList(): any {
+     public productsCategoriesList(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -51,6 +130,7 @@ class ProductsController {
             }
         ]
     }
+
 }
 
-export default ProductsController;
+export default productsController;

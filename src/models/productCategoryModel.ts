@@ -73,7 +73,7 @@ class productCategory {
 			if (productCategoriesData === null) {
 				check = true;
 			}
-			return callback(check, productCategoriesData, "PROD0001")
+			return callback(check, productCategoriesData, "PRODUCT0011")
 
 		} catch (error) {
 
