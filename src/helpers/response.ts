@@ -396,25 +396,38 @@ const responseCode = {
         msg: 'Plant resgions details display Successfully.'
     },
 
-
-//   
-'PRODUCT0001' : {
-    code: 'PRODUCT0001',
-    msg: 'User product saved successfully.'
-},
-'PRODUCT0002' : {
-    code: 'PRODUCT0002',
-    msg: 'Could not save product details.'
-},
-'PRODUCT0026' : {
-    code: 'PRODUCT0026',
-    msg: 'Invalid product category Id.'
-},
-'PRODUCT0007':{
-    code: 'PRODUCT0007',
-    msg: 'Invalid product Id.'
-}
-
-
+    //   
+    'PRODUCT0001' : {
+        code: 'PRODUCT0001',
+        msg: 'User product saved successfully.'
+    },
+    'PRODUCT0002' : {
+        code: 'PRODUCT0002',
+        msg: 'Could not save product details.'
+    },
+    'PRODUCT0026' : {
+        code: 'PRODUCT0026',
+        msg: 'Invalid product category Id.'
+    },
+    'PRODUCT0007':{
+        code: 'PRODUCT0007',
+        msg: 'Invalid product Id.'
+    },
+    'PRODUCT0008':{
+        code: 'PRODUCT0008',
+        msg: 'Product images uploaded Successfully.'
+    },
+    'PRODUCT0009':{
+        code: 'PRODUCT0009',
+        msg: 'Action failed.'
+    },
+    'PRODUCT0010':{
+        code: 'PRODUCT0010',
+        msg: 'Error occured while uploading file.'
+    },
+    'PRODUCT0011': {
+        code: 'PRODUCT0011',
+        msg: 'Product categories list display Successfully.'
+    }
 };
 export default responseCode;

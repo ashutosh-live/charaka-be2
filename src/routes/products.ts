@@ -1,21 +1,20 @@
 import * as express from 'express';
-import productsController from  "../controllers/productsController";
+import ProductsController from '../controllers/productsController';
 
-
-class products {
-
-    private productsController: productsController;
+class Products {
+    private productsController: ProductsController;
     private router: express.Router;
 
 
-    constructor(){
-        this.productsController = new productsController();
+    constructor() {
+        this.productsController = new ProductsController();
         this.router = express.Router();
     }
-
     public route(): any {
+        this.router.get("/categories/list", this.productsController.productsCategoriesList());
         this.router.post("products/add",this.productsController.addProduct());
         return this.router;
     }
 }
-export default products;
+
+export default Products;
