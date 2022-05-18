@@ -61,6 +61,25 @@ class productCategory {
 			return callback(true, error)
 		}
 	}
+
+	public async getProductCategoriesList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+
+			let productCategoriesData = await this.productCategory.findAll();
+
+			productCategoriesData = JSON.parse(JSON.stringify(productCategoriesData));
+
+			if (productCategoriesData === null) {
+				check = true;
+			}
+			return callback(check, productCategoriesData, "PROD0001")
+
+		} catch (error) {
+
+			return callback(true, null, "GEN0004")
+		}
+	}
 }
 
 export default new productCategory();
