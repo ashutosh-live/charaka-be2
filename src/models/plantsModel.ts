@@ -11,6 +11,7 @@ import { log } from 'util';
 class Plants {
 
 	private plants;
+	private users;
 	private plantsTasks;
 	private researchStages;
 	private plantsRegions;
@@ -684,11 +685,67 @@ class Plants {
 				timestamps: false
 		});
 
+		this.users = db.define("users", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			email: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			first_name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			last_name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			password: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
 		this.plants.hasOne(this.plantsTasks,{as:'plants_task',foreignKey: 'plant_id'});
 		this.plantsTasks.belongsTo(this.plants,{foreignKey: 'id'});
 
 		this.status.hasMany(this.plants,{foreignKey: 'id'});
 		this.plants.belongsTo(this.status,{as:'statusTable',foreignKey: 'status'});
+
+		this.users.hasMany(this.plantsTasks,{as:'plants_task',foreignKey: 'id'});
+		this.plantsTasks.belongsTo(this.users,{as:'usersTable',foreignKey: 'updated_by'});
+
+		this.users.hasMany(this.plantsTasks,{as:'plants_task1',foreignKey: 'id'});
+		this.plantsTasks.belongsTo(this.users,{as:'usersTable1',foreignKey: 'created_by'});
+
+		this.users.hasMany(this.plantsTasks,{as:'plants_task2',foreignKey: 'id'});
+		this.plantsTasks.belongsTo(this.users,{as:'usersTable2',foreignKey: 'assigned_to'});
 
 		// this.researchStages.hasMany(this.plantsTasks,{foreignKey: 'research_stage_id'});
 		// this.plantsTasks.belongsTo(this.researchStages,{foreignKey: 'research_stage_id'});
@@ -835,12 +892,134 @@ class Plants {
 			if (plantData === null) {
 				check = true;
 			}
-			return callback(check, plantData,"PLANT0004")
+			return callback(check, plantData,"PLANT0034")
 
 		} catch (error) {
 			console.log(error);
 			
-			return callback(true, null,"GEN0004")
+			return callback(true, null,"PLANT0002")
+		}
+	}
+
+	public async getStatusList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let plantData = await this.status.findAll({
+				attributes: [
+					'id',
+					'name'
+				],
+				where:{status:1}
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+			
+			if (plantData === null) {
+				check = true;
+			}
+			return callback(check, plantData,"PLANT0035")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"PLANT0002")
+		}
+	}
+
+	public async getLastUpdatedBy(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let plantData = await this.plantsTasks.findAll({
+				attributes:[
+						[Sequelize.col('plants_tasks.updated_by') ,'userId'],
+						[Sequelize.fn("CONCAT",Sequelize.col('usersTable.first_name')," ",Sequelize.col('usersTable.last_name')),"userName"],
+				],
+				include: [{
+					model: this.users,
+					as:"usersTable",
+					attributes:[],
+					required:true
+				}],
+				group: ['plants_tasks.updated_by']
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+			
+			if (plantData === null) {
+				check = true;
+			}
+			return callback(check, plantData,"GEN0008")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"PLANT0002")
+		}
+	}
+
+	public async getAssignedFromList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let plantData = await this.plantsTasks.findAll({
+				attributes:[
+						[Sequelize.col('plants_tasks.created_by') ,'userId'],
+						[Sequelize.fn("CONCAT",Sequelize.col('usersTable1.first_name')," ",Sequelize.col('usersTable1.last_name')),"userName"],
+				],
+				include: [{
+					model: this.users,
+					as:"usersTable1",
+					attributes:[],
+					required:true
+				}],
+				group: ['plants_tasks.created_by']
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+			
+			if (plantData === null) {
+				check = true;
+			}
+			return callback(check, plantData,"GEN0008")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"PLANT0002")
+		}
+	}
+
+	public async getAssignedToList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let plantData = await this.plantsTasks.findAll({
+				attributes:[
+						[Sequelize.col('plants_tasks.assigned_to') ,'userId'],
+						[Sequelize.fn("CONCAT",Sequelize.col('usersTable2.first_name')," ",Sequelize.col('usersTable2.last_name')),"userName"],
+				],
+				include: [{
+					model: this.users,
+					as:"usersTable2",
+					attributes:[],
+					required:true
+				}],
+				group: ['plants_tasks.assigned_to']
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+			
+			if (plantData === null) {
+				check = true;
+			}
+			return callback(check, plantData,"GEN0008")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"PLANT0002")
 		}
 	}
 
@@ -1094,7 +1273,7 @@ class Plants {
 
 	public async getPlantTaskList(request: Request, callback: Function): Promise<any>{
 		try {
-			let limit = request.body.limit ? request.body.limit : 10;
+			let limit = request.body.limit ? request.body.limit : 50;
 			let page = request.body.page ? request.body.page : 1;
 			let offset = 0 + (page - 1) * limit
 			let condition: { [k: string]: any } = {};
