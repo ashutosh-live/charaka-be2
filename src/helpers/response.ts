@@ -32,6 +32,10 @@ const responseCode = {
         code: 'GEN0007',
         msg: 'Action Failed.'
     },
+    'GEN0008':{
+        code: 'GEN0008',
+        msg: 'List of data display Successfully.'
+    },
 
 
     // validation error code
@@ -273,6 +277,14 @@ const responseCode = {
     'PLANT0034':{
         code: 'PLANT0034',
         msg: 'Plant source list display Successfully.'
+    },
+    'PLANT0035':{
+        code: 'PLANT0035',
+        msg: 'Plant status list display Successfully.'
+    },
+    'PLANT0036':{
+        code: 'PLANT0036',
+        msg: 'Assinged from list display Successfully.'
     },
 
     'ADTIVE0001':{
