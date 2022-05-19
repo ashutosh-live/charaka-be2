@@ -218,21 +218,26 @@ class AuthController {
                         charset: 'numeric'
                     });
                     const minutesToExpire = 10;
-                    await otpModel.insertNewOtp(data.id, otp + '', minutesToExpire);
-                    // code for sending email
-                    mailer.send(process.env.EMAIL_ADDRESS, email, 'OTP for reset password', `Your otp for resetting password is ${otp}. 
-                    Please don't share it with anyone. 
-                    This OTP will expire in ${minutesToExpire} minutes.`, (err, result) => {
-                      if (err) {
-                        return response.status(400).send({ Status: "Failure", Details: err });
-                      } else{
-                        return apiResponse.successResponseWithData(
-                          response,
-                          "AUTH0016",
-                          {
-                            message: "OTP sent successfully",
-                          }
-                        );
+                    otpModel.insertNewOtp(data.id, otp + '', minutesToExpire, function(errCode: string, otpObj: any) {
+                      if (!errCode) {
+                        // code for sending email
+                        mailer.send(process.env.EMAIL_ADDRESS, email, 'OTP for reset password', `Your otp for resetting password is ${otp}. 
+                        Please don't share it with anyone. 
+                        This OTP will expire in ${minutesToExpire} minutes.`, (err, result) => {
+                            if (err) {
+                              return response.status(400).send({ Status: "Failure", Details: err });
+                            } else{
+                              return apiResponse.successResponseWithData(
+                                response,
+                                "AUTH0016",
+                                {
+                                  message: "OTP sent successfully",
+                                }
+                              );
+                            }
+                        });
+                      } else {
+                        return apiResponse.unauthorizedResponse(response, errCode);
                       }
                     });
                   } else {
@@ -298,18 +303,19 @@ class AuthController {
                 async function (error, data) {
                   if (!error) {
                     const otp = (request.body.otp || '').trim();
-                    const otpObj = await otpModel.getOTPByUserId(data.id);
-                    if(otpObj && otpObj.otp === otp) {
-                      return apiResponse.successResponseWithData(
-                        response,
-                        "AUTH0015",
-                        {
-                          message: "Success",
-                        }
-                      );                      
-                    } else {
-                      return apiResponse.unauthorizedResponse(response, "AUTH0017");
-                    }
+                    otpModel.getOTPByUserId(data.id, function(errCode: string, otpObj: any){
+                      if(otpObj && otpObj.otp === otp) {
+                        return apiResponse.successResponseWithData(
+                          response,
+                          "AUTH0015",
+                          {
+                            message: "Success",
+                          }
+                        );                      
+                      } else {
+                        return apiResponse.unauthorizedResponse(response, "AUTH0017");
+                      }
+                    });
                   } else {
                     return apiResponse.unauthorizedResponse(response, "AUTH0005");
                   } 
@@ -379,23 +385,29 @@ class AuthController {
             async function (error, data) {
               if (!error) {
                 const otp = (request.body.otp || '').trim();
-                const otpObj = await otpModel.getOTPByUserId(data.id);
-                if(otpObj && otpObj.otp === otp) {
-                  let newPassword = (request.body.newPassword || '').trim();
-                  userModel.updatePassword({
-                    password: newPassword,
-                    userId: data.id
-                  }, async function (error:any, code:any) {
-                      if (error) {
-                        return apiResponse.ErrorResponse(response, code);
-                      } else {
-                        await otpModel.deleteOtp(data.id);
-                        return apiResponse.successResponse(response, code);
-                      }
-                  });
-                } else {
-                  return apiResponse.unauthorizedResponse(response, "AUTH0017");
-                }
+                otpModel.getOTPByUserId(data.id, function(errCode: any, otpObj: any){
+                  if(otpObj && otpObj.otp === otp) {
+                    let newPassword = (request.body.newPassword || '').trim();
+                    userModel.updatePassword({
+                      password: newPassword,
+                      userId: data.id
+                    }, async function (error:any, code:any) {
+                        if (error) {
+                          return apiResponse.ErrorResponse(response, code);
+                        } else {
+                          otpModel.deleteOtp(data.id, function(errCode: any, deleteOtpObj: any){
+                            if(!errCode) {
+                              return apiResponse.successResponse(response, errCode);
+                            } else {
+                              return apiResponse.successResponse(response, code);
+                            }
+                          });
+                        }
+                    });
+                  } else {
+                    return apiResponse.unauthorizedResponse(response, "AUTH0017");
+                  }
+                });
               } else {
                 return apiResponse.unauthorizedResponse(response, "AUTH0005");
               }

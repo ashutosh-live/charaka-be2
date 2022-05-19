@@ -94,26 +94,37 @@ class ProductsController {
                             status: 1
                         };
 
-                        const productObj = await productModel.addProduct(productData);
-                        let subFolderName = randomstring.generate({
-                            length: 6,
-                            charset: 'alphabetic'
-                        });
-                        s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productId, async function (err: any, docName: any) {
-                            if(err) {
-                                return apiResponse.ErrorResponse(response, "PRODUCT0010");
-                            } else {
-                                let files = [];
-                                docName.forEach(function (name, index) {
-                                    files.push({
-                                        "user_product_id": request.params.plantId,
-                                        "photo_path": name,
-                                        "status": 1,
-                                        "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-                                    });
+                        productModel.addProduct(productData, function(errCode: string, productObj: any){
+                            if(!errCode) {
+                                let subFolderName = randomstring.generate({
+                                    length: 6,
+                                    charset: 'alphabetic'
                                 });
-                                await productModel.saveFileData(files);
-                                return apiResponse.successResponseWithData(response, "PRODUCT0001",productObj);
+                                s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productObj.id, async function (err: any, docName: any) {
+                                    if(err) {
+                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                    } else {
+                                        let files = [];
+                                        docName.forEach(function (name, index) {
+                                            files.push({
+                                                "user_product_id": productObj.id,
+                                                "photo_path": name,
+                                                "status": 1,
+                                                "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                                            });
+                                        });
+                                        productModel.saveFileData(files, function(errCode: string, filesData: any){
+                                            if(!errCode) {
+                                                return apiResponse.successResponseWithData(response, "PRODUCT0001",productObj);
+                                            } else {
+                                                return apiResponse.ErrorResponse(response, errCode);
+                                            }
+                                        });
+                                        
+                                    }
+                                });
+                            } else {
+                                return apiResponse.ErrorResponse(response, errCode);
                             }
                         });
                     }
@@ -156,6 +167,51 @@ class ProductsController {
                     } else {
 
                         productCategoryModel.getProductCategoriesList(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/list:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get a Products list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a products list
+     *     responses:
+     *       200:
+     *         description: Get products list Successfully.
+     * 
+     */
+
+    public listProducts(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.getProductsList(function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

@@ -23,6 +23,10 @@ class Plants {
         // this.router.delete("/delete/:plantId",this.plantsController.deletePlant());
 
         this.router.get("/source-list",this.plantsController.getSourceList());
+        this.router.get("/status-list",this.plantsController.getStatusList());
+        this.router.get("/last-updated-by-list",this.plantsController.getLastUpdatedBy());
+        this.router.get("/assinged-from-list",this.plantsController.getAssignedFromList());
+        this.router.get("/assinged-to-list",this.plantsController.getAssignedToList());
 
 
         this.router.post("/save-files/:plantId",this.plantsController.saveFilesPlant());

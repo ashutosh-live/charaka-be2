@@ -76,25 +76,59 @@ class productModel {
 		this.productPhoto.belongsTo(this.product,{foreignKey: 'user_product_id'});
     }
 
-    public async addProduct(product: any){
-        return await this.product.create({
-                product_name: product.product_name,
-                product_category_id: product.product_category_id,
-                user_id: product.user_id,
-                description: product.description,
-                status: product.status
-        });
+    public async addProduct(product: any, callback: Function){
+        try {
+            const productObj = await this.product.create({
+                    product_name: product.product_name,
+                    product_category_id: product.product_category_id,
+                    user_id: product.user_id,
+                    description: product.description,
+                    status: product.status
+            });
+            return callback(null, productObj);
+        } catch (error) {
+            return callback("PRODUCT0002", null);
+        }
     }
 
-	public async saveFileData(files) {
-		return await this.productPhoto.bulkCreate(files);
+	public async saveFileData(files: any, callback: Function) {
+		try {
+            const filesData =  await this.productPhoto.bulkCreate(files);
+            return callback(null, filesData);
+        } catch (error) {
+            return callback("PRODUCT0010", null);
+        }
 	}
 
-	public async deleteImageProduct(imageId: number){
-		await this.productPhoto.update({status:2},{
-			where:{'id':imageId}
-		});
+	public async deleteImageProduct(imageId: number, callback: Function){
+        try {
+            const deleteProductImage = await this.productPhoto.update({status:2},{
+                where:{'id':imageId}
+            });
+            callback(null, deleteProductImage);
+        } catch (error) {
+            return callback("PRODUCT0010", null);
+        }
 	}
+
+
+    public async getProductsList(callback: Function): Promise<any> {
+        try {
+            let check = false;
+            let productsData = await this.product.findAll();
+
+            productsData = JSON.parse(JSON.stringify(productsData));
+
+            if (productsData === null) {
+                check = true;
+            }
+            return callback(check, productsData, "PRODUCT0012")
+
+        } catch (error) {
+
+            return callback(true, null, "GEN0004")
+        }
+    }
 }
 
 export default new productModel();
