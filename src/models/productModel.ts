@@ -1,73 +1,76 @@
-const sequelize_1 = require("sequelize");
-const databaseConfig_1 = require("../helpers/databaseConfig");
+import { DataTypes, Op, Sequelize } from 'sequelize';
+import db from '../helpers/databaseConfig';
 class productModel {
     private product;
     private productPhoto;
 
     constructor() {
-        this.product = databaseConfig_1.default.define("user_product", {
+        this.product = db.define("user_product", {
             id: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true
             },
             user_id: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 allowNull: false
             },
             product_name: {
-                type: sequelize_1.DataTypes.STRING,
+                type: DataTypes.STRING,
                 allowNull: false
             },
             product_category_id: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 allowNull: false
             },
             description:{
-                type: sequelize_1.DataTypes.STRING,
+                type: DataTypes.STRING,
                 allowNull: false
             },
             status: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 defaultValue: 0
             },
             created_at: {
-                type: sequelize_1.DataTypes.DATE,
+                type: DataTypes.DATE,
                 allowNull: false,
-                defaultValue: sequelize_1.DataTypes.NOW
+                defaultValue: DataTypes.NOW
             },
             updated_at: {
-                type: sequelize_1.DataTypes.DATE
+                type: DataTypes.DATE
             },
+            deleted_at: {
+                type: DataTypes.DATE
+            }
         }, {
             timestamps: false
         });
-        this.productPhoto = databaseConfig_1.default.define("user_product_photo", {
+        this.productPhoto = db.define("user_product_photo", {
             id: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true
             },
             user_product_id: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 allowNull: false
             },
             photo_path: {
-                type: sequelize_1.DataTypes.STRING,
+                type: DataTypes.STRING,
                 allowNull: false
             },
             created_at: {
-                type: sequelize_1.DataTypes.DATE,
+                type: DataTypes.DATE,
                 allowNull: false,
-                defaultValue: sequelize_1.DataTypes.NOW
+                defaultValue: DataTypes.NOW
             },
             updated_at: {
-                type: sequelize_1.DataTypes.DATE
+                type: DataTypes.DATE
             },
             deleted_at: {
-                type: sequelize_1.DataTypes.DATE
+                type: DataTypes.DATE
             },
         },{
             timestamps: false
@@ -104,7 +107,13 @@ class productModel {
     public async getProductsList(callback: Function): Promise<any> {
         try {
             let check = false;
-            let productsData = await this.product.findAll();
+            let productsData = await this.product.findAll({
+                where: {
+                    deleted_at: {
+                        [Op.is]: null
+                    }
+                }
+            });
 
             productsData = JSON.parse(JSON.stringify(productsData));
 
@@ -114,8 +123,27 @@ class productModel {
             return callback(check, productsData, "PRODUCT0012")
 
         } catch (error) {
-
             return callback(true, null, "GEN0004")
+        }
+    }
+
+    public async deleteProduct(productId: number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+            const presentDateTime = new Date();
+            const id = await this.product.findByPk(productId);
+
+            if (id === null) {
+                check = true;
+                return callback(check, null, "GEN0008");
+            } else {
+                await this.product.update({ deleted_at: presentDateTime }, {
+                    where: { 'id': productId }
+                });
+                return callback(check, {}, "PRODUCT0013");
+            }
+        } catch (error) {
+            return callback(true, null, "GEN0004");
         }
     }
 }

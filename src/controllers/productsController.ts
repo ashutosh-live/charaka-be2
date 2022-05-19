@@ -180,6 +180,56 @@ class ProductsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /products/delete/{productId}:
+     *   delete:
+     *     tags:
+     *       - ProductsController
+     *     summary: Delete product by product ID
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete product by product ID
+     *     responses:
+     *       200:
+     *         description: Product Deleted Successfully.
+     * 
+     */
+
+    public deleteProduct(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.deleteProduct(parseInt(request.params.productId), function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err: any) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 }
 
 export default ProductsController;

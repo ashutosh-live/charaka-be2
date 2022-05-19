@@ -14,6 +14,7 @@ class Products {
         this.router.get("/categories/list", this.productsController.productsCategoriesList());
         this.router.post("/add", this.productsController.addProduct());
         this.router.get("/list", this.productsController.listProducts());
+        this.router.delete("/delete/:productId", this.productsController.deleteProduct());
         return this.router;
     }
 }

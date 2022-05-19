@@ -32,6 +32,11 @@ const responseCode = {
         code: 'GEN0007',
         msg: 'Action Failed.'
     },
+    'GEN0008': {
+        code: 'GEN0008',
+        msg: 'Record Not Found.'
+    },
+
 
 
     // validation error code
@@ -432,6 +437,10 @@ const responseCode = {
     'PRODUCT0012': {
         code: 'PRODUCT0011',
         msg: 'Product list display Successfully.'
+    },
+    'PRODUCT0013': {
+        code: 'PRODUCT0013',
+        msg: 'Product deleted Successfully.'
     }
 };
 export default responseCode;
