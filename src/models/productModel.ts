@@ -135,7 +135,7 @@ class productModel {
 
             if (id === null) {
                 check = true;
-                return callback(check, null, "GEN0008");
+                return callback(check, null, "GEN0009");
             } else {
                 await this.product.update({ deleted_at: presentDateTime }, {
                     where: { 'id': productId }
