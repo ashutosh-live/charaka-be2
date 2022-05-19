@@ -1094,8 +1094,8 @@ class Plants {
 					});				
 				}
 
-				if(element.plantStatusId){
-					await this.plants.update({status:element.plantStatusId}, {
+				if(element.statusId){
+					await this.plants.update({status:element.statusId}, {
 						where: {
 							id: element.plantId
 						}
@@ -1240,8 +1240,8 @@ class Plants {
 				
 			let plantsCount = await this.plants.findAll({
 				attributes: [
-					['status','plantStatusId'],
-					[Sequelize.col('statusTable.name'),'plantStatusName'],
+					['status','statusId'],
+					[Sequelize.col('statusTable.name'),'statusName'],
 					[Sequelize.fn("COUNT", "plants.id"), "count"]
 				],
 				include: [{
@@ -1282,11 +1282,11 @@ class Plants {
 					["id","plantId"],
 					["scientific_name","scientificName"],
 					["source_database","sourceDatabase"],
-					["status","plantStatusId"],
+					["status","statusId"],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
-					[Sequelize.col('statusTable.name'),'plantStatusName'],
+					[Sequelize.col('statusTable.name'),'statusName'],
 					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('plants_task.comment'), 'comment'],
 					[Sequelize.col('plants_task.due_date'), 'dueDate'],
@@ -1319,8 +1319,8 @@ class Plants {
 					plantWhereCondition.source_database= request.body.source
 			}
 
-			if(request.body.plantStatusId){
-					plantWhereCondition.status= request.body.plantStatusId
+			if(request.body.statusId){
+					plantWhereCondition.status= request.body.statusId
 			}
 
 			if(!_.isEmpty(plantWhereCondition)){				
@@ -1363,8 +1363,8 @@ class Plants {
 
 			let plantsCount = await this.plants.findAll({
 				attributes: [
-					['status','plantStatusId'],
-					[Sequelize.col('statusTable.name'),'plantStatusName'],
+					['status','statusId'],
+					[Sequelize.col('statusTable.name'),'statusName'],
 					[Sequelize.fn("COUNT", "plants.id"), "count"]
 				],
 				include: [{
@@ -1408,11 +1408,11 @@ class Plants {
 					["id","plantId"],
 					["scientific_name","scientificName"],
 					["source_database","sourceDatabase"],
-					["status","plantStatusId"],
+					["status","statusId"],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
-					[Sequelize.col('statusTable.name'),'plantStatusName'],
+					[Sequelize.col('statusTable.name'),'statusName'],
 					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('plants_task.comment'), 'comment'],
 					[Sequelize.col('plants_task.due_date'), 'dueDate'],
@@ -1755,11 +1755,11 @@ class Plants {
 					["id","plantId"],
 					["scientific_name","scientificName"],
 					["source_database","sourceDatabase"],
-					["status","plantStatusId"],
+					["status","statusId"],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
-					[Sequelize.col('statusTable.name'),'plantStatusName']
+					[Sequelize.col('statusTable.name'),'statusName']
 				],
 				include: [{
 					model: this.status,
