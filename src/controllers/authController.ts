@@ -226,7 +226,8 @@ class AuthController {
                         Please don't share it with anyone. 
                         This OTP will expire in ${minutesToExpire} minutes.`, (err, result) => {
                             if (err) {
-                              return response.status(400).send({ Status: "Failure", Details: err });
+                              return apiResponse.validationErrorWithData(response, 'GEN0004',err);
+                              
                             } else{
                               return apiResponse.successResponseWithData(
                                 response,
