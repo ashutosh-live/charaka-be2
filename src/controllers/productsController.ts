@@ -56,6 +56,14 @@ class ProductsController {
      *         name: images3
      *         type: file
      *         required: true
+     *       - in: formData
+     *         name: images4
+     *         type: file
+     *         required: true
+     *       - in: formData
+     *         name: images5
+     *         type: file
+     *         required: true
      *       - name: token
      *         in: header
      *         type: string
@@ -87,14 +95,13 @@ class ProductsController {
                         };
 
                         const productObj = await productModel.addProduct(productData);
-                        let plantId = request.params.plantId
                         let subFolderName = randomstring.generate({
                             length: 6,
                             charset: 'alphabetic'
                         });
-                        s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], plantId, async function (err: any, docName: any) {
+                        s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productId, async function (err: any, docName: any) {
                             if(err) {
-                                return apiResponse.ErrorResponse(response, "PLANT0018");
+                                return apiResponse.ErrorResponse(response, "PRODUCT0010");
                             } else {
                                 let files = [];
                                 docName.forEach(function (name, index) {

@@ -53,8 +53,8 @@ class App {
 
 		this.app.use(`/api/${process.env.APP_VERSION}/api-docs`, swaggerUi.serve, swaggerUi.setup(this.swaggerDocs));
 
-		this.app.use(express.json());
-		this.app.use(express.urlencoded({ extended: false }));
+		// this.app.use(express.json());
+		this.app.use(express.urlencoded({ extended: true }));
 
 		//To allow cross-origin requests
 		this.app.use(cors());
