@@ -1,6 +1,7 @@
 import * as express from 'express';
 import * as logger from 'morgan';
 import * as cors from 'cors';
+import * as cookieParser from 'cookie-parser';
 import * as swaggerJSDoc from 'swagger-jsdoc';
 import * as swaggerUi from 'swagger-ui-express';
 import Options from './docTemplate/swagger';
@@ -55,7 +56,7 @@ class App {
 
 		this.app.use(express.json());
 		this.app.use(express.urlencoded({ extended: false }));
-
+		this.app.use(cookieParser());
 		//To allow cross-origin requests
 		this.app.use(cors());
 		
@@ -65,11 +66,11 @@ class App {
 		this.app.use(`/api/${process.env.APP_VERSION}/`, this.apiRouter.route());
 
 		// throw 404 if URL not found
-		this.app.use("*", function (req: express.Request, res: express.Response) {			
+		this.app.use("*", function (req: express.Request, res: express.Response) {
 			return apiResponse.notFoundResponse(res, 'GEN0001');
 		});
 
-		this.app.use((err: any, req: express.Request, res: express.Response) => {			
+		this.app.use((err: any, req: express.Request, res: express.Response) => {
 			if (err.name == "UnauthorizedError") {
 				return apiResponse.unauthorizedResponse(res, 'GEN0002');
 			}

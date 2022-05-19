@@ -148,6 +148,7 @@ class AuthController {
                                         const secret = process.env.JWT_SECRET;
                                         //Generated JWT token with Payload and secret.
                                         userData.token = jwt.sign(jwtPayload, secret);
+                                        response.cookie('token', userData.token, { httpOnly: true });
                                         return apiResponse.successResponseWithData(response, "AUTH0007", userData);
                                     } else {
                                         return apiResponse.unauthorizedResponse(response, code);
