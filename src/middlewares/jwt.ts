@@ -7,7 +7,7 @@ const getToken = (request: Request, response: Response, next: NextFunction) => {
 }
 
 const authenticateJWT = (request: Request, response: Response, next: NextFunction) => {
-    let authHeader: string | any = request.headers.token || null;
+    let authHeader: string | any = request.cookies.token || request.headers.token || null;
 
     if (authHeader) {
 

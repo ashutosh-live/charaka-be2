@@ -86,7 +86,7 @@ class AddPlants {
 
 	public updatePlantTask(){
 		return [
-			body("*.plantStatusId").isNumeric().withMessage("Plant Status Id Should be numaric.").custom((value) => {
+			body("*.statusId").isNumeric().withMessage("status Id Should be numaric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					plantsModel.plantStatusIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -156,7 +156,7 @@ class AddPlants {
 
 	public getPlantTaskList(){
 		return [
-			body("plantStatusId").optional().isNumeric().withMessage("Plant Status Id Should be numaric."),
+			body("statusId").optional().isNumeric().withMessage("Status Id Should be numaric."),
 			body("taskStatus").optional().isNumeric().withMessage("Task Status Id Should be numaric."),
 			body("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numaric."),
 			body("assignedFrom").optional().isNumeric().withMessage("User Id Should be numaric."),
