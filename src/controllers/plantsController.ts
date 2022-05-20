@@ -271,7 +271,6 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
                         plantsModel.getPlantDetail(parseInt(request.params.plantId), function (error, data,code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
@@ -588,11 +587,11 @@ class PlantsController {
      *             type: object
      *             required:
      *               - plantId
-     *               - plantStatusId
+     *               - statusId
      *             properties:
      *               plantId:
      *                 type: number
-     *               plantStatusId:
+     *               statusId:
      *                 type: number
      *               assignedTo:
      *                 type: number
@@ -709,7 +708,7 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
-     *             plantStatusId:
+     *             statusId:
      *               type: number
      *             taskStatus:
      *               type: number

@@ -24,7 +24,7 @@ class productModel {
                 type: DataTypes.INTEGER,
                 allowNull: false
             },
-            description:{
+            description: {
                 type: DataTypes.STRING,
                 allowNull: false
             },
@@ -72,37 +72,48 @@ class productModel {
             deleted_at: {
                 type: DataTypes.DATE
             },
-        },{
+        }, {
             timestamps: false
         });
-        this.product.hasMany(this.productPhoto,{foreignKey: 'user_product_id'});
-		this.productPhoto.belongsTo(this.product,{foreignKey: 'user_product_id'});
+        this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id' });
+        this.productPhoto.belongsTo(this.product, { foreignKey: 'user_product_id' });
     }
 
-    public async addProduct(product: any, callback: Function): Promise<any>{
-        this.product.create({
-            product_name: product.product_name,
-            product_category_id: product.product_category_id,
-            user_id: product.user_id,
-            description: product.description,
-            status: product.status
-        }).then(function(productObj){
-            callback( null, productObj);
-        }).catch(function(error){
-            callback(error, null)
-        });
+    public async addProduct(product: any, callback: Function) {
+        try {
+            const productObj = await this.product.create({
+                product_name: product.product_name,
+                product_category_id: product.product_category_id,
+                user_id: product.user_id,
+                description: product.description,
+                status: product.status
+            });
+            return callback(null, productObj);
+        } catch (error) {
+            return callback("PRODUCT0002", null);
+        }
     }
 
-    public async addProductPhoto(productPhoto: any, callback: Function): Promise<any>{
-        this.productPhoto.create({
-            user_product_id: productPhoto.user_product_id,
-            photo_path: productPhoto.photo_path
-        }).then(function(productPhotoObj){
-            callback( null, productPhotoObj);
-        }).catch(function(error){
-            callback(error, null)
-        });
+    public async saveFileData(files: any, callback: Function) {
+        try {
+            const filesData = await this.productPhoto.bulkCreate(files);
+            return callback(null, filesData);
+        } catch (error) {
+            return callback("PRODUCT0010", null);
+        }
     }
+
+    public async deleteImageProduct(imageId: number, callback: Function) {
+        try {
+            const deleteProductImage = await this.productPhoto.update({ status: 2 }, {
+                where: { 'id': imageId }
+            });
+            callback(null, deleteProductImage);
+        } catch (error) {
+            return callback("PRODUCT0010", null);
+        }
+    }
+
 
     public async getProductsList(callback: Function): Promise<any> {
         try {
@@ -140,7 +151,7 @@ class productModel {
                 await this.product.update({ deleted_at: presentDateTime }, {
                     where: { 'id': productId }
                 });
-                return callback(check, {}, "PRODUCT0013");
+                return callback(check, {}, "PRODUCT0015");
             }
         } catch (error) {
             return callback(true, null, "GEN0004");
