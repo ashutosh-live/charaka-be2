@@ -200,3 +200,4 @@ CREATE TABLE `plants_toxicologies` (
 ALTER TABLE plants_functionalities  ADD plant_sub_part varchar(250) DEFAULT NULL AFTER functionality_id;
 
 ALTER TABLE additives_functionalities  ADD additive_sub_part varchar(250) DEFAULT NULL AFTER functionality_id;
+
