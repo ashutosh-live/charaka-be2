@@ -23,7 +23,7 @@ class ProductsController {
      *     description: 
      *      add Product 
      *     consumes:
-     *       - application/x-www-form-urlencoded
+     *       - multipart/form-data
      *     produces:
      *       - application/json
      *     parameters:
@@ -56,14 +56,6 @@ class ProductsController {
      *         name: images3
      *         type: file
      *         required: true
-     *       - in: formData
-     *         name: images4
-     *         type: file
-     *         required: true
-     *       - in: formData
-     *         name: images5
-     *         type: file
-     *         required: true
      *       - name: token
      *         in: header
      *         type: string
@@ -93,6 +85,16 @@ class ProductsController {
                             description: request.body.product_description,
                             status: 1
                         };
+
+                        // Limit number of files
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                        if(request.files.length > maxFileLimit){
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0015');  
+                        } else {
+                            if(!request.files.length){
+                                return apiResponse.ErrorResponse(response, 'PRODUCT0016');  
+                            }
+                        }
 
                         productModel.addProduct(productData, function(errCode: string, productObj: any){
                             if(!errCode) {

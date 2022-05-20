@@ -455,6 +455,14 @@ const responseCode = {
     'PRODUCT0014': {
         code: 'PRODUCT0014',
         msg: 'Error occured while deleting product image.'
+    },
+    'PRODUCT0015': {
+        code: 'PRODUCT0015',
+        msg: 'Max files limit reached'
+    },
+    'PRODUCT0016': {
+        code: 'PRODUCT0016',
+        msg: 'Upload atleast 1 file'
     }
 };
 export default responseCode;

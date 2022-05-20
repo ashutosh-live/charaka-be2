@@ -162,7 +162,7 @@ class S3 {
 
                 // });
             } else {
-                return callback(true,null);
+                return callback("Files stored on local folder not found. Path - "+localFolderPath,null);
             }
         } catch (error) {
             return callback(true,error);
@@ -171,21 +171,57 @@ class S3 {
     }
 
     uploadFileToLocalAndSaveToS3(localFolderName, s3BucketFolder, subFolderName, request, response, extTypes, id, callback) {
-        const thisRef = this;
-        thisRef.fileUploadOnLocal(localFolderName, subFolderName, request, response, extTypes, function (err) {
-
-            if (err) {
-                return callback(err, null);
-            }else{
-                thisRef.uploadFilesS3(s3BucketFolder, `${localFolderName}/original`, subFolderName, id, function (err, docName) {
-                   if(err){
-                     return callback(err, null);
-                   }else{
-                    return callback(null, docName);
-                   }
+        try {
+            const thisRef = this;
+            var root = './uploads';
+            if (!fs.existsSync(root)) {
+                fs.mkdirSync(root);
+            }
+            var dir = root + '/' + localFolderName + '/';
+            if (!fs.existsSync(dir)) {
+                fs.mkdirSync(dir);
+            }
+            dir = root + '/' + localFolderName + '/original/';
+            if (!fs.existsSync(dir)) {
+                fs.mkdirSync(dir);
+            }
+            dir = root + '/' + localFolderName + '/original/' + subFolderName + '/';
+            if (!fs.existsSync(dir)) {
+                fs.mkdirSync(dir);
+            }
+    
+            for (let i = 0; i < request.files.length; i++) {
+                const file = request.files[i];
+                var errorObj = null;
+                
+                extTypes.forEach(function (extType, index) {
+                    if (errorObj == null || (errorObj.error != true)) {
+                        errorObj = thisRef.fileValidation(file, extType);
+                    }
                 });
             }
-        });        
+            if (errorObj == null || (errorObj.error != true)) {
+                for (let i = 0; i < request.files.length; i++) {
+                    const file = request.files[i]; 
+                    let convFileName = Date.now() + randomstring.generate({ length: 4, charset: 'alphabetic' }) + path.extname(file.originalname);
+                    if (file.originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1) {
+                        convFileName = Date.now() + randomstring.generate({ length: 4, charset: 'alphabetic' }) + 'default' + path.extname(file.originalname);
+                    }
+                    fs.writeFileSync(dir + convFileName, file.buffer);
+                }
+                thisRef.uploadFilesS3(s3BucketFolder, `${localFolderName}/original`, subFolderName, id, function (err, docName) {
+                    if(err){
+                      return callback(err, null);
+                    }else{
+                     return callback(null, docName);
+                    }
+                });
+            } else {
+                callback(errorObj.msg, null)
+            }
+        } catch (err) {
+            return callback(err, null);
+        }
     }
     
 }

@@ -1778,7 +1778,6 @@ class PlantsController {
                                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
                                         })
                                    }
-                                    
                                 });
                             }
                             
