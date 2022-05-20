@@ -439,15 +439,114 @@ class AddPlants {
 			}),
 			body("formShapeSize").optional().isLength({ min: 1, max:250 }).withMessage("formShapeSize less than 250 char."),
 			body("tastePurgeTrap").optional().isLength({ min: 1, max:250 }).withMessage("tastePurgeTrap less than 250 char."),
-			body("juiciness").optional().isLength({ min: 1, max:250 }).withMessage("juiciness less than 250 char."),
-			body("greasiness").optional().isLength({ min: 1, max:250 }).withMessage("greasiness less than 250 char."),
-			body("texture").optional().isLength({ min: 1, max:250 }).withMessage("texture less than 250 char."),
-			body("hardness").optional().isLength({ min: 1, max:250 }).withMessage("hardness less than 250 char."),
-			body("plasticity").optional().isLength({ min: 1, max:250 }).withMessage("plasticity less than 250 char."),
-			body("elasticity").optional().isLength({ min: 1, max:250 }).withMessage("elasticity less than 250 char."),
-			body("smell").optional().isLength({ min: 1, max:250 }).withMessage("smell less than 250 char."),
-			body("sound").optional().isLength({ min: 1, max:250 }).withMessage("sound less than 250 char."),
-			body("colorAppearance").optional().isLength({ min: 1, max:250 }).withMessage("colorAppearance less than 250 char.")
+			body("dosha").optional().isLength({ min: 1, max:250 }).withMessage("dosha less than 250 char."),
+			body("panchabuta").optional().isLength({ min: 1, max:250 }).withMessage("panchabuta less than 250 char."),
+			body("temperature").optional().isLength({ min: 1, max:250 }).withMessage("temperature less than 250 char."),
+		]
+	}
+
+	public updateToxicologyPlant(){
+		return[
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					
+					plantsModel.plantIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0032'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("toxicity").optional().isBoolean().withMessage("toxicity should be 0 or 1."),
+			body("healthRelatedConcern").optional().isLength({ min: 1, max:500 }).withMessage("healthRelatedConcern should less than 500 char."),
+			body("explanation").optional().isLength({ min: 1, max:500 }).withMessage("explanation less than 500 char.")
+		]
+	}
+
+	public updateSustainabilityPlant(){
+		return[
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					
+					plantsModel.plantIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0032'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("zoneAvailability").optional().isLength({ min: 1, max:250 }).withMessage("zoneAvailability less than 250 char."),
+			body("landConsumption").optional().isLength({ min: 1, max:250 }).withMessage("landConsumption less than 250 char."),
+			body("waterConsumption").optional().isLength({ min: 1, max:250 }).withMessage("waterConsumption less than 250 char."),
+			body("energyConsumption").optional().isLength({ min: 1, max:250 }).withMessage("energyConsumption less than 250 char."),
+			body("timeConsumption").optional().isLength({ min: 1, max:250 }).withMessage("timeConsumption less than 250 char."),
+			body("carbonFootprint").optional().isLength({ min: 1, max:250 }).withMessage("carbonFootprint less than 250 char."),
+			body("socialConcerns").optional().isBoolean().withMessage("socialConcerns should be 0 or 1."),
+			body("socialConcernsExplanation").optional().isLength({ min: 1, max:250 }).withMessage("elasticity less than 250 char."),
+			body("sourcesOfInfo").optional().isLength({ min: 1, max:250 }).withMessage("sourcesOfInfo less than 250 char.")
+		]
+	}
+
+	public updateAyurvedaPlant(){
+		return[
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					
+					plantsModel.plantIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0032'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("rasa").optional().isLength({ min: 1, max:250 }).withMessage("rasa less than 250 char."),
+			body("guna").optional().isLength({ min: 1, max:250 }).withMessage("guna less than 250 char."),
+			body("waterConsumption").optional().isLength({ min: 1, max:250 }).withMessage("waterConsumption less than 250 char."),
+			body("energyConsumption").optional().isLength({ min: 1, max:250 }).withMessage("energyConsumption less than 250 char."),
+			body("timeConsumption").optional().isLength({ min: 1, max:250 }).withMessage("timeConsumption less than 250 char."),
+			body("carbonFootprint").optional().isLength({ min: 1, max:250 }).withMessage("carbonFootprint less than 250 char."),
+			body("socialConcerns").optional().isBoolean().withMessage("socialConcerns should be 0 or 1."),
+			body("socialConcernsExplanation").optional().isLength({ min: 1, max:250 }).withMessage("elasticity less than 250 char."),
+			body("sourcesOfInfo").optional().isLength({ min: 1, max:250 }).withMessage("sourcesOfInfo less than 250 char.")
 		]
 	}
 

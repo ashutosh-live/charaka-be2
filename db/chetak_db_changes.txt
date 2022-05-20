@@ -140,3 +140,60 @@ CREATE TABLE `plants_functionalities` (
   CONSTRAINT `plants_functionalities_ibfk_3` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
   CONSTRAINT `plants_functionalities_ibfk_4` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='This is a mapping table between plants and functionalities tables';
+
+
+
+// created 3 tables for plant , date :- 19/05/2022
+
+CREATE TABLE `plants_ayurvedas` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `plant_id` bigint unsigned DEFAULT NULL,
+  `plant_part_id` bigint unsigned DEFAULT NULL,
+  `rasa` text,
+  `guna` text,
+  `dosha` text,
+  `panchabuta` text,
+  `temperature` text,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `created_by` bigint unsigned DEFAULT NULL,
+  `updated_by` bigint unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='This table will store the ayurveda of plants.'
+
+
+CREATE TABLE `plants_sustainabilities` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `plant_id` bigint unsigned DEFAULT NULL,
+  `plant_part_id` bigint unsigned DEFAULT NULL,
+  `zone_availability` text,
+  `land_consumption` text,
+  `water_consumption` text,
+  `energy_consumption` text,
+  `time_consumption` text,
+  `carbon_footprint` text,
+  `social_concerns` tinyint(1) DEFAULT NULL,
+  `social_concerns_explanation` text,
+  `Sources_of_info` text,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `created_by` bigint unsigned DEFAULT NULL,
+  `updated_by` bigint unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='This table will store the sustainability of plants.'
+
+
+CREATE TABLE `plants_toxicologies` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `plant_id` bigint unsigned DEFAULT NULL,
+  `plant_part_id` bigint unsigned DEFAULT NULL,
+  `toxicity` tinyint(1) DEFAULT NULL,
+  `health_related_concern` text,
+  `explanation` text,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `created_by` bigint unsigned DEFAULT NULL,
+  `updated_by` bigint unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='This table will store the toxicology of plants.'
+
