@@ -143,6 +143,21 @@ class ProductsController {
      *       - ProductsController
      *     summary: Get a Products list
      *     parameters:
+     *       - name: keyword
+     *         in: query
+     *         type: string
+     *         required: false
+     *         description: search product by keyword name
+     *       - name: page
+     *         in: query
+     *         type: integer
+     *         required: false
+     *         description: Get product list by page
+     *       - name: limit
+     *         in: query
+     *         type: integer
+     *         required: false
+     *         description: Get products list by limit
      *       - name: token
      *         in: header
      *         type: string
@@ -164,7 +179,11 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        productModel.getProductsList(function (error, data, code) {
+                        const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
+                        const page: number = request.query.page ? +request.query.page : null;
+                        const limit: number = request.query.limit ? +request.query.limit : null;
+
+                        productModel.getProductsList(keyword, page, limit, function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

@@ -101,11 +101,20 @@ class productModel {
         });
     }
 
-    public async getProductsList(callback: Function): Promise<any> {
+    public async getProductsList(keyword: string, page: number, size: number, callback: Function): Promise<any> {
         try {
             let check = false;
-            let productsData = await this.product.findAll();
-
+            const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+            const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
+            const queryCheck = keyword ? {
+                where: {
+                    product_name: {
+                        [sequelize_1.Op.like]: `%${keyword}%`
+                    }
+                },
+                limit, offset
+            } : { limit, offset };
+            let productsData = await this.product.findAndCountAll(queryCheck);
             productsData = JSON.parse(JSON.stringify(productsData));
 
             if (productsData === null) {
