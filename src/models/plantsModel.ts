@@ -23,6 +23,9 @@ class Plants {
 	private plantsOrganoleptic;
 	private plantsCat;
 	private plantsFoodCategories;
+	private plantsToxicity;
+	private plantsSustainability;
+	private plantsAyurveda;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -587,6 +590,165 @@ class Plants {
 				type: DataTypes.INTEGER,
 			},
 			color_appearance: {
+				type: DataTypes.STRING,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsToxicity = db.define("plants_toxicologies", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			toxicity: {
+				type: DataTypes.BOOLEAN,
+			},
+			health_related_concern: {
+				type: DataTypes.STRING,
+			},
+			explanation: {
+				type: DataTypes.STRING,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsSustainability = db.define("plants_sustainabilities", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			zone_availability: {
+				type: DataTypes.STRING,
+			},
+			land_consumption: {
+				type: DataTypes.STRING,
+			},
+			water_consumption: {
+				type: DataTypes.STRING,
+			},
+			energy_consumption: {
+				type: DataTypes.STRING,
+			},
+			time_consumption: {
+				type: DataTypes.STRING,
+			},
+			carbon_footprint: {
+				type: DataTypes.STRING,
+			},
+			social_concerns: {
+				type: DataTypes.BOOLEAN,
+			},
+			social_concerns_explanation: {
+				type: DataTypes.STRING,
+			},
+			Sources_of_info: {
+				type: DataTypes.STRING,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsAyurveda = db.define("plants_ayurvedas", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			rasa: {
+				type: DataTypes.STRING,
+			},
+			guna: {
+				type: DataTypes.STRING,
+			},
+			dosha: {
+				type: DataTypes.STRING,
+			},
+			panchabuta: {
+				type: DataTypes.STRING,
+			},
+			temperature: {
 				type: DataTypes.STRING,
 			},
 			created_at: {
@@ -2036,6 +2198,189 @@ class Plants {
 
 			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
 			return callback(false, plantsPhysico)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async updateToxicologyPlant(plantData, callback: Function): Promise<any>{
+		try {
+			let plantsSet = await this.plantsToxicity.findOne({
+				where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
+			});
+			
+			if(plantsSet !== null){
+				delete plantData.created_at;
+				delete plantData.created_by;
+				await this.plantsToxicity.update(plantData,{
+					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
+				});
+	
+			}else{
+				delete plantData.updated_at;
+				delete plantData.updated_by;
+				await this.plantsToxicity.create(plantData);
+			}
+
+
+			return callback(false)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true)
+		}
+	}
+
+	public async getToxicologyDetail(plantId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsToxicity = await this.plantsToxicity.findOne({
+				where:{'plant_id':plantId}
+			});
+
+			plantsToxicity = JSON.parse(JSON.stringify(plantsToxicity));
+			return callback(false, plantsToxicity)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getToxicologyDetailByPlantPartId(plantId: number, plantPartId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsToxicity = await this.plantsToxicity.findOne({
+				where:{'plant_id':plantId,'plant_part_id':plantPartId}
+			});
+
+			plantsToxicity = JSON.parse(JSON.stringify(plantsToxicity));
+			return callback(false, plantsToxicity)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async updateSustainabilityPlant(plantData, callback: Function): Promise<any>{
+		try {
+			let plantsSet = await this.plantsSustainability.findOne({
+				where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
+			});
+			
+			if(plantsSet !== null){
+				delete plantData.created_at;
+				delete plantData.created_by;
+				await this.plantsSustainability.update(plantData,{
+					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
+				});
+	
+			}else{
+				delete plantData.updated_at;
+				delete plantData.updated_by;
+				await this.plantsSustainability.create(plantData);
+			}
+
+
+			return callback(false)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true)
+		}
+	}
+
+	public async getSustainabilityDetail(plantId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsSustainability = await this.plantsSustainability.findOne({
+				where:{'plant_id':plantId}
+			});
+
+			plantsSustainability = JSON.parse(JSON.stringify(plantsSustainability));
+			return callback(false, plantsSustainability)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getSustainabilityDetailByPlantPartId(plantId: number, plantPartId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsSustainability = await this.plantsSustainability.findOne({
+				where:{'plant_id':plantId,'plant_part_id':plantPartId}
+			});
+
+			plantsSustainability = JSON.parse(JSON.stringify(plantsSustainability));
+			return callback(false, plantsSustainability)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async updateAyurvedaPlant(plantData, callback: Function): Promise<any>{
+		try {
+			let plantsSet = await this.plantsAyurveda.findOne({
+				where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
+			});
+			
+			if(plantsSet !== null){
+				delete plantData.created_at;
+				delete plantData.created_by;
+				await this.plantsAyurveda.update(plantData,{
+					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
+				});
+	
+			}else{
+				delete plantData.updated_at;
+				delete plantData.updated_by;
+				await this.plantsAyurveda.create(plantData);
+			}
+
+
+			return callback(false)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true)
+		}
+	}
+
+	public async getAyurvedaDetail(plantId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsAyurveda = await this.plantsAyurveda.findOne({
+				where:{'plant_id':plantId}
+			});
+
+			plantsAyurveda = JSON.parse(JSON.stringify(plantsAyurveda));
+			return callback(false, plantsAyurveda)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getAyurvedaDetailByPlantPartId(plantId: number, plantPartId: number, callback: Function): Promise<any>{
+		try {
+
+			let plantsAyurveda = await this.plantsAyurveda.findOne({
+				where:{'plant_id':plantId,'plant_part_id':plantPartId}
+			});
+
+			plantsAyurveda = JSON.parse(JSON.stringify(plantsAyurveda));
+			return callback(false, plantsAyurveda)
 
 		} catch (error) {
 			

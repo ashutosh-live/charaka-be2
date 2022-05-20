@@ -286,6 +286,19 @@ const responseCode = {
         code: 'PLANT0036',
         msg: 'Assinged from list display Successfully.'
     },
+    'PLANT0037':{
+        code: 'PLANT0037',
+        msg: 'Plants toxicology detail display Successfully.'
+    },
+    'PLANT0038':{
+        code: 'PLANT0038',
+        msg: 'Plants sustainability detail display Successfully.'
+    },
+    'PLANT0039':{
+        code: 'PLANT0039',
+        msg: 'Plants ayurveda detail display Successfully.'
+    },
+
 
     'ADTIVE0001':{
         code: 'ADTIVE0001',
