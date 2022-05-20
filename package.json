@@ -10,7 +10,9 @@
     "ts-dev": "nodemon ./src/server.ts",
     "start": "node ./dist/server.js",
     "js-dev": "nodemon ./dist/server.js",
-    "prod": "npm run build && npm run start"
+    "prod": "npm run build && npm run start",
+    "prestart": "npm run build"
+
   },
   "repository": {
     "type": "git",

@@ -8,7 +8,7 @@ import otpModel from "../models/otpModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
 import * as randomstring from 'randomstring';
-const mailer = require("../helpers/mailer");
+import * as mailer from "../helpers/mailer";
 
 class AuthController {
     private authValidation: AuthValidation;
@@ -219,21 +219,27 @@ class AuthController {
                         charset: 'numeric'
                     });
                     const minutesToExpire = 10;
-                    await otpModel.insertNewOtp(data.id, otp + '', minutesToExpire);
-                    // code for sending email
-                    mailer.send(process.env.EMAIL_ADDRESS, email, 'OTP for reset password', `Your otp for resetting password is ${otp}. 
-                    Please don't share it with anyone. 
-                    This OTP will expire in ${minutesToExpire} minutes.`, (err, result) => {
-                      if (err) {
-                        return response.status(400).send({ Status: "Failure", Details: err });
-                      } else{
-                        return apiResponse.successResponseWithData(
-                          response,
-                          "AUTH0016",
-                          {
-                            message: "OTP sent successfully",
-                          }
-                        );
+                    otpModel.insertNewOtp(data.id, otp + '', minutesToExpire, function(errCode: string, otpObj: any) {
+                      if (!errCode) {
+                        // code for sending email
+                        mailer.send(process.env.EMAIL_ADDRESS, email, 'OTP for reset password', `Your otp for resetting password is ${otp}. 
+                        Please don't share it with anyone. 
+                        This OTP will expire in ${minutesToExpire} minutes.`, (err, result) => {
+                            if (err) {
+                              return apiResponse.validationErrorWithData(response, 'GEN0004',err);
+                              
+                            } else{
+                              return apiResponse.successResponseWithData(
+                                response,
+                                "AUTH0016",
+                                {
+                                  message: "OTP sent successfully",
+                                }
+                              );
+                            }
+                        });
+                      } else {
+                        return apiResponse.unauthorizedResponse(response, errCode);
                       }
                     });
                   } else {
@@ -299,7 +305,7 @@ class AuthController {
                 async function (error, data) {
                   if (!error) {
                     const otp = (request.body.otp || '').trim();
-                    otpModel.getOTPByUserId(data.id, function (error, otpObj) {
+                    otpModel.getOTPByUserId(data.id, function(errCode: string, otpObj: any){
                       if(otpObj && otpObj.otp === otp) {
                         return apiResponse.successResponseWithData(
                           response,
@@ -381,7 +387,7 @@ class AuthController {
             async function (error, data) {
               if (!error) {
                 const otp = (request.body.otp || '').trim();
-                otpModel.getOTPByUserId(data.id, function(error:any, otpObj:any ){
+                otpModel.getOTPByUserId(data.id, function(errCode: any, otpObj: any){
                   if(otpObj && otpObj.otp === otp) {
                     let newPassword = (request.body.newPassword || '').trim();
                     userModel.updatePassword({
@@ -391,8 +397,13 @@ class AuthController {
                         if (error) {
                           return apiResponse.ErrorResponse(response, code);
                         } else {
-                          await otpModel.deleteOtp(data.id);
-                          return apiResponse.successResponse(response, code);
+                          otpModel.deleteOtp(data.id, function(errCode: any, deleteOtpObj: any){
+                            if(!errCode) {
+                              return apiResponse.successResponse(response, errCode);
+                            } else {
+                              return apiResponse.successResponse(response, code);
+                            }
+                          });
                         }
                     });
                   } else {

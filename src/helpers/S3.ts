@@ -169,6 +169,24 @@ class S3 {
         }
 
     }
+
+    uploadFileToLocalAndSaveToS3(localFolderName, s3BucketFolder, subFolderName, request, response, extTypes, id, callback) {
+        const thisRef = this;
+        thisRef.fileUploadOnLocal(localFolderName, subFolderName, request, response, extTypes, function (err) {
+
+            if (err) {
+                return callback(err, null);
+            }else{
+                thisRef.uploadFilesS3(s3BucketFolder, `${localFolderName}/original`, subFolderName, id, function (err, docName) {
+                   if(err){
+                     return callback(err, null);
+                   }else{
+                    return callback(null, docName);
+                   }
+                });
+            }
+        });        
+    }
     
 }
 

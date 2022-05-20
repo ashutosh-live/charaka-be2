@@ -139,7 +139,10 @@ const responseCode = {
         code:'AUTH0017',
         msg: 'Invalid/expired OTP.'
     },
-
+    'AUTH0018':{
+        code:'AUTH0018',
+        msg: 'Error occured while generating OTP.'
+    },
 
     // Plant error code
     'PLANT0001':{
@@ -442,8 +445,16 @@ const responseCode = {
         msg: 'Product categories list display Successfully.'
     },
     'PRODUCT0012': {
-        code: 'PRODUCT0011',
+        code: 'PRODUCT0012',
         msg: 'Product list display Successfully.'
+    },
+    'PRODUCT0013': {
+        code: 'PRODUCT0013',
+        msg: 'Product image deleted Successfully.'
+    },
+    'PRODUCT0014': {
+        code: 'PRODUCT0014',
+        msg: 'Error occured while deleting product image.'
     }
 };
 export default responseCode;
