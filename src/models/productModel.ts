@@ -1,4 +1,4 @@
-import { DataTypes, Op,Sequelize } from 'sequelize';
+import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 class productModel {
     private product;
@@ -24,7 +24,7 @@ class productModel {
                 type: DataTypes.INTEGER,
                 allowNull: false
             },
-            description:{
+            description: {
                 type: DataTypes.STRING,
                 allowNull: false
             },
@@ -38,8 +38,11 @@ class productModel {
                 defaultValue: DataTypes.NOW
             },
             updated_at: {
-                type:DataTypes.DATE
+                type: DataTypes.DATE
             },
+            deleted_at: {
+                type: DataTypes.DATE
+            }
         }, {
             timestamps: false
         });
@@ -69,21 +72,21 @@ class productModel {
             deleted_at: {
                 type: DataTypes.DATE
             },
-        },{
+        }, {
             timestamps: false
         });
-        this.product.hasMany(this.productPhoto,{foreignKey: 'user_product_id'});
-		this.productPhoto.belongsTo(this.product,{foreignKey: 'user_product_id'});
+        this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id' });
+        this.productPhoto.belongsTo(this.product, { foreignKey: 'user_product_id' });
     }
 
-    public async addProduct(product: any, callback: Function){
+    public async addProduct(product: any, callback: Function) {
         try {
             const productObj = await this.product.create({
-                    product_name: product.product_name,
-                    product_category_id: product.product_category_id,
-                    user_id: product.user_id,
-                    description: product.description,
-                    status: product.status
+                product_name: product.product_name,
+                product_category_id: product.product_category_id,
+                user_id: product.user_id,
+                description: product.description,
+                status: product.status
             });
             return callback(null, productObj);
         } catch (error) {
@@ -91,31 +94,33 @@ class productModel {
         }
     }
 
-	public async saveFileData(files: any, callback: Function) {
-		try {
-            const filesData =  await this.productPhoto.bulkCreate(files);
+    public async saveFileData(files: any, callback: Function) {
+        try {
+            const filesData = await this.productPhoto.bulkCreate(files);
             return callback(null, filesData);
         } catch (error) {
             return callback("PRODUCT0010", null);
         }
-	}
+    }
 
-	public async deleteImageProduct(imageId: number, callback: Function){
-        try {
-            const deleteProductImage = await this.productPhoto.update({status:2},{
-                where:{'id':imageId}
-            });
-            callback(null, deleteProductImage);
-        } catch (error) {
-            return callback("PRODUCT0010", null);
-        }
-	}
+    public deleteImageProduct(productId: number) {
+        const presentDateTime = new Date();
+        return this.productPhoto.update({ deleted_at: presentDateTime }, {
+            where: { 'user_product_id': productId }
+        });
+    };
 
 
     public async getProductsList(callback: Function): Promise<any> {
         try {
             let check = false;
-            let productsData = await this.product.findAll();
+            let productsData = await this.product.findAll({
+                where: {
+                    deleted_at: {
+                        [Op.is]: null
+                    }
+                }
+            });
 
             productsData = JSON.parse(JSON.stringify(productsData));
 
@@ -125,8 +130,31 @@ class productModel {
             return callback(check, productsData, "PRODUCT0012")
 
         } catch (error) {
-
             return callback(true, null, "GEN0004")
+        }
+    }
+
+    public async deleteProduct(productId: number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+            const presentDateTime = new Date();
+            const id = await this.product.findByPk(productId);
+
+            if (id === null) {
+                check = true;
+                return callback(check, null, "GEN0009");
+            } else {
+                await this.product.update({ deleted_at: presentDateTime }, {
+                    where: { 'id': productId }
+                });
+                const deleteProductImage = await this.deleteImageProduct(productId)
+                if (deleteProductImage) {
+                    return callback(check, deleteProductImage, "PRODUCT0013");
+                }
+                return callback(check, {}, "PRODUCT0015");
+            }
+        } catch (error) {
+            return callback(true, null, "GEN0004");
         }
     }
 }
