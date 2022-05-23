@@ -431,6 +431,14 @@ const responseCode = {
         code: 'ADTIVE0031',
         msg: 'Invalid combination id.'
     },
+    'ADTIVE0032':{
+        code: 'ADTIVE0032',
+        msg: 'Additives replacement regions detail display Successfully.'
+    },
+    'ADTIVE0033':{
+        code: 'ADTIVE0033',
+        msg: 'Additive replacements regions Delete Successfully.'
+    },
 
 
     'REGION0001': {
