@@ -148,7 +148,7 @@ class AuthController {
                                         const secret = process.env.JWT_SECRET;
                                         //Generated JWT token with Payload and secret.
                                         userData.token = jwt.sign(jwtPayload, secret);
-                                        response.cookie('token', userData.token, { httpOnly: true });
+                                        response.cookie('token', userData.token, { httpOnly: true, sameSite: 'none', secure: true });
                                         console.log("cookie set on server ==>>>",userData.token);  // remove this line after resolving cookie issue
                                         
                                         return apiResponse.successResponseWithData(response, "AUTH0007", userData);
