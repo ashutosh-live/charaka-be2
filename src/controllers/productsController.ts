@@ -1,12 +1,13 @@
 import { Request, Response } from 'express';
-// import * as moment from 'moment';
-// import * as randomstring from 'randomstring';
+import * as moment from 'moment';
+import * as randomstring from 'randomstring';
 import { validationResult } from "express-validator";
 import productsValidation from "./validation/productsValidation";
 import productModel from "../models/productModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
 import productCategoryModel from '../models/productCategoryModel';
+import s3 from "../helpers/S3";
 class ProductsController {
     private productsValidation: productsValidation;
 
@@ -21,6 +22,8 @@ class ProductsController {
      *       - ProductsController
      *     description: 
      *      add Product 
+     *     consumes:
+     *       - application/x-www-form-urlencoded
      *     produces:
      *       - application/json
      *     parameters:
@@ -41,6 +44,26 @@ class ProductsController {
      *               type: number
      *             product_description:
      *               type: string
+     *       - in: formData
+     *         name: images1
+     *         type: file
+     *         required: true
+     *       - in: formData
+     *         name: images2
+     *         type: file
+     *         required: true
+     *       - in: formData
+     *         name: images3
+     *         type: file
+     *         required: true
+     *       - in: formData
+     *         name: images4
+     *         type: file
+     *         required: true
+     *       - in: formData
+     *         name: images5
+     *         type: file
+     *         required: true
      *       - name: token
      *         in: header
      *         type: string
@@ -71,15 +94,39 @@ class ProductsController {
                             status: 1
                         };
 
-                        productModel.addProduct(productData, function (error, productObj) {
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PRODUCT0001",productObj);
+                        productModel.addProduct(productData, function(errCode: string, productObj: any){
+                            if(!errCode) {
+                                let subFolderName = randomstring.generate({
+                                    length: 6,
+                                    charset: 'alphabetic'
+                                });
+                                s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productObj.id, async function (err: any, docName: any) {
+                                    if(err) {
+                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                    } else {
+                                        let files = [];
+                                        docName.forEach(function (name, index) {
+                                            files.push({
+                                                "user_product_id": productObj.id,
+                                                "photo_path": name,
+                                                "status": 1,
+                                                "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                                            });
+                                        });
+                                        productModel.saveFileData(files, function(errCode: string, filesData: any){
+                                            if(!errCode) {
+                                                return apiResponse.successResponseWithData(response, "PRODUCT0001",productObj);
+                                            } else {
+                                                return apiResponse.ErrorResponse(response, errCode);
+                                            }
+                                        });
+                                        
+                                    }
+                                });
+                            } else {
+                                return apiResponse.ErrorResponse(response, errCode);
                             }
-
-                            return apiResponse.unauthorizedResponse(response, "PRODUCT0002");
-                        })
-
-
+                        });
                     }
                 } catch (error) {
                     //throw error in json response with status 500.
@@ -193,6 +240,56 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/delete/{productId}:
+     *   delete:
+     *     tags:
+     *       - ProductsController
+     *     summary: Delete product by product ID
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete product by product ID
+     *     responses:
+     *       200:
+     *         description: Product Deleted Successfully.
+     * 
+     */
+
+    public deleteProduct(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.deleteProduct(parseInt(request.params.productId), function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err: any) {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

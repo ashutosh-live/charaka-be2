@@ -1,105 +1,115 @@
-const sequelize_1 = require("sequelize");
-const databaseConfig_1 = require("../helpers/databaseConfig");
+import { DataTypes, Op, Sequelize } from 'sequelize';
+import db from '../helpers/databaseConfig';
 class productModel {
     private product;
     private productPhoto;
 
     constructor() {
-        this.product = databaseConfig_1.default.define("user_product", {
+        this.product = db.define("user_product", {
             id: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true
             },
             user_id: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 allowNull: false
             },
             product_name: {
-                type: sequelize_1.DataTypes.STRING,
+                type: DataTypes.STRING,
                 allowNull: false
             },
             product_category_id: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 allowNull: false
             },
-            description:{
-                type: sequelize_1.DataTypes.STRING,
+            description: {
+                type: DataTypes.STRING,
                 allowNull: false
             },
             status: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 defaultValue: 0
             },
             created_at: {
-                type: sequelize_1.DataTypes.DATE,
+                type: DataTypes.DATE,
                 allowNull: false,
-                defaultValue: sequelize_1.DataTypes.NOW
+                defaultValue: DataTypes.NOW
             },
             updated_at: {
-                type: sequelize_1.DataTypes.DATE
+                type: DataTypes.DATE
             },
+            deleted_at: {
+                type: DataTypes.DATE
+            }
         }, {
             timestamps: false
         });
-        this.productPhoto = databaseConfig_1.default.define("user_product_photo", {
+        this.productPhoto = db.define("user_product_photo", {
             id: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true
             },
             user_product_id: {
-                type: sequelize_1.DataTypes.INTEGER,
+                type: DataTypes.INTEGER,
                 allowNull: false
             },
             photo_path: {
-                type: sequelize_1.DataTypes.STRING,
+                type: DataTypes.STRING,
                 allowNull: false
             },
             created_at: {
-                type: sequelize_1.DataTypes.DATE,
+                type: DataTypes.DATE,
                 allowNull: false,
-                defaultValue: sequelize_1.DataTypes.NOW
+                defaultValue: DataTypes.NOW
             },
             updated_at: {
-                type: sequelize_1.DataTypes.DATE
+                type: DataTypes.DATE
             },
             deleted_at: {
-                type: sequelize_1.DataTypes.DATE
+                type: DataTypes.DATE
             },
-        },{
+        }, {
             timestamps: false
         });
-        this.product.hasMany(this.productPhoto,{foreignKey: 'user_product_id'});
-		this.productPhoto.belongsTo(this.product,{foreignKey: 'user_product_id'});
+        this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id' });
+        this.productPhoto.belongsTo(this.product, { foreignKey: 'user_product_id' });
     }
 
-    public async addProduct(product: any, callback: Function): Promise<any>{
-        this.product.create({
-            product_name: product.product_name,
-            product_category_id: product.product_category_id,
-            user_id: product.user_id,
-            description: product.description,
-            status: product.status
-        }).then(function(productObj){
-            callback( null, productObj);
-        }).catch(function(error){
-            callback(error, null)
-        });
+    public async addProduct(product: any, callback: Function) {
+        try {
+            const productObj = await this.product.create({
+                product_name: product.product_name,
+                product_category_id: product.product_category_id,
+                user_id: product.user_id,
+                description: product.description,
+                status: product.status
+            });
+            return callback(null, productObj);
+        } catch (error) {
+            return callback("PRODUCT0002", null);
+        }
     }
 
-    public async addProductPhoto(productPhoto: any, callback: Function): Promise<any>{
-        this.productPhoto.create({
-            user_product_id: productPhoto.user_product_id,
-            photo_path: productPhoto.photo_path
-        }).then(function(productPhotoObj){
-            callback( null, productPhotoObj);
-        }).catch(function(error){
-            callback(error, null)
-        });
+    public async saveFileData(files: any, callback: Function) {
+        try {
+            const filesData = await this.productPhoto.bulkCreate(files);
+            return callback(null, filesData);
+        } catch (error) {
+            return callback("PRODUCT0010", null);
+        }
     }
+
+    public deleteImageProduct(productId: number) {
+        const presentDateTime = new Date();
+        return this.productPhoto.update({ deleted_at: presentDateTime }, {
+            where: { 'user_product_id': productId }
+        });
+    };
+
 
     public async getProductsList(keyword: string, page: number, size: number, callback: Function): Promise<any> {
         try {
@@ -108,12 +118,23 @@ class productModel {
             const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
             const queryCheck = keyword ? {
                 where: {
-                    product_name: {
-                        [sequelize_1.Op.like]: `%${keyword}%`
-                    }
+                    [Op.and]: [{
+                        product_name: {
+                            [Op.like]: `%${keyword}%`
+                        },
+                        deleted_at: {
+                            [Op.is]: null
+                        }
+                    }]
                 },
                 limit, offset
-            } : { limit, offset };
+            } : {
+                where: {
+                    deleted_at: {
+                        [Op.is]: null
+                    }
+                }, limit, offset
+            };
             let productsData = await this.product.findAndCountAll(queryCheck);
             productsData = JSON.parse(JSON.stringify(productsData));
 
@@ -123,8 +144,31 @@ class productModel {
             return callback(check, productsData, "PRODUCT0012")
 
         } catch (error) {
-
             return callback(true, null, "GEN0004")
+        }
+    }
+
+    public async deleteProduct(productId: number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+            const presentDateTime = new Date();
+            const id = await this.product.findByPk(productId);
+
+            if (id === null) {
+                check = true;
+                return callback(check, null, "GEN0009");
+            } else {
+                await this.product.update({ deleted_at: presentDateTime }, {
+                    where: { 'id': productId }
+                });
+                const deleteProductImage = await this.deleteImageProduct(productId)
+                if (deleteProductImage) {
+                    return callback(check, deleteProductImage, "PRODUCT0013");
+                }
+                return callback(check, {}, "PRODUCT0015");
+            }
+        } catch (error) {
+            return callback(true, null, "GEN0004");
         }
     }
 }
