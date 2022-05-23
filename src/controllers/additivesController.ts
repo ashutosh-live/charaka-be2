@@ -177,6 +177,146 @@ class PlantsController {
         ]
     }
 
+
+    /**
+     * @swagger
+     * /additives/status-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives status list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives status list
+     *     responses:
+     *       200:
+     *         description: Plant additives list display Successfully.
+     * 
+     */
+
+    public getStatusList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        additivesModel.getStatusList( function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /additives/last-updated-by-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a Additives task last updated by list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a Additives task last updated by list
+     *     responses:
+     *       200:
+     *         description: List of data display Successfully.
+     * 
+     */
+
+    public getLastUpdatedBy(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        additivesModel.getLastUpdatedBy( function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /additives/assinged-to-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get assinged to list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get assinged to list
+     *     responses:
+     *       200:
+     *         description: Assinged to list display Successfully.
+     * 
+     */
+
+    public getAssignedToList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        additivesModel.getAssignedToList( function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
     /**
      * @swagger
      * /additives/detail/{additiveId}:
@@ -350,6 +490,51 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /additives/get-additive-count:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives count
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives count
+     *     responses:
+     *       200:
+     *         description: Get additives count Successfully.
+     * 
+     */
+
+    public getAdditiveCount(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        additivesModel.getAdditiveCount(function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
     // /**
     //  * @swagger
@@ -745,6 +930,8 @@ class PlantsController {
      *               type: number
      *             functionalityId:
      *               type: number
+     *             additiveSubPart:
+     *               type: string
      *       - name: token
      *         in: header
      *         type: string
@@ -769,6 +956,7 @@ class PlantsController {
                         let functionalitiesData = {
                             additiveId:request.body.additiveId,
                             functionalityId:request.body.functionalityId,
+                            additiveSubPart:request.body.additiveSubPart ? request.body.additiveSubPart : null,
                             createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             createdBy: request.headers.userId  || 0
                         } 
@@ -818,6 +1006,8 @@ class PlantsController {
      *               type: number
      *             functionalityId:
      *               type: number
+     *             additiveSubPart:
+     *               type: string
      *       - name: token
      *         in: header
      *         type: string
@@ -844,6 +1034,7 @@ class PlantsController {
                             additiveFunctionalitiesId: request.params.additiveFunctionalitiesId,
                             additiveId:request.body.additiveId ? request.body.additiveId : null,
                             functionalityId:request.body.functionalityId ? request.body.functionalityId : null,
+                            additiveSubPart:request.body.additiveSubPart ? request.body.additiveSubPart : null,
                             updatedAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             updatedBy: request.headers.userId  || 0
                         } 
@@ -1835,7 +2026,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantData = {
+                        let additiveData = {
                             additiveId: request.body.additiveId,
                             foodCategoryId: request.body.foodCategoryId,
                             status: 1,
@@ -1843,7 +2034,7 @@ class PlantsController {
                             createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
-                        additivesModel.addAdditiveFoodCat(plantData, function (error: boolean,data: any) {
+                        additivesModel.addAdditiveFoodCat(additiveData, function (error: boolean,data: any) {
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "ADTIVE0023",data);
                             }
@@ -2062,6 +2253,187 @@ class PlantsController {
 
                             if (!error) {
                                 return apiResponse.successResponse(response, "ADTIVE0025");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/add-replacements:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Add additives replacements
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - additiveId
+     *             - plantId
+     *           properties:
+     *             additiveId:
+     *               type: number
+     *             plantId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additive replacement save Successfully
+     * 
+     */
+
+    public addReplacement(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.addReplacement(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let additiveData = {
+                            additiveId: request.body.additiveId,
+                            plantId: request.body.plantId,
+                            createdBy: request.headers.userId,
+                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        additivesModel.addReplacement(additiveData, function (error: boolean,data: any) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0028",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/get-replacements-list/{additiveId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives replacement list by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives replacement list by additive ID
+     *     responses:
+     *       200:
+     *         description: Additives replacement list display Successfully.
+     * 
+     */
+
+    public getAdditiveReplacement(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getAdditiveReplacement(parseInt(request.params.additiveId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0028",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /additives/replacements/{additiveReplacementId}:
+     *   delete:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Delete additives replacements by additive replacement ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveReplacementId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete additives replacements by additive replacement ID
+     *     responses:
+     *       200:
+     *         description: Additive replacements Delete Successfully.
+     * 
+     */
+
+    public deleteReplacementById(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.deleteReplacementById(parseInt(request.params.additiveReplacementId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "ADTIVE0029");
                             }
 
                             return apiResponse.unauthorizedResponse(response, "GEN0007");

@@ -293,6 +293,19 @@ const responseCode = {
         code: 'PLANT0036',
         msg: 'Assinged from list display Successfully.'
     },
+    'PLANT0037':{
+        code: 'PLANT0037',
+        msg: 'Plants toxicology detail display Successfully.'
+    },
+    'PLANT0038':{
+        code: 'PLANT0038',
+        msg: 'Plants sustainability detail display Successfully.'
+    },
+    'PLANT0039':{
+        code: 'PLANT0039',
+        msg: 'Plants ayurveda detail display Successfully.'
+    },
+
 
     'ADTIVE0001': {
         code: 'ADTIVE0001',
@@ -394,8 +407,30 @@ const responseCode = {
         code: 'ADTIVE0025',
         msg: 'Additive food categories Delete Successfully.'
     },
-
-
+    'ADTIVE0026':{
+        code: 'ADTIVE0026',
+        msg: 'Get additives count Successfully.'
+    },
+    'ADTIVE0027':{
+        code: 'ADTIVE0027',
+        msg: 'Additives status list display Successfully.'
+    },
+    'ADTIVE0028':{
+        code: 'ADTIVE0028',
+        msg: 'Additive replacement save Successfully.'
+    },
+    'ADTIVE0029':{
+        code: 'ADTIVE0029',
+        msg: 'Additive replacements Delete Successfully.'
+    },
+    'ADTIVE0030':{
+        code: 'ADTIVE0030',
+        msg: 'Additive replacement regions save Successfully.'
+    },
+    'ADTIVE0031':{
+        code: 'ADTIVE0031',
+        msg: 'Invalid combination id.'
+    },
 
 
     'REGION0001': {

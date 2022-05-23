@@ -57,8 +57,18 @@ class App {
 		this.app.use(express.json());
 		this.app.use(express.urlencoded({ extended: false }));
 		this.app.use(cookieParser());
+
+		let setOfOriginAllow = process.env.ALLOW_ORIGINS.split(",");
+		
 		//To allow cross-origin requests
-		this.app.use(cors());
+		const corsOpts = {
+			origin: setOfOriginAllow,
+			methods: ["GET", "POST","PUT","DELETE","OPTIONS"],
+			allowedHeaders: ["Content-Type"],
+			credentials: true,
+		};
+			
+		this.app.use(cors(corsOpts));
 		
 		//Route Prefixes
 		this.app.use("/", this.indexRoute.route());
