@@ -498,6 +498,14 @@ const responseCode = {
     'PRODUCT0015': {
         code: 'PRODUCT0015',
         msg: 'Product deleted Successfully.'
+    },
+    'PRODUCT0016': {
+        code: 'PRODUCT0016',
+        msg: 'Upload atleast 1 file'
+    },
+    'PRODUCT0017': {
+        code: 'PRODUCT0017',
+        msg: 'Max files limit reached'
     }
 };
 export default responseCode;

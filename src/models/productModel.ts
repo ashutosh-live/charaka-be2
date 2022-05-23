@@ -61,6 +61,11 @@ class productModel {
                 type: DataTypes.STRING,
                 allowNull: false
             },
+            default_image : {
+                type: DataTypes.INTEGER,
+                defaultValue : 0,
+                allowNull: false
+            },
             created_at: {
                 type: DataTypes.DATE,
                 allowNull: false,

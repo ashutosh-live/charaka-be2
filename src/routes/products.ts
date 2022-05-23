@@ -1,6 +1,7 @@
 import * as express from 'express';
 import ProductsController from '../controllers/productsController';
-
+import * as multer from'multer';
+const upload = multer();
 class Products {
     private productsController: ProductsController;
     private router: express.Router;
@@ -12,7 +13,7 @@ class Products {
     }
     public route(): any {
         this.router.get("/categories/list", this.productsController.productsCategoriesList());
-        this.router.post("/add", this.productsController.addProduct());
+        this.router.post("/add",upload.any(), this.productsController.addProduct());
         this.router.get("/list", this.productsController.listProducts());
         this.router.delete("/delete/:productId", this.productsController.deleteProduct());
         return this.router;

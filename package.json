@@ -12,7 +12,6 @@
     "js-dev": "nodemon ./dist/server.js",
     "prod": "npm run build && npm run start",
     "prestart": "npm run build"
-
   },
   "repository": {
     "type": "git",
