@@ -26,6 +26,7 @@ interface AdditiveFoodCat{
 interface AdditiveReplacement{
     additiveId: number|string,
     plantId: number|string,
+    plantPartId: number|string,
     createdBy: number|any,
     createdAt: string   
 }

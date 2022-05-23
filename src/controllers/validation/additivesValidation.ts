@@ -8,6 +8,7 @@ import researchStagesModel from  "../../models/researchStagesModel";
 import regionModel from '../../models/regionModel';
 import functionalityModel from '../../models/functionalityModel';
 import productCategoryModel from '../../models/productCategoryModel';
+import plantPartsModel from '../../models/plantPartsModel';
 
 // valication for registation request
 
@@ -362,6 +363,17 @@ class AdditivesPlants {
 					plantsModel.plantIdIsExist(value,function(error,data){							
 							if (!error) {
 								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("plantPartId").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0032'].msg);
 							}else{
 								resolve(false);
 							}
