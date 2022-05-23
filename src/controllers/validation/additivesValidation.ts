@@ -383,6 +383,32 @@ class AdditivesPlants {
 		]
 	}
 
+	public addReplacementRegions(){
+		return[
+			body("combinationId").isNumeric().withMessage("combination Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					additivesModel.combinationIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['ADTIVE0031'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("regionId").isNumeric().withMessage("Region Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					regionModel.regionIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['REGION0001'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+		]
+	}
 
 }
 
