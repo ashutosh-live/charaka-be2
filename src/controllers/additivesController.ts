@@ -2288,10 +2288,13 @@ class PlantsController {
      *           required:
      *             - additiveId
      *             - plantId
+     *             - plantPartId
      *           properties:
      *             additiveId:
      *               type: number
      *             plantId:
+     *               type: number
+     *             plantPartId:
      *               type: number
      *       - name: token
      *         in: header
@@ -2319,6 +2322,7 @@ class PlantsController {
                         let additiveData = {
                             additiveId: request.body.additiveId,
                             plantId: request.body.plantId,
+                            plantPartId: request.body.plantPartId,
                             createdBy: request.headers.userId,
                             createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
