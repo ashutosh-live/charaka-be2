@@ -111,17 +111,31 @@ class productModel {
     };
 
 
-    public async getProductsList(callback: Function): Promise<any> {
+    public async getProductsList(keyword: string, page: number, size: number, callback: Function): Promise<any> {
         try {
             let check = false;
-            let productsData = await this.product.findAll({
+            const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+            const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
+            const queryCheck = keyword ? {
+                where: {
+                    [Op.and]: [{
+                        product_name: {
+                            [Op.like]: `%${keyword}%`
+                        },
+                        deleted_at: {
+                            [Op.is]: null
+                        }
+                    }]
+                },
+                limit, offset
+            } : {
                 where: {
                     deleted_at: {
                         [Op.is]: null
                     }
-                }
-            });
-
+                }, limit, offset
+            };
+            let productsData = await this.product.findAndCountAll(queryCheck);
             productsData = JSON.parse(JSON.stringify(productsData));
 
             if (productsData === null) {
