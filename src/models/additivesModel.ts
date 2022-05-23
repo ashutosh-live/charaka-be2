@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddAdditives, UpdateAdditives, AddFunctionalities,UpdateFunctionalities, AdditiveProductCat, AdditiveFoodCat } from '../interface/additives';
+import { AddAdditives, UpdateAdditives, AddFunctionalities,UpdateFunctionalities, AdditiveProductCat, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
 import foodCategoryModel from './foodCategoryModel';
 import * as moment from 'moment';
@@ -11,6 +11,7 @@ import { log } from 'util';
 class Additives {
 
 	private additives;
+	private users;
 	private additivesTasks;
 	private researchStages;
 	private additivesRegions;
@@ -22,6 +23,8 @@ class Additives {
 	private additivesOrganoleptic;
 	private additivesCat;
 	private additivesFoodCategories;
+	private additivesReplacements;
+	private additivesReplacementsRegions;
 
 	constructor() {
 		this.additives = db.define("additives", {
@@ -198,6 +201,9 @@ class Additives {
 				defaultValue: 0,
 				allowNull: false,
 			},
+			additive_sub_part: {
+				type: DataTypes.STRING,
+			},
 			status: {
 				type: DataTypes.INTEGER,
 			},
@@ -222,39 +228,39 @@ class Additives {
 				timestamps: false
 		});
 
-		// this.status =  db.define("statuses", {
-		// 	id: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 		autoIncrement: true,
-		// 		primaryKey: true
-		// 	},
-		// 	name: {
-		// 		type: DataTypes.STRING,
-		// 	},
-		// 	status: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// 	created_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	created_by: {
-		// 		type: DataTypes.INTEGER,
-		// 		allowNull: false,
-		// 	},
-		// 	updated_at: {
-		// 		type: DataTypes.DATE,
-		// 		allowNull: false,
-		// 		defaultValue: DataTypes.NOW
-		// 	},
-		// 	updated_by: {
-		// 		type: DataTypes.INTEGER,
-		// 	},
-		// }, {
-		// 		timestamps: false
-		// });
+		this.status =  db.define("statuses", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
 
 		this.additivesPhysico = db.define("additives_physicochemical_mechanical_properties", {
 			id: {
@@ -491,11 +497,135 @@ class Additives {
 				timestamps: false
 		});
 
+		this.users = db.define("users", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			email: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			first_name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			last_name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			password: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.additivesReplacements = db.define("additives_plant_replacements", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			additive_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+			},
+			combination_group_id: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.additivesReplacementsRegions = db.define("additives_plant_replacements_regions", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			combination_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			region_id: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
 		this.additives.hasOne(this.additivesTasks,{as:'additives_task',foreignKey: 'additive_id'});
 		this.additivesTasks.belongsTo(this.additives,{foreignKey: 'id'});
 
 		this.researchStages.hasMany(this.additives,{foreignKey: 'id'});
 		this.additives.belongsTo(this.researchStages,{as:'researchStageTable',foreignKey: 'status'});
+
+		this.status.hasMany(this.additives,{foreignKey: 'id'});
+		this.additives.belongsTo(this.status,{as:'statusTable',foreignKey: 'status'});
+
+		this.users.hasMany(this.additivesTasks,{as:'additives_task',foreignKey: 'id'});
+		this.additivesTasks.belongsTo(this.users,{as:'usersTable',foreignKey: 'updated_by'});
+
+		this.users.hasMany(this.additivesTasks,{as:'additives_task1',foreignKey: 'id'});
+		this.additivesTasks.belongsTo(this.users,{as:'usersTable1',foreignKey: 'assigned_to'});
 
 	}
 
@@ -574,6 +704,97 @@ class Additives {
 			console.log(error);
 
 			return callback(true, error)
+		}
+	}
+
+	public async getStatusList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let plantData = await this.status.findAll({
+				attributes: [
+					'id',
+					'name'
+				],
+				where:{status:1}
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+			
+			if (plantData === null) {
+				check = true;
+			}
+			return callback(check, plantData,"PLANT0035")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"PLANT0002")
+		}
+	}
+
+
+	public async getLastUpdatedBy(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let additivesData = await this.additivesTasks.findAll({
+				attributes:[
+						[Sequelize.col('additives_tasks.updated_by') ,'userId'],
+						[Sequelize.fn("CONCAT",Sequelize.col('usersTable.first_name')," ",Sequelize.col('usersTable.last_name')),"userName"],
+				],
+				include: [{
+					model: this.users,
+					as:"usersTable",
+					attributes:[],
+					required:true
+				}],
+				group: ['additives_tasks.updated_by']
+			});
+
+			additivesData = JSON.parse(JSON.stringify(additivesData));
+			
+			if (additivesData === null) {
+				check = true;
+			}
+			return callback(check, additivesData,"GEN0008")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"PLANT0002")
+		}
+	}
+
+	public async getAssignedToList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let additivesData = await this.additivesTasks.findAll({
+				attributes:[
+						[Sequelize.col('additives_tasks.assigned_to') ,'userId'],
+						[Sequelize.fn("CONCAT",Sequelize.col('usersTable1.first_name')," ",Sequelize.col('usersTable1.last_name')),"userName"],
+				],
+				include: [{
+					model: this.users,
+					as:"usersTable1",
+					attributes:[],
+					required:true
+				}],
+				group: ['additives_tasks.assigned_to']
+			});
+
+			additivesData = JSON.parse(JSON.stringify(additivesData));
+			
+			if (additivesData === null) {
+				check = true;
+			}
+			return callback(check, additivesData,"GEN0008")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"PLANT0002")
 		}
 	}
 
@@ -714,6 +935,61 @@ class Additives {
 
 		} catch (error) {
 			return callback(true, error)
+		}
+	}
+
+	public async combinationIdIsExist(id: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { id: id};
+
+
+			let categoryData = await this.additivesReplacements.findOne({
+				where: queryObject
+			})
+
+			if (categoryData !== null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
+	public async getAdditiveCount(callback: Function): Promise<any> {
+		try {
+				
+			let additivesCount = await this.additives.findAll({
+				attributes: [
+					['status','statusId'],
+					[Sequelize.col('statusTable.name'),'statusName'],
+					[Sequelize.fn("COUNT", "additives.id"), "count"]
+				],
+				include: [{
+					model: this.status,
+					as:"statusTable",
+					attributes:[],
+					required:true
+				}],
+				group: ['additives.status']
+			});
+			const totalCount = await this.additives.count();
+
+
+			additivesCount = JSON.parse(JSON.stringify(additivesCount));
+
+			additivesCount.forEach(data => {				
+				data.percentage = ((data.count/totalCount)*100).toFixed(2);
+			});
+
+			return callback(false, additivesCount,"ADTIVE0026")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"GEN0004")
 		}
 	}
 
@@ -973,6 +1249,7 @@ class Additives {
 			let dbSet = {
 				additive_id: functionalitiesData.additiveId,
 				functionality_id: functionalitiesData.functionalityId,
+				additive_sub_part: functionalitiesData.additiveSubPart,
 				created_by: functionalitiesData.createdBy,
 				created_at: functionalitiesData.createdAt
 			}
@@ -1010,6 +1287,10 @@ class Additives {
 
 			if(functionalitiesData.functionalityId){
 				dbSet.functionality_id = functionalitiesData.functionalityId; 
+			}
+
+			if(functionalitiesData.additiveSubPart){
+				dbSet.additive_sub_part = functionalitiesData.additiveSubPart;
 			}
 			
 			await this.additivesFunctionalities.update(dbSet, {
@@ -1430,6 +1711,69 @@ class Additives {
 			return callback(true)
 		}
 	}
+
+
+	public async addReplacement(additiveSet:AdditiveReplacement, callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			
+			let dbSet = {
+				additive_id: additiveSet.additiveId,
+				plant_id: additiveSet.plantId,
+				combination_group_id: 1,
+				created_by: additiveSet.createdBy,
+				created_at: additiveSet.createdAt
+			}
+
+			let additiveData = await this.additivesReplacements.create(dbSet);
+
+			if (additiveData.id) {
+				error = false;
+			}
+			
+			return callback(error,additiveData.id)
+
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getAdditiveReplacement(additiveId: number, callback: Function): Promise<any>{
+		try {
+
+			let additiveReplacement = await this.additivesReplacements.findAll({
+				where:{'additive_id':additiveId}
+			});
+
+			additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
+			return callback(false, additiveReplacement)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async deleteReplacementById(additiveReplacementId: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.additivesReplacements.destroy({
+				where:{'id':additiveReplacementId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			
+			return callback(true)
+		}
+	}
+
+
 }
 
 export default new Additives();

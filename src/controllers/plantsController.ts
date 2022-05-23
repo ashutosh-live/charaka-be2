@@ -1139,6 +1139,8 @@ class PlantsController {
      *               type: number
      *             functionalityId:
      *               type: number
+     *             plantSubPart:
+     *               type: string
      *             explanation:
      *               type: string
      *             bioActiveCompounds:
@@ -1178,6 +1180,7 @@ class PlantsController {
                             plantId:request.body.plantId,
                             plantPartId:request.body.plantPartId,
                             functionalityId:request.body.functionalityId,
+                            plantSubPart:request.body.plantSubPart,
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
@@ -1236,6 +1239,8 @@ class PlantsController {
      *               type: number
      *             functionalityId:
      *               type: number
+     *             plantSubPart:
+     *               type: string
      *             explanation:
      *               type: string
      *             bioActiveCompounds:
@@ -1277,6 +1282,7 @@ class PlantsController {
                             plantId:request.body.plantId ? request.body.plantId : null,
                             plantPartId:request.body.plantPartId ? request.body.plantPartId : null,
                             functionalityId:request.body.functionalityId ? request.body.functionalityId : null,
+                            plantSubPart:request.body.plantSubPart ? request.body.plantSubPart : null,
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
@@ -1287,6 +1293,7 @@ class PlantsController {
                             updatedAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             updatedBy: request.headers.userId  || 0
                         } 
+                        
                         plantsModel.updatePlantFunctionalities(functionalitiesData, function (error: boolean,data: any) {
 
                             if (!error) {
@@ -1741,7 +1748,7 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        let pantId = request.params.plantId
+                        let plantId = request.params.plantId
                         let subFolderName = randomstring.generate({
                             length: 6,
                             charset: 'alphabetic'
@@ -1751,7 +1758,7 @@ class PlantsController {
                             if (err) {
                                 return apiResponse.ErrorResponseWithMsg(response, "GEN0000",err);
                             }else{
-                                s3.uploadFilesS3('plants/images', 'uploadPlantDocs/original', subFolderName, pantId, function (err, docName) {
+                                s3.uploadFilesS3('plants/images', 'uploadPlantDocs/original', subFolderName, plantId, function (err, docName) {
                                    if(err){
                                      return apiResponse.ErrorResponse(response, "PLANT0018");
 
@@ -2492,7 +2499,7 @@ class PlantsController {
      *           type: object
      *           required:
      *             - plantId
-     *             - plantPantId
+     *             - plantPlantId
      *           properties:
      *             plantId:
      *               type: number
@@ -2684,6 +2691,631 @@ class PlantsController {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0024",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/toxicology:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update toxicology
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - plantPlantId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             plantPartId:
+     *               type: number
+     *             toxicity:
+     *               type: number
+     *             healthRelatedConcern:
+     *               type: string
+     *             explanation:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Data updated Successfully
+     * 
+     */
+
+    public updateToxicologyPlant(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updateToxicologyPlant(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData: {[k:string]:any} ={
+                            plant_id: request.body.plantId ? request.body.plantId : 0,
+                            plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
+                            updated_by: request.headers.userId,
+                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            created_by: request.headers.userId,
+                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        plantData.toxicity = request.body.toxicity ? request.body.toxicity : 0;
+                        request.body.healthRelatedConcern ? plantData.health_related_concern = request.body.healthRelatedConcern : null;
+                        request.body.explanation ? plantData.explanation = request.body.explanation : null;
+
+                        plantsModel.updateToxicologyPlant(plantData, function (error: boolean,data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/get-toxicology-detail/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants toxicology detail by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants toxicology detail by plant ID
+     *     responses:
+     *       200:
+     *         description: plants toxicology detail display Successfully.
+     * 
+     */
+
+    public getToxicologyDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getToxicologyDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0037",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/get-toxicology-detail-by-plantpart/{plantId}/{plantPartId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants toxicology detail by plant part ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: plantPartId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants toxicology detail by plant part ID
+     *     responses:
+     *       200:
+     *         description: plants toxicology detail display Successfully.
+     * 
+     */
+
+    public getToxicologyDetailByPlantPartId(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getToxicologyDetailByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0037",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/sustainability:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update sustainability
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - plantPlantId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             plantPartId:
+     *               type: number
+     *             zoneAvailability:
+     *               type: string
+     *             landConsumption:
+     *               type: string
+     *             waterConsumption:
+     *               type: string
+     *             energyConsumption:
+     *               type: string
+     *             timeConsumption:
+     *               type: string
+     *             carbonFootprint:
+     *               type: string
+     *             socialConcerns:
+     *               type: number
+     *             socialConcernsExplanation:
+     *               type: string
+     *             sourcesOfInfo:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Data updated Successfully
+     * 
+     */
+
+    public updateSustainabilityPlant(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updateSustainabilityPlant(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData: {[k:string]:any} ={
+                            plant_id: request.body.plantId ? request.body.plantId : 0,
+                            plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
+                            updated_by: request.headers.userId,
+                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            created_by: request.headers.userId,
+                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        request.body.zoneAvailability ? plantData.zone_availability = request.body.zoneAvailability : null;
+                        request.body.landConsumption ? plantData.land_consumption = request.body.landConsumption : null;
+                        request.body.waterConsumption ? plantData.water_consumption = request.body.waterConsumption : null;
+
+                        request.body.energyConsumption ? plantData.energy_consumption = request.body.energyConsumption : null;
+                        request.body.timeConsumption ? plantData.time_consumption = request.body.timeConsumption : null;
+                        request.body.carbonFootprint ? plantData.carbon_footprint = request.body.carbonFootprint : null;
+
+                        plantData.social_concerns = request.body.socialConcerns ?  request.body.socialConcerns : 0;
+                        request.body.socialConcernsExplanation ? plantData.social_concerns_explanation = request.body.socialConcernsExplanation : null;
+                        request.body.sourcesOfInfo ? plantData.sources_of_info = request.body.sourcesOfInfo : null;
+
+                        plantsModel.updateSustainabilityPlant(plantData, function (error: boolean,data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/get-sustainability-detail/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants sustainability detail by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants sustainability detail by plant ID
+     *     responses:
+     *       200:
+     *         description: plants sustainability detail display Successfully.
+     * 
+     */
+
+    public getSustainabilityDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getSustainabilityDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0038",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/get-sustainability-detail-by-plantpart/{plantId}/{plantPartId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants sustainability detail by plant part ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: plantPartId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants sustainability detail by plant part ID
+     *     responses:
+     *       200:
+     *         description: plants sustainability detail display Successfully.
+     * 
+     */
+
+    public getSustainabilityDetailByPlantPartId(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getSustainabilityDetailByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0038",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/ayurveda:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update ayurveda
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - plantPlantId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             plantPartId:
+     *               type: number
+     *             rasa:
+     *               type: string
+     *             guna:
+     *               type: string
+     *             dosha:
+     *               type: string
+     *             panchabuta:
+     *               type: string
+     *             temperature:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Data updated Successfully
+     * 
+     */
+
+    public updateAyurvedaPlant(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updateAyurvedaPlant(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData: {[k:string]:any} ={
+                            plant_id: request.body.plantId ? request.body.plantId : 0,
+                            plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
+                            updated_by: request.headers.userId,
+                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            created_by: request.headers.userId,
+                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        request.body.rasa ? plantData.rasa = request.body.rasa : null;
+                        request.body.guna ? plantData.guna = request.body.guna : null;
+                        request.body.dosha ? plantData.dosha = request.body.dosha : null;
+
+                        request.body.panchabuta ? plantData.panchabuta = request.body.panchabuta : null;
+                        request.body.temperature ? plantData.temperature = request.body.temperature : null;
+
+
+                        plantsModel.updateAyurvedaPlant(plantData, function (error: boolean,data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/get-ayurveda-detail/{plantId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants ayurveda detail by plant ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants ayurveda detail by plant ID
+     *     responses:
+     *       200:
+     *         description: plants ayurveda detail display Successfully.
+     * 
+     */
+
+    public getAyurvedaDetail(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getAyurvedaDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0039",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/get-ayurveda-detail-by-plantpart/{plantId}/{plantPartId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants ayurveda detail by plant part ID
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: plantPartId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants ayurveda detail by plant part ID
+     *     responses:
+     *       200:
+     *         description: plants ayurveda detail display Successfully.
+     * 
+     */
+
+    public getAyurvedaDetailByPlantPartId(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getAyurvedaDetailByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0039",data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
