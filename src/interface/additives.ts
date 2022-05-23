@@ -1,6 +1,7 @@
 interface AddFunctionalities{
     additiveId:number | any,
     functionalityId:number | any,
+    additiveSubPart:string | any,
     createdBy: number|any,
     createdAt: string
 }
@@ -22,10 +23,25 @@ interface AdditiveFoodCat{
     createdAt: string
 }
 
+interface AdditiveReplacement{
+    additiveId: number|string,
+    plantId: number|string,
+    createdBy: number|any,
+    createdAt: string   
+}
+
+interface AdditiveReplacementRegions{
+    combinationId: number|string,
+    regionId: number|string,
+    createdBy: number|any,
+    createdAt: string   
+}
+
 interface UpdateFunctionalities{
     additiveFunctionalitiesId: number|any,
     additiveId?:number | any,
     functionalityId?:number | any,
+    additiveSubPart?:string | any,
     updatedBy: number|any,
     updatedAt: string
 }
@@ -57,4 +73,4 @@ interface AdditivesMapWithFoodCat{
     createdAt: string
 }
 
-export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat};
+export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat,AdditiveReplacement,AdditiveReplacementRegions};

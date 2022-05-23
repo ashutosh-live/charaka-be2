@@ -197,3 +197,6 @@ CREATE TABLE `plants_toxicologies` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='This table will store the toxicology of plants.'
 
+ALTER TABLE plants_functionalities  ADD plant_sub_part varchar(250) DEFAULT NULL AFTER functionality_id;
+
+ALTER TABLE additives_functionalities  ADD additive_sub_part varchar(250) DEFAULT NULL AFTER functionality_id;

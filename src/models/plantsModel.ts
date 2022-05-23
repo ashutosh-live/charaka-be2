@@ -232,6 +232,9 @@ class Plants {
 				defaultValue: 0,
 				allowNull: false,
 			},
+			plant_sub_part: {
+				type: DataTypes.STRING,
+			},
 			explanation: {
 				type: DataTypes.STRING,
 			},
@@ -1697,12 +1700,12 @@ class Plants {
 		try {
 
 			let error = true;
-
 			
 			let dbSet = {
 				plant_id: functionalitiesData.plantId,
 				plant_part_id: functionalitiesData.plantPartId,
 				functionality_id: functionalitiesData.functionalityId,
+				plant_sub_part: functionalitiesData.plantSubPart,
 				explanation: functionalitiesData.explanation,
 				bio_active_compounds: functionalitiesData.bioActiveCompounds,
 				comment: functionalitiesData.comment,
@@ -1750,6 +1753,10 @@ class Plants {
 
 			if(functionalitiesData.functionalityId){
 				dbSet.functionality_id = functionalitiesData.functionalityId; 
+			}
+
+			if(functionalitiesData.plantSubPart){
+				dbSet.plant_sub_part = functionalitiesData.plantSubPart;
 			}
 
 			if(functionalitiesData.explanation){
