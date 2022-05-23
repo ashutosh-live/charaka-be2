@@ -1716,12 +1716,30 @@ class Additives {
 	public async addReplacement(additiveSet:AdditiveReplacement, callback: Function): Promise<any> {
 		try {
 			let error = true;
+			let combinationGroupId = 0;
 
-			
+			let additiveReplacement = await this.additivesReplacements.findOne({
+				where:{'additive_id':additiveSet.additiveId}
+			});
+
+			if(additiveReplacement != null){
+				combinationGroupId = additiveReplacement.combination_group_id;
+			}else{				
+				let additiveReplacementTemp = await this.additivesReplacements.findOne({
+					attributes: [
+					   [Sequelize.fn('MAX', Sequelize.col('combination_group_id')),'maxId']
+					]
+				});
+
+				additiveReplacementTemp = JSON.parse(JSON.stringify(additiveReplacementTemp));
+				combinationGroupId = parseInt(additiveReplacementTemp.maxId) + 1;
+			}			
+
 			let dbSet = {
 				additive_id: additiveSet.additiveId,
 				plant_id: additiveSet.plantId,
-				combination_group_id: 1,
+				plant_part_id: additiveSet.plantPartId,
+				combination_group_id: combinationGroupId,
 				created_by: additiveSet.createdBy,
 				created_at: additiveSet.createdAt
 			}
@@ -1736,7 +1754,6 @@ class Additives {
 
 
 		} catch (error) {
-			console.log(error);
 			
 			return callback(true, error)
 		}
