@@ -244,6 +244,7 @@ class AddPlants {
 						});
 					});
 			}),
+			body("plantSubPart").optional().isLength({ min: 1, max:500 }).withMessage("Plant Sub Part Should less than 250."),
 			body("explanation").optional().isLength({ min: 1, max:500 }).withMessage("Invalid explanation."),
 			body("bioActiveCompounds").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Bio Active Compounds."),
 			body("comment").optional().isLength({ min: 1, max:500 }).withMessage("Invalid comment."),
@@ -296,6 +297,7 @@ class AddPlants {
 						});
 					});
 			}),
+			body("plantSubPart").optional().isLength({ min: 1, max:500 }).withMessage("Plant Sub Part Should less than 250."),
 			body("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric."),
 			body("explanation").optional().isLength({ min: 1, max:500 }).withMessage("Invalid explanation."),
 			body("bioActiveCompounds").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Bio Active Compounds."),

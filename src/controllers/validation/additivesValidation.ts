@@ -1,6 +1,7 @@
 import { body,check }  from  "express-validator";
 import foodCategoryModel from  "../../models/foodCategoryModel";
 import additivesModel from  "../../models/additivesModel";
+import plantsModel from  "../../models/plantsModel";
 import responseCode from '../../helpers/response';
 import userModel from  "../../models/userModel";
 import researchStagesModel from  "../../models/researchStagesModel";
@@ -342,6 +343,35 @@ class AdditivesPlants {
 			}),
 		]
 	}
+
+	public addReplacement(){
+		return[
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					additivesModel.additiveIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['ADTIVE0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("plantId").optional().isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantsModel.plantIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+		]
+	}
+
+
 }
 
 export default AdditivesPlants;
