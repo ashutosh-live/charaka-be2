@@ -1139,6 +1139,8 @@ class PlantsController {
      *               type: number
      *             functionalityId:
      *               type: number
+     *             plantSubPart:
+     *               type: string
      *             explanation:
      *               type: string
      *             bioActiveCompounds:
@@ -1178,6 +1180,7 @@ class PlantsController {
                             plantId:request.body.plantId,
                             plantPartId:request.body.plantPartId,
                             functionalityId:request.body.functionalityId,
+                            plantSubPart:request.body.plantSubPart,
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
@@ -1236,6 +1239,8 @@ class PlantsController {
      *               type: number
      *             functionalityId:
      *               type: number
+     *             plantSubPart:
+     *               type: string
      *             explanation:
      *               type: string
      *             bioActiveCompounds:
@@ -1277,6 +1282,7 @@ class PlantsController {
                             plantId:request.body.plantId ? request.body.plantId : null,
                             plantPartId:request.body.plantPartId ? request.body.plantPartId : null,
                             functionalityId:request.body.functionalityId ? request.body.functionalityId : null,
+                            plantSubPart:request.body.plantSubPart ? request.body.plantSubPart : null,
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
@@ -1287,6 +1293,7 @@ class PlantsController {
                             updatedAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             updatedBy: request.headers.userId  || 0
                         } 
+                        
                         plantsModel.updatePlantFunctionalities(functionalitiesData, function (error: boolean,data: any) {
 
                             if (!error) {

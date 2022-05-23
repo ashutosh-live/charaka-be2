@@ -20,9 +20,15 @@ class Additives {
         this.router.get("/list",this.additivesController.additivesList());
         this.router.get("/detail/:plantId",this.additivesController.additivesDetail());
         this.router.put("/update/:additiveId",this.additivesController.updateAdditives());
-        // this.router.delete("/delete/:plantId",this.plantsController.deletePlant());
+        // this.router.delete("/dgetAdditiveCountelete/:plantId",this.plantsController.deletePlant());
+
+        //additivies lookup apis
+        this.router.get("/status-list",this.additivesController.getStatusList());
+        this.router.get("/last-updated-by-list",this.additivesController.getLastUpdatedBy());
+        this.router.get("/assinged-to-list",this.additivesController.getAssignedToList());
 
         this.router.put("/update-task",this.additivesController.updateAdditiveTask());
+        this.router.get("/get-additive-count",this.additivesController.getAdditiveCount());
         // this.router.post("/get-additive-list",this.additivesController.getAdditiveTaskList());
         this.router.get("/get-task-detail/:additiveId",this.additivesController.getAdditiveTaskDetail());
         this.router.delete("/task/:additiveTaskId",this.additivesController.deleteAdditiveTaskByid());
@@ -61,8 +67,12 @@ class Additives {
         this.router.get("/get-functionalities-detail/:additiveFunctionalitiesId",this.additivesController.getAdditiveFunctionalitiesDetail());
         this.router.delete("/functionalities/:additiveFunctionalitiesId",this.additivesController.deleteFunctionalitiesByid());
         this.router.delete("/all-functionalities/:additiveId",this.additivesController.deleteFunctionalities());
-
         
+        this.router.post("/add-replacements",this.additivesController.addReplacement());
+        this.router.get("/get-replacements-list/:additiveId",this.additivesController.getAdditiveReplacement());
+        this.router.delete("/replacements/:additiveReplacementId",this.additivesController.deleteReplacementById());
+
+
 
         // // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
