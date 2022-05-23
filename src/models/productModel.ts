@@ -103,16 +103,12 @@ class productModel {
         }
     }
 
-    public async deleteImageProduct(imageId: number, callback: Function) {
-        try {
-            const deleteProductImage = await this.productPhoto.update({ status: 2 }, {
-                where: { 'id': imageId }
-            });
-            callback(null, deleteProductImage);
-        } catch (error) {
-            return callback("PRODUCT0010", null);
-        }
-    }
+    public deleteImageProduct(productId: number) {
+        const presentDateTime = new Date();
+        return this.productPhoto.update({ deleted_at: presentDateTime }, {
+            where: { 'user_product_id': productId }
+        });
+    };
 
 
     public async getProductsList(callback: Function): Promise<any> {
@@ -151,6 +147,10 @@ class productModel {
                 await this.product.update({ deleted_at: presentDateTime }, {
                     where: { 'id': productId }
                 });
+                const deleteProductImage = await this.deleteImageProduct(productId)
+                if (deleteProductImage) {
+                    return callback(check, deleteProductImage, "PRODUCT0013");
+                }
                 return callback(check, {}, "PRODUCT0015");
             }
         } catch (error) {
