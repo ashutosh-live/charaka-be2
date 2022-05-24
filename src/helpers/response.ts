@@ -305,6 +305,10 @@ const responseCode = {
         code: 'PLANT0039',
         msg: 'Plants ayurveda detail display Successfully.'
     },
+    'PLANT0040':{
+        code: 'PLANT0039',
+        msg: 'Filters list display Successfully.'
+    },
 
 
     'ADTIVE0001': {
@@ -430,6 +434,14 @@ const responseCode = {
     'ADTIVE0031':{
         code: 'ADTIVE0031',
         msg: 'Invalid combination id.'
+    },
+    'ADTIVE0032':{
+        code: 'ADTIVE0032',
+        msg: 'Additives replacement regions detail display Successfully.'
+    },
+    'ADTIVE0033':{
+        code: 'ADTIVE0033',
+        msg: 'Additive replacements regions Delete Successfully.'
     },
 
 

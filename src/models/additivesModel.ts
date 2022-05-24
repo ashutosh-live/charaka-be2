@@ -941,7 +941,7 @@ class Additives {
 	public async combinationIdIsExist(id: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			let queryObject = { id: id};
+			let queryObject = { combination_group_id: id};
 
 
 			let categoryData = await this.additivesReplacements.findOne({
@@ -1790,6 +1790,65 @@ class Additives {
 		}
 	}
 
+	public async addReplacementRegions(additiveSet:AdditiveReplacementRegions, callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			
+			let dbSet = {
+				combination_id: additiveSet.combinationId,
+				region_id: additiveSet.regionId,
+				created_by: additiveSet.createdBy,
+				created_at: additiveSet.createdAt
+			}
+
+			let additiveData = await this.additivesReplacementsRegions.create(dbSet);
+
+			if (additiveData.id) {
+				error = false;
+			}
+			
+			return callback(error,additiveData.id)
+
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+	public async getAdditiveReplacementRegions(id: number, callback: Function): Promise<any>{
+		try {
+			console.log(id);
+			
+			let additiveReplacementRegions = await this.additivesReplacementsRegions.findOne({
+				where:{'id':id}
+			});
+
+			additiveReplacementRegions = JSON.parse(JSON.stringify(additiveReplacementRegions));
+			return callback(false, additiveReplacementRegions)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
+
+	public async deleteReplacementRegionsById(id: number, callback: Function): Promise<any>{
+		try {
+			
+			await this.additivesReplacementsRegions.destroy({
+				where:{'id':id}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			
+			return callback(true)
+		}
+	}
 
 }
 

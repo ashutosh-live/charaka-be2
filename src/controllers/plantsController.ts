@@ -42,8 +42,6 @@ class PlantsController {
      *               type: string
      *             foodCategoryId:
      *               type: number
-     *             partOfThePlant:
-     *               type: string
      *             species:
      *               type: string
      *             genus:
@@ -86,7 +84,6 @@ class PlantsController {
                         let plantData = {
                             commonName: request.body.commonName,
                             scientificName: request.body.scientificName,
-                            partOfThePlant: request.body.partOfThePlant,
                             foodCategoryId: request.body.foodCategoryId,
                             species: request.body.species,
                             genus: request.body.genus,
@@ -145,7 +142,6 @@ class PlantsController {
      *           required:
      *             - commonName
      *             - scientificName
-     *             - partOfThePlant
      *             - species
      *             - genus
      *             - family
@@ -158,8 +154,6 @@ class PlantsController {
      *             commonName:
      *               type: string
      *             scientificName:
-     *               type: string
-     *             partOfThePlant:
      *               type: string
      *             species:
      *               type: string
@@ -204,7 +198,6 @@ class PlantsController {
                             plantId: parseInt(request.params.plantId),
                             commonName: request.body.commonName?request.body.commonName:null,
                             scientificName: request.body.scientificName?request.body.scientificName:null,
-                            partOfThePlant: request.body.partOfThePlant?request.body.partOfThePlant:null,
                             species: request.body.species?request.body.species:null,
                             genus: request.body.genus?request.body.genus:null,
                             family: request.body.family?request.body.family:null,
@@ -503,6 +496,52 @@ class PlantsController {
                     } else {
                         
                         plantsModel.getAssignedToList( function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/filters-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get filters list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get filters list
+     *     responses:
+     *       200:
+     *         description: Filters list display Successfully.
+     * 
+     */
+
+    public getFiltersList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        plantsModel.getFiltersList( function (error, data,code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

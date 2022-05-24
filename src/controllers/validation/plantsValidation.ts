@@ -18,7 +18,6 @@ class AddPlants {
 		return [
 			body("commonName").isLength({ min: 1, max:50 }).trim().withMessage("Common name has not empty and non-alphanumeric characters."),
 			body("scientificName").isLength({ min: 1, max:100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
-			body("partOfThePlant").isLength({ min: 1, max:20 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
 			body("species").isLength({ min: 1, max:50 }).trim().withMessage("Species has not empty and non-alphanumeric characters."),
 			body("foodCategoryId").isNumeric().withMessage("Invalid Food Category.").custom((value) => {
 					return new Promise(function(resolve, reject) {
@@ -43,7 +42,6 @@ class AddPlants {
 			body("commonName").escape(),
 			body("foodCategoryId").escape(),
 			body("scientificName").escape(),
-			body("partOfThePlant").escape(),
 			body("species").escape(),
 			body("genus").escape(),
 			body("family").escape(),
@@ -59,7 +57,6 @@ class AddPlants {
 		return [
 			body("commonName").optional().isLength({ min: 1, max:50 }).trim().withMessage("Common name has not empty and non-alphanumeric characters."),
 			body("scientificName").optional().isLength({ min: 1, max:100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
-			body("partOfThePlant").optional().isLength({ min: 1, max:20 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
 			body("species").optional().isLength({ min: 1, max:50 }).trim().withMessage("Species has not empty and non-alphanumeric characters."),
 			body("genus").optional().isLength({ min: 1, max:50 }).trim().withMessage("Genus has not empty."),
 			body("family").optional().isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
@@ -72,7 +69,6 @@ class AddPlants {
 			// Sanitize fields.
 			body("commonName").escape(),
 			body("scientificName").escape(),
-			body("partOfThePlant").escape(),
 			body("species").escape(),
 			body("genus").escape(),
 			body("family").escape(),

@@ -2452,7 +2452,186 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /additives/add-replacements-regions:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Add additives replacements regions
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - combinationId
+     *             - regionId
+     *           properties:
+     *             combinationId:
+     *               type: number
+     *             regionId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additive replacement regions save Successfully
+     * 
+     */
 
+    public addReplacementRegions(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.addReplacementRegions(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let additiveData = {
+                            combinationId: request.body.combinationId,
+                            regionId: request.body.regionId,
+                            createdBy: request.headers.userId,
+                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                        };
+
+                        additivesModel.addReplacementRegions(additiveData, function (error: boolean,data: any) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0030",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/get-replacements-regions/{id}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives replacement regions by ID
+     *     parameters:
+     *       - in: path
+     *         name: id
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description:  Get a additives replacement regions by ID
+     *     responses:
+     *       200:
+     *         description: Additives replacement regions detail display Successfully.
+     * 
+     */
+
+    public getAdditiveReplacementRegions(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getAdditiveReplacementRegions(parseInt(request.params.id), function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0032",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/replacements-regions/{id}:
+     *   delete:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Delete additives replacements regions by ID
+     *     parameters:
+     *       - in: path
+     *         name: id
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete additives replacements regions by ID
+     *     responses:
+     *       200:
+     *         description: Additive replacements regions Delete Successfully.
+     * 
+     */
+
+    public deleteReplacementRegionsById(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {                    
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.deleteReplacementRegionsById(parseInt(request.params.id), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "ADTIVE0033");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 export default PlantsController;
