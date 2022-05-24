@@ -1200,7 +1200,7 @@ class Plants {
 			let assignedTo = await this.plantsTasks.findAll({
 				attributes:[
 						[Sequelize.col('plants_tasks.assigned_to') ,'id'],
-						[Sequelize.fn("CONCAT",Sequelize.fn('COALESCE',Sequelize.col('usersTable2.first_name'),"")," ",Sequelize.fn('COALESCE',Sequelize.col('usersTable2.last_name'),"")),"lable"],
+						[Sequelize.fn("CONCAT",Sequelize.fn('COALESCE',Sequelize.col('usersTable2.first_name'),"")," ",Sequelize.fn('COALESCE',Sequelize.col('usersTable2.last_name'),"")),"label"],
 				],
 				include: [{
 					model: this.users,
@@ -1220,7 +1220,7 @@ class Plants {
 			let lastUpdatedBy = await this.plantsTasks.findAll({
 				attributes:[
 						[Sequelize.col('plants_tasks.updated_by') ,'id'],
-						// [Sequelize.fn("CONCAT",[Sequelize.fn('COALESCE',Sequelize.col('usersTable.first_name')),""]," ",[Sequelize.fn('COALESCE',Sequelize.col('usersTable.last_name')),""]),"lable"],
+						[Sequelize.fn("CONCAT",Sequelize.fn('COALESCE',Sequelize.col('usersTable.first_name'),"")," ",Sequelize.fn('COALESCE',Sequelize.col('usersTable.last_name'),"")),"label"],
 				],
 				include: [{
 					model: this.users,
@@ -1239,7 +1239,7 @@ class Plants {
 
 			let sourceDataBase = await this.plants.findAll({
 				attributes: [
-					[Sequelize.fn('DISTINCT', Sequelize.col('source_database')) ,'lable']
+					[Sequelize.fn('DISTINCT', Sequelize.col('source_database')) ,'label']
 				]
 			});
 
