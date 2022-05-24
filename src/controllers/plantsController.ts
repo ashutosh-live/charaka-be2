@@ -747,7 +747,7 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
-     *             statusId:
+     *             currentStatus:
      *               type: number
      *             taskStatus:
      *               type: number
@@ -757,11 +757,13 @@ class PlantsController {
      *               type: number
      *             assignedTo:
      *               type: number
-     *             dueDateFrom:
+     *             assignedPeriod:
      *               type: string
-     *             dueDateTo:
+     *             lastUpdatedPeriod:
      *               type: string
-     *             source:
+     *             dueDate:
+     *               type: string
+     *             sourceDatabase:
      *               type: string
      *             page:
      *               type: number

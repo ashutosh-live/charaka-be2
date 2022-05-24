@@ -1237,16 +1237,16 @@ class Plants {
 				filterOptionsMap.lastUpdatedBy = {options : lastUpdatedBy}
 			}
 
-			let sourceDataBase = await this.plants.findAll({
+			let sourceDatabase = await this.plants.findAll({
 				attributes: [
 					[Sequelize.fn('DISTINCT', Sequelize.col('source_database')) ,'label']
 				]
 			});
 
-			sourceDataBase = JSON.parse(JSON.stringify(sourceDataBase));
+			sourceDatabase = JSON.parse(JSON.stringify(sourceDatabase));
 
-			if (sourceDataBase !== null) {
-				filterOptionsMap.sourceDataBase = {options : sourceDataBase}
+			if (sourceDatabase !== null) {
+				filterOptionsMap.sourceDatabase = {options : sourceDatabase}
 			}			
 
 			return callback(check, {filterOptionsMap},"PLANT0039")
@@ -1508,16 +1508,26 @@ class Plants {
 
 	public async getPlantTaskList(request: Request, callback: Function): Promise<any>{
 		try {
-			let limit = request.body.limit ? request.body.limit : 50;
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
 			let page = request.body.page ? request.body.page : 1;
 			let offset = 0 + (page - 1) * limit
 			let condition: { [k: string]: any } = {};
+
+			let usersDetail = await this.users.findAll();
+			let userObj = {};
+
+			usersDetail = JSON.parse(JSON.stringify(usersDetail));			
+
+			usersDetail.forEach(data => {
+				userObj[data.id] = data
+			})
+
 			condition = {
 				attributes: [
 					["id","plantId"],
 					["scientific_name","scientificName"],
 					["source_database","sourceDatabase"],
-					["status","statusId"],
+					["status","currentStatus"],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
@@ -1550,12 +1560,12 @@ class Plants {
 
 			let plantWhereCondition :{ [k: string]: any } = {}
 
-			if(request.body.source){
-					plantWhereCondition.source_database= request.body.source
+			if(request.body.sourceDatabase){
+					plantWhereCondition.source_database= request.body.sourceDatabase
 			}
 
-			if(request.body.statusId){
-					plantWhereCondition.status= request.body.statusId
+			if(request.body.currentStatus){
+					plantWhereCondition.status= request.body.currentStatus
 			}
 
 			if(!_.isEmpty(plantWhereCondition)){				
@@ -1579,11 +1589,35 @@ class Plants {
 			if(request.body.lastUpdatedBy){
 				whereCondition.updated_by = request.body.lastUpdatedBy;
 			}
-			if(request.body.dueDateFrom){
-				whereCondition['Op.gte'] = {due_date : request.body.dueDateFrom};
+
+			if(request.body.dueDate){
+				request.body.dueDate = request.body.dueDate.split("-");
+				if(request.body.dueDate[0]){
+					whereCondition['Op.gte'] = {due_date : request.body.dueDate[0]};
+				}
+				if(request.body.dueDateTo[1]){
+					whereCondition['Op.lte'] = {due_date : request.body.dueDate[1]};
+				}
 			}
-			if(request.body.dueDateTo){
-				whereCondition['Op.lte'] = {due_date : request.body.dueDateTo};
+
+			if(request.body.assignedPeriod){
+				request.body.assignedPeriod = request.body.assignedPeriod.split("-");
+				if(request.body.assignedPeriod[0]){
+					whereCondition['Op.gte'] = {created_at : request.body.assignedPeriod[0]};
+				}
+				if(request.body.assignedPeriod[1]){
+					whereCondition['Op.lte'] = {created_at : request.body.assignedPeriod[1]};
+				}
+			}
+				
+			if(request.body.lastUpdatedPeriod){
+				request.body.lastUpdatedPeriod = request.body.lastUpdatedPeriod.split("-");
+				if(request.body.lastUpdatedPeriod[0]){
+					whereCondition['Op.gte'] = {updated_at : request.body.lastUpdatedPeriod[0]};
+				}
+				if(request.body.lastUpdatedPeriod[1]){
+					whereCondition['Op.lte'] = {updated_at : request.body.lastUpdatedPeriod[1]};
+				}
 			}
 
 			
@@ -1592,39 +1626,51 @@ class Plants {
 			}
 			
 			let plantsData = await this.plants.findAll(condition);
-			// console.log("plantsData ==>",plantsData);
 			
 			plantsData = JSON.parse(JSON.stringify(plantsData));
+			// console.log("plantsData ==>",plantsData);
 
-			let plantsCount = await this.plants.findAll({
-				attributes: [
-					['status','statusId'],
-					[Sequelize.col('statusTable.name'),'statusName'],
-					[Sequelize.fn("COUNT", "plants.id"), "count"]
-				],
-				include: [{
-					model: this.status,
-					as:"statusTable",
-					attributes:[],
-					required:true
-				}],
-				group: ['plants.status']
-			});
-			const totalCount = await this.plants.count();
+			let tempData:{ [k: string]: any } = {}
+			tempData.page = page;
+			tempData.totalRowCount = limit;
+			tempData.rowList = [];
 
+			plantsData.forEach(dataSet => {
+				let data:{ [k: string]: any } = {}
 
-			plantsCount = JSON.parse(JSON.stringify(plantsCount));
+				data.scientificName = {
+					label: dataSet.scientificName
+				}
 
-			plantsCount.forEach(data => {				
-				data.percentage = ((data.count/totalCount)*100).toFixed(2);
-			});
+				data.currentStatus = {
+					label: dataSet.statusName
+				}
+					
+				data.assignedTo = {
+					label: (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " "+userObj[dataSet.assignedTo].last_name:""),
+					date: userObj[dataSet.assignedTo].updated_at ? userObj[dataSet.assignedTo].updated_at : (userObj[dataSet.assignedTo].created_at ? userObj[dataSet.assignedTo].created_at : "")
+				}
 
-			let data ={
-				plantsData,
-				plantsCount	
-			}
+				data.lastUpdatedBy = {
+					label: (userObj[dataSet.taskUpdatedAt].first_name) + (userObj[dataSet.taskUpdatedAt].last_name ? " "+userObj[dataSet.taskUpdatedAt].last_name:""),
+					date: userObj[dataSet.taskUpdatedAt].updated_at ? userObj[dataSet.taskUpdatedAt].updated_at : (userObj[dataSet.taskUpdatedAt].created_at ? userObj[dataSet.taskUpdatedAt].created_at : "")
+				}
 
-			return callback(false, data)
+				data.dueDate = {
+					label: dataSet.dueDate
+				}
+
+				data.sourceDatabase = {
+					label: dataSet.sourceDatabase
+				}
+
+				tempData.rowList.push({
+					id:dataSet.plantId,
+					data:data
+				});
+			})
+
+			return callback(false, tempData)
 
 
 		} catch (error) {
