@@ -305,6 +305,10 @@ const responseCode = {
         code: 'PLANT0039',
         msg: 'Plants ayurveda detail display Successfully.'
     },
+    'PLANT0040':{
+        code: 'PLANT0039',
+        msg: 'Filters list display Successfully.'
+    },
 
 
     'ADTIVE0001': {

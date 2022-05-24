@@ -28,6 +28,9 @@ class Plants {
         this.router.get("/assinged-from-list",this.plantsController.getAssignedFromList());
         this.router.get("/assinged-to-list",this.plantsController.getAssignedToList());
 
+        this.router.get("/filters-list",this.plantsController.getFiltersList());
+
+
 
         this.router.post("/save-files/:plantId",this.plantsController.saveFilesPlant());
         this.router.delete("/plant-image/:imageId",this.plantsController.deleteImagePlant());
