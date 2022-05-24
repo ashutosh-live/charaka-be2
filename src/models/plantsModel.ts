@@ -43,14 +43,8 @@ class Plants {
 				type: DataTypes.STRING,
 				allowNull: false
 			},
-			part_of_the_plant: {
-				type: DataTypes.STRING,
-			},
 			species: {
 				type: DataTypes.STRING,
-			},
-			image_link: {
-				type: DataTypes.TEXT,
 			},
 			genus: {
 				type: DataTypes.STRING,
@@ -925,7 +919,6 @@ class Plants {
 			let dbSet = {
 				name: plantSet.commonName,
 				scientific_name: plantSet.scientificName,
-				part_of_the_plant: plantSet.partOfThePlant,
 				species: plantSet.species,
 				genus: plantSet.genus,
 				family: plantSet.family,
@@ -976,9 +969,6 @@ class Plants {
 				dbSet.scientific_name = plantSet.scientificName; 
 			}
 
-			if(plantSet.partOfThePlant){
-				dbSet.part_of_the_plant = plantSet.partOfThePlant; 
-			}
 
 			if(plantSet.species){
 				dbSet.species = plantSet.species; 
@@ -1180,6 +1170,86 @@ class Plants {
 				check = true;
 			}
 			return callback(check, plantData,"GEN0008")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"PLANT0002")
+		}
+	}
+
+	public async getFiltersList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let filterOptionsMap: { [k: string]: any } = {};
+
+			let currentStatus = await this.status.findAll({
+				attributes: [
+					'id',
+					['name','label']
+				],
+				where:{status:1}
+			});
+
+			currentStatus = JSON.parse(JSON.stringify(currentStatus));
+			
+			if (currentStatus !== null) {
+				filterOptionsMap.currentStatus = {options : currentStatus}
+			}
+			
+			let assignedTo = await this.plantsTasks.findAll({
+				attributes:[
+						[Sequelize.col('plants_tasks.assigned_to') ,'id'],
+						[Sequelize.fn("CONCAT",Sequelize.fn('COALESCE',Sequelize.col('usersTable2.first_name'),"")," ",Sequelize.fn('COALESCE',Sequelize.col('usersTable2.last_name'),"")),"lable"],
+				],
+				include: [{
+					model: this.users,
+					as:"usersTable2",
+					attributes:[],
+					required:true
+				}],
+				group: ['plants_tasks.assigned_to']
+			});
+
+			assignedTo = JSON.parse(JSON.stringify(assignedTo));
+			
+			if (assignedTo !== null) {
+				filterOptionsMap.assignedTo = {options : assignedTo}
+			}
+			
+			let lastUpdatedBy = await this.plantsTasks.findAll({
+				attributes:[
+						[Sequelize.col('plants_tasks.updated_by') ,'id'],
+						// [Sequelize.fn("CONCAT",[Sequelize.fn('COALESCE',Sequelize.col('usersTable.first_name')),""]," ",[Sequelize.fn('COALESCE',Sequelize.col('usersTable.last_name')),""]),"lable"],
+				],
+				include: [{
+					model: this.users,
+					as:"usersTable",
+					attributes:[],
+					required:true
+				}],
+				group: ['plants_tasks.updated_by']
+			});
+
+			lastUpdatedBy = JSON.parse(JSON.stringify(lastUpdatedBy));
+			
+			if (lastUpdatedBy !== null) {
+				filterOptionsMap.lastUpdatedBy = {options : lastUpdatedBy}
+			}
+
+			let sourceDataBase = await this.plants.findAll({
+				attributes: [
+					[Sequelize.fn('DISTINCT', Sequelize.col('source_database')) ,'lable']
+				]
+			});
+
+			sourceDataBase = JSON.parse(JSON.stringify(sourceDataBase));
+
+			if (sourceDataBase !== null) {
+				filterOptionsMap.sourceDataBase = {options : sourceDataBase}
+			}			
+
+			return callback(check, {filterOptionsMap},"PLANT0039")
 
 		} catch (error) {
 			console.log(error);
