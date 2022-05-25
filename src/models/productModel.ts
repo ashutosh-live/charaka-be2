@@ -62,8 +62,8 @@ class productModel {
                 allowNull: false
             },
             default_image : {
-                type: DataTypes.INTEGER,
-                defaultValue : 0,
+                type: DataTypes.BOOLEAN,
+                defaultValue : false,
                 allowNull: false
             },
             created_at: {
