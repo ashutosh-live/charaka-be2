@@ -1,5 +1,6 @@
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import * as bcrypt from 'bcrypt';
+import * as _ from  'lodash';
 import db from '../helpers/databaseConfig';
 import { Registration, Login, UpdatePassword, UpdateProfile, updateUserStatus } from '../interface/auth';
 import roleModel from './roleModel';
@@ -66,6 +67,9 @@ class UserModel {
 			user_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false
+			},
+			profile_image: {
+				type: DataTypes.STRING
 			},
 			phone: {
 				type: DataTypes.INTEGER,
@@ -149,7 +153,8 @@ class UserModel {
 					'last_name',
 					'password',
 					[Sequelize.col('usersProfiles.phone'),'phone'],
-					[Sequelize.col('usersProfiles.address'), 'address']
+					[Sequelize.col('usersProfiles.address'), 'address'],
+					[Sequelize.col('usersProfiles.profile_image'), 'avatar']
 				],
 				include: [{
 					model: this.usersProfiles,
@@ -179,7 +184,7 @@ class UserModel {
 						lastName: userDetail.last_name,
 						phone: userDetail.phone,
 						address: userDetail.address,
-						avatar: '128d67ff563c5ba6b524.png',  //remove after getting user profile image
+						avatar: userDetail.avatar,  //remove after getting user profile image
 						roleIds: roleIdList
 					}
 					return callback(false, null, userSet);
@@ -246,6 +251,9 @@ class UserModel {
 				if (userData.address) {
 					userSet.address = userData.address;
 				}
+				if (userData.avatar) {
+					userSet.profile_image = userData.avatar;
+				}
 				userSet.created_at = userData.updatedAt;
 				userSet.created_by = userData.updatedBy;
 				userSet.updated_at = userData.updatedAt;
@@ -260,15 +268,40 @@ class UserModel {
 				if (userData.address) {
 					userSet.address = userData.address;
 				}
+				if (userData.avatar) {
+					userSet.profile_image = userData.avatar;
+				}
 				userSet.updated_at = userData.updatedAt;
 				userSet.updated_by = userData.updatedBy;
-
+				console.log(userSet);
+				
 				await this.usersProfiles.update(userSet, {
 					where: {
 						user_id: userData.userId
 					}
 				});
 			}
+			let userSetUpdate: { [k: string]: any } = {};
+
+			if(userData.firstName){
+				userSetUpdate.first_name = userData.firstName;
+			}
+
+			if(userData.lastName){
+				userSetUpdate.last_name = userData.lastName;
+			}
+
+			if(!_.isEmpty(userSetUpdate)){
+				userSetUpdate.updated_at = userData.updatedAt;
+				userSetUpdate.updated_by = userData.updatedBy;
+
+				await this.users.update(userSetUpdate, {
+					where: {
+						id: userData.userId
+					}
+				});
+			}
+
 			callback(false, "AUTH0010");
 
 		} catch (error) {

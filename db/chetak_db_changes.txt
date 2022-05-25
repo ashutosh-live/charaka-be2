@@ -205,3 +205,8 @@ ALTER TABLE additives_functionalities  ADD additive_sub_part varchar(250) DEFAUL
 // additives_plant_replacements table update , date :- 23/05/2022
 
 ALTER TABLE additives_plant_replacements  ADD plant_part_id bigint unsigned DEFAULT NULL AFTER plant_id;
+
+
+// adding image column in user profile table, date:- 25/10/2022
+
+ALTER TABLE users_profiles  ADD profile_image varchar(100) DEFAULT NULL AFTER user_id;
