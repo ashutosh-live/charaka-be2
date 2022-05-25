@@ -111,7 +111,7 @@ class ProductsController {
                                             files.push({
                                                 "user_product_id": productObj.id,
                                                 "photo_path": name,
-                                                "default_image": index === 0 ? true : false,
+                                                "default_image": index === 0,
                                                 "status": 1,
                                                 "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                                             });
