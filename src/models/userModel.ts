@@ -92,8 +92,8 @@ class UserModel {
 				timestamps: false
 		});
 
-		this.users.hasMany(this.usersProfiles,{foreignKey: 'user_id'});
-		this.usersProfiles.belongsTo(this.users,{foreignKey: 'user_id'});
+		this.users.hasOne(this.usersProfiles,{as:'usersProfiles',foreignKey: 'user_id'});
+		this.usersProfiles.belongsTo(this.users,{foreignKey: 'id'});
 	}
 
 	public async emailIsExist(email: string, withStatus: boolean, callback: Function): Promise<any> {
@@ -141,7 +141,27 @@ class UserModel {
 	public async login(userData: Login, callback: Function): Promise<any> {
 		try {
 			let userSet = {};
-			let userDetail = await this.users.findOne({ where: { email: userData.email, [Op.not]: { status: 0 } } });
+			let userDetail = await this.users.findOne({ 
+				attributes: [
+					'id',
+					'email',
+					'first_name',
+					'last_name',
+					'password',
+					[Sequelize.col('usersProfiles.phone'),'phone'],
+					[Sequelize.col('usersProfiles.address'), 'address']
+				],
+				include: [{
+					model: this.usersProfiles,
+					as:"usersProfiles",
+					attributes:[],
+					required:false
+				}],
+				order:[
+					["id", "DESC"]
+				],				
+				where: { email: userData.email, [Op.not]: { status: 0 } } 
+			});
 
 			if (userDetail === null) {
 				return callback(true, "AUTH0008", null);
@@ -157,6 +177,9 @@ class UserModel {
 						email: userDetail.email,
 						firstName: userDetail.first_name,
 						lastName: userDetail.last_name,
+						phone: userDetail.phone,
+						address: userDetail.address,
+						avatar: '128d67ff563c5ba6b524.png',  //remove after getting user profile image
 						roleIds: roleIdList
 					}
 					return callback(false, null, userSet);
@@ -164,7 +187,9 @@ class UserModel {
 			}
 
 		} catch (error) {
-			return callback(true, null, error);
+			console.log(error);
+			
+			return callback(true, 'GEN0007', error);
 		}
 	}
 

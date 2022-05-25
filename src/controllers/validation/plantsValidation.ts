@@ -152,26 +152,26 @@ class AddPlants {
 
 	public getPlantTaskList(){
 		return [
-			body("statusId").optional().isNumeric().withMessage("Status Id Should be numaric."),
+			body("currentStatus").optional().isNumeric().withMessage("Current Status Id Should be numaric."),
 			body("taskStatus").optional().isNumeric().withMessage("Task Status Id Should be numaric."),
 			body("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numaric."),
 			body("assignedFrom").optional().isNumeric().withMessage("User Id Should be numaric."),
 			body("assignedTo").optional().isNumeric().withMessage("User Id Should be numaric."),
-			body("dueDateFrom").optional().isDate().withMessage("Invalid Date Formate."),
-			body("dueDateTo").optional().isDate().withMessage("Invalid Date Formate."),
-			body("source").optional().isLength({ min: 1, max:50 }).withMessage("Invalid Source."),
+			// body("dueDateFrom").optional().isDate().withMessage("Invalid Date Formate."),
+			// body("dueDateTo").optional().isDate().withMessage("Invalid Date Formate."),
+			body("sourceDatabase").optional().isLength({ min: 1, max:50 }).withMessage("Invalid Source."),
 			body("page").optional().isNumeric().withMessage("page Should be numaric."),
 			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
 
-			body("source").escape(),
+			body("sourceDatabase").escape(),
 			body("page").escape(),
 			body("limit").escape(),
-			body("dueDateTo").escape(),
-			body("dueDateFrom").escape(),
+			// body("dueDateTo").escape(),
+			// body("dueDateFrom").escape(),
 			body("assignedTo").escape(),
 			body("assignedFrom").escape(),
 			body("lastUpdatedBy").escape(),
-			body("status").escape()
+			body("currentStatus").escape()
 		];
 	}
 
