@@ -1544,12 +1544,12 @@ class Plants {
 					model: this.plantsTasks,
 					as:'plants_task',
 					attributes:[],
-					required:true
+					required:false
 				},{
 					model: this.status,
 					as:"statusTable",
 					attributes:[],
-					required:true
+					required:false
 				}],
 				offset: offset,
 				limit: parseInt(limit),
@@ -1647,13 +1647,15 @@ class Plants {
 				}
 					
 				data.assignedTo = {
-					label: (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " "+userObj[dataSet.assignedTo].last_name:""),
-					date: userObj[dataSet.assignedTo].updated_at ? userObj[dataSet.assignedTo].updated_at : (userObj[dataSet.assignedTo].created_at ? userObj[dataSet.assignedTo].created_at : "")
+					label: userObj[dataSet.assignedTo] ? (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " "+userObj[dataSet.assignedTo].last_name:"") : null,
+					date: userObj[dataSet.assignedTo] ? userObj[dataSet.assignedTo].updated_at ? userObj[dataSet.assignedTo].updated_at : (userObj[dataSet.assignedTo].created_at ? userObj[dataSet.assignedTo].created_at : ""): null,
+					avatar: '128d67ff563c5ba6b524.png',  //remove after getting user profile image
 				}
 
 				data.lastUpdatedBy = {
-					label: (userObj[dataSet.taskUpdatedAt].first_name) + (userObj[dataSet.taskUpdatedAt].last_name ? " "+userObj[dataSet.taskUpdatedAt].last_name:""),
-					date: userObj[dataSet.taskUpdatedAt].updated_at ? userObj[dataSet.taskUpdatedAt].updated_at : (userObj[dataSet.taskUpdatedAt].created_at ? userObj[dataSet.taskUpdatedAt].created_at : "")
+					label: userObj[dataSet.taskUpdatedAt] ? (userObj[dataSet.taskUpdatedAt].first_name) + (userObj[dataSet.taskUpdatedAt].last_name ? " "+userObj[dataSet.taskUpdatedAt].last_name:"") : null,
+					date: userObj[dataSet.taskUpdatedAt] ? userObj[dataSet.taskUpdatedAt].updated_at ? userObj[dataSet.taskUpdatedAt].updated_at : (userObj[dataSet.taskUpdatedAt].created_at ? userObj[dataSet.taskUpdatedAt].created_at : "") : null,
+					avatar: '128d67ff563c5ba6b524.png',  //remove after getting user profile image
 				}
 
 				data.dueDate = {
