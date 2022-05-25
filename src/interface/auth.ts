@@ -29,6 +29,7 @@ interface UpdateProfile{
     firstName?: string | unknown,
     lastName?: string | unknown,
     phone?: number | unknown,
+    avatar?: string | unknown,
     address?: string | unknown,
     updatedBy:any,
     updatedAt?: string | unknown

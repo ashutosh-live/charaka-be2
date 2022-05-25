@@ -26,6 +26,7 @@ class Plants {
 	private plantsToxicity;
 	private plantsSustainability;
 	private plantsAyurveda;
+	private usersProfiles;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -891,6 +892,45 @@ class Plants {
 				timestamps: false
 		});
 
+		this.usersProfiles = db.define("users_profiles", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			user_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			profile_image: {
+				type: DataTypes.STRING
+			},
+			phone: {
+				type: DataTypes.INTEGER,
+			},
+			address: {
+				type: DataTypes.STRING
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
 		this.plants.hasOne(this.plantsTasks,{as:'plants_task',foreignKey: 'plant_id'});
 		this.plantsTasks.belongsTo(this.plants,{foreignKey: 'id'});
 
@@ -905,6 +945,9 @@ class Plants {
 
 		this.users.hasMany(this.plantsTasks,{as:'plants_task2',foreignKey: 'id'});
 		this.plantsTasks.belongsTo(this.users,{as:'usersTable2',foreignKey: 'assigned_to'});
+
+		this.users.hasOne(this.usersProfiles,{as:'usersProfiles',foreignKey: 'user_id'});
+		this.usersProfiles.belongsTo(this.users,{foreignKey: 'id'});
 
 		// this.researchStages.hasMany(this.plantsTasks,{foreignKey: 'research_stage_id'});
 		// this.plantsTasks.belongsTo(this.researchStages,{foreignKey: 'research_stage_id'});
@@ -1513,11 +1556,29 @@ class Plants {
 			let offset = 0 + (page - 1) * limit
 			let condition: { [k: string]: any } = {};
 
-			let usersDetail = await this.users.findAll();
+			let usersDetail = await this.users.findAll({ 
+				attributes: [
+					'id',
+					'email',
+					'first_name',
+					'last_name',
+					'created_at',
+					'updated_at',
+					[Sequelize.col('usersProfiles.phone'),'phone'],
+					[Sequelize.col('usersProfiles.address'), 'address'],
+					[Sequelize.col('usersProfiles.profile_image'), 'profile_image']
+				],
+				include: [{
+					model: this.usersProfiles,
+					as:"usersProfiles",
+					attributes:[],
+					required:false
+				}]
+			});
 			let userObj = {};
 
 			usersDetail = JSON.parse(JSON.stringify(usersDetail));			
-
+			
 			usersDetail.forEach(data => {
 				userObj[data.id] = data
 			})
@@ -1649,13 +1710,13 @@ class Plants {
 				data.assignedTo = {
 					label: userObj[dataSet.assignedTo] ? (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " "+userObj[dataSet.assignedTo].last_name:"") : null,
 					date: userObj[dataSet.assignedTo] ? userObj[dataSet.assignedTo].updated_at ? userObj[dataSet.assignedTo].updated_at : (userObj[dataSet.assignedTo].created_at ? userObj[dataSet.assignedTo].created_at : ""): null,
-					avatar: '128d67ff563c5ba6b524.png',  //remove after getting user profile image
+					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image? userObj[dataSet.assignedTo].profile_image : null,
 				}
 
 				data.lastUpdatedBy = {
 					label: userObj[dataSet.taskUpdatedAt] ? (userObj[dataSet.taskUpdatedAt].first_name) + (userObj[dataSet.taskUpdatedAt].last_name ? " "+userObj[dataSet.taskUpdatedAt].last_name:"") : null,
 					date: userObj[dataSet.taskUpdatedAt] ? userObj[dataSet.taskUpdatedAt].updated_at ? userObj[dataSet.taskUpdatedAt].updated_at : (userObj[dataSet.taskUpdatedAt].created_at ? userObj[dataSet.taskUpdatedAt].created_at : "") : null,
-					avatar: '128d67ff563c5ba6b524.png',  //remove after getting user profile image
+					avatar: userObj[dataSet.taskUpdatedAt] && userObj[dataSet.taskUpdatedAt].profile_image? userObj[dataSet.taskUpdatedAt].profile_image : null,
 				}
 
 				data.dueDate = {
