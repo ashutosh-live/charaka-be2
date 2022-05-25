@@ -23,7 +23,7 @@ class ProductsController {
      *     description: 
      *      add Product 
      *     consumes:
-     *       - application/x-www-form-urlencoded
+     *       - multipart/form-data
      *     produces:
      *       - application/json
      *     parameters:
@@ -56,14 +56,6 @@ class ProductsController {
      *         name: images3
      *         type: file
      *         required: true
-     *       - in: formData
-     *         name: images4
-     *         type: file
-     *         required: true
-     *       - in: formData
-     *         name: images5
-     *         type: file
-     *         required: true
      *       - name: token
      *         in: header
      *         type: string
@@ -94,6 +86,16 @@ class ProductsController {
                             status: 1
                         };
 
+                        // Limit number of files
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                        if(request.files.length > maxFileLimit){
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');  
+                        } else {
+                            if(!request.files.length){
+                                return apiResponse.ErrorResponse(response, 'PRODUCT0016');  
+                            }
+                        }
+
                         productModel.addProduct(productData, function(errCode: string, productObj: any){
                             if(!errCode) {
                                 let subFolderName = randomstring.generate({
@@ -109,6 +111,7 @@ class ProductsController {
                                             files.push({
                                                 "user_product_id": productObj.id,
                                                 "photo_path": name,
+                                                "default_image": index === 0 ? 1 : 0,
                                                 "status": 1,
                                                 "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                                             });

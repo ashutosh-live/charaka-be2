@@ -23,7 +23,7 @@ class AddProduct {
                             });
                         });
                 }),
-            body("product_description").isLength({ min: 1, max:5000 }).trim().withMessage("Product description cannot be empty."),
+            body("product_description").isLength({ max:5000 }).trim().withMessage("Product description cannot be of more than 5000 chars."),
             
     
             // Sanitize fields.
