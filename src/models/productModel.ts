@@ -76,7 +76,7 @@ class productModel {
             timestamps: false
         });
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id' });
-        this.productPhoto.belongsTo(this.product, { foreignKey: 'user_product_id' });
+        this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
     }
 
     public async addProduct(product: any, callback: Function) {
@@ -127,13 +127,20 @@ class productModel {
                         }
                     }]
                 },
+                include: {
+                    model: this.productPhoto,
+                },
                 limit, offset
             } : {
                 where: {
                     deleted_at: {
                         [Op.is]: null
                     }
-                }, limit, offset
+                    },
+                    include: {
+                        model: this.productPhoto,
+                    },
+                    limit, offset
             };
             let productsData = await this.product.findAndCountAll(queryCheck);
             productsData = JSON.parse(JSON.stringify(productsData));
