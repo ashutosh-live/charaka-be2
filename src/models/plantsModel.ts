@@ -56,13 +56,19 @@ class Plants {
 			edible_rating: {
 				type: DataTypes.STRING,
 			},
-			description: {
-				type: DataTypes.STRING,
-			},
 			edible_parts: {
 				type: DataTypes.STRING,
 			},
 			source_database: {
+				type: DataTypes.STRING,
+			},
+			remarks: {
+				type: DataTypes.STRING,
+			},
+			comment: {
+				type: DataTypes.STRING,
+			},
+			editable_use: {
 				type: DataTypes.STRING,
 			},
 			source_database_id: {
@@ -966,7 +972,7 @@ class Plants {
 				genus: plantSet.genus,
 				family: plantSet.family,
 				edible_rating: plantSet.edibleRating,
-				description: plantSet.description,
+				remarks: plantSet.remarks,
 				edible_parts: plantSet.edibleParts,
 				status: plantSet.status,
 				created_by: plantSet.createdBy,
@@ -1059,29 +1065,30 @@ class Plants {
 			
 			let plantData = await this.plants.findOne({
 				attributes: [
-					["id","plantId"],
+					["id","id"],
 					["scientific_name","scientificName"],
-					["source_database","sourceDatabase"],
-					["source_database_id","sourceDatabaseId"],
 					["name","commonName"],
-					["genus","genus"],
 					["family","family"],
 					["edible_rating","edibleRating"],
-					["description","description"],
+					["updated_at","use"],
+					["species","species"],
+					["genus","genus"],
+					["source_database","sourceDatabase"],
+					["source_database_id","sourceDatabaseId"],
 					["edible_parts","edibleParts"],
+					['editable_use','editableUse'],
+					['remarks','remarks'],
+					['comment','comment'],
 					["status","currentStatus"],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
 					['updated_at', 'updatedAt'],    
-					['updated_at','editableUse'], // replace update_at key after getting orginal key
-					['updated_at','use'], // replace update_at key after getting orginal key
-					['updated_at','plantLocation'], // replace update_at key after getting orginal key
-					['updated_at','category'], // replace update_at key after getting orginal key
-					['updated_at','subCategory'], // replace update_at key after getting orginal key
-					['updated_at','foodGroup'], // replace update_at key after getting orginal key
-					['updated_at','remarks'], // replace update_at key after getting orginal key
-					['updated_at','comment'], // replace update_at key after getting orginal key
+
+					["updated_at","plantLocation"], // replace updated_at with original names when name would available 
+					["updated_at","plantPart"], // replace updated_at with original names when name would available
+					["updated_at","foodGroup"], // replace updated_at with original names when name would available
+
 					[Sequelize.col('statusTable.name'),'currentStatusName'],
 				],
 				include: [{
@@ -1522,6 +1529,7 @@ class Plants {
 				attributes: [
 					["id","plantId"],
 					["scientific_name","scientificName"],
+					["name","commonName"],
 					["source_database","sourceDatabase"],
 					["status","currentStatus"],
 					['created_by', 'createdBy'],
@@ -1635,6 +1643,10 @@ class Plants {
 			plantsData.forEach(dataSet => {
 				let data:{ [k: string]: any } = {}
 
+				data.commonName = {
+					label: dataSet.commonName
+				}
+
 				data.scientificName = {
 					label: dataSet.scientificName
 				}
@@ -1645,13 +1657,13 @@ class Plants {
 					
 				data.assignedTo = {
 					label: userObj[dataSet.assignedTo] ? (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " "+userObj[dataSet.assignedTo].last_name:"") : null,
-					date: userObj[dataSet.assignedTo] ? userObj[dataSet.assignedTo].updated_at ? userObj[dataSet.assignedTo].updated_at : (userObj[dataSet.assignedTo].created_at ? userObj[dataSet.assignedTo].created_at : ""): null,
+					date: dataSet.taskCreatedAt,
 					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image? userObj[dataSet.assignedTo].profile_image : null,
 				}
 
 				data.lastUpdatedBy = {
 					label: userObj[dataSet.taskUpdatedAt] ? (userObj[dataSet.taskUpdatedAt].first_name) + (userObj[dataSet.taskUpdatedAt].last_name ? " "+userObj[dataSet.taskUpdatedAt].last_name:"") : null,
-					date: userObj[dataSet.taskUpdatedAt] ? userObj[dataSet.taskUpdatedAt].updated_at ? userObj[dataSet.taskUpdatedAt].updated_at : (userObj[dataSet.taskUpdatedAt].created_at ? userObj[dataSet.taskUpdatedAt].created_at : "") : null,
+					date: dataSet.taskUpdatedAt,
 					avatar: userObj[dataSet.taskUpdatedAt] && userObj[dataSet.taskUpdatedAt].profile_image? userObj[dataSet.taskUpdatedAt].profile_image : null,
 				}
 

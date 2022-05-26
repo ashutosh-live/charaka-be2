@@ -50,7 +50,7 @@ class PlantsController {
      *               type: string
      *             edibleRating:
      *               type: string
-     *             description:
+     *             remarks:
      *               type: string
      *             edibleParts:
      *               type: string
@@ -89,7 +89,7 @@ class PlantsController {
                             genus: request.body.genus,
                             family: request.body.family,
                             edibleRating: request.body.edibleRating,
-                            description: request.body.description,
+                            remarks: request.body.remarks,
                             edibleParts: request.body.edibleParts,
                             sourceDatabase: request.body.sourceDatabase,
                             sourceDatabaseId: request.body.sourceDatabaseId,
@@ -163,7 +163,7 @@ class PlantsController {
      *               type: string
      *             edibleRating:
      *               type: string
-     *             description:
+     *             remarks:
      *               type: string
      *             edibleParts:
      *               type: string
@@ -202,7 +202,7 @@ class PlantsController {
                             genus: request.body.genus?request.body.genus:null,
                             family: request.body.family?request.body.family:null,
                             edibleRating: request.body.edibleRating?request.body.edibleRating:null,
-                            description: request.body.description?request.body.description:null,
+                            remarks: request.body.description?request.body.remarks:null,
                             edibleParts: request.body.edibleParts?request.body.edibleParts:null,
                             sourceDatabase: request.body.sourceDatabase?request.body.sourceDatabase:null,
                             sourceDatabaseId: request.body.sourceDatabaseId?request.body.sourceDatabaseId:null,
