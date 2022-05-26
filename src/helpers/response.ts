@@ -1,3 +1,5 @@
+import utility from "./utility";
+
 const responseCode = {
     // General error code
     'GEN0000': {
@@ -512,4 +514,11 @@ const responseCode = {
         msg: 'Product deleted Successfully.'
     }
 };
+
+// add below code for maintain response message formating
+
+for(let index in responseCode){
+    responseCode[index].msg = utility.titleCase(responseCode[index].msg);
+}
+
 export default responseCode;
