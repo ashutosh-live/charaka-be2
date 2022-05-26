@@ -33,7 +33,7 @@ class AddPlants {
 			body("genus").isLength({ min: 1, max:50 }).trim().withMessage("Genus has not empty."),
 			body("family").isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
 			body("edibleRating").isLength({ min: 1, max:100 }).withMessage("Edible Rating has not empty."),
-			body("description").isLength({ min: 1, max:500 }).withMessage("Description has not empty."),
+			body("remarks").isLength({ min: 1, max:500 }).withMessage("Remarks has not empty."),
 			body("edibleParts").isLength({ min: 1, max:250 }).withMessage("Edible parts has not empty."),
 			body("sourceDatabase").isLength({ min: 1, max:250 }).withMessage("Source Database has not empty."),
 
@@ -48,7 +48,7 @@ class AddPlants {
 			body("edibleRating").escape(),
 			body("edibleParts").escape(),
 			body("sourceDatabase").escape(),
-			body("description").escape(),
+			body("remarks").escape(),
 
 		]
 	}
@@ -61,7 +61,7 @@ class AddPlants {
 			body("genus").optional().isLength({ min: 1, max:50 }).trim().withMessage("Genus has not empty."),
 			body("family").optional().isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
 			body("edibleRating").optional().isLength({ min: 1, max:100 }).withMessage("Edible Rating has not empty."),
-			body("description").optional().isLength({ min: 1, max:500 }).withMessage("Description has not empty."),
+			body("remarks").optional().isLength({ min: 1, max:500 }).withMessage("remarks has not empty."),
 			body("edibleParts").optional().isLength({ min: 1, max:250 }).withMessage("Edible parts has not empty."),
 			body("sourceDatabase").optional().isLength({ min: 1, max:250 }).withMessage("Source Database has not empty."),
 
@@ -75,7 +75,7 @@ class AddPlants {
 			body("edibleRating").escape(),
 			body("edibleParts").escape(),
 			body("sourceDatabase").escape(),
-			body("description").escape(),
+			body("remarks").escape(),
 
 		]
 	}
