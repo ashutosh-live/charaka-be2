@@ -48,14 +48,6 @@ class ProductsController {
      *         name: images1
      *         type: file
      *         required: true
-     *       - in: formData
-     *         name: images2
-     *         type: file
-     *         required: true
-     *       - in: formData
-     *         name: images3
-     *         type: file
-     *         required: true
      *       - name: token
      *         in: header
      *         type: string
@@ -490,6 +482,96 @@ class ProductsController {
     }
 
 
+    /**
+     * @swagger
+     * /products/add-image/{productId}:
+     *   post:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *       Add products Api
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: formData
+     *         name: images1
+     *         type: file
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: product images uploaded Successfully
+     * 
+     */
+
+    public addImageProduct(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let productId = request.params.productId
+                        let subFolderName = randomstring.generate({
+                            length: 6,
+                            charset: 'alphabetic'
+                        });
+                        s3.fileUploadOnLocal('uploadproductDocs', subFolderName, request, response, ['images'], function (err) {
+        
+                            if (err) {
+                                return apiResponse.ErrorResponseWithMsg(response, "GEN0000",err);
+                            }else{
+                                s3.uploadFilesS3('products/images', 'uploadproductDocs/original', subFolderName, productId, function (err, docName) {
+                                if(err){
+                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
+        
+                                }else{
+                                        let files = [];
+                                        docName.forEach(function (name, index) {
+                                            files.push({
+                                                "user_product_id": request.params.productId,
+                                                "photo_path": name,
+                                                "default_image": index === 0,
+                                                "status": 1,
+                                                "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                                
+                                            });
+                                        });
+        
+                                        productModel.saveFileData(files, function (error: boolean) {
+        
+                                            if (!error) {
+                                                return apiResponse.successResponseWithData(response, "PRODUCT0008",files);
+                                            }
+                
+                                            return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
+                                        })
+                                    }
+                                });
+                            }
+                            
+        
+                        })
+        
+                    }
+        
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
     
 }
 
