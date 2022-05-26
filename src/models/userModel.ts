@@ -1,5 +1,6 @@
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import * as bcrypt from 'bcrypt';
+import * as _ from  'lodash';
 import db from '../helpers/databaseConfig';
 import { Registration, Login, UpdatePassword, UpdateProfile, updateUserStatus } from '../interface/auth';
 import roleModel from './roleModel';
@@ -67,6 +68,9 @@ class UserModel {
 				type: DataTypes.INTEGER,
 				allowNull: false
 			},
+			profile_image: {
+				type: DataTypes.STRING
+			},
 			phone: {
 				type: DataTypes.INTEGER,
 			},
@@ -92,8 +96,8 @@ class UserModel {
 				timestamps: false
 		});
 
-		this.users.hasMany(this.usersProfiles,{foreignKey: 'user_id'});
-		this.usersProfiles.belongsTo(this.users,{foreignKey: 'user_id'});
+		this.users.hasOne(this.usersProfiles,{as:'usersProfiles',foreignKey: 'user_id'});
+		this.usersProfiles.belongsTo(this.users,{foreignKey: 'id'});
 	}
 
 	public async emailIsExist(email: string, withStatus: boolean, callback: Function): Promise<any> {
@@ -141,7 +145,28 @@ class UserModel {
 	public async login(userData: Login, callback: Function): Promise<any> {
 		try {
 			let userSet = {};
-			let userDetail = await this.users.findOne({ where: { email: userData.email, [Op.not]: { status: 0 } } });
+			let userDetail = await this.users.findOne({ 
+				attributes: [
+					'id',
+					'email',
+					'first_name',
+					'last_name',
+					'password',
+					[Sequelize.col('usersProfiles.phone'),'phone'],
+					[Sequelize.col('usersProfiles.address'), 'address'],
+					[Sequelize.col('usersProfiles.profile_image'), 'avatar']
+				],
+				include: [{
+					model: this.usersProfiles,
+					as:"usersProfiles",
+					attributes:[],
+					required:false
+				}],
+				order:[
+					["id", "DESC"]
+				],				
+				where: { email: userData.email, [Op.not]: { status: 0 } } 
+			});
 
 			if (userDetail === null) {
 				return callback(true, "AUTH0008", null);
@@ -157,6 +182,9 @@ class UserModel {
 						email: userDetail.email,
 						firstName: userDetail.first_name,
 						lastName: userDetail.last_name,
+						phone: userDetail.phone,
+						address: userDetail.address,
+						avatar: userDetail.avatar,  //remove after getting user profile image
 						roleIds: roleIdList
 					}
 					return callback(false, null, userSet);
@@ -164,7 +192,9 @@ class UserModel {
 			}
 
 		} catch (error) {
-			return callback(true, null, error);
+			console.log(error);
+			
+			return callback(true, 'GEN0007', error);
 		}
 	}
 
@@ -221,6 +251,9 @@ class UserModel {
 				if (userData.address) {
 					userSet.address = userData.address;
 				}
+				if (userData.avatar) {
+					userSet.profile_image = userData.avatar;
+				}
 				userSet.created_at = userData.updatedAt;
 				userSet.created_by = userData.updatedBy;
 				userSet.updated_at = userData.updatedAt;
@@ -235,15 +268,40 @@ class UserModel {
 				if (userData.address) {
 					userSet.address = userData.address;
 				}
+				if (userData.avatar) {
+					userSet.profile_image = userData.avatar;
+				}
 				userSet.updated_at = userData.updatedAt;
 				userSet.updated_by = userData.updatedBy;
-
+				console.log(userSet);
+				
 				await this.usersProfiles.update(userSet, {
 					where: {
 						user_id: userData.userId
 					}
 				});
 			}
+			let userSetUpdate: { [k: string]: any } = {};
+
+			if(userData.firstName){
+				userSetUpdate.first_name = userData.firstName;
+			}
+
+			if(userData.lastName){
+				userSetUpdate.last_name = userData.lastName;
+			}
+
+			if(!_.isEmpty(userSetUpdate)){
+				userSetUpdate.updated_at = userData.updatedAt;
+				userSetUpdate.updated_by = userData.updatedBy;
+
+				await this.users.update(userSetUpdate, {
+					where: {
+						id: userData.userId
+					}
+				});
+			}
+
 			callback(false, "AUTH0010");
 
 		} catch (error) {

@@ -33,7 +33,7 @@ class AddPlants {
 			body("genus").isLength({ min: 1, max:50 }).trim().withMessage("Genus has not empty."),
 			body("family").isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
 			body("edibleRating").isLength({ min: 1, max:100 }).withMessage("Edible Rating has not empty."),
-			body("description").isLength({ min: 1, max:500 }).withMessage("Description has not empty."),
+			body("remarks").isLength({ min: 1, max:500 }).withMessage("Remarks has not empty."),
 			body("edibleParts").isLength({ min: 1, max:250 }).withMessage("Edible parts has not empty."),
 			body("sourceDatabase").isLength({ min: 1, max:250 }).withMessage("Source Database has not empty."),
 
@@ -48,7 +48,7 @@ class AddPlants {
 			body("edibleRating").escape(),
 			body("edibleParts").escape(),
 			body("sourceDatabase").escape(),
-			body("description").escape(),
+			body("remarks").escape(),
 
 		]
 	}
@@ -61,7 +61,7 @@ class AddPlants {
 			body("genus").optional().isLength({ min: 1, max:50 }).trim().withMessage("Genus has not empty."),
 			body("family").optional().isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
 			body("edibleRating").optional().isLength({ min: 1, max:100 }).withMessage("Edible Rating has not empty."),
-			body("description").optional().isLength({ min: 1, max:500 }).withMessage("Description has not empty."),
+			body("remarks").optional().isLength({ min: 1, max:500 }).withMessage("remarks has not empty."),
 			body("edibleParts").optional().isLength({ min: 1, max:250 }).withMessage("Edible parts has not empty."),
 			body("sourceDatabase").optional().isLength({ min: 1, max:250 }).withMessage("Source Database has not empty."),
 
@@ -75,7 +75,7 @@ class AddPlants {
 			body("edibleRating").escape(),
 			body("edibleParts").escape(),
 			body("sourceDatabase").escape(),
-			body("description").escape(),
+			body("remarks").escape(),
 
 		]
 	}
@@ -152,26 +152,26 @@ class AddPlants {
 
 	public getPlantTaskList(){
 		return [
-			body("statusId").optional().isNumeric().withMessage("Status Id Should be numaric."),
+			body("currentStatus").optional().isNumeric().withMessage("Current Status Id Should be numaric."),
 			body("taskStatus").optional().isNumeric().withMessage("Task Status Id Should be numaric."),
 			body("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numaric."),
 			body("assignedFrom").optional().isNumeric().withMessage("User Id Should be numaric."),
 			body("assignedTo").optional().isNumeric().withMessage("User Id Should be numaric."),
-			body("dueDateFrom").optional().isDate().withMessage("Invalid Date Formate."),
-			body("dueDateTo").optional().isDate().withMessage("Invalid Date Formate."),
-			body("source").optional().isLength({ min: 1, max:50 }).withMessage("Invalid Source."),
+			// body("dueDateFrom").optional().isDate().withMessage("Invalid Date Formate."),
+			// body("dueDateTo").optional().isDate().withMessage("Invalid Date Formate."),
+			body("sourceDatabase").optional().isLength({ min: 1, max:50 }).withMessage("Invalid Source."),
 			body("page").optional().isNumeric().withMessage("page Should be numaric."),
 			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
 
-			body("source").escape(),
+			body("sourceDatabase").escape(),
 			body("page").escape(),
 			body("limit").escape(),
-			body("dueDateTo").escape(),
-			body("dueDateFrom").escape(),
+			// body("dueDateTo").escape(),
+			// body("dueDateFrom").escape(),
 			body("assignedTo").escape(),
 			body("assignedFrom").escape(),
 			body("lastUpdatedBy").escape(),
-			body("status").escape()
+			body("currentStatus").escape()
 		];
 	}
 
