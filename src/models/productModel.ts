@@ -61,6 +61,11 @@ class productModel {
                 type: DataTypes.STRING,
                 allowNull: false
             },
+            default_image : {
+                type: DataTypes.BOOLEAN,
+                defaultValue : false,
+                allowNull: false
+            },
             created_at: {
                 type: DataTypes.DATE,
                 allowNull: false,
@@ -103,11 +108,16 @@ class productModel {
         }
     }
 
-    public deleteImageProduct(productId: number) {
-        const presentDateTime = new Date();
-        return this.productPhoto.update({ deleted_at: presentDateTime }, {
-            where: { 'user_product_id': productId }
-        });
+    public async deleteImageProduct(productId: number, callback: Function) {
+        try {
+            const presentDateTime = new Date();
+            const deleteImageResult = await this.productPhoto.update({ deleted_at: presentDateTime }, {
+                where: { 'user_product_id': productId }
+            });
+            return callback(null, deleteImageResult);
+        } catch (error) {
+            return callback("PRODUCT0009", null);
+        }
     };
 
 
@@ -168,7 +178,7 @@ class productModel {
                 await this.product.update({ deleted_at: presentDateTime }, {
                     where: { 'id': productId }
                 });
-                const deleteProductImage = await this.deleteImageProduct(productId)
+                const deleteProductImage = await this.deleteImageProduct(productId, function(err:any, data: any){});
                 if (deleteProductImage) {
                     return callback(check, deleteProductImage, "PRODUCT0013");
                 }
@@ -178,6 +188,85 @@ class productModel {
             return callback(true, null, "GEN0004");
         }
     }
+    
+    public async editProduct(product:any, callback: Function): Promise<any> {
+        try {
+            let error = false;
+            
+            let productObj: { [k: string]: any } = {
+                updated_at:product.updatedAt,
+                updated_by:product.updatedBy
+            }
+
+            if(product.product_name){
+                productObj.product_name = product.product_name;
+            }
+
+            if(product.product_category_id){
+                productObj.product_category_id =product.product_category_id; 
+            }
+
+            if(product.description){
+                productObj.description = product.description; 
+            }
+            if(product.status){
+                productObj.status = product.status; 
+            }
+            
+            await this.product.update(productObj, {
+                where: {
+                    id: product.productId,
+                }
+            });
+
+            
+            return callback(error,product.productId);
+
+        } catch (error) {
+            console.log(error);
+
+            return callback(true, error)
+        }
+    }
+
+    public async getproductDetail(productId: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let productData = await this.product.findOne({
+				where: { id: productId }
+			});
+
+			productData = JSON.parse(JSON.stringify(productData));
+			
+			if (productData === null) {
+				check = true;
+			}
+            else{
+                const getProductPhotosQuery = {
+                    where: {
+                        [Op.and]: [{
+                            user_product_id: productId,
+                            deleted_at: {
+                                [Op.is]: null
+                            }
+                        }]
+                    }
+                };
+                let productPhotosData = await this.productPhoto.findAll(getProductPhotosQuery);
+                productPhotosData = JSON.parse(JSON.stringify(productPhotosData));
+                productData["product_photos"] = productPhotosData;
+            }
+            return callback(check, productData, productData ? "PRODUCT0020" : "PRODUCT0007")
+
+            
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"GEN0004")
+		}
+	}
 }
+
 
 export default new productModel();

@@ -510,6 +510,26 @@ const responseCode = {
     'PRODUCT0015': {
         code: 'PRODUCT0015',
         msg: 'Product deleted Successfully.'
+    },
+    'PRODUCT0016': {
+        code: 'PRODUCT0016',
+        msg: 'Upload atleast 1 file'
+    },
+    'PRODUCT0017': {
+        code: 'PRODUCT0017',
+        msg: 'Max files limit reached'
+    },
+    'PRODUCT0018': {
+        code: 'PRODUCT0018',
+        msg: 'Product updated Successfully.'
+    },
+    'PRODUCT0019': {
+        code: 'PRODUCT0019',
+        msg: ' Product image Deleted Successfully.'
+    },
+    'PRODUCT0020': {
+        code: 'PRODUCT0020',
+        msg: 'Product details fetched Successfully.'
     }
 };
 export default responseCode;
