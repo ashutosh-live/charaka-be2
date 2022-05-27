@@ -80,7 +80,8 @@ class productModel {
         }, {
             timestamps: false
         });
-        this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id' });
+
+        this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
     }
 
@@ -121,7 +122,7 @@ class productModel {
     };
 
 
-    public async getProductsList(keyword: string, page: number, size: number, callback: Function): Promise<any> {
+    public async getProductsList(user_id: number, keyword: string, page: number, size: number, callback: Function): Promise<any> {
         try {
             let check = false;
             const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
@@ -129,6 +130,7 @@ class productModel {
             const queryCheck = keyword ? {
                 where: {
                     [Op.and]: [{
+                        user_id,
                         product_name: {
                             [Op.like]: `%${keyword}%`
                         },
@@ -137,19 +139,30 @@ class productModel {
                         }
                     }]
                 },
-                include: {
+                include: [{
                     model: this.productPhoto,
-                },
+                    as: 'product_photos',
+                    required: false,
+                    all: true
+                }],
+                distinct: true,
                 limit, offset
             } : {
                 where: {
+                    [Op.and]: [{
+                        user_id,
                     deleted_at: {
                         [Op.is]: null
                     }
+                    }]
                     },
-                    include: {
+                    include: [{
                         model: this.productPhoto,
-                    },
+                        as: "product_photos",
+                        required: false,
+                        all: true
+                    }],
+                    distinct: true,
                     limit, offset
             };
             let productsData = await this.product.findAndCountAll(queryCheck);
