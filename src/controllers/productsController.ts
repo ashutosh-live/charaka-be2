@@ -381,17 +381,29 @@ class ProductsController {
 
     /**
      * @swagger
-     * /products/product-image/{imageId}:
+     * /products/product-images:
      *   delete:
      *     tags:
      *       - ProductsController
      *     summary: Delete product images by image ID
      *     parameters:
-     *       - in: path
-     *         name: imageId
-     *         schema:
-     *           type: integer
+     *       - name: body
+     *         description: object
+     *         in: body
      *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - product_id
+     *             - image_ids
+     *           properties:
+     *             product_id:
+     *               type: number
+     *             image_ids:
+     *               type: array
+     *               items:
+     *                  type: number
+     *                  required: true
      *       - name: token
      *         in: header
      *         type: string
@@ -406,6 +418,7 @@ class ProductsController {
     public deleteImageProduct(): any{
         return [
             authenticateJWT,
+            this.productsValidation.deleteProductImages(),
             async (request: Request, response: Response) => {
                 try {                    
                     const errors = validationResult(request);
@@ -413,8 +426,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
-                        productModel.deleteImageProduct(parseInt(request.params.imageId), function (error: boolean, data: any) {
+                        productModel.deleteImageProduct(request.body.product_id, request.body.image_ids, function (error: boolean, data: any) {
                             if (!error) {
                                 return apiResponse.successResponse(response, "PRODUCT0019");
                             }

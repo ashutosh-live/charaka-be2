@@ -80,8 +80,8 @@ class productModel {
         }, {
             timestamps: false
         });
-        this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id' });
-        this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
+        this.product.hasMany(this.productPhoto, { foreignKey: 'id' });
+        this.productPhoto.belongsTo(this.product, { foreignKey: 'user_product_id' });
     }
 
     public async addProduct(product: any, callback: Function) {
@@ -108,11 +108,17 @@ class productModel {
         }
     }
 
-    public async deleteImageProduct(productId: number, callback: Function) {
+    public async deleteImageProduct(productId: number, imageIds: Array<number>, callback: Function) {
         try {
             const presentDateTime = new Date();
             const deleteImageResult = await this.productPhoto.update({ deleted_at: presentDateTime }, {
-                where: { 'user_product_id': productId }
+                where: {
+                    id: imageIds,
+                    user_product_id: productId,
+                    deleted_at: {
+                        [Op.is]: null
+                    }
+                }
             });
             return callback(null, deleteImageResult);
         } catch (error) {
@@ -137,20 +143,13 @@ class productModel {
                         }
                     }]
                 },
-                include: {
-                    model: this.productPhoto,
-                },
                 limit, offset
             } : {
                 where: {
                     deleted_at: {
                         [Op.is]: null
                     }
-                    },
-                    include: {
-                        model: this.productPhoto,
-                    },
-                    limit, offset
+                }, limit, offset
             };
             let productsData = await this.product.findAndCountAll(queryCheck);
             productsData = JSON.parse(JSON.stringify(productsData));
@@ -178,7 +177,7 @@ class productModel {
                 await this.product.update({ deleted_at: presentDateTime }, {
                     where: { 'id': productId }
                 });
-                const deleteProductImage = await this.deleteImageProduct(productId, function(err:any, data: any){});
+                const deleteProductImage = await this.deleteImageProduct(productId, [], function(err:any, data: any){});
                 if (deleteProductImage) {
                     return callback(check, deleteProductImage, "PRODUCT0013");
                 }
