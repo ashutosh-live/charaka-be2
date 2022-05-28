@@ -107,7 +107,6 @@ class FoodCategory {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -157,7 +156,7 @@ class FoodCategory {
 			}
 
 
-			const mapId = await this.plantsFoodCategories.create({plant_id:data.plantId,food_category_id:data.foodCategoryId, status:1,created_by: data.createdBy,created_at: data.createdAt});
+			const mapId = await this.plantsFoodCategories.create({plant_id:data.plantId,food_category_id:data.foodCategoryId, status:1,created_by: data.createdBy});
 
 			if(mapId.id){
 				error = false;	

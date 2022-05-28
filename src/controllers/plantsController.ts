@@ -95,7 +95,6 @@ class PlantsController {
                             sourceDatabaseId: request.body.sourceDatabaseId,
                             status: parseInt(process.env.DEFAULT_PLANTS_STATUS_ID),
                             createdBy: request.headers.userId,
-                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         plantsModel.addPlants(plantData, function (error: boolean,data: any) {
@@ -208,7 +207,6 @@ class PlantsController {
                             sourceDatabaseId: request.body.sourceDatabaseId?request.body.sourceDatabaseId:null,
                             status: request.body.status?parseInt(request.body.status):null,
                             updatedBy: request.headers.userId,
-                            updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         plantsModel.updatePlants(plantData, function (error: boolean,data: any) {
@@ -1020,7 +1018,6 @@ class PlantsController {
                         let regionData = {
                             plantId:request.body.plantId,
                             regionId:request.body.regionId,
-                            createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             createdBy: request.headers.userId  || 0
                         } 
                         plantsModel.addPlantRegions(regionData, function (error: boolean,data: any) {
@@ -1229,7 +1226,6 @@ class PlantsController {
                             sourceId:request.body.sourceId? request.body.sourceId: null,
                             sourceLink:request.body.sourceLink? request.body.sourceLink: null,
                             source:request.body.source? request.body.source: null,
-                            createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             createdBy: request.headers.userId  || 0
                         } 
                         plantsModel.addFunctionalities(functionalitiesData, function (error: boolean,data: any) {
@@ -1331,7 +1327,6 @@ class PlantsController {
                             source:request.body.source? request.body.source: null,
                             sourceId:request.body.sourceId? request.body.sourceId: null,
                             sourceLink:request.body.sourceLink? request.body.sourceLink: null,
-                            updatedAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             updatedBy: request.headers.userId  || 0
                         } 
                         
@@ -1813,7 +1808,6 @@ class PlantsController {
                                                 "status": 1,
                                                 "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
                                                 "created_by": request.headers.userId  || 0,
-                                                "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                                             });
                                         });
 
@@ -2110,9 +2104,7 @@ class PlantsController {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         request.body.meltingFreezingPoint ? plantData.melting_freezing_point = request.body.meltingFreezingPoint : null;
@@ -2359,9 +2351,7 @@ class PlantsController {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         request.body.calories ? plantData.calories = request.body.calories : null;
@@ -2594,9 +2584,7 @@ class PlantsController {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         request.body.formShapeSize ? plantData.form_shape_size = request.body.formShapeSize : null;
@@ -2804,9 +2792,7 @@ class PlantsController {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-                            created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            created_by: request.headers.userId
                         };
 
                         plantData.toxicity = request.body.toxicity ? request.body.toxicity : 0;
@@ -3226,9 +3212,7 @@ class PlantsController {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-                            created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            created_by: request.headers.userId
                         };
 
                         request.body.rasa ? plantData.rasa = request.body.rasa : null;
@@ -3423,8 +3407,7 @@ class PlantsController {
                             plantId: request.body.plantId,
                             productCategoryId: request.body.productCategoryId,
                             status: 1,
-                            createdBy: request.headers.userId,
-                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            createdBy: request.headers.userId
                         };
 
                         plantsModel.addPlantProductCat(plantData, function (error: boolean,data: any) {
@@ -3714,8 +3697,7 @@ class PlantsController {
                             plantId: request.body.plantId,
                             foodCategoryId: request.body.foodCategoryId,
                             status: 1,
-                            createdBy: request.headers.userId,
-                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            createdBy: request.headers.userId
                         };
 
                         plantsModel.addPlantFoodCat(plantData, function (error: boolean,data: any) {
