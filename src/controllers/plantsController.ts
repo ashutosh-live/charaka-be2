@@ -95,7 +95,6 @@ class PlantsController {
                             sourceDatabaseId: request.body.sourceDatabaseId,
                             status: parseInt(process.env.DEFAULT_PLANTS_STATUS_ID),
                             createdBy: request.headers.userId,
-                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         plantsModel.addPlants(plantData, function (error: boolean,data: any) {
@@ -141,35 +140,20 @@ class PlantsController {
      *           type: object
      *           required:
      *             - commonName
-     *             - scientificName
-     *             - species
-     *             - genus
-     *             - family
-     *             - edibleRating
-     *             - description
-     *             - edibleParts
-     *             - sourceDatabase
-     *             - sourceDatabaseId
      *           properties:
      *             commonName:
      *               type: string
      *             scientificName:
      *               type: string
-     *             species:
-     *               type: string
-     *             genus:
-     *               type: string
      *             family:
-     *               type: string
-     *             edibleRating:
      *               type: string
      *             remarks:
      *               type: string
      *             edibleParts:
      *               type: string
-     *             sourceDatabase:
+     *             comment:
      *               type: string
-     *             sourceDatabaseId:
+     *             edibleUse:
      *               type: string
      *       - name: token
      *         in: header
@@ -198,17 +182,12 @@ class PlantsController {
                             plantId: parseInt(request.params.plantId),
                             commonName: request.body.commonName?request.body.commonName:null,
                             scientificName: request.body.scientificName?request.body.scientificName:null,
-                            species: request.body.species?request.body.species:null,
-                            genus: request.body.genus?request.body.genus:null,
                             family: request.body.family?request.body.family:null,
-                            edibleRating: request.body.edibleRating?request.body.edibleRating:null,
-                            remarks: request.body.description?request.body.remarks:null,
+                            remarks: request.body.remarks?request.body.remarks:null,
+                            comment: request.body.comment?request.body.comment:null,
                             edibleParts: request.body.edibleParts?request.body.edibleParts:null,
-                            sourceDatabase: request.body.sourceDatabase?request.body.sourceDatabase:null,
-                            sourceDatabaseId: request.body.sourceDatabaseId?request.body.sourceDatabaseId:null,
-                            status: request.body.status?parseInt(request.body.status):null,
+                            edibleUse: request.body.edibleUse?request.body.edibleUse:null,
                             updatedBy: request.headers.userId,
-                            updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         plantsModel.updatePlants(plantData, function (error: boolean,data: any) {
@@ -747,6 +726,12 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
+     *             searchColumnList:
+     *               type: array
+     *               items:
+     *                 type: string
+     *             searchString:
+     *               type: string
      *             currentStatus:
      *               type: number
      *             taskStatus:
@@ -1020,7 +1005,6 @@ class PlantsController {
                         let regionData = {
                             plantId:request.body.plantId,
                             regionId:request.body.regionId,
-                            createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             createdBy: request.headers.userId  || 0
                         } 
                         plantsModel.addPlantRegions(regionData, function (error: boolean,data: any) {
@@ -1194,7 +1178,7 @@ class PlantsController {
      *               type: number
      *             sourceLink:
      *               type: string
-     *             editableParts:
+     *             edibleParts:
      *               type: string
      *       - name: token
      *         in: header
@@ -1225,11 +1209,10 @@ class PlantsController {
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
-                            editableParts:request.body.editableParts? request.body.editableParts: null,
+                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
                             sourceId:request.body.sourceId? request.body.sourceId: null,
                             sourceLink:request.body.sourceLink? request.body.sourceLink: null,
                             source:request.body.source? request.body.source: null,
-                            createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             createdBy: request.headers.userId  || 0
                         } 
                         plantsModel.addFunctionalities(functionalitiesData, function (error: boolean,data: any) {
@@ -1294,7 +1277,7 @@ class PlantsController {
      *               type: number
      *             sourceLink:
      *               type: string
-     *             editableParts:
+     *             edibleParts:
      *               type: string
      *       - name: token
      *         in: header
@@ -1327,11 +1310,10 @@ class PlantsController {
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
-                            editableParts:request.body.editableParts? request.body.editableParts: null,
+                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
                             source:request.body.source? request.body.source: null,
                             sourceId:request.body.sourceId? request.body.sourceId: null,
                             sourceLink:request.body.sourceLink? request.body.sourceLink: null,
-                            updatedAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             updatedBy: request.headers.userId  || 0
                         } 
                         
@@ -1357,7 +1339,7 @@ class PlantsController {
     /**
      * @swagger
      * /plants/get-functionalities-list/{plantId}:
-     *   get:
+     *   post:
      *     tags:
      *       - PlantsController
      *     summary: Get a plants functionalities list by plant ID
@@ -1367,6 +1349,17 @@ class PlantsController {
      *         schema:
      *           type: integer
      *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -1381,6 +1374,7 @@ class PlantsController {
     public getPlantFunctionalities(): any{
         return [
             authenticateJWT,
+            this.plantsValidation.getPlantFunctionalities(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -1389,7 +1383,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantFunctionalities(parseInt(request.params.plantId), function (error: boolean, data:any) {
+                        plantsModel.getPlantFunctionalities(parseInt(request.params.plantId),request, function (error: boolean, data:any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0013",data);
@@ -1813,7 +1807,6 @@ class PlantsController {
                                                 "status": 1,
                                                 "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
                                                 "created_by": request.headers.userId  || 0,
-                                                "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                                             });
                                         });
 
@@ -2110,9 +2103,7 @@ class PlantsController {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         request.body.meltingFreezingPoint ? plantData.melting_freezing_point = request.body.meltingFreezingPoint : null;
@@ -2359,9 +2350,7 @@ class PlantsController {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         request.body.calories ? plantData.calories = request.body.calories : null;
@@ -2594,9 +2583,7 @@ class PlantsController {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         request.body.formShapeSize ? plantData.form_shape_size = request.body.formShapeSize : null;
@@ -2804,9 +2791,7 @@ class PlantsController {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-                            created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            created_by: request.headers.userId
                         };
 
                         plantData.toxicity = request.body.toxicity ? request.body.toxicity : 0;
@@ -3226,9 +3211,7 @@ class PlantsController {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-                            created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            created_by: request.headers.userId
                         };
 
                         request.body.rasa ? plantData.rasa = request.body.rasa : null;
@@ -3423,8 +3406,7 @@ class PlantsController {
                             plantId: request.body.plantId,
                             productCategoryId: request.body.productCategoryId,
                             status: 1,
-                            createdBy: request.headers.userId,
-                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            createdBy: request.headers.userId
                         };
 
                         plantsModel.addPlantProductCat(plantData, function (error: boolean,data: any) {
@@ -3714,8 +3696,7 @@ class PlantsController {
                             plantId: request.body.plantId,
                             foodCategoryId: request.body.foodCategoryId,
                             status: 1,
-                            createdBy: request.headers.userId,
-                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            createdBy: request.headers.userId
                         };
 
                         plantsModel.addPlantFoodCat(plantData, function (error: boolean,data: any) {

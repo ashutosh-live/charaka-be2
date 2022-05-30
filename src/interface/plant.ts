@@ -6,20 +6,18 @@ interface AddFunctionalities{
     explanation?:string,
     bioActiveCompounds?:string,
     comment?: string,
-    editableParts?: string,
+    edibleParts?: string,
     source?: string,
     sourceId?: number,
     sourceLink?: string,
-    createdBy: number|any,
-    createdAt: string
+    createdBy: number|any
 }
 
 interface PlantProductCat{
     plantId: number|string,
     productCategoryId: number|string,
     status: number,
-    createdBy: number|any,
-    createdAt: string
+    createdBy: number|any
 }
 
 
@@ -27,8 +25,7 @@ interface PlantFoodCat{
     plantId: number|string,
     foodCategoryId: number|string,
     status: number,
-    createdBy: number|any,
-    createdAt: string
+    createdBy: number|any
 }
 
 interface UpdateFunctionalities{
@@ -40,12 +37,11 @@ interface UpdateFunctionalities{
     explanation?:string,
     bioActiveCompounds?:string,
     comment?: string,
-    editableParts?: string,
+    edibleParts?: string,
     source?: string,
     sourceId?: number,
     sourceLink?: string,
-    updatedBy: number|any,
-    updatedAt: string
+    updatedBy: number|any
 }
 
 interface AddPlant{
@@ -62,31 +58,24 @@ interface AddPlant{
     sourceDatabaseId: number,
     status: number,
     createdBy: number|any,
-    createdAt: string
 }
 
 interface UpdatePlant{
     plantId:number,
     commonName: string | unknown,
     scientificName: string | unknown,
-    species: string | unknown,
-    genus: string | unknown,
     family: string | unknown,
-    edibleRating: string | unknown,
+    edibleUse: string | unknown,
     remarks: string | unknown,
     edibleParts: string | unknown,
-    sourceDatabase: string | unknown,
-    sourceDatabaseId: number | unknown,
-    status: number | unknown,
+    comment: string | unknown,
     updatedBy: number | any,
-    updatedAt: string | unknown
 }
 
 interface PlantMapWithFoodCat{
     plantId:number,
     foodCategoryId: number,
     createdBy: number|any,
-    createdAt: string
 }
 
 export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat};

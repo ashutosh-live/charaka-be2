@@ -221,11 +221,12 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+                        const user_id = +request.headers.userId; 
                         const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
                         const page: number = request.query.page ? +request.query.page : null;
                         const limit: number = request.query.limit ? +request.query.limit : null;
 
-                        productModel.getProductsList(keyword, page, limit, function (error, data, code) {
+                        productModel.getProductsList(user_id, keyword, page, limit, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -240,6 +241,7 @@ class ProductsController {
             }
         ]
     }
+
 
     /**
      * @swagger

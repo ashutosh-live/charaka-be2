@@ -15,6 +15,7 @@ class Plants {
 	private plantsTasks;
 	private researchStages;
 	private plantsRegions;
+	private plantsParts;
 	private plantsFunctionalities;
 	private status;
 	private plantsImages;
@@ -27,6 +28,7 @@ class Plants {
 	private plantsSustainability;
 	private plantsAyurveda;
 	private usersProfiles;
+	private functionalities;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -42,24 +44,14 @@ class Plants {
 			},
 			scientific_name: {
 				type: DataTypes.STRING,
-				allowNull: false
-			},
-			species: {
-				type: DataTypes.STRING,
-			},
-			genus: {
-				type: DataTypes.STRING,
 			},
 			family: {
 				type: DataTypes.STRING,
 			},
-			edible_rating: {
+			edible_use: {
 				type: DataTypes.STRING,
 			},
 			edible_parts: {
-				type: DataTypes.STRING,
-			},
-			source_database: {
 				type: DataTypes.STRING,
 			},
 			remarks: {
@@ -68,19 +60,12 @@ class Plants {
 			comment: {
 				type: DataTypes.STRING,
 			},
-			editable_use: {
-				type: DataTypes.STRING,
-			},
-			source_database_id: {
-				type: DataTypes.STRING,
-			},
 			status: {
 				type: DataTypes.INTEGER,
 				defaultValue: 0
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -132,7 +117,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -165,7 +149,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -199,12 +182,45 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+		this.functionalities = db.define("functionalities", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			description: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				defaultValue:0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
 			},
 			updated_by: {
 				type: DataTypes.INTEGER,
@@ -242,7 +258,7 @@ class Plants {
 			bio_active_compounds: {
 				type: DataTypes.STRING,
 			},
-			editable_parts: {
+			edible_parts: {
 				type: DataTypes.STRING,
 			},
 			source_link: {
@@ -259,7 +275,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -268,7 +283,6 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
@@ -293,7 +307,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -302,7 +315,38 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsParts =  db.define("plants_parts", {
+			id: {
+				type: DataTypes.INTEGER,
 				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
 				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
@@ -337,7 +381,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -346,7 +389,6 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
@@ -445,7 +487,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -454,7 +495,6 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
@@ -529,7 +569,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -538,7 +577,6 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
@@ -598,7 +636,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -607,7 +644,6 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
@@ -643,7 +679,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -652,7 +687,6 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
@@ -706,7 +740,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -715,7 +748,6 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
@@ -757,7 +789,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -766,7 +797,6 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
@@ -794,7 +824,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -803,7 +832,6 @@ class Plants {
 			},
 			updated_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			updated_by: {
@@ -834,7 +862,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -881,7 +908,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -920,7 +946,6 @@ class Plants {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
@@ -955,6 +980,16 @@ class Plants {
 		this.users.hasOne(this.usersProfiles,{as:'usersProfiles',foreignKey: 'user_id'});
 		this.usersProfiles.belongsTo(this.users,{foreignKey: 'id'});
 
+		this.plants.hasMany(this.plantsImages,{as:'plantsImages',foreignKey: 'plant_id'});
+		this.plantsImages.belongsTo(this.plants,{foreignKey: 'id'});
+
+		this.plantsParts.hasOne(this.plantsFunctionalities,{as:'plantsFunctionalities1',foreignKey: 'plant_part_id'});
+		this.plantsFunctionalities.belongsTo(this.plantsParts,{as:'plantsParts',foreignKey: 'id'});
+
+		this.functionalities.hasOne(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'functionality_id'});
+		this.plantsFunctionalities.belongsTo(this.functionalities,{as:'functionalities',foreignKey: 'id'});
+
+
 		// this.researchStages.hasMany(this.plantsTasks,{foreignKey: 'research_stage_id'});
 		// this.plantsTasks.belongsTo(this.researchStages,{foreignKey: 'research_stage_id'});
 	}
@@ -976,13 +1011,12 @@ class Plants {
 				edible_parts: plantSet.edibleParts,
 				status: plantSet.status,
 				created_by: plantSet.createdBy,
-				created_at: plantSet.createdAt
 			}
 
 			let plantData = await this.plants.create(dbSet);
 
 			if (plantData.id) {
-				foodCategoryModel.plantMapWithFoodCat({ plantId: plantData.id, foodCategoryId: plantSet.foodCategoryId,  createdBy: plantSet.createdBy,createdAt: plantSet.createdAt}, function (err, code) {
+				foodCategoryModel.plantMapWithFoodCat({ plantId: plantData.id, foodCategoryId: plantSet.foodCategoryId,  createdBy: plantSet.createdBy}, function (err, code) {
 
 					if (!err) {
 						error = false;
@@ -1006,7 +1040,6 @@ class Plants {
 
 			
 			let dbSet: { [k: string]: any } = {
-				updated_at:plantSet.updatedAt,
 				updated_by:plantSet.updatedBy
 			}
 
@@ -1019,28 +1052,24 @@ class Plants {
 			}
 
 
-			if(plantSet.species){
-				dbSet.species = plantSet.species; 
-			}
-
-			if(plantSet.genus){
-				dbSet.genus = plantSet.genus; 
-			}
-
 			if(plantSet.family){
 				dbSet.family = plantSet.family; 
 			}
 
-			if(plantSet.edibleRating){
-				dbSet.edible_rating = plantSet.edibleRating; 
+			if(plantSet.edibleUse){
+				dbSet.edible_use = plantSet.edibleUse; 
 			}
 
 			if(plantSet.edibleParts){
 				dbSet.edible_parts = plantSet.edibleParts; 
 			}
 
-			if(plantSet.status){
-				dbSet.status = plantSet.status; 
+			if(plantSet.remarks){
+				dbSet.remarks = plantSet.remarks; 
+			}
+
+			if(plantSet.comment){
+				dbSet.comment = plantSet.comment; 
 			}
 			
 			await this.plants.update(dbSet, {
@@ -1076,7 +1105,7 @@ class Plants {
 					["source_database","sourceDatabase"],
 					["source_database_id","sourceDatabaseId"],
 					["edible_parts","edibleParts"],
-					['editable_use','editableUse'],
+					['edible_use','edibleUse'],
 					['remarks','remarks'],
 					['comment','comment'],
 					["status","currentStatus"],
@@ -1085,22 +1114,24 @@ class Plants {
 					['updated_by', 'updatedBy'],
 					['updated_at', 'updatedAt'],    
 
-					["updated_at","plantLocation"], // replace updated_at with original names when name would available 
-					["updated_at","plantPart"], // replace updated_at with original names when name would available
-					["updated_at","foodGroup"], // replace updated_at with original names when name would available
-
-					[Sequelize.col('statusTable.name'),'currentStatusName'],
 				],
 				include: [{
-					model: this.status,
-					as:"statusTable",
-					attributes:[],
+					model: this.plantsImages,
+					as:"plantsImages",
+					attributes:[
+						["file_name","fileName"],
+						["file_path","filePath"],
+						["default","default"],
+					],
 					required:false
 				}],
 				where: { id: plantId }
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
+
+			plantData.createdAt = plantData.createdAt ? moment(plantData.createdAt).format("X") : plantData.createdAt;
+			plantData.updatedAt = plantData.updatedAt ? moment(plantData.updatedAt).format("X") : plantData.updatedAt;
 			
 			return callback(check, plantData,"PLANT0004")
 
@@ -1347,6 +1378,9 @@ class Plants {
 			
 			if (plantsData === null) {
 				check = true;
+			}else{
+				plantsData.createdAt = plantsData.createdAt ? moment(plantsData.createdAt).format("X") : plantsData.createdAt;
+				plantsData.updatedAt = plantsData.updatedAt ? moment(plantsData.updatedAt).format("X") : plantsData.updatedAt;	
 			}
 			return callback(check, plantsData,"PLANT0005")
 
@@ -1373,13 +1407,11 @@ class Plants {
 						comment: element.comment ? element.comment :null,
 						due_date: element.dueDate ? moment(element.dueDate). format("YYYY-MM-DD HH:mm:ss") : null,
 						status: element.status ? element.status : 1,
-						created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
 						created_by: request.headers.userId? request.headers.userId: 0
 					});
 				}else{
 					let tempDataSet: { [k: string]: any } = {
 						plant_id: element.plantId ? element.plantId : null,
-						updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
 						updated_by: request.headers.userId? request.headers.userId: 0
 					}
 					if(element.assignedTo){
@@ -1494,7 +1526,7 @@ class Plants {
 	public async getPlantTaskList(request: Request, callback: Function): Promise<any>{
 		try {
 			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
-			let page = request.body.page ? request.body.page : 1;
+			let page = request.body.page || 1;
 			let offset = 0 + (page - 1) * limit
 			let condition: { [k: string]: any } = {};
 
@@ -1531,6 +1563,7 @@ class Plants {
 					["scientific_name","scientificName"],
 					["name","commonName"],
 					["source_database","sourceDatabase"],
+					["source_database_id","sourceDatabaseId"],
 					["status","currentStatus"],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
@@ -1563,6 +1596,32 @@ class Plants {
 			};
 
 			let plantWhereCondition :{ [k: string]: any } = {}
+			let conditionCheck = false;
+
+			if(request.body.searchColumnList && request.body.searchString){
+				let tempArSet = []
+				request.body.searchColumnList.forEach( columnName => {
+					
+					let tempData:{ [k: string]: any } = {}
+					if(columnName == "commonName"){
+						tempData.name= { 
+							[Op.like]: "%"+request.body.searchString+"%"
+						};
+					}
+					if(columnName == "scientificName"){
+						tempData.scientific_name= { 
+							[Op.like]: "%"+request.body.searchString+"%"
+						};
+					}
+					if(Object.keys(tempData).length)
+						tempArSet.push(tempData);
+				})
+				if(tempArSet.length){
+					conditionCheck=true;
+					plantWhereCondition = { [Op.or] : tempArSet};
+				}
+			}
+			
 
 			if(request.body.sourceDatabase){
 					plantWhereCondition.source_database= request.body.sourceDatabase
@@ -1572,7 +1631,8 @@ class Plants {
 					plantWhereCondition.status= request.body.currentStatus
 			}
 
-			if(!_.isEmpty(plantWhereCondition)){				
+
+			if(Object.keys(plantWhereCondition).length || conditionCheck){				
 				condition.where = plantWhereCondition;
 			}
 
@@ -1596,31 +1656,37 @@ class Plants {
 
 			if(request.body.dueDate){
 				request.body.dueDate = request.body.dueDate.split("-");
-				if(request.body.dueDate[0]){
-					whereCondition['Op.gte'] = {due_date : request.body.dueDate[0]};
-				}
-				if(request.body.dueDateTo[1]){
-					whereCondition['Op.lte'] = {due_date : request.body.dueDate[1]};
+				if(request.body.dueDate[0] && request.body.dueDate[1]){
+					whereCondition.due_date =  {
+						[Op.between] : [
+							moment(new Date(+request.body.dueDate[0])).format("YYYY-MM-DD HH:mm:ss"),
+							moment(new Date(+request.body.dueDate[1])).format("YYYY-MM-DD HH:mm:ss")
+						]
+					};
 				}
 			}
 
 			if(request.body.assignedPeriod){
 				request.body.assignedPeriod = request.body.assignedPeriod.split("-");
-				if(request.body.assignedPeriod[0]){
-					whereCondition['Op.gte'] = {created_at : request.body.assignedPeriod[0]};
-				}
-				if(request.body.assignedPeriod[1]){
-					whereCondition['Op.lte'] = {created_at : request.body.assignedPeriod[1]};
+				if(request.body.assignedPeriod[0] && request.body.assignedPeriod[1]){
+					whereCondition.created_at =  {
+						[Op.between] : [
+							moment(new Date(+request.body.assignedPeriod[0])).format("YYYY-MM-DD HH:mm:ss"),
+							moment(new Date(+request.body.assignedPeriod[1])).format("YYYY-MM-DD HH:mm:ss")
+						]
+					};
 				}
 			}
 				
 			if(request.body.lastUpdatedPeriod){
 				request.body.lastUpdatedPeriod = request.body.lastUpdatedPeriod.split("-");
-				if(request.body.lastUpdatedPeriod[0]){
-					whereCondition['Op.gte'] = {updated_at : request.body.lastUpdatedPeriod[0]};
-				}
-				if(request.body.lastUpdatedPeriod[1]){
-					whereCondition['Op.lte'] = {updated_at : request.body.lastUpdatedPeriod[1]};
+				if(request.body.lastUpdatedPeriod[0] && request.body.lastUpdatedPeriod[1]){
+					whereCondition.updated_at =  {
+						[Op.between] : [
+							moment(new Date(+request.body.lastUpdatedPeriod[0])).format("YYYY-MM-DD HH:mm:ss"),
+							moment(new Date(+request.body.lastUpdatedPeriod[1])).format("YYYY-MM-DD HH:mm:ss")
+						]
+					};
 				}
 			}
 
@@ -1628,7 +1694,8 @@ class Plants {
 			if(!_.isEmpty(whereCondition)){				
 				condition.include[0].where = whereCondition;
 			}
-			
+			// console.log("condition ==>",JSON.stringify(condition));
+
 			let plantsData = await this.plants.findAll(condition);
 			let plantsCount = await this.plants.count();
 			
@@ -1637,7 +1704,7 @@ class Plants {
 
 			let tempData:{ [k: string]: any } = {}
 			tempData.page = page;
-			tempData.totalRowCount = plantsCount;
+			tempData.TotalResultCount = plantsCount;
 			tempData.rowList = [];
 
 			plantsData.forEach(dataSet => {
@@ -1657,22 +1724,26 @@ class Plants {
 					
 				data.assignedTo = {
 					label: userObj[dataSet.assignedTo] ? (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " "+userObj[dataSet.assignedTo].last_name:"") : null,
-					date: dataSet.taskCreatedAt,
+					date: dataSet.taskCreatedAt ? moment(dataSet.taskCreatedAt).format("X") : dataSet.taskCreatedAt,
 					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image? userObj[dataSet.assignedTo].profile_image : null,
 				}
 
 				data.lastUpdatedBy = {
 					label: userObj[dataSet.taskUpdatedAt] ? (userObj[dataSet.taskUpdatedAt].first_name) + (userObj[dataSet.taskUpdatedAt].last_name ? " "+userObj[dataSet.taskUpdatedAt].last_name:"") : null,
-					date: dataSet.taskUpdatedAt,
+					date: dataSet.taskUpdatedAt ? moment(dataSet.taskUpdatedAt).format("X") : dataSet.taskUpdatedAt,
 					avatar: userObj[dataSet.taskUpdatedAt] && userObj[dataSet.taskUpdatedAt].profile_image? userObj[dataSet.taskUpdatedAt].profile_image : null,
 				}
 
 				data.dueDate = {
-					label: dataSet.dueDate
+					label: dataSet.dueDate ? moment(dataSet.dueDate).format("X") : dataSet.dueDate
 				}
 
 				data.sourceDatabase = {
 					label: dataSet.sourceDatabase
+				}
+
+				data.sourceDatabaseId = {
+					label: dataSet.sourceDatabaseId
 				}
 
 				tempData.rowList.push({
@@ -1727,6 +1798,13 @@ class Plants {
 			});
 
 			plantsData = JSON.parse(JSON.stringify(plantsData));
+			if(Object.keys(plantsData).length){
+				plantsData.createdAt = plantsData.createdAt ? moment(plantsData.createdAt).format("X") : plantsData.createdAt;
+				plantsData.updatedAt = plantsData.updatedAt ? moment(plantsData.updatedAt).format("X") : plantsData.updatedAt;
+				plantsData.taskCreatedAt = plantsData.taskCreatedAt ? moment(plantsData.taskCreatedAt).format("X") : plantsData.taskCreatedAt;
+				plantsData.taskUpdatedAt = plantsData.taskUpdatedAt ? moment(plantsData.taskUpdatedAt).format("X") : plantsData.taskUpdatedAt;
+			}
+
 			return callback(false, plantsData)
 
 		} catch (error) {
@@ -1771,7 +1849,6 @@ class Plants {
 				plant_id  : regionsData.plantId,
 				region_id: regionsData.regionId,
 				created_by: regionsData.createdBy,
-				created_at: regionsData.createdAt
 			}
 
 			let plantsRegionsData = await this.plantsRegions.create(dbSet);
@@ -1797,6 +1874,12 @@ class Plants {
 			});
 
 			plantsRegionsData = JSON.parse(JSON.stringify(plantsRegionsData));
+			if(Object.keys(plantsRegionsData).length){
+				plantsRegionsData.forEach(data => {
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;		
+				})
+			}
 			return callback(false, plantsRegionsData)
 
 		} catch (error) {
@@ -1814,6 +1897,10 @@ class Plants {
 			});
 
 			plantsRegionsData = JSON.parse(JSON.stringify(plantsRegionsData));
+			if(Object.keys(plantsRegionsData).length){
+				plantsRegionsData.createdAt = plantsRegionsData.createdAt ? moment(plantsRegionsData.createdAt).format("X") : plantsRegionsData.createdAt;
+				plantsRegionsData.updatedAt = plantsRegionsData.updatedAt ? moment(plantsRegionsData.updatedAt).format("X") : plantsRegionsData.updatedAt;		
+			}
 			return callback(false, plantsRegionsData)
 
 		} catch (error) {
@@ -1836,12 +1923,11 @@ class Plants {
 				explanation: functionalitiesData.explanation,
 				bio_active_compounds: functionalitiesData.bioActiveCompounds,
 				comment: functionalitiesData.comment,
-				editable_parts: functionalitiesData.editableParts,
+				edible_parts: functionalitiesData.edibleParts,
 				source: functionalitiesData.source,
 				source_id: functionalitiesData.sourceId,
 				source_link: functionalitiesData.sourceLink,
 				created_by: functionalitiesData.createdBy,
-				created_at: functionalitiesData.createdAt
 			}
 
 			let plantsFunctionalities = await this.plantsFunctionalities.create(dbSet);
@@ -1866,7 +1952,6 @@ class Plants {
 			let error = false;
 
 			let dbSet: { [k: string]: any } = {
-				updated_at:functionalitiesData.updatedAt,
 				updated_by:functionalitiesData.updatedBy
 			}
 
@@ -1910,8 +1995,8 @@ class Plants {
 				dbSet.source_link = functionalitiesData.sourceLink; 
 			}
 
-			if(functionalitiesData.editableParts){
-				dbSet.editable_parts = functionalitiesData.editableParts; 
+			if(functionalitiesData.edibleParts){
+				dbSet.edible_parts = functionalitiesData.edibleParts; 
 			}
 			
 			await this.plantsFunctionalities.update(dbSet, {
@@ -1930,15 +2015,95 @@ class Plants {
 		}
 	}
 
-	public async getPlantFunctionalities(plantId: number, callback: Function): Promise<any>{
+	public async getPlantFunctionalities(plantId: number,request: Request, callback: Function): Promise<any>{
 		try {
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
 
 			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
-				where:{'plant_id':plantId}
+				attributes: [
+					"id",
+					"bio_active_compounds",
+					"comment",
+					"explanation",
+					"functionality_id",
+					"plant_part_id",
+					"source_id",
+					"source",
+					"source_link",
+					[Sequelize.col("plantsParts.name"),"plant_part_name"],  
+					[Sequelize.col("functionalities.name"),"plant_functionalities_name"]  
+				],
+				include: [{
+					model: this.plantsParts,
+					as:"plantsParts",
+					attributes:[],
+					required:false
+				},{
+					model: this.functionalities,
+					as:"functionalities",
+					attributes:[],
+					required:false
+				}],
+				where:{'plant_id':plantId},
+				offset: offset,
+				limit: parseInt(limit),
+				order:[
+					["id", "DESC"]
+				]
 			});
 
 			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
-			return callback(false, plantsFunctionalities)
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page= page;
+			dataSet.totalResultCount= await this.plantsFunctionalities.count({
+				where:{'plant_id':plantId}
+			});
+			dataSet.rowList = [];
+			if(Object.keys(plantsFunctionalities).length){
+				plantsFunctionalities.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.bioActiveCompounds = {
+						label: data.bio_active_compounds
+					}
+
+					tempData.comment = {
+						label: data.comment
+					}
+
+					tempData.explanation = {
+						label: data.explanation
+					}
+
+					tempData.functionality = {
+						id: data.functionality_id,
+						label:data.plant_functionalities_name
+					}
+					
+					tempData.plantPart = {
+						id: data.plant_part_id,
+						label:data.plant_part_name
+					}
+
+					tempData.source = {
+						id: data.source_id,
+						label: data.source
+					}
+
+					tempData.sourceLink = {
+						label: data.source_link
+					}
+					
+					dataSet.rowList.push({
+						id: data.id,
+						data:tempData
+					});
+				})
+			}
+			return callback(false, dataSet)
 
 		} catch (error) {
 			console.log(error);
@@ -1955,6 +2120,12 @@ class Plants {
 			});
 
 			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+			if(Object.keys(plantsFunctionalities).length){
+				plantsFunctionalities.forEach(data => {
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;		
+				})
+			}
 			return callback(false, plantsFunctionalities)
 
 		} catch (error) {
@@ -1972,6 +2143,11 @@ class Plants {
 			});
 
 			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+			if(Object.keys(plantsFunctionalities).length){
+				plantsFunctionalities.createdAt = plantsFunctionalities.createdAt ? moment(plantsFunctionalities.createdAt).format("X") : plantsFunctionalities.createdAt;
+				plantsFunctionalities.updatedAt = plantsFunctionalities.updatedAt ? moment(plantsFunctionalities.updatedAt).format("X") : plantsFunctionalities.updatedAt;		
+			}
+
 			return callback(false, plantsFunctionalities)
 
 		} catch (error) {
@@ -2052,9 +2228,6 @@ class Plants {
 					["scientific_name","scientificName"],
 					["source_database","sourceDatabase"],
 					["status","statusId"],
-					['created_by', 'createdBy'],
-					['created_at', 'createdAt'],
-					['updated_by', 'updatedBy'],
 					[Sequelize.col('statusTable.name'),'statusName']
 				],
 				include: [{
@@ -2132,6 +2305,12 @@ class Plants {
 			});
 
 			plantsImages = JSON.parse(JSON.stringify(plantsImages));
+			if(Object.keys(plantsImages).length){
+				plantsImages.forEach(data => {
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;		
+				})
+			}
 			return callback(false, plantsImages)
 
 		} catch (error) {
@@ -2148,6 +2327,10 @@ class Plants {
 			});
 
 			plantsImages = JSON.parse(JSON.stringify(plantsImages));
+			if(Object.keys(plantsImages).length){
+				plantsImages.createdAt = plantsImages.createdAt ? moment(plantsImages.createdAt).format("X") : plantsImages.createdAt;
+				plantsImages.updatedAt = plantsImages.updatedAt ? moment(plantsImages.updatedAt).format("X") : plantsImages.updatedAt;		
+			}
 			return callback(false, plantsImages)
 
 		} catch (error) {
@@ -2163,14 +2346,12 @@ class Plants {
 			});
 			
 			if(plantsSet !== null){
-				delete plantData.created_at;
 				delete plantData.created_by;
 				await this.plantsPhysico.update(plantData,{
 					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 				});
 	
 			}else{
-				delete plantData.updated_at;
 				delete plantData.updated_by;
 				await this.plantsPhysico.create(plantData);
 			}
@@ -2193,6 +2374,10 @@ class Plants {
 			});
 
 			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			if(Object.keys(plantsPhysico).length){
+				plantsPhysico.createdAt = plantsPhysico.createdAt ? moment(plantsPhysico.createdAt).format("X") : plantsPhysico.createdAt;
+				plantsPhysico.updatedAt = plantsPhysico.updatedAt ? moment(plantsPhysico.updatedAt).format("X") : plantsPhysico.updatedAt;		
+			}
 			return callback(false, plantsPhysico)
 
 		} catch (error) {
@@ -2209,6 +2394,11 @@ class Plants {
 			});
 
 			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			if(Object.keys(plantsPhysico).length){
+				plantsPhysico.createdAt = plantsPhysico.createdAt ? moment(plantsPhysico.createdAt).format("X") : plantsPhysico.createdAt;
+				plantsPhysico.updatedAt = plantsPhysico.updatedAt ? moment(plantsPhysico.updatedAt).format("X") : plantsPhysico.updatedAt;		
+			}
+
 			return callback(false, plantsPhysico)
 
 		} catch (error) {
@@ -2224,14 +2414,12 @@ class Plants {
 			});
 			
 			if(plantsSet !== null){
-				delete plantData.created_at;
 				delete plantData.created_by;
 				await this.plantsNutrional.update(plantData,{
 					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 				});
 	
 			}else{
-				delete plantData.updated_at;
 				delete plantData.updated_by;
 				await this.plantsNutrional.create(plantData);
 			}
@@ -2254,6 +2442,11 @@ class Plants {
 			});
 
 			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			if(Object.keys(plantsPhysico).length){
+				plantsPhysico.createdAt = plantsPhysico.createdAt ? moment(plantsPhysico.createdAt).format("X") : plantsPhysico.createdAt;
+				plantsPhysico.updatedAt = plantsPhysico.updatedAt ? moment(plantsPhysico.updatedAt).format("X") : plantsPhysico.updatedAt;		
+			}
+
 			return callback(false, plantsPhysico)
 
 		} catch (error) {
@@ -2270,6 +2463,10 @@ class Plants {
 			});
 
 			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			if(Object.keys(plantsPhysico).length){
+				plantsPhysico.createdAt = plantsPhysico.createdAt ? moment(plantsPhysico.createdAt).format("X") : plantsPhysico.createdAt;
+				plantsPhysico.updatedAt = plantsPhysico.updatedAt ? moment(plantsPhysico.updatedAt).format("X") : plantsPhysico.updatedAt;		
+			}
 			return callback(false, plantsPhysico)
 
 		} catch (error) {
@@ -2285,14 +2482,12 @@ class Plants {
 			});
 			
 			if(plantsSet !== null){
-				delete plantData.created_at;
 				delete plantData.created_by;
 				await this.plantsOrganoleptic.update(plantData,{
 					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 				});
 	
 			}else{
-				delete plantData.updated_at;
 				delete plantData.updated_by;
 				await this.plantsOrganoleptic.create(plantData);
 			}
@@ -2315,6 +2510,11 @@ class Plants {
 			});
 
 			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			if(Object.keys(plantsPhysico).length){
+				plantsPhysico.createdAt = plantsPhysico.createdAt ? moment(plantsPhysico.createdAt).format("X") : plantsPhysico.createdAt;
+				plantsPhysico.updatedAt = plantsPhysico.updatedAt ? moment(plantsPhysico.updatedAt).format("X") : plantsPhysico.updatedAt;		
+			}
+
 			return callback(false, plantsPhysico)
 
 		} catch (error) {
@@ -2331,6 +2531,11 @@ class Plants {
 			});
 
 			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+			if(Object.keys(plantsPhysico).length){
+				plantsPhysico.createdAt = plantsPhysico.createdAt ? moment(plantsPhysico.createdAt).format("X") : plantsPhysico.createdAt;
+				plantsPhysico.updatedAt = plantsPhysico.updatedAt ? moment(plantsPhysico.updatedAt).format("X") : plantsPhysico.updatedAt;		
+			}
+
 			return callback(false, plantsPhysico)
 
 		} catch (error) {
@@ -2346,14 +2551,12 @@ class Plants {
 			});
 			
 			if(plantsSet !== null){
-				delete plantData.created_at;
 				delete plantData.created_by;
 				await this.plantsToxicity.update(plantData,{
 					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 				});
 	
 			}else{
-				delete plantData.updated_at;
 				delete plantData.updated_by;
 				await this.plantsToxicity.create(plantData);
 			}
@@ -2376,6 +2579,10 @@ class Plants {
 			});
 
 			plantsToxicity = JSON.parse(JSON.stringify(plantsToxicity));
+			if(Object.keys(plantsToxicity).length){
+				plantsToxicity.createdAt = plantsToxicity.createdAt ? moment(plantsToxicity.createdAt).format("X") : plantsToxicity.createdAt;
+				plantsToxicity.updatedAt = plantsToxicity.updatedAt ? moment(plantsToxicity.updatedAt).format("X") : plantsToxicity.updatedAt;		
+			}
 			return callback(false, plantsToxicity)
 
 		} catch (error) {
@@ -2392,6 +2599,11 @@ class Plants {
 			});
 
 			plantsToxicity = JSON.parse(JSON.stringify(plantsToxicity));
+			if(Object.keys(plantsToxicity).length){
+				plantsToxicity.createdAt = plantsToxicity.createdAt ? moment(plantsToxicity.createdAt).format("X") : plantsToxicity.createdAt;
+				plantsToxicity.updatedAt = plantsToxicity.updatedAt ? moment(plantsToxicity.updatedAt).format("X") : plantsToxicity.updatedAt;		
+			}
+
 			return callback(false, plantsToxicity)
 
 		} catch (error) {
@@ -2407,14 +2619,12 @@ class Plants {
 			});
 			
 			if(plantsSet !== null){
-				delete plantData.created_at;
 				delete plantData.created_by;
 				await this.plantsSustainability.update(plantData,{
 					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 				});
 	
 			}else{
-				delete plantData.updated_at;
 				delete plantData.updated_by;
 				await this.plantsSustainability.create(plantData);
 			}
@@ -2437,6 +2647,11 @@ class Plants {
 			});
 
 			plantsSustainability = JSON.parse(JSON.stringify(plantsSustainability));
+			if(Object.keys(plantsSustainability).length){
+				plantsSustainability.createdAt = plantsSustainability.createdAt ? moment(plantsSustainability.createdAt).format("X") : plantsSustainability.createdAt;
+				plantsSustainability.updatedAt = plantsSustainability.updatedAt ? moment(plantsSustainability.updatedAt).format("X") : plantsSustainability.updatedAt;		
+			}
+
 			return callback(false, plantsSustainability)
 
 		} catch (error) {
@@ -2453,6 +2668,11 @@ class Plants {
 			});
 
 			plantsSustainability = JSON.parse(JSON.stringify(plantsSustainability));
+			if(Object.keys(plantsSustainability).length){
+				plantsSustainability.createdAt = plantsSustainability.createdAt ? moment(plantsSustainability.createdAt).format("X") : plantsSustainability.createdAt;
+				plantsSustainability.updatedAt = plantsSustainability.updatedAt ? moment(plantsSustainability.updatedAt).format("X") : plantsSustainability.updatedAt;		
+			}
+
 			return callback(false, plantsSustainability)
 
 		} catch (error) {
@@ -2468,14 +2688,12 @@ class Plants {
 			});
 			
 			if(plantsSet !== null){
-				delete plantData.created_at;
 				delete plantData.created_by;
 				await this.plantsAyurveda.update(plantData,{
 					where:{'plant_id':plantData.plant_id,'plant_part_id':plantData.plant_part_id}
 				});
 	
 			}else{
-				delete plantData.updated_at;
 				delete plantData.updated_by;
 				await this.plantsAyurveda.create(plantData);
 			}
@@ -2498,6 +2716,11 @@ class Plants {
 			});
 
 			plantsAyurveda = JSON.parse(JSON.stringify(plantsAyurveda));
+			if(Object.keys(plantsAyurveda).length){
+				plantsAyurveda.createdAt = plantsAyurveda.createdAt ? moment(plantsAyurveda.createdAt).format("X") : plantsAyurveda.createdAt;
+				plantsAyurveda.updatedAt = plantsAyurveda.updatedAt ? moment(plantsAyurveda.updatedAt).format("X") : plantsAyurveda.updatedAt;		
+			}
+
 			return callback(false, plantsAyurveda)
 
 		} catch (error) {
@@ -2514,6 +2737,10 @@ class Plants {
 			});
 
 			plantsAyurveda = JSON.parse(JSON.stringify(plantsAyurveda));
+			if(Object.keys(plantsAyurveda).length){
+				plantsAyurveda.createdAt = plantsAyurveda.createdAt ? moment(plantsAyurveda.createdAt).format("X") : plantsAyurveda.createdAt;
+				plantsAyurveda.updatedAt = plantsAyurveda.updatedAt ? moment(plantsAyurveda.updatedAt).format("X") : plantsAyurveda.updatedAt;		
+			}
 			return callback(false, plantsAyurveda)
 
 		} catch (error) {
@@ -2531,8 +2758,7 @@ class Plants {
 				plant_id: plantSet.plantId,
 				product_category_id: plantSet.productCategoryId,
 				status: plantSet.status,
-				created_by: plantSet.createdBy,
-				created_at: plantSet.createdAt
+				created_by: plantSet.createdBy
 			}
 
 			let plantData = await this.plantsCat.create(dbSet);
@@ -2558,6 +2784,12 @@ class Plants {
 			});
 
 			plantsCat = JSON.parse(JSON.stringify(plantsCat));
+			if(Object.keys(plantsCat).length){
+				plantsCat.forEach(data => {
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;		
+				})
+			}
 			return callback(false, plantsCat)
 
 		} catch (error) {
@@ -2574,6 +2806,11 @@ class Plants {
 			});
 
 			plantsCat = JSON.parse(JSON.stringify(plantsCat));
+			if(Object.keys(plantsCat).length){
+				plantsCat.createdAt = plantsCat.createdAt ? moment(plantsCat.createdAt).format("X") : plantsCat.createdAt;
+				plantsCat.updatedAt = plantsCat.updatedAt ? moment(plantsCat.updatedAt).format("X") : plantsCat.updatedAt;		
+			}
+
 			return callback(false, plantsCat)
 
 		} catch (error) {
@@ -2621,8 +2858,7 @@ class Plants {
 				plant_id: plantSet.plantId,
 				food_category_id: plantSet.foodCategoryId,
 				status: plantSet.status,
-				created_by: plantSet.createdBy,
-				created_at: plantSet.createdAt
+				created_by: plantSet.createdBy
 			}
 
 			let plantData = await this.plantsFoodCategories.create(dbSet);
@@ -2648,6 +2884,12 @@ class Plants {
 			});
 
 			plantsCat = JSON.parse(JSON.stringify(plantsCat));
+			if(Object.keys(plantsCat).length){
+				plantsCat.forEach(data => {
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;		
+				})
+			}
 			return callback(false, plantsCat)
 
 		} catch (error) {
@@ -2664,6 +2906,10 @@ class Plants {
 			});
 
 			plantsCat = JSON.parse(JSON.stringify(plantsCat));
+			if(Object.keys(plantsCat).length){
+				plantsCat.createdAt = plantsCat.createdAt ? moment(plantsCat.createdAt).format("X") : plantsCat.createdAt;
+				plantsCat.updatedAt = plantsCat.updatedAt ? moment(plantsCat.updatedAt).format("X") : plantsCat.updatedAt;		
+			}
 			return callback(false, plantsCat)
 
 		} catch (error) {
