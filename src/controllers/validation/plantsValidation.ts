@@ -42,15 +42,13 @@ class AddPlants {
 
 	public updatePlants(){
 		return [
-			body("commonName").optional().isLength({ min: 1, max:50 }).trim().withMessage("Common name has not empty and non-alphanumeric characters."),
+			body("commonName").isLength({ min: 1, max:50 }).trim().withMessage("Common name should not empty."),
 			body("scientificName").optional().isLength({ min: 1, max:100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
-			body("species").optional().isLength({ min: 1, max:50 }).trim().withMessage("Species has not empty and non-alphanumeric characters."),
-			body("genus").optional().isLength({ min: 1, max:50 }).trim().withMessage("Genus has not empty."),
 			body("family").optional().isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
-			body("edibleRating").optional().isLength({ min: 1, max:100 }).withMessage("Edible Rating has not empty."),
+			body("edibleUse").optional().isLength({ min: 1, max:100 }).withMessage("Edible use has not empty."),
 			body("remarks").optional().isLength({ min: 1, max:500 }).withMessage("remarks has not empty."),
 			body("edibleParts").optional().isLength({ min: 1, max:250 }).withMessage("Edible parts has not empty."),
-			body("sourceDatabase").optional().isLength({ min: 1, max:250 }).withMessage("Source Database has not empty."),
+			body("comment").optional().isLength({ min: 1, max:250 }).withMessage("Comment has not empty."),
 		]
 	}
 
@@ -202,7 +200,7 @@ class AddPlants {
 			body("comment").optional().isLength({ min: 1, max:500 }).withMessage("Invalid comment."),
 			body("sourceLink").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Source Link."),
 			body("source").optional().isLength({ min: 1, max:250 }).withMessage("Invalid Source."),
-			body("editableParts").optional().isLength({ min: 1, max:250 }).withMessage("Invalid editable Parts."),
+			body("edibleParts").optional().isLength({ min: 1, max:250 }).withMessage("Invalid edible Parts."),
 			body("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric."),
 
 		]
@@ -249,7 +247,7 @@ class AddPlants {
 			body("bioActiveCompounds").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Bio Active Compounds."),
 			body("comment").optional().isLength({ min: 1, max:500 }).withMessage("Invalid comment."),
 			body("source").optional().isLength({ min: 1, max:250 }).withMessage("Invalid Source."),
-			body("editableParts").optional().isLength({ min: 1, max:250 }).withMessage("Invalid editable Parts."),
+			body("edibleParts").optional().isLength({ min: 1, max:250 }).withMessage("Invalid edible Parts."),
 			body("sourceLink").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Source Link.")
 		]
 	}
@@ -545,6 +543,13 @@ class AddPlants {
 					});
 			}),
 		]
+	}
+
+	public getPlantFunctionalities(){
+		return[
+			body("page").optional().isNumeric().withMessage("page Should be numaric."),
+			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
+		];
 	}
 } 
 
