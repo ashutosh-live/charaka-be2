@@ -216,3 +216,8 @@ ALTER TABLE users_profiles  ADD profile_image varchar(100) DEFAULT NULL AFTER us
 ALTER TABLE plants ADD editable_use varchar(255) DEFAULT NULL after family;
 ALTER TABLE plants ADD comment TEXT after family;
 ALTER TABLE plants RENAME COLUMN description TO remarks;
+ALTER TABLE plants RENAME COLUMN description TO remarks;
+
+
+ALTER TABLE plants RENAME COLUMN editable_use TO edible_use;
+ALTER TABLE plants_functionalities RENAME COLUMN editable_parts TO edible_parts;

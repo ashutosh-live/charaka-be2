@@ -508,9 +508,6 @@ class AuthController {
      *         required: false
      *         schema:
      *           type: object
-     *           required:
-     *             - phone
-     *             - address
      *           properties:
      *             firstName:
      *               type: string
