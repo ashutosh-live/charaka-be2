@@ -103,7 +103,7 @@ class ProductsController {
                                             files.push({
                                                 "user_product_id": productObj.id,
                                                 "photo_path": name,
-                                                "default_image": index === 0,
+                                                "default_image": request.files[index].filedname === 'default_image',
                                                 "status": 1,
                                                 "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                                             });
@@ -539,43 +539,41 @@ class ProductsController {
                             length: 6,
                             charset: 'alphabetic'
                         });
-                        s3.fileUploadOnLocal('uploadproductDocs', subFolderName, request, response, ['images'], function (err) {
-        
-                            if (err) {
-                                return apiResponse.ErrorResponseWithMsg(response, "GEN0000",err);
-                            }else{
-                                s3.uploadFilesS3('products/images', 'uploadproductDocs/original', subFolderName, productId, function (err, docName) {
-                                if(err){
-                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
-        
-                                }else{
-                                        let files = [];
-                                        docName.forEach(function (name, index) {
-                                            files.push({
-                                                "user_product_id": request.params.productId,
-                                                "photo_path": name,
-                                                "default_image": index === 0,
-                                                "status": 1,
-                                                "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-                                
-                                            });
-                                        });
-        
-                                        productModel.saveFileData(files, function (error: boolean) {
-        
-                                            if (!error) {
-                                                return apiResponse.successResponseWithData(response, "PRODUCT0008",files);
-                                            }
-                
-                                            return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
-                                        })
+                        // Limit number of files
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                        if(request.files.length > maxFileLimit){
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');  
+                        } else {
+                            if(!request.files.length){
+                                return apiResponse.ErrorResponse(response, 'PRODUCT0016');  
+                            }
+                        }
+                        s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productId, async function (err: any, docName: any) {
+                            if(err) {
+                                return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                            } else {
+                                let files = [];
+                                docName.forEach(function (name, index) {
+                                    files.push({
+                                        "user_product_id": productId,
+                                        "photo_path": name,
+                                        "default_image": request.files[index].filedname === 'default_image',
+                                        "status": 1,
+                                        "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                        
+                                    });
+                                });
+
+                                productModel.saveFileData(files, function (error: boolean) {
+
+                                    if (!error) {
+                                        return apiResponse.successResponseWithData(response, "PRODUCT0008",files);
                                     }
+        
+                                    return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
                                 });
                             }
-                            
-        
-                        })
-        
+                        });
                     }
         
                 } catch (err) {
@@ -585,6 +583,75 @@ class ProductsController {
         ]
     }
     
+    /**
+     * @swagger
+     * /products/update-default_image/{productId}:
+     *   put:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *       Update product default image Api
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - image_id
+     *           properties:
+     *             image_id:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Default Image updated successfully.
+     * 
+     */
+
+     public updateDefaultImage(): any{
+        return [
+            authenticateJWT,
+            this.productsValidation.updateDefaultImage(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        productModel.updateDefaultImage(parseInt(request.params.productId), request.body.image_id, function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "PRODUCT0021");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+   
+    
+
+   
+
 }
 
 

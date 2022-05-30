@@ -249,6 +249,29 @@ class productModel {
 			return callback(true, null,"GEN0004")
 		}
 	}
+
+    public async updateDefaultImage(productId: number, imageId: number, callback: Function) {
+        try {
+            const removeDefaultImageResult = await this.productPhoto.update({ default_image: false }, {
+                where: {
+                    id: {
+                        [Op.not]: imageId
+                    },
+                    user_product_id: productId,
+                }
+            });
+            const defaultImageResult = await this.productPhoto.update({ default_image: true }, {
+                where: {
+                    id: imageId,
+                    user_product_id: productId,
+                }
+            });
+            return callback(null, defaultImageResult);
+        } catch (error) {
+            return callback("PRODUCT0009", null);
+        }
+    };
+    
 }
 
 

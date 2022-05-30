@@ -17,9 +17,10 @@ class Products {
         this.router.get("/list", this.productsController.listProducts());
         this.router.delete("/delete/:productId", this.productsController.deleteProduct());
         this.router.put("/edit/:productId",this.productsController.editProduct());
-        this.router.post("/add-image/:productId",this.productsController.addImageProduct());
+        this.router.post("/add-image/:productId",upload.any(),this.productsController.addImageProduct());
         this.router.delete("/product-images",this.productsController.deleteImageProduct());
         this.router.get("/detail/:productId", this.productsController.productDetail());
+        this.router.put("/update-default_image/:productId",this.productsController.updateDefaultImage());
         return this.router;
     }
 }
