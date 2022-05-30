@@ -26,8 +26,6 @@ class Functionalities {
 			},
 			created_at: {
 				type: DataTypes.DATE,
-				allowNull: false,
-				defaultValue: DataTypes.NOW
 			},
 			created_by: {
 				type: DataTypes.INTEGER,

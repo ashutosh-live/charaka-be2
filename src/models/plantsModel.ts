@@ -15,6 +15,7 @@ class Plants {
 	private plantsTasks;
 	private researchStages;
 	private plantsRegions;
+	private plantsParts;
 	private plantsFunctionalities;
 	private status;
 	private plantsImages;
@@ -27,6 +28,7 @@ class Plants {
 	private plantsSustainability;
 	private plantsAyurveda;
 	private usersProfiles;
+	private functionalities;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -42,36 +44,20 @@ class Plants {
 			},
 			scientific_name: {
 				type: DataTypes.STRING,
-				allowNull: false
-			},
-			species: {
-				type: DataTypes.STRING,
-			},
-			genus: {
-				type: DataTypes.STRING,
 			},
 			family: {
 				type: DataTypes.STRING,
 			},
-			edible_rating: {
+			edible_use: {
 				type: DataTypes.STRING,
 			},
 			edible_parts: {
-				type: DataTypes.STRING,
-			},
-			source_database: {
 				type: DataTypes.STRING,
 			},
 			remarks: {
 				type: DataTypes.STRING,
 			},
 			comment: {
-				type: DataTypes.STRING,
-			},
-			editable_use: {
-				type: DataTypes.STRING,
-			},
-			source_database_id: {
 				type: DataTypes.STRING,
 			},
 			status: {
@@ -208,6 +194,40 @@ class Plants {
 		}, {
 				timestamps: false
 		});
+		this.functionalities = db.define("functionalities", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			description: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				defaultValue:0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
 
 		this.plantsFunctionalities =  db.define("plants_functionalities", {
 			id: {
@@ -238,7 +258,7 @@ class Plants {
 			bio_active_compounds: {
 				type: DataTypes.STRING,
 			},
-			editable_parts: {
+			edible_parts: {
 				type: DataTypes.STRING,
 			},
 			source_link: {
@@ -273,6 +293,38 @@ class Plants {
 		});
 
 		this.status =  db.define("statuses", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsParts =  db.define("plants_parts", {
 			id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
@@ -928,6 +980,16 @@ class Plants {
 		this.users.hasOne(this.usersProfiles,{as:'usersProfiles',foreignKey: 'user_id'});
 		this.usersProfiles.belongsTo(this.users,{foreignKey: 'id'});
 
+		this.plants.hasMany(this.plantsImages,{as:'plantsImages',foreignKey: 'plant_id'});
+		this.plantsImages.belongsTo(this.plants,{foreignKey: 'id'});
+
+		this.plantsParts.hasOne(this.plantsFunctionalities,{as:'plantsFunctionalities1',foreignKey: 'plant_part_id'});
+		this.plantsFunctionalities.belongsTo(this.plantsParts,{as:'plantsParts',foreignKey: 'id'});
+
+		this.functionalities.hasOne(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'functionality_id'});
+		this.plantsFunctionalities.belongsTo(this.functionalities,{as:'functionalities',foreignKey: 'id'});
+
+
 		// this.researchStages.hasMany(this.plantsTasks,{foreignKey: 'research_stage_id'});
 		// this.plantsTasks.belongsTo(this.researchStages,{foreignKey: 'research_stage_id'});
 	}
@@ -990,28 +1052,24 @@ class Plants {
 			}
 
 
-			if(plantSet.species){
-				dbSet.species = plantSet.species; 
-			}
-
-			if(plantSet.genus){
-				dbSet.genus = plantSet.genus; 
-			}
-
 			if(plantSet.family){
 				dbSet.family = plantSet.family; 
 			}
 
-			if(plantSet.edibleRating){
-				dbSet.edible_rating = plantSet.edibleRating; 
+			if(plantSet.edibleUse){
+				dbSet.edible_use = plantSet.edibleUse; 
 			}
 
 			if(plantSet.edibleParts){
 				dbSet.edible_parts = plantSet.edibleParts; 
 			}
 
-			if(plantSet.status){
-				dbSet.status = plantSet.status; 
+			if(plantSet.remarks){
+				dbSet.remarks = plantSet.remarks; 
+			}
+
+			if(plantSet.comment){
+				dbSet.comment = plantSet.comment; 
 			}
 			
 			await this.plants.update(dbSet, {
@@ -1047,7 +1105,7 @@ class Plants {
 					["source_database","sourceDatabase"],
 					["source_database_id","sourceDatabaseId"],
 					["edible_parts","edibleParts"],
-					['editable_use','editableUse'],
+					['edible_use','edibleUse'],
 					['remarks','remarks'],
 					['comment','comment'],
 					["status","currentStatus"],
@@ -1056,16 +1114,15 @@ class Plants {
 					['updated_by', 'updatedBy'],
 					['updated_at', 'updatedAt'],    
 
-					["updated_at","plantLocation"], // replace updated_at with original names when name would available 
-					["updated_at","plantPart"], // replace updated_at with original names when name would available
-					["updated_at","foodGroup"], // replace updated_at with original names when name would available
-
-					[Sequelize.col('statusTable.name'),'currentStatusName'],
 				],
 				include: [{
-					model: this.status,
-					as:"statusTable",
-					attributes:[],
+					model: this.plantsImages,
+					as:"plantsImages",
+					attributes:[
+						["file_name","fileName"],
+						["file_path","filePath"],
+						["default","default"],
+					],
 					required:false
 				}],
 				where: { id: plantId }
@@ -1539,6 +1596,32 @@ class Plants {
 			};
 
 			let plantWhereCondition :{ [k: string]: any } = {}
+			let conditionCheck = false;
+
+			if(request.body.searchColumnList && request.body.searchString){
+				let tempArSet = []
+				request.body.searchColumnList.forEach( columnName => {
+					
+					let tempData:{ [k: string]: any } = {}
+					if(columnName == "commonName"){
+						tempData.name= { 
+							[Op.like]: "%"+request.body.searchString+"%"
+						};
+					}
+					if(columnName == "scientificName"){
+						tempData.scientific_name= { 
+							[Op.like]: "%"+request.body.searchString+"%"
+						};
+					}
+					if(Object.keys(tempData).length)
+						tempArSet.push(tempData);
+				})
+				if(tempArSet.length){
+					conditionCheck=true;
+					plantWhereCondition = { [Op.or] : tempArSet};
+				}
+			}
+			
 
 			if(request.body.sourceDatabase){
 					plantWhereCondition.source_database= request.body.sourceDatabase
@@ -1548,7 +1631,8 @@ class Plants {
 					plantWhereCondition.status= request.body.currentStatus
 			}
 
-			if(!_.isEmpty(plantWhereCondition)){				
+
+			if(Object.keys(plantWhereCondition).length || conditionCheck){				
 				condition.where = plantWhereCondition;
 			}
 
@@ -1572,31 +1656,37 @@ class Plants {
 
 			if(request.body.dueDate){
 				request.body.dueDate = request.body.dueDate.split("-");
-				if(request.body.dueDate[0]){
-					whereCondition['Op.gte'] = {due_date : request.body.dueDate[0]};
-				}
-				if(request.body.dueDateTo[1]){
-					whereCondition['Op.lte'] = {due_date : request.body.dueDate[1]};
+				if(request.body.dueDate[0] && request.body.dueDate[1]){
+					whereCondition.due_date =  {
+						[Op.between] : [
+							moment(new Date(+request.body.dueDate[0])).format("YYYY-MM-DD HH:mm:ss"),
+							moment(new Date(+request.body.dueDate[1])).format("YYYY-MM-DD HH:mm:ss")
+						]
+					};
 				}
 			}
 
 			if(request.body.assignedPeriod){
 				request.body.assignedPeriod = request.body.assignedPeriod.split("-");
-				if(request.body.assignedPeriod[0]){
-					whereCondition['Op.gte'] =  {created_at : moment(request.body.assignedPeriod[0]). format("YYYY-MM-DD HH:mm:ss")};
-				}
-				if(request.body.assignedPeriod[1]){
-					whereCondition['Op.lte'] = {created_at : moment(request.body.assignedPeriod[1]). format("YYYY-MM-DD HH:mm:ss")};
+				if(request.body.assignedPeriod[0] && request.body.assignedPeriod[1]){
+					whereCondition.created_at =  {
+						[Op.between] : [
+							moment(new Date(+request.body.assignedPeriod[0])).format("YYYY-MM-DD HH:mm:ss"),
+							moment(new Date(+request.body.assignedPeriod[1])).format("YYYY-MM-DD HH:mm:ss")
+						]
+					};
 				}
 			}
 				
 			if(request.body.lastUpdatedPeriod){
 				request.body.lastUpdatedPeriod = request.body.lastUpdatedPeriod.split("-");
-				if(request.body.lastUpdatedPeriod[0]){
-					whereCondition['Op.gte'] = {updated_at : moment(request.body.lastUpdatedPeriod[0]). format("YYYY-MM-DD HH:mm:ss")};
-				}
-				if(request.body.lastUpdatedPeriod[1]){
-					whereCondition['Op.lte'] = {updated_at : moment(request.body.lastUpdatedPeriod[1]). format("YYYY-MM-DD HH:mm:ss")};
+				if(request.body.lastUpdatedPeriod[0] && request.body.lastUpdatedPeriod[1]){
+					whereCondition.updated_at =  {
+						[Op.between] : [
+							moment(new Date(+request.body.lastUpdatedPeriod[0])).format("YYYY-MM-DD HH:mm:ss"),
+							moment(new Date(+request.body.lastUpdatedPeriod[1])).format("YYYY-MM-DD HH:mm:ss")
+						]
+					};
 				}
 			}
 
@@ -1604,7 +1694,8 @@ class Plants {
 			if(!_.isEmpty(whereCondition)){				
 				condition.include[0].where = whereCondition;
 			}
-			
+			// console.log("condition ==>",JSON.stringify(condition));
+
 			let plantsData = await this.plants.findAll(condition);
 			let plantsCount = await this.plants.count();
 			
@@ -1613,7 +1704,7 @@ class Plants {
 
 			let tempData:{ [k: string]: any } = {}
 			tempData.page = page;
-			tempData.totalRowCount = plantsCount;
+			tempData.TotalResultCount = plantsCount;
 			tempData.rowList = [];
 
 			plantsData.forEach(dataSet => {
@@ -1633,18 +1724,18 @@ class Plants {
 					
 				data.assignedTo = {
 					label: userObj[dataSet.assignedTo] ? (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " "+userObj[dataSet.assignedTo].last_name:"") : null,
-					date: moment(dataSet.taskCreatedAt).format("X"),
+					date: dataSet.taskCreatedAt ? moment(dataSet.taskCreatedAt).format("X") : dataSet.taskCreatedAt,
 					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image? userObj[dataSet.assignedTo].profile_image : null,
 				}
 
 				data.lastUpdatedBy = {
 					label: userObj[dataSet.taskUpdatedAt] ? (userObj[dataSet.taskUpdatedAt].first_name) + (userObj[dataSet.taskUpdatedAt].last_name ? " "+userObj[dataSet.taskUpdatedAt].last_name:"") : null,
-					date: moment(dataSet.taskUpdatedAt).format("X"),
+					date: dataSet.taskUpdatedAt ? moment(dataSet.taskUpdatedAt).format("X") : dataSet.taskUpdatedAt,
 					avatar: userObj[dataSet.taskUpdatedAt] && userObj[dataSet.taskUpdatedAt].profile_image? userObj[dataSet.taskUpdatedAt].profile_image : null,
 				}
 
 				data.dueDate = {
-					label: moment(dataSet.dueDate).format("X")
+					label: dataSet.dueDate ? moment(dataSet.dueDate).format("X") : dataSet.dueDate
 				}
 
 				data.sourceDatabase = {
@@ -1832,7 +1923,7 @@ class Plants {
 				explanation: functionalitiesData.explanation,
 				bio_active_compounds: functionalitiesData.bioActiveCompounds,
 				comment: functionalitiesData.comment,
-				editable_parts: functionalitiesData.editableParts,
+				edible_parts: functionalitiesData.edibleParts,
 				source: functionalitiesData.source,
 				source_id: functionalitiesData.sourceId,
 				source_link: functionalitiesData.sourceLink,
@@ -1904,8 +1995,8 @@ class Plants {
 				dbSet.source_link = functionalitiesData.sourceLink; 
 			}
 
-			if(functionalitiesData.editableParts){
-				dbSet.editable_parts = functionalitiesData.editableParts; 
+			if(functionalitiesData.edibleParts){
+				dbSet.edible_parts = functionalitiesData.edibleParts; 
 			}
 			
 			await this.plantsFunctionalities.update(dbSet, {
@@ -1924,21 +2015,95 @@ class Plants {
 		}
 	}
 
-	public async getPlantFunctionalities(plantId: number, callback: Function): Promise<any>{
+	public async getPlantFunctionalities(plantId: number,request: Request, callback: Function): Promise<any>{
 		try {
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
 
 			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
-				where:{'plant_id':plantId}
+				attributes: [
+					"id",
+					"bio_active_compounds",
+					"comment",
+					"explanation",
+					"functionality_id",
+					"plant_part_id",
+					"source_id",
+					"source",
+					"source_link",
+					[Sequelize.col("plantsParts.name"),"plant_part_name"],  
+					[Sequelize.col("functionalities.name"),"plant_functionalities_name"]  
+				],
+				include: [{
+					model: this.plantsParts,
+					as:"plantsParts",
+					attributes:[],
+					required:false
+				},{
+					model: this.functionalities,
+					as:"functionalities",
+					attributes:[],
+					required:false
+				}],
+				where:{'plant_id':plantId},
+				offset: offset,
+				limit: parseInt(limit),
+				order:[
+					["id", "DESC"]
+				]
 			});
 
 			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page= page;
+			dataSet.totalResultCount= await this.plantsFunctionalities.count({
+				where:{'plant_id':plantId}
+			});
+			dataSet.rowList = [];
 			if(Object.keys(plantsFunctionalities).length){
 				plantsFunctionalities.forEach(data => {
-					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
-					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;		
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.bioActiveCompounds = {
+						label: data.bio_active_compounds
+					}
+
+					tempData.comment = {
+						label: data.comment
+					}
+
+					tempData.explanation = {
+						label: data.explanation
+					}
+
+					tempData.functionality = {
+						id: data.functionality_id,
+						label:data.plant_functionalities_name
+					}
+					
+					tempData.plantPart = {
+						id: data.plant_part_id,
+						label:data.plant_part_name
+					}
+
+					tempData.source = {
+						id: data.source_id,
+						label: data.source
+					}
+
+					tempData.sourceLink = {
+						label: data.source_link
+					}
+					
+					dataSet.rowList.push({
+						id: data.id,
+						data:tempData
+					});
 				})
 			}
-			return callback(false, plantsFunctionalities)
+			return callback(false, dataSet)
 
 		} catch (error) {
 			console.log(error);
