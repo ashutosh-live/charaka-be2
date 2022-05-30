@@ -9,7 +9,7 @@ class AuthValidation {
 
 	public registration(){
 		return [
-			body("firstName").matches(/^[a-zA-Z]{1,20}$/).trim().withMessage("First name has not empty and non-alphanumeric characters."),
+			body("firstName").matches(/^[a-zA-Z ]{1,20}$/).trim().withMessage("First name has not empty and non-alphanumeric characters."),
 			body("email").isEmail().withMessage("Email must be a valid email address.").custom((value) => {
 					return new Promise(function(resolve, reject) {
 						userModel.emailIsExist(value,false,function(error,data){							
@@ -97,7 +97,7 @@ class AuthValidation {
 		return [
 			body("currentPassword").custom((password,{req}) => {		
 				return new Promise(function(resolve, reject) {
-					let userId: number = parseInt(req.body.headerUser.id) || 0;
+					let userId: number = parseInt(req.headers.userId) || 0;
 					userModel.passwordIsExist({userId,password},function(error,code){
 						if (error) {
 							reject(responseCode[code].msg);
@@ -127,8 +127,8 @@ class AuthValidation {
 
 	public editProfile(){
 		return [
-			body("firstName").optional().matches(/^[a-zA-Z]{1,20}$/).trim().withMessage("First name has not empty and non-alphanumeric characters."),
-			body("lastName").optional().matches(/^[a-zA-Z]{1,20}$/).trim().withMessage("Last name has not empty and non-alphanumeric characters."),
+			body("firstName").optional().matches(/^[a-zA-Z ]{1,20}$/).trim().withMessage("First name has not empty and non-alphanumeric characters."),
+			body("lastName").optional().matches(/^[a-zA-Z ]{1,20}$/).trim().withMessage("Last name has not empty and non-alphanumeric characters."),
 			body("phone").optional().isLength({ min: 5, max:13 }).isNumeric().trim().withMessage("Phone number should be numeric."),
 			body("address").optional().isLength({ min: 5, max:250 }).trim().withMessage("Address length should be more than 5 character and less than 220 character."),
 			body("firstName").escape(),
