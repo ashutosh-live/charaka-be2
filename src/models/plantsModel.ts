@@ -2301,12 +2301,25 @@ class Plants {
 		try {
 
 			let plantsImages = await this.plantsImages.findAll({
+				attributes:[
+					"id",
+					["plant_id","plantId"],
+					["file_name","fileName"],
+					["file_path","filePath"],
+					["default","default"],
+					["status","status"],
+					["created_at","createdAt"],
+					["created_by","createdBy"],
+					["updated_at","updatedAt"],
+					["updated_by","updatedBy"]
+				],
 				where:{'plant_id':plantId, 'status':statusId}
 			});
 
 			plantsImages = JSON.parse(JSON.stringify(plantsImages));
 			if(Object.keys(plantsImages).length){
 				plantsImages.forEach(data => {
+					
 					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
 					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;		
 				})
