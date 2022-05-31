@@ -20,7 +20,7 @@ class Products {
         this.router.post("/add-image/:productId",upload.any(),this.productsController.addImageProduct());
         this.router.delete("/product-images",this.productsController.deleteImageProduct());
         this.router.get("/detail/:productId", this.productsController.productDetail());
-        this.router.put("/update-default_image/:productId",this.productsController.updateDefaultImage());
+        this.router.put("/update-default-image/:productId",this.productsController.updateDefaultImage());
         return this.router;
     }
 }

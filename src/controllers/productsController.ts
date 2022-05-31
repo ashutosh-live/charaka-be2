@@ -103,7 +103,7 @@ class ProductsController {
                                             files.push({
                                                 "user_product_id": productObj.id,
                                                 "photo_path": name,
-                                                "default_image": request.files[index].fieldname === 'Default_image' ? true : false,
+                                                "default_image": request.files[index].fieldname === 'default_image' ? true : false,
                                                 "status": 1,
                                                 "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                                             });
@@ -599,7 +599,7 @@ class ProductsController {
     
     /**
      * @swagger
-     * /products/update-default_image/{productId}:
+     * /products/update-default-image/{productId}:
      *   put:
      *     tags:
      *       - ProductsController
