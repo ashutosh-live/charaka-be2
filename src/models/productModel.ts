@@ -83,7 +83,7 @@ class productModel {
         }
     }
 
-    public async saveFileData(files: any, callback: Function) {
+    public async saveFileData(files: Array<any>, callback: Function) {
         try {
             const filesData = await this.productPhoto.bulkCreate(files);
             return callback(null, filesData);

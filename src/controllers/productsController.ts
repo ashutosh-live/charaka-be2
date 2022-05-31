@@ -557,20 +557,34 @@ class ProductsController {
                                     files.push({
                                         "user_product_id": productId,
                                         "photo_path": name,
-                                        "default_image": request.files[index].fieldname === 'Default_image' ? true : false,
+                                        "default_image": request.files[index].fieldname === 'default_image' ? true : false,
                                         "status": 1,
                                         "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                         
                                     });
+
                                 });
 
-                                productModel.saveFileData(files, function (error: boolean) {
-
+                                productModel.saveFileData(files, function (error: boolean, filesData: Array<any>) {
                                     if (!error) {
-                                        return apiResponse.successResponseWithData(response, "PRODUCT0008",files);
+                                        let newDefaultImageObj = files.find(x => x.default_image);
+                                        if(newDefaultImageObj) {
+                                            let newSavedDefaultImageObj = filesData.find(x => x.photo_path === newDefaultImageObj.photo_path);
+                                            productModel.updateDefaultImage(parseInt(productId), newSavedDefaultImageObj.id, function (error: boolean) {
+                                                if (!error) {
+                                                    return apiResponse.successResponseWithData(response, "PRODUCT0008", filesData);
+                                                }
+                                                return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
+                                            });
+                                            // return apiResponse.successResponseWithData(response, "PRODUCT0008",filesData);
+                                        } else {
+                                            return apiResponse.successResponseWithData(response, "PRODUCT0008", filesData);
+                                        }
+                                    } else {
+                                        return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
                                     }
         
-                                    return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
+                                    
                                 });
                             }
                         });
