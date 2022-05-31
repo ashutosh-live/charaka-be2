@@ -420,7 +420,23 @@ class productModel {
             let check = false;
 
             let productData = await this.product.findOne({
-                where: { id: productId }
+                where: { id: productId },
+                include: [
+                    {
+                        model: this.productAdditives,
+                        as: 'product_additives',
+                        include: [
+                            {
+                                model: this.additives,
+                                as: 'additive'
+                            },
+                            {
+                                model: this.functionalities,
+                                as: 'functionalities'
+                            }
+                        ]
+                    },
+                ]
             });
 
             productData = JSON.parse(JSON.stringify(productData));
