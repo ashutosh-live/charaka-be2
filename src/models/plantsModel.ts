@@ -983,11 +983,11 @@ class Plants {
 		this.plants.hasMany(this.plantsImages,{as:'plantsImages',foreignKey: 'plant_id'});
 		this.plantsImages.belongsTo(this.plants,{foreignKey: 'id'});
 
-		this.plantsParts.hasOne(this.plantsFunctionalities,{as:'plantsFunctionalities1',foreignKey: 'plant_part_id'});
-		this.plantsFunctionalities.belongsTo(this.plantsParts,{as:'plantsParts',foreignKey: 'id'});
+		this.plantsFunctionalities.hasOne(this.plantsParts,{as:'plantsParts',foreignKey: 'id',sourceKey:'plant_part_id'});
+		this.plantsParts.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities1',foreignKey: 'plant_part_id',targetKey: 'plant_part_id'});
 
-		this.functionalities.hasOne(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'functionality_id'});
-		this.plantsFunctionalities.belongsTo(this.functionalities,{as:'functionalities',foreignKey: 'id'});
+		this.plantsFunctionalities.hasOne(this.functionalities,{as:'functionalities',foreignKey: 'id', sourceKey:'functionality_id'});
+		this.functionalities.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'functionality_id', targetKey: 'functionality_id'});
 
 
 		// this.researchStages.hasMany(this.plantsTasks,{foreignKey: 'research_stage_id'});
@@ -1530,6 +1530,38 @@ class Plants {
 			let offset = 0 + (page - 1) * limit
 			let condition: { [k: string]: any } = {};
 
+			let sortingSet = ["id", "DESC"];
+			if(request.body.sortKey && request.body.sortOrder){
+				if(request.body.sortKey == "commonName"){
+					sortingSet = ["name", request.body.sortOrder];
+				}
+
+				if(request.body.sortKey == "scientificName"){
+					sortingSet = ["scientific_name", request.body.sortOrder];
+				}
+
+				if(request.body.sortKey == "currentStatus"){
+					sortingSet = ["current_status", request.body.sortOrder];
+				}
+
+				if(request.body.sortKey == "sourceDatabase"){
+					sortingSet = ["source_database", request.body.sortOrder];
+				}
+
+				if(request.body.sortKey == "assignedTo"){
+					sortingSet = ["plants_task.assigned_to", request.body.sortOrder];
+				}
+
+				if(request.body.sortKey == "lastUpdatedBy"){
+					sortingSet = ["plants_task.updated_by", request.body.sortOrder];
+				}
+
+				if(request.body.sortKey == "dueDate"){
+					sortingSet = ["plants_task.due_date", request.body.sortOrder];
+				}
+
+			}
+
 			let usersDetail = await this.users.findAll({ 
 				attributes: [
 					'id',
@@ -1591,7 +1623,7 @@ class Plants {
 				offset: offset,
 				limit: parseInt(limit),
 				order:[
-					["id", "DESC"]
+					sortingSet
 				]
 			};
 
@@ -1697,14 +1729,20 @@ class Plants {
 			// console.log("condition ==>",JSON.stringify(condition));
 
 			let plantsData = await this.plants.findAll(condition);
-			let plantsCount = await this.plants.count();
+
+			delete condition.attributes;
+			delete condition.offset;
+			delete condition.limit;
+			delete condition.order;
+
+			let plantsCount = await this.plants.count(condition);
 			
 			plantsData = JSON.parse(JSON.stringify(plantsData));
 			// console.log("plantsData ==>",plantsData);
 
 			let tempData:{ [k: string]: any } = {}
 			tempData.page = page;
-			tempData.TotalResultCount = plantsCount;
+			tempData.totalResultCount = plantsCount;
 			tempData.rowList = [];
 
 			plantsData.forEach(dataSet => {
@@ -1735,7 +1773,7 @@ class Plants {
 				}
 
 				data.dueDate = {
-					label: dataSet.dueDate ? moment(dataSet.dueDate).format("X") : dataSet.dueDate
+					date: dataSet.dueDate ? moment(dataSet.dueDate).format("X") : dataSet.dueDate
 				}
 
 				data.sourceDatabase = {

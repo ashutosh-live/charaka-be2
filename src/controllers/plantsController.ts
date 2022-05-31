@@ -750,6 +750,10 @@ class PlantsController {
      *               type: string
      *             sourceDatabase:
      *               type: string
+     *             sortKey:
+     *               type: string
+     *             sortOrder:
+     *               type: string
      *             page:
      *               type: number
      *             limit:
