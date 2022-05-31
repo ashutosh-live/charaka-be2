@@ -532,6 +532,18 @@ const responseCode = {
     'PRODUCT0020': {
         code: 'PRODUCT0020',
         msg: 'Product details fetched Successfully.'
+    },
+    'PRODUCT0021': {
+        code: 'PRODUCT0021',
+        msg: 'Product Ingredients list display Successfully.'
+    },
+    'PRODUCT0022': {
+        code: 'PRODUCT0022',
+        msg: 'Product Ingredient updated Successfully.'
+    },
+    'PRODUCT0023': {
+        code: 'PRODUCT0023',
+        msg: 'Product Ingredient deleted Successfully.'
     }
 };
 

@@ -574,7 +574,191 @@ class ProductsController {
             }
         ]
     }
-    
+
+    /**
+     * @swagger
+     * /products/{productId}/add-bulk-product-additives:
+     *   post:
+     *     tags:
+     *       - ProductsController
+     *     summary: Add Bulk Product Additives
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - in: body
+     *         name: product additives
+     *         schema:
+     *           type: array
+     *           items:
+     *             type: string
+     *           example: ["str1", "str2", "str3"]
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Add Bulk Product Additives
+     *     responses:
+     *       200:
+     *         description: Product Additives display Successfully.
+     *
+     */
+
+    public searchBulkAddProductAdditives(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.searchAndAddBulkProductAdditives(parseInt(request.params.productId), request.body, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+    /**
+     * @swagger
+     * /products/{productId}/edit-product-additive/{productAdditiveId}:
+     *   put:
+     *     tags:
+     *       - ProductsController
+     *     summary: Update Product Additive
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - in: path
+     *         name: productAdditiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product additive ID
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - additive_name
+     *           properties:
+     *             additive_name:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Update Product Additive
+     *     responses:
+     *       200:
+     *         description: Product Additives updated Successfully.
+     *
+     */
+
+    public updateProductAdditive(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let productAdditiveData = {
+                            id: parseInt(request.params.productAdditiveId),
+                            user_product_id: parseInt(request.params.productId),
+                            additive_name: request.body.additive_name ? request.body.additive_name : null,
+                        }
+                        productModel.editProductAdditive(productAdditiveData, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+    /**
+     * @swagger
+     * /products/{productId}/delete-product-additive/{productAdditiveId}:
+     *   delete:
+     *     tags:
+     *       - ProductsController
+     *     summary: Delete product additive by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - in: path
+     *         name: productAdditiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product additive ID
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Delete product additive by product additive ID
+     *     responses:
+     *       200:
+     *         description: Product Additive Deleted Successfully.
+     * 
+     */
+
+    public deleteProductAdditive(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.deleteProductAdditive(parseInt(request.params.productId), parseInt(request.params.productAdditiveId), function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 }
 
 
