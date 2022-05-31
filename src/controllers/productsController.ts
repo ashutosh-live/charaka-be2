@@ -103,7 +103,7 @@ class ProductsController {
                                             files.push({
                                                 "user_product_id": productObj.id,
                                                 "photo_path": name,
-                                                "default_image": request.files[index].filedname === 'default_image',
+                                                "default_image": request.files[index].fieldname === 'Default_image' ? true : false,
                                                 "status": 1,
                                                 "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                                             });
@@ -557,7 +557,7 @@ class ProductsController {
                                     files.push({
                                         "user_product_id": productId,
                                         "photo_path": name,
-                                        "default_image": request.files[index].filedname === 'default_image',
+                                        "default_image": request.files[index].fieldname === 'Default_image' ? true : false,
                                         "status": 1,
                                         "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                         
