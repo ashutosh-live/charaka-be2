@@ -243,7 +243,7 @@ class productModel {
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
 
-        this.product.hasMany(this.productAdditives, { as: 'product_additives', foreignKey: 'user_product_id' });
+        this.product.hasMany(this.productAdditives, { foreignKey: 'user_product_id', as: 'product_additives' });
         this.productAdditives.belongsTo(this.product, { foreignKey: 'id' });
 
         this.additives.hasMany(this.productAdditives, { as: 'additive', foreignKey: 'additive_id' });
@@ -351,7 +351,7 @@ class productModel {
         }
     }
 
-    public async deleteProduct(productId: number, callback: Function): Promise<any> {
+    public async deleteProduct(user_id: number, productId: number, callback: Function): Promise<any> {
         try {
             let check = false;
             const presentDateTime = new Date();
@@ -361,14 +361,15 @@ class productModel {
                 check = true;
                 return callback(check, null, "GEN0009");
             } else {
-                await this.product.update({ deleted_at: presentDateTime }, {
-                    where: { 'id': productId }
+                const deleteProduct = await this.product.update({ deleted_at: presentDateTime }, {
+                    where: { id: productId, user_id }
                 });
-                const deleteProductImage = await this.deleteImageProduct(productId, function (err: any, data: any) { });
+                check = !deleteProduct?.includes(1);
+                const deleteProductImage = await this.deleteImageProduct(productId, callback);
                 if (deleteProductImage) {
                     return callback(check, deleteProductImage, "PRODUCT0013");
                 }
-                return callback(check, {}, "PRODUCT0015");
+                return callback(check, {}, !check ? "PRODUCT0015" : "PRODUCT0007");
             }
         } catch (error) {
             return callback(true, null, "GEN0004");
@@ -399,32 +400,35 @@ class productModel {
                 productObj.status = product.status;
             }
 
-            await this.product.update(productObj, {
+            const updateProduct = await this.product.update(productObj, {
                 where: {
                     id: product.productId,
+                    user_id: product.user_id
                 }
             });
-
-
-            return callback(error, product.productId);
-
+            error = !updateProduct?.includes(1);
+            return callback(error, product.productId, !error ? "PRODUCT0018" : "PRODUCT0007");
         } catch (error) {
-            console.log(error);
-
-            return callback(true, error)
+            return callback(true, null, "GEN0004");
         }
     }
 
-    public async getproductDetail(productId: number, callback: Function): Promise<any> {
+    public async getproductDetail(user_id: number, productId: number, callback: Function): Promise<any> {
         try {
             let check = false;
 
             let productData = await this.product.findOne({
-                where: { id: productId },
+                where: { id: productId, user_id },
                 include: [
                     {
                         model: this.productAdditives,
                         as: 'product_additives',
+                        required: false,
+                        where: {
+                            deleted_at: {
+                                [Op.is]: null
+                            }
+                        },
                         include: [
                             {
                                 model: this.additives,
@@ -436,64 +440,50 @@ class productModel {
                             }
                         ]
                     },
+                    {
+                        model: this.productPhoto,
+                        as: "product_photos"
+                    }
                 ]
             });
-
+            check = !productData;
             productData = JSON.parse(JSON.stringify(productData));
 
-            if (productData === null) {
-                check = true;
-            }
-            else {
-                const getProductPhotosQuery = {
-                    where: {
-                        [Op.and]: [{
-                            user_product_id: productId,
-                            deleted_at: {
-                                [Op.is]: null
-                            }
-                        }]
-                    }
-                };
-                let productPhotosData = await this.productPhoto.findAll(getProductPhotosQuery);
-                productPhotosData = JSON.parse(JSON.stringify(productPhotosData));
-                productData["product_photos"] = productPhotosData;
-            }
-            return callback(check, productData, productData ? "PRODUCT0020" : "PRODUCT0007")
-
-
+            return callback(check, productData, !check ? "PRODUCT0020" : "PRODUCT0007");
         } catch (error) {
-            console.log(error);
-
             return callback(true, null, "GEN0004")
         }
     }
 
+    private async findBulkProductAdditivesUsingArray(productId: number, additivesArray: string[]): Promise<any> {
+        return await this.productAdditives.findAll({
+            where: {
+                [Op.and]: [{
+                    user_product_id: productId,
+                    additive_name: {
+                        [Op.in]: additivesArray
+                    },
+                    deleted_at: {
+                        [Op.is]: null
+                    }
+                }]
+            },
+            include: [
+                {
+                    model: this.additives,
+                    as: 'additive'
+                },
+                {
+                    model: this.functionalities,
+                    as: 'functionalities'
+                }
+            ]
+        });
+    }
+
     public async searchAndAddBulkProductAdditives(productId: number, additivesArray: string[], callback: Function): Promise<any> {
         try {
-            const SearchedProductAdditives = await this.productAdditives.findAll({
-                where: {
-                    [Op.and]: [{
-                        user_product_id: productId,
-                        additive_name: {
-                            [Op.in]: additivesArray
-                        },
-                        deleted_at: {
-                            [Op.is]: null
-                        }
-                    }]
-                },
-                include: [
-                    {
-                        model: this.additives,
-                        as: 'additive'
-                    },
-                    {
-                        model: this.functionalities,
-                        as: 'functionalities'
-                    }
-                ]
-            });
+            const SearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, additivesArray);
             const SearchedAdditives = await this.additives.findAll({
                 where: {
                     name: {
@@ -523,33 +513,9 @@ class productModel {
                 let InsertBulkNotSearchedProductAdditives: any = [...FilterExistInDatabse, ...FilterNotExistInDatabse];
 
                 await this.productAdditives.bulkCreate(InsertBulkNotSearchedProductAdditives);
-                const NotSearchedProductAdditives = await this.productAdditives.findAll({
-                    where: {
-                        [Op.and]: [{
-                            user_product_id: productId,
-                            additive_name: {
-                                [Op.in]: CheckNotSearchedAdditives
-                            },
-                            deleted_at: {
-                                [Op.is]: null
-                            }
-                        }]
-                    },
-                    include: [
-                        {
-                            model: this.additives,
-                            as: 'additive'
-                        },
-                        {
-                            model: this.functionalities,
-                            as: 'functionalities'
-                        }
-                    ]
-                })
-
+                const NotSearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, CheckNotSearchedAdditives);
                 return callback(false, { SearchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
-            }
-            else {
+            } else {
                 return callback(false, { SearchedProductAdditives, NotSearchedProductAdditives: [] }, "PRODUCT0021");
             }
         } catch (error) {

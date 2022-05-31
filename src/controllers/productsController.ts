@@ -278,7 +278,8 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        productModel.deleteProduct(parseInt(request.params.productId), function (error: boolean, data: any, code: string) {
+                        const user_id = +request.headers.userId;
+                        productModel.deleteProduct(user_id, parseInt(request.params.productId), function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -360,15 +361,12 @@ class ProductsController {
                             updatedBy: request.headers.userId,
                             updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         }
-                        console.log(productData);
-
-                            productModel.editProduct(productData, function (error: boolean,data: any) {
-
-                                if (!error) {
-                                    return apiResponse.successResponseWithData(response, "PRODUCT0018",data);
-                                }
-        
-                                return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
+                        productModel.editProduct(productData, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
                             })
                         };
                     
@@ -467,7 +465,8 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        productModel.getproductDetail(parseInt(request.params.productId), function (error, data,code) {
+                        const user_id = +request.headers.userId;
+                        productModel.getproductDetail(user_id, parseInt(request.params.productId), function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
