@@ -750,6 +750,10 @@ class PlantsController {
      *               type: string
      *             sourceDatabase:
      *               type: string
+     *             sortKey:
+     *               type: string
+     *             sortOrder:
+     *               type: string
      *             page:
      *               type: number
      *             limit:
@@ -1758,11 +1762,30 @@ class PlantsController {
      *       - in: formData
      *         name: images2
      *         type: file
-     *         required: true
      *       - in: formData
      *         name: images3
      *         type: file
-     *         required: true
+     *       - in: formData
+     *         name: images4
+     *         type: file
+     *       - in: formData
+     *         name: images5
+     *         type: file
+     *       - in: formData
+     *         name: images6
+     *         type: file
+     *       - in: formData
+     *         name: images7
+     *         type: file
+     *       - in: formData
+     *         name: images8
+     *         type: file
+     *       - in: formData
+     *         name: images9
+     *         type: file
+     *       - in: formData
+     *         name: images10
+     *         type: file
      *       - name: token
      *         in: header
      *         type: string
@@ -1796,9 +1819,9 @@ class PlantsController {
                                 s3.uploadFilesS3('plants/images', 'uploadPlantDocs/original', subFolderName, plantId, function (err, docName) {
                                    if(err){
                                      return apiResponse.ErrorResponse(response, "PLANT0018");
-
                                    }else{
                                     let files = [];
+                                    let responseData = [];
                                         docName.forEach(function (name, index) {
                                             files.push({
                                                 "plant_id": request.params.plantId,
@@ -1808,12 +1831,20 @@ class PlantsController {
                                                 "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
                                                 "created_by": request.headers.userId  || 0,
                                             });
+                                            responseData.push({
+                                                "plantId": request.params.plantId,
+                                                "fileName": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
+                                                "filePath": name,
+                                                "status": 1,
+                                                "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
+                                                "createdBy": request.headers.userId  || 0,
+                                            });
                                         });
-
+                                        
                                         plantsModel.saveFileData(files, function (error: boolean) {
 
                                             if (!error) {
-                                                return apiResponse.successResponseWithData(response, "PLANT0016",files);
+                                                return apiResponse.successResponseWithData(response, "PLANT0016",responseData);
                                             }
                 
                                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
