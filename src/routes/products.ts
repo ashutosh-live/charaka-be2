@@ -22,6 +22,9 @@ class Products {
         this.router.get("/detail/:productId", this.productsController.productDetail());
         this.router.put("/update-default-image/:productId",this.productsController.updateDefaultImage());
         this.router.put("/status/:productId",this.productsController.updateStatusForCompleteProduct());
+        this.router.post('/:productId/add-bulk-product-additives', this.productsController.searchBulkAddProductAdditives());
+        this.router.put('/:productId/edit-product-additive/:productAdditiveId', this.productsController.updateProductAdditive());
+        this.router.delete('/:productId/delete-product-additive/:productAdditiveId', this.productsController.deleteProductAdditive());
         return this.router;
     }
 }

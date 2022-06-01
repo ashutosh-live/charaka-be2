@@ -535,13 +535,25 @@ const responseCode = {
     },
     'PRODUCT0021': {
         code: 'PRODUCT0021',
-        msg: 'Product default image updated Successfully.'
+        msg: 'Product Ingredients list display Successfully.'
     },
     'PRODUCT0022': {
         code: 'PRODUCT0022',
-        msg: 'Product status updated Successfully.'
-    }
-};
+        msg: 'Product Ingredient updated Successfully.'
+    },
+    'PRODUCT0023': {
+        code: 'PRODUCT0023',
+        msg: 'Product Ingredient deleted Successfully.'
+    },
+    'PRODUCT0024': {
+        code: 'PRODUCT0024',
+    msg: 'Product default image updated Successfully.'
+},
+'PRODUCT0025': {
+    code: 'PRODUCT0025',
+    msg: 'Product status updated Successfully.'
+}
+}
 
 // add below code for maintain response message formating
 

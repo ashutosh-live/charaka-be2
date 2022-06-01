@@ -140,35 +140,20 @@ class PlantsController {
      *           type: object
      *           required:
      *             - commonName
-     *             - scientificName
-     *             - species
-     *             - genus
-     *             - family
-     *             - edibleRating
-     *             - description
-     *             - edibleParts
-     *             - sourceDatabase
-     *             - sourceDatabaseId
      *           properties:
      *             commonName:
      *               type: string
      *             scientificName:
      *               type: string
-     *             species:
-     *               type: string
-     *             genus:
-     *               type: string
      *             family:
-     *               type: string
-     *             edibleRating:
      *               type: string
      *             remarks:
      *               type: string
      *             edibleParts:
      *               type: string
-     *             sourceDatabase:
+     *             comment:
      *               type: string
-     *             sourceDatabaseId:
+     *             edibleUse:
      *               type: string
      *       - name: token
      *         in: header
@@ -197,15 +182,11 @@ class PlantsController {
                             plantId: parseInt(request.params.plantId),
                             commonName: request.body.commonName?request.body.commonName:null,
                             scientificName: request.body.scientificName?request.body.scientificName:null,
-                            species: request.body.species?request.body.species:null,
-                            genus: request.body.genus?request.body.genus:null,
                             family: request.body.family?request.body.family:null,
-                            edibleRating: request.body.edibleRating?request.body.edibleRating:null,
-                            remarks: request.body.description?request.body.remarks:null,
+                            remarks: request.body.remarks?request.body.remarks:null,
+                            comment: request.body.comment?request.body.comment:null,
                             edibleParts: request.body.edibleParts?request.body.edibleParts:null,
-                            sourceDatabase: request.body.sourceDatabase?request.body.sourceDatabase:null,
-                            sourceDatabaseId: request.body.sourceDatabaseId?request.body.sourceDatabaseId:null,
-                            status: request.body.status?parseInt(request.body.status):null,
+                            edibleUse: request.body.edibleUse?request.body.edibleUse:null,
                             updatedBy: request.headers.userId,
                         };
 
@@ -745,6 +726,12 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
+     *             searchColumnList:
+     *               type: array
+     *               items:
+     *                 type: string
+     *             searchString:
+     *               type: string
      *             currentStatus:
      *               type: number
      *             taskStatus:
@@ -762,6 +749,10 @@ class PlantsController {
      *             dueDate:
      *               type: string
      *             sourceDatabase:
+     *               type: string
+     *             sortKey:
+     *               type: string
+     *             sortOrder:
      *               type: string
      *             page:
      *               type: number
@@ -1191,7 +1182,7 @@ class PlantsController {
      *               type: number
      *             sourceLink:
      *               type: string
-     *             editableParts:
+     *             edibleParts:
      *               type: string
      *       - name: token
      *         in: header
@@ -1222,7 +1213,7 @@ class PlantsController {
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
-                            editableParts:request.body.editableParts? request.body.editableParts: null,
+                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
                             sourceId:request.body.sourceId? request.body.sourceId: null,
                             sourceLink:request.body.sourceLink? request.body.sourceLink: null,
                             source:request.body.source? request.body.source: null,
@@ -1290,7 +1281,7 @@ class PlantsController {
      *               type: number
      *             sourceLink:
      *               type: string
-     *             editableParts:
+     *             edibleParts:
      *               type: string
      *       - name: token
      *         in: header
@@ -1323,7 +1314,7 @@ class PlantsController {
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
-                            editableParts:request.body.editableParts? request.body.editableParts: null,
+                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
                             source:request.body.source? request.body.source: null,
                             sourceId:request.body.sourceId? request.body.sourceId: null,
                             sourceLink:request.body.sourceLink? request.body.sourceLink: null,
@@ -1352,7 +1343,7 @@ class PlantsController {
     /**
      * @swagger
      * /plants/get-functionalities-list/{plantId}:
-     *   get:
+     *   post:
      *     tags:
      *       - PlantsController
      *     summary: Get a plants functionalities list by plant ID
@@ -1362,6 +1353,17 @@ class PlantsController {
      *         schema:
      *           type: integer
      *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -1376,6 +1378,7 @@ class PlantsController {
     public getPlantFunctionalities(): any{
         return [
             authenticateJWT,
+            this.plantsValidation.getPlantFunctionalities(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -1384,7 +1387,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantFunctionalities(parseInt(request.params.plantId), function (error: boolean, data:any) {
+                        plantsModel.getPlantFunctionalities(parseInt(request.params.plantId),request, function (error: boolean, data:any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0013",data);
@@ -1759,11 +1762,30 @@ class PlantsController {
      *       - in: formData
      *         name: images2
      *         type: file
-     *         required: true
      *       - in: formData
      *         name: images3
      *         type: file
-     *         required: true
+     *       - in: formData
+     *         name: images4
+     *         type: file
+     *       - in: formData
+     *         name: images5
+     *         type: file
+     *       - in: formData
+     *         name: images6
+     *         type: file
+     *       - in: formData
+     *         name: images7
+     *         type: file
+     *       - in: formData
+     *         name: images8
+     *         type: file
+     *       - in: formData
+     *         name: images9
+     *         type: file
+     *       - in: formData
+     *         name: images10
+     *         type: file
      *       - name: token
      *         in: header
      *         type: string
@@ -1797,9 +1819,9 @@ class PlantsController {
                                 s3.uploadFilesS3('plants/images', 'uploadPlantDocs/original', subFolderName, plantId, function (err, docName) {
                                    if(err){
                                      return apiResponse.ErrorResponse(response, "PLANT0018");
-
                                    }else{
                                     let files = [];
+                                    let responseData = [];
                                         docName.forEach(function (name, index) {
                                             files.push({
                                                 "plant_id": request.params.plantId,
@@ -1809,12 +1831,20 @@ class PlantsController {
                                                 "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
                                                 "created_by": request.headers.userId  || 0,
                                             });
+                                            responseData.push({
+                                                "plantId": request.params.plantId,
+                                                "fileName": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
+                                                "filePath": name,
+                                                "status": 1,
+                                                "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
+                                                "createdBy": request.headers.userId  || 0,
+                                            });
                                         });
-
+                                        
                                         plantsModel.saveFileData(files, function (error: boolean) {
 
                                             if (!error) {
-                                                return apiResponse.successResponseWithData(response, "PLANT0016",files);
+                                                return apiResponse.successResponseWithData(response, "PLANT0016",responseData);
                                             }
                 
                                             return apiResponse.unauthorizedResponse(response, "PLANT0002");

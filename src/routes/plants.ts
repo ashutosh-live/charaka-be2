@@ -92,8 +92,8 @@ class Plants {
 
         this.router.post("/add-functionalities",this.plantsController.addFunctionalities());
         this.router.put("/update-functionalities/:plantFunctionalitiesId",this.plantsController.updatePlantFunctionalities());
-        this.router.get("/get-functionalities-list/:plantId",this.plantsController.getPlantFunctionalities());
-        this.router.get("/get-functionalities-by-plantpart/:plantId/:plantPartId",this.plantsController.getPlantFunctionalitiesByPlantPartId());
+        this.router.post("/get-functionalities-list/:plantId",this.plantsController.getPlantFunctionalities());
+        this.router.post("/get-functionalities-by-plantpart/:plantId/:plantPartId",this.plantsController.getPlantFunctionalitiesByPlantPartId());
         this.router.get("/get-functionalities-detail/:plantFunctionalitiesId",this.plantsController.getPlantFunctionalitiesDetail());
         this.router.delete("/functionalities/:plantFunctionalitiesId",this.plantsController.deleteFunctionalitiesByid());
         this.router.delete("/functionalities-deleted-by-plantpart/:plantId/:plantPartId",this.plantsController.deleteFunctionalitiesByPlantPartId());
