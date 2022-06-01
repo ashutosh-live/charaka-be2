@@ -271,6 +271,20 @@ class productModel {
             return callback("PRODUCT0009", null);
         }
     };
+
+   public async updateStatusForCompleteProduct(productId: number, callback: Function) {
+        try {
+            const updateStatus = await this.product.update({ status: 3}, {
+                where: {
+                    id: productId,
+                }
+            });
+            return callback(null, updateStatus);
+        } catch (error) {
+            return callback("PRODUCT0009", null);
+        }
+    };
+
     
 }
 

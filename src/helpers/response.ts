@@ -536,6 +536,10 @@ const responseCode = {
     'PRODUCT0021': {
         code: 'PRODUCT0021',
         msg: 'Product default image updated Successfully.'
+    },
+    'PRODUCT0022': {
+        code: 'PRODUCT0022',
+        msg: 'Product status updated Successfully.'
     }
 };
 

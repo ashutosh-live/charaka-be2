@@ -21,6 +21,7 @@ class Products {
         this.router.delete("/product-images",this.productsController.deleteImageProduct());
         this.router.get("/detail/:productId", this.productsController.productDetail());
         this.router.put("/update-default-image/:productId",this.productsController.updateDefaultImage());
+        this.router.put("/status/:productId",this.productsController.updateStatusForCompleteProduct());
         return this.router;
     }
 }

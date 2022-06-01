@@ -663,7 +663,57 @@ class ProductsController {
 
    
     
+ /**
+     * @swagger
+     * /products/status/{productId}:
+     *   put:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *       mark product status as complete
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Update product status as complete successfully.
+     * 
+     */
 
+  public updateStatusForCompleteProduct(): any{
+    return [
+        authenticateJWT,
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+
+                    productModel.updateStatusForCompleteProduct(parseInt(request.params.productId), function (error: boolean) {
+
+                        if (!error) {
+                            return apiResponse.successResponse(response, "PRODUCT0022");
+                        }
+
+                        return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
+                    })
+
+                }
+
+            } catch (err) {
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
    
 
 }
