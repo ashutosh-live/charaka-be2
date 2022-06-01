@@ -178,17 +178,18 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantData = {
+                        let plantData: { [k: string]: any } = {
                             plantId: parseInt(request.params.plantId),
                             commonName: request.body.commonName?request.body.commonName:null,
-                            scientificName: request.body.scientificName?request.body.scientificName:null,
-                            family: request.body.family?request.body.family:null,
-                            remarks: request.body.remarks?request.body.remarks:null,
-                            comment: request.body.comment?request.body.comment:null,
-                            edibleParts: request.body.edibleParts?request.body.edibleParts:null,
-                            edibleUse: request.body.edibleUse?request.body.edibleUse:null,
                             updatedBy: request.headers.userId,
                         };
+
+                        request.body.scientificName !==null ? plantData.scientificName= request.body.scientificName:null;
+                        request.body.family !==null ? plantData.family= request.body.family:null;
+                        request.body.remarks !==null? plantData.remarks= request.body.remarks:null;
+                        request.body.comment !==null? plantData.comment= request.body.comment:null;
+                        request.body.edibleParts !==null? plantData.edibleParts= request.body.edibleParts:null;
+                        request.body.edibleUse !==null ? plantData.edibleUse= request.body.edibleUse:null
 
                         plantsModel.updatePlants(plantData, function (error: boolean,data: any) {
 
