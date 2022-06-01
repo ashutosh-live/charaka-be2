@@ -1034,10 +1034,9 @@ class Plants {
 		}
 	}
 
-	public async updatePlants(plantSet:UpdatePlant, callback: Function): Promise<any> {
+	public async updatePlants(plantSet, callback: Function): Promise<any> {
 		try {
 			let error = false;
-
 			
 			let dbSet: { [k: string]: any } = {
 				updated_by:plantSet.updatedBy
@@ -1047,28 +1046,28 @@ class Plants {
 				dbSet.name = plantSet.commonName; 
 			}
 
-			if(plantSet.scientificName){
+			if(plantSet.scientificName !== null){
 				dbSet.scientific_name = plantSet.scientificName; 
 			}
 
 
-			if(plantSet.family){
+			if(plantSet.family !== null){
 				dbSet.family = plantSet.family; 
 			}
 
-			if(plantSet.edibleUse){
+			if(plantSet.edibleUse !== null){
 				dbSet.edible_use = plantSet.edibleUse; 
 			}
 
-			if(plantSet.edibleParts){
+			if(plantSet.edibleParts !== null){
 				dbSet.edible_parts = plantSet.edibleParts; 
 			}
 
-			if(plantSet.remarks){
+			if(plantSet.remarks !== null){
 				dbSet.remarks = plantSet.remarks; 
 			}
 
-			if(plantSet.comment){
+			if(plantSet.comment !== null){
 				dbSet.comment = plantSet.comment; 
 			}
 			
