@@ -629,6 +629,14 @@ class Additives {
 
 	}
 
+	public getAdditivesModel() {
+		return this.additives;
+	}
+
+	public getAdditivesFunctionalitiesModel() {
+		return this.additivesFunctionalities;
+	}
+
 
 	public async addAdditives(additivesSet:AddAdditives, callback: Function): Promise<any> {
 		try {

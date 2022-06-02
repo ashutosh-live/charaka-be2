@@ -1,12 +1,16 @@
-import { DataTypes, Op, Sequelize } from 'sequelize';
+import { DataTypes, Op } from 'sequelize';
 import db from '../helpers/databaseConfig';
+import * as mailer from "../helpers/mailer";
+import apiResponse from '../helpers/apiResponse';
+import userModel from './userModel';
+import functionalityModel from './functionalityModel';
+import additivesModel from './additivesModel';
+
 class productModel {
     private product;
     private productPhoto;
     private productAdditives;
-    private additives;
-    private additivesFunctionalities;
-    private functionalities;
+    private sharedProduct;
 
     constructor() {
         this.product = db.define("user_product", {
@@ -103,23 +107,20 @@ class productModel {
             timestamps: false
         });
 
-        this.additives = db.define("additives", {
+        this.sharedProduct = db.define("user_shared_products", {
             id: {
                 type: DataTypes.INTEGER,
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true
             },
-            name: {
-                type: DataTypes.STRING,
+            user_product_id: {
+                type: DataTypes.INTEGER,
                 allowNull: false
             },
-            number: {
-                type: DataTypes.STRING,
+            shared_with: {
+                type: DataTypes.INTEGER,
                 allowNull: false
-            },
-            max_level: {
-                type: DataTypes.STRING,
             },
             status: {
                 type: DataTypes.INTEGER,
@@ -130,96 +131,9 @@ class productModel {
                 allowNull: false,
                 defaultValue: DataTypes.NOW
             },
-            created_by: {
-                type: DataTypes.INTEGER,
-                allowNull: false,
-            },
             updated_at: {
                 type: DataTypes.DATE
-            },
-            updated_by: {
-                type: DataTypes.INTEGER,
-            },
-        }, {
-            timestamps: false
-        });
-
-        this.additivesFunctionalities = db.define("additives_functionalities", {
-            id: {
-                type: DataTypes.INTEGER,
-                allowNull: false,
-                autoIncrement: true,
-                primaryKey: true
-            },
-            additive_id: {
-                type: DataTypes.INTEGER,
-                allowNull: false,
-            },
-            functionality_id: {
-                type: DataTypes.INTEGER,
-                defaultValue: 0,
-                allowNull: false,
-            },
-            additive_sub_part: {
-                type: DataTypes.STRING,
-            },
-            status: {
-                type: DataTypes.INTEGER,
-            },
-            created_at: {
-                type: DataTypes.DATE,
-                allowNull: false,
-                defaultValue: DataTypes.NOW
-            },
-            created_by: {
-                type: DataTypes.INTEGER,
-                allowNull: false,
-            },
-            updated_at: {
-                type: DataTypes.DATE,
-                allowNull: false,
-                defaultValue: DataTypes.NOW
-            },
-            updated_by: {
-                type: DataTypes.INTEGER,
-            },
-        }, {
-            timestamps: false
-        });
-
-        this.functionalities = db.define("functionalities", {
-            id: {
-                type: DataTypes.INTEGER,
-                allowNull: false,
-                autoIncrement: true,
-                primaryKey: true
-            },
-            name: {
-                type: DataTypes.STRING,
-                allowNull: false
-            },
-            description: {
-                type: DataTypes.STRING,
-            },
-            status: {
-                type: DataTypes.INTEGER,
-                defaultValue: 0
-            },
-            created_at: {
-                type: DataTypes.DATE,
-                allowNull: false,
-                defaultValue: DataTypes.NOW
-            },
-            created_by: {
-                type: DataTypes.INTEGER,
-                allowNull: false,
-            },
-            updated_at: {
-                type: DataTypes.DATE
-            },
-            updated_by: {
-                type: DataTypes.INTEGER,
-            },
+            }
         }, {
             timestamps: false
         });
@@ -230,16 +144,20 @@ class productModel {
         this.product.hasMany(this.productAdditives, { foreignKey: 'user_product_id', as: 'product_additives' });
         this.productAdditives.belongsTo(this.product, { foreignKey: 'id' });
 
-        this.additives.hasMany(this.productAdditives, { as: 'additive', foreignKey: 'additive_id' });
-        this.productAdditives.belongsTo(this.additives, { foreignKey: 'additive_id' });
+        additivesModel.getAdditivesModel().hasMany(this.productAdditives, { as: 'additive', foreignKey: 'additive_id' });
+        this.productAdditives.belongsTo(additivesModel.getAdditivesModel(), { foreignKey: 'additive_id' });
 
-        this.productAdditives.belongsToMany(this.functionalities, {
-            through: this.additivesFunctionalities,
+        this.productAdditives.belongsToMany(functionalityModel.getFunctionalitiesModel(), {
+            through: additivesModel.getAdditivesFunctionalitiesModel(),
             uniqueKey: 'product_additive_functionalities',
             sourceKey: "additive_id",
             foreignKey: 'additive_id',
             otherKey: 'functionality_id',
         });
+
+        this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id' });
+        this.sharedProduct.belongsTo(userModel.getUserModel(), { foreignKey: 'shared_with' });
+
     }
 
     public async addProduct(product: any, callback: Function) {
@@ -337,6 +255,7 @@ class productModel {
             return callback(check, productsData, "PRODUCT0012")
 
         } catch (error) {
+            console.log(error)
             return callback(true, null, "GEN0004")
         }
     }
@@ -421,11 +340,11 @@ class productModel {
                         },
                         include: [
                             {
-                                model: this.additives,
+                                model: additivesModel.getAdditivesModel(),
                                 as: 'additive'
                             },
                             {
-                                model: this.functionalities,
+                                model: functionalityModel.getFunctionalitiesModel(),
                                 as: 'functionalities'
                             }
                         ]
@@ -460,11 +379,11 @@ class productModel {
             },
             include: [
                 {
-                    model: this.additives,
+                    model: additivesModel.getAdditivesModel(),
                     as: 'additive'
                 },
                 {
-                    model: this.functionalities,
+                    model: functionalityModel.getFunctionalitiesModel(),
                     as: 'functionalities'
                 }
             ]
@@ -474,7 +393,7 @@ class productModel {
     public async searchAndAddBulkProductAdditives(productId: number, additivesArray: string[], callback: Function): Promise<any> {
         try {
             const SearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, additivesArray);
-            const SearchedAdditives = await this.additives.findAll({
+            const SearchedAdditives = await additivesModel.getAdditivesModel().findAll({
                 where: {
                     name: {
                         [Op.in]: additivesArray
@@ -570,9 +489,9 @@ class productModel {
         }
     };
 
-   public async updateStatusForCompleteProduct(productId: number, callback: Function) {
+    public async updateStatusForCompleteProduct(productId: number, callback: Function) {
         try {
-            const updateStatus = await this.product.update({ status: 3}, {
+            const updateStatus = await this.product.update({ status: 3 }, {
                 where: {
                     id: productId,
                 }
@@ -583,6 +502,113 @@ class productModel {
         }
     };
 
+    public async addShareProduct(user_id: number, productId: number, emailsArray: string[], callback: Function): Promise<any> {
+        try {
+            const SharedWith = await this.sharedProduct.findAll({
+                where: {
+                    [Op.and]: [{
+                        user_product_id: productId,
+                        status: {
+                            [Op.ne]: 0
+                        }
+                    }]
+                }
+            });
+            const UserData = await userModel.getUserModel().findAll({
+                where: {
+                    id: {
+                        [Op.ne]: user_id
+                    },
+                    email: {
+                        [Op.in]: emailsArray
+                    }
+                }
+            })
+            const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.dataValues.email.toLowerCase())));
+            const filterExistedUserId = SharedWith.map((obj: any) => obj.dataValues.shared_with);
+            const filterExistedEmails = UserData.filter((obj: any) => filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
+            const FilterEmailSharedWith = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
+            const FilterEmailsExistInDatabse = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => ({
+                user_product_id: productId,
+                shared_with: obj.dataValues.id,
+                status: 1
+            }));
+
+            if (FilterEmailsExistInDatabse.length > 0) {
+                await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_LOCAL_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + '/' + productId}>Product Link</a>`, (error: any, response: any) => {
+                    if (error) {
+                        return apiResponse.validationErrorWithData(response, 'GEN0004', error);
+                    } else {
+                        return apiResponse.successResponseWithData(response, "AUTH0019", FilterEmailSharedWith);
+                    }
+                });
+                await this.sharedProduct.bulkCreate(FilterEmailsExistInDatabse);
+                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
+            } else {
+                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
+            }
+        } catch (e) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+    public async getSharedProductsList(user_id: number, callback: Function): Promise<any> {
+        try {
+            let sharedProductsData = await this.sharedProduct.findAll({
+                where: {
+                    [Op.and]: [{
+                        shared_with: user_id,
+                        status: {
+                            [Op.ne]: 0
+                        }
+                    }]
+                },
+                include: [{
+                    model: this.product,
+                    include: {
+                        model: this.productPhoto,
+                        as: 'product_photos'
+                    }
+                }]
+            });
+            sharedProductsData = JSON.parse(JSON.stringify(sharedProductsData));
+            return callback(false, sharedProductsData, "PRODUCT0028")
+        } catch (e) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+    public async getEmailsProductAlreadyShareWithList(productId: number, callback: Function): Promise<any> {
+        try {
+            let ProductAlreadySharedWithEmailsData = await this.sharedProduct.findAll({
+                where: {
+                    [Op.and]: [{
+                        user_product_id: productId,
+                        status: {
+                            [Op.ne]: 0
+                        }
+                    }]
+                },
+                include: {
+                    model: userModel.getUserModel(),
+                }
+            });
+            ProductAlreadySharedWithEmailsData = JSON.parse(JSON.stringify(ProductAlreadySharedWithEmailsData));
+
+            return callback(false, ProductAlreadySharedWithEmailsData, "PRODUCT0029")
+        } catch (e) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+    public async RevokeEmailWithUserIdProductAlreadyShareWith(userId: number, productId: number, callback: Function): Promise<any> {
+        try {
+            await this.sharedProduct.update({ status: 0 }, { where: { [Op.and]: [{ shared_with: userId, user_product_id: productId }] } })
+            return callback(false, {}, "PRODUCT0030")
+        } catch (e) {
+            return callback(true, null, "GEN0004");
+        }
+    }
 }
 
 

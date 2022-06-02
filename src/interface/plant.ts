@@ -63,12 +63,12 @@ interface AddPlant{
 interface UpdatePlant{
     plantId:number,
     commonName: string | unknown,
-    scientificName: string | unknown,
-    family: string | unknown,
-    edibleUse: string | unknown,
-    remarks: string | unknown,
-    edibleParts: string | unknown,
-    comment: string | unknown,
+    scientificName?: string | unknown,
+    family?: string | unknown,
+    edibleUse?: string | unknown,
+    remarks?: string | unknown,
+    edibleParts?: string | unknown,
+    comment?: string | unknown,
     updatedBy: number | any,
 }
 

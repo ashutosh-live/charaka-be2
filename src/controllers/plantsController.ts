@@ -4,6 +4,7 @@ import * as randomstring from 'randomstring';
 import { validationResult } from "express-validator";
 import PlantsValidation from "./validation/plantsValidation";
 import plantsModel from "../models/plantsModel";
+import functionalitiesModel from "../models/functionalityModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
 import s3 from "../helpers/S3";
@@ -178,17 +179,18 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantData = {
+                        let plantData: { [k: string]: any } = {
                             plantId: parseInt(request.params.plantId),
                             commonName: request.body.commonName?request.body.commonName:null,
-                            scientificName: request.body.scientificName?request.body.scientificName:null,
-                            family: request.body.family?request.body.family:null,
-                            remarks: request.body.remarks?request.body.remarks:null,
-                            comment: request.body.comment?request.body.comment:null,
-                            edibleParts: request.body.edibleParts?request.body.edibleParts:null,
-                            edibleUse: request.body.edibleUse?request.body.edibleUse:null,
                             updatedBy: request.headers.userId,
                         };
+
+                        request.body.scientificName !==null ? plantData.scientificName= request.body.scientificName:null;
+                        request.body.family !==null ? plantData.family= request.body.family:null;
+                        request.body.remarks !==null? plantData.remarks= request.body.remarks:null;
+                        request.body.comment !==null? plantData.comment= request.body.comment:null;
+                        request.body.edibleParts !==null? plantData.edibleParts= request.body.edibleParts:null;
+                        request.body.edibleUse !==null ? plantData.edibleUse= request.body.edibleUse:null
 
                         plantsModel.updatePlants(plantData, function (error: boolean,data: any) {
 
@@ -3963,6 +3965,53 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /plants/get-functionalities-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get functionalities list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get functionalities list
+     *     responses:
+     *       200:
+     *         description: Functionalities list display Successfully.
+     * 
+     */
+
+    public getFunctionalitiesList(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        functionalitiesModel.getFunctionalitiesList(function (error: boolean, data:any,code:string) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code,data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

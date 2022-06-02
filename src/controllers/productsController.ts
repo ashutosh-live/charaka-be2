@@ -5,7 +5,7 @@ import { validationResult } from "express-validator";
 import productsValidation from "./validation/productsValidation";
 import productModel from "../models/productModel";
 import apiResponse from "../helpers/apiResponse";
-import {authenticateJWT} from "../middlewares/jwt";
+import { authenticateJWT } from "../middlewares/jwt";
 import productCategoryModel from '../models/productCategoryModel';
 import s3 from "../helpers/S3";
 class ProductsController {
@@ -51,7 +51,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description:  product  save Successfully
@@ -80,22 +81,22 @@ class ProductsController {
 
                         // Limit number of files
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if(request.files.length > maxFileLimit){
-                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');  
+                        if (request.files.length > maxFileLimit) {
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
-                            if(!request.files.length){
-                                return apiResponse.ErrorResponse(response, 'PRODUCT0016');  
+                            if (!request.files.length) {
+                                return apiResponse.ErrorResponse(response, 'PRODUCT0016');
                             }
                         }
 
-                        productModel.addProduct(productData, function(errCode: string, productObj: any){
-                            if(!errCode) {
+                        productModel.addProduct(productData, function (errCode: string, productObj: any) {
+                            if (!errCode) {
                                 let subFolderName = randomstring.generate({
                                     length: 6,
                                     charset: 'alphabetic'
                                 });
                                 s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productObj.id, async function (err: any, docName: any) {
-                                    if(err) {
+                                    if (err) {
                                         return apiResponse.ErrorResponse(response, "PRODUCT0010");
                                     } else {
                                         let files = [];
@@ -105,17 +106,17 @@ class ProductsController {
                                                 "photo_path": name,
                                                 "default_image": request.files[index].fieldname === 'default_image' ? true : false,
                                                 "status": 1,
-                                                "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                                                "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
                                             });
                                         });
-                                        productModel.saveFileData(files, function(errCode: string, filesData: any){
-                                            if(!errCode) {
-                                                return apiResponse.successResponseWithData(response, "PRODUCT0001",productObj);
+                                        productModel.saveFileData(files, function (errCode: string, filesData: any) {
+                                            if (!errCode) {
+                                                return apiResponse.successResponseWithData(response, "PRODUCT0001", productObj);
                                             } else {
                                                 return apiResponse.ErrorResponse(response, errCode);
                                             }
                                         });
-                                        
+
                                     }
                                 });
                             } else {
@@ -142,15 +143,15 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Get a products categories list
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Get products categories list Successfully.
      * 
      */
 
-     public productsCategoriesList(): any {
+    public productsCategoriesList(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -203,8 +204,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Get a products list
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Get products list Successfully.
@@ -221,7 +222,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const user_id = +request.headers.userId; 
+                        const user_id = +request.headers.userId;
                         const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
                         const page: number = request.query.page ? +request.query.page : null;
                         const limit: number = request.query.limit ? +request.query.limit : null;
@@ -260,8 +261,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Delete product by product ID
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product Deleted Successfully.
@@ -293,7 +294,7 @@ class ProductsController {
             }
         ]
     }
-        
+
 
     /**
      * @swagger
@@ -331,7 +332,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product updated Successfully
@@ -357,9 +359,9 @@ class ProductsController {
                             product_category_id: request.body.product_category_id ? request.body.product_category_id : null,
                             product_name: request.body.product_name ? request.body.product_name : null,
                             description: request.body.product_description ? request.body.product_description : null,
-                            status: request.body.status?parseInt(request.body.status):null,
+                            status: request.body.status ? parseInt(request.body.status) : null,
                             updatedBy: request.headers.userId,
-                            updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         }
                         productModel.editProduct(productData, function (error: boolean, data: any, code: string) {
                             if (error) {
@@ -367,10 +369,10 @@ class ProductsController {
                             } else {
                                 return apiResponse.successResponseWithData(response, code, data);
                             }
-                            })
-                        };
-                    
-                    
+                        })
+                    };
+
+
                 } catch (error) {
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
@@ -407,20 +409,20 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description:  Delete product images by image ID
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product image Deleted Successfully.
      * 
      */
 
-    public deleteImageProduct(): any{
+    public deleteImageProduct(): any {
         return [
             authenticateJWT,
             this.productsValidation.deleteProductImages(),
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -443,31 +445,31 @@ class ProductsController {
         ]
     }
 
-     /**
-     * @swagger
-     * /products/detail/{productId}:
-     *   get:
-     *     tags:
-     *       - ProductsController
-     *     summary: Get a products detail by product ID
-     *     parameters:
-     *       - in: path
-     *         name: productId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a products detail by product ID
-     *     responses:
-     *       200:
-     *         description: Get product detail Successfully.
-     * 
-     */
+    /**
+    * @swagger
+    * /products/detail/{productId}:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get a products detail by product ID
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Get product detail Successfully.
+    * 
+    */
 
-      public productDetail(): any {
+    public productDetail(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -518,14 +520,15 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: product images uploaded Successfully
      * 
      */
 
-    public addImageProduct(): any{
+    public addImageProduct(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -542,15 +545,15 @@ class ProductsController {
                         });
                         // Limit number of files
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if(request.files.length > maxFileLimit){
-                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');  
+                        if (request.files.length > maxFileLimit) {
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
-                            if(!request.files.length){
-                                return apiResponse.ErrorResponse(response, 'PRODUCT0016');  
+                            if (!request.files.length) {
+                                return apiResponse.ErrorResponse(response, 'PRODUCT0016');
                             }
                         }
                         s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productId, async function (err: any, docName: any) {
-                            if(err) {
+                            if (err) {
                                 return apiResponse.ErrorResponse(response, "PRODUCT0010");
                             } else {
                                 let files = [];
@@ -560,8 +563,8 @@ class ProductsController {
                                         "photo_path": name,
                                         "default_image": request.files[index].fieldname === 'default_image' ? true : false,
                                         "status": 1,
-                                        "created_at":  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-                        
+                                        "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+
                                     });
 
                                 });
@@ -569,7 +572,7 @@ class ProductsController {
                                 productModel.saveFileData(files, function (error: boolean, filesData: Array<any>) {
                                     if (!error) {
                                         let newDefaultImageObj = files.find(x => x.default_image);
-                                        if(newDefaultImageObj) {
+                                        if (newDefaultImageObj) {
                                             let newSavedDefaultImageObj = filesData.find(x => x.photo_path === newDefaultImageObj.photo_path);
                                             productModel.updateDefaultImage(parseInt(productId), newSavedDefaultImageObj.id, function (error: boolean) {
                                                 if (!error) {
@@ -584,13 +587,13 @@ class ProductsController {
                                     } else {
                                         return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
                                     }
-        
-                                    
+
+
                                 });
                             }
                         });
                     }
-        
+
                 } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -623,8 +626,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Add Bulk Product Additives
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product Additives display Successfully.
@@ -690,8 +693,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Update Product Additive
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product Additives updated Successfully.
@@ -751,7 +754,7 @@ class ProductsController {
      *         in: header
      *         type: string
      *         required: true
-     *         description: Delete product additive by product additive ID
+     *         description: token
      *     responses:
      *       200:
      *         description: Product Additive Deleted Successfully.
@@ -783,41 +786,40 @@ class ProductsController {
         ]
     }
 
-   /**
-     * @swagger
-     * /products/update-default-image/{productId}:
-     *   put:
-     *     tags:
-     *       - ProductsController
-     *     description:
-     *       Update product default image Api
-     *     parameters:
-     *       - in: path
-     *         name: productId
-     *         type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: true
-     *         schema:
-     *           type: object 
-     *           required:
-     *             - image_id
-     *           properties:
-     *             image_id:
-     *               type: number 
-     *     responses:
-     *       200:
-     *         description: Default Image updated successfully.
-     * 
-     */
+    /**
+      * @swagger
+      * /products/update-default-image/{productId}:
+      *   put:
+      *     tags:
+      *       - ProductsController
+      *     description:
+      *       Update product default image Api
+      *     parameters:
+      *       - in: path
+      *         name: productId
+      *         type: integer
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: true
+      *       - name: body
+      *         description: object
+      *         in: body
+      *         required: true
+      *         schema:
+      *           type: object 
+      *           required:
+      *             - image_id
+      *           properties:
+      *             image_id:
+      *               type: number 
+      *     responses:
+      *       200:
+      *         description: Default Image updated successfully.
+      * 
+      */
 
-     public updateDefaultImage(): any{
+    public updateDefaultImage(): any {
         return [
             authenticateJWT,
             this.productsValidation.updateDefaultImage(),
@@ -828,74 +830,286 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-            productModel.updateDefaultImage(parseInt(request.params.productId), request.body.image_id, function (error: boolean) {
+                        productModel.updateDefaultImage(parseInt(request.params.productId), request.body.image_id, function (error: boolean) {
 
-                if (!error) {
-                    return apiResponse.successResponse(response, "PRODUCT0024");
+                            if (!error) {
+                                return apiResponse.successResponse(response, "PRODUCT0024");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
+                        })
+
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
                 }
-
-                return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
-            })
-
-        }  } catch (err) {
-            return apiResponse.ErrorResponse(response, "GEN0004");
-        }
+            }
+        ]
     }
-]
-}
+    /**
+    * @swagger
+    * /products/status/{productId}:
+    *   put:
+    *     tags:
+    *       - ProductsController
+    *     description:
+    *       mark product status as complete
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         type: integer
+    *         required: true
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: true
+    *     responses:
+    *       200:
+    *         description: Update product status as complete successfully.
+    * 
+    */
 
-           
- /**
+    public updateStatusForCompleteProduct(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        productModel.updateStatusForCompleteProduct(parseInt(request.params.productId), function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "PRODUCT0025");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
      * @swagger
-     * /products/status/{productId}:
-     *   put:
+     * /products/{productId}/share-product:
+     *   post:
      *     tags:
      *       - ProductsController
-     *     description:
-     *       mark product status as complete
+     *     summary: Share Product
      *     parameters:
      *       - in: path
      *         name: productId
-     *         type: integer
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - in: body
+     *         name: emails share with
+     *         schema:
+     *           type: array
+     *           items:
+     *             type: string
+     *           example: ["str@str.com"]
      *         required: true
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
-     *         description: Update product status as complete successfully.
+     *         description: Product Shared Successfully.
+     */
+
+
+    public addShareProduct(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.addShareProduct(user_id, parseInt(request.params.productId), request.body, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /products/share-products/list:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get a Share Products list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get share products list Successfully.
      * 
      */
 
-  public updateStatusForCompleteProduct(): any{
-    return [
-        authenticateJWT,
-        async (request: Request, response: Response) => {
-            try {
-                const errors = validationResult(request);
-                if (!errors.isEmpty()) {
-                    // Display sanitized values/errors messages.
-                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                } else {
+    public listShareProducts(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.getSharedProductsList(user_id, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
 
-                    productModel.updateStatusForCompleteProduct(parseInt(request.params.productId), function (error: boolean) {
-
-                        if (!error) {
-                            return apiResponse.successResponse(response, "PRODUCT0025");
-                        }
-
-                        return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
-                    })
-
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
                 }
-
-            } catch (err) {
-                return apiResponse.ErrorResponse(response, "GEN0004");
             }
-        }
-    ]
-}
+        ]
+    }
+    /**
+     * @swagger
+     * /products/{productId}/share-products/already-shared-list:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get Product Already Share list
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get product already share list Successfully.
+     * 
+     */
+
+    public listEmailsProductAlreadyShareWith(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.getEmailsProductAlreadyShareWithList(parseInt(request.params.productId), function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/{productId}/share-products/revoke-email/{userId}:
+     *   post:
+     *     tags:
+     *       - ProductsController
+     *     summary: Revoke email
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - in: path
+     *         name: userId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: user ID
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Email Revoked Successfully.
+     * 
+     */
+
+    public RevokeEmailProductAlreadyShareWith(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.RevokeEmailWithUserIdProductAlreadyShareWith(parseInt(request.params.userId), parseInt(request.params.productId), function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

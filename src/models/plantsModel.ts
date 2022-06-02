@@ -29,6 +29,7 @@ class Plants {
 	private plantsAyurveda;
 	private usersProfiles;
 	private functionalities;
+	private source;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -321,6 +322,42 @@ class Plants {
 				type: DataTypes.INTEGER,
 			},
 		}, {
+				timestamps: false
+		});
+
+		this.source =  db.define("source", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+			},
+			description:{
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				freezeTableName: true,
 				timestamps: false
 		});
 
@@ -1034,10 +1071,9 @@ class Plants {
 		}
 	}
 
-	public async updatePlants(plantSet:UpdatePlant, callback: Function): Promise<any> {
+	public async updatePlants(plantSet, callback: Function): Promise<any> {
 		try {
 			let error = false;
-
 			
 			let dbSet: { [k: string]: any } = {
 				updated_by:plantSet.updatedBy
@@ -1047,28 +1083,28 @@ class Plants {
 				dbSet.name = plantSet.commonName; 
 			}
 
-			if(plantSet.scientificName){
+			if(plantSet.scientificName !== null){
 				dbSet.scientific_name = plantSet.scientificName; 
 			}
 
 
-			if(plantSet.family){
+			if(plantSet.family !== null){
 				dbSet.family = plantSet.family; 
 			}
 
-			if(plantSet.edibleUse){
+			if(plantSet.edibleUse !== null){
 				dbSet.edible_use = plantSet.edibleUse; 
 			}
 
-			if(plantSet.edibleParts){
+			if(plantSet.edibleParts !== null){
 				dbSet.edible_parts = plantSet.edibleParts; 
 			}
 
-			if(plantSet.remarks){
+			if(plantSet.remarks !== null){
 				dbSet.remarks = plantSet.remarks; 
 			}
 
-			if(plantSet.comment){
+			if(plantSet.comment !== null){
 				dbSet.comment = plantSet.comment; 
 			}
 			
@@ -1146,9 +1182,10 @@ class Plants {
 		try {
 			let check = false;
 			
-			let plantData = await this.plants.findAll({
+			let plantData = await this.source.findAll({
 				attributes: [
-					[Sequelize.fn('DISTINCT', Sequelize.col('source_database')) ,'source']
+					['id','value'],
+					['name','label']
 				]
 			});
 
@@ -1347,9 +1384,10 @@ class Plants {
 				filterOptionsMap.lastUpdatedBy = {options : lastUpdatedBy}
 			}
 
-			let sourceDatabase = await this.plants.findAll({
+			let sourceDatabase = await this.source.findAll({
 				attributes: [
-					[Sequelize.fn('DISTINCT', Sequelize.col('source_database')) ,'label']
+					['id','id'],
+					['name','label']
 				]
 			});
 

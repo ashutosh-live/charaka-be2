@@ -149,6 +149,10 @@ const responseCode = {
         code: 'AUTH0018',
         msg: 'Error occured while generating OTP.'
     },
+    'AUTH0019': {
+        code: 'AUTH0019',
+        msg: 'Email Sent Successfully.'
+    },
 
     // Plant error code
     'PLANT0001': {
@@ -295,21 +299,25 @@ const responseCode = {
         code: 'PLANT0036',
         msg: 'Assinged from list display Successfully.'
     },
-    'PLANT0037':{
+    'PLANT0037': {
         code: 'PLANT0037',
         msg: 'Plants toxicology detail display Successfully.'
     },
-    'PLANT0038':{
+    'PLANT0038': {
         code: 'PLANT0038',
         msg: 'Plants sustainability detail display Successfully.'
     },
-    'PLANT0039':{
+    'PLANT0039': {
         code: 'PLANT0039',
         msg: 'Plants ayurveda detail display Successfully.'
     },
-    'PLANT0040':{
+    'PLANT0040': {
         code: 'PLANT0039',
         msg: 'Filters list display Successfully.'
+    },
+    'PLANT0041': {
+        code: 'PLANT0041',
+        msg: 'Functionalities list display Successfully.'
     },
 
 
@@ -413,35 +421,35 @@ const responseCode = {
         code: 'ADTIVE0025',
         msg: 'Additive food categories Delete Successfully.'
     },
-    'ADTIVE0026':{
+    'ADTIVE0026': {
         code: 'ADTIVE0026',
         msg: 'Get additives count Successfully.'
     },
-    'ADTIVE0027':{
+    'ADTIVE0027': {
         code: 'ADTIVE0027',
         msg: 'Additives status list display Successfully.'
     },
-    'ADTIVE0028':{
+    'ADTIVE0028': {
         code: 'ADTIVE0028',
         msg: 'Additive replacement save Successfully.'
     },
-    'ADTIVE0029':{
+    'ADTIVE0029': {
         code: 'ADTIVE0029',
         msg: 'Additive replacements Delete Successfully.'
     },
-    'ADTIVE0030':{
+    'ADTIVE0030': {
         code: 'ADTIVE0030',
         msg: 'Additive replacement regions save Successfully.'
     },
-    'ADTIVE0031':{
+    'ADTIVE0031': {
         code: 'ADTIVE0031',
         msg: 'Invalid combination id.'
     },
-    'ADTIVE0032':{
+    'ADTIVE0032': {
         code: 'ADTIVE0032',
         msg: 'Additives replacement regions detail display Successfully.'
     },
-    'ADTIVE0033':{
+    'ADTIVE0033': {
         code: 'ADTIVE0033',
         msg: 'Additive replacements regions Delete Successfully.'
     },
@@ -472,10 +480,6 @@ const responseCode = {
     'PRODUCT0002': {
         code: 'PRODUCT0002',
         msg: 'Could not save product details.'
-    },
-    'PRODUCT0026': {
-        code: 'PRODUCT0026',
-        msg: 'Invalid product category Id.'
     },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
@@ -547,17 +551,37 @@ const responseCode = {
     },
     'PRODUCT0024': {
         code: 'PRODUCT0024',
-    msg: 'Product default image updated Successfully.'
-},
-'PRODUCT0025': {
-    code: 'PRODUCT0025',
-    msg: 'Product status updated Successfully.'
-}
-}
+        msg: 'Product default image updated Successfully.'
+    },
+    'PRODUCT0025': {
+        code: 'PRODUCT0025',
+        msg: 'Product status updated Successfully.'
+    },
+    'PRODUCT0026': {
+        code: 'PRODUCT0026',
+        msg: 'Invalid product category Id.'
+    },
+    'PRODUCT0027': {
+        code: 'PRODUCT0027',
+        msg: 'Product shared Successfully.'
+    },
+    'PRODUCT0028': {
+        code: 'PRODUCT0028',
+        msg: 'Shared Products list display Successfully.'
+    },
+    'PRODUCT0029': {
+        code: 'PRODUCT0029',
+        msg: 'Product already shared with emails list display Successfully.'
+    },
+    'PRODUCT0030': {
+        code: 'PRODUCT0030',
+        msg: 'Email revoked Successfully.'
+    }
+};
 
 // add below code for maintain response message formating
 
-for(let index in responseCode){
+for (let index in responseCode) {
     responseCode[index].msg = utility.titleCase(responseCode[index].msg);
 }
 
