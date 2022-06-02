@@ -560,6 +560,10 @@ const responseCode = {
     'PRODUCT0027': {
         code: 'PRODUCT0027',
         msg: 'Product already shared with emails list display Successfully.'
+    },
+    'PRODUCT0028': {
+        code: 'PRODUCT0028',
+        msg: 'Email revoked Successfully.'
     }
 };
 

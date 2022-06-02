@@ -570,7 +570,16 @@ class productModel {
             });
             ProductAlreadySharedWithEmailsData = JSON.parse(JSON.stringify(ProductAlreadySharedWithEmailsData));
 
-            return callback(false, ProductAlreadySharedWithEmailsData, "PRODUCT0029")
+            return callback(false, ProductAlreadySharedWithEmailsData, "PRODUCT0027")
+        } catch (e) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+    public async RevokeEmailWithUserIdProductAlreadyShareWith(userId: number, productId: number, callback: Function): Promise<any> {
+        try {
+            await this.sharedProduct.update({ status: 0 }, { where: { [Op.and]: [{ shared_with: userId, user_product_id: productId }] } })
+            return callback(false, {}, "PRODUCT0028")
         } catch (e) {
             return callback(true, null, "GEN0004");
         }

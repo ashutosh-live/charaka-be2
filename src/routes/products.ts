@@ -26,6 +26,7 @@ class Products {
         this.router.post('/:productId/share-product', this.productsController.addShareProduct());
         this.router.get('/share-products/list', this.productsController.listShareProducts());
         this.router.get('/:productId/share-products/already-shared-list', this.productsController.listEmailsProductAlreadyShareWith());
+        this.router.post('/:productId/share-products/revoke-email/:userId', this.productsController.RevokeEmailProductAlreadyShareWith());
         return this.router;
     }
 }
