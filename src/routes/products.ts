@@ -25,6 +25,7 @@ class Products {
         this.router.delete('/:productId/delete-product-additive/:productAdditiveId', this.productsController.deleteProductAdditive());
         this.router.post('/:productId/share-product', this.productsController.addShareProduct());
         this.router.get('/share-products/list', this.productsController.listShareProducts());
+        this.router.get('/:productId/share-products/already-shared-list', this.productsController.listEmailsProductAlreadyShareWith());
         return this.router;
     }
 }

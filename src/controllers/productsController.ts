@@ -862,6 +862,56 @@ class ProductsController {
             }
         ]
     }
+    /**
+     * @swagger
+     * /products/{productId}/share-products/already-shared-list:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get Product Already Share list
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: Get product already share list
+     *     responses:
+     *       200:
+     *         description: Get product already share list Successfully.
+     * 
+     */
+
+    public listEmailsProductAlreadyShareWith(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.getEmailsProductAlreadyShareWithList(parseInt(request.params.productId), function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

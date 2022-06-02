@@ -100,6 +100,10 @@ class UserModel {
 		this.usersProfiles.belongsTo(this.users,{foreignKey: 'id'});
 	}
 
+	public getUserModel() {
+		return this.users;
+	}
+
 	public async emailIsExist(email: string, withStatus: boolean, callback: Function): Promise<any> {
 		try {
 			let check = false;

@@ -477,10 +477,6 @@ const responseCode = {
         code: 'PRODUCT0002',
         msg: 'Could not save product details.'
     },
-    'PRODUCT0026': {
-        code: 'PRODUCT0026',
-        msg: 'Invalid product category Id.'
-    },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
         msg: 'Invalid product Id.'
@@ -557,6 +553,14 @@ const responseCode = {
         code: 'PRODUCT0025',
         msg: 'Shared Products list display Successfully.'
     },
+    'PRODUCT0026': {
+        code: 'PRODUCT0026',
+        msg: 'Invalid product category Id.'
+    },
+    'PRODUCT0027': {
+        code: 'PRODUCT0027',
+        msg: 'Product already shared with emails list display Successfully.'
+    }
 };
 
 // add below code for maintain response message formating
