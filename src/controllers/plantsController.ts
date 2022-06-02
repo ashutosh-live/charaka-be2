@@ -4,6 +4,7 @@ import * as randomstring from 'randomstring';
 import { validationResult } from "express-validator";
 import PlantsValidation from "./validation/plantsValidation";
 import plantsModel from "../models/plantsModel";
+import functionalitiesModel from "../models/functionalityModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
 import s3 from "../helpers/S3";
@@ -3964,6 +3965,53 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /plants/get-functionalities-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get functionalities list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get functionalities list
+     *     responses:
+     *       200:
+     *         description: Functionalities list display Successfully.
+     * 
+     */
+
+    public getFunctionalitiesList(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        functionalitiesModel.getFunctionalitiesList(function (error: boolean, data:any,code:string) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code,data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

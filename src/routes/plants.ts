@@ -100,6 +100,7 @@ class Plants {
         this.router.delete("/all-functionalities/:plantId",this.plantsController.deleteFunctionalities());
 
         
+        this.router.get("/get-functionalities-list",this.plantsController.getFunctionalitiesList());
 
         // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
