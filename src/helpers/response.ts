@@ -311,6 +311,10 @@ const responseCode = {
         code: 'PLANT0039',
         msg: 'Filters list display Successfully.'
     },
+    'PLANT0041':{
+        code: 'PLANT0041',
+        msg: 'Functionalities list display Successfully.'
+    },
 
 
     'ADTIVE0001': {
