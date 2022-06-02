@@ -1,9 +1,14 @@
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
+import * as mailer from "../helpers/mailer";
+import apiResponse from '../helpers/apiResponse';
+
 class productModel {
     private product;
     private productPhoto;
     private productAdditives;
+    private users;
+    private sharedProduct;
     private additives;
     private additivesFunctionalities;
     private functionalities;
@@ -115,6 +120,84 @@ class productModel {
             deleted_at: {
                 type: DataTypes.DATE
             },
+        }, {
+            timestamps: false
+        });
+
+        this.users = db.define("users", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            email: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            first_name: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            last_name: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            password: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 0
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.sharedProduct = db.define("user_shared_products", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            shared_with: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                defaultValue: 0
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            }
         }, {
             timestamps: false
         });
@@ -256,6 +339,9 @@ class productModel {
             foreignKey: 'additive_id',
             otherKey: 'functionality_id',
         });
+
+        this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id' });
+
     }
 
     public async addProduct(product: any, callback: Function) {
@@ -347,6 +433,7 @@ class productModel {
             return callback(check, productsData, "PRODUCT0012")
 
         } catch (error) {
+            console.log(error)
             return callback(true, null, "GEN0004")
         }
     }
@@ -555,6 +642,87 @@ class productModel {
             }
         } catch (error) {
             return callback && callback(true, null, "GEN0004");
+        }
+    }
+
+    public async addShareProduct(user_id: number, productId: number, emailsArray: string[], callback: Function): Promise<any> {
+        try {
+            const SharedWith = await this.sharedProduct.findAll({
+                where: {
+                    [Op.and]: [{
+                        user_product_id: productId,
+                        status: {
+                            [Op.ne]: 0
+                        }
+                    }]
+                }
+            });
+            const UserData = await this.users.findAll({
+                where: {
+                    id: {
+                        [Op.ne]: user_id
+                    },
+                    email: {
+                        [Op.in]: emailsArray
+                    }
+                }
+            })
+            const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.dataValues.email.toLowerCase())));
+            const filterExistedUserId = SharedWith.map((obj: any) => obj.dataValues.shared_with);
+            const filterExistedEmails = UserData.filter((obj: any) => filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
+            const FilterEmailSharedWith = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
+            const FilterEmailsExistInDatabse = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => ({
+                user_product_id: productId,
+                shared_with: obj.dataValues.id,
+                status: 1
+            }));
+
+            if (FilterEmailsExistInDatabse.length > 0) {
+                await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_LOCAL_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + '/' + productId}>Product Link</a>`, (error: any, response: any) => {
+                    if (error) {
+                        return apiResponse.validationErrorWithData(response, 'GEN0004', error);
+                    } else {
+                        return apiResponse.successResponseWithData(response, "AUTH0019", FilterEmailSharedWith);
+                    }
+                });
+                await this.sharedProduct.bulkCreate(FilterEmailsExistInDatabse);
+                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0024");
+            } else {
+                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0024");
+            }
+        } catch (e) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+    public async getSharedProductsList(user_id: number, callback: Function): Promise<any> {
+        try {
+            let error = false;
+            let sharedProductsData = await this.sharedProduct.findAll({
+                where: {
+                    [Op.and]: [{
+                        shared_with: user_id,
+                        status: {
+                            [Op.ne]: 0
+                        }
+                    }]
+                },
+                include: [{
+                    model: this.product,
+                    include: {
+                        model: this.productPhoto,
+                        as: 'product_photos'
+                    }
+                }]
+            });
+            sharedProductsData = JSON.parse(JSON.stringify(sharedProductsData));
+
+            if (sharedProductsData === null) {
+                error = true;
+            }
+            return callback(error, sharedProductsData, "PRODUCT0025")
+        } catch (e) {
+            return callback(true, null, "GEN0004");
         }
     }
 }

@@ -149,6 +149,10 @@ const responseCode = {
         code: 'AUTH0018',
         msg: 'Error occured while generating OTP.'
     },
+    'AUTH0019': {
+        code: 'AUTH0019',
+        msg: 'Email Sent Successfully.'
+    },
 
     // Plant error code
     'PLANT0001': {
@@ -544,7 +548,15 @@ const responseCode = {
     'PRODUCT0023': {
         code: 'PRODUCT0023',
         msg: 'Product Ingredient deleted Successfully.'
-    }
+    },
+    'PRODUCT0024': {
+        code: 'PRODUCT0024',
+        msg: 'Product shared Successfully.'
+    },
+    'PRODUCT0025': {
+        code: 'PRODUCT0025',
+        msg: 'Shared Products list display Successfully.'
+    },
 };
 
 // add below code for maintain response message formating

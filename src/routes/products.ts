@@ -23,6 +23,8 @@ class Products {
         this.router.post('/:productId/add-bulk-product-additives', this.productsController.searchBulkAddProductAdditives());
         this.router.put('/:productId/edit-product-additive/:productAdditiveId', this.productsController.updateProductAdditive());
         this.router.delete('/:productId/delete-product-additive/:productAdditiveId', this.productsController.deleteProductAdditive());
+        this.router.post('/:productId/share-product', this.productsController.addShareProduct());
+        this.router.get('/share-products/list', this.productsController.listShareProducts());
         return this.router;
     }
 }
