@@ -51,7 +51,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description:  product  save Successfully
@@ -142,8 +143,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Get a products categories list
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Get products categories list Successfully.
@@ -203,8 +204,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Get a products list
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Get products list Successfully.
@@ -260,8 +261,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Delete product by product ID
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product Deleted Successfully.
@@ -331,7 +332,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product updated Successfully
@@ -395,8 +397,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description:  Delete product images by image ID
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product image Deleted Successfully.
@@ -447,8 +449,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Get a products detail by product ID
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Get product detail Successfully.
@@ -506,7 +508,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: product images uploaded Successfully
@@ -599,8 +602,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Add Bulk Product Additives
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product Additives display Successfully.
@@ -665,8 +668,8 @@ class ProductsController {
      *       - name: token
      *         in: header
      *         type: string
-     *         required: true
-     *         description: Update Product Additive
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product Additives updated Successfully.
@@ -726,7 +729,7 @@ class ProductsController {
      *         in: header
      *         type: string
      *         required: true
-     *         description: Delete product additive by product additive ID
+     *         description: token
      *     responses:
      *       200:
      *         description: Product Additive Deleted Successfully.
@@ -751,6 +754,218 @@ class ProductsController {
                             }
                         })
                     }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/{productId}/share-product:
+     *   post:
+     *     tags:
+     *       - ProductsController
+     *     summary: Share Product
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - in: body
+     *         name: emails share with
+     *         schema:
+     *           type: array
+     *           items:
+     *             type: string
+     *           example: ["str@str.com"]
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Product Shared Successfully.
+     */
+
+
+    public addShareProduct(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.addShareProduct(user_id, parseInt(request.params.productId), request.body, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/share-products/list:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get a Share Products list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get share products list Successfully.
+     * 
+     */
+
+    public listShareProducts(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.getSharedProductsList(user_id, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+    /**
+     * @swagger
+     * /products/{productId}/share-products/already-shared-list:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get Product Already Share list
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get product already share list Successfully.
+     * 
+     */
+
+    public listEmailsProductAlreadyShareWith(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.getEmailsProductAlreadyShareWithList(parseInt(request.params.productId), function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/{productId}/share-products/revoke-email/{userId}:
+     *   post:
+     *     tags:
+     *       - ProductsController
+     *     summary: Revoke email
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: product ID
+     *       - in: path
+     *         name: userId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: user ID
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Email Revoked Successfully.
+     * 
+     */
+
+    public RevokeEmailProductAlreadyShareWith(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.RevokeEmailWithUserIdProductAlreadyShareWith(parseInt(request.params.userId), parseInt(request.params.productId), function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
                 } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }

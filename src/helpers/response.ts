@@ -149,6 +149,10 @@ const responseCode = {
         code: 'AUTH0018',
         msg: 'Error occured while generating OTP.'
     },
+    'AUTH0019': {
+        code: 'AUTH0019',
+        msg: 'Email Sent Successfully.'
+    },
 
     // Plant error code
     'PLANT0001': {
@@ -477,10 +481,6 @@ const responseCode = {
         code: 'PRODUCT0002',
         msg: 'Could not save product details.'
     },
-    'PRODUCT0026': {
-        code: 'PRODUCT0026',
-        msg: 'Invalid product category Id.'
-    },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
         msg: 'Invalid product Id.'
@@ -548,6 +548,26 @@ const responseCode = {
     'PRODUCT0023': {
         code: 'PRODUCT0023',
         msg: 'Product Ingredient deleted Successfully.'
+    },
+    'PRODUCT0024': {
+        code: 'PRODUCT0024',
+        msg: 'Product shared Successfully.'
+    },
+    'PRODUCT0025': {
+        code: 'PRODUCT0025',
+        msg: 'Shared Products list display Successfully.'
+    },
+    'PRODUCT0026': {
+        code: 'PRODUCT0026',
+        msg: 'Invalid product category Id.'
+    },
+    'PRODUCT0027': {
+        code: 'PRODUCT0027',
+        msg: 'Product already shared with emails list display Successfully.'
+    },
+    'PRODUCT0028': {
+        code: 'PRODUCT0028',
+        msg: 'Email revoked Successfully.'
     }
 };
 
