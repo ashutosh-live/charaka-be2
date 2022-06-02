@@ -42,13 +42,13 @@ class AddPlants {
 
 	public updatePlants(){
 		return [
-			body("commonName").isLength({ min: 1, max:50 }).trim().withMessage("Common name should not empty."),
-			body("scientificName").optional().isLength({ min: 1, max:100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
-			body("family").optional().isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
-			body("edibleUse").optional().isLength({ min: 1, max:100 }).withMessage("Edible use has not empty."),
-			body("remarks").optional().isLength({ min: 1, max:500 }).withMessage("remarks has not empty."),
-			body("edibleParts").optional().isLength({ min: 1, max:250 }).withMessage("Edible parts has not empty."),
-			body("comment").optional().isLength({ min: 1, max:250 }).withMessage("Comment has not empty."),
+			body("commonName").optional().isLength({ min: 1, max:50 }).trim().withMessage("Common name should not empty."),
+			// body("scientificName").optional().isLength({ min: 1, max:100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
+			// body("family").optional().isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
+			// body("edibleUse").optional().isLength({ min: 1, max:100 }).withMessage("Edible use has not empty."),
+			// body("remarks").optional().isLength({ min: 1, max:500 }).withMessage("remarks has not empty."),
+			// body("edibleParts").optional().isLength({ min: 1, max:250 }).withMessage("Edible parts has not empty."),
+			// body("comment").optional().isLength({ min: 0, max:250 }).withMessage("Comment has not empty."),
 		]
 	}
 
