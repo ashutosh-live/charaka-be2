@@ -40,14 +40,6 @@ class productModel {
                 type: DataTypes.INTEGER,
                 defaultValue: 0
             },
-            created_at: {
-                type: DataTypes.DATE,
-                allowNull: false,
-                defaultValue: DataTypes.NOW
-            },
-            updated_at: {
-                type: DataTypes.DATE
-            },
             deleted_at: {
                 type: DataTypes.DATE
             }
@@ -73,14 +65,6 @@ class productModel {
                 type: DataTypes.BOOLEAN,
                 defaultValue: false,
                 allowNull: false
-            },
-            created_at: {
-                type: DataTypes.DATE,
-                allowNull: false,
-                defaultValue: DataTypes.NOW
-            },
-            updated_at: {
-                type: DataTypes.DATE
             },
             deleted_at: {
                 type: DataTypes.DATE
@@ -191,7 +175,7 @@ class productModel {
         }
     }
 
-    public async saveFileData(files: any, callback: Function) {
+    public async saveFileData(files: Array<any>, callback: Function) {
         try {
             const filesData = await this.productPhoto.bulkCreate(files);
             return callback(null, filesData);
@@ -200,11 +184,17 @@ class productModel {
         }
     }
 
-    public async deleteImageProduct(productId: number, callback: Function) {
+    public async deleteImageProduct(productId: number, imageIds: Array<number>, callback: Function) {
         try {
             const presentDateTime = new Date();
             const deleteImageResult = await this.productPhoto.update({ deleted_at: presentDateTime }, {
-                where: { 'user_product_id': productId }
+                where: {
+                    id: imageIds,
+                    user_product_id: productId,
+                    deleted_at: {
+                        [Op.is]: null
+                    }
+                }
             });
             return callback(null, deleteImageResult);
         } catch (error) {
@@ -284,7 +274,7 @@ class productModel {
                     where: { id: productId, user_id }
                 });
                 check = !deleteProduct?.includes(1);
-                const deleteProductImage = await this.deleteImageProduct(productId, callback);
+                const deleteProductImage = await this.deleteImageProduct(productId, [], callback);
                 if (deleteProductImage) {
                     return callback(check, deleteProductImage, "PRODUCT0013");
                 }
@@ -477,6 +467,41 @@ class productModel {
         }
     }
 
+    public async updateDefaultImage(productId: number, imageId: number, callback: Function) {
+        try {
+            const removeDefaultImageResult = await this.productPhoto.update({ default_image: false }, {
+                where: {
+                    id: {
+                        [Op.not]: imageId
+                    },
+                    user_product_id: productId,
+                }
+            });
+            const defaultImageResult = await this.productPhoto.update({ default_image: true }, {
+                where: {
+                    id: imageId,
+                    user_product_id: productId,
+                }
+            });
+            return callback(null, defaultImageResult);
+        } catch (error) {
+            return callback("PRODUCT0009", null);
+        }
+    };
+
+    public async updateStatusForCompleteProduct(productId: number, callback: Function) {
+        try {
+            const updateStatus = await this.product.update({ status: 3 }, {
+                where: {
+                    id: productId,
+                }
+            });
+            return callback(null, updateStatus);
+        } catch (error) {
+            return callback("PRODUCT0009", null);
+        }
+    };
+
     public async addShareProduct(user_id: number, productId: number, emailsArray: string[], callback: Function): Promise<any> {
         try {
             const SharedWith = await this.sharedProduct.findAll({
@@ -518,9 +543,9 @@ class productModel {
                     }
                 });
                 await this.sharedProduct.bulkCreate(FilterEmailsExistInDatabse);
-                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0024");
+                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
             } else {
-                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0024");
+                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
             }
         } catch (e) {
             return callback(true, null, "GEN0004");
@@ -547,7 +572,7 @@ class productModel {
                 }]
             });
             sharedProductsData = JSON.parse(JSON.stringify(sharedProductsData));
-            return callback(false, sharedProductsData, "PRODUCT0025")
+            return callback(false, sharedProductsData, "PRODUCT0028")
         } catch (e) {
             return callback(true, null, "GEN0004");
         }
@@ -570,7 +595,7 @@ class productModel {
             });
             ProductAlreadySharedWithEmailsData = JSON.parse(JSON.stringify(ProductAlreadySharedWithEmailsData));
 
-            return callback(false, ProductAlreadySharedWithEmailsData, "PRODUCT0027")
+            return callback(false, ProductAlreadySharedWithEmailsData, "PRODUCT0029")
         } catch (e) {
             return callback(true, null, "GEN0004");
         }
@@ -579,7 +604,7 @@ class productModel {
     public async RevokeEmailWithUserIdProductAlreadyShareWith(userId: number, productId: number, callback: Function): Promise<any> {
         try {
             await this.sharedProduct.update({ status: 0 }, { where: { [Op.and]: [{ shared_with: userId, user_product_id: productId }] } })
-            return callback(false, {}, "PRODUCT0028")
+            return callback(false, {}, "PRODUCT0030")
         } catch (e) {
             return callback(true, null, "GEN0004");
         }

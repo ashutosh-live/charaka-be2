@@ -32,6 +32,25 @@ class AddProduct {
             body("product_description").escape(),
         ]
     }
+
+    public deleteProductImages(){
+        return [
+            body("product_id").isNumeric().withMessage("Product id must be integer."),
+            body("image_ids").isArray().notEmpty().isNumeric()
+            .withMessage("Image ids must be a non empty array of integers."),
+
+            // Sanitize fields.
+            body("product_id").escape(),
+        ]
+    }
+
+    public updateDefaultImage(){
+        return[
+            body("image_id").notEmpty().isNumeric().withMessage("Image ids must be a non empty array of integers."),
+            //Sanitize Fields
+            body("image_id").escape(),
+        ]
+    }
 }
 
 export default AddProduct;

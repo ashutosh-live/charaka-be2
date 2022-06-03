@@ -189,7 +189,6 @@ class S3 {
             if (!fs.existsSync(dir)) {
                 fs.mkdirSync(dir);
             }
-    
             for (let i = 0; i < request.files.length; i++) {
                 const file = request.files[i];
                 var errorObj = null;

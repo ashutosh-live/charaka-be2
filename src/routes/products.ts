@@ -17,9 +17,11 @@ class Products {
         this.router.get("/list", this.productsController.listProducts());
         this.router.delete("/delete/:productId", this.productsController.deleteProduct());
         this.router.put("/edit/:productId",this.productsController.editProduct());
-        this.router.post("/add-image/:productId",this.productsController.addImageProduct());
-        this.router.delete("/product-image/:imageId",this.productsController.deleteImageProduct());
+        this.router.post("/add-image/:productId",upload.any(),this.productsController.addImageProduct());
+        this.router.delete("/product-images",this.productsController.deleteImageProduct());
         this.router.get("/detail/:productId", this.productsController.productDetail());
+        this.router.put("/update-default-image/:productId",this.productsController.updateDefaultImage());
+        this.router.put("/status/:productId",this.productsController.updateStatusForCompleteProduct());
         this.router.post('/:productId/add-bulk-product-additives', this.productsController.searchBulkAddProductAdditives());
         this.router.put('/:productId/edit-product-additive/:productAdditiveId', this.productsController.updateProductAdditive());
         this.router.delete('/:productId/delete-product-additive/:productAdditiveId', this.productsController.deleteProductAdditive());
