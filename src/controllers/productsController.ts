@@ -872,6 +872,7 @@ class ProductsController {
     public updateStatusForCompleteProduct(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -879,8 +880,9 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
-                        productModel.updateStatusForCompleteProduct(parseInt(request.params.productId), function (error: boolean) {
+                        const userId = parseInt(request.headers.userId + "");
+                        console.log(userId);
+                        productModel.updateStatusForCompleteProduct(parseInt(request.params.productId), userId,function (error: boolean) {
 
                             if (!error) {
                                 return apiResponse.successResponse(response, "PRODUCT0025");
@@ -1031,6 +1033,7 @@ class ProductsController {
     public listEmailsProductAlreadyShareWith(): any {
         return [
             authenticateJWT,
+
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);

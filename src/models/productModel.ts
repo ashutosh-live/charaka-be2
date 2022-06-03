@@ -5,6 +5,7 @@ import apiResponse from '../helpers/apiResponse';
 import userModel from './userModel';
 import functionalityModel from './functionalityModel';
 import additivesModel from './additivesModel';
+import { JsonWebTokenError } from 'jsonwebtoken';
 
 class productModel {
     private product;
@@ -35,6 +36,13 @@ class productModel {
             description: {
                 type: DataTypes.STRING,
                 allowNull: false
+            },
+            completed_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            completed_at: {
+                type: DataTypes.DATE
             },
             status: {
                 type: DataTypes.INTEGER,
@@ -159,6 +167,26 @@ class productModel {
         this.sharedProduct.belongsTo(userModel.getUserModel(), { foreignKey: 'shared_with' });
 
     }
+
+    public async productIsExist(productId: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+
+			let productData = await this.product.findOne({
+				where: { id: productId }
+			})
+			
+			if (productData === null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
 
     public async addProduct(product: any, callback: Function) {
         try {
@@ -489,9 +517,10 @@ class productModel {
         }
     };
 
-    public async updateStatusForCompleteProduct(productId: number, callback: Function) {
+    public async updateStatusForCompleteProduct(productId: number,userId : number, callback: Function) {
         try {
-            const updateStatus = await this.product.update({ status: 3 }, {
+            const presentDateTime = new Date();
+            const updateStatus = await this.product.update({ completed_at: presentDateTime , completed_by :userId }, {
                 where: {
                     id: productId,
                 }
