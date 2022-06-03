@@ -159,6 +159,34 @@ class AddPlants {
 		]
 	}
 
+	public setDefaultImage(){
+		return [
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantsModel.plantIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("plantImageId").isNumeric().withMessage("Image Id Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantsModel.imageIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0043'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			})
+
+		]
+	}
+
 	public addFunctionalities(){
 		return[
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
