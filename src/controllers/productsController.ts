@@ -881,7 +881,6 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const userId = parseInt(request.headers.userId + "");
-                        console.log(userId);
                         productModel.updateStatusForCompleteProduct(parseInt(request.params.productId), userId,function (error: boolean) {
 
                             if (!error) {
