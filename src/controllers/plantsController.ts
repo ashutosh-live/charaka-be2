@@ -1866,6 +1866,79 @@ class PlantsController {
             }
         ]
     }
+    
+    /**
+     * @swagger
+     * /plants/set-default-image:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Set default plant image
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - plantImageId
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             plantImageId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Set default plant image Successfully
+     * 
+     */
+
+    public setDefaultImage(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.setDefaultImage(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData = {
+                            plantId: request.body.plantId,
+                            plantImageId: request.body.plantImageId,
+                            updatedBy: request.headers.userId
+                        };
+
+                        plantsModel.setDefaultImage(plantData, function (error: boolean) {
+                            if (!error) {
+                                return apiResponse.successResponse(response, "PLANT0042");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
     /**
      * @swagger

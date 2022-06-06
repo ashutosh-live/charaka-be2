@@ -319,7 +319,14 @@ const responseCode = {
         code: 'PLANT0041',
         msg: 'Functionalities list display Successfully.'
     },
-
+    'PLANT0042': {
+        code: 'PLANT0042',
+        msg: 'Set Default Plant Image Successfully.'
+    },
+    'PLANT0043': {
+        code: 'PLANT0043',
+        msg: 'Invalid plant image Id.'
+    },
 
     'ADTIVE0001': {
         code: 'ADTIVE0001',
