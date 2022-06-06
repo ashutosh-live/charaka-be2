@@ -23,6 +23,7 @@ class Plants {
         // this.router.delete("/delete/:plantId",this.plantsController.deletePlant());
 
         this.router.get("/source-list",this.plantsController.getSourceList());
+        this.router.get("/form-list",this.plantsController.getFormList());
         this.router.get("/status-list",this.plantsController.getStatusList());
         this.router.get("/last-updated-by-list",this.plantsController.getLastUpdatedBy());
         this.router.get("/assinged-from-list",this.plantsController.getAssignedFromList());
@@ -102,6 +103,9 @@ class Plants {
 
         
         this.router.get("/get-functionalities-list",this.plantsController.getFunctionalitiesList());
+
+
+        this.router.post("/add-plant-processes",this.plantsController.addPlantProcesses());
 
         // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());

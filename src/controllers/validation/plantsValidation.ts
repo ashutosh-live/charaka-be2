@@ -200,27 +200,16 @@ class AddPlants {
 						});
 					});
 			}),
-			body("plantPartId").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantPartsModel.plantPartsIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0032'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
-			body("functionalityId").isNumeric().withMessage("Functionality Id Should be numaric.").custom((value) => {
+			body("functionality").isNumeric().withMessage("Functionality Should be numaric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					functionalityModel.functionalityIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0011'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+						if (!error) {
+							reject(responseCode['PLANT0011'].msg);
+						}else{
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("plantSubPart").optional().isLength({ min: 1, max:500 }).withMessage("Plant Sub Part Should less than 250."),
 			body("explanation").optional().isLength({ min: 1, max:500 }).withMessage("Invalid explanation."),
@@ -247,18 +236,7 @@ class AddPlants {
 						});
 					});
 			}),
-			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantPartsModel.plantPartsIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0032'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
-			body("functionalityId").optional().isNumeric().withMessage("Functionality Id Should be numaric.").custom((value) => {
+			body("functionality").optional().isNumeric().withMessage("Functionality Should be numaric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					functionalityModel.functionalityIsExist(value,function(error,data){							
 							if (!error) {
@@ -269,7 +247,6 @@ class AddPlants {
 						});
 					});
 			}),
-			body("plantSubPart").optional().isLength({ min: 1, max:500 }).withMessage("Plant Sub Part Should less than 250."),
 			body("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric."),
 			body("explanation").optional().isLength({ min: 1, max:500 }).withMessage("Invalid explanation."),
 			body("bioActiveCompounds").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Bio Active Compounds."),
@@ -577,6 +554,47 @@ class AddPlants {
 		return[
 			body("page").optional().isNumeric().withMessage("page Should be numaric."),
 			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
+		];
+	}
+
+	public addPlantProcesses(){
+		return[
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					
+					plantsModel.plantIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("plantPartId").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0032'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("formId").isNumeric().withMessage("Form Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					plantsModel.formIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['PLANT0045'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("preparation").isLength({ min: 1, max:250 }).withMessage("Preparation is required Field.")
+
 		];
 	}
 } 

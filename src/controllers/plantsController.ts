@@ -310,6 +310,52 @@ class PlantsController {
 
     /**
      * @swagger
+     * /plants/form-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants form list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants form list
+     *     responses:
+     *       200:
+     *         description: Form list display Successfully.
+     * 
+     */
+
+    public getFormList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        plantsModel.getFormList( function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
      * /plants/status-list:
      *   get:
      *     tags:
@@ -1166,12 +1212,8 @@ class PlantsController {
      *           properties:
      *             plantId:
      *               type: number
-     *             plantPartId:
+     *             functionality:
      *               type: number
-     *             functionalityId:
-     *               type: number
-     *             plantSubPart:
-     *               type: string
      *             explanation:
      *               type: string
      *             bioActiveCompounds:
@@ -1209,9 +1251,7 @@ class PlantsController {
                     } else {
                         let functionalitiesData = {
                             plantId:request.body.plantId,
-                            plantPartId:request.body.plantPartId,
-                            functionalityId:request.body.functionalityId,
-                            plantSubPart:request.body.plantSubPart,
+                            functionalityId:request.body.functionality,
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
@@ -1265,12 +1305,8 @@ class PlantsController {
      *           properties:
      *             plantId:
      *               type: number
-     *             plantPartId:
+     *             functionality:
      *               type: number
-     *             functionalityId:
-     *               type: number
-     *             plantSubPart:
-     *               type: string
      *             explanation:
      *               type: string
      *             bioActiveCompounds:
@@ -1310,9 +1346,7 @@ class PlantsController {
                         let functionalitiesData = {
                             plantFunctionalitiesId: request.params.plantFunctionalitiesId,
                             plantId:request.body.plantId ? request.body.plantId : null,
-                            plantPartId:request.body.plantPartId ? request.body.plantPartId : null,
-                            functionalityId:request.body.functionalityId ? request.body.functionalityId : null,
-                            plantSubPart:request.body.plantSubPart ? request.body.plantSubPart : null,
+                            functionalityId:request.body.functionality ? request.body.functionality : null,
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
@@ -4080,6 +4114,88 @@ class PlantsController {
                     }
 
                 } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/add-plant-processes:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add plants processes
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - plantPartId
+     *             - formId
+     *             - preparation
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             plantPartId:
+     *               type: number
+     *             formId:
+     *               type: number
+     *             preparation:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant processes save Successfully
+     * 
+     */
+
+    public addPlantProcesses(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.addPlantProcesses(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData = {
+                            plantId: request.body.plantId ? request.body.plantId : null,
+                            plantPartId: request.body.plantPartId ? request.body.plantPartId : null,
+                            formId: request.body.formId,
+                            preparation: request.body.preparation,
+                            status: 1,
+                            createdBy: request.headers.userId
+                        };
+
+                        plantsModel.addPlantProcesses(plantData, function (error: boolean,data: any) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0044",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
