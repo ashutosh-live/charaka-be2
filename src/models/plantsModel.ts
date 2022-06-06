@@ -1155,16 +1155,36 @@ class Plants {
 					model: this.plantsImages,
 					as:"plantsImages",
 					attributes:[
+						["id","plantImageId"],
 						["file_name","fileName"],
 						["file_path","filePath"],
 						["default","default"],
+					],
+					order:[
+						["plantsImages.default","DESC"]
 					],
 					required:false
 				}],
 				where: { id: plantId }
 			});
 
+			let plantImgData = await this.plantsImages.findAll({
+				attributes: [
+					["id","plantImageId"],
+					["file_name","fileName"],
+					["file_path","filePath"],
+					["default","default"],
+				],
+				order:[
+					["default","DESC"]
+				],
+				where: { plant_id: plantId, status:1 }
+			});
+
 			plantData = JSON.parse(JSON.stringify(plantData));
+			plantImgData = JSON.parse(JSON.stringify(plantImgData));
+
+			plantData.plantsImages = plantImgData;
 
 			plantData.createdAt = plantData.createdAt ? moment(plantData.createdAt).format("X") : plantData.createdAt;
 			plantData.updatedAt = plantData.updatedAt ? moment(plantData.updatedAt).format("X") : plantData.updatedAt;
@@ -1516,6 +1536,26 @@ class Plants {
 			})
 
 			if (categoryData !== null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
+	public async imageIsExist(id: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { id: id ,status:1};
+
+
+			let imageData = await this.plantsImages.findOne({
+				where: queryObject
+			})
+
+			if (imageData !== null) {
 				check = true;
 			}
 			return callback(check, null)
@@ -2356,6 +2396,35 @@ class Plants {
 		}	
 	}
 
+	public async setDefaultImage(data,callback: Function): Promise<any>{
+		try {
+			let error = true;
+			
+			await this.plantsImages.update({default:0},{
+				where: {
+					plant_id: data.plantId
+				}
+			});
+
+			let imagesData = await this.plantsImages.update({default:1},{
+				where: {
+					id: data.plantImageId,
+					plant_id: data.plantId
+				}
+			});
+
+			if(imagesData !== null){
+				error = false;
+			}
+
+			return callback(error)
+
+		} catch (error) {
+			
+			return callback(true)
+		}
+	}
+
 	public async deleteImagePlant(imageId: number, callback: Function): Promise<any>{
 		try {
 			console.log(imageId);
@@ -2388,6 +2457,9 @@ class Plants {
 					["created_by","createdBy"],
 					["updated_at","updatedAt"],
 					["updated_by","updatedBy"]
+				],
+				order:[
+					["default","DESC"]
 				],
 				where:{'plant_id':plantId, 'status':statusId}
 			});

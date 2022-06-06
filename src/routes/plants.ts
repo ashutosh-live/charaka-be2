@@ -33,6 +33,7 @@ class Plants {
 
 
         this.router.post("/save-files/:plantId",this.plantsController.saveFilesPlant());
+        this.router.put("/set-default-image",this.plantsController.setDefaultImage());
         this.router.delete("/plant-image/:imageId",this.plantsController.deleteImagePlant());
         this.router.get("/plant-image-list/:plantId",this.plantsController.getImagePlantList());
         this.router.get("/plant-image-detail/:imageId",this.plantsController.getImagePlantDetail());
