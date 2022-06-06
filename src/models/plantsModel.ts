@@ -1352,7 +1352,7 @@ class Plants {
 
 			let currentStatus = await this.status.findAll({
 				attributes: [
-					'id',
+					['id','value'],
 					['name','label']
 				],
 				where:{status:1}
@@ -1366,7 +1366,7 @@ class Plants {
 			
 			let assignedTo = await this.plantsTasks.findAll({
 				attributes:[
-						[Sequelize.col('plants_tasks.assigned_to') ,'id'],
+						[Sequelize.col('plants_tasks.assigned_to') ,'value'],
 						[Sequelize.fn("CONCAT",Sequelize.fn('COALESCE',Sequelize.col('usersTable2.first_name'),"")," ",Sequelize.fn('COALESCE',Sequelize.col('usersTable2.last_name'),"")),"label"],
 				],
 				include: [{
@@ -1386,7 +1386,7 @@ class Plants {
 			
 			let lastUpdatedBy = await this.plantsTasks.findAll({
 				attributes:[
-						[Sequelize.col('plants_tasks.updated_by') ,'id'],
+						[Sequelize.col('plants_tasks.updated_by') ,'value'],
 						[Sequelize.fn("CONCAT",Sequelize.fn('COALESCE',Sequelize.col('usersTable.first_name'),"")," ",Sequelize.fn('COALESCE',Sequelize.col('usersTable.last_name'),"")),"label"],
 				],
 				include: [{
@@ -1406,7 +1406,7 @@ class Plants {
 
 			let sourceDatabase = await this.source.findAll({
 				attributes: [
-					['id','id'],
+					['id','value'],
 					['name','label']
 				]
 			});
@@ -2200,12 +2200,12 @@ class Plants {
 					}
 					
 					tempData.plantPart = {
-						id: data.plant_part_id,
+						value: data.plant_part_id,
 						label:data.plant_part_name
 					}
 
 					tempData.source = {
-						id: data.source_id,
+						value: data.source_id,
 						label: data.source
 					}
 
