@@ -431,9 +431,12 @@ class productModel {
 
     public async searchAndAddBulkProductAdditives(productId: number, label_image: any[], ingredients: string[], addIngredient: string, callback: Function): Promise<any> {
         try {
-            if (label_image.length > 0) {
+            if (label_image.length > 0 && addIngredient === "false") {
                 await this.productLabelImagePathUpdate(productId, label_image[0].label_image_path);
+            } else if (addIngredient === "false") {
+                await this.productLabelImagePathUpdate(productId, "");
             }
+
             if (addIngredient === "false") {
                 const FindExistingProductAdditivesByProductId = await this.findProductAdditivesByProductId(productId);
                 if (FindExistingProductAdditivesByProductId.length > 0) {
