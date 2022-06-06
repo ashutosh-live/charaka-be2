@@ -194,14 +194,16 @@ class productModel {
 
     public async deleteImageProduct(productId: number, imageIds: Array<number>, callback: Function) {
         try {
+            const deleteWhereObj = {
+                user_product_id: productId,
+                status: 1
+                
+            }
+            if(imageIds.length) {
+                deleteWhereObj['id'] = imageIds;
+            }
             const deleteImageResult = await this.productPhoto.update({ status: 0 }, {
-                where: {
-                    [Op.and]: [{
-                        id: imageIds,
-                        user_product_id: productId,
-                        status: 1
-                    }]
-                }
+                where: deleteWhereObj
             });
             return callback(null, deleteImageResult);
         } catch (error) {
@@ -266,20 +268,20 @@ class productModel {
         try {
             let check = false;
             const id = await this.product.findByPk(productId);
-
-            if (id === null) {
+            if (id == null) {
                 check = true;
                 return callback(check, null, "GEN0009");
             } else {
                 const deleteProduct = await this.product.update({ status: 0 }, {
-                    where: { [Op.and]: [{ id: productId, user_id, status: 1 }] }
+                    where: { id: productId, user_id, status: 1 }
                 });
                 check = !deleteProduct?.includes(1);
-                const deleteProductImage = await this.deleteImageProduct(productId, [], callback);
-                if (deleteProductImage) {
-                    return callback(check, deleteProductImage, "PRODUCT0013");
-                }
-                return callback(check, {}, !check ? "PRODUCT0015" : "PRODUCT0007");
+                this.deleteImageProduct(productId, [], function (error: boolean, data: any) {
+                    if (!error) {
+                        return callback(check, deleteProduct, "PRODUCT0015");
+                    }
+                    return callback(check, {}, !check ? "PRODUCT0015" : "PRODUCT0007");
+                });
             }
         } catch (error) {
             return callback(true, null, "GEN0004");
