@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddPlant, UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat, PlantFoodCat } from '../interface/plant';
+import { AddPlant, UpdatePlant,AddFunctionalities,UpdateFunctionalities,addPlantProcesses,PlantProductCat, PlantFoodCat } from '../interface/plant';
 import { addPlantRegions } from '../interface/region';
 import foodCategoryModel from './foodCategoryModel';
 import * as moment from 'moment';
@@ -30,6 +30,8 @@ class Plants {
 	private usersProfiles;
 	private functionalities;
 	private source;
+	private forms;
+	private plantsProcesses;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -241,17 +243,10 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
-			plant_part_id: {
-				type: DataTypes.INTEGER,
-				allowNull: false,
-			},
 			functionality_id: {
 				type: DataTypes.INTEGER,
 				defaultValue: 0,
 				allowNull: false,
-			},
-			plant_sub_part: {
-				type: DataTypes.STRING,
 			},
 			explanation: {
 				type: DataTypes.STRING,
@@ -301,6 +296,83 @@ class Plants {
 				primaryKey: true
 			},
 			name: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.forms =  db.define("forms", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.plantsProcesses = db.define("plants_processes", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			form_id: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0,
+				allowNull: false,
+			},
+			preparation: {
 				type: DataTypes.STRING,
 			},
 			status: {
@@ -1020,9 +1092,6 @@ class Plants {
 		this.plants.hasMany(this.plantsImages,{as:'plantsImages',foreignKey: 'plant_id'});
 		this.plantsImages.belongsTo(this.plants,{foreignKey: 'id'});
 
-		this.plantsFunctionalities.hasOne(this.plantsParts,{as:'plantsParts',foreignKey: 'id',sourceKey:'plant_part_id'});
-		this.plantsParts.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities1',foreignKey: 'plant_part_id',targetKey: 'plant_part_id'});
-
 		this.plantsFunctionalities.hasOne(this.functionalities,{as:'functionalities',foreignKey: 'id', sourceKey:'functionality_id'});
 		this.functionalities.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'functionality_id', targetKey: 'functionality_id'});
 
@@ -1215,6 +1284,31 @@ class Plants {
 				check = true;
 			}
 			return callback(check, plantData,"PLANT0034")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"PLANT0002")
+		}
+	}
+
+	public async getFormList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let plantData = await this.forms.findAll({
+				attributes: [
+					['id','value'],
+					['name','label']
+				]
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+			
+			if (plantData === null) {
+				check = true;
+			}
+			return callback(check, plantData,"PLANT0046")
 
 		} catch (error) {
 			console.log(error);
@@ -1532,6 +1626,26 @@ class Plants {
 
 
 			let categoryData = await this.plants.findOne({
+				where: queryObject
+			})
+
+			if (categoryData !== null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
+	public async formIsExist(id: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { id: id ,status:1};
+
+
+			let categoryData = await this.forms.findOne({
 				where: queryObject
 			})
 
@@ -2033,9 +2147,7 @@ class Plants {
 			
 			let dbSet = {
 				plant_id: functionalitiesData.plantId,
-				plant_part_id: functionalitiesData.plantPartId,
 				functionality_id: functionalitiesData.functionalityId,
-				plant_sub_part: functionalitiesData.plantSubPart,
 				explanation: functionalitiesData.explanation,
 				bio_active_compounds: functionalitiesData.bioActiveCompounds,
 				comment: functionalitiesData.comment,
@@ -2075,16 +2187,8 @@ class Plants {
 				dbSet.plant_id = functionalitiesData.plantId; 
 			}
 
-			if(functionalitiesData.plantPartId){
-				dbSet.plant_part_id = functionalitiesData.plantPartId; 
-			}
-
 			if(functionalitiesData.functionalityId){
 				dbSet.functionality_id = functionalitiesData.functionalityId; 
-			}
-
-			if(functionalitiesData.plantSubPart){
-				dbSet.plant_sub_part = functionalitiesData.plantSubPart;
 			}
 
 			if(functionalitiesData.explanation){
@@ -2144,19 +2248,12 @@ class Plants {
 					"comment",
 					"explanation",
 					"functionality_id",
-					"plant_part_id",
 					"source_id",
 					"source",
 					"source_link",
-					[Sequelize.col("plantsParts.name"),"plant_part_name"],  
 					[Sequelize.col("functionalities.name"),"plant_functionalities_name"]  
 				],
 				include: [{
-					model: this.plantsParts,
-					as:"plantsParts",
-					attributes:[],
-					required:false
-				},{
 					model: this.functionalities,
 					as:"functionalities",
 					attributes:[],
@@ -2199,10 +2296,6 @@ class Plants {
 						label:data.plant_functionalities_name
 					}
 					
-					tempData.plantPart = {
-						value: data.plant_part_id,
-						label:data.plant_part_name
-					}
 
 					tempData.source = {
 						value: data.source_id,
@@ -3108,6 +3201,37 @@ class Plants {
 			return callback(true)
 		}
 	}
+
+
+	public async addPlantProcesses(plantSet:addPlantProcesses, callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			
+			let dbSet = {
+				plant_id: plantSet.plantId,
+				plant_part_id: plantSet.plantPartId,
+				form_id: plantSet.formId,
+				preparation: plantSet.preparation,
+				status: plantSet.status,
+				created_by: plantSet.createdBy
+			}
+
+			let plantData = await this.plantsProcesses.create(dbSet);
+
+			if (plantData.id) {
+				error = false;
+			}
+			
+			return callback(error,plantData.id)
+
+
+		} catch (error) {
+			
+			return callback(true, error)
+		}
+	}
+
 }
 
 export default new Plants();

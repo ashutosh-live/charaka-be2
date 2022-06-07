@@ -221,3 +221,35 @@ ALTER TABLE plants RENAME COLUMN description TO remarks;
 
 ALTER TABLE plants RENAME COLUMN editable_use TO edible_use;
 ALTER TABLE plants_functionalities RENAME COLUMN editable_parts TO edible_parts;
+
+
+
+// plant processes tables and dependent tables, date:- 06/june/2022
+
+CREATE TABLE `forms` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) DEFAULT NULL,
+  `status` tinyint(1) DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `created_by` bigint unsigned DEFAULT NULL,
+  `updated_by` bigint unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `created_by` (`created_by`),
+  KEY `updated_by` (`updated_by`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+
+CREATE TABLE `plants_processes` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `plant_id` bigint unsigned DEFAULT NULL,
+  `plant_part_id` bigint unsigned DEFAULT NULL,
+  `form_id` bigint unsigned DEFAULT NULL,
+  `preparation` text,
+  `status` tinyint(1) DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `created_by` bigint unsigned DEFAULT NULL,
+  `updated_by` bigint unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
