@@ -197,7 +197,7 @@ const responseCode = {
     },
     'PLANT0011': {
         code: 'PLANT0011',
-        msg: 'Invalid Functionality Id.'
+        msg: 'Invalid Functionality.'
     },
     'PLANT0012': {
         code: 'PLANT0012',
@@ -318,6 +318,26 @@ const responseCode = {
     'PLANT0041': {
         code: 'PLANT0041',
         msg: 'Functionalities list display Successfully.'
+    },
+    'PLANT0042': {
+        code: 'PLANT0042',
+        msg: 'Set Default Plant Image Successfully.'
+    },
+    'PLANT0043': {
+        code: 'PLANT0043',
+        msg: 'Invalid plant image Id.'
+    },
+    'PLANT0044': {
+        code: 'PLANT0044',
+        msg: 'Plant processes save Successfully.'
+    },
+    'PLANT0045': {
+        code: 'PLANT0045',
+        msg: 'Invalid form Id.'
+    },
+    'PLANT0046': {
+        code: 'PLANT0046',
+        msg: 'Form list display Successfully.'
     },
 
 

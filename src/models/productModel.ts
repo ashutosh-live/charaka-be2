@@ -39,17 +39,19 @@ class productModel {
             },
             completed_by: {
                 type: DataTypes.INTEGER,
-                allowNull: false
+                allowNull: true
             },
             completed_at: {
-                type: DataTypes.DATE
+                type: DataTypes.DATE,
+                allowNull : true
+            },
+            label_image_path: {
+                type: DataTypes.STRING
             },
             status: {
                 type: DataTypes.INTEGER,
-                defaultValue: 0
-            },
-            deleted_at: {
-                type: DataTypes.DATE
+                allowNull: false,
+                defaultValue: 1
             }
         }, {
             timestamps: false
@@ -74,9 +76,11 @@ class productModel {
                 defaultValue: false,
                 allowNull: false
             },
-            deleted_at: {
-                type: DataTypes.DATE
-            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            }
         }, {
             timestamps: false
         });
@@ -100,6 +104,11 @@ class productModel {
                 type: DataTypes.INTEGER,
                 allowNull: false
             },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
             created_at: {
                 type: DataTypes.DATE,
                 allowNull: false,
@@ -107,10 +116,7 @@ class productModel {
             },
             updated_at: {
                 type: DataTypes.DATE
-            },
-            deleted_at: {
-                type: DataTypes.DATE
-            },
+            }
         }, {
             timestamps: false
         });
@@ -132,7 +138,8 @@ class productModel {
             },
             status: {
                 type: DataTypes.INTEGER,
-                defaultValue: 0
+                allowNull: false,
+                defaultValue: 1
             },
             created_at: {
                 type: DataTypes.DATE,
@@ -162,6 +169,8 @@ class productModel {
             foreignKey: 'additive_id',
             otherKey: 'functionality_id',
         });
+
+        this.product.belongsTo(userModel.getUserModel(), { foreignKey: 'user_id', as: 'product_users' });
 
         this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id' });
         this.sharedProduct.belongsTo(userModel.getUserModel(), { foreignKey: 'shared_with' });
@@ -214,15 +223,16 @@ class productModel {
 
     public async deleteImageProduct(productId: number, imageIds: Array<number>, callback: Function) {
         try {
-            const presentDateTime = new Date();
-            const deleteImageResult = await this.productPhoto.update({ deleted_at: presentDateTime }, {
-                where: {
-                    id: imageIds,
-                    user_product_id: productId,
-                    deleted_at: {
-                        [Op.is]: null
-                    }
-                }
+            const deleteWhereObj = {
+                user_product_id: productId,
+                status: 1
+                
+            }
+            if(imageIds.length) {
+                deleteWhereObj['id'] = imageIds;
+            }
+            const deleteImageResult = await this.productPhoto.update({ status: 0 }, {
+                where: deleteWhereObj
             });
             return callback(null, deleteImageResult);
         } catch (error) {
@@ -243,16 +253,14 @@ class productModel {
                         product_name: {
                             [Op.like]: `%${keyword}%`
                         },
-                        deleted_at: {
-                            [Op.is]: null
-                        }
+                        status: 1
                     }]
                 },
                 include: [{
                     model: this.productPhoto,
                     as: 'product_photos',
-                    required: false,
-                    all: true
+                    where: { status: 1 },
+                    required: false
                 }],
                 distinct: true,
                 limit, offset
@@ -260,17 +268,15 @@ class productModel {
                 where: {
                     [Op.and]: [{
                         user_id,
-                        deleted_at: {
-                            [Op.is]: null
-                        }
+                        status: 1
                     }]
                 },
-                include: [{
-                    model: this.productPhoto,
-                    as: "product_photos",
-                    required: false,
-                    all: true
-                }],
+                    include: [{
+                        model: this.productPhoto,
+                        as: "product_photos",
+                        where: { status: 1 },
+                        required: false
+                    }],
                 distinct: true,
                 limit, offset
             };
@@ -283,7 +289,6 @@ class productModel {
             return callback(check, productsData, "PRODUCT0012")
 
         } catch (error) {
-            console.log(error)
             return callback(true, null, "GEN0004")
         }
     }
@@ -291,24 +296,24 @@ class productModel {
     public async deleteProduct(user_id: number, productId: number, callback: Function): Promise<any> {
         try {
             let check = false;
-            const presentDateTime = new Date();
             const id = await this.product.findByPk(productId);
-
-            if (id === null) {
+            if (id == null) {
                 check = true;
                 return callback(check, null, "GEN0009");
             } else {
-                const deleteProduct = await this.product.update({ deleted_at: presentDateTime }, {
-                    where: { id: productId, user_id }
+                const deleteProduct = await this.product.update({ status: 0 }, {
+                    where: { id: productId, user_id, status: 1 }
                 });
                 check = !deleteProduct?.includes(1);
-                const deleteProductImage = await this.deleteImageProduct(productId, [], callback);
-                if (deleteProductImage) {
-                    return callback(check, deleteProductImage, "PRODUCT0013");
-                }
-                return callback(check, {}, !check ? "PRODUCT0015" : "PRODUCT0007");
+                this.deleteImageProduct(productId, [], function (error: boolean, data: any) {
+                    if (!error) {
+                        return callback(check, deleteProduct, "PRODUCT0015");
+                    }
+                    return callback(check, {}, !check ? "PRODUCT0015" : "PRODUCT0007");
+                });
             }
         } catch (error) {
+            console.log(error);
             return callback(true, null, "GEN0004");
         }
     }
@@ -339,8 +344,11 @@ class productModel {
 
             const updateProduct = await this.product.update(productObj, {
                 where: {
-                    id: product.productId,
-                    user_id: product.user_id
+                    [Op.and]: [{
+                        id: product.productId,
+                        user_id: product.user_id,
+                        status: 1
+                    }]
                 }
             });
             error = !updateProduct?.includes(1);
@@ -355,16 +363,14 @@ class productModel {
             let check = false;
 
             let productData = await this.product.findOne({
-                where: { id: productId, user_id },
+                where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
                 include: [
                     {
                         model: this.productAdditives,
                         as: 'product_additives',
                         required: false,
                         where: {
-                            deleted_at: {
-                                [Op.is]: null
-                            }
+                            status: 1
                         },
                         include: [
                             {
@@ -379,7 +385,11 @@ class productModel {
                     },
                     {
                         model: this.productPhoto,
-                        as: "product_photos"
+                        as: "product_photos",
+                        required: false,
+                        where: {
+                            status: 1
+                        }
                     }
                 ]
             });
@@ -392,6 +402,17 @@ class productModel {
         }
     }
 
+    public async findProductAdditivesByProductId(productId: number): Promise<any> {
+        return await this.productAdditives.findAll({
+            where: {
+                [Op.and]: [{
+                    user_product_id: productId,
+                    status: 1
+                }]
+            }
+        });
+    }
+
     private async findBulkProductAdditivesUsingArray(productId: number, additivesArray: string[]): Promise<any> {
         return await this.productAdditives.findAll({
             where: {
@@ -400,9 +421,7 @@ class productModel {
                     additive_name: {
                         [Op.in]: additivesArray
                     },
-                    deleted_at: {
-                        [Op.is]: null
-                    }
+                    status: 1
                 }]
             },
             include: [
@@ -418,18 +437,52 @@ class productModel {
         });
     }
 
-    public async searchAndAddBulkProductAdditives(productId: number, additivesArray: string[], callback: Function): Promise<any> {
+    private async productLabelImagePathUpdate(productId: number, label_image_path: string): Promise<any> {
+        return await this.product.update({ label_image_path }, {
+            where: {
+                [Op.and]: [{
+                    id: productId,
+                    status: 1
+                }]
+            }
+        });
+    }
+
+    private async updatePreviousProductAdditivesStatus(productId: number): Promise<any> {
+        return await this.productAdditives.update({ status: 0 }, {
+            where: {
+                [Op.and]: [{
+                    user_product_id: productId,
+                    status: 1
+                }]
+            }
+        })
+    }
+
+    public async searchAndAddBulkProductAdditives(productId: number, label_image: any[], ingredients: string[], addIngredient: string, callback: Function): Promise<any> {
         try {
-            const SearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, additivesArray);
+            if (label_image.length > 0 && addIngredient === "false") {
+                await this.productLabelImagePathUpdate(productId, label_image[0].label_image_path);
+            } else if (addIngredient === "false") {
+                await this.productLabelImagePathUpdate(productId, "");
+            }
+
+            if (addIngredient === "false") {
+                const FindExistingProductAdditivesByProductId = await this.findProductAdditivesByProductId(productId);
+                if (FindExistingProductAdditivesByProductId.length > 0) {
+                    await this.updatePreviousProductAdditivesStatus(productId);
+                }
+            }
+            const SearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, ingredients);
             const SearchedAdditives = await additivesModel.getAdditivesModel().findAll({
                 where: {
                     name: {
-                        [Op.in]: additivesArray
+                        [Op.in]: ingredients
                     }
                 }
             });
 
-            let CheckNotSearchedAdditives: string[] = additivesArray.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.dataValues.additive_name.toLowerCase())));
+            let CheckNotSearchedAdditives: string[] = ingredients.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.dataValues.additive_name.toLowerCase())));
 
             if (CheckNotSearchedAdditives.length > 0) {
                 let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) => obj.toLowerCase());
@@ -438,13 +491,13 @@ class productModel {
                     user_product_id: productId,
                     additive_name: obj.dataValues.name,
                     additive_id: obj.dataValues.id,
-                    deleted_at: null
+                    status: 1
                 }));
                 let FilterNotExistInDatabse = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value)).map((additive_name: any) => ({
                     user_product_id: productId,
                     additive_name,
                     additive_id: null,
-                    deleted_at: null
+                    status: 1
                 }));
 
                 let InsertBulkNotSearchedProductAdditives: any = [...FilterExistInDatabse, ...FilterNotExistInDatabse];
@@ -463,7 +516,7 @@ class productModel {
     public async editProductAdditive(productAdditive: any, callback: Function): Promise<any> {
         try {
             await this.deleteProductAdditive(productAdditive.user_product_id, productAdditive.id);
-            await this.searchAndAddBulkProductAdditives(productAdditive.user_product_id, [productAdditive.additive_name], function (error: boolean, data: any, code: string) {
+            await this.searchAndAddBulkProductAdditives(productAdditive.user_product_id, [], [productAdditive.additive_name], "true", function (error: boolean, data: any, code: string) {
                 if (error) {
                     return callback(true, null, "GEN0004");
                 } else {
@@ -478,15 +531,14 @@ class productModel {
     public async deleteProductAdditive(productId: number, productAdditiveId: number, callback?: Function): Promise<any> {
         try {
             let check = false;
-            const presentDateTime = new Date();
-            const id = await this.productAdditives.findOne({ where: { [Op.and]: [{ id: productAdditiveId, user_product_id: productId }] } });
+            const id = await this.productAdditives.findOne({ where: { [Op.and]: [{ id: productAdditiveId, user_product_id: productId, status: 1 }] } });
 
             if (id === null) {
                 check = true;
                 return callback && callback(check, null, "GEN0009");
             } else {
-                await this.productAdditives.update({ deleted_at: presentDateTime }, {
-                    where: { 'id': productAdditiveId }
+                await this.productAdditives.update({ status: 0 }, {
+                    where: { [Op.and]: [{ id: productAdditiveId, status: 1 }] }
                 });
                 return callback && callback(check, {}, "PRODUCT0023");
             }
@@ -497,18 +549,24 @@ class productModel {
 
     public async updateDefaultImage(productId: number, imageId: number, callback: Function) {
         try {
-            const removeDefaultImageResult = await this.productPhoto.update({ default_image: false }, {
+            await this.productPhoto.update({ default_image: false }, {
                 where: {
-                    id: {
-                        [Op.not]: imageId
-                    },
-                    user_product_id: productId,
+                    [Op.and]: [{
+                        id: {
+                            [Op.not]: imageId
+                        },
+                        user_product_id: productId,
+                        status: 1
+                    }]
                 }
             });
             const defaultImageResult = await this.productPhoto.update({ default_image: true }, {
                 where: {
+                    [Op.and]: [{
                     id: imageId,
                     user_product_id: productId,
+                        status: 1
+                    }]
                 }
             });
             return callback(null, defaultImageResult);
@@ -522,7 +580,10 @@ class productModel {
             const presentDateTime = new Date();
             const updateStatus = await this.product.update({ completed_at: presentDateTime , completed_by :userId }, {
                 where: {
-                    id: productId,
+                    [Op.and]: [{
+                        id: productId,
+                        status: 1
+                    }]
                 }
             });
             return callback(null, updateStatus);
@@ -537,20 +598,21 @@ class productModel {
                 where: {
                     [Op.and]: [{
                         user_product_id: productId,
-                        status: {
-                            [Op.ne]: 0
-                        }
+                        status: 1
                     }]
                 }
             });
             const UserData = await userModel.getUserModel().findAll({
                 where: {
-                    id: {
-                        [Op.ne]: user_id
-                    },
-                    email: {
-                        [Op.in]: emailsArray
-                    }
+                    [Op.and]: [{
+                        id: {
+                            [Op.ne]: user_id
+                        },
+                        email: {
+                            [Op.in]: emailsArray
+                        },
+                        status: 1
+                    }]
                 }
             })
             const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.dataValues.email.toLowerCase())));
@@ -587,17 +649,28 @@ class productModel {
                 where: {
                     [Op.and]: [{
                         shared_with: user_id,
-                        status: {
-                            [Op.ne]: 0
-                        }
+                        status: 1
                     }]
                 },
                 include: [{
                     model: this.product,
-                    include: {
+                    where: { status: 1 },
+                    required: false,
+                    include: [
+                        {
+                            model: userModel.getUserModel(),
+                            as: 'product_users',
+                            attributes: [
+                                ["id", "id"],
+                                ["email", "email"],
+                                ["first_name", "first_name"],
+                                ["last_name", "last_name"]
+                            ]
+                        },
+                        {
                         model: this.productPhoto,
                         as: 'product_photos'
-                    }
+                        }]
                 }]
             });
             sharedProductsData = JSON.parse(JSON.stringify(sharedProductsData));
@@ -613,13 +686,13 @@ class productModel {
                 where: {
                     [Op.and]: [{
                         user_product_id: productId,
-                        status: {
-                            [Op.ne]: 0
-                        }
+                        status: 1
                     }]
                 },
                 include: {
                     model: userModel.getUserModel(),
+                    where: { status: 1 },
+                    required: false
                 }
             });
             ProductAlreadySharedWithEmailsData = JSON.parse(JSON.stringify(ProductAlreadySharedWithEmailsData));
@@ -632,7 +705,7 @@ class productModel {
 
     public async RevokeEmailWithUserIdProductAlreadyShareWith(userId: number, productId: number, callback: Function): Promise<any> {
         try {
-            await this.sharedProduct.update({ status: 0 }, { where: { [Op.and]: [{ shared_with: userId, user_product_id: productId }] } })
+            await this.sharedProduct.update({ status: 0 }, { where: { [Op.and]: [{ shared_with: userId, user_product_id: productId, status: 1 }] } })
             return callback(false, {}, "PRODUCT0030")
         } catch (e) {
             return callback(true, null, "GEN0004");
