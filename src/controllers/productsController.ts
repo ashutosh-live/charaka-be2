@@ -414,7 +414,7 @@ class ProductsController {
      *     responses:
      *       200:
      *         description: Product image Deleted Successfully.
-     * 
+     *
      */
 
     public deleteImageProduct(): any {
@@ -607,7 +607,12 @@ class ProductsController {
      *   post:
      *     tags:
      *       - ProductsController
-     *     summary: Add Bulk Product Additives
+     *     description:
+     *       Add Bulk Product Additives
+     *     consumes:
+     *       - multipart/form-data
+     *     produces:
+     *       - application/json
      *     parameters:
      *       - in: path
      *         name: productId
@@ -615,14 +620,23 @@ class ProductsController {
      *           type: integer
      *         required: true
      *         description: product ID
-     *       - in: body
-     *         name: product additives
-     *         schema:
-     *           type: array
-     *           items:
-     *             type: string
-     *           example: ["str1", "str2", "str3"]
+     *       - in: formData
+     *         name: label_image
+     *         type: file
+     *         required: false
+     *       - in: formData
+     *         name: addIngredient
+     *         type: boolean
      *         required: true
+     *         description: add Ingredient
+     *       - in: formData
+     *         name: ingredients
+     *         type: array
+     *         items:
+     *           type: string
+     *         example: ["str1", "str2"]
+     *         required: true
+     *         description: ingredients
      *       - name: token
      *         in: header
      *         type: string
@@ -631,12 +645,12 @@ class ProductsController {
      *     responses:
      *       200:
      *         description: Product Additives display Successfully.
-     *
      */
 
     public searchBulkAddProductAdditives(): any {
         return [
             authenticateJWT,
+            this.productsValidation.addProductAdditives(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -644,13 +658,44 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        productModel.searchAndAddBulkProductAdditives(parseInt(request.params.productId), request.body, function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
+                        let FilesRequest = request.files ? request.files : [];
+                        let productId: number = parseInt(request.params.productId);
+                        let ingredients: string[] = request.body.ingredients ? request.body.ingredients.split(",") : [];
+                        let addIngredient: string = request.body.addIngredient ?? "false";
+                        let subFolderName = randomstring.generate({
+                            length: 6,
+                            charset: 'alphabetic'
+                        });
+                        if (FilesRequest.length > 0) {
+                            s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productId, function (err: any, docName: any) {
+                                if (err) {
+                                    return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                } else {
+                                    let files = [];
+                                    docName.forEach(function (name, index) {
+                                        files.push({
+                                            "id": productId,
+                                            "label_image_path": name,
+                                        });
+                                    })
+                                    productModel.searchAndAddBulkProductAdditives(productId, files, ingredients, addIngredient, function (error: boolean, data: any, code: string) {
+                                        if (error) {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        } else {
+                                            return apiResponse.successResponseWithData(response, code, data);
+                                        }
+                                    })
+                                }
+                            });
+                        } else {
+                            productModel.searchAndAddBulkProductAdditives(productId, [], ingredients, addIngredient, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }
                     }
                 } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");

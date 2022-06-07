@@ -51,6 +51,16 @@ class AddProduct {
             body("image_id").escape(),
         ]
     }
+
+    public addProductAdditives() {
+        return [
+            body("addIngredient").notEmpty().isString().withMessage("Add Ingredient must be a non empty string"),
+            body("ingredients").notEmpty().isString().withMessage("Ingredients must be a non empty array of strings."),
+            //Sanitize Fields
+            body("addIngredient").escape(),
+            body("ingredients").escape()
+        ]
+    }
 }
 
 export default AddProduct;
