@@ -858,7 +858,7 @@ class AuthController {
                           docName.forEach(function (name, index) {
                             updatedData["avatar"] = name;
                           })
-                          userModel.updateProfile(updatedData, function (error, code, data) {
+                          userModel.updateProfileNew(updatedData, function (error, code, data) {
                             if (error) {
                               return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -869,7 +869,7 @@ class AuthController {
                       });
                     } else {
                       updatedData['avatar'] = null;
-                      userModel.updateProfile(updatedData, function (error, code, data) {
+                      userModel.updateProfileNew(updatedData, function (error, code, data) {
                         if (error) {
                           return apiResponse.ErrorResponse(response, code);
                         } else {
@@ -879,7 +879,6 @@ class AuthController {
                     }
                   }
               } catch (err) {
-                console.log(err);
                   return apiResponse.ErrorResponse(response, "GEN0004");
               }
           }];

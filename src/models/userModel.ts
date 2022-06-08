@@ -377,8 +377,9 @@ class UserModel {
 			
 			let userData = await this.users.findOne({
 				where: { id: userId },
-				attributes: ["id","email",["first_name","firstName"],["last_name","lastName"],"status",[Sequelize.col('users_profiles.phone'), 'phone'],[Sequelize.col('users_profiles.address'), 'address']],
+				attributes: ["id","email",["first_name","firstName"],["last_name","lastName"],"status",[Sequelize.col('usersProfiles.phone'), 'phone'],[Sequelize.col('usersProfiles.address'), 'address']],
 				include: [{
+					as: "usersProfiles",
 					model: this.usersProfiles,
 					attributes:[],
 					required:true
@@ -425,8 +426,75 @@ class UserModel {
 		}
 	}
 
+	public async updateProfileNew(userData: UpdateProfile, callback: Function): Promise<any> {
+		try {
+			let userAlreadyExist = await this.usersProfiles.findOne({ where: { user_id: userData.userId } });
+			if (userAlreadyExist === null) {
+				let userSet: { [k: string]: any } = {};
+				userSet.user_id = userData.userId;
+				if (userData.phone) {
+					userSet.phone = userData.phone;
+				}
+				if (userData.address) {
+					userSet.address = userData.address;
+				}
+				if (userData.avatar) {
+					userSet.profile_image = userData.avatar;
+				}
+				userSet.created_by = userData.updatedBy;
+				userSet.updated_by = userData.updatedBy;
 
-	
+				await this.usersProfiles.create(userSet);
+			} else {
+				let userSet: { [k: string]: any } = {};
+				if (userData.phone) {
+					userSet.phone = userData.phone;
+				}
+				if (userData.address) {
+					userSet.address = userData.address;
+				}
+				if (userData.avatar) {
+					userSet.profile_image = userData.avatar;
+				}
+				userSet.updated_by = userData.updatedBy;
+
+				await this.usersProfiles.update(userSet, {
+					where: {
+						user_id: userData.userId
+					}
+				});
+			}
+			let userSetUpdate: { [k: string]: any } = {};
+
+			if(userData.firstName){
+				userSetUpdate.first_name = userData.firstName;
+			}
+
+			if(userData.lastName){
+				userSetUpdate.last_name = userData.lastName;
+			}
+			if (Object.keys(userSetUpdate).length > 0) {
+				userSetUpdate.updated_by = userData.updatedBy;
+
+				await this.users.update(userSetUpdate, {
+					where: {
+						id: userData.userId
+					}
+				});
+			}
+			await this.getUserDetail(userData.userId, function (error: boolean, data: any, code: string) {
+				if (error) {
+					return callback(true, "GEN0004");
+				} else {
+					callback(false, "AUTH0010", data);
+				}
+			});
+
+		} catch (error) {
+			return callback(true, "GEN0004")
+		}
+	}
+
+			
 }
-
 export default new UserModel();
