@@ -2824,21 +2824,42 @@ class PlantsController {
     /**
      * @swagger
      * /plants/properties/{plantCombinationId}:
-     *   get:
+     *   post:
      *     tags:
      *       - PlantsController
-     *     summary: Get a plants properties
+     *     description:
+     *       Get a plants properties
+     *     produces:
+     *       - application/json
      *     parameters:
      *       - in: path
      *         name: plantCombinationId
      *         schema:
      *           type: integer
      *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             physicoChemical:
+     *               type: boolean
+     *             organoleptic:
+     *               type: boolean
+     *             nutrional:
+     *               type: boolean
+     *             toxicology:
+     *               type: boolean
+     *             sustainability:
+     *               type: boolean
+     *             ayurveda:
+     *               type: boolean
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get a plants properties
      *     responses:
      *       200:
      *         description: plants properties display Successfully.
@@ -2856,7 +2877,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantProperties(parseInt(request.params.plantCombinationId), function (error: boolean, data:any) {
+                        plantsModel.getPlantProperties(parseInt(request.params.plantCombinationId),request, function (error: boolean, data:any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0047",data);

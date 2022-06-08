@@ -80,7 +80,7 @@ class Plants {
 
         this.router.put("/ayurveda",this.plantsController.updateAyurvedaPlant());
 
-        this.router.get("/properties/:plantCombinationId",this.plantsController.getPlantProperties());
+        this.router.post("/properties/:plantCombinationId",this.plantsController.getPlantProperties());
 
         this.router.put("/update-properties",this.plantsController.updatePlantProperties());
 

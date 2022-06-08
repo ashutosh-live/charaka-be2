@@ -2760,219 +2760,223 @@ class Plants {
 		}
 	}
 
-	public async getPlantProperties(plantCombinationId: number, callback: Function): Promise<any>{
+	public async getPlantProperties(plantCombinationId: number, request: Request, callback: Function): Promise<any>{
 		try {
-			let plantProperty = {
-				physicoChemical:{},
-				organoleptic:{},
-				nutrional:{},
-				toxicology:{},
-				sustainability:{},
-				ayurveda:{}
-			};
+			let plantProperty: {[k:string]: any} = {};
 
-			let plantsPhysico = await this.plantsPhysico.findOne({
-				attributes:[
-					["id","id"],
-					["plant_id","plantId"],
-					["plant_combination_id","plantCombinationId"],
-					["melting_freezing_point","meltingFreezingPoint"],
-					["boiling_point","boilingPoint"],
-					["pka","pka"],
-					["ph_maximum_concentration","phaximumConcentration"],
-					["ec","ec"],
-					["moisture","moisture"],
-					["coefficent_of_expansion","coefficentOfExpansion"],
-					["porosity","porosity"],
-					["density","density"],
-					["flammability","flammability"],
-					["thermal_stability","thermalStability"],
-					["viscosity","viscosity"],
-					["gelification_emulsification","gelificationEmulsification"],
-					["crystallization","crystallization"],
-					["adhesive_strength","adhesiveStrength"],
-					["cohesive_strength","cohesiveStrength"],
-					["leavening_power","leaveningPower"],
-					["mic_mlc_microbial","micMlcMicrobial"],
-					["oxidation","oxidation"],
-					["compressive_strength","compressiveStrength"],
-					["tensile_strength","tensileStrength"],
-					["shear_resistance","shearResistance"],
-					["impact","impact"],
-					["others","others"],
-					["created_at","createdAt"],
-					["updated_at","updatedAt"],
-					["created_by","createdBy"],
-					["updated_by","updatedBy"]
-				],
-				where:{'plant_combination_id':plantCombinationId},
-			});
+			if(request.body.physicoChemical){
+				let plantsPhysico = await this.plantsPhysico.findOne({
+					attributes:[
+						["id","id"],
+						["plant_id","plantId"],
+						["plant_combination_id","plantCombinationId"],
+						["melting_freezing_point","meltingFreezingPoint"],
+						["boiling_point","boilingPoint"],
+						["pka","pka"],
+						["ph_maximum_concentration","phaximumConcentration"],
+						["ec","ec"],
+						["moisture","moisture"],
+						["coefficent_of_expansion","coefficentOfExpansion"],
+						["porosity","porosity"],
+						["density","density"],
+						["flammability","flammability"],
+						["thermal_stability","thermalStability"],
+						["viscosity","viscosity"],
+						["gelification_emulsification","gelificationEmulsification"],
+						["crystallization","crystallization"],
+						["adhesive_strength","adhesiveStrength"],
+						["cohesive_strength","cohesiveStrength"],
+						["leavening_power","leaveningPower"],
+						["mic_mlc_microbial","micMlcMicrobial"],
+						["oxidation","oxidation"],
+						["compressive_strength","compressiveStrength"],
+						["tensile_strength","tensileStrength"],
+						["shear_resistance","shearResistance"],
+						["impact","impact"],
+						["others","others"],
+						["created_at","createdAt"],
+						["updated_at","updatedAt"],
+						["created_by","createdBy"],
+						["updated_by","updatedBy"]
+					],
+					where:{'plant_combination_id':plantCombinationId},
+				});
 
-			plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
-			if(plantsPhysico && Object.keys(plantsPhysico).length){
-				plantsPhysico.createdAt = plantsPhysico.createdAt ? moment(plantsPhysico.createdAt).format("X") : plantsPhysico.createdAt;
-				plantsPhysico.updatedAt = plantsPhysico.updatedAt ? moment(plantsPhysico.updatedAt).format("X") : plantsPhysico.updatedAt;		
+				plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
+				if(plantsPhysico && Object.keys(plantsPhysico).length){
+					plantsPhysico.createdAt = plantsPhysico.createdAt ? moment(plantsPhysico.createdAt).format("X") : plantsPhysico.createdAt;
+					plantsPhysico.updatedAt = plantsPhysico.updatedAt ? moment(plantsPhysico.updatedAt).format("X") : plantsPhysico.updatedAt;		
+				}
+
+				plantProperty.physicoChemical = plantsPhysico;
 			}
 
-			plantProperty.physicoChemical = plantsPhysico;
+			if(request.body.organoleptic){
 
+				let organoleptic = await this.plantsOrganoleptic.findOne({
+					attributes:[
+						["id","id"],
+						["plant_id","plantId"],
+						["plant_combination_id","plantCombinationId"],
+						["form_shape_size","formShapeSize"],
+						["taste_purge_trap","tastePurgeTrap"],
+						["juiciness","juiciness"],
+						["greasiness","greasiness"],
+						["texture","texture"],
+						["hardness","hardness"],
+						["plasticity","plasticity"],
+						["elasticity","elasticity"],
+						["smell","smell"],
+						["sound","sound"],
+						["color_appearance","colorAppearance"],
+						["created_at","createdAt"],
+						["updated_at","updatedAt"],
+						["created_by","createdBy"],
+						["updated_by","updatedBy"]
+					],
+					where:{'plant_combination_id':plantCombinationId},
+				});
 
-			let organoleptic = await this.plantsOrganoleptic.findOne({
-				attributes:[
-					["id","id"],
-					["plant_id","plantId"],
-					["plant_combination_id","plantCombinationId"],
-					["form_shape_size","formShapeSize"],
-					["taste_purge_trap","tastePurgeTrap"],
-					["juiciness","juiciness"],
-					["greasiness","greasiness"],
-					["texture","texture"],
-					["hardness","hardness"],
-					["plasticity","plasticity"],
-					["elasticity","elasticity"],
-					["smell","smell"],
-					["sound","sound"],
-					["color_appearance","colorAppearance"],
-					["created_at","createdAt"],
-					["updated_at","updatedAt"],
-					["created_by","createdBy"],
-					["updated_by","updatedBy"]
-				],
-				where:{'plant_combination_id':plantCombinationId},
-			});
+				organoleptic = JSON.parse(JSON.stringify(organoleptic));
+				if(organoleptic && Object.keys(organoleptic).length){
+					organoleptic.createdAt = organoleptic.createdAt ? moment(organoleptic.createdAt).format("X") : organoleptic.createdAt;
+					organoleptic.updatedAt = organoleptic.updatedAt ? moment(organoleptic.updatedAt).format("X") : organoleptic.updatedAt;		
+				}
 
-			organoleptic = JSON.parse(JSON.stringify(organoleptic));
-			if(organoleptic && Object.keys(organoleptic).length){
-				organoleptic.createdAt = organoleptic.createdAt ? moment(organoleptic.createdAt).format("X") : organoleptic.createdAt;
-				organoleptic.updatedAt = organoleptic.updatedAt ? moment(organoleptic.updatedAt).format("X") : organoleptic.updatedAt;		
+				plantProperty.organoleptic = organoleptic;
+
 			}
 
-			plantProperty.organoleptic = organoleptic;
+			if(request.body.nutrional){
+				let plantsNutrional = await this.plantsNutrional.findOne({
+					attributes:[
+						["id","id"],
+						["plant_id","plantId"],
+						["plant_combination_id","plantCombinationId"],
+						["calories","calories"],
+						["proteins","proteins"],
+						["net_carbohydrates","netCarbohydrates"],
+						["free_sugars","freeSugars"],
+						["sodium","sodium"],
+						["total_fats","totalFats"],
+						["saturated_fats","saturatedFats"],
+						["mono_insaturated_fats","monoInsaturatedFats"],
+						["poly_insaturated_fats","polyInsaturatedFats"],
+						["trans_fats","transFats"],
+						["cholesterol","cholesterol"],
+						["total_fiber","totalFiber"],
+						["soluble_fiber","solubleFiber"],
+						["insoluble_fiber","insolubleFiber"],
+						["vitamins","vitamins"],
+						["minerals","minerals"],
+						["created_at","createdAt"],
+						["updated_at","updatedAt"],
+						["created_by","createdBy"],
+						["updated_by","updatedBy"]
+					],
+					where:{'plant_combination_id':plantCombinationId},
+				});
 
+				plantsNutrional = JSON.parse(JSON.stringify(plantsNutrional));
+				if(plantsNutrional && Object.keys(plantsNutrional).length){
+					plantsNutrional.createdAt = plantsNutrional.createdAt ? moment(plantsNutrional.createdAt).format("X") : plantsNutrional.createdAt;
+					plantsNutrional.updatedAt = plantsNutrional.updatedAt ? moment(plantsNutrional.updatedAt).format("X") : plantsNutrional.updatedAt;		
+				}
 
-			let plantsNutrional = await this.plantsNutrional.findOne({
-				attributes:[
-					["id","id"],
-					["plant_id","plantId"],
-					["plant_combination_id","plantCombinationId"],
-					["calories","calories"],
-					["proteins","proteins"],
-					["net_carbohydrates","netCarbohydrates"],
-					["free_sugars","freeSugars"],
-					["sodium","sodium"],
-					["total_fats","totalFats"],
-					["saturated_fats","saturatedFats"],
-					["mono_insaturated_fats","monoInsaturatedFats"],
-					["poly_insaturated_fats","polyInsaturatedFats"],
-					["trans_fats","transFats"],
-					["cholesterol","cholesterol"],
-					["total_fiber","totalFiber"],
-					["soluble_fiber","solubleFiber"],
-					["insoluble_fiber","insolubleFiber"],
-					["vitamins","vitamins"],
-					["minerals","minerals"],
-					["created_at","createdAt"],
-					["updated_at","updatedAt"],
-					["created_by","createdBy"],
-					["updated_by","updatedBy"]
-				],
-				where:{'plant_combination_id':plantCombinationId},
-			});
-
-			plantsNutrional = JSON.parse(JSON.stringify(plantsNutrional));
-			if(plantsNutrional && Object.keys(plantsNutrional).length){
-				plantsNutrional.createdAt = plantsNutrional.createdAt ? moment(plantsNutrional.createdAt).format("X") : plantsNutrional.createdAt;
-				plantsNutrional.updatedAt = plantsNutrional.updatedAt ? moment(plantsNutrional.updatedAt).format("X") : plantsNutrional.updatedAt;		
+				plantProperty.nutrional = plantsNutrional;
 			}
 
-			plantProperty.nutrional = plantsNutrional;
+			if(request.body.toxicology){
+				let toxicologies = await this.plantsToxicity.findOne({
+					attributes:[
+						["id","id"],
+						["plant_id","plantId"],
+						["plant_combination_id","plantCombinationId"],
+						["toxicity","toxicity"],
+						["health_related_concern","healthRelatedConcern"],
+						["explanation","explanation"],
+						["created_at","createdAt"],
+						["updated_at","updatedAt"],
+						["created_by","createdBy"],
+						["updated_by","updatedBy"]
+					],
+					where:{'plant_combination_id':plantCombinationId},
+				});
 
+				toxicologies = JSON.parse(JSON.stringify(toxicologies));
+				if(toxicologies && Object.keys(toxicologies).length){
+					toxicologies.createdAt = toxicologies.createdAt ? moment(toxicologies.createdAt).format("X") : toxicologies.createdAt;
+					toxicologies.updatedAt = toxicologies.updatedAt ? moment(toxicologies.updatedAt).format("X") : toxicologies.updatedAt;		
+				}
 
-			let toxicologies = await this.plantsToxicity.findOne({
-				attributes:[
-					["id","id"],
-					["plant_id","plantId"],
-					["plant_combination_id","plantCombinationId"],
-					["toxicity","toxicity"],
-					["health_related_concern","healthRelatedConcern"],
-					["explanation","explanation"],
-					["created_at","createdAt"],
-					["updated_at","updatedAt"],
-					["created_by","createdBy"],
-					["updated_by","updatedBy"]
-				],
-				where:{'plant_combination_id':plantCombinationId},
-			});
-
-			toxicologies = JSON.parse(JSON.stringify(toxicologies));
-			if(toxicologies && Object.keys(toxicologies).length){
-				toxicologies.createdAt = toxicologies.createdAt ? moment(toxicologies.createdAt).format("X") : toxicologies.createdAt;
-				toxicologies.updatedAt = toxicologies.updatedAt ? moment(toxicologies.updatedAt).format("X") : toxicologies.updatedAt;		
+				plantProperty.toxicology = toxicologies;
 			}
 
-			plantProperty.toxicology = toxicologies;
 
+			if(request.body.sustainability){
+				let sustainability = await this.plantsSustainability.findOne({
+					attributes:[
+						["id","id"],
+						["plant_id","plantId"],
+						["plant_combination_id","plantCombinationId"],
+						["zone_availability","zoneAvailability"],
+						["land_consumption","landConsumption"],
+						["water_consumption","waterConsumption"],
+						["energy_consumption","energyConsumption"],
+						["time_consumption","timeConsumption"],
+						["carbon_footprint","carbonFootprint"],
+						["social_concerns","socialConcerns"],
+						["social_concerns_explanation","socialConcernsExplanation"],
+						["Sources_of_info","SourcesOfInfo"],
+						["created_at","createdAt"],
+						["updated_at","updatedAt"],
+						["created_by","createdBy"],
+						["updated_by","updatedBy"]
+					],
+					where:{'plant_combination_id':plantCombinationId},
+				});
 
-			let sustainability = await this.plantsSustainability.findOne({
-				attributes:[
-					["id","id"],
-					["plant_id","plantId"],
-					["plant_combination_id","plantCombinationId"],
-					["zone_availability","zoneAvailability"],
-					["land_consumption","landConsumption"],
-					["water_consumption","waterConsumption"],
-					["energy_consumption","energyConsumption"],
-					["time_consumption","timeConsumption"],
-					["carbon_footprint","carbonFootprint"],
-					["social_concerns","socialConcerns"],
-					["social_concerns_explanation","socialConcernsExplanation"],
-					["Sources_of_info","SourcesOfInfo"],
-					["created_at","createdAt"],
-					["updated_at","updatedAt"],
-					["created_by","createdBy"],
-					["updated_by","updatedBy"]
-				],
-				where:{'plant_combination_id':plantCombinationId},
-			});
+				sustainability = JSON.parse(JSON.stringify(sustainability));
+				if(sustainability && Object.keys(sustainability).length){
+					sustainability.createdAt = sustainability.createdAt ? moment(sustainability.createdAt).format("X") : sustainability.createdAt;
+					sustainability.updatedAt = sustainability.updatedAt ? moment(sustainability.updatedAt).format("X") : sustainability.updatedAt;		
+				}
 
-			sustainability = JSON.parse(JSON.stringify(sustainability));
-			if(sustainability && Object.keys(sustainability).length){
-				sustainability.createdAt = sustainability.createdAt ? moment(sustainability.createdAt).format("X") : sustainability.createdAt;
-				sustainability.updatedAt = sustainability.updatedAt ? moment(sustainability.updatedAt).format("X") : sustainability.updatedAt;		
+				plantProperty.sustainability = sustainability;
 			}
 
-			plantProperty.sustainability = sustainability;
 
+			if(request.body.ayurveda){
+				let ayurvedas = await this.plantsSustainability.findOne({
+					attributes:[
+						["id","id"],
+						["plant_id","plantId"],
+						["plant_combination_id","plantCombinationId"],
+						["zone_availability","zoneAvailability"],
+						["land_consumption","landConsumption"],
+						["water_consumption","waterConsumption"],
+						["energy_consumption","energyConsumption"],
+						["time_consumption","timeConsumption"],
+						["carbon_footprint","carbonFootprint"],
+						["social_concerns","socialConcerns"],
+						["social_concerns_explanation","socialConcernsExplanation"],
+						["Sources_of_info","SourcesOfInfo"],
+						["created_at","createdAt"],
+						["updated_at","updatedAt"],
+						["created_by","createdBy"],
+						["updated_by","updatedBy"]
+					],
+					where:{'plant_combination_id':plantCombinationId},
+				});
 
-			let ayurvedas = await this.plantsSustainability.findOne({
-				attributes:[
-					["id","id"],
-					["plant_id","plantId"],
-					["plant_combination_id","plantCombinationId"],
-					["zone_availability","zoneAvailability"],
-					["land_consumption","landConsumption"],
-					["water_consumption","waterConsumption"],
-					["energy_consumption","energyConsumption"],
-					["time_consumption","timeConsumption"],
-					["carbon_footprint","carbonFootprint"],
-					["social_concerns","socialConcerns"],
-					["social_concerns_explanation","socialConcernsExplanation"],
-					["Sources_of_info","SourcesOfInfo"],
-					["created_at","createdAt"],
-					["updated_at","updatedAt"],
-					["created_by","createdBy"],
-					["updated_by","updatedBy"]
-				],
-				where:{'plant_combination_id':plantCombinationId},
-			});
+				ayurvedas = JSON.parse(JSON.stringify(ayurvedas));
+				if(ayurvedas && Object.keys(ayurvedas).length){
+					ayurvedas.createdAt = ayurvedas.createdAt ? moment(ayurvedas.createdAt).format("X") : ayurvedas.createdAt;
+					ayurvedas.updatedAt = ayurvedas.updatedAt ? moment(ayurvedas.updatedAt).format("X") : ayurvedas.updatedAt;		
+				}
 
-			ayurvedas = JSON.parse(JSON.stringify(ayurvedas));
-			if(ayurvedas && Object.keys(ayurvedas).length){
-				ayurvedas.createdAt = ayurvedas.createdAt ? moment(ayurvedas.createdAt).format("X") : ayurvedas.createdAt;
-				ayurvedas.updatedAt = ayurvedas.updatedAt ? moment(ayurvedas.updatedAt).format("X") : ayurvedas.updatedAt;		
+				plantProperty.ayurveda = ayurvedas;
 			}
-
-			plantProperty.ayurveda = ayurvedas;
 
 			return callback(false, plantProperty)
 
