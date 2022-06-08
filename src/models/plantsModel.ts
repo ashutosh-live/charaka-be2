@@ -1100,6 +1100,30 @@ class Plants {
 		// this.plantsTasks.belongsTo(this.researchStages,{foreignKey: 'research_stage_id'});
 	}
 
+	public getPlantsModel() {
+		return this.plants;
+	}
+
+	public getPlantsFunctionalitiesModel() {
+		return this.plantsFunctionalities;
+	}
+
+	public getPlantsPartsModel() {
+		return this.plantsParts;
+	}
+
+	public getPlantsNutrionalModel() {
+		return this.plantsNutrional;
+	}
+
+	public getPlantsPhysicoModel() {
+		return this.plantsPhysico;
+	}
+
+	public getPlantsOrganolepticModel() {
+		return this.plantsOrganoleptic;
+	}
+
 
 	public async addPlants(plantSet:AddPlant, callback: Function): Promise<any> {
 		try {
