@@ -377,9 +377,8 @@ class UserModel {
 			
 			let userData = await this.users.findOne({
 				where: { id: userId },
-				attributes: ["id","email",["first_name","firstName"],["last_name","lastName"],"status",[Sequelize.col('usersProfiles.phone'), 'phone'],[Sequelize.col('usersProfiles.address'), 'address']],
+				attributes: ["id","email",["first_name","firstName"],["last_name","lastName"],"status",[Sequelize.col('users_profiles.phone'), 'phone'],[Sequelize.col('user_profiles.address'), 'address']],
 				include: [{
-					as: "usersProfiles",
 					model: this.usersProfiles,
 					attributes:[],
 					required:true
@@ -482,7 +481,7 @@ class UserModel {
 					}
 				});
 			}
-			await this.getUserDetail(userData.userId, function (error: boolean, data: any, code: string) {
+			await this.getUserDetailWithProfileImage(userData.userId, function (error: boolean, data: any, code: string) {
 				if (error) {
 					return callback(true, "GEN0004");
 				} else {
@@ -492,6 +491,35 @@ class UserModel {
 
 		} catch (error) {
 			return callback(true, "GEN0004")
+		}
+	}
+
+	public async getUserDetailWithProfileImage(userId: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			
+			let userData = await this.users.findOne({
+				where: { id: userId },
+				attributes: ["id","email",["first_name","firstName"],["last_name","lastName"],"status",[Sequelize.col('usersProfiles.phone'), 'phone'],[Sequelize.col('usersProfiles.address'), 'address'],[Sequelize.col('usersProfiles.profile_image'), 'avatar']],
+				include: [{
+					as: "usersProfiles",
+					model: this.usersProfiles,
+					attributes:[],
+					required:true
+				}]
+			});
+
+			userData = JSON.parse(JSON.stringify(userData));
+			
+			if (userData === null) {
+				check = true;
+			}
+			return callback(check, userData,"AUTH0013")
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true, null,"GEN0004")
 		}
 	}
 
