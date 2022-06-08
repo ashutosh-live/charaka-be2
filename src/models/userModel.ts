@@ -424,6 +424,9 @@ class UserModel {
 			return callback(true, null,"GEN0004")
 		}
 	}
+
+
+	
 }
 
 export default new UserModel();

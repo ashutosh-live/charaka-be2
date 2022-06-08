@@ -9,7 +9,7 @@ import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
 import * as randomstring from 'randomstring';
 import * as mailer from "../helpers/mailer";
-
+import s3 from "../helpers/S3";
 class AuthController {
     private authValidation: AuthValidation;
 
@@ -782,6 +782,110 @@ class AuthController {
                 }
             }];
     }
+
+    /**
+     * @swagger
+     * /auth/update-profile:
+     *   put:
+     *     tags:
+     *       - AuthController
+     *     description: Update user profile detail
+     *     consumes:
+     *       - multipart/form-data
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: formData
+     *         name: avatar
+     *         type: file
+     *         required: false
+     *       - in: formData
+     *         name: firstName
+     *         type: string
+     *         required: false
+     *       - in: formData
+     *         name: lastName
+     *         type: string
+     *         required: false
+     *       - in: formData
+     *         name: phone
+     *         type: integer
+     *         required: false
+     *       - in: formData
+     *         name: address
+     *         type: string
+     *         required: false
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Profile Updated Successfully.
+     * 
+     */
+
+    public updateProfile(): any {
+      return [
+          authenticateJWT,
+          this.authValidation.editProfile(),
+          async (request: Request, response: Response) => {
+              try {
+                  const errors = validationResult(request);
+                  if (!errors.isEmpty()) {
+                      // Display sanitized values/errors messages.
+                      return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                  } else {
+                    let subFolderName = randomstring.generate({
+                      length: 6,
+                      charset: 'alphabetic'
+                    });
+                    let FilesRequest = request.files ? request.files : [];
+                    let updatedData = {
+                      userId: request.headers && request.headers.userId ? request.headers.userId : 0,
+                      firstName: request.body.firstName ? request.body.firstName : null,
+                      lastName: request.body.lastName ? request.body.lastName : null,
+                      phone: request.body.phone ? request.body.phone : null,
+                      address: request.body.address ? request.body.address : null,
+                      updatedBy: request.headers.userId ? request.headers.userId : null,
+                    }
+
+                    if (FilesRequest.length > 0) {
+                      s3.uploadFileToLocalAndSaveToS3('uploadUserDocs', 'users/images', subFolderName, request, response, ['images'], updatedData.userId, function (err: any, docName: any) {
+                        if (err) {
+                          return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                        } else {
+                          docName.forEach(function (name, index) {
+                            updatedData["avatar"] = name;
+                          })
+                          userModel.updateProfile(updatedData, function (error, code, data) {
+                            if (error) {
+                              return apiResponse.ErrorResponse(response, code);
+                            } else {
+                              return apiResponse.successResponseWithData(response, code, data);
+                            }
+                          })
+                        }
+                      });
+                    } else {
+                      updatedData['avatar'] = null;
+                      userModel.updateProfile(updatedData, function (error, code, data) {
+                        if (error) {
+                          return apiResponse.ErrorResponse(response, code);
+                        } else {
+                          return apiResponse.successResponseWithData(response, code, data);
+                        }
+                      })
+                    }
+                  }
+              } catch (err) {
+                console.log(err);
+                  return apiResponse.ErrorResponse(response, "GEN0004");
+              }
+          }];
+    }
+
+
 
 }
 
