@@ -518,7 +518,7 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
-			plant_combination_id: {
+			plant_extraction_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
@@ -624,7 +624,7 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
-			plant_combination_id: {
+			plant_extraction_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
@@ -706,7 +706,7 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
-			plant_combination_id: {
+			plant_extraction_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
@@ -773,7 +773,7 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
-			plant_combination_id: {
+			plant_extraction_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
@@ -816,7 +816,7 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
-			plant_combination_id: {
+			plant_extraction_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
@@ -877,7 +877,7 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
-			plant_combination_id: {
+			plant_extraction_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
@@ -2760,7 +2760,7 @@ class Plants {
 		}
 	}
 
-	public async getPlantProperties(plantCombinationId: number, request: Request, callback: Function): Promise<any>{
+	public async getPlantProperties(plantExtractionId: number, request: Request, callback: Function): Promise<any>{
 		try {
 			let plantProperty: {[k:string]: any} = {};
 
@@ -2769,7 +2769,7 @@ class Plants {
 					attributes:[
 						["id","id"],
 						["plant_id","plantId"],
-						["plant_combination_id","plantCombinationId"],
+						["plant_extraction_id","plantExtractionId"],
 						["melting_freezing_point","meltingFreezingPoint"],
 						["boiling_point","boilingPoint"],
 						["pka","pka"],
@@ -2799,7 +2799,7 @@ class Plants {
 						["created_by","createdBy"],
 						["updated_by","updatedBy"]
 					],
-					where:{'plant_combination_id':plantCombinationId},
+					where:{'plant_extraction_id':plantExtractionId},
 				});
 
 				plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
@@ -2817,7 +2817,7 @@ class Plants {
 					attributes:[
 						["id","id"],
 						["plant_id","plantId"],
-						["plant_combination_id","plantCombinationId"],
+						["plant_extraction_id","plantExtractionId"],
 						["form_shape_size","formShapeSize"],
 						["taste_purge_trap","tastePurgeTrap"],
 						["juiciness","juiciness"],
@@ -2834,7 +2834,7 @@ class Plants {
 						["created_by","createdBy"],
 						["updated_by","updatedBy"]
 					],
-					where:{'plant_combination_id':plantCombinationId},
+					where:{'plant_extraction_id':plantExtractionId},
 				});
 
 				organoleptic = JSON.parse(JSON.stringify(organoleptic));
@@ -2852,7 +2852,7 @@ class Plants {
 					attributes:[
 						["id","id"],
 						["plant_id","plantId"],
-						["plant_combination_id","plantCombinationId"],
+						["plant_extraction_id","plantExtractionId"],
 						["calories","calories"],
 						["proteins","proteins"],
 						["net_carbohydrates","netCarbohydrates"],
@@ -2874,7 +2874,7 @@ class Plants {
 						["created_by","createdBy"],
 						["updated_by","updatedBy"]
 					],
-					where:{'plant_combination_id':plantCombinationId},
+					where:{'plant_extraction_id':plantExtractionId},
 				});
 
 				plantsNutrional = JSON.parse(JSON.stringify(plantsNutrional));
@@ -2891,7 +2891,7 @@ class Plants {
 					attributes:[
 						["id","id"],
 						["plant_id","plantId"],
-						["plant_combination_id","plantCombinationId"],
+						["plant_extraction_id","plantExtractionId"],
 						["toxicity","toxicity"],
 						["health_related_concern","healthRelatedConcern"],
 						["explanation","explanation"],
@@ -2900,7 +2900,7 @@ class Plants {
 						["created_by","createdBy"],
 						["updated_by","updatedBy"]
 					],
-					where:{'plant_combination_id':plantCombinationId},
+					where:{'plant_extraction_id':plantExtractionId},
 				});
 
 				toxicologies = JSON.parse(JSON.stringify(toxicologies));
@@ -2918,7 +2918,7 @@ class Plants {
 					attributes:[
 						["id","id"],
 						["plant_id","plantId"],
-						["plant_combination_id","plantCombinationId"],
+						["plant_extraction_id","plantExtractionId"],
 						["zone_availability","zoneAvailability"],
 						["land_consumption","landConsumption"],
 						["water_consumption","waterConsumption"],
@@ -2933,7 +2933,7 @@ class Plants {
 						["created_by","createdBy"],
 						["updated_by","updatedBy"]
 					],
-					where:{'plant_combination_id':plantCombinationId},
+					where:{'plant_extraction_id':plantExtractionId},
 				});
 
 				sustainability = JSON.parse(JSON.stringify(sustainability));
@@ -2951,7 +2951,7 @@ class Plants {
 					attributes:[
 						["id","id"],
 						["plant_id","plantId"],
-						["plant_combination_id","plantCombinationId"],
+						["plant_extraction_id","plantExtractionId"],
 						["zone_availability","zoneAvailability"],
 						["land_consumption","landConsumption"],
 						["water_consumption","waterConsumption"],
@@ -2966,7 +2966,7 @@ class Plants {
 						["created_by","createdBy"],
 						["updated_by","updatedBy"]
 					],
-					where:{'plant_combination_id':plantCombinationId},
+					where:{'plant_extraction_id':plantExtractionId},
 				});
 
 				ayurvedas = JSON.parse(JSON.stringify(ayurvedas));
@@ -2999,7 +2999,7 @@ class Plants {
 				let returnData = await propertyObject.update(setDb,{
 					where:{
 						plant_id:request.body.plantId,
-						plant_combination_id:request.body.plantCombinationId
+						plant_extraction_id:request.body.plantCombinationId
 					}
 				});
 				if(returnData !== null){

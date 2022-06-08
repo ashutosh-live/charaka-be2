@@ -2823,7 +2823,7 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/properties/{plantCombinationId}:
+     * /plants/properties/{plantExtractionId}:
      *   post:
      *     tags:
      *       - PlantsController
@@ -2833,7 +2833,7 @@ class PlantsController {
      *       - application/json
      *     parameters:
      *       - in: path
-     *         name: plantCombinationId
+     *         name: plantExtractionId
      *         schema:
      *           type: integer
      *         required: true
@@ -2877,7 +2877,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantProperties(parseInt(request.params.plantCombinationId),request, function (error: boolean, data:any) {
+                        plantsModel.getPlantProperties(parseInt(request.params.plantExtractionId),request, function (error: boolean, data:any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0047",data);
@@ -2915,14 +2915,14 @@ class PlantsController {
      *           type: object
      *           required:
      *             - plantId
-     *             - plantCombinationId
+     *             - plantExtractionId
      *             - propertyName
      *             - propertyType
      *             - propertyValue
      *           properties:
      *             plantId:
      *               type: number
-     *             plantCombinationId:
+     *             plantExtractionId:
      *               type: number
      *             propertyName:
      *               type: string

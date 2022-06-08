@@ -501,7 +501,7 @@ class AddPlants {
 
 
 			}),
-			body("plantCombinationId").isNumeric().withMessage("Plant Combination Id Should be numaric."),
+			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numaric."),
 
 		]
 	}
