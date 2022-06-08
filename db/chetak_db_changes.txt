@@ -256,9 +256,9 @@ CREATE TABLE `plants_extractions` (
 
 
 
-ALTER TABLE plants_physicochemical_properties RENAME COLUMN plant_part_id TO combination_id;
-ALTER TABLE plants_nutrional_properties RENAME COLUMN plant_part_id TO combination_id;
-ALTER TABLE plants_organoleptic_sensory_properties RENAME COLUMN plant_part_id TO combination_id;
-ALTER TABLE plants_toxicologies RENAME COLUMN plant_part_id TO combination_id;
-ALTER TABLE plants_sustainabilities RENAME COLUMN plant_part_id TO combination_id;
-ALTER TABLE plants_ayurvedas RENAME COLUMN plant_part_id TO combination_id;
+ALTER TABLE plants_physicochemical_properties RENAME COLUMN plant_combination_id TO plant_extraction_id;
+ALTER TABLE plants_nutrional_properties RENAME COLUMN plant_combination_id TO plant_extraction_id;
+ALTER TABLE plants_organoleptic_sensory_properties RENAME COLUMN plant_combination_id TO plant_extraction_id;
+ALTER TABLE plants_toxicologies RENAME COLUMN plant_combination_id TO plant_extraction_id;
+ALTER TABLE plants_sustainabilities RENAME COLUMN plant_combination_id TO plant_extraction_id;
+ALTER TABLE plants_ayurvedas RENAME COLUMN plant_combination_id TO plant_extraction_id;
