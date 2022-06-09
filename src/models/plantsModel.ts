@@ -3292,6 +3292,56 @@ class Plants {
 			return callback(true, null,"PLANT0002")
 		}
 	}
+
+	public async getPlantListWithPagination(keyword: string, page: number, size: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
+			const queryCheck = keyword ? {
+				where: {
+					[Op.and]: [{
+						name: {
+							[Op.like]: `%${keyword}%`
+						}
+					}]
+				},
+				include: [{
+					model: this.plantsImages,
+					as: 'plantsImages',
+					where: { status: 1 },
+					required: false
+				}],
+				order: [
+					["created_at", "DESC"]
+				],
+				distinct: true,
+				limit, offset
+			} : {
+				include: [{
+					model: this.plantsImages,
+					as: "plantsImages",
+					where: { status: 1 },
+					required: false
+				}],
+				order: [
+					["created_at", "DESC"]
+				],
+				distinct: true,
+				limit, offset
+			};
+			let plantsData = await this.plants.findAndCountAll(queryCheck);
+			plantsData = JSON.parse(JSON.stringify(plantsData));
+
+			if (plantsData === null) {
+				check = true;
+			}
+			return callback(check, plantsData, "PLANT0005")
+
+		} catch (error) {
+			return callback(true, null, "GEN0004")
+		}
+	}
 }
 
 export default new Plants();
