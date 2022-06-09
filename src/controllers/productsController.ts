@@ -27,27 +27,25 @@ class ProductsController {
      *     produces:
      *       - application/json
      *     parameters:
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: true
-     *         schema:
-     *           type: object
-     *           required:
-     *             - product_name
-     *             - product_category_id
-     *             - product_description
-     *           properties:
-     *             product_name:
-     *               type: string
-     *             product_category_id:
-     *               type: number
-     *             product_description:
-     *               type: string
      *       - in: formData
      *         name: images1
      *         type: file
      *         required: true
+     *       - in: formData
+     *         name: product_name
+     *         type: string
+     *         required: true
+     *         description: Product Name
+     *       - in: formData
+     *         name: product_category_id
+     *         type: integer
+     *         required: true
+     *         description: Product Name
+     *       - in: formData
+     *         name: product_description
+     *         type: string
+     *         required: true
+     *         description: Product Name
      *       - name: token
      *         in: header
      *         type: string
