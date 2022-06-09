@@ -26,7 +26,7 @@ interface PlantFoodCat{
     createdBy: number|any
 }
 
-interface addPlantProcesses{
+interface addPlantExtraction{
     plantId: number|string,
     plantPartId: number|string,
     formId: number|string,
@@ -59,8 +59,7 @@ interface AddPlant{
     edibleRating: string,
     remarks: string,
     edibleParts: string,
-    sourceDatabase: string,
-    sourceDatabaseId: number,
+    sourceId: number,
     status: number,
     createdBy: number|any,
 }
@@ -83,4 +82,4 @@ interface PlantMapWithFoodCat{
     createdBy: number|any,
 }
 
-export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat,addPlantProcesses};
+export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat,addPlantExtraction};

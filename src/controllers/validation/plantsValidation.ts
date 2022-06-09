@@ -30,12 +30,22 @@ class AddPlants {
 					});
 				});
 			}),
+			body("sourceId").isNumeric().withMessage("Invalid source Id.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.sourceIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['VAL0008'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
 			body("genus").isLength({ min: 1, max: 50 }).trim().withMessage("Genus has not empty."),
 			body("family").isLength({ min: 1, max: 50 }).trim().withMessage("Family has not empty."),
 			body("edibleRating").isLength({ min: 1, max: 100 }).withMessage("Edible Rating has not empty."),
 			body("remarks").isLength({ min: 1, max: 500 }).withMessage("Remarks has not empty."),
 			body("edibleParts").isLength({ min: 1, max: 250 }).withMessage("Edible parts has not empty."),
-			body("sourceDatabase").isLength({ min: 1, max: 250 }).withMessage("Source Database has not empty."),
 
 		]
 	}
@@ -43,6 +53,17 @@ class AddPlants {
 	public updatePlants() {
 		return [
 			body("commonName").optional().isLength({ min: 1, max: 50 }).trim().withMessage("Common name should not empty."),
+			body("sourceId").optional().isNumeric().withMessage("Invalid source Id.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.sourceIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['VAL0008'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
 			// body("scientificName").optional().isLength({ min: 1, max:100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
 			// body("family").optional().isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
 			// body("edibleUse").optional().isLength({ min: 1, max:100 }).withMessage("Edible use has not empty."),
@@ -124,7 +145,7 @@ class AddPlants {
 			body("assignedTo").optional().isNumeric().withMessage("User Id Should be numaric."),
 			// body("dueDateFrom").optional().isDate().withMessage("Invalid Date Formate."),
 			// body("dueDateTo").optional().isDate().withMessage("Invalid Date Formate."),
-			body("sourceDatabase").optional().isLength({ min: 1, max: 50 }).withMessage("Invalid Source."),
+			body("sourceId").optional().isNumeric().withMessage("Source Should be numaric."),
 			body("page").optional().isNumeric().withMessage("page Should be numaric."),
 			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
 
@@ -570,7 +591,7 @@ class AddPlants {
 		];
 	}
 
-	public addPlantProcesses() {
+	public addPlantExtraction() {
 		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
@@ -584,7 +605,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantPartId").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPart").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -595,7 +616,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("formId").isNumeric().withMessage("Form Id Should be numaric.").custom((value) => {
+			body("plantForm").isNumeric().withMessage("Form Id Should be numaric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.formIsExist(value, function (error, data) {
 						if (!error) {
