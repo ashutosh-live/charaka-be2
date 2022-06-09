@@ -1867,19 +1867,22 @@ class PlantsController {
                                                 "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
                                                 "created_by": request.headers.userId  || 0,
                                             });
-                                            responseData.push({
-                                                "plantId": request.params.plantId,
-                                                "fileName": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
-                                                "filePath": name,
-                                                "status": 1,
-                                                "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
-                                                "createdBy": request.headers.userId  || 0,
-                                            });
                                         });
                                         
-                                        plantsModel.saveFileData(files, function (error: boolean) {
+                                        plantsModel.saveFileData(files, function (error: boolean, data) {
 
                                             if (!error) {
+                                                data.forEach(element => {
+                                                    responseData.push({
+                                                        "plantId": element.plant_id,
+                                                        "plantImageId":element.id,
+                                                        "fileName": element.file_name,
+                                                        "filePath": element.file_path,
+                                                        "status": element.status,
+                                                        "default": element.default,
+                                                        "createdBy": element.created_by
+                                                    });
+                                                });
                                                 return apiResponse.successResponseWithData(response, "PLANT0016",responseData);
                                             }
                 
@@ -2292,120 +2295,6 @@ class PlantsController {
         ]
     }
 
-
-
-    /**
-     * @swagger
-     * /plants/get-physico-chemical-detail/{plantId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants physico detail by plant ID
-     *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants physico detail by plant ID
-     *     responses:
-     *       200:
-     *         description: plants physico detail display Successfully.
-     * 
-     */
-
-    public getPhysicoChemicalDetail(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getPhysicoChemicalDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0022",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-    /**
-     * @swagger
-     * /plants/get-physico-chemical-detail-by-plantpart/{plantId}/{plantPartId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants physico detail by plant part ID
-     *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - in: path
-     *         name: plantPartId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants physico detail by plant part ID
-     *     responses:
-     *       200:
-     *         description: plants physico detail display Successfully.
-     * 
-     */
-
-    public getPhysicoChemicalDetailByPlantPartId(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getPhysicoChemicalDetailByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0022",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-
     /**
      * @swagger
      * /plants/nutrional-information:
@@ -2539,118 +2428,6 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/get-nutrional-information-detail/{plantId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants nutrional information detail by plant ID
-     *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants nutrional information detail by plant ID
-     *     responses:
-     *       200:
-     *         description: plants nutrional information detail display Successfully.
-     * 
-     */
-
-    public getNutrionalInformationDetail(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getNutrionalInformationDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0023",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-    /**
-     * @swagger
-     * /plants/get-nutrional-information-detail-by-plantpart/{plantId}/{plantPartId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants nutrional information detail by plant part ID
-     *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - in: path
-     *         name: plantPartId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants nutrional information detail by plant part ID
-     *     responses:
-     *       200:
-     *         description: plants nutrional information detail display Successfully.
-     * 
-     */
-
-    public getNutrionalInformationDetailByPlantPartId(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getNutrionalInformationDetailByPlantPartId(parseInt(request.params.plantId), parseInt(request.params.plantPartId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0023",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-
-    /**
-     * @swagger
      * /plants/organoleptic:
      *   put:
      *     tags:
@@ -2760,118 +2537,6 @@ class PlantsController {
         ]
     }
 
-    /**
-     * @swagger
-     * /plants/get-organoleptic-detail/{plantId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants organoleptic detail by plant ID
-     *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants organoleptic detail by plant ID
-     *     responses:
-     *       200:
-     *         description: plants organoleptic detail display Successfully.
-     * 
-     */
-
-    public getOrganolepticDetail(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getOrganolepticDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0024",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-
-    /**
-     * @swagger
-     * /plants/get-organoleptic-detail-by-plantpart/{plantId}/{plantPartId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants organoleptic detail by plant part ID
-     *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - in: path
-     *         name: plantPartId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants organoleptic detail by plant part ID
-     *     responses:
-     *       200:
-     *         description: plants organoleptic detail display Successfully.
-     * 
-     */
-
-    public getOrganolepticDetailByPlantPartId(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getOrganolepticDetailByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0024",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
 
     /**
      * @swagger
@@ -2951,118 +2616,6 @@ class PlantsController {
                     }
                 } catch (error) {
                     //throw error in json response with status 500.
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-
-    /**
-     * @swagger
-     * /plants/get-toxicology-detail/{plantId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants toxicology detail by plant ID
-     *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants toxicology detail by plant ID
-     *     responses:
-     *       200:
-     *         description: plants toxicology detail display Successfully.
-     * 
-     */
-
-    public getToxicologyDetail(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getToxicologyDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0037",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-    /**
-     * @swagger
-     * /plants/get-toxicology-detail-by-plantpart/{plantId}/{plantPartId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants toxicology detail by plant part ID
-     *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - in: path
-     *         name: plantPartId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants toxicology detail by plant part ID
-     *     responses:
-     *       200:
-     *         description: plants toxicology detail display Successfully.
-     * 
-     */
-
-    public getToxicologyDetailByPlantPartId(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getToxicologyDetailByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0037",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -3176,119 +2729,6 @@ class PlantsController {
         ]
     }
 
-
-    /**
-     * @swagger
-     * /plants/get-sustainability-detail/{plantId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants sustainability detail by plant ID
-     *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants sustainability detail by plant ID
-     *     responses:
-     *       200:
-     *         description: plants sustainability detail display Successfully.
-     * 
-     */
-
-    public getSustainabilityDetail(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getSustainabilityDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0038",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-    /**
-     * @swagger
-     * /plants/get-sustainability-detail-by-plantpart/{plantId}/{plantPartId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants sustainability detail by plant part ID
-     *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - in: path
-     *         name: plantPartId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants sustainability detail by plant part ID
-     *     responses:
-     *       200:
-     *         description: plants sustainability detail display Successfully.
-     * 
-     */
-
-    public getSustainabilityDetailByPlantPartId(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getSustainabilityDetailByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0038",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-
     /**
      * @swagger
      * /plants/ayurveda:
@@ -3381,32 +2821,52 @@ class PlantsController {
         ]
     }
 
-
     /**
      * @swagger
-     * /plants/get-ayurveda-detail/{plantId}:
-     *   get:
+     * /plants/properties/{plantExtractionId}:
+     *   post:
      *     tags:
      *       - PlantsController
-     *     summary: Get a plants ayurveda detail by plant ID
+     *     description:
+     *       Get a plants properties
+     *     produces:
+     *       - application/json
      *     parameters:
      *       - in: path
-     *         name: plantId
+     *         name: plantExtractionId
      *         schema:
      *           type: integer
      *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             physicoChemical:
+     *               type: boolean
+     *             organoleptic:
+     *               type: boolean
+     *             nutrional:
+     *               type: boolean
+     *             toxicology:
+     *               type: boolean
+     *             sustainability:
+     *               type: boolean
+     *             ayurveda:
+     *               type: boolean
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get a plants ayurveda detail by plant ID
      *     responses:
      *       200:
-     *         description: plants ayurveda detail display Successfully.
+     *         description: plants properties display Successfully.
      * 
      */
 
-    public getAyurvedaDetail(): any{
+    public getPlantProperties(): any{
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -3417,10 +2877,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getAyurvedaDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
+                        plantsModel.getPlantProperties(parseInt(request.params.plantExtractionId),request, function (error: boolean, data:any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0039",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0047",data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3435,58 +2895,77 @@ class PlantsController {
         ]
     }
 
+
     /**
      * @swagger
-     * /plants/get-ayurveda-detail-by-plantpart/{plantId}/{plantPartId}:
-     *   get:
+     * /plants/update-properties:
+     *   put:
      *     tags:
      *       - PlantsController
-     *     summary: Get a plants ayurveda detail by plant part ID
+     *     description:
+     *       Update properties
+     *     produces:
+     *       - application/json
      *     parameters:
-     *       - in: path
-     *         name: plantId
-     *         schema:
-     *           type: integer
+     *       - name: body
+     *         description: object
+     *         in: body
      *         required: true
-     *       - in: path
-     *         name: plantPartId
      *         schema:
-     *           type: integer
-     *         required: true
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - plantExtractionId
+     *             - propertyName
+     *             - propertyType
+     *             - propertyValue
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             plantExtractionId:
+     *               type: number
+     *             propertyName:
+     *               type: string
+     *             propertyType:
+     *               type: string
+     *             propertyValue:
+     *               type: string
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get a plants ayurveda detail by plant part ID
      *     responses:
      *       200:
-     *         description: plants ayurveda detail display Successfully.
+     *         description: Data updated Successfully
      * 
      */
 
-    public getAyurvedaDetailByPlantPartId(): any{
+    public updatePlantProperties(): any {
         return [
             authenticateJWT,
+            this.plantsValidation.updatePlantProperties(),
             async (request: Request, response: Response) => {
                 try {
+                    // Extract the validation errors from a request.
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getAyurvedaDetailByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
+                        plantsModel.updatePlantProperties(request, function (error: boolean,data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0039",data);
+                                return apiResponse.successResponseWithData(response, "GEN0006",data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
                         })
 
-                    }
 
-                } catch (err) {
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -4103,6 +3582,55 @@ class PlantsController {
                     } else {
 
                         functionalitiesModel.getFunctionalitiesList(function (error: boolean, data:any,code:string) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code,data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/get-plants-parts-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get plants parts list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get plants parts list
+     *     responses:
+     *       200:
+     *         description: Plants Parts list display Successfully.
+     * 
+     */
+
+    public getPlantsPartsList(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantsPartsList(function (error: boolean, data:any,code:string) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, code,data);
