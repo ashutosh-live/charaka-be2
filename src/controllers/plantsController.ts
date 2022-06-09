@@ -6,7 +6,7 @@ import PlantsValidation from "./validation/plantsValidation";
 import plantsModel from "../models/plantsModel";
 import functionalitiesModel from "../models/functionalityModel";
 import apiResponse from "../helpers/apiResponse";
-import {authenticateJWT} from "../middlewares/jwt";
+import { authenticateJWT } from "../middlewares/jwt";
 import s3 from "../helpers/S3";
 class PlantsController {
     private plantsValidation: PlantsValidation;
@@ -55,10 +55,8 @@ class PlantsController {
      *               type: string
      *             edibleParts:
      *               type: string
-     *             sourceDatabase:
-     *               type: string
-     *             sourceDatabaseId:
-     *               type: string
+     *             sourceId:
+     *               type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -92,15 +90,14 @@ class PlantsController {
                             edibleRating: request.body.edibleRating,
                             remarks: request.body.remarks,
                             edibleParts: request.body.edibleParts,
-                            sourceDatabase: request.body.sourceDatabase,
-                            sourceDatabaseId: request.body.sourceDatabaseId,
+                            sourceId: request.body.sourceId,
                             status: parseInt(process.env.DEFAULT_PLANTS_STATUS_ID),
                             createdBy: request.headers.userId,
                         };
 
-                        plantsModel.addPlants(plantData, function (error: boolean,data: any) {
+                        plantsModel.addPlants(plantData, function (error: boolean, data: any) {
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0001",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0001", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -156,6 +153,8 @@ class PlantsController {
      *               type: string
      *             edibleUse:
      *               type: string
+     *             sourceId:
+     *               type: string
      *       - name: token
      *         in: header
      *         type: string
@@ -181,21 +180,22 @@ class PlantsController {
 
                         let plantData: { [k: string]: any } = {
                             plantId: parseInt(request.params.plantId),
-                            commonName: request.body.commonName?request.body.commonName:null,
+                            commonName: request.body.commonName ? request.body.commonName : null,
                             updatedBy: request.headers.userId,
                         };
 
-                        request.body.scientificName !==null ? plantData.scientificName= request.body.scientificName:null;
-                        request.body.family !==null ? plantData.family= request.body.family:null;
-                        request.body.remarks !==null? plantData.remarks= request.body.remarks:null;
-                        request.body.comment !==null? plantData.comment= request.body.comment:null;
-                        request.body.edibleParts !==null? plantData.edibleParts= request.body.edibleParts:null;
-                        request.body.edibleUse !==null ? plantData.edibleUse= request.body.edibleUse:null
+                        request.body.scientificName !== null ? plantData.scientificName = request.body.scientificName : null;
+                        request.body.family !== null ? plantData.family = request.body.family : null;
+                        request.body.remarks !== null ? plantData.remarks = request.body.remarks : null;
+                        request.body.comment !== null ? plantData.comment = request.body.comment : null;
+                        request.body.edibleParts !== null ? plantData.edibleParts = request.body.edibleParts : null;
+                        request.body.edibleUse !== null ? plantData.edibleUse = request.body.edibleUse : null
+                        request.body.sourceId !== null ? plantData.sourceId = request.body.sourceId : null
 
-                        plantsModel.updatePlants(plantData, function (error: boolean,data: any) {
+                        plantsModel.updatePlants(plantData, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0003",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0003", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -245,7 +245,7 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        plantsModel.getPlantDetail(parseInt(request.params.plantId), function (error, data,code) {
+                        plantsModel.getPlantDetail(parseInt(request.params.plantId), function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -291,8 +291,8 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
-                        plantsModel.getSourceList( function (error, data,code) {
+
+                        plantsModel.getSourceList(function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -337,8 +337,8 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
-                        plantsModel.getFormList( function (error, data,code) {
+
+                        plantsModel.getFormList(function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -383,8 +383,8 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
-                        plantsModel.getStatusList( function (error, data,code) {
+
+                        plantsModel.getStatusList(function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -429,8 +429,8 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
-                        plantsModel.getLastUpdatedBy( function (error, data,code) {
+
+                        plantsModel.getLastUpdatedBy(function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -475,8 +475,8 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
-                        plantsModel.getAssignedFromList( function (error, data,code) {
+
+                        plantsModel.getAssignedFromList(function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -521,8 +521,8 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
-                        plantsModel.getAssignedToList( function (error, data,code) {
+
+                        plantsModel.getAssignedToList(function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -567,8 +567,8 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
-                        plantsModel.getFiltersList( function (error, data,code) {
+
+                        plantsModel.getFiltersList(function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -614,8 +614,8 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
-                        plantsModel.getPlantList(function (error, data,code) {
+
+                        plantsModel.getPlantList(function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -679,7 +679,7 @@ class PlantsController {
      * 
      */
 
-    public updatePlantTask(): any{
+    public updatePlantTask(): any {
         return [
             authenticateJWT,
             this.plantsValidation.updatePlantTask(),
@@ -738,8 +738,8 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
-                        plantsModel.getPlantCount(function (error, data,code) {
+
+                        plantsModel.getPlantCount(function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -796,8 +796,8 @@ class PlantsController {
      *               type: string
      *             dueDate:
      *               type: string
-     *             sourceDatabase:
-     *               type: string
+     *             sourceId:
+     *               type: number
      *             sortKey:
      *               type: string
      *             sortOrder:
@@ -816,7 +816,7 @@ class PlantsController {
      * 
      */
 
-    public getPlantTaskList(): any{
+    public getPlantTaskList(): any {
         return [
             authenticateJWT,
             this.plantsValidation.getPlantTaskList(),
@@ -828,10 +828,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantTaskList(request, function (error: boolean, data:any) {
+                        plantsModel.getPlantTaskList(request, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0006",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -871,7 +871,7 @@ class PlantsController {
      */
 
 
-    public getPlantTaskDetail(): any{
+    public getPlantTaskDetail(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -882,10 +882,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantTaskDetail(parseInt(request.params.plantId), function (error: boolean, data:any) {
+                        plantsModel.getPlantTaskDetail(parseInt(request.params.plantId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0006",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -925,11 +925,11 @@ class PlantsController {
      * 
      */
 
-    public deletePlantTaskByid(): any{
+    public deletePlantTaskByid(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -979,11 +979,11 @@ class PlantsController {
      * 
      */
 
-    public deletePlantTask(): any{
+    public deletePlantTask(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -1043,8 +1043,8 @@ class PlantsController {
      * 
      */
 
-    public addPlantRegions(): any{
-        return[
+    public addPlantRegions(): any {
+        return [
             authenticateJWT,
             this.plantsValidation.addPlantRegions(),
             async (request: Request, response: Response) => {
@@ -1055,11 +1055,11 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let regionData = {
-                            plantId:request.body.plantId,
-                            regionId:request.body.regionId,
-                            createdBy: request.headers.userId  || 0
-                        } 
-                        plantsModel.addPlantRegions(regionData, function (error: boolean,data: any) {
+                            plantId: request.body.plantId,
+                            regionId: request.body.regionId,
+                            createdBy: request.headers.userId || 0
+                        }
+                        plantsModel.addPlantRegions(regionData, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "REGION0002", data);
@@ -1102,7 +1102,7 @@ class PlantsController {
      * 
      */
 
-    public getPlantRegionsList(): any{
+    public getPlantRegionsList(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -1113,10 +1113,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantRegionsList(parseInt(request.params.plantId), function (error: boolean, data:any) {
+                        plantsModel.getPlantRegionsList(parseInt(request.params.plantId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "REGION0003",data);
+                                return apiResponse.successResponseWithData(response, "REGION0003", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -1156,7 +1156,7 @@ class PlantsController {
      * 
      */
 
-    public getPlantRegionsDetail(): any{
+    public getPlantRegionsDetail(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -1167,10 +1167,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantRegionsDetail(parseInt(request.params.plantRegionId), function (error: boolean, data:any) {
+                        plantsModel.getPlantRegionsDetail(parseInt(request.params.plantRegionId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "REGION0004",data);
+                                return apiResponse.successResponseWithData(response, "REGION0004", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -1207,10 +1207,13 @@ class PlantsController {
      *           type: object
      *           required:
      *             - plantId
-     *             - plantPartId
-     *             - functionalityId
+     *             - plantPart
+     *             - sourceId
+     *             - functionality
      *           properties:
      *             plantId:
+     *               type: number
+     *             plantPartId:
      *               type: number
      *             functionality:
      *               type: number
@@ -1238,8 +1241,8 @@ class PlantsController {
      * 
      */
 
-    public addFunctionalities(): any{
-        return[
+    public addFunctionalities(): any {
+        return [
             authenticateJWT,
             this.plantsValidation.addFunctionalities(),
             async (request: Request, response: Response) => {
@@ -1250,18 +1253,19 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let functionalitiesData = {
-                            plantId:request.body.plantId,
-                            functionalityId:request.body.functionality,
-                            explanation:request.body.explanation? request.body.explanation: null,
-                            bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
-                            comment:request.body.comment? request.body.comment: null,
-                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
-                            sourceId:request.body.sourceId? request.body.sourceId: null,
-                            sourceLink:request.body.sourceLink? request.body.sourceLink: null,
-                            source:request.body.source? request.body.source: null,
-                            createdBy: request.headers.userId  || 0
-                        } 
-                        plantsModel.addFunctionalities(functionalitiesData, function (error: boolean,data: any) {
+                            plantId: request.body.plantId,
+                            plantPartId: request.body.plantPart,
+                            functionalityId: request.body.functionality,
+                            explanation: request.body.explanation ? request.body.explanation : null,
+                            bioActiveCompounds: request.body.bioActiveCompounds ? request.body.bioActiveCompounds : null,
+                            comment: request.body.comment ? request.body.comment : null,
+                            edibleParts: request.body.edibleParts ? request.body.edibleParts : null,
+                            sourceId: request.body.sourceId ? request.body.sourceId : null,
+                            sourceLink: request.body.sourceLink ? request.body.sourceLink : null,
+                            source: request.body.source ? request.body.source : null,
+                            createdBy: request.headers.userId || 0
+                        }
+                        plantsModel.addFunctionalities(functionalitiesData, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0010", data);
@@ -1305,6 +1309,8 @@ class PlantsController {
      *           properties:
      *             plantId:
      *               type: number
+     *             plantPart:
+     *               type: number
      *             functionality:
      *               type: number
      *             explanation:
@@ -1331,8 +1337,8 @@ class PlantsController {
      * 
      */
 
-    public updatePlantFunctionalities(): any{
-        return[
+    public updatePlantFunctionalities(): any {
+        return [
             authenticateJWT,
             this.plantsValidation.updatePlantFunctionalities(),
             async (request: Request, response: Response) => {
@@ -1342,22 +1348,23 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        
+
                         let functionalitiesData = {
                             plantFunctionalitiesId: request.params.plantFunctionalitiesId,
-                            plantId:request.body.plantId ? request.body.plantId : null,
-                            functionalityId:request.body.functionality ? request.body.functionality : null,
-                            explanation:request.body.explanation? request.body.explanation: null,
-                            bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
-                            comment:request.body.comment? request.body.comment: null,
-                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
-                            source:request.body.source? request.body.source: null,
-                            sourceId:request.body.sourceId? request.body.sourceId: null,
-                            sourceLink:request.body.sourceLink? request.body.sourceLink: null,
-                            updatedBy: request.headers.userId  || 0
-                        } 
-                        
-                        plantsModel.updatePlantFunctionalities(functionalitiesData, function (error: boolean,data: any) {
+                            plantId: request.body.plantId ? request.body.plantId : null,
+                            plantPartId: request.body.plantPart ? request.body.plantPart : null,
+                            functionalityId: request.body.functionality ? request.body.functionality : null,
+                            explanation: request.body.explanation ? request.body.explanation : null,
+                            bioActiveCompounds: request.body.bioActiveCompounds ? request.body.bioActiveCompounds : null,
+                            comment: request.body.comment ? request.body.comment : null,
+                            edibleParts: request.body.edibleParts ? request.body.edibleParts : null,
+                            source: request.body.source ? request.body.source : null,
+                            sourceId: request.body.sourceId ? request.body.sourceId : null,
+                            sourceLink: request.body.sourceLink ? request.body.sourceLink : null,
+                            updatedBy: request.headers.userId || 0
+                        }
+
+                        plantsModel.updatePlantFunctionalities(functionalitiesData, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0010", data);
@@ -1411,7 +1418,7 @@ class PlantsController {
      * 
      */
 
-    public getPlantFunctionalities(): any{
+    public getPlantFunctionalities(): any {
         return [
             authenticateJWT,
             this.plantsValidation.getPlantFunctionalities(),
@@ -1423,10 +1430,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantFunctionalities(parseInt(request.params.plantId),request, function (error: boolean, data:any) {
+                        plantsModel.getPlantFunctionalities(parseInt(request.params.plantId), request, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0013",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0013", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -1470,7 +1477,7 @@ class PlantsController {
      * 
      */
 
-    public getPlantFunctionalitiesByPlantPartId(): any{
+    public getPlantFunctionalitiesByPlantPartId(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -1481,10 +1488,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantFunctionalitiesByPlantPartId(parseInt(request.params.plantId),parseInt(request.params.plantPartId), function (error: boolean, data:any) {
+                        plantsModel.getPlantFunctionalitiesByPlantPartId(parseInt(request.params.plantId), parseInt(request.params.plantPartId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0013",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0013", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -1524,7 +1531,7 @@ class PlantsController {
      * 
      */
 
-    public getPlantFunctionalitiesDetail(): any{
+    public getPlantFunctionalitiesDetail(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -1535,10 +1542,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantFunctionalitiesDetail(parseInt(request.params.plantFunctionalitiesId), function (error: boolean, data:any) {
+                        plantsModel.getPlantFunctionalitiesDetail(parseInt(request.params.plantFunctionalitiesId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0014",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0014", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -1578,11 +1585,11 @@ class PlantsController {
      * 
      */
 
-    public deleteFunctionalitiesByid(): any{
+    public deleteFunctionalitiesByid(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -1636,11 +1643,11 @@ class PlantsController {
      * 
      */
 
-    public deleteFunctionalitiesByPlantPartId(): any{
+    public deleteFunctionalitiesByPlantPartId(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -1691,11 +1698,11 @@ class PlantsController {
      * 
      */
 
-    public deleteFunctionalities(): any{
+    public deleteFunctionalities(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -1745,7 +1752,7 @@ class PlantsController {
      */
 
 
-    public seachPlants(): any{
+    public seachPlants(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -1756,10 +1763,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.seachTasks(request.query, function (error: boolean, data:any) {
+                        plantsModel.seachTasks(request.query, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0013",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0013", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -1832,7 +1839,7 @@ class PlantsController {
      * 
      */
 
-    public saveFilesPlant(): any{
+    public saveFilesPlant(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -1850,32 +1857,32 @@ class PlantsController {
                         s3.fileUploadOnLocal('uploadPlantDocs', subFolderName, request, response, ['images'], function (err) {
 
                             if (err) {
-                                return apiResponse.ErrorResponseWithMsg(response, "GEN0000",err);
-                            }else{
+                                return apiResponse.ErrorResponseWithMsg(response, "GEN0000", err);
+                            } else {
                                 s3.uploadFilesS3('plants/images', 'uploadPlantDocs/original', subFolderName, plantId, function (err, docName) {
-                                   if(err){
-                                     return apiResponse.ErrorResponse(response, "PLANT0018");
-                                   }else{
-                                    let files = [];
-                                    let responseData = [];
+                                    if (err) {
+                                        return apiResponse.ErrorResponse(response, "PLANT0018");
+                                    } else {
+                                        let files = [];
+                                        let responseData = [];
                                         docName.forEach(function (name, index) {
                                             files.push({
                                                 "plant_id": request.params.plantId,
                                                 "file_name": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
                                                 "file_path": name,
                                                 "status": 1,
-                                                "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1 )? 1 : 0,
-                                                "created_by": request.headers.userId  || 0,
+                                                "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1) ? 1 : 0,
+                                                "created_by": request.headers.userId || 0,
                                             });
                                         });
-                                        
+
                                         plantsModel.saveFileData(files, function (error: boolean, data) {
 
                                             if (!error) {
                                                 data.forEach(element => {
                                                     responseData.push({
                                                         "plantId": element.plant_id,
-                                                        "plantImageId":element.id,
+                                                        "plantImageId": element.id,
                                                         "fileName": element.file_name,
                                                         "filePath": element.file_path,
                                                         "status": element.status,
@@ -1883,15 +1890,15 @@ class PlantsController {
                                                         "createdBy": element.created_by
                                                     });
                                                 });
-                                                return apiResponse.successResponseWithData(response, "PLANT0016",responseData);
+                                                return apiResponse.successResponseWithData(response, "PLANT0016", responseData);
                                             }
-                
+
                                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
                                         })
-                                   }
+                                    }
                                 });
                             }
-                            
+
 
                         })
 
@@ -1903,7 +1910,7 @@ class PlantsController {
             }
         ]
     }
-    
+
     /**
      * @swagger
      * /plants/set-default-image:
@@ -2001,11 +2008,11 @@ class PlantsController {
      * 
      */
 
-    public deleteImagePlant(): any{
+    public deleteImagePlant(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -2061,7 +2068,7 @@ class PlantsController {
      * 
      */
 
-    public getImagePlantList(): any{
+    public getImagePlantList(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -2072,10 +2079,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getImagePlantList(parseInt(request.params.plantId),(request.query.statusId ? request.query.statusId :1) , function (error: boolean, data:any) {
+                        plantsModel.getImagePlantList(parseInt(request.params.plantId), (request.query.statusId ? request.query.statusId : 1), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0020",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0020", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -2115,7 +2122,7 @@ class PlantsController {
      * 
      */
 
-    public getImagePlantDetail(): any{
+    public getImagePlantDetail(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -2126,10 +2133,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getImagePlantDetail(parseInt(request.params.imageId), function (error: boolean, data:any) {
+                        plantsModel.getImagePlantDetail(parseInt(request.params.imageId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0021",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0021", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -2242,7 +2249,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantData: {[k:string]:any} ={
+                        let plantData: { [k: string]: any } = {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
@@ -2276,10 +2283,10 @@ class PlantsController {
                         request.body.others ? plantData.others = request.body.others : null;
 
 
-                        plantsModel.updatePhysicoChemicalPlant(plantData, function (error: boolean,data: any) {
+                        plantsModel.updatePhysicoChemicalPlant(plantData, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                                return apiResponse.successResponseWithData(response, "GEN0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -2375,7 +2382,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantData: {[k:string]:any} ={
+                        let plantData: { [k: string]: any } = {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
@@ -2406,10 +2413,10 @@ class PlantsController {
                         request.body.minerals ? plantData.minerals = request.body.minerals : null;
 
 
-                        plantsModel.updateNutrionalInformationPlant(plantData, function (error: boolean,data: any) {
+                        plantsModel.updateNutrionalInformationPlant(plantData, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                                return apiResponse.successResponseWithData(response, "GEN0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -2496,7 +2503,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantData: {[k:string]:any} ={
+                        let plantData: { [k: string]: any } = {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
@@ -2518,10 +2525,10 @@ class PlantsController {
                         request.body.sound ? plantData.sound = request.body.sound : null;
                         request.body.colorAppearance ? plantData.color_appearance = request.body.colorAppearance : null;
 
-                        plantsModel.updateOrganolepticPlant(plantData, function (error: boolean,data: any) {
+                        plantsModel.updateOrganolepticPlant(plantData, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                                return apiResponse.successResponseWithData(response, "GEN0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -2592,7 +2599,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantData: {[k:string]:any} ={
+                        let plantData: { [k: string]: any } = {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
@@ -2603,10 +2610,10 @@ class PlantsController {
                         request.body.healthRelatedConcern ? plantData.health_related_concern = request.body.healthRelatedConcern : null;
                         request.body.explanation ? plantData.explanation = request.body.explanation : null;
 
-                        plantsModel.updateToxicologyPlant(plantData, function (error: boolean,data: any) {
+                        plantsModel.updateToxicologyPlant(plantData, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                                return apiResponse.successResponseWithData(response, "GEN0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -2689,13 +2696,13 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantData: {[k:string]:any} ={
+                        let plantData: { [k: string]: any } = {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
-                            updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+                            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
                             created_by: request.headers.userId,
-                            created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         request.body.zoneAvailability ? plantData.zone_availability = request.body.zoneAvailability : null;
@@ -2706,14 +2713,14 @@ class PlantsController {
                         request.body.timeConsumption ? plantData.time_consumption = request.body.timeConsumption : null;
                         request.body.carbonFootprint ? plantData.carbon_footprint = request.body.carbonFootprint : null;
 
-                        plantData.social_concerns = request.body.socialConcerns ?  request.body.socialConcerns : 0;
+                        plantData.social_concerns = request.body.socialConcerns ? request.body.socialConcerns : 0;
                         request.body.socialConcernsExplanation ? plantData.social_concerns_explanation = request.body.socialConcernsExplanation : null;
                         request.body.sourcesOfInfo ? plantData.sources_of_info = request.body.sourcesOfInfo : null;
 
-                        plantsModel.updateSustainabilityPlant(plantData, function (error: boolean,data: any) {
+                        plantsModel.updateSustainabilityPlant(plantData, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                                return apiResponse.successResponseWithData(response, "GEN0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -2787,7 +2794,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantData: {[k:string]:any} ={
+                        let plantData: { [k: string]: any } = {
                             plant_id: request.body.plantId ? request.body.plantId : 0,
                             plant_part_id: request.body.plantPartId ? request.body.plantPartId : 0,
                             updated_by: request.headers.userId,
@@ -2802,10 +2809,10 @@ class PlantsController {
                         request.body.temperature ? plantData.temperature = request.body.temperature : null;
 
 
-                        plantsModel.updateAyurvedaPlant(plantData, function (error: boolean,data: any) {
+                        plantsModel.updateAyurvedaPlant(plantData, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                                return apiResponse.successResponseWithData(response, "GEN0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -2866,7 +2873,7 @@ class PlantsController {
      * 
      */
 
-    public getPlantProperties(): any{
+    public getPlantProperties(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -2877,10 +2884,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantProperties(parseInt(request.params.plantExtractionId),request, function (error: boolean, data:any) {
+                        plantsModel.getPlantProperties(parseInt(request.params.plantExtractionId), request, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0047",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0047", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -2953,10 +2960,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.updatePlantProperties(request, function (error: boolean,data: any) {
+                        plantsModel.updatePlantProperties(request, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "GEN0006",data);
+                                return apiResponse.successResponseWithData(response, "GEN0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3028,9 +3035,9 @@ class PlantsController {
                             createdBy: request.headers.userId
                         };
 
-                        plantsModel.addPlantProductCat(plantData, function (error: boolean,data: any) {
+                        plantsModel.addPlantProductCat(plantData, function (error: boolean, data: any) {
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0025",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0025", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3071,7 +3078,7 @@ class PlantsController {
      * 
      */
 
-    public getPlantProductCatList(): any{
+    public getPlantProductCatList(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -3082,10 +3089,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantProductCatList(parseInt(request.params.plantId), function (error: boolean, data:any) {
+                        plantsModel.getPlantProductCatList(parseInt(request.params.plantId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0027",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0027", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3125,7 +3132,7 @@ class PlantsController {
      * 
      */
 
-    public getProductCatDetail(): any{
+    public getProductCatDetail(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -3136,10 +3143,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getProductCatDetail(parseInt(request.params.plantProductCatId), function (error: boolean, data:any) {
+                        plantsModel.getProductCatDetail(parseInt(request.params.plantProductCatId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0027",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0027", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3179,11 +3186,11 @@ class PlantsController {
      * 
      */
 
-    public deleteProductCatByid(): any{
+    public deleteProductCatByid(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -3233,11 +3240,11 @@ class PlantsController {
      * 
      */
 
-    public deleteProductCat(): any{
+    public deleteProductCat(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -3318,9 +3325,9 @@ class PlantsController {
                             createdBy: request.headers.userId
                         };
 
-                        plantsModel.addPlantFoodCat(plantData, function (error: boolean,data: any) {
+                        plantsModel.addPlantFoodCat(plantData, function (error: boolean, data: any) {
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0029",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0029", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3361,7 +3368,7 @@ class PlantsController {
      * 
      */
 
-    public getPlantFoodCatList(): any{
+    public getPlantFoodCatList(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -3372,10 +3379,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantFoodCatList(parseInt(request.params.plantId), function (error: boolean, data:any) {
+                        plantsModel.getPlantFoodCatList(parseInt(request.params.plantId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0030",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0030", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3415,7 +3422,7 @@ class PlantsController {
      * 
      */
 
-    public getFoodCatDetail(): any{
+    public getFoodCatDetail(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -3426,10 +3433,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getFoodCatDetail(parseInt(request.params.plantFoodCatId), function (error: boolean, data:any) {
+                        plantsModel.getFoodCatDetail(parseInt(request.params.plantFoodCatId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0030",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0030", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3468,11 +3475,11 @@ class PlantsController {
      * 
      */
 
-    public deleteFoodCatByid(): any{
+    public deleteFoodCatByid(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -3522,11 +3529,11 @@ class PlantsController {
      * 
      */
 
-    public deleteFoodCat(): any{
+    public deleteFoodCat(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
-                try {                    
+                try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
@@ -3570,7 +3577,7 @@ class PlantsController {
      * 
      */
 
-    public getFunctionalitiesList(): any{
+    public getFunctionalitiesList(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -3581,10 +3588,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        functionalitiesModel.getFunctionalitiesList(function (error: boolean, data:any,code:string) {
+                        functionalitiesModel.getFunctionalitiesList(function (error: boolean, data: any, code: string) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, code,data);
+                                return apiResponse.successResponseWithData(response, code, data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3619,7 +3626,7 @@ class PlantsController {
      * 
      */
 
-    public getPlantsPartsList(): any{
+    public getPlantsPartsList(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -3630,10 +3637,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantsPartsList(function (error: boolean, data:any,code:string) {
+                        plantsModel.getPlantsPartsList(function (error: boolean, data: any, code: string) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, code,data);
+                                return apiResponse.successResponseWithData(response, code, data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3651,12 +3658,12 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/add-plant-processes:
+     * /plants/add-plant-extraction:
      *   post:
      *     tags:
      *       - PlantsController
      *     description:
-     *       Add plants processes
+     *       Add plants extraction
      *     produces:
      *       - application/json
      *     parameters:
@@ -3668,15 +3675,15 @@ class PlantsController {
      *           type: object
      *           required:
      *             - plantId
-     *             - plantPartId
-     *             - formId
+     *             - plantPart
+     *             - plantForm
      *             - preparation
      *           properties:
      *             plantId:
      *               type: number
-     *             plantPartId:
+     *             plantPart:
      *               type: number
-     *             formId:
+     *             plantForm:
      *               type: number
      *             preparation:
      *               type: string
@@ -3686,14 +3693,14 @@ class PlantsController {
      *         required: true
      *     responses:
      *       200:
-     *         description: Plant processes save Successfully
+     *         description: Plant extraction save Successfully
      * 
      */
 
-    public addPlantProcesses(): any {
+    public addPlantExtraction(): any {
         return [
             authenticateJWT,
-            this.plantsValidation.addPlantProcesses(),
+            this.plantsValidation.addPlantExtraction(),
             async (request: Request, response: Response) => {
                 try {
                     // Extract the validation errors from a request.
@@ -3705,16 +3712,16 @@ class PlantsController {
 
                         let plantData = {
                             plantId: request.body.plantId ? request.body.plantId : null,
-                            plantPartId: request.body.plantPartId ? request.body.plantPartId : null,
-                            formId: request.body.formId,
+                            plantPartId: request.body.plantPart ? request.body.plantPart : null,
+                            formId: request.body.plantForm,
                             preparation: request.body.preparation,
                             status: 1,
                             createdBy: request.headers.userId
                         };
 
-                        plantsModel.addPlantProcesses(plantData, function (error: boolean,data: any) {
+                        plantsModel.addPlantExtraction(plantData, function (error: boolean, data: any) {
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0044",data);
+                                return apiResponse.successResponseWithData(response, "PLANT0044", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3785,6 +3792,50 @@ class PlantsController {
                             }
                         })
                     }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/get-plant-extraction:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get plants extraction
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get plants extraction
+     *     responses:
+     *       200:
+     *         description: Plants extraction list display Successfully.
+     */
+
+    public getPlantExtraction(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        plantsModel.getPlantExtraction(function (error: boolean, data: any, code: string) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+                    }
 
                 } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");
@@ -3793,6 +3844,147 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /plants/get-plant-extraction/{plantId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get plants extraction
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get plants extraction
+     *     responses:
+     *       200:
+     *         description: Plants extraction list display Successfully.
+     * 
+     */
+
+    public getPlantExtractionByPlantId(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantExtractionByPlantId(parseInt(request.params.plantId), request, function (error: boolean, data: any, code: string) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/update-plant-extraction/{plantExtractionId}:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add plants extraction
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: plantExtractionId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             plantPart:
+     *               type: number
+     *             plantForm:
+     *               type: number
+     *             preparation:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant extraction save Successfully
+     * 
+     */
+
+    public updatePlantExtraction(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updatePlantExtraction(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData = {
+                            plantPartId: request.body.plantPart !== null ? request.body.plantPart : null,
+                            formId: request.body.plantForm !== null ? request.body.plantForm : null,
+                            preparation: request.body.preparation !== null ? request.body.preparation : null,
+                            updatedBy: request.headers.userId
+                        };
+
+                        plantsModel.updatePlantExtraction(parseInt(request.params.plantExtractionId), plantData, function (error: boolean, data: any) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0050", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 export default PlantsController;
