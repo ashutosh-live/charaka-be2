@@ -339,6 +339,14 @@ const responseCode = {
         code: 'PLANT0046',
         msg: 'Form list display Successfully.'
     },
+    'PLANT0047': {
+        code: 'PLANT0047',
+        msg: 'Plants Properties Display Successfully.'
+    },
+    'PLANT0048': {
+        code: 'PLANT0048',
+        msg: 'Plants Parts list display Successfully.'
+    },
 
 
     'ADTIVE0001': {
