@@ -1184,7 +1184,7 @@ class ProductsController {
                     // Display sanitized values/errors messages.
                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                 } else {
-                    let popularProductIds = (process.env.DEFAULT_PPPULAR_PRODUCTS_IDS).split(',').map(function(popularProductId){
+                    let popularProductIds = (process.env.DEFAULT_POPULAR_PRODUCTS_IDS).split(',').map(function(popularProductId){
                         return +popularProductId;
                     });
                     productModel.getPopularProductsList(popularProductIds, function (error: boolean, data: any, code: string) {
