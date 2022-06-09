@@ -170,14 +170,27 @@ class productModel {
 
     public async addProduct(product: any, callback: Function) {
         try {
-            const productObj = await this.product.create({
-                product_name: product.product_name,
-                product_category_id: product.product_category_id,
-                user_id: product.user_id,
-                description: product.description,
-                status: product.status
-            });
-            return callback(null, productObj);
+            const findProduct = await this.product.findAll({
+                where: {
+                    [Op.and]: [{
+                        product_name: product.product_name,
+                        user_id: product.user_id,
+                        status: 1
+                    }]
+                }
+            })
+            if (findProduct.length === 0) {
+                const productObj = await this.product.create({
+                    product_name: product.product_name,
+                    product_category_id: product.product_category_id,
+                    user_id: product.user_id,
+                    description: product.description,
+                    status: product.status
+                });
+                return callback(null, productObj);
+            } else {
+                return callback("PRODUCT0003", null);
+            }
         } catch (error) {
             return callback("PRODUCT0002", null);
         }
