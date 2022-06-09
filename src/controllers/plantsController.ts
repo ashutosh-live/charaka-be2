@@ -3781,7 +3781,7 @@ class PlantsController {
     /**
      * @swagger
      * /plants/get-plant-extraction/{plantId}:
-     *   get:
+     *   post:
      *     tags:
      *       - PlantsController
      *     summary: Get plants extraction
@@ -3791,6 +3791,17 @@ class PlantsController {
      *         schema:
      *           type: integer
      *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -3813,7 +3824,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantExtractionByPlantId(parseInt(request.params.plantId),function (error: boolean, data:any,code:string) {
+                        plantsModel.getPlantExtractionByPlantId(parseInt(request.params.plantId),request,function (error: boolean, data:any,code:string) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, code,data);

@@ -3395,9 +3395,13 @@ class Plants {
 		}
 	}
 
-	public async getPlantExtractionByPlantId(plantId:number,callback: Function): Promise<any> {
+	public async getPlantExtractionByPlantId(plantId:number,request:Request,callback: Function): Promise<any> {
 		try {
 			let check = false;
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
 			
 			let plantData = await this.plantsExtraction.findAll({
 				attributes: [
@@ -3421,15 +3425,50 @@ class Plants {
 					attributes:[],
 					required:true
 				}],
+				offset: offset,
+				limit: parseInt(limit),
+				order:[
+					["id", "DESC"]
+				],
 				where:{status:1,"plant_id":plantId}
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
-			
-			if (plantData === null) {
-				check = true;
+
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page= page;
+			dataSet.totalResultCount= await this.plantsExtraction.count({
+				where:{'plant_id':plantId}
+			});
+			dataSet.rowList = [];
+			if(Object.keys(plantData).length){
+				plantData.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.plantPart = {
+						value: data.plantPartId,
+						label:data.plantPartName
+					}
+
+					tempData.plantForm = {
+						value: data.formId,
+						label:data.formName
+					}
+
+
+					tempData.preparation = {
+						label: data.preparation
+					}
+					
+					dataSet.rowList.push({
+						id: data.plantExtractionId,
+						data:tempData
+					});
+				})
 			}
-			return callback(check, plantData,"PLANT0049")
+
+			return callback(check, dataSet,"PLANT0049")
 
 		} catch (error) {
 			console.log(error);
