@@ -243,6 +243,10 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
 			functionality_id: {
 				type: DataTypes.INTEGER,
 				defaultValue: 0,
