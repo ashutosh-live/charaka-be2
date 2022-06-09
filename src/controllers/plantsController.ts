@@ -1224,8 +1224,6 @@ class PlantsController {
      *             comment:
      *               type: string
      *             source:
-     *               type: string
-     *             sourceId:
      *               type: number
      *             sourceLink:
      *               type: string
@@ -1260,9 +1258,8 @@ class PlantsController {
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
                             edibleParts:request.body.edibleParts? request.body.edibleParts: null,
-                            sourceId:request.body.sourceId? request.body.sourceId: null,
+                            sourceId:request.body.source? request.body.source: null,
                             sourceLink:request.body.sourceLink? request.body.sourceLink: null,
-                            source:request.body.source? request.body.source: null,
                             createdBy: request.headers.userId  || 0
                         } 
                         plantsModel.addFunctionalities(functionalitiesData, function (error: boolean,data: any) {
@@ -1320,8 +1317,6 @@ class PlantsController {
      *             comment:
      *               type: string
      *             source:
-     *               type: string
-     *             sourceId:
      *               type: number
      *             sourceLink:
      *               type: string
@@ -1358,8 +1353,7 @@ class PlantsController {
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
                             comment:request.body.comment? request.body.comment: null,
                             edibleParts:request.body.edibleParts? request.body.edibleParts: null,
-                            source:request.body.source? request.body.source: null,
-                            sourceId:request.body.sourceId? request.body.sourceId: null,
+                            sourceId:request.body.source? request.body.source: null,
                             sourceLink:request.body.sourceLink? request.body.sourceLink: null,
                             updatedBy: request.headers.userId  || 0
                         } 

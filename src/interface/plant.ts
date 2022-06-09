@@ -7,7 +7,6 @@ interface AddFunctionalities{
     bioActiveCompounds?:string,
     comment?: string,
     edibleParts?: string,
-    source?: string,
     sourceLink?: string,
     createdBy: number|any
 }
@@ -52,7 +51,6 @@ interface UpdateFunctionalities{
     bioActiveCompounds?:string,
     comment?: string,
     edibleParts?: string,
-    source?: string,
     sourceId?: number,
     sourceLink?: string,
     updatedBy: number|any
