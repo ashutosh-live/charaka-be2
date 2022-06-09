@@ -173,9 +173,7 @@ class productModel {
             const findProduct = await this.product.findAll({
                 where: {
                     [Op.and]: [{
-                        product_name: {
-                            [Op.like]: `%${product.product_name}%`
-                        },
+                        product_name: product.product_name,
                         user_id: product.user_id,
                         status: 1
                     }]
