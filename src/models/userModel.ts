@@ -425,7 +425,7 @@ class UserModel {
 		}
 	}
 
-	public async updateProfileNew(userData: UpdateProfile, callback: Function): Promise<any> {
+	public async updateUserProfile(userData: UpdateProfile, callback: Function): Promise<any> {
 		try {
 			let userAlreadyExist = await this.usersProfiles.findOne({ where: { user_id: userData.userId } });
 			if (userAlreadyExist === null) {
