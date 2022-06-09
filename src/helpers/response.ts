@@ -501,6 +501,10 @@ const responseCode = {
         code: 'PRODUCT0002',
         msg: 'Could not save product details.'
     },
+    'PRODUCT0003': {
+        code: 'PRODUCT0003',
+        msg: 'You already have product with this name, please choose different one.'
+    },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
         msg: 'Invalid product Id.'

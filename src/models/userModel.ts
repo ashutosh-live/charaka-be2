@@ -502,8 +502,8 @@ class UserModel {
 				where: { id: userId },
 				attributes: ["id","email",["first_name","firstName"],["last_name","lastName"],"status",[Sequelize.col('usersProfiles.phone'), 'phone'],[Sequelize.col('usersProfiles.address'), 'address'],[Sequelize.col('usersProfiles.profile_image'), 'avatar']],
 				include: [{
-					as: "usersProfiles",
 					model: this.usersProfiles,
+					as: "usersProfiles",
 					attributes:[],
 					required:true
 				}]
@@ -516,9 +516,7 @@ class UserModel {
 			}
 			return callback(check, userData,"AUTH0013")
 
-		} catch (error) {
-			console.log(error);
-			
+		} catch (error) {	
 			return callback(true, null,"GEN0004")
 		}
 	}
