@@ -1,6 +1,6 @@
 import { body,check }  from  "express-validator";
 import foodCategoryModel from  "../../models/foodCategoryModel";
-import plantsModel from  "../../models/plantsModel";
+import productModel from  "../../models/productModel";
 import responseCode from '../../helpers/response';
 import userModel from  "../../models/userModel";
 import researchStagesModel from  "../../models/researchStagesModel";
@@ -52,6 +52,21 @@ class AddProduct {
         ]
     }
 
+    public productIdValidation(){
+		return [
+			check('productId').isNumeric().trim().withMessage("Product Id Should be numaric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					productModel.productIsExist(value,function(error,data){							
+							if (error) {
+								reject(responseCode['VAL0004'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+		]
+	}
     public addProductAdditives() {
         return [
             body("addIngredient").notEmpty().isString().withMessage("Add Ingredient must be a non empty string"),
@@ -62,5 +77,7 @@ class AddProduct {
         ]
     }
 }
+
+
 
 export default AddProduct;
