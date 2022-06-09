@@ -246,6 +246,10 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0,
+			},
 			functionality_id: {
 				type: DataTypes.INTEGER,
 				defaultValue: 0,
@@ -1100,6 +1104,9 @@ class Plants {
 
 		this.plantsFunctionalities.hasOne(this.functionalities,{as:'functionalities',foreignKey: 'id', sourceKey:'functionality_id'});
 		this.functionalities.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'functionality_id', targetKey: 'functionality_id'});
+
+		this.plantsFunctionalities.hasOne(this.plantsParts,{as:'plantsParts',foreignKey: 'id', sourceKey:'plant_part_id'});
+		this.plantsParts.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'plant_part_id', targetKey: 'plant_part_id'});
 
 		this.plantsExtraction.hasOne(this.forms,{as:'forms',foreignKey: 'id',sourceKey:'form_id'});
 		this.forms.belongsTo(this.plantsExtraction,{as:'plantsExtraction',foreignKey: 'form_id',targetKey:'form_id'});
@@ -2267,15 +2274,22 @@ class Plants {
 					"bio_active_compounds",
 					"comment",
 					"explanation",
+					"plant_part_id",
 					"functionality_id",
 					"source_id",
 					"source",
 					"source_link",
-					[Sequelize.col("functionalities.name"),"plant_functionalities_name"]  
+					[Sequelize.col("functionalities.name"),"plant_functionalities_name"],  
+					[Sequelize.col("plantsParts.name"),"plant_part_name"]  
 				],
 				include: [{
 					model: this.functionalities,
 					as:"functionalities",
+					attributes:[],
+					required:false
+				},{
+					model: this.plantsParts,
+					as:"plantsParts",
 					attributes:[],
 					required:false
 				}],
@@ -2314,6 +2328,11 @@ class Plants {
 					tempData.functionality = {
 						value: data.functionality_id,
 						label:data.plant_functionalities_name
+					}
+					
+					tempData.plantPart = {
+						value: data.plant_part_id,
+						label:data.plant_part_name
 					}
 					
 
