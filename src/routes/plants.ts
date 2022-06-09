@@ -69,28 +69,21 @@ class Plants {
         this.router.delete("/all-food-categories/:plantId",this.plantsController.deleteFoodCat());
 
         this.router.put("/physico-chemical",this.plantsController.updatePhysicoChemicalPlant());
-        this.router.get("/get-physico-chemical-detail/:plantId",this.plantsController.getPhysicoChemicalDetail());
-        this.router.get("/get-physico-chemical-detail-by-plantpart/:plantId/:plantPartId",this.plantsController.getPhysicoChemicalDetailByPlantPartId());
 
         this.router.put("/nutrional-information",this.plantsController.updateNutrionalInformationPlant());
-        this.router.get("/get-nutrional-information-detail/:plantId",this.plantsController.getNutrionalInformationDetail());
-        this.router.get("/get-nutrional-information-detail-by-plantpart/:plantId/:plantPartId",this.plantsController.getNutrionalInformationDetailByPlantPartId());
 
         this.router.put("/organoleptic",this.plantsController.updateOrganolepticPlant());
-        this.router.get("/get-organoleptic-detail/:plantId",this.plantsController.getOrganolepticDetail());
-        this.router.get("/get-organoleptic-detail-by-plantpart/:plantId/:plantPartId",this.plantsController.getOrganolepticDetailByPlantPartId());
 
         this.router.put("/toxicology",this.plantsController.updateToxicologyPlant());
-        this.router.get("/get-toxicology-detail/:plantId",this.plantsController.getToxicologyDetail());
-        this.router.get("/get-toxicology-detail-by-plantpart/:plantId/:plantPartId",this.plantsController.getToxicologyDetailByPlantPartId());
 
         this.router.put("/sustainability",this.plantsController.updateSustainabilityPlant());
-        this.router.get("/get-sustainability-detail/:plantId",this.plantsController.getSustainabilityDetail());
-        this.router.get("/get-sustainability-detail-by-plantpart/:plantId/:plantPartId",this.plantsController.getSustainabilityDetailByPlantPartId());
 
         this.router.put("/ayurveda",this.plantsController.updateAyurvedaPlant());
-        this.router.get("/get-ayurveda-detail/:plantId",this.plantsController.getAyurvedaDetail());
-        this.router.get("/get-ayurveda-detail-by-plantpart/:plantId/:plantPartId",this.plantsController.getAyurvedaDetailByPlantPartId());
+
+        this.router.post("/properties/:plantExtractionId",this.plantsController.getPlantProperties());
+
+        this.router.put("/update-properties",this.plantsController.updatePlantProperties());
+
 
         this.router.post("/add-functionalities",this.plantsController.addFunctionalities());
         this.router.put("/update-functionalities/:plantFunctionalitiesId",this.plantsController.updatePlantFunctionalities());
@@ -103,6 +96,7 @@ class Plants {
 
         
         this.router.get("/get-functionalities-list",this.plantsController.getFunctionalitiesList());
+        this.router.get("/get-plants-parts-list",this.plantsController.getPlantsPartsList());
 
 
         this.router.post("/add-plant-processes",this.plantsController.addPlantProcesses());

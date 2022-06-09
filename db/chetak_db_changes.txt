@@ -240,7 +240,7 @@ CREATE TABLE `forms` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
 
 
-CREATE TABLE `plants_processes` (
+CREATE TABLE `plants_extractions` (
   `id` int NOT NULL AUTO_INCREMENT,
   `plant_id` bigint unsigned DEFAULT NULL,
   `plant_part_id` bigint unsigned DEFAULT NULL,
@@ -253,3 +253,12 @@ CREATE TABLE `plants_processes` (
   `updated_by` bigint unsigned DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+
+
+ALTER TABLE plants_physicochemical_properties RENAME COLUMN plant_combination_id TO plant_extraction_id;
+ALTER TABLE plants_nutrional_properties RENAME COLUMN plant_combination_id TO plant_extraction_id;
+ALTER TABLE plants_organoleptic_sensory_properties RENAME COLUMN plant_combination_id TO plant_extraction_id;
+ALTER TABLE plants_toxicologies RENAME COLUMN plant_combination_id TO plant_extraction_id;
+ALTER TABLE plants_sustainabilities RENAME COLUMN plant_combination_id TO plant_extraction_id;
+ALTER TABLE plants_ayurvedas RENAME COLUMN plant_combination_id TO plant_extraction_id;

@@ -27,27 +27,25 @@ class ProductsController {
      *     produces:
      *       - application/json
      *     parameters:
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: true
-     *         schema:
-     *           type: object
-     *           required:
-     *             - product_name
-     *             - product_category_id
-     *             - product_description
-     *           properties:
-     *             product_name:
-     *               type: string
-     *             product_category_id:
-     *               type: number
-     *             product_description:
-     *               type: string
      *       - in: formData
      *         name: images1
      *         type: file
      *         required: true
+     *       - in: formData
+     *         name: product_name
+     *         type: string
+     *         required: true
+     *         description: Product Name
+     *       - in: formData
+     *         name: product_category_id
+     *         type: integer
+     *         required: true
+     *         description: Product Name
+     *       - in: formData
+     *         name: product_description
+     *         type: string
+     *         required: true
+     *         description: Product Name
      *       - name: token
      *         in: header
      *         type: string
@@ -917,6 +915,7 @@ class ProductsController {
     public updateStatusForCompleteProduct(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -924,18 +923,14 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
-                        productModel.updateStatusForCompleteProduct(parseInt(request.params.productId), function (error: boolean) {
-
+                        const userId = parseInt(`${request.headers.userId}`);
+                        productModel.updateStatusForCompleteProduct(parseInt(request.params.productId), userId, function (error: boolean, code: string) {
                             if (!error) {
-                                return apiResponse.successResponse(response, "PRODUCT0025");
+                                return apiResponse.successResponse(response, code);
                             }
-
-                            return apiResponse.unauthorizedResponse(response, "PRODUCT0009");
+                            return apiResponse.ErrorResponse(response, code);
                         })
-
                     }
-
                 } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -1076,6 +1071,7 @@ class ProductsController {
     public listEmailsProductAlreadyShareWith(): any {
         return [
             authenticateJWT,
+
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);

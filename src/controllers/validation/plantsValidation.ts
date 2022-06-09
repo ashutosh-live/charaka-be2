@@ -1,9 +1,9 @@
-import { body,check }  from  "express-validator";
-import foodCategoryModel from  "../../models/foodCategoryModel";
-import plantsModel from  "../../models/plantsModel";
+import { body, check } from "express-validator";
+import foodCategoryModel from "../../models/foodCategoryModel";
+import plantsModel from "../../models/plantsModel";
 import responseCode from '../../helpers/response';
-import userModel from  "../../models/userModel";
-import researchStagesModel from  "../../models/researchStagesModel";
+import userModel from "../../models/userModel";
+import researchStagesModel from "../../models/researchStagesModel";
 import regionModel from '../../models/regionModel';
 import functionalityModel from '../../models/functionalityModel';
 import plantPartsModel from '../../models/plantPartsModel';
@@ -14,35 +14,35 @@ import productCategoryModel from '../../models/productCategoryModel';
 class AddPlants {
 
 
-	public addPlants(){
+	public addPlants() {
 		return [
-			body("commonName").isLength({ min: 1, max:50 }).trim().withMessage("Common name has not empty and non-alphanumeric characters."),
-			body("scientificName").isLength({ min: 1, max:100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
-			body("species").isLength({ min: 1, max:50 }).trim().withMessage("Species has not empty and non-alphanumeric characters."),
+			body("commonName").isLength({ min: 1, max: 50 }).trim().withMessage("Common name has not empty and non-alphanumeric characters."),
+			body("scientificName").isLength({ min: 1, max: 100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
+			body("species").isLength({ min: 1, max: 50 }).trim().withMessage("Species has not empty and non-alphanumeric characters."),
 			body("foodCategoryId").isNumeric().withMessage("Invalid Food Category.").custom((value) => {
-					return new Promise(function(resolve, reject) {
-						foodCategoryModel.foodCategoryIsExist(value,function(error,data){							
-								if (!error) {
-									reject(responseCode['VAL0007'].msg);
-								}else{
-									resolve(false);
-								}
-							});
-						});
-				}),
-			body("genus").isLength({ min: 1, max:50 }).trim().withMessage("Genus has not empty."),
-			body("family").isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
-			body("edibleRating").isLength({ min: 1, max:100 }).withMessage("Edible Rating has not empty."),
-			body("remarks").isLength({ min: 1, max:500 }).withMessage("Remarks has not empty."),
-			body("edibleParts").isLength({ min: 1, max:250 }).withMessage("Edible parts has not empty."),
-			body("sourceDatabase").isLength({ min: 1, max:250 }).withMessage("Source Database has not empty."),
+				return new Promise(function (resolve, reject) {
+					foodCategoryModel.foodCategoryIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['VAL0007'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("genus").isLength({ min: 1, max: 50 }).trim().withMessage("Genus has not empty."),
+			body("family").isLength({ min: 1, max: 50 }).trim().withMessage("Family has not empty."),
+			body("edibleRating").isLength({ min: 1, max: 100 }).withMessage("Edible Rating has not empty."),
+			body("remarks").isLength({ min: 1, max: 500 }).withMessage("Remarks has not empty."),
+			body("edibleParts").isLength({ min: 1, max: 250 }).withMessage("Edible parts has not empty."),
+			body("sourceDatabase").isLength({ min: 1, max: 250 }).withMessage("Source Database has not empty."),
 
 		]
 	}
 
-	public updatePlants(){
+	public updatePlants() {
 		return [
-			body("commonName").optional().isLength({ min: 1, max:50 }).trim().withMessage("Common name should not empty."),
+			body("commonName").optional().isLength({ min: 1, max: 50 }).trim().withMessage("Common name should not empty."),
 			// body("scientificName").optional().isLength({ min: 1, max:100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
 			// body("family").optional().isLength({ min: 1, max:50 }).trim().withMessage("Family has not empty."),
 			// body("edibleUse").optional().isLength({ min: 1, max:100 }).withMessage("Edible use has not empty."),
@@ -52,60 +52,60 @@ class AddPlants {
 		]
 	}
 
-	public updatePlantTask(){
+	public updatePlantTask() {
 		return [
 			body("*.statusId").isNumeric().withMessage("status Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantsModel.plantStatusIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					plantsModel.plantStatusIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("*.plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("*.assignedTo").isNumeric().withMessage("User Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					userModel.userIsExist(value,function(error,data){							
-							if (error) {
-								reject(responseCode['VAL0004'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					userModel.userIsExist(value, function (error, data) {
+						if (error) {
+							reject(responseCode['VAL0004'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("*.researchStageId").isNumeric().withMessage("Status Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					researchStagesModel.researchStageIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0008'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					researchStagesModel.researchStageIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0008'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
-			body("*.comment").optional().isLength({ min: 1, max:500 }).withMessage("Comment length should be less then 500 characters."),
+			body("*.comment").optional().isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
 			body("*.dueDate").isDate().withMessage("Invalid Due Date.").custom((value) => {
-				return new Promise(function(resolve, reject) {
+				return new Promise(function (resolve, reject) {
 					var specific_date = new Date(value);
 					var current_date = new Date();
-					if(current_date.getTime() > specific_date.getTime()){
+					if (current_date.getTime() > specific_date.getTime()) {
 						reject("Due Date should grater than current date");
-					}else{
+					} else {
 						resolve(false);
 					}
 				});
@@ -115,7 +115,7 @@ class AddPlants {
 		]
 	}
 
-	public getPlantTaskList(){
+	public getPlantTaskList() {
 		return [
 			body("currentStatus").optional().isNumeric().withMessage("Current Status Id Should be numaric."),
 			body("taskStatus").optional().isNumeric().withMessage("Task Status Id Should be numaric."),
@@ -124,479 +124,492 @@ class AddPlants {
 			body("assignedTo").optional().isNumeric().withMessage("User Id Should be numaric."),
 			// body("dueDateFrom").optional().isDate().withMessage("Invalid Date Formate."),
 			// body("dueDateTo").optional().isDate().withMessage("Invalid Date Formate."),
-			body("sourceDatabase").optional().isLength({ min: 1, max:50 }).withMessage("Invalid Source."),
+			body("sourceDatabase").optional().isLength({ min: 1, max: 50 }).withMessage("Invalid Source."),
 			body("page").optional().isNumeric().withMessage("page Should be numaric."),
 			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
 
 		];
 	}
 
-	public addPlantRegions(){
+	public addPlantRegions() {
 		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
-			body("regionId").isNumeric().withMessage("Region Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					regionModel.regionIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['REGION0001'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			})
-
-		]
-	}
-
-	public setDefaultImage(){
-		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
-			body("plantImageId").isNumeric().withMessage("Image Id Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantsModel.imageIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0043'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			})
-
-		]
-	}
-
-	public addFunctionalities(){
-		return[
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
-			body("functionality").isNumeric().withMessage("Functionality Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					functionalityModel.functionalityIsExist(value,function(error,data){							
+				return new Promise(function (resolve, reject) {
+					plantsModel.plantIdIsExist(value, function (error, data) {
 						if (!error) {
-							reject(responseCode['PLANT0011'].msg);
-						}else{
+							reject(responseCode['PLANT0007'].msg);
+						} else {
 							resolve(false);
 						}
 					});
 				});
 			}),
-			body("plantSubPart").optional().isLength({ min: 1, max:500 }).withMessage("Plant Sub Part Should less than 250."),
-			body("explanation").optional().isLength({ min: 1, max:500 }).withMessage("Invalid explanation."),
-			body("bioActiveCompounds").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Bio Active Compounds."),
-			body("comment").optional().isLength({ min: 1, max:500 }).withMessage("Invalid comment."),
-			body("sourceLink").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Source Link."),
-			body("source").optional().isLength({ min: 1, max:250 }).withMessage("Invalid Source."),
-			body("edibleParts").optional().isLength({ min: 1, max:250 }).withMessage("Invalid edible Parts."),
-			body("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric."),
+			body("regionId").isNumeric().withMessage("Region Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					regionModel.regionIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['REGION0001'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			})
 
 		]
 	}
 
-	public updatePlantFunctionalities(){
-		return[
-			body("plantId").optional().isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+	public setDefaultImage() {
+		return [
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
+			}),
+			body("plantImageId").isNumeric().withMessage("Image Id Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.imageIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0043'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			})
+
+		]
+	}
+
+	public addFunctionalities() {
+		return [
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("functionality").isNumeric().withMessage("Functionality Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					functionalityModel.functionalityIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0011'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			})
+		]
+	}
+
+	public updatePlantFunctionalities() {
+		return [
+			body("plantId").optional().isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
 			}),
 			body("functionality").optional().isNumeric().withMessage("Functionality Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					functionalityModel.functionalityIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0011'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					functionalityModel.functionalityIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0011'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
-			body("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric."),
-			body("explanation").optional().isLength({ min: 1, max:500 }).withMessage("Invalid explanation."),
-			body("bioActiveCompounds").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Bio Active Compounds."),
-			body("comment").optional().isLength({ min: 1, max:500 }).withMessage("Invalid comment."),
-			body("source").optional().isLength({ min: 1, max:250 }).withMessage("Invalid Source."),
-			body("edibleParts").optional().isLength({ min: 1, max:250 }).withMessage("Invalid edible Parts."),
-			body("sourceLink").optional().isLength({ min: 1, max:500 }).withMessage("Invalid Source Link.")
+			body("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric.")
 		]
 	}
 
-	public updatePhysicoChemicalPlant(){
-		return[
+	public updatePhysicoChemicalPlant() {
+		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantPartsModel.plantPartsIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0032'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0032'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
-			body("meltingFreezingPoint").optional().isLength({ min: 1, max:250 }).withMessage("meltingFreezingPoint less than 250 char."),
-			body("boilingPoint").optional().isLength({ min: 1, max:250 }).withMessage("boilingPoint less than 250 char."),
-			body("pka").optional().isLength({ min: 1, max:250 }).withMessage("pka less than 250 char."),
-			body("phMaximumConcentration").optional().isLength({ min: 1, max:250 }).withMessage("phMaximumConcentration less than 250 char."),
-			body("ec").optional().isLength({ min: 1, max:250 }).withMessage("ec less than 250 char."),
-			body("moisture").optional().isLength({ min: 1, max:250 }).withMessage("moisture less than 250 char."),
-			body("coefficentOfExpansion").optional().isLength({ min: 1, max:250 }).withMessage("coefficentOfExpansion less than 250 char."),
-			body("porosity").optional().isLength({ min: 1, max:250 }).withMessage("porosity less than 250 char."),
-			body("density").optional().isLength({ min: 1, max:250 }).withMessage("density less than 250 char."),
-			body("flammability").optional().isLength({ min: 1, max:250 }).withMessage("flammability less than 250 char."),
-			body("thermalStability").optional().isLength({ min: 1, max:250 }).withMessage("thermalStability less than 250 char."),
-			body("viscosity").optional().isLength({ min: 1, max:250 }).withMessage("viscosity less than 250 char."),
-			body("gelificationEmulsification").optional().isLength({ min: 1, max:250 }).withMessage("gelificationEmulsification less than 250 char."),
-			body("crystallization").optional().isLength({ min: 1, max:250 }).withMessage("crystallization less than 250 char."),
-			body("adhesiveStrength").optional().isLength({ min: 1, max:250 }).withMessage("adhesiveStrength less than 250 char."),
-			body("cohesiveStrength").optional().isLength({ min: 1, max:250 }).withMessage("cohesiveStrength less than 250 char."),
+			body("meltingFreezingPoint").optional().isLength({ min: 1, max: 250 }).withMessage("meltingFreezingPoint less than 250 char."),
+			body("boilingPoint").optional().isLength({ min: 1, max: 250 }).withMessage("boilingPoint less than 250 char."),
+			body("pka").optional().isLength({ min: 1, max: 250 }).withMessage("pka less than 250 char."),
+			body("phMaximumConcentration").optional().isLength({ min: 1, max: 250 }).withMessage("phMaximumConcentration less than 250 char."),
+			body("ec").optional().isLength({ min: 1, max: 250 }).withMessage("ec less than 250 char."),
+			body("moisture").optional().isLength({ min: 1, max: 250 }).withMessage("moisture less than 250 char."),
+			body("coefficentOfExpansion").optional().isLength({ min: 1, max: 250 }).withMessage("coefficentOfExpansion less than 250 char."),
+			body("porosity").optional().isLength({ min: 1, max: 250 }).withMessage("porosity less than 250 char."),
+			body("density").optional().isLength({ min: 1, max: 250 }).withMessage("density less than 250 char."),
+			body("flammability").optional().isLength({ min: 1, max: 250 }).withMessage("flammability less than 250 char."),
+			body("thermalStability").optional().isLength({ min: 1, max: 250 }).withMessage("thermalStability less than 250 char."),
+			body("viscosity").optional().isLength({ min: 1, max: 250 }).withMessage("viscosity less than 250 char."),
+			body("gelificationEmulsification").optional().isLength({ min: 1, max: 250 }).withMessage("gelificationEmulsification less than 250 char."),
+			body("crystallization").optional().isLength({ min: 1, max: 250 }).withMessage("crystallization less than 250 char."),
+			body("adhesiveStrength").optional().isLength({ min: 1, max: 250 }).withMessage("adhesiveStrength less than 250 char."),
+			body("cohesiveStrength").optional().isLength({ min: 1, max: 250 }).withMessage("cohesiveStrength less than 250 char."),
 
-			body("leaveningPower").optional().isLength({ min: 1, max:250 }).withMessage("leaveningPower less than 250 char."),
-			body("micMlcMicrobial").optional().isLength({ min: 1, max:250 }).withMessage("micMlcMicrobial less than 250 char."),
-			body("oxidation").optional().isLength({ min: 1, max:250 }).withMessage("oxidation less than 250 char."),
-			body("compressiveStrength").optional().isLength({ min: 1, max:250 }).withMessage("compressiveStrength less than 250 char."),
-			body("tensileStrength").optional().isLength({ min: 1, max:250 }).withMessage("tensileStrength less than 250 char."),
-			body("shearResistance").optional().isLength({ min: 1, max:250 }).withMessage("shearResistance less than 250 char."),
-			body("impact").optional().isLength({ min: 1, max:250 }).withMessage("impact less than 250 char."),
-			body("others").optional().isLength({ min: 1, max:250 }).withMessage("others less than 250 char."),
+			body("leaveningPower").optional().isLength({ min: 1, max: 250 }).withMessage("leaveningPower less than 250 char."),
+			body("micMlcMicrobial").optional().isLength({ min: 1, max: 250 }).withMessage("micMlcMicrobial less than 250 char."),
+			body("oxidation").optional().isLength({ min: 1, max: 250 }).withMessage("oxidation less than 250 char."),
+			body("compressiveStrength").optional().isLength({ min: 1, max: 250 }).withMessage("compressiveStrength less than 250 char."),
+			body("tensileStrength").optional().isLength({ min: 1, max: 250 }).withMessage("tensileStrength less than 250 char."),
+			body("shearResistance").optional().isLength({ min: 1, max: 250 }).withMessage("shearResistance less than 250 char."),
+			body("impact").optional().isLength({ min: 1, max: 250 }).withMessage("impact less than 250 char."),
+			body("others").optional().isLength({ min: 1, max: 250 }).withMessage("others less than 250 char."),
 
 		]
 	}
 
-	public updateNutrionalInformationPlant(){
-		return[
+	public updateNutrionalInformationPlant() {
+		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantPartsModel.plantPartsIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0032'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0032'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
-			body("calories").optional().isLength({ min: 1, max:250 }).withMessage("calories less than 250 char."),
-			body("proteins").optional().isLength({ min: 1, max:250 }).withMessage("proteins less than 250 char."),
-			body("netCarbohydrates").optional().isLength({ min: 1, max:250 }).withMessage("netCarbohydrates less than 250 char."),
-			body("freeSugars").optional().isLength({ min: 1, max:250 }).withMessage("freeSugars less than 250 char."),
-			body("sodium").optional().isLength({ min: 1, max:250 }).withMessage("sodium less than 250 char."),
-			body("totalFats").optional().isLength({ min: 1, max:250 }).withMessage("totalFats less than 250 char."),
-			body("saturatedFats").optional().isLength({ min: 1, max:250 }).withMessage("saturatedFats less than 250 char."),
-			body("monoInsaturatedFats").optional().isLength({ min: 1, max:250 }).withMessage("monoInsaturatedFats less than 250 char."),
-			body("polyInsaturatedFats").optional().isLength({ min: 1, max:250 }).withMessage("polyInsaturatedFats less than 250 char."),
-			body("transFats").optional().isLength({ min: 1, max:250 }).withMessage("transFats less than 250 char."),
-			body("cholesterol").optional().isLength({ min: 1, max:250 }).withMessage("cholesterol less than 250 char."),
-			body("totalFiber").optional().isLength({ min: 1, max:250 }).withMessage("totalFiber less than 250 char."),
-			body("solubleFiber").optional().isLength({ min: 1, max:250 }).withMessage("solubleFiber less than 250 char."),
-			body("insolubleFiber").optional().isLength({ min: 1, max:250 }).withMessage("insolubleFiber less than 250 char."),
-			body("vitamins").optional().isLength({ min: 1, max:250 }).withMessage("vitamins less than 250 char."),
-			body("minerals").optional().isLength({ min: 1, max:250 }).withMessage("minerals less than 250 char.")
+			body("calories").optional().isLength({ min: 1, max: 250 }).withMessage("calories less than 250 char."),
+			body("proteins").optional().isLength({ min: 1, max: 250 }).withMessage("proteins less than 250 char."),
+			body("netCarbohydrates").optional().isLength({ min: 1, max: 250 }).withMessage("netCarbohydrates less than 250 char."),
+			body("freeSugars").optional().isLength({ min: 1, max: 250 }).withMessage("freeSugars less than 250 char."),
+			body("sodium").optional().isLength({ min: 1, max: 250 }).withMessage("sodium less than 250 char."),
+			body("totalFats").optional().isLength({ min: 1, max: 250 }).withMessage("totalFats less than 250 char."),
+			body("saturatedFats").optional().isLength({ min: 1, max: 250 }).withMessage("saturatedFats less than 250 char."),
+			body("monoInsaturatedFats").optional().isLength({ min: 1, max: 250 }).withMessage("monoInsaturatedFats less than 250 char."),
+			body("polyInsaturatedFats").optional().isLength({ min: 1, max: 250 }).withMessage("polyInsaturatedFats less than 250 char."),
+			body("transFats").optional().isLength({ min: 1, max: 250 }).withMessage("transFats less than 250 char."),
+			body("cholesterol").optional().isLength({ min: 1, max: 250 }).withMessage("cholesterol less than 250 char."),
+			body("totalFiber").optional().isLength({ min: 1, max: 250 }).withMessage("totalFiber less than 250 char."),
+			body("solubleFiber").optional().isLength({ min: 1, max: 250 }).withMessage("solubleFiber less than 250 char."),
+			body("insolubleFiber").optional().isLength({ min: 1, max: 250 }).withMessage("insolubleFiber less than 250 char."),
+			body("vitamins").optional().isLength({ min: 1, max: 250 }).withMessage("vitamins less than 250 char."),
+			body("minerals").optional().isLength({ min: 1, max: 250 }).withMessage("minerals less than 250 char.")
 		]
 	}
 
-	public updateOrganolepticPlant(){
-		return[
+	public updateOrganolepticPlant() {
+		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantPartsModel.plantPartsIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0032'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0032'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
-			body("formShapeSize").optional().isLength({ min: 1, max:250 }).withMessage("formShapeSize less than 250 char."),
-			body("tastePurgeTrap").optional().isLength({ min: 1, max:250 }).withMessage("tastePurgeTrap less than 250 char."),
-			body("dosha").optional().isLength({ min: 1, max:250 }).withMessage("dosha less than 250 char."),
-			body("panchabuta").optional().isLength({ min: 1, max:250 }).withMessage("panchabuta less than 250 char."),
-			body("temperature").optional().isLength({ min: 1, max:250 }).withMessage("temperature less than 250 char."),
+			body("formShapeSize").optional().isLength({ min: 1, max: 250 }).withMessage("formShapeSize less than 250 char."),
+			body("tastePurgeTrap").optional().isLength({ min: 1, max: 250 }).withMessage("tastePurgeTrap less than 250 char."),
+			body("dosha").optional().isLength({ min: 1, max: 250 }).withMessage("dosha less than 250 char."),
+			body("panchabuta").optional().isLength({ min: 1, max: 250 }).withMessage("panchabuta less than 250 char."),
+			body("temperature").optional().isLength({ min: 1, max: 250 }).withMessage("temperature less than 250 char."),
 		]
 	}
 
-	public updateToxicologyPlant(){
-		return[
+	public updateToxicologyPlant() {
+		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantPartsModel.plantPartsIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0032'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0032'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("toxicity").optional().isBoolean().withMessage("toxicity should be 0 or 1."),
-			body("healthRelatedConcern").optional().isLength({ min: 1, max:500 }).withMessage("healthRelatedConcern should less than 500 char."),
-			body("explanation").optional().isLength({ min: 1, max:500 }).withMessage("explanation less than 500 char.")
+			body("healthRelatedConcern").optional().isLength({ min: 1, max: 500 }).withMessage("healthRelatedConcern should less than 500 char."),
+			body("explanation").optional().isLength({ min: 1, max: 500 }).withMessage("explanation less than 500 char.")
 		]
 	}
 
-	public updateSustainabilityPlant(){
-		return[
+	public updateSustainabilityPlant() {
+		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantPartsModel.plantPartsIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0032'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0032'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
-			body("zoneAvailability").optional().isLength({ min: 1, max:250 }).withMessage("zoneAvailability less than 250 char."),
-			body("landConsumption").optional().isLength({ min: 1, max:250 }).withMessage("landConsumption less than 250 char."),
-			body("waterConsumption").optional().isLength({ min: 1, max:250 }).withMessage("waterConsumption less than 250 char."),
-			body("energyConsumption").optional().isLength({ min: 1, max:250 }).withMessage("energyConsumption less than 250 char."),
-			body("timeConsumption").optional().isLength({ min: 1, max:250 }).withMessage("timeConsumption less than 250 char."),
-			body("carbonFootprint").optional().isLength({ min: 1, max:250 }).withMessage("carbonFootprint less than 250 char."),
+			body("zoneAvailability").optional().isLength({ min: 1, max: 250 }).withMessage("zoneAvailability less than 250 char."),
+			body("landConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("landConsumption less than 250 char."),
+			body("waterConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("waterConsumption less than 250 char."),
+			body("energyConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("energyConsumption less than 250 char."),
+			body("timeConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("timeConsumption less than 250 char."),
+			body("carbonFootprint").optional().isLength({ min: 1, max: 250 }).withMessage("carbonFootprint less than 250 char."),
 			body("socialConcerns").optional().isBoolean().withMessage("socialConcerns should be 0 or 1."),
-			body("socialConcernsExplanation").optional().isLength({ min: 1, max:250 }).withMessage("elasticity less than 250 char."),
-			body("sourcesOfInfo").optional().isLength({ min: 1, max:250 }).withMessage("sourcesOfInfo less than 250 char.")
+			body("socialConcernsExplanation").optional().isLength({ min: 1, max: 250 }).withMessage("elasticity less than 250 char."),
+			body("sourcesOfInfo").optional().isLength({ min: 1, max: 250 }).withMessage("sourcesOfInfo less than 250 char.")
 		]
 	}
 
-	public updateAyurvedaPlant(){
-		return[
+	public updateAyurvedaPlant() {
+		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantPartsModel.plantPartsIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0032'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0032'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
-			body("rasa").optional().isLength({ min: 1, max:250 }).withMessage("rasa less than 250 char."),
-			body("guna").optional().isLength({ min: 1, max:250 }).withMessage("guna less than 250 char."),
-			body("waterConsumption").optional().isLength({ min: 1, max:250 }).withMessage("waterConsumption less than 250 char."),
-			body("energyConsumption").optional().isLength({ min: 1, max:250 }).withMessage("energyConsumption less than 250 char."),
-			body("timeConsumption").optional().isLength({ min: 1, max:250 }).withMessage("timeConsumption less than 250 char."),
-			body("carbonFootprint").optional().isLength({ min: 1, max:250 }).withMessage("carbonFootprint less than 250 char."),
+			body("rasa").optional().isLength({ min: 1, max: 250 }).withMessage("rasa less than 250 char."),
+			body("guna").optional().isLength({ min: 1, max: 250 }).withMessage("guna less than 250 char."),
+			body("waterConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("waterConsumption less than 250 char."),
+			body("energyConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("energyConsumption less than 250 char."),
+			body("timeConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("timeConsumption less than 250 char."),
+			body("carbonFootprint").optional().isLength({ min: 1, max: 250 }).withMessage("carbonFootprint less than 250 char."),
 			body("socialConcerns").optional().isBoolean().withMessage("socialConcerns should be 0 or 1."),
-			body("socialConcernsExplanation").optional().isLength({ min: 1, max:250 }).withMessage("elasticity less than 250 char."),
-			body("sourcesOfInfo").optional().isLength({ min: 1, max:250 }).withMessage("sourcesOfInfo less than 250 char.")
+			body("socialConcernsExplanation").optional().isLength({ min: 1, max: 250 }).withMessage("elasticity less than 250 char."),
+			body("sourcesOfInfo").optional().isLength({ min: 1, max: 250 }).withMessage("sourcesOfInfo less than 250 char.")
 		]
 	}
 
-	public addPlantProductCat(){
-		return[
+	public updatePlantProperties() {
+		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
+			}),
+			body("propertyType").custom((value) => {
+				let tables = ["physicochemical", "organoleptic", "nutrional", "toxicology", "sustainability", "ayurveda"];				
+				if (tables.indexOf(value.toLowerCase()) === -1) {
+					return Promise.reject("Invalid property Type");
+				}
+				return Promise.resolve(false);
+
+
+			}),
+			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numaric."),
+
+		]
+	}
+
+	public addPlantProductCat() {
+		return [
+			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
 			}),
 			body("productCategoryId").isNumeric().withMessage("product Category Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					
-					productCategoryModel.productCategoryIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0026'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+
+					productCategoryModel.productCategoryIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0026'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 		]
 	}
 
-	public addPlantFoodCat(){
-		return[
+	public addPlantFoodCat() {
+		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("foodCategoryId").isNumeric().withMessage("Invalid Food Category.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					foodCategoryModel.foodCategoryIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['VAL0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					foodCategoryModel.foodCategoryIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['VAL0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 		]
 	}
 
-	public getPlantFunctionalities(){
-		return[
+	public getPlantFunctionalities() {
+		return [
 			body("page").optional().isNumeric().withMessage("page Should be numaric."),
 			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
 		];
 	}
 
-	public addPlantProcesses(){
-		return[
+	public addPlantProcesses() {
+		return [
 			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("plantPartId").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantPartsModel.plantPartsIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0032'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0032'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
 			body("formId").isNumeric().withMessage("Form Id Should be numaric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantsModel.formIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0045'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+				return new Promise(function (resolve, reject) {
+					plantsModel.formIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0045'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
-			body("preparation").isLength({ min: 1, max:250 }).withMessage("Preparation is required Field.")
+			body("preparation").isLength({ min: 1, max: 250 }).withMessage("Preparation is required Field.")
 
 		];
 	}
-} 
+}
 
 export default AddPlants;

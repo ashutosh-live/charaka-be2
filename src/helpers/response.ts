@@ -339,6 +339,14 @@ const responseCode = {
         code: 'PLANT0046',
         msg: 'Form list display Successfully.'
     },
+    'PLANT0047': {
+        code: 'PLANT0047',
+        msg: 'Plants Properties Display Successfully.'
+    },
+    'PLANT0048': {
+        code: 'PLANT0048',
+        msg: 'Plants Parts list display Successfully.'
+    },
 
 
     'ADTIVE0001': {
@@ -500,6 +508,10 @@ const responseCode = {
     'PRODUCT0002': {
         code: 'PRODUCT0002',
         msg: 'Could not save product details.'
+    },
+    'PRODUCT0003': {
+        code: 'PRODUCT0003',
+        msg: 'You already have product with this name, please choose different one.'
     },
     'PRODUCT0007': {
         code: 'PRODUCT0007',

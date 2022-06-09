@@ -1,6 +1,8 @@
 
 import * as express from 'express';
 import AuthController from  "../controllers/authController";
+import * as multer from'multer';
+const upload = multer();
 
 /* GET home page. */
 
@@ -26,6 +28,7 @@ class Auth {
         this.router.put("/edit-profile",this.authController.editProfile());
         this.router.put("/update-user-status",this.authController.updateUserStatus());
         this.router.delete("/delete-user/:userId",this.authController.deleteUser());
+        this.router.put("/update-profile", upload.any(), this.authController.updateProfile());
 
         return this.router;
     }
