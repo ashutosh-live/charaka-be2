@@ -1108,6 +1108,9 @@ class Plants {
 		this.plantsFunctionalities.hasOne(this.plantsParts,{as:'plantsParts',foreignKey: 'id', sourceKey:'plant_part_id'});
 		this.plantsParts.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'plant_part_id', targetKey: 'plant_part_id'});
 
+		this.plantsFunctionalities.hasOne(this.source,{as:'sources',foreignKey: 'id', sourceKey:'source_id'});
+		this.source.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'source_id', targetKey: 'source_id'});
+
 		this.plantsExtraction.hasOne(this.forms,{as:'forms',foreignKey: 'id',sourceKey:'form_id'});
 		this.forms.belongsTo(this.plantsExtraction,{as:'plantsExtraction',foreignKey: 'form_id',targetKey:'form_id'});
 
@@ -1886,32 +1889,26 @@ class Plants {
 			}
 
 
-			if(Object.keys(plantWhereCondition).length || conditionCheck){				
-				condition.where = plantWhereCondition;
-			}
-
-
-			let whereCondition :{ [k: string]: any } = {}
-
 			if(request.body.assignedTo){
-				whereCondition.assigned_to = request.body.assignedTo;
-			}
-			
-			if(request.body.assignedFrom){
-				whereCondition.created_by = request.body.assignedFrom;
-			}
-			
-			if(request.body.taskStatus){
-				whereCondition.status = request.body.taskStatus;
-			}
-			if(request.body.lastUpdatedBy){
-				whereCondition.updated_by = request.body.lastUpdatedBy;
+				plantWhereCondition["$plants_task.assigned_to$"] = request.body.assignedTo;
 			}
 
+			if(request.body.assignedFrom){
+				plantWhereCondition["$plants_task.created_by$"] = request.body.assignedFrom;
+			}
+
+			if(request.body.taskStatus){
+				plantWhereCondition["$plants_task.status$"] = request.body.taskStatus;
+			}
+
+			if(request.body.lastUpdatedBy){
+				plantWhereCondition["$plants_task.updated_by$"] = request.body.lastUpdatedBy;
+			}
+			
 			if(request.body.dueDate){
 				request.body.dueDate = request.body.dueDate.split("-");
 				if(request.body.dueDate[0] && request.body.dueDate[1]){
-					whereCondition.due_date =  {
+					plantWhereCondition["$plants_task.due_date$"] =  {
 						[Op.between] : [
 							moment(new Date(+request.body.dueDate[0])).format("YYYY-MM-DD HH:mm:ss"),
 							moment(new Date(+request.body.dueDate[1])).format("YYYY-MM-DD HH:mm:ss")
@@ -1923,7 +1920,7 @@ class Plants {
 			if(request.body.assignedPeriod){
 				request.body.assignedPeriod = request.body.assignedPeriod.split("-");
 				if(request.body.assignedPeriod[0] && request.body.assignedPeriod[1]){
-					whereCondition.created_at =  {
+					plantWhereCondition["$plants_task.created_at$"] =  {
 						[Op.between] : [
 							moment(new Date(+request.body.assignedPeriod[0])).format("YYYY-MM-DD HH:mm:ss"),
 							moment(new Date(+request.body.assignedPeriod[1])).format("YYYY-MM-DD HH:mm:ss")
@@ -1931,11 +1928,11 @@ class Plants {
 					};
 				}
 			}
-				
+
 			if(request.body.lastUpdatedPeriod){
 				request.body.lastUpdatedPeriod = request.body.lastUpdatedPeriod.split("-");
 				if(request.body.lastUpdatedPeriod[0] && request.body.lastUpdatedPeriod[1]){
-					whereCondition.updated_at =  {
+					plantWhereCondition["$plants_task.updated_at$"] =  {
 						[Op.between] : [
 							moment(new Date(+request.body.lastUpdatedPeriod[0])).format("YYYY-MM-DD HH:mm:ss"),
 							moment(new Date(+request.body.lastUpdatedPeriod[1])).format("YYYY-MM-DD HH:mm:ss")
@@ -1944,10 +1941,11 @@ class Plants {
 				}
 			}
 
-			
-			if(!_.isEmpty(whereCondition)){				
-				condition.include[0].where = whereCondition;
+			if(Object.keys(plantWhereCondition).length || conditionCheck){				
+				condition.where = plantWhereCondition;
 			}
+
+
 			// console.log("condition ==>",JSON.stringify(condition));
 
 			let plantsData = await this.plants.findAll(condition);
@@ -2180,7 +2178,6 @@ class Plants {
 				bio_active_compounds: functionalitiesData.bioActiveCompounds,
 				comment: functionalitiesData.comment,
 				edible_parts: functionalitiesData.edibleParts,
-				source: functionalitiesData.source,
 				source_id: functionalitiesData.sourceId,
 				source_link: functionalitiesData.sourceLink,
 				created_by: functionalitiesData.createdBy,
@@ -2235,10 +2232,6 @@ class Plants {
 				dbSet.comment = functionalitiesData.comment; 
 			}
 
-			if(functionalitiesData.source){
-				dbSet.source = functionalitiesData.source; 
-			}
-
 			if(functionalitiesData.sourceId){
 				dbSet.source_id = functionalitiesData.sourceId; 
 			}
@@ -2282,8 +2275,8 @@ class Plants {
 					"plant_part_id",
 					"functionality_id",
 					"source_id",
-					"source",
 					"source_link",
+					[Sequelize.col("sources.name"),"source_name"],  
 					[Sequelize.col("functionalities.name"),"plant_functionalities_name"],  
 					[Sequelize.col("plantsParts.name"),"plant_part_name"]  
 				],
@@ -2295,6 +2288,11 @@ class Plants {
 				},{
 					model: this.plantsParts,
 					as:"plantsParts",
+					attributes:[],
+					required:false
+				},{
+					model: this.source,
+					as:"sources",
 					attributes:[],
 					required:false
 				}],
@@ -2343,7 +2341,7 @@ class Plants {
 
 					tempData.source = {
 						value: data.source_id,
-						label: data.source
+						label: data.source_name
 					}
 
 					tempData.sourceLink = {
