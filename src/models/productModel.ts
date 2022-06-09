@@ -588,10 +588,10 @@ class productModel {
         }
     };
 
-    public async updateStatusForCompleteProduct(productId: number,userId : number, callback: Function) {
+    public async updateStatusForCompleteProduct(productId: number, userId: number, callback: Function) {
         try {
             const presentDateTime = new Date();
-            const updateStatus = await this.product.update({ completed_at: presentDateTime , completed_by :userId }, {
+            const updateStatus = await this.product.update({ completed_at: presentDateTime, completed_by: userId }, {
                 where: {
                     [Op.and]: [{
                         id: productId,
@@ -599,9 +599,13 @@ class productModel {
                     }]
                 }
             });
-            return callback(null, updateStatus);
+            if (!updateStatus.includes(1)) {
+                return callback(true, "PRODUCT0007");
+            } else {
+                return callback(false, "PRODUCT0025");
+            }
         } catch (error) {
-            return callback("PRODUCT0009", null);
+            return callback(true, "GEN0004");
         }
     };
 
