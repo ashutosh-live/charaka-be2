@@ -100,6 +100,7 @@ class Plants {
 
 
         this.router.post("/add-plant-extraction",this.plantsController.addPlantExtraction());
+        this.router.put("/update-plant-extraction/:plantExtractionId",this.plantsController.updatePlantExtraction());
         this.router.get("/get-plant-extraction",this.plantsController.getPlantExtraction());
         this.router.post("/get-plant-extraction/:plantId",this.plantsController.getPlantExtractionByPlantId());
 

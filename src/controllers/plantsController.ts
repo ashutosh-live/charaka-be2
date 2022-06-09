@@ -3850,6 +3850,82 @@ class PlantsController {
     }
 
 
+    /**
+     * @swagger
+     * /plants/update-plant-extraction/{plantExtractionId}:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add plants extraction
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: plantExtractionId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             plantPart:
+     *               type: number
+     *             plantForm:
+     *               type: number
+     *             preparation:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant extraction save Successfully
+     * 
+     */
+
+    public updatePlantExtraction(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updatePlantExtraction(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantData = {
+                            plantPartId: request.body.plantPart !== null ? request.body.plantPart : null,
+                            formId: request.body.plantForm !== null ?request.body.plantForm:null,
+                            preparation: request.body.preparation !== null ?request.body.preparation:null,
+                            updatedBy: request.headers.userId
+                        };
+
+                        plantsModel.updatePlantExtraction(parseInt(request.params.plantExtractionId),plantData, function (error: boolean,data: any) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0050",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 export default PlantsController;

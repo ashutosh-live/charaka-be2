@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddPlant, UpdatePlant,AddFunctionalities,UpdateFunctionalities,addPlantExtraction,PlantProductCat, PlantFoodCat } from '../interface/plant';
+import { AddPlant, UpdatePlant,AddFunctionalities,UpdateFunctionalities,updatePlantExtraction,addPlantExtraction,PlantProductCat, PlantFoodCat } from '../interface/plant';
 import { addPlantRegions } from '../interface/region';
 import foodCategoryModel from './foodCategoryModel';
 import * as moment from 'moment';
@@ -3479,6 +3479,46 @@ class Plants {
 			console.log(error);
 			
 			return callback(true, null,"PLANT0002")
+		}
+	}
+
+	public async updatePlantExtraction(plantExtractionId: number,plantSet:updatePlantExtraction, callback: Function): Promise<any> {
+		try {
+			let error = true;
+						
+			let dbSet: { [k: string]: any} = {
+				updated_by: plantSet.updatedBy
+			}
+
+			if(plantSet.plantPartId !== null){
+				dbSet.plant_part_id = plantSet.plantPartId;
+			}
+
+			if(plantSet.formId !== null){
+				dbSet.form_id = plantSet.formId;
+			}
+
+			if(plantSet.preparation !== null){
+				dbSet.preparation = plantSet.preparation;
+			}
+
+
+			let plantData = await this.plantsExtraction.update(dbSet,{
+				where:{
+					"id":plantExtractionId
+				}
+			});
+
+			if (plantData !== null) {
+				error = false;
+			}
+			
+			return callback(error,plantData.id)
+
+
+		} catch (error) {
+			
+			return callback(true, error)
 		}
 	}
 }

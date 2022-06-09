@@ -355,6 +355,10 @@ const responseCode = {
         code: 'PLANT0048',
         msg: 'Plants extraction list display Successfully.'
     },
+    'PLANT0050': {
+        code: 'PLANT0050',
+        msg: 'Plant extraction updated Successfully.'
+    },
 
 
     'ADTIVE0001': {

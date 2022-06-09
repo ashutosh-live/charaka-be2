@@ -674,6 +674,34 @@ class AddPlants {
 
 		];
 	}
+
+	public updatePlantExtraction() {
+		return [
+			body("plantPart").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0032'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("plantForm").optional().isNumeric().withMessage("Form Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.formIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0045'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			})
+
+		];
+	}
 }
 
 export default AddPlants;

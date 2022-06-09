@@ -36,6 +36,13 @@ interface addPlantExtraction{
     createdBy: number|any
 }
 
+interface updatePlantExtraction{
+    plantPartId?: number|string,
+    formId?: number|string,
+    preparation?: number|string,
+    status?: number,
+    updatedBy: number|any
+}
 interface UpdateFunctionalities{
     plantFunctionalitiesId: number|any,
     plantId?:number | any,
@@ -84,4 +91,4 @@ interface PlantMapWithFoodCat{
     createdBy: number|any,
 }
 
-export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat,addPlantExtraction};
+export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat,addPlantExtraction,updatePlantExtraction};
