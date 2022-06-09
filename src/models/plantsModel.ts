@@ -2174,6 +2174,7 @@ class Plants {
 			
 			let dbSet = {
 				plant_id: functionalitiesData.plantId,
+				plant_part_id: functionalitiesData.plantPartId,
 				functionality_id: functionalitiesData.functionalityId,
 				explanation: functionalitiesData.explanation,
 				bio_active_compounds: functionalitiesData.bioActiveCompounds,
@@ -2212,6 +2213,10 @@ class Plants {
 
 			if(functionalitiesData.plantId){
 				dbSet.plant_id = functionalitiesData.plantId; 
+			}
+
+			if(functionalitiesData.plantPartId){
+				dbSet.plant_part_id = functionalitiesData.plantPartId; 
 			}
 
 			if(functionalitiesData.functionalityId){

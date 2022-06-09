@@ -221,6 +221,28 @@ class AddPlants {
 					});
 				});
 			}),
+			body("plantPart").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0032'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("sourceId").isNumeric().withMessage("Invalid source Id.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.sourceIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['VAL0008'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
 			body("functionality").isNumeric().withMessage("Functionality Should be numaric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					functionalityModel.functionalityIsExist(value, function (error, data) {
@@ -248,6 +270,28 @@ class AddPlants {
 					});
 				});
 			}),
+			body("plantPart").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantPartsModel.plantPartsIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0032'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("sourceId").optional().isNumeric().withMessage("Invalid source Id.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.sourceIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['VAL0008'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
 			body("functionality").optional().isNumeric().withMessage("Functionality Should be numaric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					functionalityModel.functionalityIsExist(value, function (error, data) {
@@ -258,8 +302,7 @@ class AddPlants {
 						}
 					});
 				});
-			}),
-			body("sourceId").optional().isNumeric().withMessage("Source Id Should be numaric.")
+			})
 		]
 	}
 

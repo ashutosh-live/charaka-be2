@@ -1207,10 +1207,13 @@ class PlantsController {
      *           type: object
      *           required:
      *             - plantId
-     *             - plantPartId
-     *             - functionalityId
+     *             - plantPart
+     *             - sourceId
+     *             - functionality
      *           properties:
      *             plantId:
+     *               type: number
+     *             plantPartId:
      *               type: number
      *             functionality:
      *               type: number
@@ -1251,6 +1254,7 @@ class PlantsController {
                     } else {
                         let functionalitiesData = {
                             plantId:request.body.plantId,
+                            plantPartId:request.body.plantPart,
                             functionalityId:request.body.functionality,
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
@@ -1305,6 +1309,8 @@ class PlantsController {
      *           properties:
      *             plantId:
      *               type: number
+     *             plantPart:
+     *               type: number
      *             functionality:
      *               type: number
      *             explanation:
@@ -1346,6 +1352,7 @@ class PlantsController {
                         let functionalitiesData = {
                             plantFunctionalitiesId: request.params.plantFunctionalitiesId,
                             plantId:request.body.plantId ? request.body.plantId : null,
+                            plantPartId:request.body.plantPart ? request.body.plantPart : null,
                             functionalityId:request.body.functionality ? request.body.functionality : null,
                             explanation:request.body.explanation? request.body.explanation: null,
                             bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,

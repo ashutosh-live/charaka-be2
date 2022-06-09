@@ -1,12 +1,13 @@
 interface AddFunctionalities{
     plantId:number | any,
+    plantPartId:number | any,
     functionalityId:number | any,
+    sourceId: number,
     explanation?:string,
     bioActiveCompounds?:string,
     comment?: string,
     edibleParts?: string,
     source?: string,
-    sourceId?: number,
     sourceLink?: string,
     createdBy: number|any
 }
@@ -38,6 +39,7 @@ interface addPlantExtraction{
 interface UpdateFunctionalities{
     plantFunctionalitiesId: number|any,
     plantId?:number | any,
+    plantPartId?:number | any,
     functionalityId?:number | any,
     explanation?:string,
     bioActiveCompounds?:string,
