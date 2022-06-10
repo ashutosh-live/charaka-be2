@@ -27,6 +27,8 @@ class Additives {
         this.router.get("/last-updated-by-list",this.additivesController.getLastUpdatedBy());
         this.router.get("/assinged-to-list",this.additivesController.getAssignedToList());
 
+        this.router.get("/filters-list",this.additivesController.getFiltersList());
+
         this.router.put("/update-task",this.additivesController.updateAdditiveTask());
         this.router.get("/get-additive-count",this.additivesController.getAdditiveCount());
         // this.router.post("/get-additive-list",this.additivesController.getAdditiveTaskList());

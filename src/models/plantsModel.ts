@@ -1111,6 +1111,9 @@ class Plants {
 		this.plantsFunctionalities.hasOne(this.source,{as:'sources',foreignKey: 'id', sourceKey:'source_id'});
 		this.source.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'source_id', targetKey: 'source_id'});
 
+		this.plantsFunctionalities.hasOne(this.plants,{as:'plants',foreignKey: 'id', sourceKey:'plant_id'});
+		this.plants.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'plant_id', targetKey: 'plant_id'});
+
 		this.plantsExtraction.hasOne(this.forms,{as:'forms',foreignKey: 'id',sourceKey:'form_id'});
 		this.forms.belongsTo(this.plantsExtraction,{as:'plantsExtraction',foreignKey: 'form_id',targetKey:'form_id'});
 
@@ -1284,8 +1287,8 @@ class Plants {
 
 			plantData.plantsImages = plantImgData;
 
-			plantData.createdAt = plantData.createdAt ? moment(plantData.createdAt).format("X") : plantData.createdAt;
-			plantData.updatedAt = plantData.updatedAt ? moment(plantData.updatedAt).format("X") : plantData.updatedAt;
+			plantData.createdAt = plantData.createdAt ? moment(plantData.createdAt).format("x") : plantData.createdAt;
+			plantData.updatedAt = plantData.updatedAt ? moment(plantData.updatedAt).format("x") : plantData.updatedAt;
 
 			return callback(check, plantData, "PLANT0004")
 
@@ -1560,8 +1563,8 @@ class Plants {
 			if (plantsData === null) {
 				check = true;
 			} else {
-				plantsData.createdAt = plantsData.createdAt ? moment(plantsData.createdAt).format("X") : plantsData.createdAt;
-				plantsData.updatedAt = plantsData.updatedAt ? moment(plantsData.updatedAt).format("X") : plantsData.updatedAt;
+				plantsData.createdAt = plantsData.createdAt ? moment(plantsData.createdAt).format("x") : plantsData.createdAt;
+				plantsData.updatedAt = plantsData.updatedAt ? moment(plantsData.updatedAt).format("x") : plantsData.updatedAt;
 			}
 			return callback(check, plantsData, "PLANT0005")
 
@@ -1983,23 +1986,27 @@ class Plants {
 
 				data.assignedTo = {
 					label: userObj[dataSet.assignedTo] ? (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " " + userObj[dataSet.assignedTo].last_name : "") : null,
-					date: dataSet.taskCreatedAt ? moment(dataSet.taskCreatedAt).format("X") : dataSet.taskCreatedAt,
+					date: dataSet.taskCreatedAt ? moment(dataSet.taskCreatedAt).format("x") : dataSet.taskCreatedAt,
 					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image ? userObj[dataSet.assignedTo].profile_image : null,
 				}
 
 				data.lastUpdatedBy = {
 					label: userObj[dataSet.taskUpdatedAt] ? (userObj[dataSet.taskUpdatedAt].first_name) + (userObj[dataSet.taskUpdatedAt].last_name ? " " + userObj[dataSet.taskUpdatedAt].last_name : "") : null,
-					date: dataSet.taskUpdatedAt ? moment(dataSet.taskUpdatedAt).format("X") : dataSet.taskUpdatedAt,
+					date: dataSet.taskUpdatedAt ? moment(dataSet.taskUpdatedAt).format("x") : dataSet.taskUpdatedAt,
 					avatar: userObj[dataSet.taskUpdatedAt] && userObj[dataSet.taskUpdatedAt].profile_image ? userObj[dataSet.taskUpdatedAt].profile_image : null,
 				}
 
 				data.dueDate = {
-					date: dataSet.dueDate ? moment(dataSet.dueDate).format("X") : dataSet.dueDate
+					date: dataSet.dueDate ? moment(dataSet.dueDate).format("x") : dataSet.dueDate
 				}
 
 				data.source = {
 					value: dataSet.sourceId,
 					label: dataSet.sourceName
+				}
+
+				data.currentComment = {
+					label: dataSet.comment
 				}
 
 				tempData.rowList.push({
@@ -2055,10 +2062,10 @@ class Plants {
 
 			plantsData = JSON.parse(JSON.stringify(plantsData));
 			if (Object.keys(plantsData).length) {
-				plantsData.createdAt = plantsData.createdAt ? moment(plantsData.createdAt).format("X") : plantsData.createdAt;
-				plantsData.updatedAt = plantsData.updatedAt ? moment(plantsData.updatedAt).format("X") : plantsData.updatedAt;
-				plantsData.taskCreatedAt = plantsData.taskCreatedAt ? moment(plantsData.taskCreatedAt).format("X") : plantsData.taskCreatedAt;
-				plantsData.taskUpdatedAt = plantsData.taskUpdatedAt ? moment(plantsData.taskUpdatedAt).format("X") : plantsData.taskUpdatedAt;
+				plantsData.createdAt = plantsData.createdAt ? moment(plantsData.createdAt).format("x") : plantsData.createdAt;
+				plantsData.updatedAt = plantsData.updatedAt ? moment(plantsData.updatedAt).format("x") : plantsData.updatedAt;
+				plantsData.taskCreatedAt = plantsData.taskCreatedAt ? moment(plantsData.taskCreatedAt).format("x") : plantsData.taskCreatedAt;
+				plantsData.taskUpdatedAt = plantsData.taskUpdatedAt ? moment(plantsData.taskUpdatedAt).format("x") : plantsData.taskUpdatedAt;
 			}
 
 			return callback(false, plantsData)
@@ -2132,8 +2139,8 @@ class Plants {
 			plantsRegionsData = JSON.parse(JSON.stringify(plantsRegionsData));
 			if (Object.keys(plantsRegionsData).length) {
 				plantsRegionsData.forEach(data => {
-					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
-					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("x") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("x") : data.updatedAt;
 				})
 			}
 			return callback(false, plantsRegionsData)
@@ -2154,8 +2161,8 @@ class Plants {
 
 			plantsRegionsData = JSON.parse(JSON.stringify(plantsRegionsData));
 			if (Object.keys(plantsRegionsData).length) {
-				plantsRegionsData.createdAt = plantsRegionsData.createdAt ? moment(plantsRegionsData.createdAt).format("X") : plantsRegionsData.createdAt;
-				plantsRegionsData.updatedAt = plantsRegionsData.updatedAt ? moment(plantsRegionsData.updatedAt).format("X") : plantsRegionsData.updatedAt;
+				plantsRegionsData.createdAt = plantsRegionsData.createdAt ? moment(plantsRegionsData.createdAt).format("x") : plantsRegionsData.createdAt;
+				plantsRegionsData.updatedAt = plantsRegionsData.updatedAt ? moment(plantsRegionsData.updatedAt).format("x") : plantsRegionsData.updatedAt;
 			}
 			return callback(false, plantsRegionsData)
 
@@ -2270,6 +2277,7 @@ class Plants {
 			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
 				attributes: [
 					"id",
+					"plant_id",
 					"bio_active_compounds",
 					"comment",
 					"explanation",
@@ -2279,7 +2287,8 @@ class Plants {
 					"source_link",
 					[Sequelize.col("sources.name"),"source_name"],  
 					[Sequelize.col("functionalities.name"),"plant_functionalities_name"],  
-					[Sequelize.col("plantsParts.name"),"plant_part_name"]  
+					[Sequelize.col("plantsParts.name"),"plant_part_name"],  
+					[Sequelize.col("plants.name"),"plant_name"]  
 				],
 				include: [{
 					model: this.functionalities,
@@ -2294,6 +2303,11 @@ class Plants {
 				},{
 					model: this.source,
 					as:"sources",
+					attributes:[],
+					required:false
+				},{
+					model: this.plants,
+					as:"plants",
 					attributes:[],
 					required:false
 				}],
@@ -2323,6 +2337,11 @@ class Plants {
 
 					tempData.comment = {
 						label: data.comment
+					}
+
+					tempData.plantId = {
+						value: data.plant_id,
+						label: data.plant_name
 					}
 
 					tempData.explanation = {
@@ -2374,8 +2393,8 @@ class Plants {
 			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
 			if (Object.keys(plantsFunctionalities).length) {
 				plantsFunctionalities.forEach(data => {
-					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
-					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("x") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("x") : data.updatedAt;
 				})
 			}
 			return callback(false, plantsFunctionalities)
@@ -2396,8 +2415,8 @@ class Plants {
 
 			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
 			if (Object.keys(plantsFunctionalities).length) {
-				plantsFunctionalities.createdAt = plantsFunctionalities.createdAt ? moment(plantsFunctionalities.createdAt).format("X") : plantsFunctionalities.createdAt;
-				plantsFunctionalities.updatedAt = plantsFunctionalities.updatedAt ? moment(plantsFunctionalities.updatedAt).format("X") : plantsFunctionalities.updatedAt;
+				plantsFunctionalities.createdAt = plantsFunctionalities.createdAt ? moment(plantsFunctionalities.createdAt).format("x") : plantsFunctionalities.createdAt;
+				plantsFunctionalities.updatedAt = plantsFunctionalities.updatedAt ? moment(plantsFunctionalities.updatedAt).format("x") : plantsFunctionalities.updatedAt;
 			}
 
 			return callback(false, plantsFunctionalities)
@@ -2626,8 +2645,8 @@ class Plants {
 			if (Object.keys(plantsImages).length) {
 				plantsImages.forEach(data => {
 
-					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
-					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("x") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("x") : data.updatedAt;
 				})
 			}
 			return callback(false, plantsImages)
@@ -2647,8 +2666,8 @@ class Plants {
 
 			plantsImages = JSON.parse(JSON.stringify(plantsImages));
 			if (Object.keys(plantsImages).length) {
-				plantsImages.createdAt = plantsImages.createdAt ? moment(plantsImages.createdAt).format("X") : plantsImages.createdAt;
-				plantsImages.updatedAt = plantsImages.updatedAt ? moment(plantsImages.updatedAt).format("X") : plantsImages.updatedAt;
+				plantsImages.createdAt = plantsImages.createdAt ? moment(plantsImages.createdAt).format("x") : plantsImages.createdAt;
+				plantsImages.updatedAt = plantsImages.updatedAt ? moment(plantsImages.updatedAt).format("x") : plantsImages.updatedAt;
 			}
 			return callback(false, plantsImages)
 
@@ -2867,8 +2886,8 @@ class Plants {
 
 				plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
 				if (plantsPhysico && Object.keys(plantsPhysico).length) {
-					plantsPhysico.createdAt = plantsPhysico.createdAt ? moment(plantsPhysico.createdAt).format("X") : plantsPhysico.createdAt;
-					plantsPhysico.updatedAt = plantsPhysico.updatedAt ? moment(plantsPhysico.updatedAt).format("X") : plantsPhysico.updatedAt;
+					plantsPhysico.createdAt = plantsPhysico.createdAt ? moment(plantsPhysico.createdAt).format("x") : plantsPhysico.createdAt;
+					plantsPhysico.updatedAt = plantsPhysico.updatedAt ? moment(plantsPhysico.updatedAt).format("x") : plantsPhysico.updatedAt;
 				}
 
 				plantProperty.physicoChemical = plantsPhysico;
@@ -2902,8 +2921,8 @@ class Plants {
 
 				organoleptic = JSON.parse(JSON.stringify(organoleptic));
 				if (organoleptic && Object.keys(organoleptic).length) {
-					organoleptic.createdAt = organoleptic.createdAt ? moment(organoleptic.createdAt).format("X") : organoleptic.createdAt;
-					organoleptic.updatedAt = organoleptic.updatedAt ? moment(organoleptic.updatedAt).format("X") : organoleptic.updatedAt;
+					organoleptic.createdAt = organoleptic.createdAt ? moment(organoleptic.createdAt).format("x") : organoleptic.createdAt;
+					organoleptic.updatedAt = organoleptic.updatedAt ? moment(organoleptic.updatedAt).format("x") : organoleptic.updatedAt;
 				}
 
 				plantProperty.organoleptic = organoleptic;
@@ -2942,8 +2961,8 @@ class Plants {
 
 				plantsNutrional = JSON.parse(JSON.stringify(plantsNutrional));
 				if (plantsNutrional && Object.keys(plantsNutrional).length) {
-					plantsNutrional.createdAt = plantsNutrional.createdAt ? moment(plantsNutrional.createdAt).format("X") : plantsNutrional.createdAt;
-					plantsNutrional.updatedAt = plantsNutrional.updatedAt ? moment(plantsNutrional.updatedAt).format("X") : plantsNutrional.updatedAt;
+					plantsNutrional.createdAt = plantsNutrional.createdAt ? moment(plantsNutrional.createdAt).format("x") : plantsNutrional.createdAt;
+					plantsNutrional.updatedAt = plantsNutrional.updatedAt ? moment(plantsNutrional.updatedAt).format("x") : plantsNutrional.updatedAt;
 				}
 
 				plantProperty.nutrional = plantsNutrional;
@@ -2968,8 +2987,8 @@ class Plants {
 
 				toxicologies = JSON.parse(JSON.stringify(toxicologies));
 				if (toxicologies && Object.keys(toxicologies).length) {
-					toxicologies.createdAt = toxicologies.createdAt ? moment(toxicologies.createdAt).format("X") : toxicologies.createdAt;
-					toxicologies.updatedAt = toxicologies.updatedAt ? moment(toxicologies.updatedAt).format("X") : toxicologies.updatedAt;
+					toxicologies.createdAt = toxicologies.createdAt ? moment(toxicologies.createdAt).format("x") : toxicologies.createdAt;
+					toxicologies.updatedAt = toxicologies.updatedAt ? moment(toxicologies.updatedAt).format("x") : toxicologies.updatedAt;
 				}
 
 				plantProperty.toxicology = toxicologies;
@@ -3001,8 +3020,8 @@ class Plants {
 
 				sustainability = JSON.parse(JSON.stringify(sustainability));
 				if (sustainability && Object.keys(sustainability).length) {
-					sustainability.createdAt = sustainability.createdAt ? moment(sustainability.createdAt).format("X") : sustainability.createdAt;
-					sustainability.updatedAt = sustainability.updatedAt ? moment(sustainability.updatedAt).format("X") : sustainability.updatedAt;
+					sustainability.createdAt = sustainability.createdAt ? moment(sustainability.createdAt).format("x") : sustainability.createdAt;
+					sustainability.updatedAt = sustainability.updatedAt ? moment(sustainability.updatedAt).format("x") : sustainability.updatedAt;
 				}
 
 				plantProperty.sustainability = sustainability;
@@ -3034,8 +3053,8 @@ class Plants {
 
 				ayurvedas = JSON.parse(JSON.stringify(ayurvedas));
 				if (ayurvedas && Object.keys(ayurvedas).length) {
-					ayurvedas.createdAt = ayurvedas.createdAt ? moment(ayurvedas.createdAt).format("X") : ayurvedas.createdAt;
-					ayurvedas.updatedAt = ayurvedas.updatedAt ? moment(ayurvedas.updatedAt).format("X") : ayurvedas.updatedAt;
+					ayurvedas.createdAt = ayurvedas.createdAt ? moment(ayurvedas.createdAt).format("x") : ayurvedas.createdAt;
+					ayurvedas.updatedAt = ayurvedas.updatedAt ? moment(ayurvedas.updatedAt).format("x") : ayurvedas.updatedAt;
 				}
 
 				plantProperty.ayurveda = ayurvedas;
@@ -3138,8 +3157,8 @@ class Plants {
 			plantsCat = JSON.parse(JSON.stringify(plantsCat));
 			if (Object.keys(plantsCat).length) {
 				plantsCat.forEach(data => {
-					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
-					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("x") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("x") : data.updatedAt;
 				})
 			}
 			return callback(false, plantsCat)
@@ -3159,8 +3178,8 @@ class Plants {
 
 			plantsCat = JSON.parse(JSON.stringify(plantsCat));
 			if (Object.keys(plantsCat).length) {
-				plantsCat.createdAt = plantsCat.createdAt ? moment(plantsCat.createdAt).format("X") : plantsCat.createdAt;
-				plantsCat.updatedAt = plantsCat.updatedAt ? moment(plantsCat.updatedAt).format("X") : plantsCat.updatedAt;
+				plantsCat.createdAt = plantsCat.createdAt ? moment(plantsCat.createdAt).format("x") : plantsCat.createdAt;
+				plantsCat.updatedAt = plantsCat.updatedAt ? moment(plantsCat.updatedAt).format("x") : plantsCat.updatedAt;
 			}
 
 			return callback(false, plantsCat)
@@ -3238,8 +3257,8 @@ class Plants {
 			plantsCat = JSON.parse(JSON.stringify(plantsCat));
 			if (Object.keys(plantsCat).length) {
 				plantsCat.forEach(data => {
-					data.createdAt = data.createdAt ? moment(data.createdAt).format("X") : data.createdAt;
-					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("X") : data.updatedAt;
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("x") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("x") : data.updatedAt;
 				})
 			}
 			return callback(false, plantsCat)
@@ -3259,8 +3278,8 @@ class Plants {
 
 			plantsCat = JSON.parse(JSON.stringify(plantsCat));
 			if (Object.keys(plantsCat).length) {
-				plantsCat.createdAt = plantsCat.createdAt ? moment(plantsCat.createdAt).format("X") : plantsCat.createdAt;
-				plantsCat.updatedAt = plantsCat.updatedAt ? moment(plantsCat.updatedAt).format("X") : plantsCat.updatedAt;
+				plantsCat.createdAt = plantsCat.createdAt ? moment(plantsCat.createdAt).format("x") : plantsCat.createdAt;
+				plantsCat.updatedAt = plantsCat.updatedAt ? moment(plantsCat.updatedAt).format("x") : plantsCat.updatedAt;
 			}
 			return callback(false, plantsCat)
 
