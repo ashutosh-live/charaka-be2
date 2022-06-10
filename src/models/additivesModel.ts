@@ -914,14 +914,28 @@ class Additives {
 				filterOptionsMap.functionalities = { options: functionalities }
 			}
 
+			let status = await this.status.findAll({
+				attributes: [
+					['id', 'value'],
+					['name', 'label']
+				],
+				where: { status: 1 }
+			});
+
+			status = JSON.parse(JSON.stringify(status));
+
+			if (status !== null) {
+				filterOptionsMap.status = { options: status }
+			}
+
 			let assignedTo = await this.additivesTasks.findAll({
 				attributes: [
 					[Sequelize.col('additives_tasks.assigned_to'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.last_name'), "")), "label"],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable1.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable1.last_name'), "")), "label"],
 				],
 				include: [{
 					model: this.users,
-					as: "usersTable2",
+					as: "usersTable1",
 					attributes: [],
 					required: true
 				}],
@@ -954,12 +968,12 @@ class Additives {
 				filterOptionsMap.lastUpdatedBy = { options: lastUpdatedBy }
 			}
 
-			return callback(check, { filterOptionsMap }, "PLANT0039")
+			return callback(check, { filterOptionsMap }, "ADTIVE0034")
 
 		} catch (error) {
 			console.log(error);
 
-			return callback(true, null, "PLANT0002")
+			return callback(true, null, "GEN0007")
 		}
 	}
 
