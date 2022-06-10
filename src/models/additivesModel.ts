@@ -1857,7 +1857,37 @@ class Additives {
 			return callback(true)
 		}
 	}
-
+	public async getAdditivesListWithPagination(keyword: string, page: number, size: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
+			const queryCheck = keyword ? {
+				where: {
+					name: {
+						[Op.like]: `%${keyword}%`
+					}
+				},
+				order: [
+					["created_at", "DESC"]
+				],
+				limit, offset
+			} : {
+				order: [
+					["created_at", "DESC"]
+					],
+				limit, offset
+			};
+			let additivesData = await this.additives.findAndCountAll(queryCheck);
+			additivesData = JSON.parse(JSON.stringify(additivesData));
+			if (additivesData === null) {
+				check = true;
+			}
+			return callback(check, additivesData, "ADTIVE0004")
+		} catch (error) {
+			return callback(true, null, "GEN0004")
+		}
+	}
 }
 
 export default new Additives();

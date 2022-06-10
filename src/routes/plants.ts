@@ -106,7 +106,7 @@ class Plants {
 
         // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
-
+        this.router.get("/list-paginate", this.plantsController.plantListWithPagination());
         return this.router;
     }
 }
