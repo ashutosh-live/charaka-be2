@@ -1871,13 +1871,11 @@ class Additives {
 				order: [
 					["created_at", "DESC"]
 				],
-				distinct: true,
 				limit, offset
 			} : {
 				order: [
 					["created_at", "DESC"]
-				],
-				distinct: true,
+					],
 				limit, offset
 			};
 			let additivesData = await this.additives.findAndCountAll(queryCheck);
