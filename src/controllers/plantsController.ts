@@ -1208,7 +1208,6 @@ class PlantsController {
      *           required:
      *             - plantId
      *             - plantPart
-     *             - sourceId
      *             - functionality
      *           properties:
      *             plantId:
@@ -1224,8 +1223,6 @@ class PlantsController {
      *             comment:
      *               type: string
      *             source:
-     *               type: string
-     *             sourceId:
      *               type: number
      *             sourceLink:
      *               type: string
@@ -1253,19 +1250,18 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let functionalitiesData = {
-                            plantId: request.body.plantId,
-                            plantPartId: request.body.plantPart,
-                            functionalityId: request.body.functionality,
-                            explanation: request.body.explanation ? request.body.explanation : null,
-                            bioActiveCompounds: request.body.bioActiveCompounds ? request.body.bioActiveCompounds : null,
-                            comment: request.body.comment ? request.body.comment : null,
-                            edibleParts: request.body.edibleParts ? request.body.edibleParts : null,
-                            sourceId: request.body.sourceId ? request.body.sourceId : null,
-                            sourceLink: request.body.sourceLink ? request.body.sourceLink : null,
-                            source: request.body.source ? request.body.source : null,
-                            createdBy: request.headers.userId || 0
-                        }
-                        plantsModel.addFunctionalities(functionalitiesData, function (error: boolean, data: any) {
+                            plantId:request.body.plantId,
+                            plantPartId:request.body.plantPart,
+                            functionalityId:request.body.functionality,
+                            explanation:request.body.explanation? request.body.explanation: null,
+                            bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
+                            comment:request.body.comment? request.body.comment: null,
+                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
+                            sourceId:request.body.source? request.body.source: null,
+                            sourceLink:request.body.sourceLink? request.body.sourceLink: null,
+                            createdBy: request.headers.userId  || 0
+                        } 
+                        plantsModel.addFunctionalities(functionalitiesData, function (error: boolean,data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0010", data);
@@ -1320,8 +1316,6 @@ class PlantsController {
      *             comment:
      *               type: string
      *             source:
-     *               type: string
-     *             sourceId:
      *               type: number
      *             sourceLink:
      *               type: string
@@ -1351,20 +1345,20 @@ class PlantsController {
 
                         let functionalitiesData = {
                             plantFunctionalitiesId: request.params.plantFunctionalitiesId,
-                            plantId: request.body.plantId ? request.body.plantId : null,
-                            plantPartId: request.body.plantPart ? request.body.plantPart : null,
-                            functionalityId: request.body.functionality ? request.body.functionality : null,
-                            explanation: request.body.explanation ? request.body.explanation : null,
-                            bioActiveCompounds: request.body.bioActiveCompounds ? request.body.bioActiveCompounds : null,
-                            comment: request.body.comment ? request.body.comment : null,
-                            edibleParts: request.body.edibleParts ? request.body.edibleParts : null,
-                            source: request.body.source ? request.body.source : null,
-                            sourceId: request.body.sourceId ? request.body.sourceId : null,
-                            sourceLink: request.body.sourceLink ? request.body.sourceLink : null,
-                            updatedBy: request.headers.userId || 0
-                        }
+                            plantId:request.body.plantId ? request.body.plantId : null,
+                            plantPartId:request.body.plantPart ? request.body.plantPart : null,
+                            functionalityId:request.body.functionality ? request.body.functionality : null,
+                            explanation:request.body.explanation? request.body.explanation: null,
+                            bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
+                            comment:request.body.comment? request.body.comment: null,
+                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
+                            sourceId:request.body.source? request.body.source: null,
+                            sourceLink:request.body.sourceLink? request.body.sourceLink: null,
+                            updatedBy: request.headers.userId  || 0
+                        } 
+                        
+                        plantsModel.updatePlantFunctionalities(functionalitiesData, function (error: boolean,data: any) {
 
-                        plantsModel.updatePlantFunctionalities(functionalitiesData, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0010", data);
