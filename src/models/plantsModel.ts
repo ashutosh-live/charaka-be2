@@ -2005,6 +2005,10 @@ class Plants {
 					label: dataSet.sourceName
 				}
 
+				data.currentComment = {
+					label: dataSet.comment
+				}
+
 				tempData.rowList.push({
 					id: dataSet.plantId,
 					data: data
