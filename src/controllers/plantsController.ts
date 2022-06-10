@@ -1208,7 +1208,6 @@ class PlantsController {
      *           required:
      *             - plantId
      *             - plantPart
-     *             - sourceId
      *             - functionality
      *           properties:
      *             plantId:

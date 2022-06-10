@@ -232,7 +232,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("source").isNumeric().withMessage("Invalid source Id.").custom((value) => {
+			body("source").optional().isNumeric().withMessage("Invalid source Id.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.sourceIsExist(value, function (error, data) {
 						if (!error) {
