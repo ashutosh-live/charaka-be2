@@ -1,12 +1,13 @@
 interface AddFunctionalities{
     plantId:number | any,
+    plantPartId:number | any,
     functionalityId:number | any,
+    sourceId: number,
     explanation?:string,
     bioActiveCompounds?:string,
     comment?: string,
     edibleParts?: string,
     source?: string,
-    sourceId?: number,
     sourceLink?: string,
     createdBy: number|any
 }
@@ -26,7 +27,7 @@ interface PlantFoodCat{
     createdBy: number|any
 }
 
-interface addPlantProcesses{
+interface addPlantExtraction{
     plantId: number|string,
     plantPartId: number|string,
     formId: number|string,
@@ -35,9 +36,17 @@ interface addPlantProcesses{
     createdBy: number|any
 }
 
+interface updatePlantExtraction{
+    plantPartId?: number|string,
+    formId?: number|string,
+    preparation?: number|string,
+    status?: number,
+    updatedBy: number|any
+}
 interface UpdateFunctionalities{
     plantFunctionalitiesId: number|any,
     plantId?:number | any,
+    plantPartId?:number | any,
     functionalityId?:number | any,
     explanation?:string,
     bioActiveCompounds?:string,
@@ -59,8 +68,7 @@ interface AddPlant{
     edibleRating: string,
     remarks: string,
     edibleParts: string,
-    sourceDatabase: string,
-    sourceDatabaseId: number,
+    sourceId: number,
     status: number,
     createdBy: number|any,
 }
@@ -83,4 +91,4 @@ interface PlantMapWithFoodCat{
     createdBy: number|any,
 }
 
-export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat,addPlantProcesses};
+export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat,addPlantExtraction,updatePlantExtraction};
