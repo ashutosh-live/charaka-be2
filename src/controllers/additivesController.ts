@@ -316,6 +316,53 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /additives/filters-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get filters list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get filters list
+     *     responses:
+     *       200:
+     *         description: Filters list display Successfully.
+     * 
+     */
+
+    public getFiltersList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getFiltersList(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
 
     /**
      * @swagger

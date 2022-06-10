@@ -493,6 +493,10 @@ const responseCode = {
         code: 'ADTIVE0033',
         msg: 'Additive replacements regions Delete Successfully.'
     },
+    'ADTIVE0034': {
+        code: 'ADTIVE0034',
+        msg: 'Filters list display Successfully.'
+    },
 
 
     'REGION0001': {

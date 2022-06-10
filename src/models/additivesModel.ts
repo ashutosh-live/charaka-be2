@@ -25,6 +25,8 @@ class Additives {
 	private additivesFoodCategories;
 	private additivesReplacements;
 	private additivesReplacementsRegions;
+	private foodCategory;
+	private functionalities;
 
 	constructor() {
 		this.additives = db.define("additives", {
@@ -612,6 +614,79 @@ class Additives {
 				timestamps: false
 		});
 
+		this.functionalities = db.define("functionalities", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			description: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				defaultValue:0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.foodCategory = db.define("food_categories", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			description: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
 		this.additives.hasOne(this.additivesTasks,{as:'additives_task',foreignKey: 'additive_id'});
 		this.additivesTasks.belongsTo(this.additives,{foreignKey: 'id'});
 
@@ -805,6 +880,89 @@ class Additives {
 			return callback(true, null,"PLANT0002")
 		}
 	}
+
+	public async getFiltersList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let filterOptionsMap: { [k: string]: any } = {};
+
+			let foodCategory = await this.foodCategory.findAll({
+				attributes: [
+					['id', 'value'],
+					['name', 'label']
+				],
+				where: { status: 1 }
+			});
+
+			foodCategory = JSON.parse(JSON.stringify(foodCategory));
+
+			if (foodCategory !== null) {
+				filterOptionsMap.foodCategory = { options: foodCategory }
+			}
+
+			let functionalities = await this.functionalities.findAll({
+				attributes: [
+					['id', 'value'],
+					['name', 'label']
+				],
+				where: { status: 1 }
+			});
+
+			functionalities = JSON.parse(JSON.stringify(functionalities));
+
+			if (functionalities !== null) {
+				filterOptionsMap.functionalities = { options: functionalities }
+			}
+
+			let assignedTo = await this.additivesTasks.findAll({
+				attributes: [
+					[Sequelize.col('additives_tasks.assigned_to'), 'value'],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.last_name'), "")), "label"],
+				],
+				include: [{
+					model: this.users,
+					as: "usersTable2",
+					attributes: [],
+					required: true
+				}],
+				group: ['additives_tasks.assigned_to']
+			});
+
+			assignedTo = JSON.parse(JSON.stringify(assignedTo));
+
+			if (assignedTo !== null) {
+				filterOptionsMap.assignedTo = { options: assignedTo }
+			}
+
+			let lastUpdatedBy = await this.additivesTasks.findAll({
+				attributes: [
+					[Sequelize.col('additives_tasks.updated_by'), 'value'],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable.last_name'), "")), "label"],
+				],
+				include: [{
+					model: this.users,
+					as: "usersTable",
+					attributes: [],
+					required: true
+				}],
+				group: ['additives_tasks.updated_by']
+			});
+
+			lastUpdatedBy = JSON.parse(JSON.stringify(lastUpdatedBy));
+
+			if (lastUpdatedBy !== null) {
+				filterOptionsMap.lastUpdatedBy = { options: lastUpdatedBy }
+			}
+
+			return callback(check, { filterOptionsMap }, "PLANT0039")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "PLANT0002")
+		}
+	}
+
 
 	public async getAdditiveDetail(additiveId: number, callback: Function): Promise<any> {
 		try {
@@ -1000,130 +1158,6 @@ class Additives {
 			return callback(true, null,"GEN0004")
 		}
 	}
-
-	// public async getPlantTaskList(request: Request, callback: Function): Promise<any>{
-	// 	try {
-	// 		let limit = request.body.limit ? request.body.limit : 10;
-	// 		let page = request.body.page ? request.body.page : 1;
-	// 		let offset = 0 + (page - 1) * limit
-	// 		let condition: { [k: string]: any } = {};
-	// 		condition = {
-	// 			attributes: [
-	// 				["id","plantId"],
-	// 				["scientific_name","scientificName"],
-	// 				["source_database","sourceDatabase"],
-	// 				["status","plantStatusId"],
-	// 				['created_by', 'createdBy'],
-	// 				['created_at', 'createdAt'],
-	// 				['updated_by', 'updatedBy'],
-	// 				[Sequelize.col('statusTable.name'),'plantStatusName'],
-	// 				[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
-	// 				[Sequelize.col('plants_task.comment'), 'comment'],
-	// 				[Sequelize.col('plants_task.due_date'), 'dueDate'],
-	// 				[Sequelize.col('plants_task.status'), 'taskStatus'],
-	// 				[Sequelize.col('plants_task.created_by'), 'taskCreatedBy'],
-	// 				[Sequelize.col('plants_task.created_at'), 'taskCreatedAt'],
-	// 				[Sequelize.col('plants_task.updated_by'), 'taskUpdatedAt']
-	// 			],
-	// 			include: [{
-	// 				model: this.plantsTasks,
-	// 				as:'plants_task',
-	// 				attributes:[],
-	// 				required:true
-	// 			},{
-	// 				model: this.status,
-	// 				as:"statusTable",
-	// 				attributes:[],
-	// 				required:true
-	// 			}],
-	// 			offset: offset,
-	// 			limit: parseInt(limit),
-	// 			order:[
-	// 				[Sequelize.literal("plants.id"), "DESC"]
-	// 			]
-	// 		};
-
-	// 		let plantWhereCondition :{ [k: string]: any } = {}
-
-	// 		if(request.body.source){
-	// 				plantWhereCondition.source_database= request.body.source
-	// 		}
-
-	// 		if(request.body.plantStatusId){
-	// 				plantWhereCondition.status= request.body.plantStatusId
-	// 		}
-
-	// 		if(!_.isEmpty(plantWhereCondition)){				
-	// 			condition.where = plantWhereCondition;
-	// 		}
-
-
-	// 		let whereCondition :{ [k: string]: any } = {}
-
-	// 		if(request.body.assignedTo){
-	// 			whereCondition.assigned_to = request.body.assignedTo;
-	// 		}
-			
-	// 		if(request.body.assignedFrom){
-	// 			whereCondition.created_by = request.body.assignedFrom;
-	// 		}
-			
-	// 		if(request.body.taskStatus){
-	// 			whereCondition.status = request.body.taskStatus;
-	// 		}
-	// 		if(request.body.lastUpdatedBy){
-	// 			whereCondition.updated_by = request.body.lastUpdatedBy;
-	// 		}
-	// 		if(request.body.dueDateFrom){
-	// 			whereCondition['Op.gte'] = {due_date : request.body.dueDateFrom};
-	// 		}
-	// 		if(request.body.dueDateTo){
-	// 			whereCondition['Op.lte'] = {due_date : request.body.dueDateTo};
-	// 		}
-
-			
-	// 		if(!_.isEmpty(whereCondition)){				
-	// 			condition.include[0].where = whereCondition;
-	// 		}
-			
-	// 		let plantsData = await this.plants.findAll(condition);
-	// 		// console.log("plantsData ==>",plantsData);
-			
-	// 		plantsData = JSON.parse(JSON.stringify(plantsData));
-
-	// 		let plantsCount = await this.plants.findAll({
-	// 			attributes: [
-	// 				['status','plantStatusId'],
-	// 				[Sequelize.col('statusTable.name'),'plantStatusName'],
-	// 				[Sequelize.fn("COUNT", "plants.id"), "count"]
-	// 			],
-	// 			include: [{
-	// 				model: this.status,
-	// 				as:"statusTable",
-	// 				attributes:[],
-	// 				required:true
-	// 			}],
-	// 			order:[
-	// 				[Sequelize.literal("plants.id"), "DESC"]
-	// 			],
-	// 			group: ['plants.status']
-	// 		});
-	// 		plantsCount = JSON.parse(JSON.stringify(plantsCount));
-
-	// 		let data ={
-	// 			plantsData,
-	// 			plantsCount	
-	// 		}
-
-	// 		return callback(false, data)
-
-
-	// 	} catch (error) {
-	// 		console.log(error);
-			
-	// 		return callback(true, error)
-	// 	}
-	// }
 
 	public async getAdditiveTaskDetail(additiveId: number, callback: Function): Promise<any>{
 		try {

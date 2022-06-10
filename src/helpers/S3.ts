@@ -137,7 +137,7 @@ class S3 {
                         Bucket: mainThis.bucket,
                         Key: key, // File name you want to save as in S3
                         Body: fileContent,
-                        ACL: 'public-read',
+                        // ACL: 'public-read',
                     };
 
                     var s3 = new aws.S3();
