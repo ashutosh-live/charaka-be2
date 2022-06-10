@@ -1111,6 +1111,9 @@ class Plants {
 		this.plantsFunctionalities.hasOne(this.source,{as:'sources',foreignKey: 'id', sourceKey:'source_id'});
 		this.source.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'source_id', targetKey: 'source_id'});
 
+		this.plantsFunctionalities.hasOne(this.plants,{as:'plants',foreignKey: 'id', sourceKey:'plant_id'});
+		this.plants.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'plant_id', targetKey: 'plant_id'});
+
 		this.plantsExtraction.hasOne(this.forms,{as:'forms',foreignKey: 'id',sourceKey:'form_id'});
 		this.forms.belongsTo(this.plantsExtraction,{as:'plantsExtraction',foreignKey: 'form_id',targetKey:'form_id'});
 
@@ -2270,6 +2273,7 @@ class Plants {
 			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
 				attributes: [
 					"id",
+					"plant_id",
 					"bio_active_compounds",
 					"comment",
 					"explanation",
@@ -2279,7 +2283,8 @@ class Plants {
 					"source_link",
 					[Sequelize.col("sources.name"),"source_name"],  
 					[Sequelize.col("functionalities.name"),"plant_functionalities_name"],  
-					[Sequelize.col("plantsParts.name"),"plant_part_name"]  
+					[Sequelize.col("plantsParts.name"),"plant_part_name"],  
+					[Sequelize.col("plants.name"),"plant_name"]  
 				],
 				include: [{
 					model: this.functionalities,
@@ -2294,6 +2299,11 @@ class Plants {
 				},{
 					model: this.source,
 					as:"sources",
+					attributes:[],
+					required:false
+				},{
+					model: this.plants,
+					as:"plants",
 					attributes:[],
 					required:false
 				}],
@@ -2323,6 +2333,11 @@ class Plants {
 
 					tempData.comment = {
 						label: data.comment
+					}
+
+					tempData.plantId = {
+						value: data.plant_id,
+						label: data.plant_name
 					}
 
 					tempData.explanation = {

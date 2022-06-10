@@ -142,6 +142,8 @@ class S3 {
 
                     var s3 = new aws.S3();
                     s3.upload(params, function(err, data) {
+                        console.log(err,data);
+                        
                         if (err) {
                             rejectedFiles.push(file);
                             mainThis.deleteLocalFiles(localFolderPath, file);
