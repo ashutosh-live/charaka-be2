@@ -137,11 +137,13 @@ class S3 {
                         Bucket: mainThis.bucket,
                         Key: key, // File name you want to save as in S3
                         Body: fileContent,
-                        ACL: 'public-read',
+                        // ACL: 'public-read',
                     };
 
                     var s3 = new aws.S3();
                     s3.upload(params, function(err, data) {
+                        console.log(err,data);
+                        
                         if (err) {
                             rejectedFiles.push(file);
                             mainThis.deleteLocalFiles(localFolderPath, file);

@@ -73,6 +73,10 @@ const responseCode = {
         code: 'VAL0007',
         msg: 'Invalid Food category!'
     },
+    'VAL0008': {
+        code: 'VAL0008',
+        msg: 'Invalid Source Id!'
+    },
 
 
 
@@ -329,7 +333,7 @@ const responseCode = {
     },
     'PLANT0044': {
         code: 'PLANT0044',
-        msg: 'Plant processes save Successfully.'
+        msg: 'Plant extraction save Successfully.'
     },
     'PLANT0045': {
         code: 'PLANT0045',
@@ -346,6 +350,14 @@ const responseCode = {
     'PLANT0048': {
         code: 'PLANT0048',
         msg: 'Plants Parts list display Successfully.'
+    },
+    'PLANT0049': {
+        code: 'PLANT0048',
+        msg: 'Plants extraction list display Successfully.'
+    },
+    'PLANT0050': {
+        code: 'PLANT0050',
+        msg: 'Plant extraction updated Successfully.'
     },
 
 
@@ -480,6 +492,10 @@ const responseCode = {
     'ADTIVE0033': {
         code: 'ADTIVE0033',
         msg: 'Additive replacements regions Delete Successfully.'
+    },
+    'ADTIVE0034': {
+        code: 'ADTIVE0034',
+        msg: 'Filters list display Successfully.'
     },
 
 
