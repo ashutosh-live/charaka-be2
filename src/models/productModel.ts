@@ -728,7 +728,25 @@ class productModel {
             return callback(true, null, "GEN0004");
         }
     }
-}
 
-
-export default new productModel();
+    public async getPopularProductsList(productIds: Array<number>, callback: Function) {
+        try {
+                let popularProductsData = await this.product.findAll({
+                    where: {
+                        id: productIds,
+                        status: 1
+                    },
+                    include: [{
+                        model: this.productPhoto,
+                        as: 'product_photos'
+                    }]
+                });
+                popularProductsData = JSON.parse(JSON.stringify(popularProductsData));
+                return callback(false, popularProductsData, "PRODUCT0031")
+            } catch (e) {
+                return callback(true, null, "GEN0004");
+            }
+        }
+          
+    }
+    export default new productModel();
