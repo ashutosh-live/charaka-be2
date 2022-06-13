@@ -249,11 +249,11 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
-                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId),function (error: boolean, data: any) {
+                        let userId = request.headers.userId || 0;
+                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId), userId, function (error: boolean, code: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0052", data);
+                                return apiResponse.successResponse(response,code);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");

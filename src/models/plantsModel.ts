@@ -786,7 +786,7 @@ class Plants {
 				allowNull: false,
 			},
 			toxicity: {
-				type: DataTypes.BOOLEAN,
+				type: DataTypes.TINYINT,
 			},
 			health_related_concern: {
 				type: DataTypes.STRING,
@@ -1262,15 +1262,46 @@ class Plants {
 	}
 
 
-	public async updatePlantsStatus(plantId: number, callback: Function): Promise<any> {
+	public async updatePlantsStatus(plantId: number, userId , callback: Function): Promise<any> {
 		try {
 			let error = false;
 
 			let currentStatus = await this.plants.findOne({
+				attributes:[
+					"status"
+				],
 				where:{ "id":plantId}
 			})
+			
+			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 
-			return callback(error);
+			if(currentStatus === null){
+				return callback(error,"PLANT0007");
+			}
+
+			if(currentStatus.status && currentStatus.status <= 1){
+				return callback(error,"PLANT0053");
+			}
+
+			if(currentStatus.status && currentStatus.status >= 8){
+				return callback(error,"PLANT0054");
+			}
+			
+			currentStatus.status++;
+
+			await this.plants.update({status: currentStatus.status,updated_by: userId}, {
+				where: {
+					id: plantId
+				}
+			});
+
+			await this.plantsTasks.update({research_stage_id: currentStatus.status,updated_by: userId}, {
+				where: {
+					plant_id: plantId
+				}
+			});
+
+			return callback(error,"PLANT0052");
 
 		} catch (error) {
 			console.log(error);
@@ -2934,7 +2965,7 @@ class Plants {
 						["melting_freezing_point", "meltingFreezingPoint"],
 						["boiling_point", "boilingPoint"],
 						["pka", "pka"],
-						["ph_maximum_concentration", "phaximumConcentration"],
+						["ph_maximum_concentration", "phMaximumConcentration"],
 						["ec", "ec"],
 						["moisture", "moisture"],
 						["coefficent_of_expansion", "coefficentOfExpansion"],
@@ -3108,20 +3139,16 @@ class Plants {
 
 
 			if (request.body.ayurveda) {
-				let ayurvedas = await this.plantsSustainability.findOne({
+				let ayurvedas = await this.plantsAyurveda.findOne({
 					attributes: [
-						["id", "id"],
-						["plant_id", "plantId"],
-						["plant_extraction_id", "plantExtractionId"],
-						["zone_availability", "zoneAvailability"],
-						["land_consumption", "landConsumption"],
-						["water_consumption", "waterConsumption"],
-						["energy_consumption", "energyConsumption"],
-						["time_consumption", "timeConsumption"],
-						["carbon_footprint", "carbonFootprint"],
-						["social_concerns", "socialConcerns"],
-						["social_concerns_explanation", "socialConcernsExplanation"],
-						["Sources_of_info", "SourcesOfInfo"],
+						["id","id"],
+						["plant_id","plantId"],
+						["plant_extraction_id","plantExtractionId"],
+						["rasa","rasa"],
+						["guna","guna"],
+						["dosha","dosha"],
+						["panchabuta","panchabuta"],
+						["temperature","temperature"],
 						["created_at", "createdAt"],
 						["updated_at", "updatedAt"],
 						["created_by", "createdBy"],
@@ -3154,7 +3181,7 @@ class Plants {
 
 			let propertyObject = this.getPropertyObject(request.body.propertyType);
 
-			if (request.body.propertyName && request.body.propertyValue) {
+			if (request.body.propertyName) {
 				let setDb: { [k: string]: any } = {};
 
 				let plantsSet = await propertyObject.findOne({
