@@ -624,6 +624,10 @@ const responseCode = {
     'PRODUCT0030': {
         code: 'PRODUCT0030',
         msg: 'Email revoked Successfully.'
+    },
+    'PRODUCT0031': {
+        code: 'PRODUCT0031',
+        msg: 'Popular Products list display Successfully.'
     }
 };
 
