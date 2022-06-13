@@ -1158,6 +1158,11 @@ class Plants {
 		this.plantsPartsForms.hasOne(this.forms,{as:'forms',foreignKey: 'id',sourceKey:'form_id'});
 		this.forms.belongsTo(this.plantsExtraction,{as:'plantsPartsForms',foreignKey: 'form_id',targetKey:'form_id'});
 
+		this.plants.hasOne(this.researchStages,{as:'researchStages',foreignKey: 'id',sourceKey:'status'});
+		this.researchStages.belongsTo(this.plants,{as:'plants',foreignKey: 'status',targetKey:'status'});
+
+		this.plantsTasks.hasOne(this.researchStages,{as:'researchStages',foreignKey: 'id',sourceKey:'research_stage_id'});
+		this.researchStages.belongsTo(this.plantsTasks,{as:'plantsTasks',foreignKey: 'research_stage_id',targetKey:'research_stage_id'});
 
 		this.plantsExtraction.hasOne(this.plantsParts, { as: 'plantsParts', foreignKey: 'id', sourceKey: 'plant_part_id' });
 		this.plantsParts.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'plant_part_id', targetKey: 'plant_part_id' });
@@ -1566,7 +1571,7 @@ class Plants {
 			let check = false;
 			let filterOptionsMap: { [k: string]: any } = {};
 
-			let currentStatus = await this.status.findAll({
+			let currentStatus = await this.researchStages.findAll({
 				attributes: [
 					['id', 'value'],
 					['name', 'label']
@@ -1827,12 +1832,12 @@ class Plants {
 			let plantsCount = await this.plants.findAll({
 				attributes: [
 					['status', 'statusId'],
-					[Sequelize.col('statusTable.name'), 'statusName'],
+					[Sequelize.col('researchStages.name'), 'statusName'],
 					[Sequelize.fn("COUNT", "plants.id"), "count"]
 				],
 				include: [{
-					model: this.status,
-					as: "statusTable",
+					model: this.researchStages,
+					as: "researchStages",
 					attributes: [],
 					required: true
 				}],
@@ -1934,7 +1939,7 @@ class Plants {
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
 					[Sequelize.col('sources.name'), 'sourceName'],
-					[Sequelize.col('statusTable.name'), 'statusName'],
+					[Sequelize.col('researchStages.name'), 'statusName'],
 					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('plants_task.comment'), 'comment'],
 					[Sequelize.col('plants_task.due_date'), 'dueDate'],
@@ -1949,8 +1954,8 @@ class Plants {
 					attributes: [],
 					required: false
 				}, {
-					model: this.status,
-					as: "statusTable",
+					model: this.researchStages,
+					as: "researchStages",
 					attributes: [],
 					required: false
 				}, {
