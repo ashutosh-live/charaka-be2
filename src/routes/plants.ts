@@ -99,11 +99,14 @@ class Plants {
         this.router.get("/get-plants-parts-list",this.plantsController.getPlantsPartsList());
 
 
-        this.router.post("/add-plant-processes",this.plantsController.addPlantProcesses());
+        this.router.post("/add-plant-extraction",this.plantsController.addPlantExtraction());
+        this.router.put("/update-plant-extraction/:plantExtractionId",this.plantsController.updatePlantExtraction());
+        this.router.get("/get-plant-extraction",this.plantsController.getPlantExtraction());
+        this.router.post("/get-plant-extraction/:plantId",this.plantsController.getPlantExtractionByPlantId());
 
         // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
-
+        this.router.get("/list-paginate", this.plantsController.plantListWithPagination());
         return this.router;
     }
 }

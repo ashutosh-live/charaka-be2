@@ -6,6 +6,7 @@ import userModel from './userModel';
 import functionalityModel from './functionalityModel';
 import additivesModel from './additivesModel';
 import plantsModel from './plantsModel';
+import { JsonWebTokenError } from 'jsonwebtoken';
 
 class productModel {
     private product;
@@ -36,6 +37,14 @@ class productModel {
             description: {
                 type: DataTypes.STRING,
                 allowNull: false
+            },
+            completed_by: {
+                type: DataTypes.INTEGER,
+                allowNull: true
+            },
+            completed_at: {
+                type: DataTypes.DATE,
+                allowNull: true
             },
             label_image_path: {
                 type: DataTypes.STRING
@@ -190,6 +199,26 @@ class productModel {
 
     }
 
+    public async productIsExist(productId: number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+
+            let productData = await this.product.findOne({
+                where: { id: productId }
+            })
+
+            if (productData === null) {
+                check = true;
+            }
+            return callback(check, null)
+
+        } catch (error) {
+
+            return callback(true, error)
+        }
+    }
+
+
     public async addProduct(product: any, callback: Function) {
         try {
             const findProduct = await this.product.findAll({
@@ -232,9 +261,9 @@ class productModel {
             const deleteWhereObj = {
                 user_product_id: productId,
                 status: 1
-                
+
             }
-            if(imageIds.length) {
+            if (imageIds.length) {
                 deleteWhereObj['id'] = imageIds;
             }
             const deleteImageResult = await this.productPhoto.update({ status: 0 }, {
@@ -277,12 +306,12 @@ class productModel {
                         status: 1
                     }]
                 },
-                    include: [{
-                        model: this.productPhoto,
-                        as: "product_photos",
-                        where: { status: 1 },
-                        required: false
-                    }],
+                include: [{
+                    model: this.productPhoto,
+                    as: "product_photos",
+                    where: { status: 1 },
+                    required: false
+                }],
                 distinct: true,
                 limit, offset
             };
@@ -319,6 +348,7 @@ class productModel {
                 });
             }
         } catch (error) {
+            console.log(error);
             return callback(true, null, "GEN0004");
         }
     }
@@ -568,8 +598,8 @@ class productModel {
             const defaultImageResult = await this.productPhoto.update({ default_image: true }, {
                 where: {
                     [Op.and]: [{
-                    id: imageId,
-                    user_product_id: productId,
+                        id: imageId,
+                        user_product_id: productId,
                         status: 1
                     }]
                 }
@@ -580,9 +610,10 @@ class productModel {
         }
     };
 
-    public async updateStatusForCompleteProduct(productId: number, callback: Function) {
+    public async updateStatusForCompleteProduct(productId: number, userId: number, callback: Function) {
         try {
-            const updateStatus = await this.product.update({ status: 3 }, {
+            const presentDateTime = new Date();
+            const updateStatus = await this.product.update({ completed_at: presentDateTime, completed_by: userId }, {
                 where: {
                     [Op.and]: [{
                         id: productId,
@@ -590,9 +621,13 @@ class productModel {
                     }]
                 }
             });
-            return callback(null, updateStatus);
+            if (!updateStatus.includes(1)) {
+                return callback(true, "PRODUCT0007");
+            } else {
+                return callback(false, "PRODUCT0025");
+            }
         } catch (error) {
-            return callback("PRODUCT0009", null);
+            return callback(true, "GEN0004");
         }
     };
 
@@ -672,8 +707,8 @@ class productModel {
                             ]
                         },
                         {
-                        model: this.productPhoto,
-                        as: 'product_photos'
+                            model: this.productPhoto,
+                            as: 'product_photos'
                         }]
                 }]
             });
