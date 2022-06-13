@@ -2824,7 +2824,7 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/properties/{plantExtractionId}:
+     * /plants/properties/{plantExtractionId}/{plantId}:
      *   post:
      *     tags:
      *       - PlantsController
@@ -2835,6 +2835,11 @@ class PlantsController {
      *     parameters:
      *       - in: path
      *         name: plantExtractionId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: plantId
      *         schema:
      *           type: integer
      *         required: true
@@ -2878,7 +2883,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantProperties(parseInt(request.params.plantExtractionId), request, function (error: boolean, data: any) {
+                        plantsModel.getPlantProperties(parseInt(request.params.plantExtractionId),parseInt(request.params.plantId), request, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0047", data);
@@ -3979,6 +3984,61 @@ class PlantsController {
             }
         ]
     }
+
+
+    /**
+     * @swagger
+     * /plants/get-form-list-by-plantPartId/{plantPartId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get plants forms
+     *     parameters:
+     *       - in: path
+     *         name: plantPartId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get plants forms
+     *     responses:
+     *       200:
+     *         description: Forms list display Successfully.
+     * 
+     */
+
+    public getPlantFormByPlantPartId(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantFormByPlantPartId(parseInt(request.params.plantPartId), request, function (error: boolean, data: any, code: string) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 }
 
 export default PlantsController;

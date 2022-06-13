@@ -80,7 +80,7 @@ class Plants {
 
         this.router.put("/ayurveda",this.plantsController.updateAyurvedaPlant());
 
-        this.router.post("/properties/:plantExtractionId",this.plantsController.getPlantProperties());
+        this.router.post("/properties/:plantExtractionId/:plantId",this.plantsController.getPlantProperties());
 
         this.router.put("/update-properties",this.plantsController.updatePlantProperties());
 
@@ -103,6 +103,8 @@ class Plants {
         this.router.put("/update-plant-extraction/:plantExtractionId",this.plantsController.updatePlantExtraction());
         this.router.get("/get-plant-extraction",this.plantsController.getPlantExtraction());
         this.router.post("/get-plant-extraction/:plantId",this.plantsController.getPlantExtractionByPlantId());
+
+        this.router.get("/get-form-list-by-plantPartId/:plantPartId",this.plantsController.getPlantFormByPlantPartId());
 
         // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
