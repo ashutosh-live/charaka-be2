@@ -1261,6 +1261,24 @@ class Plants {
 		}
 	}
 
+
+	public async updatePlantsStatus(plantId: number, callback: Function): Promise<any> {
+		try {
+			let error = false;
+
+			let currentStatus = await this.plants.findOne({
+				where:{ "id":plantId}
+			})
+
+			return callback(error);
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
+
 	public async getPlantDetail(plantId: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
@@ -3138,16 +3156,42 @@ class Plants {
 
 			if (request.body.propertyName && request.body.propertyValue) {
 				let setDb: { [k: string]: any } = {};
-				setDb[request.body.propertyName] = request.body.propertyValue;				
-				let returnData = await propertyObject.update(setDb, {
-					where: {
+
+				let plantsSet = await propertyObject.findOne({
+					where: { 
 						plant_id: request.body.plantId,
 						plant_extraction_id: request.body.plantExtractionId
 					}
 				});
-				if (returnData !== null) {
-					check = false;
+
+				if (plantsSet !== null) {
+
+					setDb[request.body.propertyName] = request.body.propertyValue;				
+					setDb["updated_by"] =  request.headers.userId || 0;
+					let returnData = await propertyObject.update(setDb, {
+						where: {
+							plant_id: request.body.plantId,
+							plant_extraction_id: request.body.plantExtractionId
+						}
+					});
+	
+					if (returnData !== null) {
+						check = false;
+					}
+				} else {
+					setDb["plant_id"] = request.body.plantId;
+					setDb["plant_extraction_id"] = request.body.plantExtractionId;
+					setDb["created_by"] =  request.headers.userId || 0;
+					setDb[request.body.propertyName] = request.body.propertyValue;
+					let returnData = await propertyObject.create(setDb);
+
+
+					if (returnData !== null) {
+						check = false;
+					}
 				}
+
+
 			}
 
 			return callback(check)

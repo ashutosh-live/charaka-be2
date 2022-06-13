@@ -20,6 +20,7 @@ class Plants {
         this.router.get("/list",this.plantsController.plantList());
         this.router.get("/detail/:plantId",this.plantsController.plantDetail());
         this.router.put("/update/:plantId",this.plantsController.updatePlant());
+        this.router.put("/update-status/:plantId",this.plantsController.updatePlantStatus());
         // this.router.delete("/delete/:plantId",this.plantsController.deletePlant());
 
         this.router.get("/source-list",this.plantsController.getSourceList());

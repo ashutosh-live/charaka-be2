@@ -363,6 +363,12 @@ const responseCode = {
         code: 'PLANT0051',
         msg: 'Invalid Plant Extraction Id.'
     },
+    'PLANT0052': {
+        code: 'PLANT0052',
+        msg: 'Plant status updated successfully.'
+    },
+
+
 
     'ADTIVE0001': {
         code: 'ADTIVE0001',

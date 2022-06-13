@@ -213,6 +213,65 @@ class PlantsController {
 
     /**
      * @swagger
+     * /plants/update-status/{plantId}:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update plants status Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant updated Successfully
+     * 
+     */
+
+    public updatePlantStatus(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updatePlants(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId),function (error: boolean, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0052", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
      * /plants/detail/{plantId}:
      *   get:
      *     tags:
