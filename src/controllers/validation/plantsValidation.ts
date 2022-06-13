@@ -565,8 +565,17 @@ class AddPlants {
 
 
 			}),
-			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numaric."),
-
+			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numaric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.plantExtractionIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0051'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			})
 		]
 	}
 

@@ -1671,6 +1671,26 @@ class Plants {
 		}
 	}
 
+	public async plantExtractionIsExist(id: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { id: id, status: 1 };
+
+
+			let categoryData = await this.plantsExtraction.findOne({
+				where: queryObject
+			})
+
+			if (categoryData !== null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
 	public async formIsExist(id: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
@@ -3077,11 +3097,11 @@ class Plants {
 
 			if (request.body.propertyName && request.body.propertyValue) {
 				let setDb: { [k: string]: any } = {};
-				setDb[request.body.propertyName] = request.body.propertyValue;
+				setDb[request.body.propertyName] = request.body.propertyValue;				
 				let returnData = await propertyObject.update(setDb, {
 					where: {
 						plant_id: request.body.plantId,
-						plant_extraction_id: request.body.plantCombinationId
+						plant_extraction_id: request.body.plantExtractionId
 					}
 				});
 				if (returnData !== null) {
