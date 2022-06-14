@@ -189,7 +189,7 @@ const responseCode = {
     },
     'PLANT0008': {
         code: 'PLANT0008',
-        msg: 'Invalid Status Id.'
+        msg: 'Invalid stage Id.'
     },
     'PLANT0009': {
         code: 'PLANT0009',
@@ -359,6 +359,23 @@ const responseCode = {
         code: 'PLANT0050',
         msg: 'Plant extraction updated Successfully.'
     },
+    'PLANT0051': {
+        code: 'PLANT0051',
+        msg: 'Invalid Plant Extraction Id.'
+    },
+    'PLANT0052': {
+        code: 'PLANT0052',
+        msg: 'Plant status updated successfully.'
+    },
+    'PLANT0053': {
+        code: 'PLANT0053',
+        msg: 'task should be created for this plant.'
+    },
+    'PLANT0054': {
+        code: 'PLANT0054',
+        msg: 'task already completed.'
+    },
+
 
 
     'ADTIVE0001': {
