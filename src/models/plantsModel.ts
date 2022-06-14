@@ -1452,10 +1452,10 @@ class Plants {
 		try {
 			let check = false;
 
-			let plantData = await this.status.findAll({
+			let plantData = await this.researchStages.findAll({
 				attributes: [
-					'id',
-					'name'
+					['id',"value"],
+					['name',"label"]
 				],
 				where: { status: 1 }
 			});
@@ -1686,10 +1686,10 @@ class Plants {
 					insertData.push({
 						plant_id: element.plantId ? element.plantId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
-						research_stage_id: element.researchStageId ? element.researchStageId : null,
+						research_stage_id: element.stage ? element.stage : null,
 						comment: element.comment ? element.comment : null,
-						due_date: element.dueDate ? moment(element.dueDate).format("YYYY-MM-DD HH:mm:ss") : null,
-						status: element.status ? element.status : 1,
+						due_date: element.dueDate ? moment(new Date(+element.dueDate)).format("YYYY-MM-DD HH:mm:ss") : null,
+						status: 1,
 						created_by: request.headers.userId ? request.headers.userId : 0
 					});
 				} else {
@@ -1701,19 +1701,14 @@ class Plants {
 						tempDataSet.assigned_to = element.assignedTo;
 					}
 					if (element.researchStageId) {
-						tempDataSet.research_stage_id = element.researchStageId;
+						tempDataSet.research_stage_id = element.stage;
 					}
 					if (element.comment) {
 						tempDataSet.comment = element.comment;
 					}
 					if (element.dueDate) {
-						tempDataSet.due_date = element.dueDate;
-					}
-					if (element.status) {
-						tempDataSet.status = element.status;
-					}
-					if (element.completedAt) {
-						tempDataSet.completed_at = element.completedAt;
+						
+						tempDataSet.due_date = element.dueDate ? moment(new Date(+element.dueDate)).format("YYYY-MM-DD HH:mm:ss") : null;
 					}
 
 					await this.plantsTasks.update(tempDataSet, {
@@ -1722,9 +1717,14 @@ class Plants {
 						}
 					});
 				}
+				
+				let updateSet: {[key:string]: any} = {};
 
-				if (element.statusId) {
-					await this.plants.update({ status: element.statusId }, {
+				element.stage ? updateSet.status = element.stage : null;
+				element.comment ? updateSet.comment = element.comment : null;
+
+				if(Object.keys(updateSet).length){
+					await this.plants.update(updateSet, {
 						where: {
 							id: element.plantId
 						}
@@ -1732,7 +1732,6 @@ class Plants {
 				}
 
 				if (count == request.body.length) {
-
 					if (insertData.length > 0) {
 						await this.plantsTasks.bulkCreate(insertData);
 					}
@@ -2589,25 +2588,6 @@ class Plants {
 		}
 	}
 
-	public async plantStatusIdIsExist(id: number, callback: Function): Promise<any> {
-		try {
-			let check = false;
-			let queryObject = { id: id };
-
-
-			let categoryData = await this.status.findOne({
-				where: queryObject
-			})
-
-			if (categoryData !== null) {
-				check = true;
-			}
-			return callback(check, null)
-
-		} catch (error) {
-			return callback(true, error)
-		}
-	}
 
 	public async sourceIsExist(id: number, callback: Function): Promise<any> {
 		try {

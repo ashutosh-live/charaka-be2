@@ -716,18 +716,14 @@ class PlantsController {
      *             properties:
      *               plantId:
      *                 type: number
-     *               statusId:
-     *                 type: number
      *               assignedTo:
      *                 type: number
-     *               researchStageId:
+     *               stage:
      *                 type: number
      *               comment:
      *                 type: string
      *               dueDate:
      *                 type: string
-     *               status:
-     *                 type: number
      *       - name: token
      *         in: header
      *         type: string

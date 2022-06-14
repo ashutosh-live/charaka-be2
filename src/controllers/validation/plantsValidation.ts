@@ -75,17 +75,6 @@ class AddPlants {
 
 	public updatePlantTask() {
 		return [
-			body("*.statusId").isNumeric().withMessage("status Id Should be numaric.").custom((value) => {
-				return new Promise(function (resolve, reject) {
-					plantsModel.plantStatusIdIsExist(value, function (error, data) {
-						if (!error) {
-							reject(responseCode['PLANT0007'].msg);
-						} else {
-							resolve(false);
-						}
-					});
-				});
-			}),
 			body("*.plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -108,7 +97,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("*.researchStageId").isNumeric().withMessage("Status Should be numaric.").custom((value) => {
+			body("*.stage").isNumeric().withMessage("Stage Should be numaric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					researchStagesModel.researchStageIdIsExist(value, function (error, data) {
 						if (!error) {
@@ -119,19 +108,8 @@ class AddPlants {
 					});
 				});
 			}),
-			body("*.comment").optional().isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
-			body("*.dueDate").isDate().withMessage("Invalid Due Date.").custom((value) => {
-				return new Promise(function (resolve, reject) {
-					var specific_date = new Date(value);
-					var current_date = new Date();
-					if (current_date.getTime() > specific_date.getTime()) {
-						reject("Due Date should grater than current date");
-					} else {
-						resolve(false);
-					}
-				});
-			}),
-			body("*.status").optional().isNumeric().withMessage("Status Should be numaric."),
+			body("*.comment").isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
+			body("*.dueDate").isNumeric().withMessage("Invalid Due Date.")
 
 		]
 	}

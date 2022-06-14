@@ -189,7 +189,7 @@ const responseCode = {
     },
     'PLANT0008': {
         code: 'PLANT0008',
-        msg: 'Invalid Status Id.'
+        msg: 'Invalid stage Id.'
     },
     'PLANT0009': {
         code: 'PLANT0009',
