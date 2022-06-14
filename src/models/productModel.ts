@@ -842,17 +842,35 @@ class productModel {
                         // ]
                     },
                 ],
-                    // }],
+                // }],
                 distinct: true,
                 order: ["combination_group_id"]
             });
-            return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0031")
+            return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032")
         } catch (error) {
             console.log(error, "CHECK")
             return callback(true, null, "GEN0004");
         }
     }
+
+    public async getPopularProductsList(productIds: Array<number>, callback: Function) {
+        try {
+            let popularProductsData = await this.product.findAll({
+                where: {
+                    id: productIds,
+                    status: 1
+                },
+                include: [{
+                    model: this.productPhoto,
+                    as: 'product_photos'
+                }]
+            });
+            popularProductsData = JSON.parse(JSON.stringify(popularProductsData));
+            return callback(false, popularProductsData, "PRODUCT0031")
+        } catch (e) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
 }
-
-
 export default new productModel();

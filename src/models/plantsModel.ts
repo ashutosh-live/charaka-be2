@@ -32,6 +32,7 @@ class Plants {
 	private source;
 	private forms;
 	private plantsExtraction;
+	private plantsPartsForms;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -785,7 +786,7 @@ class Plants {
 				allowNull: false,
 			},
 			toxicity: {
-				type: DataTypes.BOOLEAN,
+				type: DataTypes.TINYINT,
 			},
 			health_related_concern: {
 				type: DataTypes.STRING,
@@ -994,6 +995,43 @@ class Plants {
 			timestamps: false
 		});
 
+		this.plantsPartsForms = db.define("plants_parts_forms", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			form_id: {
+				type: DataTypes.INTEGER,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+
 		this.users = db.define("users", {
 			id: {
 				type: DataTypes.INTEGER,
@@ -1117,6 +1155,18 @@ class Plants {
 		this.plantsExtraction.hasOne(this.forms, { as: 'forms', foreignKey: 'id', sourceKey: 'form_id' });
 		this.forms.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'form_id', targetKey: 'form_id' });
 
+		this.plantsPartsForms.hasOne(this.forms,{as:'forms',foreignKey: 'id',sourceKey:'form_id'});
+		this.forms.belongsTo(this.plantsExtraction,{as:'plantsPartsForms',foreignKey: 'form_id',targetKey:'form_id'});
+
+		this.plantsPartsForms.hasOne(this.plantsParts,{as:'plantsParts',foreignKey: 'id',sourceKey:'plant_part_id'});
+		this.plantsParts.belongsTo(this.plantsExtraction,{as:'plantsPartsForms',foreignKey: 'plant_part_id',targetKey:'plant_part_id'});
+
+
+		this.plants.hasOne(this.researchStages,{as:'researchStages',foreignKey: 'id',sourceKey:'status'});
+		this.researchStages.belongsTo(this.plants,{as:'plants',foreignKey: 'status',targetKey:'status'});
+
+		this.plantsTasks.hasOne(this.researchStages,{as:'researchStages',foreignKey: 'id',sourceKey:'research_stage_id'});
+		this.researchStages.belongsTo(this.plantsTasks,{as:'plantsTasks',foreignKey: 'research_stage_id',targetKey:'research_stage_id'});
 
 		this.plantsExtraction.hasOne(this.plantsParts, { as: 'plantsParts', foreignKey: 'id', sourceKey: 'plant_part_id' });
 		this.plantsParts.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'plant_part_id', targetKey: 'plant_part_id' });
@@ -1244,6 +1294,55 @@ class Plants {
 
 
 			return callback(error, plantSet.plantId);
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
+
+
+	public async updatePlantsStatus(plantId: number, userId , callback: Function): Promise<any> {
+		try {
+			let error = false;
+
+			let currentStatus = await this.plants.findOne({
+				attributes:[
+					"status"
+				],
+				where:{ "id":plantId}
+			})
+			
+			currentStatus = JSON.parse(JSON.stringify(currentStatus));
+
+			if(currentStatus === null){
+				return callback(error,"PLANT0007");
+			}
+
+			if(currentStatus.status && currentStatus.status <= 1){
+				return callback(error,"PLANT0053");
+			}
+
+			if(currentStatus.status && currentStatus.status >= 8){
+				return callback(error,"PLANT0054");
+			}
+			
+			currentStatus.status++;
+
+			await this.plants.update({status: currentStatus.status,updated_by: userId}, {
+				where: {
+					id: plantId
+				}
+			});
+
+			await this.plantsTasks.update({research_stage_id: currentStatus.status,updated_by: userId}, {
+				where: {
+					plant_id: plantId
+				}
+			});
+
+			return callback(error,"PLANT0052");
 
 		} catch (error) {
 			console.log(error);
@@ -1385,10 +1484,10 @@ class Plants {
 		try {
 			let check = false;
 
-			let plantData = await this.status.findAll({
+			let plantData = await this.researchStages.findAll({
 				attributes: [
-					'id',
-					'name'
+					['id',"value"],
+					['name',"label"]
 				],
 				where: { status: 1 }
 			});
@@ -1477,8 +1576,8 @@ class Plants {
 
 			let plantData = await this.plantsTasks.findAll({
 				attributes: [
-					[Sequelize.col('plants_tasks.assigned_to'), 'userId'],
-					[Sequelize.fn("CONCAT", Sequelize.col('usersTable2.first_name'), " ", Sequelize.col('usersTable2.last_name')), "userName"],
+					[Sequelize.col('plants_tasks.assigned_to'), 'value'],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.last_name'), "")), "label"]
 				],
 				include: [{
 					model: this.users,
@@ -1508,7 +1607,7 @@ class Plants {
 			let check = false;
 			let filterOptionsMap: { [k: string]: any } = {};
 
-			let currentStatus = await this.status.findAll({
+			let currentStatus = await this.researchStages.findAll({
 				attributes: [
 					['id', 'value'],
 					['name', 'label']
@@ -1619,10 +1718,10 @@ class Plants {
 					insertData.push({
 						plant_id: element.plantId ? element.plantId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
-						research_stage_id: element.researchStageId ? element.researchStageId : null,
+						research_stage_id: element.stage ? element.stage : null,
 						comment: element.comment ? element.comment : null,
-						due_date: element.dueDate ? moment(element.dueDate).format("YYYY-MM-DD HH:mm:ss") : null,
-						status: element.status ? element.status : 1,
+						due_date: element.dueDate ? moment(new Date(+element.dueDate)).format("YYYY-MM-DD HH:mm:ss") : null,
+						status: 1,
 						created_by: request.headers.userId ? request.headers.userId : 0
 					});
 				} else {
@@ -1634,19 +1733,14 @@ class Plants {
 						tempDataSet.assigned_to = element.assignedTo;
 					}
 					if (element.researchStageId) {
-						tempDataSet.research_stage_id = element.researchStageId;
+						tempDataSet.research_stage_id = element.stage;
 					}
 					if (element.comment) {
 						tempDataSet.comment = element.comment;
 					}
 					if (element.dueDate) {
-						tempDataSet.due_date = element.dueDate;
-					}
-					if (element.status) {
-						tempDataSet.status = element.status;
-					}
-					if (element.completedAt) {
-						tempDataSet.completed_at = element.completedAt;
+						
+						tempDataSet.due_date = element.dueDate ? moment(new Date(+element.dueDate)).format("YYYY-MM-DD HH:mm:ss") : null;
 					}
 
 					await this.plantsTasks.update(tempDataSet, {
@@ -1655,9 +1749,14 @@ class Plants {
 						}
 					});
 				}
+				
+				let updateSet: {[key:string]: any} = {};
 
-				if (element.statusId) {
-					await this.plants.update({ status: element.statusId }, {
+				element.stage ? updateSet.status = element.stage : null;
+				element.comment ? updateSet.comment = element.comment : null;
+
+				if(Object.keys(updateSet).length){
+					await this.plants.update(updateSet, {
 						where: {
 							id: element.plantId
 						}
@@ -1665,7 +1764,6 @@ class Plants {
 				}
 
 				if (count == request.body.length) {
-
 					if (insertData.length > 0) {
 						await this.plantsTasks.bulkCreate(insertData);
 					}
@@ -1690,6 +1788,26 @@ class Plants {
 
 
 			let categoryData = await this.plants.findOne({
+				where: queryObject
+			})
+
+			if (categoryData !== null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
+	public async plantExtractionIsExist(id: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { id: id, status: 1 };
+
+
+			let categoryData = await this.plantsExtraction.findOne({
 				where: queryObject
 			})
 
@@ -1749,12 +1867,12 @@ class Plants {
 			let plantsCount = await this.plants.findAll({
 				attributes: [
 					['status', 'statusId'],
-					[Sequelize.col('statusTable.name'), 'statusName'],
+					[Sequelize.col('researchStages.name'), 'statusName'],
 					[Sequelize.fn("COUNT", "plants.id"), "count"]
 				],
 				include: [{
-					model: this.status,
-					as: "statusTable",
+					model: this.researchStages,
+					as: "researchStages",
 					attributes: [],
 					required: true
 				}],
@@ -1856,14 +1974,15 @@ class Plants {
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
 					[Sequelize.col('sources.name'), 'sourceName'],
-					[Sequelize.col('statusTable.name'), 'statusName'],
+					[Sequelize.col('researchStages.name'), 'statusName'],
 					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('plants_task.comment'), 'comment'],
 					[Sequelize.col('plants_task.due_date'), 'dueDate'],
 					[Sequelize.col('plants_task.status'), 'taskStatus'],
 					[Sequelize.col('plants_task.created_by'), 'taskCreatedBy'],
 					[Sequelize.col('plants_task.created_at'), 'taskCreatedAt'],
-					[Sequelize.col('plants_task.updated_by'), 'taskUpdatedAt']
+					[Sequelize.col('plants_task.updated_by'), 'taskUpdatedBy'],
+					[Sequelize.col('plants_task.updated_at'), 'taskUpdatedAt']
 				],
 				include: [{
 					model: this.plantsTasks,
@@ -1871,8 +1990,8 @@ class Plants {
 					attributes: [],
 					required: false
 				}, {
-					model: this.status,
-					as: "statusTable",
+					model: this.researchStages,
+					as: "researchStages",
 					attributes: [],
 					required: false
 				}, {
@@ -2021,11 +2140,11 @@ class Plants {
 					date: dataSet.taskCreatedAt ? moment(dataSet.taskCreatedAt).format("x") : dataSet.taskCreatedAt,
 					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image ? userObj[dataSet.assignedTo].profile_image : null,
 				}
-
+				
 				data.lastUpdatedBy = {
-					label: userObj[dataSet.taskUpdatedAt] ? (userObj[dataSet.taskUpdatedAt].first_name) + (userObj[dataSet.taskUpdatedAt].last_name ? " " + userObj[dataSet.taskUpdatedAt].last_name : "") : null,
+					label: userObj[dataSet.taskUpdatedBy] ? (userObj[dataSet.taskUpdatedBy].first_name) + (userObj[dataSet.taskUpdatedBy].last_name ? " " + userObj[dataSet.taskUpdatedBy].last_name : "") : null,
 					date: dataSet.taskUpdatedAt ? moment(dataSet.taskUpdatedAt).format("x") : dataSet.taskUpdatedAt,
-					avatar: userObj[dataSet.taskUpdatedAt] && userObj[dataSet.taskUpdatedAt].profile_image ? userObj[dataSet.taskUpdatedAt].profile_image : null,
+					avatar: userObj[dataSet.taskUpdatedBy] && userObj[dataSet.taskUpdatedBy].profile_image ? userObj[dataSet.taskUpdatedBy].profile_image : null,
 				}
 
 				data.dueDate = {
@@ -2502,25 +2621,6 @@ class Plants {
 		}
 	}
 
-	public async plantStatusIdIsExist(id: number, callback: Function): Promise<any> {
-		try {
-			let check = false;
-			let queryObject = { id: id };
-
-
-			let categoryData = await this.status.findOne({
-				where: queryObject
-			})
-
-			if (categoryData !== null) {
-				check = true;
-			}
-			return callback(check, null)
-
-		} catch (error) {
-			return callback(true, error)
-		}
-	}
 
 	public async sourceIsExist(id: number, callback: Function): Promise<any> {
 		try {
@@ -2874,7 +2974,7 @@ class Plants {
 		}
 	}
 
-	public async getPlantProperties(plantExtractionId: number, request: Request, callback: Function): Promise<any> {
+	public async getPlantProperties(plantExtractionId: number, plantId: number, request: Request, callback: Function): Promise<any> {
 		try {
 			let plantProperty: { [k: string]: any } = {};
 
@@ -2887,7 +2987,7 @@ class Plants {
 						["melting_freezing_point", "meltingFreezingPoint"],
 						["boiling_point", "boilingPoint"],
 						["pka", "pka"],
-						["ph_maximum_concentration", "phaximumConcentration"],
+						["ph_maximum_concentration", "phMaximumConcentration"],
 						["ec", "ec"],
 						["moisture", "moisture"],
 						["coefficent_of_expansion", "coefficentOfExpansion"],
@@ -2913,7 +3013,7 @@ class Plants {
 						["created_by", "createdBy"],
 						["updated_by", "updatedBy"]
 					],
-					where: { 'plant_extraction_id': plantExtractionId },
+					where: { "plant_id": plantId, 'plant_extraction_id': plantExtractionId },
 				});
 
 				plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
@@ -2948,7 +3048,7 @@ class Plants {
 						["created_by", "createdBy"],
 						["updated_by", "updatedBy"]
 					],
-					where: { 'plant_extraction_id': plantExtractionId },
+					where: { "plant_id": plantId,'plant_extraction_id': plantExtractionId },
 				});
 
 				organoleptic = JSON.parse(JSON.stringify(organoleptic));
@@ -2988,7 +3088,7 @@ class Plants {
 						["created_by", "createdBy"],
 						["updated_by", "updatedBy"]
 					],
-					where: { 'plant_extraction_id': plantExtractionId },
+					where: { "plant_id": plantId,'plant_extraction_id': plantExtractionId },
 				});
 
 				plantsNutrional = JSON.parse(JSON.stringify(plantsNutrional));
@@ -3014,7 +3114,7 @@ class Plants {
 						["created_by", "createdBy"],
 						["updated_by", "updatedBy"]
 					],
-					where: { 'plant_extraction_id': plantExtractionId },
+					where: { "plant_id": plantId,'plant_extraction_id': plantExtractionId },
 				});
 
 				toxicologies = JSON.parse(JSON.stringify(toxicologies));
@@ -3047,7 +3147,7 @@ class Plants {
 						["created_by", "createdBy"],
 						["updated_by", "updatedBy"]
 					],
-					where: { 'plant_extraction_id': plantExtractionId },
+					where: { "plant_id": plantId, 'plant_extraction_id': plantExtractionId },
 				});
 
 				sustainability = JSON.parse(JSON.stringify(sustainability));
@@ -3061,26 +3161,22 @@ class Plants {
 
 
 			if (request.body.ayurveda) {
-				let ayurvedas = await this.plantsSustainability.findOne({
+				let ayurvedas = await this.plantsAyurveda.findOne({
 					attributes: [
-						["id", "id"],
-						["plant_id", "plantId"],
-						["plant_extraction_id", "plantExtractionId"],
-						["zone_availability", "zoneAvailability"],
-						["land_consumption", "landConsumption"],
-						["water_consumption", "waterConsumption"],
-						["energy_consumption", "energyConsumption"],
-						["time_consumption", "timeConsumption"],
-						["carbon_footprint", "carbonFootprint"],
-						["social_concerns", "socialConcerns"],
-						["social_concerns_explanation", "socialConcernsExplanation"],
-						["Sources_of_info", "SourcesOfInfo"],
+						["id","id"],
+						["plant_id","plantId"],
+						["plant_extraction_id","plantExtractionId"],
+						["rasa","rasa"],
+						["guna","guna"],
+						["dosha","dosha"],
+						["panchabuta","panchabuta"],
+						["temperature","temperature"],
 						["created_at", "createdAt"],
 						["updated_at", "updatedAt"],
 						["created_by", "createdBy"],
 						["updated_by", "updatedBy"]
 					],
-					where: { 'plant_extraction_id': plantExtractionId },
+					where: {"plant_id": plantId, 'plant_extraction_id': plantExtractionId },
 				});
 
 				ayurvedas = JSON.parse(JSON.stringify(ayurvedas));
@@ -3107,18 +3203,44 @@ class Plants {
 
 			let propertyObject = this.getPropertyObject(request.body.propertyType);
 
-			if (request.body.propertyName && request.body.propertyValue) {
+			if (request.body.propertyName) {
 				let setDb: { [k: string]: any } = {};
-				setDb[request.body.propertyName] = request.body.propertyValue;
-				let returnData = await propertyObject.update(setDb, {
-					where: {
+
+				let plantsSet = await propertyObject.findOne({
+					where: { 
 						plant_id: request.body.plantId,
-						plant_extraction_id: request.body.plantCombinationId
+						plant_extraction_id: request.body.plantExtractionId
 					}
 				});
-				if (returnData !== null) {
-					check = false;
+
+				if (plantsSet !== null) {
+
+					setDb[request.body.propertyName] = request.body.propertyValue;				
+					setDb["updated_by"] =  request.headers.userId || 0;
+					let returnData = await propertyObject.update(setDb, {
+						where: {
+							plant_id: request.body.plantId,
+							plant_extraction_id: request.body.plantExtractionId
+						}
+					});
+	
+					if (returnData !== null) {
+						check = false;
+					}
+				} else {
+					setDb["plant_id"] = request.body.plantId;
+					setDb["plant_extraction_id"] = request.body.plantExtractionId;
+					setDb["created_by"] =  request.headers.userId || 0;
+					setDb[request.body.propertyName] = request.body.propertyValue;
+					let returnData = await propertyObject.create(setDb);
+
+
+					if (returnData !== null) {
+						check = false;
+					}
 				}
+
+
 			}
 
 			return callback(check)
@@ -3381,38 +3503,27 @@ class Plants {
 		}
 	}
 
-	public async getPlantsPartsList(callback: Function): Promise<any> {
-		try {
-			let check = false;
-
-			let plantData = await this.plantsParts.findAll({
-				attributes: [
-					['id', "value"],
-					['name', "label"]
-				],
-				where: { status: 1 }
-			});
-
-			plantData = JSON.parse(JSON.stringify(plantData));
-
-			if (plantData === null) {
-				check = true;
-			}
-			return callback(check, plantData, "PLANT0048")
-
-		} catch (error) {
-			console.log(error);
-
-			return callback(true, null, "PLANT0002")
-		}
-	}
-
 	public async getPlantListWithPagination(keyword: string, page: number, size: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
 			const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
 			const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
 			const queryCheck = keyword ? {
+				attributes: [
+					'id',
+					'name',
+					'scientific_name',
+					'family',
+					'edible_use',
+					'edible_parts',
+					'remarks',
+					'comment',
+					'source_database',
+					'status',
+					'created_at',
+					'created_by',
+					'updated_at',
+					'updated_by'],
 				where: {
 					name: {
 						[Op.like]: `%${keyword}%`
@@ -3430,6 +3541,22 @@ class Plants {
 				distinct: true,
 				limit, offset
 			} : {
+					attributes: [
+						'id',
+						'name',
+						'scientific_name',
+						'family',
+						'edible_use',
+						'edible_parts',
+						'remarks',
+						'comment',
+						'source_database',
+						'status',
+						'created_at',
+						'created_by',
+						'updated_at',
+						'updated_by'
+					],
 				include: [{
 					model: this.plantsImages,
 					as: "plantsImages",
@@ -3572,6 +3699,109 @@ class Plants {
 			}
 
 			return callback(check, dataSet, "PLANT0049")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "PLANT0002")
+		}
+	}
+
+	public async getPlantFormByPlantPartId(plantPartId: number, request: Request, callback: Function): Promise<any> {
+		try {
+			let check = false;
+
+			let plantData = await this.plantsPartsForms.findAll({
+				attributes: [
+					['form_id', "formId"],
+					[Sequelize.col("forms.name"), "formName"],
+				],
+				include: [{
+					model: this.forms,
+					as: "forms",
+					attributes: [],
+					required: true
+				}],
+				where: { status: 1, "plant_part_id": plantPartId }
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+
+			let dataSet = [];
+
+			if (Object.keys(plantData).length) {
+				plantData.forEach(data => {
+					dataSet.push({
+						value: data.formId,
+						label: data.formName
+					})
+				})
+			}
+
+			return callback(check, dataSet, "PLANT0046")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "PLANT0002")
+		}
+	}
+
+	public async getPlantFormWithPlantPart(callback: Function): Promise<any> {
+		try {
+			let check = false;
+
+			let plantData = await this.plantsPartsForms.findAll({
+				attributes: [
+					["plant_part_id","plantPartId"],
+					['form_id', "formId"],
+					[Sequelize.col("forms.name"), "formName"],
+					[Sequelize.col("plantsParts.name"), "plantPartName"],
+				],
+				include: [{
+					model: this.forms,
+					as: "forms",
+					attributes: [],
+					required: true
+				},{
+					model: this.plantsParts,
+					as: "plantsParts",
+					attributes: [],
+					required: true
+				}]
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+
+			let dataSet: {[key:string]: any} = {};
+			let partSet = [];
+			let responseSet = [];
+
+			if (Object.keys(plantData).length) {
+				plantData.forEach(data => {
+					if(!dataSet.hasOwnProperty(data.plantPartId)){
+						dataSet[data.plantPartId] = [];
+						partSet.push({
+							value:data.plantPartId,
+							label:data.plantPartName
+						});
+					}
+					dataSet[data.plantPartId].push({
+						value:data.formId,
+						label:data.formName
+					});
+				})
+
+				partSet.forEach(data => {
+					responseSet.push({
+						value: data.value,
+						label: data.label,
+						forms: dataSet[data.value] || []
+					});
+				})
+			}
+
+			return callback(check, responseSet, "PLANT0046")
 
 		} catch (error) {
 			console.log(error);

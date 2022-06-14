@@ -213,6 +213,65 @@ class PlantsController {
 
     /**
      * @swagger
+     * /plants/update-status/{plantId}:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update plants status Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant updated Successfully
+     * 
+     */
+
+    public updatePlantStatus(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updatePlants(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let userId = request.headers.userId || 0;
+                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId), userId, function (error: boolean, code: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response,code);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
      * /plants/detail/{plantId}:
      *   get:
      *     tags:
@@ -657,18 +716,14 @@ class PlantsController {
      *             properties:
      *               plantId:
      *                 type: number
-     *               statusId:
-     *                 type: number
      *               assignedTo:
      *                 type: number
-     *               researchStageId:
+     *               stage:
      *                 type: number
      *               comment:
      *                 type: string
      *               dueDate:
      *                 type: string
-     *               status:
-     *                 type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -2824,7 +2879,7 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/properties/{plantExtractionId}:
+     * /plants/properties/{plantExtractionId}/{plantId}:
      *   post:
      *     tags:
      *       - PlantsController
@@ -2835,6 +2890,11 @@ class PlantsController {
      *     parameters:
      *       - in: path
      *         name: plantExtractionId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: plantId
      *         schema:
      *           type: integer
      *         required: true
@@ -2878,7 +2938,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantProperties(parseInt(request.params.plantExtractionId), request, function (error: boolean, data: any) {
+                        plantsModel.getPlantProperties(parseInt(request.params.plantExtractionId),parseInt(request.params.plantId), request, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0047", data);
@@ -2953,7 +3013,7 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
+                        
                         plantsModel.updatePlantProperties(request, function (error: boolean, data: any) {
 
                             if (!error) {
@@ -3603,55 +3663,6 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/get-plants-parts-list:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get plants parts list
-     *     parameters:
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get plants parts list
-     *     responses:
-     *       200:
-     *         description: Plants Parts list display Successfully.
-     * 
-     */
-
-    public getPlantsPartsList(): any {
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getPlantsPartsList(function (error: boolean, data: any, code: string) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-
-    /**
-     * @swagger
      * /plants/add-plant-extraction:
      *   post:
      *     tags:
@@ -3979,6 +3990,109 @@ class PlantsController {
             }
         ]
     }
+
+
+    /**
+     * @swagger
+     * /plants/get-form-list-by-plantPartId/{plantPartId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get plants forms
+     *     parameters:
+     *       - in: path
+     *         name: plantPartId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get plants forms
+     *     responses:
+     *       200:
+     *         description: Forms list display Successfully.
+     * 
+     */
+
+    public getPlantFormByPlantPartId(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantFormByPlantPartId(parseInt(request.params.plantPartId), request, function (error: boolean, data: any, code: string) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/get-plants-parts-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get plants forms
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get plants forms
+     *     responses:
+     *       200:
+     *         description: Forms list display Successfully.
+     * 
+     */
+
+    public getPlantFormWithPlantPart(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantFormWithPlantPart(function (error: boolean, data: any, code: string) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 }
 
 export default PlantsController;
