@@ -3477,12 +3477,25 @@ class Plants {
 			const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
 			const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
 			const queryCheck = keyword ? {
+				attributes: [
+					'id',
+					'name',
+					'scientific_name',
+					'family',
+					'edible_use',
+					'edible_parts',
+					'remarks',
+					'comment',
+					'source_database',
+					'status',
+					'created_at',
+					'created_by',
+					'updated_at',
+					'updated_by'],
 				where: {
-					[Op.and]: [{
-						name: {
-							[Op.like]: `%${keyword}%`
-						}
-					}]
+					name: {
+						[Op.like]: `%${keyword}%`
+					}
 				},
 				include: [{
 					model: this.plantsImages,
@@ -3496,6 +3509,22 @@ class Plants {
 				distinct: true,
 				limit, offset
 			} : {
+					attributes: [
+						'id',
+						'name',
+						'scientific_name',
+						'family',
+						'edible_use',
+						'edible_parts',
+						'remarks',
+						'comment',
+						'source_database',
+						'status',
+						'created_at',
+						'created_by',
+						'updated_at',
+						'updated_by'
+					],
 				include: [{
 					model: this.plantsImages,
 					as: "plantsImages",
