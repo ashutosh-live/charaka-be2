@@ -1158,6 +1158,10 @@ class Plants {
 		this.plantsPartsForms.hasOne(this.forms,{as:'forms',foreignKey: 'id',sourceKey:'form_id'});
 		this.forms.belongsTo(this.plantsExtraction,{as:'plantsPartsForms',foreignKey: 'form_id',targetKey:'form_id'});
 
+		this.plantsPartsForms.hasOne(this.plantsParts,{as:'plantsParts',foreignKey: 'id',sourceKey:'plant_part_id'});
+		this.plantsParts.belongsTo(this.plantsExtraction,{as:'plantsPartsForms',foreignKey: 'plant_part_id',targetKey:'plant_part_id'});
+
+
 		this.plants.hasOne(this.researchStages,{as:'researchStages',foreignKey: 'id',sourceKey:'status'});
 		this.researchStages.belongsTo(this.plants,{as:'plants',foreignKey: 'status',targetKey:'status'});
 
@@ -3719,6 +3723,69 @@ class Plants {
 			}
 
 			return callback(check, dataSet, "PLANT0046")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "PLANT0002")
+		}
+	}
+
+	public async getPlantFormWithPlantPart(callback: Function): Promise<any> {
+		try {
+			let check = false;
+
+			let plantData = await this.plantsPartsForms.findAll({
+				attributes: [
+					["plant_part_id","plantPartId"],
+					['form_id', "formId"],
+					[Sequelize.col("forms.name"), "formName"],
+					[Sequelize.col("plantsParts.name"), "plantPartName"],
+				],
+				include: [{
+					model: this.forms,
+					as: "forms",
+					attributes: [],
+					required: true
+				},{
+					model: this.plantsParts,
+					as: "plantsParts",
+					attributes: [],
+					required: true
+				}]
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+
+			let dataSet: {[key:string]: any} = {};
+			let partSet = [];
+			let responseSet: {[key:string]: any} = {data:[]};
+
+			if (Object.keys(plantData).length) {
+				plantData.forEach(data => {
+					if(!dataSet.hasOwnProperty(data.plantPartId)){
+						dataSet[data.plantPartId] = [];
+						partSet.push({
+							value:data.plantPartId,
+							label:data.plantPartName
+						});
+					}
+					dataSet[data.plantPartId].push({
+						value:data.formId,
+						label:data.formName
+					});
+				})
+
+				partSet.forEach(data => {
+					responseSet.data.push({
+						value: data.value,
+						label: data.label,
+						forms: dataSet[data.value] || []
+					});
+				})
+			}
+
+			return callback(check, responseSet, "PLANT0046")
 
 		} catch (error) {
 			console.log(error);

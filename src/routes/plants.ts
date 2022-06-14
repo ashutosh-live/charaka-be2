@@ -106,6 +106,7 @@ class Plants {
         this.router.post("/get-plant-extraction/:plantId",this.plantsController.getPlantExtractionByPlantId());
 
         this.router.get("/get-form-list-by-plantPartId/:plantPartId",this.plantsController.getPlantFormByPlantPartId());
+        this.router.get("/get-form-list-with-plant-part",this.plantsController.getPlantFormWithPlantPart());
 
         // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
