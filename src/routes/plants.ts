@@ -97,7 +97,7 @@ class Plants {
 
         
         this.router.get("/get-functionalities-list",this.plantsController.getFunctionalitiesList());
-        this.router.get("/get-plants-parts-list",this.plantsController.getPlantsPartsList());
+        this.router.get("/get-plants-parts-list",this.plantsController.getPlantFormWithPlantPart());
 
 
         this.router.post("/add-plant-extraction",this.plantsController.addPlantExtraction());
@@ -106,7 +106,6 @@ class Plants {
         this.router.post("/get-plant-extraction/:plantId",this.plantsController.getPlantExtractionByPlantId());
 
         this.router.get("/get-form-list-by-plantPartId/:plantPartId",this.plantsController.getPlantFormByPlantPartId());
-        this.router.get("/get-form-list-with-plant-part",this.plantsController.getPlantFormWithPlantPart());
 
         // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());

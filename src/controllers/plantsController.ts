@@ -3667,55 +3667,6 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/get-plants-parts-list:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get plants parts list
-     *     parameters:
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get plants parts list
-     *     responses:
-     *       200:
-     *         description: Plants Parts list display Successfully.
-     * 
-     */
-
-    public getPlantsPartsList(): any {
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.getPlantsPartsList(function (error: boolean, data: any, code: string) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-
-    /**
-     * @swagger
      * /plants/add-plant-extraction:
      *   post:
      *     tags:
@@ -4100,7 +4051,7 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/get-form-list-with-plant-part:
+     * /plants/get-plants-parts-list:
      *   get:
      *     tags:
      *       - PlantsController

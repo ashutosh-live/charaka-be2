@@ -3490,32 +3490,6 @@ class Plants {
 		}
 	}
 
-	public async getPlantsPartsList(callback: Function): Promise<any> {
-		try {
-			let check = false;
-
-			let plantData = await this.plantsParts.findAll({
-				attributes: [
-					['id', "value"],
-					['name', "label"]
-				],
-				where: { status: 1 }
-			});
-
-			plantData = JSON.parse(JSON.stringify(plantData));
-
-			if (plantData === null) {
-				check = true;
-			}
-			return callback(check, plantData, "PLANT0048")
-
-		} catch (error) {
-			console.log(error);
-
-			return callback(true, null, "PLANT0002")
-		}
-	}
-
 	public async getPlantListWithPagination(keyword: string, page: number, size: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
@@ -3759,7 +3733,7 @@ class Plants {
 
 			let dataSet: {[key:string]: any} = {};
 			let partSet = [];
-			let responseSet: {[key:string]: any} = {data:[]};
+			let responseSet = [];
 
 			if (Object.keys(plantData).length) {
 				plantData.forEach(data => {
@@ -3777,7 +3751,7 @@ class Plants {
 				})
 
 				partSet.forEach(data => {
-					responseSet.data.push({
+					responseSet.push({
 						value: data.value,
 						label: data.label,
 						forms: dataSet[data.value] || []
