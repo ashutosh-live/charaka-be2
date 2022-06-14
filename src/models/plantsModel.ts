@@ -1544,8 +1544,8 @@ class Plants {
 
 			let plantData = await this.plantsTasks.findAll({
 				attributes: [
-					[Sequelize.col('plants_tasks.assigned_to'), 'userId'],
-					[Sequelize.fn("CONCAT", Sequelize.col('usersTable2.first_name'), " ", Sequelize.col('usersTable2.last_name')), "userName"],
+					[Sequelize.col('plants_tasks.assigned_to'), 'value'],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.last_name'), "")), "label"]
 				],
 				include: [{
 					model: this.users,
@@ -1949,7 +1949,8 @@ class Plants {
 					[Sequelize.col('plants_task.status'), 'taskStatus'],
 					[Sequelize.col('plants_task.created_by'), 'taskCreatedBy'],
 					[Sequelize.col('plants_task.created_at'), 'taskCreatedAt'],
-					[Sequelize.col('plants_task.updated_by'), 'taskUpdatedAt']
+					[Sequelize.col('plants_task.updated_by'), 'taskUpdatedBy'],
+					[Sequelize.col('plants_task.updated_at'), 'taskUpdatedAt']
 				],
 				include: [{
 					model: this.plantsTasks,
@@ -2107,11 +2108,11 @@ class Plants {
 					date: dataSet.taskCreatedAt ? moment(dataSet.taskCreatedAt).format("x") : dataSet.taskCreatedAt,
 					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image ? userObj[dataSet.assignedTo].profile_image : null,
 				}
-
+				
 				data.lastUpdatedBy = {
-					label: userObj[dataSet.taskUpdatedAt] ? (userObj[dataSet.taskUpdatedAt].first_name) + (userObj[dataSet.taskUpdatedAt].last_name ? " " + userObj[dataSet.taskUpdatedAt].last_name : "") : null,
+					label: userObj[dataSet.taskUpdatedBy] ? (userObj[dataSet.taskUpdatedBy].first_name) + (userObj[dataSet.taskUpdatedBy].last_name ? " " + userObj[dataSet.taskUpdatedBy].last_name : "") : null,
 					date: dataSet.taskUpdatedAt ? moment(dataSet.taskUpdatedAt).format("x") : dataSet.taskUpdatedAt,
-					avatar: userObj[dataSet.taskUpdatedAt] && userObj[dataSet.taskUpdatedAt].profile_image ? userObj[dataSet.taskUpdatedAt].profile_image : null,
+					avatar: userObj[dataSet.taskUpdatedBy] && userObj[dataSet.taskUpdatedBy].profile_image ? userObj[dataSet.taskUpdatedBy].profile_image : null,
 				}
 
 				data.dueDate = {
