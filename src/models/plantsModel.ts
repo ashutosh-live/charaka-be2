@@ -1126,6 +1126,14 @@ class Plants {
 		return this.plants;
 	}
 
+	public getPlantsExtractionModel() {
+		return this.plantsExtraction;
+	}
+
+	public getPlantsFormsModel() {
+		return this.forms;
+	}
+
 	public getPlantsFunctionalitiesModel() {
 		return this.plantsFunctionalities;
 	}
@@ -3406,11 +3414,9 @@ class Plants {
 			const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
 			const queryCheck = keyword ? {
 				where: {
-					[Op.and]: [{
-						name: {
-							[Op.like]: `%${keyword}%`
-						}
-					}]
+					name: {
+						[Op.like]: `%${keyword}%`
+					}
 				},
 				include: [{
 					model: this.plantsImages,

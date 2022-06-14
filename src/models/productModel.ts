@@ -176,26 +176,32 @@ class productModel {
         this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id' });
         this.sharedProduct.belongsTo(userModel.getUserModel(), { foreignKey: 'shared_with' });
 
-        additivesModel.getAdditivesPlantsReplacementsModel().hasOne(plantsModel.getPlantsModel(), { foreignKey: 'id', as: 'plant', sourceKey: 'plant_id' });
-        plantsModel.getPlantsModel().belongsTo(additivesModel.getAdditivesPlantsReplacementsModel(), { foreignKey: 'plant_id' });
+        additivesModel.getAdditivesPlantsReplacementsModel().hasOne(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id', as: 'plantsExtractions' });
+        plantsModel.getPlantsExtractionModel().belongsTo(additivesModel.getAdditivesPlantsReplacementsModel(), { foreignKey: 'plant_extraction_id' });
 
-        plantsModel.getPlantsModel().hasMany(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'plant_id', as: 'plantsFunctionalities' });
-        plantsModel.getPlantsFunctionalitiesModel().belongsTo(plantsModel.getPlantsModel(), { foreignKey: 'id' });
+        // plantsModel.getPlantsModel().hasOne(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_combination_id', as: 'plantsExtractions', sourceKey: 'id' });
+        // plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsModel(), { foreignKey: 'id' });
 
-        plantsModel.getPlantsFunctionalitiesModel().hasMany(functionalityModel.getFunctionalitiesModel(), { foreignKey: 'id', as: 'Functionalities', sourceKey: 'functionality_id' });
-        functionalityModel.getFunctionalitiesModel().belongsTo(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'functionality_id' });
+        // plantsModel.getPlantsExtractionModel().hasMany(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'plant_id', as: 'plantsFunctionalities', sourceKey: 'plant_combination_id' });
+        // plantsModel.getPlantsFunctionalitiesModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_combination_id' });
 
-        plantsModel.getPlantsFunctionalitiesModel().hasMany(plantsModel.getPlantsPartsModel(), { foreignKey: 'id', as: 'plantsParts', sourceKey: 'plant_part_id' });
-        plantsModel.getPlantsPartsModel().belongsTo(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'plant_part_id' });
+        // plantsModel.getPlantsFunctionalitiesModel().hasMany(functionalityModel.getFunctionalitiesModel(), { foreignKey: 'id', as: 'Functionalities', sourceKey: 'functionality_id' });
+        // functionalityModel.getFunctionalitiesModel().belongsTo(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'functionality_id' });
 
-        plantsModel.getPlantsFunctionalitiesModel().hasOne(plantsModel.getPlantsNutrionalModel(), { foreignKey: 'plant_id', sourceKey: 'plant_id', as: 'plantsNutrionalProperties' });
-        plantsModel.getPlantsNutrionalModel().belongsTo(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'plant_id' });
+        // plantsModel.getPlantsFunctionalitiesModel().hasMany(plantsModel.getPlantsPartsModel(), { foreignKey: 'id', as: 'plants_parts', sourceKey: 'plant_part_id' });
+        // plantsModel.getPlantsPartsModel().belongsTo(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'plant_part_id' });
 
-        plantsModel.getPlantsFunctionalitiesModel().hasOne(plantsModel.getPlantsPhysicoModel(), { foreignKey: 'plant_id', sourceKey: 'plant_id', as: 'plantsPhysicochemicalProperties' });
-        plantsModel.getPlantsPhysicoModel().belongsTo(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'plant_id' });
+        //plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsFormsModel(), { foreignKey: 'id', sourceKey: 'form_id', as: 'plantForms' });
+        //plantsModel.getPlantsFormsModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'form_id', targetKey: 'id' });
 
-        plantsModel.getPlantsFunctionalitiesModel().hasOne(plantsModel.getPlantsOrganolepticModel(), { foreignKey: 'plant_id', sourceKey: 'plant_id', as: 'plantsOrganolepticSensoryProperties' });
-        plantsModel.getPlantsOrganolepticModel().belongsTo(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'plant_id' });
+        // plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsNutrionalModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'plant_combination_id', as: 'plantsNutrionalProperties' });
+        // plantsModel.getPlantsNutrionalModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_combination_id' });
+
+        // plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsPhysicoModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'plant_combination_id', as: 'plantsPhysicochemicalProperties' });
+        // plantsModel.getPlantsPhysicoModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_combination_id' });
+
+        // plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsOrganolepticModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'plant_combination_id', as: 'plantsOrganolepticSensoryProperties' });
+        // plantsModel.getPlantsOrganolepticModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_combination_id' });
 
     }
 
@@ -758,68 +764,91 @@ class productModel {
                 attributes: [],
                 include: [
                     {
-                        model: plantsModel.getPlantsModel(),
-                        as: 'plant',
-                        attributes: [
-                            ['id', 'plant_id'],
-                            ['name', 'plant_name']
-                        ],
+                        // model: plantsModel.getPlantsModel(),
+                        // as: 'plant',
+                        // attributes: [
+                        //     ['id', 'plant_id'],
+                        //     ['name', 'plant_name']
+                        // ],
+                        // required: false,
+                        // include: [
+                        // {
+                        model: plantsModel.getPlantsExtractionModel(),
+                        as: 'plantsExtractions',
+                        attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
+                        where: {
+                            status: 1
+                        },
                         required: false,
-                        include: [{
-                            model: plantsModel.getPlantsFunctionalitiesModel(),
-                            as: 'plantsFunctionalities',
-                            attributes: ['plant_part_id', 'functionality_id'],
-                            required: false,
-                            where: {
-                                status: 1,
-                                functionality_id: {
-                                    [Op.in]: functionalitiesId
-                                }
-                            },
-                            include: [{
-                                model: functionalityModel.getFunctionalitiesModel(),
-                                as: 'Functionalities',
-                                attributes: [
-                                    ['name', 'plant_functionality']
-                                ],
-                            },
-                            {
-                                model: plantsModel.getPlantsPartsModel(),
-                                as: 'plantsParts',
-                                attributes: [
-                                    ['name', 'plants_part_name']
-                                ],
-                                where: {
-                                    status: 1
-                                },
-                                required: false
-                            },
-                            {
-                                model: plantsModel.getPlantsNutrionalModel(),
-                                as: 'plantsNutrionalProperties',
-                                attributes: ['calories', 'proteins', 'net_carbohydrates', 'free_sugars', 'sodium', 'total_fats', 'saturated_fats', 'mono_insaturated_fats', 'poly_insaturated_fats', 'trans_fats', 'cholesterol', 'total_fiber', 'soluble_fiber', 'insoluble_fiber', 'vitamins', 'minerals'],
-                                required: false
-                            },
-                            {
-                                model: plantsModel.getPlantsPhysicoModel(),
-                                as: 'plantsPhysicochemicalProperties',
-                                attributes: ['melting_freezing_point', 'boiling_point', 'pka', 'ph_maximum_concentration', 'ec', 'moisture', 'coefficent_of_expansion', 'porosity', 'density', 'flammability', 'thermal_stability', 'viscosity', 'gelification_emulsification', 'crystallization', 'adhesive_strength', 'cohesive_strength', 'leavening_power', 'mic_mlc_microbial', 'oxidation', 'compressive_strength', 'tensile_strength', 'shear_resistance', 'impact', 'others'],
-                                required: false
-                            },
-                            {
-                                model: plantsModel.getPlantsOrganolepticModel(),
-                                as: 'plantsOrganolepticSensoryProperties',
-                                attributes: ['form_shape_size', 'taste_purge_trap', 'juiciness', 'greasiness', 'texture', 'hardness', 'plasticity', 'elasticity', 'smell', 'sound', 'color_appearance'],
-                                required: false
-                            }
-                            ]
-                        }],
-                    }],
+                        // include: [
+                        // {
+                        //     model: plantsModel.getPlantsFunctionalitiesModel(),
+                        //     as: 'plantsFunctionalities',
+                        //     attributes: ['plant_part_id', 'functionality_id'],
+                        //     required: false,
+                        //     where: {
+                        //         status: 1,
+                        //         functionality_id: {
+                        //             [Op.in]: functionalitiesId
+                        //         }
+                        //     },
+                        //     include: [{
+                        //         model: functionalityModel.getFunctionalitiesModel(),
+                        //         as: 'Functionalities',
+                        //         attributes: [
+                        //             ['name', 'plant_functionality']
+                        //         ],
+                        //     },
+                        //         {
+                        //             model: plantsModel.getPlantsPartsModel(),
+                        //             as: 'plants_parts',
+                        //             attributes: [
+                        //                 ['name', 'plants_part_name']
+                        //             ],
+                        //             where: {
+                        //                 status: 1
+                        //             },
+                        //             required: false
+                        //         }],
+                        // },
+                        // {
+                        //     model: plantsModel.getPlantsNutrionalModel(),
+                        //     as: 'plantsNutrionalProperties',
+                        //     attributes: ['calories', 'proteins', 'net_carbohydrates', 'free_sugars', 'sodium', 'total_fats', 'saturated_fats', 'mono_insaturated_fats', 'poly_insaturated_fats', 'trans_fats', 'cholesterol', 'total_fiber', 'soluble_fiber', 'insoluble_fiber', 'vitamins', 'minerals'],
+                        //     required: false
+                        // },
+                        // {
+                        //     model: plantsModel.getPlantsPhysicoModel(),
+                        //     as: 'plantsPhysicochemicalProperties',
+                        //     attributes: ['melting_freezing_point', 'boiling_point', 'pka', 'ph_maximum_concentration', 'ec', 'moisture', 'coefficent_of_expansion', 'porosity', 'density', 'flammability', 'thermal_stability', 'viscosity', 'gelification_emulsification', 'crystallization', 'adhesive_strength', 'cohesive_strength', 'leavening_power', 'mic_mlc_microbial', 'oxidation', 'compressive_strength', 'tensile_strength', 'shear_resistance', 'impact', 'others'],
+                        //     required: false
+                        // },
+                        // {
+                        //     model: plantsModel.getPlantsOrganolepticModel(),
+                        //     as: 'plantsOrganolepticSensoryProperties',
+                        //     attributes: ['form_shape_size', 'taste_purge_trap', 'juiciness', 'greasiness', 'texture', 'hardness', 'plasticity', 'elasticity', 'smell', 'sound', 'color_appearance'],
+                        //     required: false
+
+                        // },
+                        // {
+                        //     model: plantsModel.getPlantsFormsModel(),
+                        //     as: 'plantForms',
+                        //     attributes: ['id', 'name', 'status'],
+                        //     where: {
+                        //         status: 1
+                        //     },
+                        //     required: false
+                        // }
+                        // ]
+                    },
+                ],
+                    // }],
                 distinct: true,
                 order: ["combination_group_id"]
             });
             return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0031")
         } catch (error) {
+            console.log(error, "CHECK")
             return callback(true, null, "GEN0004");
         }
     }

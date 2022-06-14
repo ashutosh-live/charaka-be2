@@ -270,6 +270,7 @@ class ProductsController {
     public deleteProduct(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -470,6 +471,7 @@ class ProductsController {
     public productDetail(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -747,6 +749,7 @@ class ProductsController {
     public updateProductAdditive(): any {
         return [
             authenticateJWT,
+            this.productsValidation.updateProductAdditive(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -807,6 +810,7 @@ class ProductsController {
     public deleteProductAdditive(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -974,6 +978,7 @@ class ProductsController {
     public addShareProduct(): any {
         return [
             authenticateJWT,
+            this.productsValidation.addShareProduct(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -1071,7 +1076,7 @@ class ProductsController {
     public listEmailsProductAlreadyShareWith(): any {
         return [
             authenticateJWT,
-
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -1129,6 +1134,7 @@ class ProductsController {
     public RevokeEmailProductAlreadyShareWith(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -1191,6 +1197,7 @@ class ProductsController {
     public productSearchReplacements(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productSearchReplacements(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);

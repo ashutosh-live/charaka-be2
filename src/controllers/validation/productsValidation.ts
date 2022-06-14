@@ -1,11 +1,6 @@
-import { body,check }  from  "express-validator";
-import foodCategoryModel from  "../../models/foodCategoryModel";
+import { body, check } from "express-validator";
 import productModel from  "../../models/productModel";
 import responseCode from '../../helpers/response';
-import userModel from  "../../models/userModel";
-import researchStagesModel from  "../../models/researchStagesModel";
-import regionModel from '../../models/regionModel';
-import functionalityModel from '../../models/functionalityModel';
 import productCategoryModel from '../../models/productCategoryModel';
 
 class AddProduct {
@@ -54,11 +49,11 @@ class AddProduct {
 
     public productIdValidation(){
 		return [
-			check('productId').isNumeric().trim().withMessage("Product Id Should be numaric.").custom((value) => {
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					productModel.productIsExist(value,function(error,data){							
 							if (error) {
-								reject(responseCode['VAL0004'].msg);
+                                reject(responseCode['PRODUCT0007'].msg);
 							}else{
 								resolve(false);
 							}
@@ -70,10 +65,49 @@ class AddProduct {
     public addProductAdditives() {
         return [
             body("addIngredient").notEmpty().isString().withMessage("Add Ingredient must be a non empty string"),
-            body("ingredients").notEmpty().isString().withMessage("Ingredients must be a non empty array of strings."),
+            body("ingredients").isArray().notEmpty().isString().withMessage("Ingredients must be a non empty array of strings."),
             //Sanitize Fields
             body("addIngredient").escape(),
             body("ingredients").escape()
+        ]
+    }
+    public updateProductAdditive() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    productModel.productIsExist(value, function (error, data) {
+                        if (error) {
+                            reject(responseCode['PRODUCT0007'].msg);
+                        } else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            check('productAdditiveId').isNumeric().trim().withMessage("Product Additive Id Should be numeric."),
+            body("additive_name").notEmpty().isString().withMessage("Additive Name must be a non empty string"),
+        ]
+    }
+    public addShareProduct() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    productModel.productIsExist(value, function (error, data) {
+                        if (error) {
+                            reject(responseCode['PRODUCT0007'].msg);
+                        } else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            body("[]").isArray().notEmpty().withMessage("body must be a non empty array of strings.").isEmail().withMessage("body must have a valid email address."),
+        ]
+    }
+    public productSearchReplacements() {
+        return [
+            body("additivesId").isArray().notEmpty().isNumeric().withMessage("AdditivesId must be a non empty array of integers."),
+            body("functionalitiesId").isArray().notEmpty().isNumeric().withMessage("FunctionalitiesId must be a non empty array of integers."),
         ]
     }
 }
