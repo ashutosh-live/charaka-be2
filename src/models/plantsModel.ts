@@ -1204,6 +1204,14 @@ class Plants {
 		return this.plantsOrganoleptic;
 	}
 
+	public getPlantsImagesModel() {
+		return this.plantsImages;
+	}
+
+	public getPlantsAyurvedasModel() {
+		return this.plantsAyurveda;
+	}
+
 
 	public async addPlants(plantSet: AddPlant, callback: Function): Promise<any> {
 		try {

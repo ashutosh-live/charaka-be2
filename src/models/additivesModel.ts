@@ -560,7 +560,7 @@ class Additives {
 			plant_id: {
 				type: DataTypes.INTEGER,
 			},
-			combination_group_id: {
+			plant_extraction_id: {
 				type: DataTypes.INTEGER,
 			},
 			created_at: {
