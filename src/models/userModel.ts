@@ -431,9 +431,7 @@ class UserModel {
 			if (userAlreadyExist === null) {
 				let userSet: { [k: string]: any } = {};
 				userSet.user_id = userData.userId;
-				if (userData.phone) {
-					userSet.phone = userData.phone;
-				}
+				userSet.phone = userData.phone;
 				if (userData.address) {
 					userSet.address = userData.address;
 				}
@@ -446,9 +444,7 @@ class UserModel {
 				await this.usersProfiles.create(userSet);
 			} else {
 				let userSet: { [k: string]: any } = {};
-				if (userData.phone) {
-					userSet.phone = userData.phone;
-				}
+				userSet.phone = userData.phone;
 				if (userData.address) {
 					userSet.address = userData.address;
 				}

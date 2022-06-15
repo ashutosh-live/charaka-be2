@@ -129,7 +129,7 @@ class AuthValidation {
 		return [
 			body("firstName").optional().matches(/^[a-zA-Z ]{1,20}$/).trim().withMessage("First name has not empty and non-alphanumeric characters."),
 			body("lastName").optional().matches(/^[a-zA-Z ]{1,20}$/).trim().withMessage("Last name has not empty and non-alphanumeric characters."),
-			body("phone").optional().isLength({ min: 5, max:13 }).isNumeric().trim().withMessage("Phone number should be numeric."),
+			body("phone").optional({ checkFalsy: true }).isLength({ min: 5, max: 13 }).withMessage("Phone number length should be 5 to 13 digits.").isNumeric().trim().withMessage("Phone number should be numeric."),
 			body("address").optional().isLength({ min: 5, max:250 }).trim().withMessage("Address length should be more than 5 character and less than 250 character."),
 			body("firstName").escape(),
 			body("lastName").escape(),
