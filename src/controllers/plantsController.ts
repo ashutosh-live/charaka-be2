@@ -710,9 +710,6 @@ class PlantsController {
      *           type: array
      *           items:
      *             type: object
-     *             required:
-     *               - plantId
-     *               - statusId
      *             properties:
      *               plantId:
      *                 type: number
