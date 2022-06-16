@@ -173,7 +173,7 @@ class productModel {
 
         this.product.belongsTo(userModel.getUserModel(), { foreignKey: 'user_id', as: 'product_users' });
 
-        this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id' });
+        this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id', as: 'userProducts' });
         this.sharedProduct.belongsTo(userModel.getUserModel(), { foreignKey: 'shared_with' });
 
         additivesModel.getAdditivesPlantsReplacementsModel().hasOne(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id', as: 'plantsExtractions', sourceKey: 'plant_extraction_id' });
@@ -309,6 +309,7 @@ class productModel {
                     required: false
                 }],
                 distinct: true,
+                order: [['product_photos', 'default_image', 'DESC']],
                 limit, offset
             } : {
                 where: {
@@ -324,6 +325,7 @@ class productModel {
                     required: false
                 }],
                 distinct: true,
+                order: [['product_photos', 'default_image', 'DESC']],
                 limit, offset
             };
             let productsData = await this.product.findAndCountAll(queryCheck);
@@ -359,7 +361,6 @@ class productModel {
                 });
             }
         } catch (error) {
-            console.log(error);
             return callback(true, null, "GEN0004");
         }
     }
@@ -437,7 +438,8 @@ class productModel {
                             status: 1
                         }
                     }
-                ]
+                ],
+                order: [['product_photos', 'default_image', 'DESC']]
             });
             check = !productData;
             productData = JSON.parse(JSON.stringify(productData));
@@ -704,12 +706,14 @@ class productModel {
                 },
                 include: [{
                     model: this.product,
+                    as: 'userProducts',
                     where: { status: 1 },
                     required: false,
                     include: [
                         {
                             model: userModel.getUserModel(),
                             as: 'product_users',
+                            required: false,
                             attributes: [
                                 ["id", "id"],
                                 ["email", "email"],
@@ -719,9 +723,14 @@ class productModel {
                         },
                         {
                             model: this.productPhoto,
-                            as: 'product_photos'
+                            as: 'product_photos',
+                            required: false,
+                            where: {
+                                status: 1
+                            }
                         }]
-                }]
+                }],
+                order: [['userProducts', 'product_photos', 'default_image', 'DESC']]
             });
             sharedProductsData = JSON.parse(JSON.stringify(sharedProductsData));
             return callback(false, sharedProductsData, "PRODUCT0028")
@@ -882,8 +891,13 @@ class productModel {
                 },
                 include: [{
                     model: this.productPhoto,
-                    as: 'product_photos'
-                }]
+                    as: 'product_photos',
+                    required: false,
+                    where: {
+                        status: 1
+                    }
+                }],
+                order: [['product_photos', 'default_image', 'DESC']]
             });
             popularProductsData = JSON.parse(JSON.stringify(popularProductsData));
             return callback(false, popularProductsData, "PRODUCT0031")
@@ -891,6 +905,5 @@ class productModel {
             return callback(true, null, "GEN0004");
         }
     }
-
 }
 export default new productModel();
