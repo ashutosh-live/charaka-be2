@@ -276,7 +276,10 @@ class productModel {
                     required: false
                 }],
                 distinct: true,
-                order: [['product_photos', 'default_image', 'DESC']],
+                order: [
+                    ["id", "DESC"],
+                    ['product_photos', 'default_image', 'DESC']
+                ],
                 limit, offset
             } : {
                 where: {
@@ -292,7 +295,10 @@ class productModel {
                         required: false
                     }],
                     distinct: true,
-                    order: [['product_photos', 'default_image', 'DESC']],
+                    order: [
+                        ["id", "DESC"],
+                        ['product_photos', 'default_image', 'DESC']
+                    ],
                     limit, offset
             };
             let productsData = await this.product.findAndCountAll(queryCheck);
@@ -697,7 +703,10 @@ class productModel {
                             }
                         }]
                 }],
-                order: [['userProducts', 'product_photos', 'default_image', 'DESC']]
+                order: [
+                    ["id", "DESC"],
+                    ['userProducts', 'product_photos', 'default_image', 'DESC']
+                ]
             });
             sharedProductsData = JSON.parse(JSON.stringify(sharedProductsData));
             return callback(false, sharedProductsData, "PRODUCT0028")
@@ -719,7 +728,8 @@ class productModel {
                     model: userModel.getUserModel(),
                     where: { status: 1 },
                     required: false
-                }
+                },
+                order: [["id", "DESC"]]
             });
             ProductAlreadySharedWithEmailsData = JSON.parse(JSON.stringify(ProductAlreadySharedWithEmailsData));
 
@@ -753,7 +763,7 @@ class productModel {
                             status: 1
                         }
                     }],
-                    order: [['product_photos', 'default_image', 'DESC']]
+                    order: [["id", "DESC"], ['product_photos', 'default_image', 'DESC']]
                 });
                 popularProductsData = JSON.parse(JSON.stringify(popularProductsData));
                 return callback(false, popularProductsData, "PRODUCT0031")

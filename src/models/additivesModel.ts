@@ -1917,12 +1917,12 @@ class Additives {
 					}
 				},
 				order: [
-					["created_at", "DESC"]
+					["id", "DESC"]
 				],
 				limit, offset
 			} : {
 				order: [
-					["created_at", "DESC"]
+					["id", "DESC"]
 					],
 				limit, offset
 			};

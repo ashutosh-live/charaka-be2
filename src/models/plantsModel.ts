@@ -3504,7 +3504,7 @@ class Plants {
 					required: false
 				}],
 				order: [
-					["created_at", "DESC"]
+					["id", "DESC"]
 				],
 				distinct: true,
 				limit, offset
@@ -3532,7 +3532,7 @@ class Plants {
 					required: false
 				}],
 				order: [
-					["created_at", "DESC"]
+					["id", "DESC"]
 				],
 				distinct: true,
 				limit, offset
