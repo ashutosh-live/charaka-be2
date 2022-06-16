@@ -8,74 +8,74 @@ const responseCode = {
     },
     'GEN0001': {
         code: 'GEN0001',
-        msg: "Inavlid Api call"
+        msg: "Invalid API call"
     },
     'GEN0002': {
         code: 'GEN0002',
-        msg: "Invalid Or unauthorized User"
+        msg: "Invalid or unauthorised user"
     },
     'GEN0003': {
         code: 'GEN0002',
-        msg: 'Validation Error.'
+        msg: 'Validation error'
     },
     'GEN0004': {
         code: 'GEN0004',
-        msg: 'Something went wrong!'
+        msg: 'Something went wrong'
     },
     'GEN0005': {
         code: 'GEN0005',
-        msg: 'Unauthorized access'
+        msg: 'Unauthorised access'
     },
     'GEN0006': {
         code: 'GEN0006',
-        msg: 'Data Updated successfully'
+        msg: 'Data updated successfully'
     },
     'GEN0007': {
         code: 'GEN0007',
-        msg: 'Action Failed.'
+        msg: 'Action failed'
     },
     'GEN0008': {
         code: 'GEN0008',
-        msg: 'List of data display Successfully.'
+        msg: 'List of data displayed successfully'
     },
     'GEN0009': {
         code: 'GEN0009',
-        msg: 'Record Not Found.'
+        msg: 'Record not found'
     },
 
 
     // validation error code
     'VAL0001': {
         code: 'VAL0001',
-        msg: 'E-mail already in use'
+        msg: 'Email already in use'
     },
     'VAL0002': {
         code: 'VAL0002',
-        msg: 'Current and New Password should not be same.'
+        msg: 'Current and New Password should not be same'
     },
     'VAL0003': {
         code: 'VAL0003',
-        msg: 'New and Confirm Password should be same.'
+        msg: 'New and Confirm Password should be same'
     },
     'VAL0004': {
         code: 'VAL0004',
-        msg: 'Invalid User.'
+        msg: 'Invalid user'
     },
     'VAL0005': {
         code: 'VAL0005',
-        msg: 'Invalid current password!'
+        msg: 'Invalid current password'
     },
     'VAL0006': {
         code: 'VAL0006',
-        msg: 'User Profile is not activated!'
+        msg: 'User profile is not activated'
     },
     'VAL0007': {
         code: 'VAL0007',
-        msg: 'Invalid Food category!'
+        msg: 'Invalid food category'
     },
     'VAL0008': {
         code: 'VAL0008',
-        msg: 'Invalid Source Id!'
+        msg: 'Invalid source id'
     },
 
 
@@ -83,420 +83,420 @@ const responseCode = {
     // auth error code
     'AUTH0001': {
         code: 'AUTH0001',
-        msg: 'User Created Successfully.'
+        msg: 'User created successfully'
     },
     'AUTH0002': {
         code: 'AUTH0002',
-        msg: 'Failed To Create User.'
+        msg: 'Failed to create user'
     },
     'AUTH0003': {
         code: 'AUTH0003',
-        msg: 'Invalid role id.'
+        msg: 'Invalid role id'
     },
     'AUTH0004': {
         code: 'AUTH0004',
-        msg: 'Role already assign to this user.'
+        msg: 'Role already assigned to this user'
     },
     'AUTH0005': {
         code: 'AUTH0005',
-        msg: 'Invalid Login Id.'
+        msg: 'Invalid login id'
     },
     'AUTH0006': {
         code: 'AUTH0006',
-        msg: 'Invalid Password.'
+        msg: 'Invalid password'
     },
     'AUTH0007': {
         code: 'AUTH0007',
-        msg: 'Login Successfully.'
+        msg: 'Login successfully'
     },
     'AUTH0008': {
         code: 'AUTH0008',
-        msg: 'Invalid Email Id.'
+        msg: 'Invalid Email id'
     },
     'AUTH0009': {
         code: 'AUTH0009',
-        msg: 'Password Updated Successfully.'
+        msg: 'Password updated successfully'
     },
     'AUTH0010': {
         code: 'AUTH0010',
-        msg: 'Profile Updated Successfully.'
+        msg: 'Profile updated successfully'
     },
     'AUTH0011': {
         code: 'AUTH0011',
-        msg: 'Status Updated Successfully.'
+        msg: 'Status updated successfully'
     },
     'AUTH0012': {
         code: 'AUTH0012',
-        msg: 'User Deleted Successfully.'
+        msg: 'User deleted successfully'
     },
     'AUTH0013': {
         code: 'AUTH0013',
-        msg: 'Get User detail Successfully.'
+        msg: 'Get user detail successfully'
     },
     'AUTH0014': {
         code: 'AUTH0014',
-        msg: 'Get User List Successfully.'
+        msg: 'Get user list successfully'
     },
     'AUTH0015': {
         code: 'AUTH0015',
-        msg: 'OTP verified Successfully.'
+        msg: 'OTP verified successfully'
     },
     'AUTH0016': {
         code: 'AUTH0016',
-        msg: 'OTP sent Successfully.'
+        msg: 'OTP sent successfully'
     },
     'AUTH0017': {
         code: 'AUTH0017',
-        msg: 'Invalid/expired OTP.'
+        msg: 'Invalid/Expired OTP'
     },
     'AUTH0018': {
         code: 'AUTH0018',
-        msg: 'Error occured while generating OTP.'
+        msg: 'Error occurred while generating OTP'
     },
     'AUTH0019': {
         code: 'AUTH0019',
-        msg: 'Email Sent Successfully.'
+        msg: 'Email sent successfully'
     },
 
     // Plant error code
     'PLANT0001': {
         code: 'PLANT0001',
-        msg: 'Plant save Successfully.'
+        msg: 'Plant saved successfully'
     },
     'PLANT0002': {
         code: 'PLANT0002',
-        msg: 'Action Failed.'
+        msg: 'Action failed'
     },
     'PLANT0003': {
         code: 'PLANT0003',
-        msg: 'Plant updated successfully.'
+        msg: 'Plant updated successfully'
     },
     'PLANT0004': {
         code: 'PLANT0004',
-        msg: 'Get Plant Detail successfully.'
+        msg: 'Get plant detail successfully'
     },
     'PLANT0005': {
         code: 'PLANT0005',
-        msg: 'Plant list display Successfully.'
+        msg: 'Plant list displayed successfully'
     },
     'PLANT0006': {
         code: 'PLANT0006',
-        msg: 'Plant Tasks updated successfully.'
+        msg: 'Plant tasks updated successfully'
     },
     'PLANT0007': {
         code: 'PLANT0007',
-        msg: 'Invalid plant Id.'
+        msg: 'Invalid plant Id'
     },
     'PLANT0008': {
         code: 'PLANT0008',
-        msg: 'Invalid stage Id.'
+        msg: 'Invalid stage Id'
     },
     'PLANT0009': {
         code: 'PLANT0009',
-        msg: 'Plant task deleted successfully.'
+        msg: 'Plant task deleted successfully'
     },
     'PLANT0010': {
         code: 'PLANT0010',
-        msg: 'Plant functionalities save Successfully.'
+        msg: 'Plant functionalities saved successfully'
     },
     'PLANT0011': {
         code: 'PLANT0011',
-        msg: 'Invalid Functionality.'
+        msg: 'Invalid functionality'
     },
     'PLANT0012': {
         code: 'PLANT0012',
-        msg: 'Plant functionalities updated Successfully.'
+        msg: 'Plant functionalities updated successfully'
     },
     'PLANT0013': {
         code: 'PLANT0013',
-        msg: 'Plant functionalities list display Successfully.'
+        msg: 'Plant functionalities list displayed successfully'
     },
     'PLANT0014': {
         code: 'PLANT0014',
-        msg: 'Plant functionalities detail display Successfully.'
+        msg: 'Plant functionalities detail displayed successfully'
     },
     'PLANT0015': {
         code: 'PLANT0015',
-        msg: 'Plant functionalities Delete Successfully.'
+        msg: 'Plant functionalities deleted successfully'
     },
     'PLANT0016': {
         code: 'PLANT0016',
-        msg: 'Plant images uploaded Successfully.'
+        msg: 'Plant images uploaded successfully'
     },
     'PLANT0017': {
         code: 'PLANT0017',
-        msg: 'invalid image upload.'
+        msg: 'Invalid image upload'
     },
     'PLANT0018': {
         code: 'PLANT0018',
-        msg: 'Error occured while uploading file.'
+        msg: 'Error occurred while uploading file'
     },
     'PLANT0019': {
         code: 'PLANT0019',
-        msg: 'Plant image Deleted Successfully.'
+        msg: 'Plant image deleted successfully'
     },
     'PLANT0020': {
         code: 'PLANT0020',
-        msg: 'plants images list display Successfully.'
+        msg: 'Plants images list displayed successfully'
     },
     'PLANT0021': {
         code: 'PLANT0021',
-        msg: 'plants images detail display Successfully.'
+        msg: 'Plants images detail displayed successfully'
     },
     'PLANT0022': {
         code: 'PLANT0022',
-        msg: 'plants physico detail display Successfully.'
+        msg: 'Plants physico detail displayed successfully'
     },
     'PLANT0023': {
         code: 'PLANT0023',
-        msg: 'plants nutrional information detail display Successfully.'
+        msg: 'Plants nutritional information detail displayed successfully'
     },
     'PLANT0024': {
         code: 'PLANT0024',
-        msg: 'plants organoleptic detail display Successfully.'
+        msg: 'Plants organoleptic detail displayed successfully'
     },
     'PLANT0025': {
         code: 'PLANT0025',
-        msg: 'Plant product categories save Successfully.'
+        msg: 'Plants product categories saved  successfully'
     },
     'PLANT0026': {
         code: 'PLANT0026',
-        msg: 'Invalid product category Id.'
+        msg: 'Invalid product category id'
     },
     'PLANT0027': {
         code: 'PLANT0027',
-        msg: 'plants product categories display Successfully.'
+        msg: 'Plants product categories displayed successfully'
     },
     'PLANT0028': {
         code: 'PLANT0028',
-        msg: 'Plant product categories Delete Successfully.'
+        msg: 'Plant product categories deleted successfully'
     },
     'PLANT0029': {
         code: 'PLANT0029',
-        msg: 'Plant food categories save Successfully.'
+        msg: 'Plant food categories saved successfully'
     },
     'PLANT0030': {
         code: 'PLANT0030',
-        msg: 'Plant food categories display Successfully.'
+        msg: 'Plant food categories displayed successfully'
     },
     'PLANT0031': {
         code: 'PLANT0031',
-        msg: 'Plant food categories Delete Successfully.'
+        msg: 'Plant food categories deleted successfully'
     },
     'PLANT0032': {
         code: 'PLANT0032',
-        msg: 'Invalid Plant Parts Id.'
+        msg: 'Invalid plant parts id'
     },
     'PLANT0033': {
         code: 'PLANT0033',
-        msg: 'Plant Count display Successfully.'
+        msg: 'Plant count displayed successfully'
     },
     'PLANT0034': {
         code: 'PLANT0034',
-        msg: 'Plant source list display Successfully.'
+        msg: 'Plant source list displayed successfully'
     },
     'PLANT0035': {
         code: 'PLANT0035',
-        msg: 'Plant status list display Successfully.'
+        msg: 'Plant status list displayed successfully'
     },
     'PLANT0036': {
         code: 'PLANT0036',
-        msg: 'Assinged from list display Successfully.'
+        msg: 'Assigned from list displayed successfully'
     },
     'PLANT0037': {
         code: 'PLANT0037',
-        msg: 'Plants toxicology detail display Successfully.'
+        msg: 'Plants toxicology detail displayed successfully'
     },
     'PLANT0038': {
         code: 'PLANT0038',
-        msg: 'Plants sustainability detail display Successfully.'
+        msg: 'Plants sustainability detail displayed successfully'
     },
     'PLANT0039': {
         code: 'PLANT0039',
-        msg: 'Plants ayurveda detail display Successfully.'
+        msg: 'Plants ayurveda detail displayed successfully'
     },
     'PLANT0040': {
         code: 'PLANT0039',
-        msg: 'Filters list display Successfully.'
+        msg: 'Filters list displayed successfully'
     },
     'PLANT0041': {
         code: 'PLANT0041',
-        msg: 'Functionalities list display Successfully.'
+        msg: 'Functionalities list displayed successfully'
     },
     'PLANT0042': {
         code: 'PLANT0042',
-        msg: 'Set Default Plant Image Successfully.'
+        msg: 'Set default plant image successfully'
     },
     'PLANT0043': {
         code: 'PLANT0043',
-        msg: 'Invalid plant image Id.'
+        msg: 'Invalid plant image id.'
     },
     'PLANT0044': {
         code: 'PLANT0044',
-        msg: 'Plant extraction save Successfully.'
+        msg: 'Plant extraction saved successfully'
     },
     'PLANT0045': {
         code: 'PLANT0045',
-        msg: 'Invalid form Id.'
+        msg: 'Invalid form id'
     },
     'PLANT0046': {
         code: 'PLANT0046',
-        msg: 'Form list display Successfully.'
+        msg: 'Form list displayed successfully'
     },
     'PLANT0047': {
         code: 'PLANT0047',
-        msg: 'Plants Properties Display Successfully.'
+        msg: 'Plants properties displayed successfully'
     },
     'PLANT0048': {
         code: 'PLANT0048',
-        msg: 'Plants Parts list display Successfully.'
+        msg: 'Plants parts list displayed successfully'
     },
     'PLANT0049': {
         code: 'PLANT0048',
-        msg: 'Plants extraction list display Successfully.'
+        msg: 'Plants extraction list displayed successfully'
     },
     'PLANT0050': {
         code: 'PLANT0050',
-        msg: 'Plant extraction updated Successfully.'
+        msg: 'Plant extraction updated successfully'
     },
     'PLANT0051': {
         code: 'PLANT0051',
-        msg: 'Invalid Plant Extraction Id.'
+        msg: 'Invalid plant extraction id'
     },
     'PLANT0052': {
         code: 'PLANT0052',
-        msg: 'Plant status updated successfully.'
+        msg: 'Plant status updated successfully'
     },
     'PLANT0053': {
         code: 'PLANT0053',
-        msg: 'task should be created for this plant.'
+        msg: 'Task should be created for this plant'
     },
     'PLANT0054': {
         code: 'PLANT0054',
-        msg: 'task already completed.'
+        msg: 'Task already completed'
     },
 
 
 
     'ADTIVE0001': {
         code: 'ADTIVE0001',
-        msg: 'Additive save Successfully.'
+        msg: 'Additives saved successfully'
     },
     'ADTIVE0002': {
         code: 'ADTIVE0002',
-        msg: 'Additives updated Successfully.'
+        msg: 'Additives updated successfully'
     },
     'ADTIVE0003': {
         code: 'ADTIVE0003',
-        msg: 'Get additives detail Successfully.'
+        msg: 'Get additives detail successfully'
     },
     'ADTIVE0004': {
         code: 'ADTIVE0004',
-        msg: 'Get additives list Successfully.'
+        msg: 'Get additives list successfully'
     },
     'ADTIVE0005': {
         code: 'ADTIVE0005',
-        msg: 'Task save Successfully.'
+        msg: 'Task saved successfully'
     },
     'ADTIVE0006': {
         code: 'ADTIVE0006',
-        msg: 'Invalid status id.'
+        msg: 'Invalid status id'
     },
     'ADTIVE0007': {
         code: 'ADTIVE0007',
-        msg: 'Invalid additive id.'
+        msg: 'Invalid additive id'
     },
     'ADTIVE0008': {
         code: 'ADTIVE0008',
-        msg: 'Additive task detail Successfully.'
+        msg: 'Additives task detail successfully'
     },
     'ADTIVE0009': {
         code: 'ADTIVE0009',
-        msg: 'Additive Task Delete Successfully.'
+        msg: 'Additives task deleted successfully'
     },
     'ADTIVE0010': {
         code: 'ADTIVE0010',
-        msg: 'Additives region save Successfully.'
+        msg: 'Additives region saved successfully'
     },
     'ADTIVE0011': {
         code: 'ADTIVE0011',
-        msg: 'Additive resgions list display Successfully.'
+        msg: 'Additives region list displayed successfully'
     },
     'ADTIVE0012': {
         code: 'ADTIVE0012',
-        msg: 'Additive resgions detail display Successfully.'
+        msg: 'Additives region detail displayed successfully'
     },
     'ADTIVE0013': {
         code: 'ADTIVE0013',
-        msg: 'Additives functionalities save Successfully.'
+        msg: 'Additives functionalities saved successfully'
     },
     'ADTIVE0014': {
         code: 'ADTIVE0014',
-        msg: 'Additives functionalities updated Successfully.'
+        msg: 'Additives functionalities updated successfully'
     },
     'ADTIVE0015': {
         code: 'ADTIVE0015',
-        msg: 'Additives functionalities list display Successfully.'
+        msg: 'Additives functionalities list displayed successfully'
     },
     'ADTIVE0016': {
         code: 'ADTIVE0016',
-        msg: 'Additives functionalities details display Successfully.'
+        msg: 'Additives functionalities details displayed successfully'
     },
     'ADTIVE0017': {
         code: 'ADTIVE0017',
-        msg: 'Additives functionalities deleted Successfully.'
+        msg: 'Additives functionalities deleted successfully'
     },
     'ADTIVE0018': {
         code: 'ADTIVE0018',
-        msg: 'Additives physico detail display Successfully.'
+        msg: 'Additives physico detail displayed successfully'
     },
     'ADTIVE0019': {
         code: 'ADTIVE0019',
-        msg: 'Additive organoleptic detail display Successfully.'
+        msg: 'Additives organoleptic detail displayed successfully'
     },
     'ADTIVE0020': {
         code: 'ADTIVE0020',
-        msg: 'Additive product categories save Successfully.'
+        msg: 'Additives product categories saved successfully'
     },
     'ADTIVE0021': {
         code: 'ADTIVE0021',
-        msg: 'Additives product categories display Successfully.'
+        msg: 'Additives product categories displayed successfully'
     },
     'ADTIVE0022': {
         code: 'ADTIVE0022',
-        msg: 'Additive product categories Delete Successfully.'
+        msg: 'Additives product categories deleted successfully'
     },
     'ADTIVE0023': {
         code: 'ADTIVE0023',
-        msg: 'Additive food categories save Successfully.'
+        msg: 'Additives food categories saved successfully'
     },
     'ADTIVE0024': {
         code: 'ADTIVE0024',
-        msg: 'Additive food categories display Successfully.'
+        msg: 'Additives food categories displayed successfully'
     },
     'ADTIVE0025': {
         code: 'ADTIVE0025',
-        msg: 'Additive food categories Delete Successfully.'
+        msg: 'Additive food categories deleted successfully'
     },
     'ADTIVE0026': {
         code: 'ADTIVE0026',
-        msg: 'Get additives count Successfully.'
+        msg: 'Get additives count successfully'
     },
     'ADTIVE0027': {
         code: 'ADTIVE0027',
-        msg: 'Additives status list display Successfully.'
+        msg: 'Additives status list displayed successfully'
     },
     'ADTIVE0028': {
         code: 'ADTIVE0028',
-        msg: 'Additive replacement save Successfully.'
+        msg: 'Additives replacement saved successfully'
     },
     'ADTIVE0029': {
         code: 'ADTIVE0029',
-        msg: 'Additive replacements Delete Successfully.'
+        msg: 'Additives replacement deleted successfully'
     },
     'ADTIVE0030': {
         code: 'ADTIVE0030',
-        msg: 'Additive replacement regions save Successfully.'
+        msg: 'Additives replacement region saved successfully'
     },
     'ADTIVE0031': {
         code: 'ADTIVE0031',
@@ -504,154 +504,158 @@ const responseCode = {
     },
     'ADTIVE0032': {
         code: 'ADTIVE0032',
-        msg: 'Additives replacement regions detail display Successfully.'
+        msg: 'Additives replacement region detail displayed successfully'
     },
     'ADTIVE0033': {
         code: 'ADTIVE0033',
-        msg: 'Additive replacements regions Delete Successfully.'
+        msg: 'Additives replacement region deleted successfully'
     },
     'ADTIVE0034': {
         code: 'ADTIVE0034',
-        msg: 'Filters list display Successfully.'
+        msg: 'Filters list displayed successfully'
     },
 
 
     'REGION0001': {
         code: 'REGION0001',
-        msg: 'Invalid Region Id.'
+        msg: 'Invalid region id'
     },
     'REGION0002': {
         code: 'REGION0002',
-        msg: 'Plants Region save successfully.'
+        msg: 'Plants region saved successfully'
     },
     'REGION0003': {
         code: 'REGION0003',
-        msg: 'Plant resgions list display Successfully.'
+        msg: 'Plants region list displayed successfully'
     },
     'REGION0004': {
         code: 'REGION0004',
-        msg: 'Plant resgions details display Successfully.'
+        msg: 'Plants region details displayed successfully'
     },
 
     //   
     'PRODUCT0001': {
         code: 'PRODUCT0001',
-        msg: 'User product saved successfully.'
+        msg: 'User product saved successfully'
     },
     'PRODUCT0002': {
         code: 'PRODUCT0002',
-        msg: 'Could not save product details.'
+        msg: 'Could not save product details'
     },
     'PRODUCT0003': {
         code: 'PRODUCT0003',
-        msg: 'You already have product with this name, please choose different one.'
+        msg: 'You already have product with this name, please choose different one'
     },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
-        msg: 'Invalid product Id.'
+        msg: 'Invalid product id'
     },
     'PRODUCT0008': {
         code: 'PRODUCT0008',
-        msg: 'Product images uploaded Successfully.'
+        msg: 'Product images uploaded successfully'
     },
     'PRODUCT0009': {
         code: 'PRODUCT0009',
-        msg: 'Action failed.'
+        msg: 'Action failed'
     },
     'PRODUCT0010': {
         code: 'PRODUCT0010',
-        msg: 'Error occured while uploading file.'
+        msg: 'Error occurred while uploading file'
     },
     'PRODUCT0011': {
         code: 'PRODUCT0011',
-        msg: 'Product categories list display Successfully.'
+        msg: 'Product categories list displayed successfully'
     },
     'PRODUCT0012': {
         code: 'PRODUCT0012',
-        msg: 'Product list display Successfully.'
+        msg: 'Product list displayed successfully'
     },
     'PRODUCT0013': {
         code: 'PRODUCT0013',
-        msg: 'Product image deleted Successfully.'
+        msg: 'Product image deleted successfully'
     },
     'PRODUCT0014': {
         code: 'PRODUCT0014',
-        msg: 'Error occured while deleting product image.'
+        msg: 'Error occurred while deleting product image'
     },
     'PRODUCT0015': {
         code: 'PRODUCT0015',
-        msg: 'Product deleted Successfully.'
+        msg: 'Product deleted successfully'
     },
     'PRODUCT0016': {
         code: 'PRODUCT0016',
-        msg: 'Upload atleast 1 file'
+        msg: 'Upload at least 1 file'
     },
     'PRODUCT0017': {
         code: 'PRODUCT0017',
-        msg: 'Max files limit reached'
+        msg: 'Maximum files limit reached'
     },
     'PRODUCT0018': {
         code: 'PRODUCT0018',
-        msg: 'Product updated Successfully.'
+        msg: 'Product updated successfully'
     },
     'PRODUCT0019': {
         code: 'PRODUCT0019',
-        msg: ' Product image Deleted Successfully.'
+        msg: ' Product image deleted successfully'
     },
     'PRODUCT0020': {
         code: 'PRODUCT0020',
-        msg: 'Product details fetched Successfully.'
+        msg: 'Product details fetched successfully'
     },
     'PRODUCT0021': {
         code: 'PRODUCT0021',
-        msg: 'Product Ingredients list display Successfully.'
+        msg: 'Product ingredients list displayed successfully'
     },
     'PRODUCT0022': {
         code: 'PRODUCT0022',
-        msg: 'Product Ingredient updated Successfully.'
+        msg: 'Product ingredient updated successfully'
     },
     'PRODUCT0023': {
         code: 'PRODUCT0023',
-        msg: 'Product Ingredient deleted Successfully.'
+        msg: 'Product ingredient deleted successfully'
     },
     'PRODUCT0024': {
         code: 'PRODUCT0024',
-        msg: 'Product default image updated Successfully.'
+        msg: 'Product default image updated successfully'
     },
     'PRODUCT0025': {
         code: 'PRODUCT0025',
-        msg: 'Product status updated Successfully.'
+        msg: 'Product status updated successfully'
     },
     'PRODUCT0026': {
         code: 'PRODUCT0026',
-        msg: 'Invalid product category Id.'
+        msg: 'Invalid product category id'
     },
     'PRODUCT0027': {
         code: 'PRODUCT0027',
-        msg: 'Product shared Successfully.'
+        msg: 'Product shared successfully'
     },
     'PRODUCT0028': {
         code: 'PRODUCT0028',
-        msg: 'Shared Products list display Successfully.'
+        msg: 'Shared products list displayed successfully'
     },
     'PRODUCT0029': {
         code: 'PRODUCT0029',
-        msg: 'Product already shared with emails list display Successfully.'
+        msg: 'Product already shared with Emails list displayed successfully'
     },
     'PRODUCT0030': {
         code: 'PRODUCT0030',
-        msg: 'Email revoked Successfully.'
+        msg: 'Email revoked successfully'
     },
     'PRODUCT0031': {
         code: 'PRODUCT0031',
-        msg: 'Popular Products list display Successfully.'
+        msg: 'Popular products list displayed successfully'
     }
 };
 
-// add below code for maintain response message formating
+// add below code for maintain response message formatting
+let unFormatSet = ["AUTH0017"]
+
 
 for (let index in responseCode) {
-    responseCode[index].msg = utility.titleCase(responseCode[index].msg);
+    if(!unFormatSet.includes(index))
+        responseCode[index].msg = utility.titleCase(responseCode[index].msg);
 }
 
 export default responseCode;
+
