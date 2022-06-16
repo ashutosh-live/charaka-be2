@@ -886,7 +886,7 @@ class PlantsController {
                         plantsModel.getPlantTaskList(request, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0006", data);
+                                return apiResponse.successResponseWithData(response, "PLANT0005", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -940,7 +940,7 @@ class PlantsController {
                         plantsModel.getPlantTaskDetail(parseInt(request.params.plantId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0006", data);
+                                return apiResponse.successResponseWithData(response, "PLANT0004", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
