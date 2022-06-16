@@ -454,7 +454,8 @@ class productModel {
                     model: functionalityModel.getFunctionalitiesModel(),
                     as: 'functionalities'
                 }
-            ]
+            ],
+            order: [["id", "DESC"]]
         });
     }
 
@@ -502,12 +503,12 @@ class productModel {
                     }
                 }
             });
-
             let CheckNotSearchedAdditives: string[] = ingredients.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.dataValues.additive_name.toLowerCase())));
 
             if (CheckNotSearchedAdditives.length > 0) {
                 let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) => obj.toLowerCase());
-                let filterExistedNames = SearchedAdditives.map((obj: any) => obj.dataValues.name.toLowerCase())
+                let filterExistedNames = SearchedAdditives.map((obj: any) => obj.dataValues.name.toLowerCase());
+                let filterNotExistedNames = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value)).map((additive_name: any) => additive_name);
                 let FilterExistInDatabse = SearchedAdditives.filter((obj: any) => lowerCaseNames.includes(obj.dataValues.name.toLowerCase())).map((obj: any) => ({
                     user_product_id: productId,
                     additive_name: obj.dataValues.name,
@@ -524,8 +525,9 @@ class productModel {
                 let InsertBulkNotSearchedProductAdditives: any = [...FilterExistInDatabse, ...FilterNotExistInDatabse];
 
                 await this.productAdditives.bulkCreate(InsertBulkNotSearchedProductAdditives);
-                const NotSearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, CheckNotSearchedAdditives);
-                return callback(false, { SearchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
+                const searchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterExistedNames);
+                const NotSearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterNotExistedNames);
+                return callback(false, { SearchedProductAdditives: SearchedProductAdditives.length > 0 ? searchedProductAdditives.length > 0 ? [...SearchedProductAdditives, ...searchedProductAdditives] : SearchedProductAdditives : searchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
             } else {
                 return callback(false, { SearchedProductAdditives, NotSearchedProductAdditives: [] }, "PRODUCT0021");
             }

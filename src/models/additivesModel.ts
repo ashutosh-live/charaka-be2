@@ -40,7 +40,7 @@ class Additives {
 				type: DataTypes.STRING,
 				allowNull: false
 			},
-			number: {
+			enumber: {
 				type: DataTypes.STRING,
 				allowNull: false
 			},
