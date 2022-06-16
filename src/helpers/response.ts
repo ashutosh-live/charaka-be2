@@ -388,7 +388,7 @@ const responseCode = {
     },
     'ADTIVE0003': {
         code: 'ADTIVE0003',
-        msg: 'Get additives detail successfully'
+        msg: 'Additives properties display Successfully'
     },
     'ADTIVE0004': {
         code: 'ADTIVE0004',

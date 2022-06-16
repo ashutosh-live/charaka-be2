@@ -1063,128 +1063,179 @@ class Additives {
 	}
 
 
-	public async getAdditiveDetail(additiveId: number, callback: Function): Promise<any> {
+	public async additivesProperties(additiveId: number, request: Request ,callback: Function): Promise<any> {
 		try {
 			let check = false;
-			
-			let additivesData = await this.additives.findOne({
-				attributes:[
-					["id","additiveId"],
-					["name","additiveName"],
-					["enumber","eNumber"],
-					["prior_research_ids","priorResearchIds"],
-					["max_level","maxLevel"],
-					["remarks","remarks"],
-					["comments","comments"]
-				],
-				where: { id: additiveId }
-			});
-
-			additivesData = JSON.parse(JSON.stringify(additivesData));
-			
-			let additivesFoodCatData = await this.additivesFoodCategories.findOne({
-				attributes:[
-					["food_category_id","foodCategoryId"],
-					[Sequelize.col('foodCategory.name'), 'foodCategoryName'],
-				],
-				include:[{
-					model: this.foodCategory,
-					as: "foodCategory",
-					attributes: [],
-					required: false
-				}],
-				where: { additive_id: additiveId }
-			});
-			additivesFoodCatData = JSON.parse(JSON.stringify(additivesFoodCatData));
-
-			let additivesSynonymsData = await this.additivesSynonyms.findAll({
-				attributes:[
-					"name"
-				],
-				where: { additive_id: additiveId }
-			});
-			additivesSynonymsData = JSON.parse(JSON.stringify(additivesSynonymsData));
-			let synonymsSet = [];
-			if(additivesSynonymsData !== null){
-				additivesSynonymsData.forEach(element => {
-					synonymsSet.push(element.name);
-				});
-			}
-
-			let additivesProductCatData = await this.additivesProductCategories.findOne({
-				attributes:[
-					["product_category_id","productCategoryId"],
-					[Sequelize.col('productCategory.name'), 'productCategoryName'],
-				],
-				include:[{
-					model: this.productCategory,
-					as: "productCategory",
-					attributes: [],
-					required: false
-				}],
-				where: { additive_id: additiveId }
-			});
-			additivesProductCatData = JSON.parse(JSON.stringify(additivesProductCatData));
-
-			let additivesFunctionalitiesData = await this.additivesFunctionalities.findOne({
-				attributes:[
-					["functionality_id","functionalityId"],
-					[Sequelize.col('functionalities.name'), 'functionalityName'],
-				],
-				include:[{
-					model: this.functionalities,
-					as: "functionalities",
-					attributes: [],
-					required: false
-				}],
-				where: { additive_id: additiveId }
-			});
-			additivesFunctionalitiesData = JSON.parse(JSON.stringify(additivesFunctionalitiesData));
-			
-
 			let responsedata = {
+				additiveDetail:{},
+				physicoChemical:{},
+				organoleptic:{}
+			}
+			if(request.body && request.body.additiveDetail){
+				let additivesData = await this.additives.findOne({
+					attributes:[
+						["id","additiveId"],
+						["name","additiveName"],
+						["enumber","eNumber"],
+						["prior_research_ids","priorResearchIds"],
+						["max_level","maxLevel"],
+						["remarks","remarks"],
+						["comments","comments"]
+					],
+					where: { id: additiveId }
+				});
+
+				additivesData = JSON.parse(JSON.stringify(additivesData));
 				
-				productCategory:{
-					value: additivesProductCatData.productCategoryId ? additivesProductCatData.productCategoryId : null,
-					label: additivesProductCatData.productCategoryName ? additivesProductCatData.productCategoryName : null,
-				},
+				let additivesFoodCatData = await this.additivesFoodCategories.findOne({
+					attributes:[
+						["food_category_id","foodCategoryId"],
+						[Sequelize.col('foodCategory.name'), 'foodCategoryName'],
+					],
+					include:[{
+						model: this.foodCategory,
+						as: "foodCategory",
+						attributes: [],
+						required: false
+					}],
+					where: { additive_id: additiveId }
+				});
+				additivesFoodCatData = JSON.parse(JSON.stringify(additivesFoodCatData));
 
-				foodCategory:{
-					value: additivesFoodCatData.foodCategoryId ? additivesFoodCatData.foodCategoryId : null,
-					label: additivesFoodCatData.foodCategoryName ? additivesFoodCatData.foodCategoryName : null
-				},
-
-				functionality:{
-					value: additivesFunctionalitiesData.functionalityId ? additivesFunctionalitiesData.functionalityId : null,
-					label: additivesFunctionalitiesData.functionalityName ? additivesFunctionalitiesData.functionalityName : null
-				},
-
-				additiveName:{
-					value:  additivesData.additiveId ? additivesData.additiveId: null,
-					label: additivesData.additiveName ? additivesData.additiveName : null
-				},
-
-				enumber:{
-					label: additivesData.enumber ? additivesData.enumber : null
-				},
-
-				additivesSynonyms:{
-					label: synonymsSet.join(",")
-				},
-
-				maxLevel:{
-					label: additivesData.maxLevel ? additivesData.maxLevel : null
-				},
-
-				comments:{
-					label: additivesData.comments ? additivesData.comments : null
-				},
-
-				remarks:{
-					label: additivesData.remarks ? additivesData.remarks : null
+				let additivesSynonymsData = await this.additivesSynonyms.findAll({
+					attributes:[
+						"name"
+					],
+					where: { additive_id: additiveId }
+				});
+				additivesSynonymsData = JSON.parse(JSON.stringify(additivesSynonymsData));
+				let synonymsSet = [];
+				if(additivesSynonymsData !== null){
+					additivesSynonymsData.forEach(element => {
+						synonymsSet.push(element.name);
+					});
 				}
 
+				let additivesProductCatData = await this.additivesProductCategories.findOne({
+					attributes:[
+						["product_category_id","productCategoryId"],
+						[Sequelize.col('productCategory.name'), 'productCategoryName'],
+					],
+					include:[{
+						model: this.productCategory,
+						as: "productCategory",
+						attributes: [],
+						required: false
+					}],
+					where: { additive_id: additiveId }
+				});
+				additivesProductCatData = JSON.parse(JSON.stringify(additivesProductCatData));
 
+				let additivesFunctionalitiesData = await this.additivesFunctionalities.findOne({
+					attributes:[
+						["functionality_id","functionalityId"],
+						[Sequelize.col('functionalities.name'), 'functionalityName'],
+					],
+					include:[{
+						model: this.functionalities,
+						as: "functionalities",
+						attributes: [],
+						required: false
+					}],
+					where: { additive_id: additiveId }
+				});
+				additivesFunctionalitiesData = JSON.parse(JSON.stringify(additivesFunctionalitiesData));
+				
+
+				responsedata.additiveDetail = {
+					
+					productCategoryId : additivesProductCatData.productCategoryId ? additivesProductCatData.productCategoryId : null,
+
+					productCategoryName: additivesProductCatData.productCategoryName ? additivesProductCatData.productCategoryName : null,
+
+					foodCategoryId: additivesFoodCatData.foodCategoryId ? additivesFoodCatData.foodCategoryId : null,
+					
+					foodCategoryName: additivesFoodCatData.foodCategoryName ? additivesFoodCatData.foodCategoryName : null,
+
+					functionalityId: additivesFunctionalitiesData.functionalityId ? additivesFunctionalitiesData.functionalityId : null,
+					
+					functionalityName: additivesFunctionalitiesData.functionalityName ? additivesFunctionalitiesData.functionalityName : null,
+
+					additiveId:  additivesData.additiveId ? additivesData.additiveId: null,
+					additiveName: additivesData.additiveName ? additivesData.additiveName : null,
+
+					eNumber: additivesData.enumber ? additivesData.enumber : null,
+
+					synonyms: synonymsSet.join(","),
+
+					maxLevel: additivesData.maxLevel ? additivesData.maxLevel : null,
+
+					comments: additivesData.comments ? additivesData.comments : null,
+
+					remarks: additivesData.remarks ? additivesData.remarks : null
+
+
+				}
+			}
+
+			if(request.body && request.body.physicoChemical){
+				let additivesPhysico = await this.additivesPhysico.findOne({
+					attributes: [
+						["id","id"],
+						["additive_id","additiveId"],
+						["melting_freezing_point","meltingFreezingPoint"],
+						["boiling_point","boilingPoint"],
+						["pka","pka"],
+						["ph_maximum_concentration","phMaximumConcentration"],
+						["moisture","moisture"],
+						["coefficent_of_expansion","coefficentOfExpansion"],
+						["porosity","porosity"],
+						["density","density"],
+						["flammability","flammability"],
+						["thermal_stability","thermalStability"],
+						["viscosity","viscosity"],
+						["gelification_emulsification","gelificationEmulsification"],
+						["crystallization","crystallization"],
+						["adhesive_strength","adhesiveStrength"],
+						["cohesive_strength","cohesiveStrength"],
+						["leavening_power","leaveningPower"],
+						["mic_mlc_microbial","micMlcMicrobial"],
+						["oxidation","oxidation"],
+						["compressive_strength","compressiveStrength"],
+						["tensile_strength","tensileStrength"],
+						["shear_resistance","shearResistance"],
+						["others","others"]
+					],
+					where: { "additive_id": additiveId },
+				});
+
+				additivesPhysico = JSON.parse(JSON.stringify(additivesPhysico));
+
+				responsedata.physicoChemical = additivesPhysico;
+			}
+
+			if(request.body && request.body.organoleptic){
+				let organoleptic = await this.additivesOrganoleptic.findOne({
+					attributes: [
+						["id","id"],
+						["additive_id","additiveId"],
+						["form_shape_size","formShapeSize"],
+						["taste_purge_trap","tastePurgeTrap"],
+						["juiciness","juiciness"],
+						["greasiness","greasiness"],
+						["texture","texture"],
+						["hardness","hardness"],
+						["plasticity","plasticity"],
+						["elasticity","elasticity"],
+						["smell","smell"],
+						["color_appearance","colorAppearance"]
+					],
+					where: { "additive_id": additiveId },
+				});
+
+				organoleptic = JSON.parse(JSON.stringify(organoleptic));
+
+				responsedata.organoleptic = organoleptic;
 			}
 
 			return callback(check, responsedata,"ADTIVE0003")

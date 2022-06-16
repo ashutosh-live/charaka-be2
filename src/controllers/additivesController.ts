@@ -17,29 +17,44 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/detail/{additiveId}:
-     *   get:
+     * /additives/properties/{additiveId}:
+     *   post:
      *     tags:
      *       - AdditivesController
-     *     summary: Get a additives detail by additive ID
+     *     description:
+     *       Get a Additives properties
+     *     produces:
+     *       - application/json
      *     parameters:
      *       - in: path
      *         name: additiveId
      *         schema:
      *           type: integer
      *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             additiveDetail:
+     *               type: boolean
+     *             physicoChemical:
+     *               type: boolean
+     *             organoleptic:
+     *               type: boolean
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get a additives detail by additive ID
      *     responses:
      *       200:
-     *         description: Get additives detail Successfully.
+     *         description: Additives properties display Successfully.
      * 
      */
 
-    public additivesDetail(): any {
+    public additivesProperties(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -49,9 +64,8 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        console.log("additiveId ==>",request.params.additiveId);
                         
-                        additivesModel.getAdditiveDetail(parseInt(request.params.additiveId), function (error, data,code) {
+                        additivesModel.additivesProperties(parseInt(request.params.additiveId), request,function (error, data,code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

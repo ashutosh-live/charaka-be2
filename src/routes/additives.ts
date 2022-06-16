@@ -16,7 +16,7 @@ class Additives {
 
     public route(): any {
 
-        this.router.get("/detail/:additiveId",this.additivesController.additivesDetail());
+        this.router.post("/properties/:additiveId",this.additivesController.additivesProperties());
         this.router.put("/update/:additiveId",this.additivesController.updateAdditives());
 
         //additivies lookup apis
