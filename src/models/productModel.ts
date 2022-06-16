@@ -527,7 +527,7 @@ class productModel {
                 await this.productAdditives.bulkCreate(InsertBulkNotSearchedProductAdditives);
                 const searchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterExistedNames);
                 const NotSearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterNotExistedNames);
-                return callback(false, { SearchedProductAdditives: SearchedProductAdditives.length > 0 ? searchedProductAdditives.length > 0 ? [...SearchedProductAdditives, ...searchedProductAdditives] : SearchedProductAdditives : searchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
+                return callback(false, { SearchedProductAdditives: SearchedProductAdditives.length > 0 ? SearchedProductAdditives : searchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
             } else {
                 return callback(false, { SearchedProductAdditives, NotSearchedProductAdditives: [] }, "PRODUCT0021");
             }
