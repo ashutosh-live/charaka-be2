@@ -734,7 +734,7 @@ class PlantsController {
     public updatePlantTask(): any {
         return [
             authenticateJWT,
-            this.plantsValidation.updatePlantTask(),
+            // this.plantsValidation.updatePlantTask(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);

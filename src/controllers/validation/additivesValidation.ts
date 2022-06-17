@@ -14,23 +14,9 @@ import plantPartsModel from '../../models/plantPartsModel';
 
 class AdditivesPlants {
 
-	public updateAdditives(){
+	public updateAdditiveProperties() {
 		return [
-			body("name").optional().isLength({ min: 1, max:50 }).trim().withMessage("Name has not empty."),
-			body("number").optional().isNumeric().trim().withMessage("Number should be numaric."),
-			body("maxLevel").optional().isLength({ min: 1, max:100 }).withMessage("Max level should be numaric."),
-
-			// Sanitize fields.
-			body("name").escape(),
-			body("number").escape(),
-			body("maxLevel").escape(),
-
-		]
-	}
-
-	public updateAdditiveTask(){
-		return [
-			body("*.additiveId").isNumeric().withMessage("Additive Id Should be numaric.").custom((value) => {
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					additivesModel.additiveIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -41,7 +27,32 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("*.assignedTo").isNumeric().withMessage("User Id Should be numaric.").custom((value) => {
+			body("propertyType").custom((value) => {
+				let tables = ["physicochemical", "organoleptic", "additivedetail"];				
+				if (tables.indexOf(value.toLowerCase()) === -1) {
+					return Promise.reject("Invalid property Type");
+				}
+				return Promise.resolve(false);
+
+
+			})
+		]
+	}
+
+	public updateAdditiveTask(){
+		return [
+			body("*.additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					additivesModel.additiveIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['ADTIVE0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("*.assignedTo").isNumeric().withMessage("User Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					userModel.userIsExist(value,function(error,data){							
 							if (error) {
@@ -52,7 +63,7 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("*.researchStageId").isNumeric().withMessage("Status Should be numaric.").custom((value) => {
+			body("*.researchStageId").isNumeric().withMessage("Status Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					researchStagesModel.researchStageIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -75,7 +86,7 @@ class AdditivesPlants {
 					}
 				});
 			}),
-			body("*.status").optional().isNumeric().withMessage("Status Should be numaric."),
+			body("*.status").optional().isNumeric().withMessage("Status Should be numeric."),
 
 			// Sanitize fields.
 			body("*.additiveId").escape(),
@@ -89,16 +100,16 @@ class AdditivesPlants {
 
 	// public getPlantTaskList(){
 	// 	return [
-	// 		body("plantStatusId").optional().isNumeric().withMessage("Plant Status Id Should be numaric."),
-	// 		body("taskStatus").optional().isNumeric().withMessage("Task Status Id Should be numaric."),
-	// 		body("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numaric."),
-	// 		body("assignedFrom").optional().isNumeric().withMessage("User Id Should be numaric."),
-	// 		body("assignedTo").optional().isNumeric().withMessage("User Id Should be numaric."),
+	// 		body("plantStatusId").optional().isNumeric().withMessage("Plant Status Id Should be numeric."),
+	// 		body("taskStatus").optional().isNumeric().withMessage("Task Status Id Should be numeric."),
+	// 		body("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numeric."),
+	// 		body("assignedFrom").optional().isNumeric().withMessage("User Id Should be numeric."),
+	// 		body("assignedTo").optional().isNumeric().withMessage("User Id Should be numeric."),
 	// 		body("dueDateFrom").optional().isDate().withMessage("Invalid Date Formate."),
 	// 		body("dueDateTo").optional().isDate().withMessage("Invalid Date Formate."),
 	// 		body("source").optional().isLength({ min: 1, max:50 }).withMessage("Invalid Source."),
-	// 		body("page").optional().isNumeric().withMessage("page Should be numaric."),
-	// 		body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
+	// 		body("page").optional().isNumeric().withMessage("page Should be numeric."),
+	// 		body("limit").optional().isNumeric().withMessage("Limit Should be numeric."),
 
 	// 		body("source").escape(),
 	// 		body("page").escape(),
@@ -114,7 +125,7 @@ class AdditivesPlants {
 
 	public addAdditivesRegions(){
 		return [
-			body("additiveId").isNumeric().withMessage("Additive Id Should be numaric.").custom((value) => {
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					additivesModel.additiveIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -125,7 +136,7 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("regionId").isNumeric().withMessage("Region Id Should be numaric.").custom((value) => {
+			body("regionId").isNumeric().withMessage("Region Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					regionModel.regionIsExist(value,function(error,data){							
 							if (!error) {
@@ -144,7 +155,7 @@ class AdditivesPlants {
 
 	public addFunctionalities(){
 		return[
-			body("additiveId").isNumeric().withMessage("Additive Id Should be numaric.").custom((value) => {
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					additivesModel.additiveIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -155,7 +166,7 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("functionalityId").isNumeric().withMessage("Functionality Id Should be numaric.").custom((value) => {
+			body("functionalityId").isNumeric().withMessage("Functionality Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					functionalityModel.functionalityIsExist(value,function(error,data){							
 							if (!error) {
@@ -172,7 +183,7 @@ class AdditivesPlants {
 
 	public updateAdditiveFunctionalities(){
 		return[
-			body("additiveId").isNumeric().withMessage("Additive Id Should be numaric.").custom((value) => {
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					additivesModel.additiveIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -183,7 +194,7 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("functionalityId").optional().isNumeric().withMessage("Functionality Id Should be numaric.").custom((value) => {
+			body("functionalityId").optional().isNumeric().withMessage("Functionality Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					functionalityModel.functionalityIsExist(value,function(error,data){							
 							if (!error) {
@@ -200,7 +211,7 @@ class AdditivesPlants {
 
 	public updatePhysicoChemicalAdditives(){
 		return[
-			body("additiveId").isNumeric().withMessage("Additive Id Should be numaric.").custom((value) => {
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					additivesModel.additiveIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -240,7 +251,7 @@ class AdditivesPlants {
 
 	public updateOrganolepticAdditives(){
 		return[
-			body("additiveId").isNumeric().withMessage("Additive Id Should be numaric.").custom((value) => {
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					additivesModel.additiveIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -266,7 +277,7 @@ class AdditivesPlants {
 
 	public addAdditiveProductCat(){
 		return[
-			body("additiveId").isNumeric().withMessage("Additive Id Should be numaric.").custom((value) => {
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					additivesModel.additiveIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -277,7 +288,7 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("productCategoryId").isNumeric().withMessage("product Category Id Should be numaric.").custom((value) => {
+			body("productCategoryId").isNumeric().withMessage("product Category Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					
 					productCategoryModel.productCategoryIdIsExist(value,function(error,data){							
@@ -294,7 +305,7 @@ class AdditivesPlants {
 
 	public addAdditiveFoodCat(){
 		return[
-			body("additiveId").isNumeric().withMessage("Additive Id Should be numaric.").custom((value) => {
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					additivesModel.additiveIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -321,7 +332,7 @@ class AdditivesPlants {
 
 	public addReplacement(){
 		return[
-			body("additiveId").isNumeric().withMessage("Additive Id Should be numaric.").custom((value) => {
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					additivesModel.additiveIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -332,7 +343,7 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("plantId").optional().isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").optional().isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					plantsModel.plantIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -343,7 +354,7 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("plantPartId").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPartId").isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value,function(error,data){							
 							if (!error) {
@@ -359,7 +370,7 @@ class AdditivesPlants {
 
 	public addReplacementRegions(){
 		return[
-			body("combinationId").isNumeric().withMessage("combination Id Should be numaric.").custom((value) => {
+			body("combinationId").isNumeric().withMessage("combination Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					additivesModel.combinationIdIsExist(value,function(error,data){							
 							if (!error) {
@@ -370,7 +381,7 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("regionId").isNumeric().withMessage("Region Id Should be numaric.").custom((value) => {
+			body("regionId").isNumeric().withMessage("Region Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					regionModel.regionIsExist(value,function(error,data){							
 							if (!error) {
