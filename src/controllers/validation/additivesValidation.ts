@@ -14,17 +14,28 @@ import plantPartsModel from '../../models/plantPartsModel';
 
 class AdditivesPlants {
 
-	public updateAdditives(){
+	public updateAdditiveProperties() {
 		return [
-			body("name").optional().isLength({ min: 1, max:50 }).trim().withMessage("Name has not empty."),
-			body("number").optional().isNumeric().trim().withMessage("Number should be numeric."),
-			body("maxLevel").optional().isLength({ min: 1, max:100 }).withMessage("Max level should be numeric."),
+			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					additivesModel.additiveIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['ADTIVE0007'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+			body("propertyType").custom((value) => {
+				let tables = ["physicochemical", "organoleptic", "additivedetail"];				
+				if (tables.indexOf(value.toLowerCase()) === -1) {
+					return Promise.reject("Invalid property Type");
+				}
+				return Promise.resolve(false);
 
-			// Sanitize fields.
-			body("name").escape(),
-			body("number").escape(),
-			body("maxLevel").escape(),
 
+			})
 		]
 	}
 

@@ -81,49 +81,53 @@ class PlantsController {
         ]
     }
 
+
     /**
      * @swagger
-     * /additives/update/{additiveId}:
+     * /additives/update-properties:
      *   put:
      *     tags:
      *       - AdditivesController
      *     description:
-     *       Update additives Api
+     *       Update properties
      *     produces:
      *       - application/json
      *     parameters:
-     *       - in: path
-     *         name: additiveId
-     *         schema:
-     *           type: integer
-     *         required: true
      *       - name: body
      *         description: object
      *         in: body
      *         required: true
      *         schema:
      *           type: object
+     *           required:
+     *             - additiveId
+     *             - propertyName
+     *             - propertyType
+     *             - propertyValue
      *           properties:
-     *             name:
+     *             additiveId:
+     *               type: number
+     *             propertyName:
      *               type: string
-     *             number:
-     *               type: number
-     *             maxLevel:
-     *               type: number
+     *             propertyType:
+     *               type: string
+     *             propertyValue:
+     *               type: string
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
      *     responses:
      *       200:
-     *         description: Additives updated Successfully
+     *         description: Data updated Successfully
      * 
      */
 
-    public updateAdditives(): any {
+
+    public updateAdditiveProperties(): any {
         return [
             authenticateJWT,
-            this.additivesValidation.updateAdditives(),
+            this.additivesValidation.updateAdditiveProperties(),
             async (request: Request, response: Response) => {
                 try {
                     // Extract the validation errors from a request.
@@ -132,21 +136,11 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
-                        let additivesData = {
-                            additiveId: parseInt(request.params.additiveId),
-                            name: request.body.name?request.body.name:null,
-                            number: request.body.number?request.body.number:null,
-                            maxLevel: request.body.maxLevel?request.body.maxLevel:null,
-                            status: request.body.status?parseInt(request.body.status):null,
-                            updatedBy: request.headers.userId,
-                            updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
-                        };
-
-                        additivesModel.updateAdditives(additivesData, function (error: boolean,data: any) {
+                        
+                        additivesModel.updateAdditiveProperties(request, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "ADTIVE0002",data);
+                                return apiResponse.successResponseWithData(response, "GEN0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "GEN0007");

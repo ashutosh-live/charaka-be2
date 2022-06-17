@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddAdditives, UpdateAdditives, AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
+import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
 import * as moment from 'moment';
 import * as _ from 'lodash';
@@ -844,46 +844,78 @@ class Additives {
 		return this.additivesFunctionalities;
 	}
 
-	public async updateAdditives(additivesSet: UpdateAdditives, callback: Function): Promise<any> {
+
+	public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
 		try {
-			let error = false;
+			let check = true;
 
+			let propertyObject = this.getPropertyObject(request.body.propertyType);
 
-			let dbSet: { [k: string]: any } = {
-				updated_at: additivesSet.updatedAt,
-				updated_by: additivesSet.updatedBy
-			}
+			if (request.body.propertyName) {
+				let setDb: { [k: string]: any } = {};
 
-			if (additivesSet.name) {
-				dbSet.name = additivesSet.name;
-			}
+				let whereSet: {[key:string]:any} = {additive_id: request.body.additiveId};
 
-			if (additivesSet.maxLevel) {
-				dbSet.max_level = additivesSet.maxLevel;
-			}
-
-			if (additivesSet.number) {
-				dbSet.number = additivesSet.number;
-			}
-
-			if (additivesSet.status) {
-				dbSet.status = additivesSet.status;
-			}
-
-			await this.additives.update(dbSet, {
-				where: {
-					id: additivesSet.additiveId
+				if(request.body.propertyType.toLowerCase() == "additivedetail"){
+					whereSet = {id: request.body.additiveId}
 				}
-			});
+
+				let additiveSet = await propertyObject.findOne({
+					where: whereSet
+				});
+
+				if (additiveSet !== null) {
+					let whereSet: {[key:string]:any} = {additive_id: request.body.additiveId};
+
+					if(request.body.propertyType.toLowerCase() == "additivedetail"){
+						whereSet = {id: request.body.additiveId}
+					}
+					
+					setDb[request.body.propertyName] = request.body.propertyValue;				
+					setDb["updated_by"] =  request.headers.userId || 0;
+
+					let returnData = await propertyObject.update(setDb, {
+						where: whereSet
+					});
+	
+					if (returnData !== null) {
+						check = false;
+					}
+				} else {
+					setDb["additive_id"] = request.body.additiveId;
+					setDb["created_by"] =  request.headers.userId || 0;
+					setDb[request.body.propertyName] = request.body.propertyValue;
+					let returnData = await propertyObject.create(setDb);
 
 
-			return callback(error, additivesSet.additiveId);
+					if (returnData !== null) {
+						check = false;
+					}
+				}
+
+
+			}
+
+			return callback(check)
 
 		} catch (error) {
 			console.log(error);
 
-			return callback(true, error)
+			return callback(true)
 		}
+	}
+
+	private getPropertyObject(propertyType: string) {
+		if (propertyType.toLowerCase() == "physicochemical") {
+			return this.additivesPhysico;
+		}
+		if (propertyType.toLowerCase() == "organoleptic") {
+			return this.additivesOrganoleptic;
+		}
+		if (propertyType.toLowerCase() == "additivedetail") {
+			return this.additives;
+		}
+
 	}
 
 	public async getStatusList(callback: Function): Promise<any> {
@@ -1113,20 +1145,6 @@ class Additives {
 				});
 				additivesFoodCatData = JSON.parse(JSON.stringify(additivesFoodCatData));
 
-				let additivesSynonymsData = await this.additivesSynonyms.findAll({
-					attributes: [
-						"name"
-					],
-					where: { additive_id: additiveId }
-				});
-				additivesSynonymsData = JSON.parse(JSON.stringify(additivesSynonymsData));
-				let synonymsSet = [];
-				if (additivesSynonymsData !== null) {
-					additivesSynonymsData.forEach(element => {
-						synonymsSet.push(element.name);
-					});
-				}
-
 				let additivesProductCatData = await this.additivesProductCategories.findOne({
 					attributes: [
 						["product_category_id", "productCategoryId"],
@@ -1176,8 +1194,6 @@ class Additives {
 					additiveName: additivesData.additiveName ? additivesData.additiveName : null,
 
 					eNumber: additivesData.enumber ? additivesData.enumber : null,
-
-					synonyms: synonymsSet.join(","),
 
 					maxLevel: additivesData.maxLevel ? additivesData.maxLevel : null,
 
