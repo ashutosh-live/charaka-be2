@@ -16,11 +16,8 @@ class Additives {
 
     public route(): any {
 
-        this.router.post("/add",this.additivesController.addAdditives());
-        this.router.get("/list",this.additivesController.additivesList());
-        this.router.get("/detail/:plantId",this.additivesController.additivesDetail());
+        this.router.post("/properties/:additiveId",this.additivesController.additivesProperties());
         this.router.put("/update/:additiveId",this.additivesController.updateAdditives());
-        // this.router.delete("/dgetAdditiveCountelete/:plantId",this.plantsController.deletePlant());
 
         //additivies lookup apis
         this.router.get("/status-list",this.additivesController.getStatusList());
