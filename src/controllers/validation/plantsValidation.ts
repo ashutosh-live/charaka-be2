@@ -86,7 +86,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("*.assignedTo").isNumeric().withMessage("User Id Should be numaric.").custom((value) => {
+			body("*.assignedTo").optional().isNumeric().withMessage("User Id Should be numaric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					userModel.userIsExist(value, function (error, data) {
 						if (error) {
@@ -97,7 +97,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("*.stage").isNumeric().withMessage("Stage Should be numaric.").custom((value) => {
+			body("*.stage").optional().isNumeric().withMessage("Stage Should be numaric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					researchStagesModel.researchStageIdIsExist(value, function (error, data) {
 						if (!error) {
@@ -108,8 +108,8 @@ class AddPlants {
 					});
 				});
 			}),
-			body("*.comment").isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
-			body("*.dueDate").isNumeric().withMessage("Invalid Due Date.")
+			body("*.comment").optional().isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
+			body("*.dueDate").optional().isNumeric().withMessage("Invalid Due Date.")
 
 		]
 	}

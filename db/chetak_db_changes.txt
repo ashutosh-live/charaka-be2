@@ -262,3 +262,9 @@ ALTER TABLE plants_organoleptic_sensory_properties RENAME COLUMN plant_combinati
 ALTER TABLE plants_toxicologies RENAME COLUMN plant_combination_id TO plant_extraction_id;
 ALTER TABLE plants_sustainabilities RENAME COLUMN plant_combination_id TO plant_extraction_id;
 ALTER TABLE plants_ayurvedas RENAME COLUMN plant_combination_id TO plant_extraction_id;
+
+
+ALTER TABLE additives RENAME COLUMN number TO enumber;
+ALTER TABLE additives  ADD prior_research_ids varchar(250) AFTER enumber;
+ALTER TABLE additives  ADD comments text AFTER max_level;
+ALTER TABLE additives  ADD remarks text AFTER max_level;
