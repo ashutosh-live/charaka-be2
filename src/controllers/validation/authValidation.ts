@@ -149,7 +149,7 @@ class AuthValidation {
 
 	public userIdValidation(){
 		return [
-			check('userId').isNumeric().trim().withMessage("User Id Should be numaric.").custom((value) => {
+			check('userId').isNumeric().trim().withMessage("User Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					userModel.userIsExist(value,function(error,data){							
 							if (error) {
