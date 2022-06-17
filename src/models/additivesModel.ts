@@ -41,11 +41,22 @@ class Additives {
 				type: DataTypes.STRING,
 				allowNull: false
 			},
-			number: {
-				type: DataTypes.STRING,
-				allowNull: false
+			public_id: {
+				type: DataTypes.STRING
+			},
+			enumber: {
+				type: DataTypes.STRING
+			},
+			prior_research_ids: {
+				type: DataTypes.STRING
 			},
 			max_level: {
+				type: DataTypes.STRING,
+			},
+			remark: {
+				type: DataTypes.STRING,
+			},
+			comment: {
 				type: DataTypes.STRING,
 			},
 			status: {
