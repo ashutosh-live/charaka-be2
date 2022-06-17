@@ -1178,28 +1178,28 @@ class Additives {
 
 				responsedata.additiveDetail = {
 
-					productCategoryId: additivesProductCatData.productCategoryId ? additivesProductCatData.productCategoryId : null,
+					productCategoryId: additivesProductCatData && additivesProductCatData.productCategoryId ? additivesProductCatData.productCategoryId : null,
 
-					productCategoryName: additivesProductCatData.productCategoryName ? additivesProductCatData.productCategoryName : null,
+					productCategoryName: additivesProductCatData && additivesProductCatData.productCategoryName ? additivesProductCatData.productCategoryName : null,
 
-					foodCategoryId: additivesFoodCatData.foodCategoryId ? additivesFoodCatData.foodCategoryId : null,
+					foodCategoryId: additivesFoodCatData && additivesFoodCatData.foodCategoryId ? additivesFoodCatData.foodCategoryId : null,
 
-					foodCategoryName: additivesFoodCatData.foodCategoryName ? additivesFoodCatData.foodCategoryName : null,
+					foodCategoryName: additivesFoodCatData && additivesFoodCatData.foodCategoryName ? additivesFoodCatData.foodCategoryName : null,
 
-					functionalityId: additivesFunctionalitiesData.functionalityId ? additivesFunctionalitiesData.functionalityId : null,
+					functionalityId: additivesFunctionalitiesData && additivesFunctionalitiesData.functionalityId ? additivesFunctionalitiesData.functionalityId : null,
 
-					functionalityName: additivesFunctionalitiesData.functionalityName ? additivesFunctionalitiesData.functionalityName : null,
+					functionalityName: additivesFunctionalitiesData && additivesFunctionalitiesData.functionalityName ? additivesFunctionalitiesData.functionalityName : null,
 
-					additiveId: additivesData.additiveId ? additivesData.additiveId : null,
-					additiveName: additivesData.additiveName ? additivesData.additiveName : null,
+					additiveId: additivesData && additivesData.additiveId ? additivesData.additiveId : null,
+					additiveName: additivesData && additivesData.additiveName ? additivesData.additiveName : null,
 
-					eNumber: additivesData.enumber ? additivesData.enumber : null,
+					eNumber: additivesData && additivesData.enumber ? additivesData.enumber : null,
 
-					maxLevel: additivesData.maxLevel ? additivesData.maxLevel : null,
+					maxLevel: additivesData && additivesData.maxLevel ? additivesData.maxLevel : null,
 
-					comments: additivesData.comments ? additivesData.comments : null,
+					comments: additivesData && additivesData.comments ? additivesData.comments : null,
 
-					remarks: additivesData.remarks ? additivesData.remarks : null
+					remarks: additivesData && additivesData.remarks ? additivesData.remarks : null
 
 
 				}
