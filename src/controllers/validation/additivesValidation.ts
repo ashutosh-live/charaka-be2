@@ -14,32 +14,6 @@ import plantPartsModel from '../../models/plantPartsModel';
 
 class AdditivesPlants {
 
-
-	public addAdditives(){
-		return [
-			body("name").isLength({ min: 1, max:50 }).trim().withMessage("Name has not empty."),
-			body("number").isNumeric().trim().withMessage("Number should be numaric."),
-			body("maxLevel").optional().isLength({ min: 1, max:100 }).withMessage("Max level should be numaric."),
-			body("foodCategoryId").optional().isNumeric().withMessage("Invalid Food Category.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					foodCategoryModel.foodCategoryIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['VAL0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
-			
-			// Sanitize fields.
-			body("name").escape(),
-			body("number").escape(),
-			body("maxLevel").escape(),
-
-		]
-	}
-
 	public updateAdditives(){
 		return [
 			body("name").optional().isLength({ min: 1, max:50 }).trim().withMessage("Name has not empty."),
