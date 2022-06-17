@@ -54,7 +54,7 @@ class AddProduct {
 
     public productIdValidation(){
 		return [
-			check('productId').isNumeric().trim().withMessage("Product Id Should be numaric.").custom((value) => {
+			check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					productModel.productIsExist(value,function(error,data){							
 							if (error) {

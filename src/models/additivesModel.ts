@@ -53,7 +53,7 @@ class Additives {
 			max_level: {
 				type: DataTypes.STRING,
 			},
-			remark: {
+			remarks: {
 				type: DataTypes.STRING,
 			},
 			comment: {
