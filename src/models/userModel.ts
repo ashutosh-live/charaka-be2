@@ -266,13 +266,13 @@ class UserModel {
 				await this.usersProfiles.create(userSet);
 			} else {
 				let userSet: { [k: string]: any } = {};
-				if (userData.phone) {
+				if (userData.phone !== null) {
 					userSet.phone = userData.phone;
 				}
-				if (userData.address) {
+				if (userData.address !== null) {
 					userSet.address = userData.address;
 				}
-				if (userData.avatar) {
+				if (userData.avatar !== null) {
 					userSet.profile_image = userData.avatar;
 				}
 				userSet.updated_at = userData.updatedAt;
@@ -291,7 +291,7 @@ class UserModel {
 				userSetUpdate.first_name = userData.firstName;
 			}
 
-			if(userData.lastName){
+			if(userData.lastName !== null){
 				userSetUpdate.last_name = userData.lastName;
 			}
 
