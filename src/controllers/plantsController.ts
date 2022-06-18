@@ -1958,44 +1958,51 @@ class PlantsController {
                         s3.fileUploadOnLocal('uploadPlantDocs', subFolderName, request, response, ['images'], function (err) {
 
                             if (err) {
-                                return apiResponse.ErrorResponseWithMsg(response, "GEN0000", err);
+                                return apiResponse.ErrorResponseWithMsg(response, "GEN0010", err);
                             } else {
-                                s3.uploadFilesS3('plants/images', 'uploadPlantDocs/original', subFolderName, plantId, function (err, docName) {
+                                s3.resizeImage('uploadPlantDocs', subFolderName, 4, 3, function (err) {
+                                    
                                     if (err) {
-                                        return apiResponse.ErrorResponse(response, "PLANT0018");
+                                        return apiResponse.ErrorResponseWithMsg(response, "GEN0010", err);
                                     } else {
-                                        let files = [];
-                                        let responseData = [];
-                                        docName.forEach(function (name, index) {
-                                            files.push({
-                                                "plant_id": request.params.plantId,
-                                                "file_name": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
-                                                "file_path": name,
-                                                "status": 1,
-                                                "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1) ? 1 : 0,
-                                                "created_by": request.headers.userId || 0,
-                                            });
-                                        });
-
-                                        plantsModel.saveFileData(files, function (error: boolean, data) {
-
-                                            if (!error) {
-                                                data.forEach(element => {
-                                                    responseData.push({
-                                                        "plantId": element.plant_id,
-                                                        "plantImageId": element.id,
-                                                        "fileName": element.file_name,
-                                                        "filePath": element.file_path,
-                                                        "status": element.status,
-                                                        "default": element.default,
-                                                        "createdBy": element.created_by
+                                        s3.uploadFilesS3('plants/images', 'uploadPlantDocs/resize', subFolderName, plantId, function (err, docName) {
+                                            if (err) {
+                                                return apiResponse.ErrorResponse(response, "PLANT0018");
+                                            } else {
+                                                let files = [];
+                                                let responseData = [];
+                                                docName.forEach(function (name, index) {
+                                                    files.push({
+                                                        "plant_id": request.params.plantId,
+                                                        "file_name": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
+                                                        "file_path": name,
+                                                        "status": 1,
+                                                        "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1) ? 1 : 0,
+                                                        "created_by": request.headers.userId || 0,
                                                     });
                                                 });
-                                                return apiResponse.successResponseWithData(response, "PLANT0016", responseData);
-                                            }
 
-                                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                                        })
+                                                plantsModel.saveFileData(files, function (error: boolean, data) {
+
+                                                    if (!error) {
+                                                        data.forEach(element => {
+                                                            responseData.push({
+                                                                "plantId": element.plant_id,
+                                                                "plantImageId": element.id,
+                                                                "fileName": element.file_name,
+                                                                "filePath": element.file_path,
+                                                                "status": element.status,
+                                                                "default": element.default,
+                                                                "createdBy": element.created_by
+                                                            });
+                                                        });
+                                                        return apiResponse.successResponseWithData(response, "PLANT0016", responseData);
+                                                    }
+
+                                                    return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                                                })
+                                            }
+                                        });
                                     }
                                 });
                             }

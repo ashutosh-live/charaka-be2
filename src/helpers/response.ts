@@ -42,6 +42,10 @@ const responseCode = {
         code: 'GEN0009',
         msg: 'Record not found'
     },
+    'GEN0010': {
+        code: 'GEN0010',
+        msg: 'Error Occurred While Uploading Image'
+    },
 
 
     // validation error code
