@@ -2719,8 +2719,8 @@ class Plants {
 			let responseSet = [];
 			for (const key in uniqueSet) {
 				responseSet.push({
-					plantId:key,
-					plantName:uniqueSet[key]
+					value:key,
+					label:uniqueSet[key]
 				})
 			}
 			return callback(false, responseSet)

@@ -1109,26 +1109,26 @@ class Additives {
 	public async additivesProperties(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			let responsedata = {
-				additiveDetail: {},
-				physicoChemical: {},
-				organoleptic: {}
-			}
-			if (request.body && request.body.additiveDetail) {
-				let additivesData = await this.additives.findOne({
-					attributes: [
-						["id", "additiveId"],
-						["name", "additiveName"],
-						["enumber", "eNumber"],
-						["prior_research_ids", "priorResearchIds"],
-						["max_level", "maxLevel"],
-						["remarks", "remarks"],
-						["comments", "comments"]
-					],
-					where: { id: additiveId }
-				});
+			let responsedata: {[key:string]:any} = {};
 
-				additivesData = JSON.parse(JSON.stringify(additivesData));
+			let additivesData = await this.additives.findOne({
+				attributes: [
+					["id", "additiveId"],
+					["name", "additiveName"],
+					["enumber", "eNumber"],
+					["prior_research_ids", "priorResearchIds"],
+					["max_level", "maxLevel"],
+					["remarks", "remarks"],
+					["comments", "comments"]
+				],
+				where: { id: additiveId }
+			});
+
+			additivesData = JSON.parse(JSON.stringify(additivesData));
+
+			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName :null;
+
+			if (request.body && request.body.additiveDetail) {
 
 				let additivesFoodCatData = await this.additivesFoodCategories.findOne({
 					attributes: [
