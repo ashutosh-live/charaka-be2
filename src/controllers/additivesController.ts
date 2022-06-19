@@ -156,6 +156,200 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /additives/synonims/{additiveId}:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Add Additives synonims
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             synonims:
+     *               type: string
+     *             languageId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additives synonims save Successfully.
+     * 
+     */
+
+    public addAdditiveSynonims(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.addAdditiveSynonims(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let sysnonimsData = {
+                            additiveId:request.params.additiveId,
+                            synonims: request.body.synonims,
+                            languageId: request.body.languageId,
+                            createdBy: request.headers.userId  || 0
+                        }
+                        additivesModel.addAdditiveSynonims(sysnonimsData,function (error, data) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0035", data);
+                            }
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/synonims/{additiveSynonymId}:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Add Additives synonims
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: additiveSynonymId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             synonims:
+     *               type: string
+     *             languageId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additives synonims updated Successfully.
+     * 
+     */
+
+    public updateAdditiveSynonym(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.updateAdditiveSynonims(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let sysnonimsData = {
+                            additiveSynonymId:request.params.additiveSynonymId,
+                            synonims: request.body.synonims ? request.body.synonims : null,
+                            languageId: request.body.languageId ? request.body.languageId: null
+                        }
+                        additivesModel.updateAdditiveSynonym(sysnonimsData,function (error, data) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0037", data);
+                            }
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /additives/synonims/{additiveId}/{additiveSynonymId}:
+     *   delete:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Add Additives synonims
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: additiveSynonymId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additives synonims deleted Successfully.
+     * 
+     */
+
+    public deleteAdditiveSynonym(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        additivesModel.deleteAdditiveSynonym(parseInt(request.params.additiveId),parseInt(request.params.additiveSynonymId),function (error, data) {
+                            if (!error) {
+                                return apiResponse.successResponse(response, "ADTIVE0038");
+                            }
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
     /**
      * @swagger
@@ -188,6 +382,53 @@ class PlantsController {
                     } else {
                         
                         additivesModel.getStatusList( function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/language-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get language list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get language list
+     *     responses:
+     *       200:
+     *         description: Language list display Successfully.
+     * 
+     */
+
+    public getLanguageList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        additivesModel.getLanguageList( function (error, data,code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

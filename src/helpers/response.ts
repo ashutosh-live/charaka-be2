@@ -518,6 +518,26 @@ const responseCode = {
         code: 'ADTIVE0034',
         msg: 'Filters list displayed successfully'
     },
+    'ADTIVE0035': {
+        code: 'ADTIVE0035',
+        msg: 'Additives synonims save Successfully'
+    },
+    'ADTIVE0036': {
+        code: 'ADTIVE0036',
+        msg: 'Invalid language id Successfully'
+    },
+    'ADTIVE0037': {
+        code: 'ADTIVE0037',
+        msg: 'Additives synonims updated Successfully'
+    },
+    'ADTIVE0038': {
+        code: 'ADTIVE0038',
+        msg: 'Additives synonims deleted Successfully'
+    },
+    'ADTIVE0039': {
+        code: 'ADTIVE0039',
+        msg: 'Language list display Successfully'
+    },
 
 
     'REGION0001': {

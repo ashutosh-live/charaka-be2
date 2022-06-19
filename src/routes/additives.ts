@@ -18,8 +18,12 @@ class Additives {
 
         this.router.post("/properties/:additiveId",this.additivesController.additivesProperties());
         this.router.put("/update-properties",this.additivesController.updateAdditiveProperties());
+        this.router.post("/synonims/:additiveId",this.additivesController.addAdditiveSynonims());
+        this.router.put("/synonims/:additiveSynonymId",this.additivesController.updateAdditiveSynonym());
+        this.router.delete("/synonims/:additiveId/:additiveSynonymId",this.additivesController.deleteAdditiveSynonym());
 
         //additivies lookup apis
+        this.router.get("/language-list",this.additivesController.getLanguageList());
         this.router.get("/status-list",this.additivesController.getStatusList());
         this.router.get("/last-updated-by-list",this.additivesController.getLastUpdatedBy());
         this.router.get("/assinged-to-list",this.additivesController.getAssignedToList());

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
+import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, updateAdditiveSynonims, addAdditiveSynonims,AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
 import * as moment from 'moment';
 import * as _ from 'lodash';
@@ -28,6 +28,8 @@ class Additives {
 	private additivesProductCategories;
 	private productCategory;
 	private additivesSynonyms;
+	private languages;
+	private additivesSynonymsLanguages;
 
 	constructor() {
 		this.additives = db.define("additives", {
@@ -199,6 +201,35 @@ class Additives {
 			timestamps: false
 		});
 
+		this.additivesSynonymsLanguages = db.define("additives_synonyms_languages", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			additive_synonym_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			language_id: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0,
+				allowNull: false,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			}
+		}, {
+			timestamps: false
+		});
+
 		this.additivesFunctionalities = db.define("additives_functionalities", {
 			id: {
 				type: DataTypes.INTEGER,
@@ -254,6 +285,40 @@ class Additives {
 			},
 			status: {
 				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+
+		this.languages = db.define("languages", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+			},
+			short_code: {
+				type: DataTypes.STRING,
 			},
 			created_at: {
 				type: DataTypes.DATE,
@@ -905,6 +970,94 @@ class Additives {
 		}
 	}
 
+	public async addAdditiveSynonims(sysnonimsData: addAdditiveSynonims, callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+
+			let dbSet = {
+				additive_id: sysnonimsData.additiveId,
+				name: sysnonimsData.synonims,
+				created_by: sysnonimsData.createdBy
+			}
+
+			let additivesSynonyms = await this.additivesSynonyms.create(dbSet);
+
+			if (additivesSynonyms) {
+				error = false;
+
+				let dbLangSet = {
+					additive_synonym_id: additivesSynonyms.id,
+					language_id: sysnonimsData.languageId,
+					created_by: sysnonimsData.createdBy
+				}	
+				await this.additivesSynonymsLanguages.create(dbLangSet);
+			}
+
+			return callback(error, additivesSynonyms.id)
+
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true)
+		}
+	}
+
+
+	public async updateAdditiveSynonym(sysnonimsData: updateAdditiveSynonims, callback: Function): Promise<any> {
+		try {
+			let error = false;
+
+			if(sysnonimsData.additiveSynonymId && sysnonimsData.synonims){
+				await this.additivesSynonyms.update({
+					name:sysnonimsData.synonims
+				},{
+					where:{
+						id:sysnonimsData.additiveSynonymId
+					}
+				});
+			}
+
+			if(sysnonimsData.additiveSynonymId && sysnonimsData.languageId){
+				await this.additivesSynonymsLanguages.update({
+					language_id:sysnonimsData.languageId
+				},{
+					where:{
+						additive_synonym_id:sysnonimsData.additiveSynonymId
+					}
+				});
+			}
+
+			return callback(error, sysnonimsData.additiveSynonymId)
+
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true)
+		}
+	}
+
+	public async deleteAdditiveSynonym(additiveId: number, additiveSynonymId: number, callback: Function): Promise<any> {
+		try {
+			await this.additivesSynonymsLanguages.destroy({
+				where: { 'additive_synonym_id': additiveSynonymId }
+			});
+
+			await this.additivesSynonyms.destroy({
+				where: { 'id': additiveSynonymId , 'additive_id': additiveId}
+			});
+
+			return callback(false)
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true)
+		}
+	}
+
 	private getPropertyObject(propertyType: string) {
 		if (propertyType.toLowerCase() == "physicochemical") {
 			return this.additivesPhysico;
@@ -941,6 +1094,32 @@ class Additives {
 			console.log(error);
 
 			return callback(true, null, "PLANT0002")
+		}
+	}
+
+	public async getLanguageList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+
+			let plantData = await this.languages.findAll({
+				attributes: [
+					['id',"value"],
+					['name',"label"],
+					["short_code","code"]
+				]
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+
+			if (plantData === null) {
+				check = true;
+			}
+			return callback(check, plantData, "ADTIVE0039")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "GEN0007")
 		}
 	}
 
@@ -1361,6 +1540,26 @@ class Additives {
 
 
 			let categoryData = await this.additives.findOne({
+				where: queryObject
+			})
+
+			if (categoryData !== null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
+	public async languageIdIsExist(id: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { id: id };
+
+
+			let categoryData = await this.languages.findOne({
 				where: queryObject
 			})
 
