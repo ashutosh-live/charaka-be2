@@ -480,6 +480,19 @@ class productModel {
             }
         })
     }
+    private async updateExistedProductAdditivesNamesStatus(productId: number, ingredients: string[]): Promise<any> {
+        return await this.productAdditives.update({ status: 1 }, {
+            where: {
+                [Op.and]: [{
+                    user_product_id: productId,
+                    additive_name: {
+                        [Op.in]: ingredients
+                    },
+                    status: 0
+                }]
+            }
+        })
+    }
 
     public async searchAndAddBulkProductAdditives(productId: number, label_image: any[], ingredients: string[], addIngredient: string, callback: Function): Promise<any> {
         try {
@@ -495,6 +508,7 @@ class productModel {
                     await this.updatePreviousProductAdditivesStatus(productId);
                 }
             }
+            await this.updateExistedProductAdditivesNamesStatus(productId, ingredients);
             const SearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, ingredients);
             const SearchedAdditives = await additivesModel.getAdditivesModel().findAll({
                 where: {
@@ -523,11 +537,11 @@ class productModel {
                 }));
 
                 let InsertBulkNotSearchedProductAdditives: any = [...FilterExistInDatabse, ...FilterNotExistInDatabse];
-
                 await this.productAdditives.bulkCreate(InsertBulkNotSearchedProductAdditives);
-                const searchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterExistedNames);
+                const SearchedProductAdditivesFromAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterExistedNames);
                 const NotSearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterNotExistedNames);
-                return callback(false, { SearchedProductAdditives: SearchedProductAdditives.length > 0 ? SearchedProductAdditives : searchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
+                const searchedProductAdditives: any = SearchedProductAdditives.length > 0 ? [...SearchedProductAdditives, ...SearchedProductAdditivesFromAdditives] : SearchedProductAdditivesFromAdditives;
+                return callback(false, { SearchedProductAdditives: searchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
             } else {
                 return callback(false, { SearchedProductAdditives, NotSearchedProductAdditives: [] }, "PRODUCT0021");
             }
