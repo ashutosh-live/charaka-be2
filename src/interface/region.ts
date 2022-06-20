@@ -5,10 +5,9 @@ interface addPlantRegions{
     createdBy: number|any,
 }
 interface addAdditiveRegions{
-    additiveId: number,
-    regionId: number,
-    createdBy: number|any,
-    createdAt: string
+    additiveId: number| any,
+    regionId: number| any,
+    createdBy: number|any
 }
 
 

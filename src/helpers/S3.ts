@@ -5,9 +5,10 @@ import * as fs from 'fs';
 import * as randomstring from 'randomstring';
 import * as path from 'path';
 import * as async from 'async';
-import * as multerS3 from 'multer-s3';
+import * as gm from 'gm';
+import * as sizeOf from 'image-size'
 import * as aws from 'aws-sdk';
-
+gm.subClass({ imageMagick: true });
 class S3 {
 
     private bucket: string;
@@ -222,6 +223,68 @@ class S3 {
             }
         } catch (err) {
             return callback(err, null);
+        }
+    }
+
+    public resizeImage(localFolderName: string, subFolderName: string, Rwidth: number, Rheight: number, callback: Function) {
+        try{
+            var localFolderPath = './uploads/' + localFolderName + '/original/' +subFolderName+"/";
+            var resizeFolderPath = './uploads/' + localFolderName + '/resize/' + subFolderName+"/" ;
+
+            var dir = './uploads';
+            if (!fs.existsSync(dir)) {
+                fs.mkdirSync(dir);
+            }
+            dir = './uploads/' + localFolderName;
+            if (!fs.existsSync(dir)) {
+                fs.mkdirSync(dir);
+            }
+
+            dir = './uploads/' + localFolderName + '/resize/';
+            if (!fs.existsSync(dir)) {
+                fs.mkdirSync(dir);
+            }
+
+            dir = './uploads/' + localFolderName + '/resize/' + subFolderName;
+            if (!fs.existsSync(dir)) {
+                fs.mkdirSync(dir);
+            }
+
+            var countResizedFiles = 0;
+            if (fs.existsSync(localFolderPath)) {
+                var totalFiles = fs.readdirSync(localFolderPath);
+                var total = totalFiles.length;
+                totalFiles.forEach(function (file) {
+                    var ext = path.extname(file);
+                    let imgExts = ['.png', '.PNG', '.jpg', '.jpeg', '.JPEG', '.JPG', '.tif'];
+                    if (imgExts.indexOf(ext) !== -1) {
+                        var dimensions = sizeOf.imageSize(localFolderPath + file);
+                        
+                        var width: number = dimensions.width;
+
+                        var height: number = (width * Rheight) / Rwidth;
+
+                        gm(localFolderPath + file).resizeExact(width, height).noProfile().write(resizeFolderPath + file, function (err) {
+                            
+                            if (fs.existsSync(localFolderPath + file)) {
+                                fs.unlinkSync(localFolderPath + file);
+                            }
+                            if (!err) {
+                                countResizedFiles++;
+                                if (total == countResizedFiles) {
+                                    return callback(err);
+                                }
+                            } else {
+                                return callback(err);
+                            }
+                        });
+                    }
+                });
+            } else {
+                return callback(null);
+            }
+        }catch(error){
+            callback(error, null);
         }
     }
     

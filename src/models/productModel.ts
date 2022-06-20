@@ -340,6 +340,16 @@ class productModel {
 
     public async editProduct(product: any, callback: Function): Promise<any> {
         try {
+            const findProduct = await this.product.findOne({
+                where: {
+                    [Op.and]: [{
+                        product_name: product.product_name,
+                        user_id: product.user_id,
+                        status: 1
+                    }]
+                }
+            })
+            if (findProduct.length === 0){
             let error = false;
 
             let productObj: { [k: string]: any } = {
@@ -361,7 +371,6 @@ class productModel {
             if (product.status) {
                 productObj.status = product.status;
             }
-
             const updateProduct = await this.product.update(productObj, {
                 where: {
                     [Op.and]: [{
@@ -371,12 +380,15 @@ class productModel {
                     }]
                 }
             });
-            error = !updateProduct?.includes(1);
-            return callback(error, product.productId, !error ? "PRODUCT0018" : "PRODUCT0007");
-        } catch (error) {
-            return callback(true, null, "GEN0004");
+            return callback(false, updateProduct, "PRODUCT0018");
         }
+        else {
+            return callback(true, null, "VAL0009");
+        }
+    } catch (error) {
+        return callback(true, null, "PRODUCT0018");
     }
+}
 
     public async getproductDetail(user_id: number, productId: number, callback: Function): Promise<any> {
         try {

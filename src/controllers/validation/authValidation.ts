@@ -128,13 +128,7 @@ class AuthValidation {
 	public editProfile(){
 		return [
 			body("firstName").optional().matches(/^[a-zA-Z ]{1,20}$/).trim().withMessage("First name has not empty and non-alphanumeric characters."),
-			body("lastName").optional().matches(/^[a-zA-Z ]{1,20}$/).trim().withMessage("Last name has not empty and non-alphanumeric characters."),
-			body("phone").optional({ checkFalsy: true }).isLength({ min: 5, max: 13 }).withMessage("Phone number length should be 5 to 13 digits.").isNumeric().trim().withMessage("Phone number should be numeric."),
-			body("address").optional().isLength({ min: 5, max:250 }).trim().withMessage("Address length should be more than 5 character and less than 250 character."),
 			body("firstName").escape(),
-			body("lastName").escape(),
-			body("phone").escape(),
-			body("address").escape(),
 		];
 	}
 
@@ -149,7 +143,7 @@ class AuthValidation {
 
 	public userIdValidation(){
 		return [
-			check('userId').isNumeric().trim().withMessage("User Id Should be numaric.").custom((value) => {
+			check('userId').isNumeric().trim().withMessage("User Id Should be numeric.").custom((value) => {
 				return new Promise(function(resolve, reject) {
 					userModel.userIsExist(value,function(error,data){							
 							if (error) {
