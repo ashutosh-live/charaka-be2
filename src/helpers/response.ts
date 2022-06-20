@@ -85,6 +85,10 @@ const responseCode = {
         code: 'VAL0009',
         msg: 'This product name already in use'
     },
+    'VAL0010': {
+        code: 'VAL0010',
+        msg: 'Current password and new password should not be same.'
+    },
 
 
     // auth error code
@@ -556,6 +560,10 @@ const responseCode = {
     'ADTIVE0043': {
         code: 'ADTIVE0043',
         msg: 'Additive status updated completed'
+    },
+    'ADTIVE0044': {
+        code: 'ADTIVE0044',
+        msg: 'Additive replacement updated Successfully'
     },
 
 

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, updateAdditiveSynonims, addAdditiveSynonims,AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
+import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat,AdditiveUpdateReplacement, updateAdditiveSynonims, addAdditiveSynonims,AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
 import * as moment from 'moment';
 import * as _ from 'lodash';
@@ -742,14 +742,14 @@ class Additives {
 				autoIncrement: true,
 				primaryKey: true
 			},
+			plant_extraction_id: {
+				type: DataTypes.INTEGER,
+			},
 			additive_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false
 			},
 			plant_id: {
-				type: DataTypes.INTEGER,
-			},
-			combination_group_id: {
 				type: DataTypes.INTEGER,
 			},
 			created_at: {
@@ -1727,7 +1727,7 @@ class Additives {
 					additiveId: additivesData && additivesData.additiveId ? additivesData.additiveId : null,
 					additiveName: additivesData && additivesData.additiveName ? additivesData.additiveName : null,
 
-					eNumber: additivesData && additivesData.enumber ? additivesData.enumber : null,
+					eNumber: additivesData && additivesData.eNumber ? additivesData.eNumber : null,
 
 					maxLevel: additivesData && additivesData.maxLevel ? additivesData.maxLevel : null,
 
@@ -2519,35 +2519,50 @@ class Additives {
 	public async addReplacement(additiveSet: AdditiveReplacement, callback: Function): Promise<any> {
 		try {
 			let error = true;
-			let combinationGroupId = 0;
-
-			let additiveReplacement = await this.additivesReplacements.findOne({
-				where: { 'additive_id': additiveSet.additiveId }
-			});
-
-			if (additiveReplacement != null) {
-				combinationGroupId = additiveReplacement.combination_group_id;
-			} else {
-				let additiveReplacementTemp = await this.additivesReplacements.findOne({
-					attributes: [
-						[Sequelize.fn('MAX', Sequelize.col('combination_group_id')), 'maxId']
-					]
-				});
-
-				additiveReplacementTemp = JSON.parse(JSON.stringify(additiveReplacementTemp));
-				combinationGroupId = parseInt(additiveReplacementTemp.maxId) + 1;
-			}
 
 			let dbSet = {
 				additive_id: additiveSet.additiveId,
 				plant_id: additiveSet.plantId,
-				plant_part_id: additiveSet.plantPartId,
-				combination_group_id: combinationGroupId,
-				created_by: additiveSet.createdBy,
-				created_at: additiveSet.createdAt
+				plant_extraction_id: additiveSet.plantExtractionId,
+				created_by: additiveSet.createdBy
 			}
 
 			let additiveData = await this.additivesReplacements.create(dbSet);
+
+			if (additiveData.id) {
+				error = false;
+			}
+
+			return callback(error, additiveData.id)
+
+
+		} catch (error) {
+
+			return callback(true, error)
+		}
+	}
+
+	public async updateReplacement(additiveSet: AdditiveUpdateReplacement, callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			let dbSet: {[key: string]: any} = {
+				updated_by: additiveSet.updatedBy
+			}
+
+			if(additiveSet.plantId){
+				dbSet.plant_id = additiveSet.plantId
+			}
+
+			if(additiveSet.plantExtractionId){
+				dbSet.plant_extraction_id = additiveSet.plantExtractionId
+			}
+
+			let additiveData = await this.additivesReplacements.updated(dbSet,{
+				where:{
+					id:additiveSet.additiveReplacementId
+				}
+			});
 
 			if (additiveData.id) {
 				error = false;

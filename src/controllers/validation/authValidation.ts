@@ -79,7 +79,19 @@ class AuthValidation {
         .trim()
         .withMessage(
           "at least 6 characters in length, one lowercase/uppercase letter, one digit and a special character(@$.!%*#?&)."
-        ),
+        ).custom((value, { req }) => {
+			return new Promise(function (resolve, reject) {
+				let password = value;
+				let email = req.body.email
+				userModel.passwordValidation(email,password,function(error,code){
+					if (error) {
+						reject(responseCode[code].msg);
+					}else{
+						resolve(true);
+					}
+				});	
+			});
+		  }),
 
       body("confirmPassword").custom((value, { req }) => {
         return new Promise(function (resolve, reject) {
