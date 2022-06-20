@@ -81,7 +81,10 @@ const responseCode = {
         code: 'VAL0008',
         msg: 'Invalid source id'
     },
-
+    'VAL0009': {
+        code: 'VAL0009',
+        msg: 'This product name already in use'
+    },
 
 
     // auth error code
