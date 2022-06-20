@@ -42,6 +42,10 @@ const responseCode = {
         code: 'GEN0009',
         msg: 'Record not found'
     },
+    'GEN0010': {
+        code: 'GEN0010',
+        msg: 'Error Occurred While Uploading Image'
+    },
 
 
     // validation error code
@@ -392,7 +396,7 @@ const responseCode = {
     },
     'ADTIVE0004': {
         code: 'ADTIVE0004',
-        msg: 'Get additives list successfully'
+        msg: 'additives list display successfully'
     },
     'ADTIVE0005': {
         code: 'ADTIVE0005',
@@ -513,6 +517,42 @@ const responseCode = {
     'ADTIVE0034': {
         code: 'ADTIVE0034',
         msg: 'Filters list displayed successfully'
+    },
+    'ADTIVE0035': {
+        code: 'ADTIVE0035',
+        msg: 'Additives synonims save Successfully'
+    },
+    'ADTIVE0036': {
+        code: 'ADTIVE0036',
+        msg: 'Invalid language id Successfully'
+    },
+    'ADTIVE0037': {
+        code: 'ADTIVE0037',
+        msg: 'Additives synonims updated Successfully'
+    },
+    'ADTIVE0038': {
+        code: 'ADTIVE0038',
+        msg: 'Additives synonims deleted Successfully'
+    },
+    'ADTIVE0039': {
+        code: 'ADTIVE0039',
+        msg: 'Language list display Successfully'
+    },
+    'ADTIVE0040': {
+        code: 'ADTIVE0040',
+        msg: 'Additives synonims List display Successfully'
+    },
+    'ADTIVE0041': {
+        code: 'ADTIVE0041',
+        msg: 'Task should be created for this additive'
+    },
+    'ADTIVE0042': {
+        code: 'ADTIVE0042',
+        msg: 'Task already completed'
+    },
+    'ADTIVE0043': {
+        code: 'ADTIVE0043',
+        msg: 'Additive status updated completed'
     },
 
 

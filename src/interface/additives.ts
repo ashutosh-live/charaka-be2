@@ -31,6 +31,19 @@ interface AdditiveReplacement{
     createdAt: string   
 }
 
+interface addAdditiveSynonims{
+    additiveId: number|string,
+    synonims: string,
+    languageId: number|string,
+    createdBy: number|any
+}
+
+interface updateAdditiveSynonims{
+    additiveSynonymId: number|string,
+    synonims?: string,
+    languageId?: number|string
+}
+
 interface AdditiveReplacementRegions{
     combinationId: number|string,
     regionId: number|string,
@@ -74,4 +87,4 @@ interface AdditivesMapWithFoodCat{
     createdAt: string
 }
 
-export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat,AdditiveReplacement,AdditiveReplacementRegions};
+export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities, updateAdditiveSynonims,addAdditiveSynonims,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat,AdditiveReplacement,AdditiveReplacementRegions};

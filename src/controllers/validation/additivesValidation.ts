@@ -39,6 +39,40 @@ class AdditivesPlants {
 		]
 	}
 
+	public addAdditiveSynonims(){
+		return [
+			body("synonims").isLength({ min: 1, max:250 }).withMessage("synonims should be string and less than 250 char."),
+			body("languageId").isNumeric().withMessage("Language Id Should be numeric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					additivesModel.languageIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['ADTIVE0036'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+		]
+	}
+
+	public updateAdditiveSynonims(){
+		return [
+			body("synonims").optional().isLength({ min: 1, max:250 }).withMessage("synonims should be string and less than 250 char."),
+			body("languageId").optional().isNumeric().withMessage("Language Id Should be numeric.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					additivesModel.languageIdIsExist(value,function(error,data){							
+							if (!error) {
+								reject(responseCode['ADTIVE0036'].msg);
+							}else{
+								resolve(false);
+							}
+						});
+					});
+			}),
+		]
+	}
+
 	public updateAdditiveTask(){
 		return [
 			body("*.additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
@@ -52,49 +86,30 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("*.assignedTo").isNumeric().withMessage("User Id Should be numeric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					userModel.userIsExist(value,function(error,data){							
-							if (error) {
-								reject(responseCode['VAL0004'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+			body("*.assignedTo").optional().isNumeric().withMessage("User Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					userModel.userIsExist(value, function (error, data) {
+						if (error) {
+							reject(responseCode['VAL0004'].msg);
+						} else {
+							resolve(false);
+						}
 					});
-			}),
-			body("*.researchStageId").isNumeric().withMessage("Status Should be numeric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					researchStagesModel.researchStageIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0008'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
-			body("*.comment").optional().isLength({ min: 1, max:500 }).withMessage("Comment length should be less then 500 characters."),
-			body("*.dueDate").isDate().withMessage("Invalid Due Date.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					var specific_date = new Date(value);
-					var current_date = new Date();
-					if(current_date.getTime() > specific_date.getTime()){
-						reject("Due Date should grater than current date");
-					}else{
-						resolve(false);
-					}
 				});
 			}),
-			body("*.status").optional().isNumeric().withMessage("Status Should be numeric."),
-
-			// Sanitize fields.
-			body("*.additiveId").escape(),
-			body("*.assignedTo").escape(),
-			body("*.researchStageId").escape(),
-			body("*.comment").escape(),
-			body("*.dueDate").escape(),
-			body("*.status").escape()
+			body("*.stage").optional().isNumeric().withMessage("Stage Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					researchStagesModel.researchStageIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0008'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("*.comment").optional().isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
+			body("*.dueDate").optional().isNumeric().withMessage("Invalid Due Date.")
 		]
 	}
 
