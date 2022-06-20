@@ -83,6 +83,10 @@ const responseCode = {
     },
     'VAL0009': {
         code: 'VAL0009',
+        msg: 'This product name already in use'
+    },
+    'VAL0010': {
+        code: 'VAL0010',
         msg: 'Current password and new password should not be same.'
     },
 

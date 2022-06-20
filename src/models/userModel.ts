@@ -215,7 +215,7 @@ class UserModel {
 				if (!bcrypt.compareSync(password, userDetail.password)) {					
 					callback(false, null);
 				} else {
-					callback(true, "VAL0009");
+					callback(true, "VAL0010");
 				}
 			} else {
 				return callback(true, "VAL0006")
