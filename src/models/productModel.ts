@@ -679,7 +679,7 @@ class productModel {
             }));
 
             if (FilterEmailsExistInDatabse.length > 0) {
-                await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_LOCAL_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + '/' + productId}>Product Link</a>`, (error: any, response: any) => {
+                await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + productId}>Product Link</a>`, (error: any, response: any) => {
                     if (error) {
                         return apiResponse.validationErrorWithData(response, 'GEN0004', error);
                     } else {
