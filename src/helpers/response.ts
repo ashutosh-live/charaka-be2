@@ -396,7 +396,7 @@ const responseCode = {
     },
     'ADTIVE0004': {
         code: 'ADTIVE0004',
-        msg: 'Get additives list successfully'
+        msg: 'additives list display successfully'
     },
     'ADTIVE0005': {
         code: 'ADTIVE0005',
@@ -537,6 +537,22 @@ const responseCode = {
     'ADTIVE0039': {
         code: 'ADTIVE0039',
         msg: 'Language list display Successfully'
+    },
+    'ADTIVE0040': {
+        code: 'ADTIVE0040',
+        msg: 'Additives synonims List display Successfully'
+    },
+    'ADTIVE0041': {
+        code: 'ADTIVE0041',
+        msg: 'Task should be created for this additive'
+    },
+    'ADTIVE0042': {
+        code: 'ADTIVE0042',
+        msg: 'Task already completed'
+    },
+    'ADTIVE0043': {
+        code: 'ADTIVE0043',
+        msg: 'Additive status updated completed'
     },
 
 

@@ -18,9 +18,12 @@ class Additives {
 
         this.router.post("/properties/:additiveId",this.additivesController.additivesProperties());
         this.router.put("/update-properties",this.additivesController.updateAdditiveProperties());
+        this.router.post("/get-synonims/:additiveId",this.additivesController.getAdditiveSynonims());
         this.router.post("/synonims/:additiveId",this.additivesController.addAdditiveSynonims());
         this.router.put("/synonims/:additiveSynonymId",this.additivesController.updateAdditiveSynonym());
         this.router.delete("/synonims/:additiveId/:additiveSynonymId",this.additivesController.deleteAdditiveSynonym());
+        this.router.put("/update-status/:additiveId",this.additivesController.updateAdditiveStatus());
+        this.router.post("/get-additive-list",this.additivesController.getAdditiveTaskList());
 
         //additivies lookup apis
         this.router.get("/language-list",this.additivesController.getLanguageList());
@@ -32,10 +35,6 @@ class Additives {
 
         this.router.put("/update-task",this.additivesController.updateAdditiveTask());
         this.router.get("/get-additive-count",this.additivesController.getAdditiveCount());
-        // this.router.post("/get-additive-list",this.additivesController.getAdditiveTaskList());
-        this.router.get("/get-task-detail/:additiveId",this.additivesController.getAdditiveTaskDetail());
-        this.router.delete("/task/:additiveTaskId",this.additivesController.deleteAdditiveTaskByid());
-        // this.router.delete("/all-task/:plantId",this.plantsController.deletePlantTask());
         this.router.get("/search",this.additivesController.seachAdditives());
 
 

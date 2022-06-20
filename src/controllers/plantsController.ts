@@ -240,7 +240,6 @@ class PlantsController {
     public updatePlantStatus(): any {
         return [
             authenticateJWT,
-            this.plantsValidation.updatePlants(),
             async (request: Request, response: Response) => {
                 try {
                     // Extract the validation errors from a request.

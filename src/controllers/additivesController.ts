@@ -353,6 +353,218 @@ class PlantsController {
 
     /**
      * @swagger
+     * /additives/update-status/{additiveId}:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update additives status Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additive updated Successfully
+     * 
+     */
+
+    public updateAdditiveStatus(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let userId = request.headers.userId || 0;
+                        additivesModel.updateAdditiveStatus(parseInt(request.params.additiveId), userId, function (error: boolean, code: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response,code);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/get-additive-list:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Get Additives List Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             searchColumnList:
+     *               type: array
+     *               items:
+     *                 type: string
+     *             searchString:
+     *               type: string
+     *             currentStatus:
+     *               type: number
+     *             productCategory:
+     *               type: number
+     *             foodCategory:
+     *               type: number
+     *             taskStatus:
+     *               type: number
+     *             lastUpdatedBy:
+     *               type: number
+     *             assignedFrom:
+     *               type: number
+     *             assignedTo:
+     *               type: number
+     *             assignedPeriod:
+     *               type: string
+     *             lastUpdatedPeriod:
+     *               type: string
+     *             dueDate:
+     *               type: string
+     *             sortKey:
+     *               type: string
+     *             sortOrder:
+     *               type: string
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additive list display Successfully
+     * 
+     */
+
+    public getAdditiveTaskList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getAdditiveTaskList(request, function (error: boolean, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0004", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/get-synonims/{additiveId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Get Additives synonims List Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additives synonims List display Successfully
+     * 
+     */
+
+    public getAdditiveSynonims(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getAdditiveSynonims(parseInt(request.params.additiveId),request, function (error: boolean, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0040", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
      * /additives/status-list:
      *   get:
      *     tags:
@@ -604,20 +816,17 @@ class PlantsController {
      *             type: object
      *             required:
      *               - additiveId
-     *               - researchStageId
      *             properties:
      *               additiveId:
      *                 type: number
      *               assignedTo:
      *                 type: number
-     *               researchStageId:
+     *               stage:
      *                 type: number
      *               comment:
      *                 type: string
      *               dueDate:
      *                 type: string
-     *               status:
-     *                 type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -785,113 +994,6 @@ class PlantsController {
     //     ]
     // }
 
-    /**
-     * @swagger
-     * /additives/get-task-detail/{additiveId}:
-     *   get:
-     *     tags:
-     *       - AdditivesController
-     *     summary: Get a additives task detail by additive ID
-     *     parameters:
-     *       - in: path
-     *         name: additiveId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a additives task detail by additive ID
-     *     responses:
-     *       200:
-     *         description: Additive task detail Successfully.
-     * 
-     */
-
-
-    public getAdditiveTaskDetail(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        additivesModel.getAdditiveTaskDetail(parseInt(request.params.additiveId), function (error: boolean, data:any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "ADTIVE0008",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "GEN0007");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-
-    /**
-     * @swagger
-     * /additives/task/{additiveTaskId}:
-     *   delete:
-     *     tags:
-     *       - AdditivesController
-     *     summary: Delete plants task detail by additive task ID
-     *     parameters:
-     *       - in: path
-     *         name: additiveTaskId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Delete plants task detail by additive task ID
-     *     responses:
-     *       200:
-     *         description: Additive Task Delete Successfully.
-     * 
-     */
-
-    public deleteAdditiveTaskByid(): any{
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {                    
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        additivesModel.deleteAdditiveTaskByid(parseInt(request.params.additiveTaskId), function (error: boolean) {
-
-                            if (!error) {
-                                return apiResponse.successResponse(response, "ADTIVE0009");
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "GEN0007");
-                        })
-
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
 
     /**
      * @swagger
@@ -942,7 +1044,6 @@ class PlantsController {
                         let regionData = {
                             additiveId: request.body.additiveId,
                             regionId:request.body.regionId,
-                            createdAt:  moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
                             createdBy: request.headers.userId  || 0
                         } 
                         additivesModel.addAdditivesRegions(regionData, function (error: boolean,data: any) {
