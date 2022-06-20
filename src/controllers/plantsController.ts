@@ -710,9 +710,6 @@ class PlantsController {
      *           type: array
      *           items:
      *             type: object
-     *             required:
-     *               - plantId
-     *               - statusId
      *             properties:
      *               plantId:
      *                 type: number
@@ -737,7 +734,7 @@ class PlantsController {
     public updatePlantTask(): any {
         return [
             authenticateJWT,
-            this.plantsValidation.updatePlantTask(),
+            // this.plantsValidation.updatePlantTask(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -886,7 +883,7 @@ class PlantsController {
                         plantsModel.getPlantTaskList(request, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0006", data);
+                                return apiResponse.successResponseWithData(response, "PLANT0005", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -940,7 +937,7 @@ class PlantsController {
                         plantsModel.getPlantTaskDetail(parseInt(request.params.plantId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0006", data);
+                                return apiResponse.successResponseWithData(response, "PLANT0004", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");

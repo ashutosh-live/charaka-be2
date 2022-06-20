@@ -17,93 +17,12 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/add:
+     * /additives/properties/{additiveId}:
      *   post:
      *     tags:
      *       - AdditivesController
      *     description:
-     *       Add additives Api
-     *     produces:
-     *       - application/json
-     *     parameters:
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: true
-     *         schema:
-     *           type: object
-     *           required:
-     *             - name
-     *             - number
-     *           properties:
-     *             name:
-     *               type: string
-     *             number:
-     *               type: number
-     *             maxLevel:
-     *               type: number
-     *             foodCategoryId:
-     *               type: number
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *     responses:
-     *       200:
-     *         description: Additive save Successfully
-     * 
-     */
-
-    public addAdditives(): any {
-        return [
-            authenticateJWT,
-            this.additivesValidation.addAdditives(),
-            async (request: Request, response: Response) => {
-                try {
-                    // Extract the validation errors from a request.
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        let additivesData = {
-                            name: request.body.name,
-                            number: request.body.number,
-                            maxLevel: request.body.maxLevel,
-                            foodCategoryId:request.body.foodCategoryId,
-                            status: parseInt(process.env.DEFAULT_PLANTS_STATUS_ID),
-                            createdBy: request.headers.userId,
-                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
-                        };
-
-                        additivesModel.addAdditives(additivesData, function (error: boolean,data: any) {
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "ADTIVE0001",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "GEN0007");
-                        })
-
-
-                    }
-                } catch (error) {
-                    //throw error in json response with status 500.
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-
-    /**
-     * @swagger
-     * /additives/update/{additiveId}:
-     *   put:
-     *     tags:
-     *       - AdditivesController
-     *     description:
-     *       Update additives Api
+     *       Get a Additives properties
      *     produces:
      *       - application/json
      *     parameters:
@@ -119,26 +38,96 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
-     *             name:
-     *               type: string
-     *             number:
-     *               type: number
-     *             maxLevel:
-     *               type: number
+     *             additiveDetail:
+     *               type: boolean
+     *             physicoChemical:
+     *               type: boolean
+     *             organoleptic:
+     *               type: boolean
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
      *     responses:
      *       200:
-     *         description: Additives updated Successfully
+     *         description: Additives properties display Successfully.
      * 
      */
 
-    public updateAdditives(): any {
+    public additivesProperties(): any {
         return [
             authenticateJWT,
-            this.additivesValidation.updateAdditives(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        additivesModel.additivesProperties(parseInt(request.params.additiveId), request,function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/update-properties:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update properties
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - additiveId
+     *             - propertyName
+     *             - propertyType
+     *             - propertyValue
+     *           properties:
+     *             additiveId:
+     *               type: number
+     *             propertyName:
+     *               type: string
+     *             propertyType:
+     *               type: string
+     *             propertyValue:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Data updated Successfully
+     * 
+     */
+
+
+    public updateAdditiveProperties(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.updateAdditiveProperties(),
             async (request: Request, response: Response) => {
                 try {
                     // Extract the validation errors from a request.
@@ -147,21 +136,11 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
-                        let additivesData = {
-                            additiveId: parseInt(request.params.additiveId),
-                            name: request.body.name?request.body.name:null,
-                            number: request.body.number?request.body.number:null,
-                            maxLevel: request.body.maxLevel?request.body.maxLevel:null,
-                            status: request.body.status?parseInt(request.body.status):null,
-                            updatedBy: request.headers.userId,
-                            updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
-                        };
-
-                        additivesModel.updateAdditives(additivesData, function (error: boolean,data: any) {
+                        
+                        additivesModel.updateAdditiveProperties(request, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "ADTIVE0002",data);
+                                return apiResponse.successResponseWithData(response, "GEN0006", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "GEN0007");
@@ -347,105 +326,6 @@ class PlantsController {
                     } else {
 
                         additivesModel.getFiltersList(function (error, data, code) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-
-
-    /**
-     * @swagger
-     * /additives/detail/{additiveId}:
-     *   get:
-     *     tags:
-     *       - AdditivesController
-     *     summary: Get a additives detail by additive ID
-     *     parameters:
-     *       - in: path
-     *         name: additiveId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a additives detail by additive ID
-     *     responses:
-     *       200:
-     *         description: Get additives detail Successfully.
-     * 
-     */
-
-    public additivesDetail(): any {
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-                        
-                        additivesModel.getAdditiveDetail(parseInt(request.params.additiveId), function (error, data,code) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
-                    }
-
-                } catch (err) {
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
-
-    /**
-     * @swagger
-     * /additives/list:
-     *   get:
-     *     tags:
-     *       - AdditivesController
-     *     summary: Get a additives list
-     *     parameters:
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a additives list
-     *     responses:
-     *       200:
-     *         description: Get additives list Successfully.
-     * 
-     */
-
-    public additivesList(): any {
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-                        
-                        additivesModel.getAdditiveList(function (error, data,code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

@@ -75,7 +75,7 @@ class AddPlants {
 
 	public updatePlantTask() {
 		return [
-			body("*.plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("*.plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.plantIdIsExist(value, function (error, data) {
 						if (!error) {
@@ -86,7 +86,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("*.assignedTo").isNumeric().withMessage("User Id Should be numaric.").custom((value) => {
+			body("*.assignedTo").optional().isNumeric().withMessage("User Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					userModel.userIsExist(value, function (error, data) {
 						if (error) {
@@ -97,7 +97,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("*.stage").isNumeric().withMessage("Stage Should be numaric.").custom((value) => {
+			body("*.stage").optional().isNumeric().withMessage("Stage Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					researchStagesModel.researchStageIdIsExist(value, function (error, data) {
 						if (!error) {
@@ -108,31 +108,31 @@ class AddPlants {
 					});
 				});
 			}),
-			body("*.comment").isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
-			body("*.dueDate").isNumeric().withMessage("Invalid Due Date.")
+			body("*.comment").optional().isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
+			body("*.dueDate").optional().isNumeric().withMessage("Invalid Due Date.")
 
 		]
 	}
 
 	public getPlantTaskList() {
 		return [
-			body("currentStatus").optional().isNumeric().withMessage("Current Status Id Should be numaric."),
-			body("taskStatus").optional().isNumeric().withMessage("Task Status Id Should be numaric."),
-			body("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numaric."),
-			body("assignedFrom").optional().isNumeric().withMessage("User Id Should be numaric."),
-			body("assignedTo").optional().isNumeric().withMessage("User Id Should be numaric."),
+			body("currentStatus").optional().isNumeric().withMessage("Current Status Id Should be numeric."),
+			body("taskStatus").optional().isNumeric().withMessage("Task Status Id Should be numeric."),
+			body("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numeric."),
+			body("assignedFrom").optional().isNumeric().withMessage("User Id Should be numeric."),
+			body("assignedTo").optional().isNumeric().withMessage("User Id Should be numeric."),
 			// body("dueDateFrom").optional().isDate().withMessage("Invalid Date Formate."),
 			// body("dueDateTo").optional().isDate().withMessage("Invalid Date Formate."),
-			body("sourceId").optional().isNumeric().withMessage("Source Should be numaric."),
-			body("page").optional().isNumeric().withMessage("page Should be numaric."),
-			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
+			body("sourceId").optional().isNumeric().withMessage("Source Should be numeric."),
+			body("page").optional().isNumeric().withMessage("page Should be numeric."),
+			body("limit").optional().isNumeric().withMessage("Limit Should be numeric."),
 
 		];
 	}
 
 	public addPlantRegions() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.plantIdIsExist(value, function (error, data) {
 						if (!error) {
@@ -143,7 +143,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("regionId").isNumeric().withMessage("Region Id Should be numaric.").custom((value) => {
+			body("regionId").isNumeric().withMessage("Region Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					regionModel.regionIsExist(value, function (error, data) {
 						if (!error) {
@@ -160,7 +160,7 @@ class AddPlants {
 
 	public setDefaultImage() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.plantIdIsExist(value, function (error, data) {
 						if (!error) {
@@ -171,7 +171,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantImageId").isNumeric().withMessage("Image Id Id Should be numaric.").custom((value) => {
+			body("plantImageId").isNumeric().withMessage("Image Id Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.imageIsExist(value, function (error, data) {
 						if (!error) {
@@ -188,7 +188,7 @@ class AddPlants {
 
 	public addFunctionalities() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.plantIdIsExist(value, function (error, data) {
 						if (!error) {
@@ -199,7 +199,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantPart").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPart").isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -221,7 +221,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("functionality").isNumeric().withMessage("Functionality Should be numaric.").custom((value) => {
+			body("functionality").isNumeric().withMessage("Functionality Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					functionalityModel.functionalityIsExist(value, function (error, data) {
 						if (!error) {
@@ -237,7 +237,7 @@ class AddPlants {
 
 	public updatePlantFunctionalities() {
 		return [
-			body("plantId").optional().isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").optional().isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.plantIdIsExist(value, function (error, data) {
 						if (!error) {
@@ -248,7 +248,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantPart").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPart").optional().isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -270,7 +270,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("functionality").optional().isNumeric().withMessage("Functionality Should be numaric.").custom((value) => {
+			body("functionality").optional().isNumeric().withMessage("Functionality Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					functionalityModel.functionalityIsExist(value, function (error, data) {
 						if (!error) {
@@ -286,7 +286,7 @@ class AddPlants {
 
 	public updatePhysicoChemicalPlant() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -298,7 +298,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -340,7 +340,7 @@ class AddPlants {
 
 	public updateNutrionalInformationPlant() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -352,7 +352,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -384,7 +384,7 @@ class AddPlants {
 
 	public updateOrganolepticPlant() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -396,7 +396,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -417,7 +417,7 @@ class AddPlants {
 
 	public updateToxicologyPlant() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -429,7 +429,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -448,7 +448,7 @@ class AddPlants {
 
 	public updateSustainabilityPlant() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -460,7 +460,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -485,7 +485,7 @@ class AddPlants {
 
 	public updateAyurvedaPlant() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -497,7 +497,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPartId").optional().isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -522,7 +522,7 @@ class AddPlants {
 
 	public updatePlantProperties() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -543,7 +543,7 @@ class AddPlants {
 
 
 			}),
-			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numaric.").custom((value) => {
+			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.plantExtractionIsExist(value, function (error, data) {
 						if (!error) {
@@ -559,7 +559,7 @@ class AddPlants {
 
 	public addPlantProductCat() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -571,7 +571,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("productCategoryId").isNumeric().withMessage("product Category Id Should be numaric.").custom((value) => {
+			body("productCategoryId").isNumeric().withMessage("product Category Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					productCategoryModel.productCategoryIdIsExist(value, function (error, data) {
@@ -588,7 +588,7 @@ class AddPlants {
 
 	public addPlantFoodCat() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -616,14 +616,14 @@ class AddPlants {
 
 	public getPlantFunctionalities() {
 		return [
-			body("page").optional().isNumeric().withMessage("page Should be numaric."),
-			body("limit").optional().isNumeric().withMessage("Limit Should be numaric."),
+			body("page").optional().isNumeric().withMessage("page Should be numeric."),
+			body("limit").optional().isNumeric().withMessage("Limit Should be numeric."),
 		];
 	}
 
 	public addPlantExtraction() {
 		return [
-			body("plantId").isNumeric().withMessage("Plant Id Should be numaric.").custom((value) => {
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 
 					plantsModel.plantIdIsExist(value, function (error, data) {
@@ -635,7 +635,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantPart").isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPart").isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -646,7 +646,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantForm").isNumeric().withMessage("Form Id Should be numaric.").custom((value) => {
+			body("plantForm").isNumeric().withMessage("Form Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.formIsExist(value, function (error, data) {
 						if (!error) {
@@ -664,7 +664,7 @@ class AddPlants {
 
 	public updatePlantExtraction() {
 		return [
-			body("plantPart").optional().isNumeric().withMessage("Plant Part Id Should be numaric.").custom((value) => {
+			body("plantPart").optional().isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantPartsModel.plantPartsIsExist(value, function (error, data) {
 						if (!error) {
@@ -675,7 +675,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("plantForm").optional().isNumeric().withMessage("Form Id Should be numaric.").custom((value) => {
+			body("plantForm").optional().isNumeric().withMessage("Form Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.formIsExist(value, function (error, data) {
 						if (!error) {

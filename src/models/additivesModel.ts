@@ -1,12 +1,10 @@
 import { Request, Response } from 'express';
-import { DataTypes, Op,Sequelize } from 'sequelize';
+import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddAdditives, UpdateAdditives, AddFunctionalities,UpdateFunctionalities, AdditiveProductCat, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
+import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
-import foodCategoryModel from './foodCategoryModel';
 import * as moment from 'moment';
-import * as _ from  'lodash';
-import { log } from 'util';
+import * as _ from 'lodash';
 
 class Additives {
 
@@ -27,6 +25,9 @@ class Additives {
 	private additivesReplacementsRegions;
 	private foodCategory;
 	private functionalities;
+	private additivesProductCategories;
+	private productCategory;
+	private additivesSynonyms;
 
 	constructor() {
 		this.additives = db.define("additives", {
@@ -40,11 +41,22 @@ class Additives {
 				type: DataTypes.STRING,
 				allowNull: false
 			},
-			number: {
-				type: DataTypes.STRING,
-				allowNull: false
+			public_id: {
+				type: DataTypes.STRING
+			},
+			enumber: {
+				type: DataTypes.STRING
+			},
+			prior_research_ids: {
+				type: DataTypes.STRING
 			},
 			max_level: {
+				type: DataTypes.STRING,
+			},
+			remarks: {
+				type: DataTypes.STRING,
+			},
+			comments: {
 				type: DataTypes.STRING,
 			},
 			status: {
@@ -67,7 +79,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
 		this.additivesTasks = db.define("additives_tasks", {
@@ -119,7 +131,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
 		this.researchStages = db.define("research_stages", {
@@ -152,10 +164,10 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
-		this.additivesRegions =  db.define("additives_regions", {
+		this.additivesRegions = db.define("additives_regions", {
 			id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
@@ -184,10 +196,10 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
-		this.additivesFunctionalities =  db.define("additives_functionalities", {
+		this.additivesFunctionalities = db.define("additives_functionalities", {
 			id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
@@ -227,10 +239,10 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
-		this.status =  db.define("statuses", {
+		this.status = db.define("statuses", {
 			id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
@@ -261,7 +273,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
 		this.additivesPhysico = db.define("additives_physicochemical_mechanical_properties", {
@@ -359,7 +371,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
 		this.additivesOrganoleptic = db.define("additives_organoleptic_sensory_properties", {
@@ -421,7 +433,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
 		this.additivesCat = db.define("additives_product_categories", {
@@ -458,7 +470,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
 		this.additivesFoodCategories = db.define("additives_food_categories", {
@@ -496,7 +508,79 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
+		});
+
+		this.additivesProductCategories = db.define("additives_product_categories", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			additive_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			product_category_id: {
+				type: DataTypes.INTEGER,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+
+		this.additivesSynonyms = db.define("additives_synonyms", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			additive_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
 		});
 
 		this.users = db.define("users", {
@@ -543,7 +627,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
 		this.additivesReplacements = db.define("additives_plant_replacements", {
@@ -576,7 +660,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
 		this.additivesReplacementsRegions = db.define("additives_plant_replacements_regions", {
@@ -611,7 +695,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
 		this.functionalities = db.define("functionalities", {
@@ -630,7 +714,7 @@ class Additives {
 			},
 			status: {
 				type: DataTypes.INTEGER,
-				defaultValue:0
+				defaultValue: 0
 			},
 			created_at: {
 				type: DataTypes.DATE,
@@ -646,7 +730,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
 		this.foodCategory = db.define("food_categories", {
@@ -684,23 +768,71 @@ class Additives {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+			timestamps: false
 		});
 
-		this.additives.hasOne(this.additivesTasks,{as:'additives_task',foreignKey: 'additive_id'});
-		this.additivesTasks.belongsTo(this.additives,{foreignKey: 'id'});
+		this.productCategory = db.define("product_categories", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
 
-		this.researchStages.hasMany(this.additives,{foreignKey: 'id'});
-		this.additives.belongsTo(this.researchStages,{as:'researchStageTable',foreignKey: 'status'});
 
-		this.status.hasMany(this.additives,{foreignKey: 'id'});
-		this.additives.belongsTo(this.status,{as:'statusTable',foreignKey: 'status'});
+		this.additives.hasOne(this.additivesTasks, { as: 'additives_task', foreignKey: 'additive_id' });
+		this.additivesTasks.belongsTo(this.additives, { foreignKey: 'id' });
 
-		this.users.hasMany(this.additivesTasks,{as:'additives_task',foreignKey: 'id'});
-		this.additivesTasks.belongsTo(this.users,{as:'usersTable',foreignKey: 'updated_by'});
+		this.researchStages.hasMany(this.additives, { foreignKey: 'id' });
+		this.additives.belongsTo(this.researchStages, { as: 'researchStageTable', foreignKey: 'status' });
 
-		this.users.hasMany(this.additivesTasks,{as:'additives_task1',foreignKey: 'id'});
-		this.additivesTasks.belongsTo(this.users,{as:'usersTable1',foreignKey: 'assigned_to'});
+		this.status.hasMany(this.additives, { foreignKey: 'id' });
+		this.additives.belongsTo(this.status, { as: 'statusTable', foreignKey: 'status' });
+
+		this.users.hasMany(this.additivesTasks, { as: 'additives_task', foreignKey: 'id' });
+		this.additivesTasks.belongsTo(this.users, { as: 'usersTable', foreignKey: 'updated_by' });
+
+		this.users.hasMany(this.additivesTasks, { as: 'additives_task1', foreignKey: 'id' });
+		this.additivesTasks.belongsTo(this.users, { as: 'usersTable1', foreignKey: 'assigned_to' });
+
+		this.additivesFoodCategories.hasOne(this.foodCategory, { as: 'foodCategory', foreignKey: 'id', sourceKey: 'food_category_id' });
+		this.foodCategory.belongsTo(this.additivesFoodCategories, { as: 'additivesFoodCategories', foreignKey: 'food_category_id', targetKey: 'food_category_id' });
+
+		this.additivesProductCategories.hasOne(this.productCategory, { as: 'productCategory', foreignKey: 'id', sourceKey: 'product_category_id' });
+		this.productCategory.belongsTo(this.additivesProductCategories, { as: 'additivesProductCategories', foreignKey: 'product_category_id', targetKey: 'product_category_id' });
+
+		this.additivesFunctionalities.hasOne(this.functionalities, { as: 'functionalities', foreignKey: 'id', sourceKey: 'functionality_id' });
+		this.functionalities.belongsTo(this.additivesFunctionalities, { as: 'additivesFunctionalities', foreignKey: 'functionality_id', targetKey: 'functionality_id' });
+
+		this.additives.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'additive_id' });
+		this.additivesSynonyms.belongsTo(this.additives, { foreignKey: 'id' });
 
 	}
 
@@ -713,106 +845,102 @@ class Additives {
 	}
 
 
-	public async addAdditives(additivesSet:AddAdditives, callback: Function): Promise<any> {
+	public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
 		try {
-			let error = true;
+			let check = true;
 
-			
-			let dbSet = {
-				name: additivesSet.name,
-				number: additivesSet.number,
-				max_level: additivesSet.maxLevel,
-				status: additivesSet.status,
-				created_by: additivesSet.createdBy,
-				created_at: additivesSet.createdAt
-			}
+			let propertyObject = this.getPropertyObject(request.body.propertyType);
 
-			let additivesData = await this.additives.create(dbSet);
-			
-			if (additivesData.id) {
-				foodCategoryModel.additivesMapWithFoodCat({ additivesId: additivesData.id, foodCategoryId: additivesSet.foodCategoryId,  createdBy: additivesSet.createdBy,createdAt: additivesSet.createdAt}, function (err, code) {
+			if (request.body.propertyName) {
+				let setDb: { [k: string]: any } = {};
 
-					if (!err) {
-						error = false;
-					}
-					return callback(error,additivesData.id);
-				})
-			}else{
-				return callback(error,null)
+				let whereSet: {[key:string]:any} = {additive_id: request.body.additiveId};
 
-			}
-
-		} catch (error) {
-			
-			return callback(true, error)
-		}
-	}
-
-	public async updateAdditives(additivesSet:UpdateAdditives, callback: Function): Promise<any> {
-		try {
-			let error = false;
-
-			
-			let dbSet: { [k: string]: any } = {
-				updated_at:additivesSet.updatedAt,
-				updated_by:additivesSet.updatedBy
-			}
-
-			if(additivesSet.name){
-				dbSet.name = additivesSet.name; 
-			}
-
-			if(additivesSet.maxLevel){
-				dbSet.max_level = additivesSet.maxLevel; 
-			}
-
-			if(additivesSet.number){
-				dbSet.number = additivesSet.number; 
-			}
-
-			if(additivesSet.status){
-				dbSet.status = additivesSet.status; 
-			}
-			
-			await this.additives.update(dbSet, {
-				where: {
-					id: additivesSet.additiveId
+				if(request.body.propertyType.toLowerCase() == "additivedetail"){
+					whereSet = {id: request.body.additiveId}
 				}
-			});
 
-			
-			return callback(error,additivesSet.additiveId);
+				let additiveSet = await propertyObject.findOne({
+					where: whereSet
+				});
+
+				if (additiveSet !== null) {
+					let whereSet: {[key:string]:any} = {additive_id: request.body.additiveId};
+
+					if(request.body.propertyType.toLowerCase() == "additivedetail"){
+						whereSet = {id: request.body.additiveId}
+					}
+					
+					setDb[request.body.propertyName] = request.body.propertyValue;				
+					setDb["updated_by"] =  request.headers.userId || 0;
+
+					let returnData = await propertyObject.update(setDb, {
+						where: whereSet
+					});
+	
+					if (returnData !== null) {
+						check = false;
+					}
+				} else {
+					setDb["additive_id"] = request.body.additiveId;
+					setDb["created_by"] =  request.headers.userId || 0;
+					setDb[request.body.propertyName] = request.body.propertyValue;
+					let returnData = await propertyObject.create(setDb);
+
+
+					if (returnData !== null) {
+						check = false;
+					}
+				}
+
+
+			}
+
+			return callback(check)
 
 		} catch (error) {
 			console.log(error);
 
-			return callback(true, error)
+			return callback(true)
 		}
+	}
+
+	private getPropertyObject(propertyType: string) {
+		if (propertyType.toLowerCase() == "physicochemical") {
+			return this.additivesPhysico;
+		}
+		if (propertyType.toLowerCase() == "organoleptic") {
+			return this.additivesOrganoleptic;
+		}
+		if (propertyType.toLowerCase() == "additivedetail") {
+			return this.additives;
+		}
+
 	}
 
 	public async getStatusList(callback: Function): Promise<any> {
 		try {
 			let check = false;
-			
+
 			let plantData = await this.status.findAll({
 				attributes: [
 					'id',
 					'name'
 				],
-				where:{status:1}
+				where: { status: 1 }
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
-			
+
 			if (plantData === null) {
 				check = true;
 			}
-			return callback(check, plantData,"PLANT0035")
+			return callback(check, plantData, "PLANT0035")
 
 		} catch (error) {
 			console.log(error);
-			
-			return callback(true, null,"PLANT0002")
+
+			return callback(true, null, "PLANT0002")
 		}
 	}
 
@@ -820,64 +948,64 @@ class Additives {
 	public async getLastUpdatedBy(callback: Function): Promise<any> {
 		try {
 			let check = false;
-			
+
 			let additivesData = await this.additivesTasks.findAll({
-				attributes:[
-						[Sequelize.col('additives_tasks.updated_by') ,'userId'],
-						[Sequelize.fn("CONCAT",Sequelize.col('usersTable.first_name')," ",Sequelize.col('usersTable.last_name')),"userName"],
+				attributes: [
+					[Sequelize.col('additives_tasks.updated_by'), 'userId'],
+					[Sequelize.fn("CONCAT", Sequelize.col('usersTable.first_name'), " ", Sequelize.col('usersTable.last_name')), "userName"],
 				],
 				include: [{
 					model: this.users,
-					as:"usersTable",
-					attributes:[],
-					required:true
+					as: "usersTable",
+					attributes: [],
+					required: true
 				}],
 				group: ['additives_tasks.updated_by']
 			});
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
-			
+
 			if (additivesData === null) {
 				check = true;
 			}
-			return callback(check, additivesData,"GEN0008")
+			return callback(check, additivesData, "GEN0008")
 
 		} catch (error) {
 			console.log(error);
-			
-			return callback(true, null,"PLANT0002")
+
+			return callback(true, null, "PLANT0002")
 		}
 	}
 
 	public async getAssignedToList(callback: Function): Promise<any> {
 		try {
 			let check = false;
-			
+
 			let additivesData = await this.additivesTasks.findAll({
-				attributes:[
-						[Sequelize.col('additives_tasks.assigned_to') ,'userId'],
-						[Sequelize.fn("CONCAT",Sequelize.col('usersTable1.first_name')," ",Sequelize.col('usersTable1.last_name')),"userName"],
+				attributes: [
+					[Sequelize.col('additives_tasks.assigned_to'), 'userId'],
+					[Sequelize.fn("CONCAT", Sequelize.col('usersTable1.first_name'), " ", Sequelize.col('usersTable1.last_name')), "userName"],
 				],
 				include: [{
 					model: this.users,
-					as:"usersTable1",
-					attributes:[],
-					required:true
+					as: "usersTable1",
+					attributes: [],
+					required: true
 				}],
 				group: ['additives_tasks.assigned_to']
 			});
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
-			
+
 			if (additivesData === null) {
 				check = true;
 			}
-			return callback(check, additivesData,"GEN0008")
+			return callback(check, additivesData, "GEN0008")
 
 		} catch (error) {
 			console.log(error);
-			
-			return callback(true, null,"PLANT0002")
+
+			return callback(true, null, "PLANT0002")
 		}
 	}
 
@@ -978,113 +1106,241 @@ class Additives {
 	}
 
 
-	public async getAdditiveDetail(additiveId: number, callback: Function): Promise<any> {
+	public async additivesProperties(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			
-			let additivesData = await this.additives.findOne({
-				where: { id: additiveId }
-			});
-
-			additivesData = JSON.parse(JSON.stringify(additivesData));
-			
-			if (additivesData === null) {
-				check = true;
+			let responsedata = {
+				additiveDetail: {},
+				physicoChemical: {},
+				organoleptic: {}
 			}
-			return callback(check, additivesData,"ADTIVE0003")
+			if (request.body && request.body.additiveDetail) {
+				let additivesData = await this.additives.findOne({
+					attributes: [
+						["id", "additiveId"],
+						["name", "additiveName"],
+						["enumber", "eNumber"],
+						["prior_research_ids", "priorResearchIds"],
+						["max_level", "maxLevel"],
+						["remarks", "remarks"],
+						["comments", "comments"]
+					],
+					where: { id: additiveId }
+				});
+
+				additivesData = JSON.parse(JSON.stringify(additivesData));
+
+				let additivesFoodCatData = await this.additivesFoodCategories.findOne({
+					attributes: [
+						["food_category_id", "foodCategoryId"],
+						[Sequelize.col('foodCategory.name'), 'foodCategoryName'],
+					],
+					include: [{
+						model: this.foodCategory,
+						as: "foodCategory",
+						attributes: [],
+						required: false
+					}],
+					where: { additive_id: additiveId }
+				});
+				additivesFoodCatData = JSON.parse(JSON.stringify(additivesFoodCatData));
+
+				let additivesProductCatData = await this.additivesProductCategories.findOne({
+					attributes: [
+						["product_category_id", "productCategoryId"],
+						[Sequelize.col('productCategory.name'), 'productCategoryName'],
+					],
+					include: [{
+						model: this.productCategory,
+						as: "productCategory",
+						attributes: [],
+						required: false
+					}],
+					where: { additive_id: additiveId }
+				});
+				additivesProductCatData = JSON.parse(JSON.stringify(additivesProductCatData));
+
+				let additivesFunctionalitiesData = await this.additivesFunctionalities.findOne({
+					attributes: [
+						["functionality_id", "functionalityId"],
+						[Sequelize.col('functionalities.name'), 'functionalityName'],
+					],
+					include: [{
+						model: this.functionalities,
+						as: "functionalities",
+						attributes: [],
+						required: false
+					}],
+					where: { additive_id: additiveId }
+				});
+				additivesFunctionalitiesData = JSON.parse(JSON.stringify(additivesFunctionalitiesData));
+
+
+				responsedata.additiveDetail = {
+
+					productCategoryId: additivesProductCatData && additivesProductCatData.productCategoryId ? additivesProductCatData.productCategoryId : null,
+
+					productCategoryName: additivesProductCatData && additivesProductCatData.productCategoryName ? additivesProductCatData.productCategoryName : null,
+
+					foodCategoryId: additivesFoodCatData && additivesFoodCatData.foodCategoryId ? additivesFoodCatData.foodCategoryId : null,
+
+					foodCategoryName: additivesFoodCatData && additivesFoodCatData.foodCategoryName ? additivesFoodCatData.foodCategoryName : null,
+
+					functionalityId: additivesFunctionalitiesData && additivesFunctionalitiesData.functionalityId ? additivesFunctionalitiesData.functionalityId : null,
+
+					functionalityName: additivesFunctionalitiesData && additivesFunctionalitiesData.functionalityName ? additivesFunctionalitiesData.functionalityName : null,
+
+					additiveId: additivesData && additivesData.additiveId ? additivesData.additiveId : null,
+					additiveName: additivesData && additivesData.additiveName ? additivesData.additiveName : null,
+
+					eNumber: additivesData && additivesData.enumber ? additivesData.enumber : null,
+
+					maxLevel: additivesData && additivesData.maxLevel ? additivesData.maxLevel : null,
+
+					comments: additivesData && additivesData.comments ? additivesData.comments : null,
+
+					remarks: additivesData && additivesData.remarks ? additivesData.remarks : null
+
+
+				}
+			}
+
+			if (request.body && request.body.physicoChemical) {
+				let additivesPhysico = await this.additivesPhysico.findOne({
+					attributes: [
+						["id", "id"],
+						["additive_id", "additiveId"],
+						["melting_freezing_point", "meltingFreezingPoint"],
+						["boiling_point", "boilingPoint"],
+						["pka", "pka"],
+						["ph_maximum_concentration", "phMaximumConcentration"],
+						["moisture", "moisture"],
+						["coefficent_of_expansion", "coefficentOfExpansion"],
+						["porosity", "porosity"],
+						["density", "density"],
+						["flammability", "flammability"],
+						["thermal_stability", "thermalStability"],
+						["viscosity", "viscosity"],
+						["gelification_emulsification", "gelificationEmulsification"],
+						["crystallization", "crystallization"],
+						["adhesive_strength", "adhesiveStrength"],
+						["cohesive_strength", "cohesiveStrength"],
+						["leavening_power", "leaveningPower"],
+						["mic_mlc_microbial", "micMlcMicrobial"],
+						["oxidation", "oxidation"],
+						["compressive_strength", "compressiveStrength"],
+						["tensile_strength", "tensileStrength"],
+						["shear_resistance", "shearResistance"],
+						["others", "others"]
+					],
+					where: { "additive_id": additiveId },
+				});
+
+				additivesPhysico = JSON.parse(JSON.stringify(additivesPhysico));
+
+				responsedata.physicoChemical = additivesPhysico;
+			}
+
+			if (request.body && request.body.organoleptic) {
+				let organoleptic = await this.additivesOrganoleptic.findOne({
+					attributes: [
+						["id", "id"],
+						["additive_id", "additiveId"],
+						["form_shape_size", "formShapeSize"],
+						["taste_purge_trap", "tastePurgeTrap"],
+						["juiciness", "juiciness"],
+						["greasiness", "greasiness"],
+						["texture", "texture"],
+						["hardness", "hardness"],
+						["plasticity", "plasticity"],
+						["elasticity", "elasticity"],
+						["smell", "smell"],
+						["color_appearance", "colorAppearance"]
+					],
+					where: { "additive_id": additiveId },
+				});
+
+				organoleptic = JSON.parse(JSON.stringify(organoleptic));
+
+				responsedata.organoleptic = organoleptic;
+			}
+
+			return callback(check, responsedata, "ADTIVE0003")
 
 		} catch (error) {
 			console.log(error);
-			
-			return callback(true, null,"GEN0004")
+
+			return callback(true, null, "GEN0004")
 		}
 	}
 
-	public async getAdditiveList(callback: Function): Promise<any> {
+
+	public async updateAdditiveTask(request: Request, callback: Function): Promise<any> {
 		try {
-			let check = false;
-			
-			let additivesData = await this.additives.findAll();
-
-			additivesData = JSON.parse(JSON.stringify(additivesData));
-			
-			if (additivesData === null) {
-				check = true;
-			}
-			return callback(check, additivesData,"ADTIVE0004")
-
-		} catch (error) {
-			
-			return callback(true, null,"GEN0004")
-		}
-	}
-
-	public async updateAdditiveTask(request: Request,callback: Function): Promise<any> {
-		try{
 			let insertData = [];
-			let count =1;
+			let count = 1;
 			request.body.forEach(async (element) => {
 				let additiveData = await this.additivesTasks.findOne({
 					where: { additive_id: element.additiveId }
 				});
-				
-				if(additiveData == null){
+
+				if (additiveData == null) {
 					insertData.push({
 						additive_id: element.additiveId ? element.additiveId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
 						research_stage_id: element.researchStageId ? element.researchStageId : null,
-						comment: element.comment ? element.comment :null,
-						due_date: element.dueDate ? moment(element.dueDate). format("YYYY-MM-DD HH:mm:ss") : null,
+						comment: element.comment ? element.comment : null,
+						due_date: element.dueDate ? moment(element.dueDate).format("YYYY-MM-DD HH:mm:ss") : null,
 						status: element.status ? element.status : 1,
-						created_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-						created_by: request.headers.userId? request.headers.userId: 0
+						created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+						created_by: request.headers.userId ? request.headers.userId : 0
 					});
-				}else{
+				} else {
 					let tempDataSet: { [k: string]: any } = {
 						additive_id: element.additiveId ? element.additiveId : null,
-						updated_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
-						updated_by: request.headers.userId? request.headers.userId: 0
+						updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+						updated_by: request.headers.userId ? request.headers.userId : 0
 					}
-					if(element.assignedTo){
-						tempDataSet.assigned_to= element.assignedTo;
+					if (element.assignedTo) {
+						tempDataSet.assigned_to = element.assignedTo;
 					}
-					if(element.researchStageId){
-						tempDataSet.research_stage_id= element.researchStageId;
+					if (element.researchStageId) {
+						tempDataSet.research_stage_id = element.researchStageId;
 					}
-					if(element.comment){
-						tempDataSet.comment= element.comment;
+					if (element.comment) {
+						tempDataSet.comment = element.comment;
 					}
-					if(element.dueDate){
-						tempDataSet.due_date= element.dueDate;
+					if (element.dueDate) {
+						tempDataSet.due_date = element.dueDate;
 					}
-					if(element.status){
-						tempDataSet.status= element.status;
+					if (element.status) {
+						tempDataSet.status = element.status;
 					}
-					if(element.completedAt){
-						tempDataSet.completed_at= element.completedAt;
+					if (element.completedAt) {
+						tempDataSet.completed_at = element.completedAt;
 					}
-					
+
 					await this.additivesTasks.update(tempDataSet, {
 						where: {
 							additive_id: element.additiveId
 						}
-					});				
+					});
 				}
 
-				if(element.researchStageId){
-					await this.additives.update({status:element.researchStageId}, {
+				if (element.researchStageId) {
+					await this.additives.update({ status: element.researchStageId }, {
 						where: {
 							id: element.additiveId
 						}
-					});		
+					});
 				}
 
-				if(count == request.body.length){
-		
-					if(insertData.length > 0){
+				if (count == request.body.length) {
+
+					if (insertData.length > 0) {
 						await this.additivesTasks.bulkCreate(insertData);
 					}
-		
+
 					return callback(false)
 				}
 				count++;
@@ -1092,8 +1348,8 @@ class Additives {
 			});
 
 
-		}catch(error){
-			
+		} catch (error) {
+
 			return callback(true, error)
 		}
 	}
@@ -1101,7 +1357,7 @@ class Additives {
 	public async additiveIdIsExist(id: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			let queryObject = { id: id};
+			let queryObject = { id: id };
 
 
 			let categoryData = await this.additives.findOne({
@@ -1121,7 +1377,7 @@ class Additives {
 	public async combinationIdIsExist(id: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			let queryObject = { combination_group_id: id};
+			let queryObject = { combination_group_id: id };
 
 
 			let categoryData = await this.additivesReplacements.findOne({
@@ -1140,18 +1396,18 @@ class Additives {
 
 	public async getAdditiveCount(callback: Function): Promise<any> {
 		try {
-				
+
 			let additivesCount = await this.additives.findAll({
 				attributes: [
-					['status','statusId'],
-					[Sequelize.col('statusTable.name'),'statusName'],
+					['status', 'statusId'],
+					[Sequelize.col('statusTable.name'), 'statusName'],
 					[Sequelize.fn("COUNT", "additives.id"), "count"]
 				],
 				include: [{
 					model: this.status,
-					as:"statusTable",
-					attributes:[],
-					required:true
+					as: "statusTable",
+					attributes: [],
+					required: true
 				}],
 				group: ['additives.status']
 			});
@@ -1160,34 +1416,34 @@ class Additives {
 
 			additivesCount = JSON.parse(JSON.stringify(additivesCount));
 
-			additivesCount.forEach(data => {				
-				data.percentage = ((data.count/totalCount)*100).toFixed(2);
+			additivesCount.forEach(data => {
+				data.percentage = ((data.count / totalCount) * 100).toFixed(2);
 			});
 
-			return callback(false, additivesCount,"ADTIVE0026")
+			return callback(false, additivesCount, "ADTIVE0026")
 
 		} catch (error) {
 			console.log(error);
-			
-			return callback(true, null,"GEN0004")
+
+			return callback(true, null, "GEN0004")
 		}
 	}
 
-	public async getAdditiveTaskDetail(additiveId: number, callback: Function): Promise<any>{
+	public async getAdditiveTaskDetail(additiveId: number, callback: Function): Promise<any> {
 		try {
 
 			let additivesData = await this.additives.findOne({
-				where:{'id':additiveId},
+				where: { 'id': additiveId },
 				attributes: [
-					["id","additiveId"],
-					["name","name"],
-					["number","number"],
-					["max_level","maxLevel"],
-					["status","plantStatusId"],
+					["id", "additiveId"],
+					["name", "name"],
+					["number", "number"],
+					["max_level", "maxLevel"],
+					["status", "plantStatusId"],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
-					[Sequelize.col('researchStageTable.name'),'additiveStatusName'],
+					[Sequelize.col('researchStageTable.name'), 'additiveStatusName'],
 					[Sequelize.col('additives_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('additives_task.comment'), 'comment'],
 					[Sequelize.col('additives_task.due_date'), 'dueDate'],
@@ -1198,14 +1454,14 @@ class Additives {
 				],
 				include: [{
 					model: this.additivesTasks,
-					as:'additives_task',
-					attributes:[],
-					required:true
-				},{
+					as: 'additives_task',
+					attributes: [],
+					required: true
+				}, {
 					model: this.researchStages,
-					as:"researchStageTable",
-					attributes:[],
-					required:true
+					as: "researchStageTable",
+					attributes: [],
+					required: true
 				}]
 			});
 
@@ -1214,16 +1470,16 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async deleteAdditiveTaskByid(additiveTaskId: number, callback: Function): Promise<any>{
+	public async deleteAdditiveTaskByid(additiveTaskId: number, callback: Function): Promise<any> {
 		try {
-			
+
 			await this.additivesTasks.destroy({
-				where:{'id':additiveTaskId}
+				where: { 'id': additiveTaskId }
 			});
 
 			return callback(false)
@@ -1234,13 +1490,13 @@ class Additives {
 	}
 
 
-	public async addAdditivesRegions(regionsData: addAdditiveRegions, callback: Function): Promise<any>{
+	public async addAdditivesRegions(regionsData: addAdditiveRegions, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
-			
+
 			let dbSet = {
-				additive_id  : regionsData.additiveId,
+				additive_id: regionsData.additiveId,
 				region_id: regionsData.regionId,
 				created_by: regionsData.createdBy,
 				created_at: regionsData.createdAt
@@ -1252,9 +1508,9 @@ class Additives {
 				error = false;
 			}
 
-			return callback(error,additivesRegionsData.id)
+			return callback(error, additivesRegionsData.id)
 
-		
+
 		} catch (error) {
 			console.log(error);
 
@@ -1262,11 +1518,11 @@ class Additives {
 		}
 	}
 
-	public async getAdditivesRegionsList(additiveId: number, callback: Function): Promise<any>{
+	public async getAdditivesRegionsList(additiveId: number, callback: Function): Promise<any> {
 		try {
 
 			let additivesRegionsData = await this.additivesRegions.findAll({
-				where:{'additive_id':additiveId}
+				where: { 'additive_id': additiveId }
 			});
 
 			additivesRegionsData = JSON.parse(JSON.stringify(additivesRegionsData));
@@ -1274,16 +1530,16 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async getAdditiveRegionsDetail(additiveRegionId: number, callback: Function): Promise<any>{
+	public async getAdditiveRegionsDetail(additiveRegionId: number, callback: Function): Promise<any> {
 		try {
 
 			let additivesRegionsData = await this.additivesRegions.findOne({
-				where:{'id':additiveRegionId}
+				where: { 'id': additiveRegionId }
 			});
 
 			additivesRegionsData = JSON.parse(JSON.stringify(additivesRegionsData));
@@ -1291,17 +1547,17 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async addFunctionalities(functionalitiesData: AddFunctionalities, callback: Function): Promise<any>{
+	public async addFunctionalities(functionalitiesData: AddFunctionalities, callback: Function): Promise<any> {
 		try {
 
 			let error = true;
 
-			
+
 			let dbSet = {
 				additive_id: functionalitiesData.additiveId,
 				functionality_id: functionalitiesData.functionalityId,
@@ -1316,60 +1572,60 @@ class Additives {
 				error = false;
 			}
 			console.log(additivesFunctionalities.id);
-			
-			return callback(error,additivesFunctionalities.id)			
+
+			return callback(error, additivesFunctionalities.id)
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true, error)
 		}
 	}
 
 
-	public async updateAdditiveFunctionalities(functionalitiesData: UpdateFunctionalities, callback: Function): Promise<any>{
+	public async updateAdditiveFunctionalities(functionalitiesData: UpdateFunctionalities, callback: Function): Promise<any> {
 		try {
 
 			let error = false;
 
 			let dbSet: { [k: string]: any } = {
-				updated_at:functionalitiesData.updatedAt,
-				updated_by:functionalitiesData.updatedBy
+				updated_at: functionalitiesData.updatedAt,
+				updated_by: functionalitiesData.updatedBy
 			}
 
-			if(functionalitiesData.additiveId){
-				dbSet.additive_id = functionalitiesData.additiveId; 
+			if (functionalitiesData.additiveId) {
+				dbSet.additive_id = functionalitiesData.additiveId;
 			}
 
-			if(functionalitiesData.functionalityId){
-				dbSet.functionality_id = functionalitiesData.functionalityId; 
+			if (functionalitiesData.functionalityId) {
+				dbSet.functionality_id = functionalitiesData.functionalityId;
 			}
 
-			if(functionalitiesData.additiveSubPart){
+			if (functionalitiesData.additiveSubPart) {
 				dbSet.additive_sub_part = functionalitiesData.additiveSubPart;
 			}
-			
+
 			await this.additivesFunctionalities.update(dbSet, {
 				where: {
 					id: functionalitiesData.additiveFunctionalitiesId
 				}
 			});
 
-			
-			return callback(error,functionalitiesData.additiveFunctionalitiesId);
+
+			return callback(error, functionalitiesData.additiveFunctionalitiesId);
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async getAdditiveFunctionalities(additiveId: number, callback: Function): Promise<any>{
+	public async getAdditiveFunctionalities(additiveId: number, callback: Function): Promise<any> {
 		try {
 
 			let additivesFunctionalities = await this.additivesFunctionalities.findAll({
-				where:{'additive_id':additiveId}
+				where: { 'additive_id': additiveId }
 			});
 
 			additivesFunctionalities = JSON.parse(JSON.stringify(additivesFunctionalities));
@@ -1377,16 +1633,16 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async getAdditiveFunctionalitiesDetail(additiveFunctionalitiesId: number, callback: Function): Promise<any>{
+	public async getAdditiveFunctionalitiesDetail(additiveFunctionalitiesId: number, callback: Function): Promise<any> {
 		try {
 
 			let additivesFunctionalities = await this.additivesFunctionalities.findOne({
-				where:{'id':additiveFunctionalitiesId}
+				where: { 'id': additiveFunctionalitiesId }
 			});
 
 			additivesFunctionalities = JSON.parse(JSON.stringify(additivesFunctionalities));
@@ -1394,16 +1650,16 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async deleteFunctionalitiesByid(additiveFunctionalitiesId: number, callback: Function): Promise<any>{
+	public async deleteFunctionalitiesByid(additiveFunctionalitiesId: number, callback: Function): Promise<any> {
 		try {
-			
+
 			await this.additivesFunctionalities.destroy({
-				where:{'id':additiveFunctionalitiesId}
+				where: { 'id': additiveFunctionalitiesId }
 			});
 
 			return callback(false)
@@ -1413,11 +1669,11 @@ class Additives {
 		}
 	}
 
-	public async deleteFunctionalities(additiveId: number, callback: Function): Promise<any>{
+	public async deleteFunctionalities(additiveId: number, callback: Function): Promise<any> {
 		try {
-			
+
 			await this.additivesFunctionalities.destroy({
-				where:{'additive_id':additiveId}
+				where: { 'additive_id': additiveId }
 			});
 
 			return callback(false)
@@ -1448,68 +1704,68 @@ class Additives {
 	// }
 
 	public async seachTasks(searchObject, callback: Function): Promise<any> {
-		try{
+		try {
 			let condition: { [k: string]: any } = {};
 			condition = {
 				attributes: [
-					["id","additiveId"],
-					["name","name"],
-					["number","number"],
-					["max_level","maxLevel"],
-					["status","additivesStatusId"],
+					["id", "additiveId"],
+					["name", "name"],
+					["number", "number"],
+					["max_level", "maxLevel"],
+					["status", "additivesStatusId"],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
-					[Sequelize.col('researchStageTable.name'),'plantStatusName']
+					[Sequelize.col('researchStageTable.name'), 'plantStatusName']
 				],
 				include: [{
 					model: this.researchStages,
-					as:"researchStageTable",
-					attributes:[],
-					required:true
+					as: "researchStageTable",
+					attributes: [],
+					required: true
 				}],
-				order:[
+				order: [
 					[Sequelize.literal("additives.id"), "DESC"]
 				]
 			};
 
-			let additivesWhereCondition :{ [k: string]: any } = {}
+			let additivesWhereCondition: { [k: string]: any } = {}
 
-			if(searchObject.name){
-				additivesWhereCondition.name = {[Op.like] : "%"+searchObject.name+"%"};
+			if (searchObject.name) {
+				additivesWhereCondition.name = { [Op.like]: "%" + searchObject.name + "%" };
 			}
 
-			if(!_.isEmpty(additivesWhereCondition)){				
+			if (!_.isEmpty(additivesWhereCondition)) {
 				condition.where = additivesWhereCondition;
 			}
-			
+
 			let additivesData = await this.additives.findAll(condition);
-			
+
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 
 			return callback(false, additivesData)
 
-		}catch(error){
+		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async updatePhysicoChemicalAdditives(additiveData, callback: Function): Promise<any>{
+	public async updatePhysicoChemicalAdditives(additiveData, callback: Function): Promise<any> {
 		try {
 			let additivesSet = await this.additivesPhysico.findOne({
-				where:{'additive_id':additiveData.additive_id}
+				where: { 'additive_id': additiveData.additive_id }
 			});
-			
-			if(additivesSet !== null){
+
+			if (additivesSet !== null) {
 				delete additiveData.created_at;
 				delete additiveData.created_by;
-				await this.additivesPhysico.update(additiveData,{
-					where:{'additive_id':additiveData.additive_id}
+				await this.additivesPhysico.update(additiveData, {
+					where: { 'additive_id': additiveData.additive_id }
 				});
-	
-			}else{
+
+			} else {
 				delete additiveData.updated_at;
 				delete additiveData.updated_by;
 				await this.additivesPhysico.create(additiveData);
@@ -1520,16 +1776,16 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true)
 		}
 	}
 
-	public async getPhysicoChemicalDetail(additiveId: number, callback: Function): Promise<any>{
+	public async getPhysicoChemicalDetail(additiveId: number, callback: Function): Promise<any> {
 		try {
 
 			let additivesPhysico = await this.additivesPhysico.findOne({
-				where:{'additive_id':additiveId}
+				where: { 'additive_id': additiveId }
 			});
 
 			additivesPhysico = JSON.parse(JSON.stringify(additivesPhysico));
@@ -1537,26 +1793,26 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true, error)
 		}
 	}
 
 
-	public async updateOrganolepticAdditives(additiveData, callback: Function): Promise<any>{
+	public async updateOrganolepticAdditives(additiveData, callback: Function): Promise<any> {
 		try {
 			let additiveSet = await this.additivesOrganoleptic.findOne({
-				where:{'additive_id':additiveData.additive_id}
+				where: { 'additive_id': additiveData.additive_id }
 			});
-			
-			if(additiveSet !== null){
+
+			if (additiveSet !== null) {
 				delete additiveData.created_at;
 				delete additiveData.created_by;
-				await this.additivesOrganoleptic.update(additiveData,{
-					where:{'additive_id':additiveData.additive_id}
+				await this.additivesOrganoleptic.update(additiveData, {
+					where: { 'additive_id': additiveData.additive_id }
 				});
-	
-			}else{
+
+			} else {
 				delete additiveData.updated_at;
 				delete additiveData.updated_by;
 				await this.additivesOrganoleptic.create(additiveData);
@@ -1567,32 +1823,32 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true)
 		}
 	}
 
-	public async getOrganolepticDetail(additiveId: number, callback: Function): Promise<any>{
+	public async getOrganolepticDetail(additiveId: number, callback: Function): Promise<any> {
 		try {
-			
+
 			let additivePhysico = await this.additivesOrganoleptic.findOne({
-				where:{'additive_id':additiveId}
+				where: { 'additive_id': additiveId }
 			});
 
 			additivePhysico = JSON.parse(JSON.stringify(additivePhysico));
 			return callback(false, additivePhysico)
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async addAdditiveProductCat(additiveSet:AdditiveProductCat, callback: Function): Promise<any> {
+	public async addAdditiveProductCat(additiveSet: AdditiveProductCat, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
-			
+
 			let dbSet = {
 				additive_id: additiveSet.additiveId,
 				product_category_id: additiveSet.productCategoryId,
@@ -1606,83 +1862,83 @@ class Additives {
 			if (additiveData.id) {
 				error = false;
 			}
-			
-			return callback(error,additiveData.id)
+
+			return callback(error, additiveData.id)
 
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async getAdditiveProductCatList(additiveId: number, callback: Function): Promise<any>{
+	public async getAdditiveProductCatList(additiveId: number, callback: Function): Promise<any> {
 		try {
 
 			let additivesCat = await this.additivesCat.findAll({
-				where:{'additive_id':additiveId}
+				where: { 'additive_id': additiveId }
 			});
 
 			additivesCat = JSON.parse(JSON.stringify(additivesCat));
 			return callback(false, additivesCat)
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async getProductCatDetail(additiveProductCatId: number, callback: Function): Promise<any>{
+	public async getProductCatDetail(additiveProductCatId: number, callback: Function): Promise<any> {
 		try {
 
 			let additivesCat = await this.additivesCat.findOne({
-				where:{'id':additiveProductCatId}
+				where: { 'id': additiveProductCatId }
 			});
 
 			additivesCat = JSON.parse(JSON.stringify(additivesCat));
 			return callback(false, additivesCat)
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async deleteProductCatByid(additiveProductCatId: number, callback: Function): Promise<any>{
+	public async deleteProductCatByid(additiveProductCatId: number, callback: Function): Promise<any> {
 		try {
-			
+
 			await this.additivesCat.destroy({
-				where:{'id':additiveProductCatId}
+				where: { 'id': additiveProductCatId }
 			});
 
 			return callback(false)
 
 		} catch (error) {
-			
+
 			return callback(true)
 		}
 	}
 
-	public async deleteProductCat(additiveId: number, callback: Function): Promise<any>{
+	public async deleteProductCat(additiveId: number, callback: Function): Promise<any> {
 		try {
-			
+
 			await this.additivesCat.destroy({
-				where:{'additive_id':additiveId}
+				where: { 'additive_id': additiveId }
 			});
 
 			return callback(false)
 
 		} catch (error) {
-			
+
 			return callback(true)
 		}
 	}
 
-	public async addAdditiveFoodCat(additiveSet:AdditiveFoodCat, callback: Function): Promise<any> {
+	public async addAdditiveFoodCat(additiveSet: AdditiveFoodCat, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
-			
+
 			let dbSet = {
 				additive_id: additiveSet.additiveId,
 				food_category_id: additiveSet.foodCategoryId,
@@ -1696,100 +1952,100 @@ class Additives {
 			if (additiveData.id) {
 				error = false;
 			}
-			
-			return callback(error,additiveData.id)
+
+			return callback(error, additiveData.id)
 
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async getAdditiveFoodCatList(additiveId: number, callback: Function): Promise<any>{
+	public async getAdditiveFoodCatList(additiveId: number, callback: Function): Promise<any> {
 		try {
 
 			let additiveCat = await this.additivesFoodCategories.findAll({
-				where:{'additive_id':additiveId}
+				where: { 'additive_id': additiveId }
 			});
 
 			additiveCat = JSON.parse(JSON.stringify(additiveCat));
 			return callback(false, additiveCat)
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async getFoodCatDetail(additiveFoodCatId: number, callback: Function): Promise<any>{
+	public async getFoodCatDetail(additiveFoodCatId: number, callback: Function): Promise<any> {
 		try {
 
 			let additivesCat = await this.additivesFoodCategories.findOne({
-				where:{'id':additiveFoodCatId}
+				where: { 'id': additiveFoodCatId }
 			});
 
 			additivesCat = JSON.parse(JSON.stringify(additivesCat));
 			return callback(false, additivesCat)
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async deleteFoodCatByid(additiveFoodCatId: number, callback: Function): Promise<any>{
+	public async deleteFoodCatByid(additiveFoodCatId: number, callback: Function): Promise<any> {
 		try {
-			
+
 			await this.additivesFoodCategories.destroy({
-				where:{'id':additiveFoodCatId}
+				where: { 'id': additiveFoodCatId }
 			});
 
 			return callback(false)
 
 		} catch (error) {
-			
+
 			return callback(true)
 		}
 	}
 
-	public async deleteFoodCat(additiveId: number, callback: Function): Promise<any>{
+	public async deleteFoodCat(additiveId: number, callback: Function): Promise<any> {
 		try {
-			
+
 			await this.additivesFoodCategories.destroy({
-				where:{'additive_id':additiveId}
+				where: { 'additive_id': additiveId }
 			});
 
 			return callback(false)
 
 		} catch (error) {
-			
+
 			return callback(true)
 		}
 	}
 
 
-	public async addReplacement(additiveSet:AdditiveReplacement, callback: Function): Promise<any> {
+	public async addReplacement(additiveSet: AdditiveReplacement, callback: Function): Promise<any> {
 		try {
 			let error = true;
 			let combinationGroupId = 0;
 
 			let additiveReplacement = await this.additivesReplacements.findOne({
-				where:{'additive_id':additiveSet.additiveId}
+				where: { 'additive_id': additiveSet.additiveId }
 			});
 
-			if(additiveReplacement != null){
+			if (additiveReplacement != null) {
 				combinationGroupId = additiveReplacement.combination_group_id;
-			}else{				
+			} else {
 				let additiveReplacementTemp = await this.additivesReplacements.findOne({
 					attributes: [
-					   [Sequelize.fn('MAX', Sequelize.col('combination_group_id')),'maxId']
+						[Sequelize.fn('MAX', Sequelize.col('combination_group_id')), 'maxId']
 					]
 				});
 
 				additiveReplacementTemp = JSON.parse(JSON.stringify(additiveReplacementTemp));
 				combinationGroupId = parseInt(additiveReplacementTemp.maxId) + 1;
-			}			
+			}
 
 			let dbSet = {
 				additive_id: additiveSet.additiveId,
@@ -1805,52 +2061,52 @@ class Additives {
 			if (additiveData.id) {
 				error = false;
 			}
-			
-			return callback(error,additiveData.id)
+
+			return callback(error, additiveData.id)
 
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async getAdditiveReplacement(additiveId: number, callback: Function): Promise<any>{
+	public async getAdditiveReplacement(additiveId: number, callback: Function): Promise<any> {
 		try {
 
 			let additiveReplacement = await this.additivesReplacements.findAll({
-				where:{'additive_id':additiveId}
+				where: { 'additive_id': additiveId }
 			});
 
 			additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
 			return callback(false, additiveReplacement)
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async deleteReplacementById(additiveReplacementId: number, callback: Function): Promise<any>{
+	public async deleteReplacementById(additiveReplacementId: number, callback: Function): Promise<any> {
 		try {
-			
+
 			await this.additivesReplacements.destroy({
-				where:{'id':additiveReplacementId}
+				where: { 'id': additiveReplacementId }
 			});
 
 			return callback(false)
 
 		} catch (error) {
-			
+
 			return callback(true)
 		}
 	}
 
-	public async addReplacementRegions(additiveSet:AdditiveReplacementRegions, callback: Function): Promise<any> {
+	public async addReplacementRegions(additiveSet: AdditiveReplacementRegions, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
-			
+
 			let dbSet = {
 				combination_id: additiveSet.combinationId,
 				region_id: additiveSet.regionId,
@@ -1863,45 +2119,45 @@ class Additives {
 			if (additiveData.id) {
 				error = false;
 			}
-			
-			return callback(error,additiveData.id)
+
+			return callback(error, additiveData.id)
 
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
-	public async getAdditiveReplacementRegions(id: number, callback: Function): Promise<any>{
+	public async getAdditiveReplacementRegions(id: number, callback: Function): Promise<any> {
 		try {
 			console.log(id);
-			
+
 			let additiveReplacementRegions = await this.additivesReplacementsRegions.findOne({
-				where:{'id':id}
+				where: { 'id': id }
 			});
 
 			additiveReplacementRegions = JSON.parse(JSON.stringify(additiveReplacementRegions));
 			return callback(false, additiveReplacementRegions)
 
 		} catch (error) {
-			
+
 			return callback(true, error)
 		}
 	}
 
 
-	public async deleteReplacementRegionsById(id: number, callback: Function): Promise<any>{
+	public async deleteReplacementRegionsById(id: number, callback: Function): Promise<any> {
 		try {
-			
+
 			await this.additivesReplacementsRegions.destroy({
-				where:{'id':id}
+				where: { 'id': id }
 			});
 
 			return callback(false)
 
 		} catch (error) {
-			
+
 			return callback(true)
 		}
 	}
@@ -1917,13 +2173,13 @@ class Additives {
 					}
 				},
 				order: [
-					["created_at", "DESC"]
+					["id", "DESC"]
 				],
 				limit, offset
 			} : {
 				order: [
-					["created_at", "DESC"]
-					],
+					["id", "DESC"]
+				],
 				limit, offset
 			};
 			let additivesData = await this.additives.findAndCountAll(queryCheck);

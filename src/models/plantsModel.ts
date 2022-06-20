@@ -2032,10 +2032,8 @@ class Plants {
 				request.body.dueDate = request.body.dueDate.split("-");
 				if(request.body.dueDate[0] && request.body.dueDate[1]){
 					plantWhereCondition["$plants_task.due_date$"] =  {
-						[Op.between] : [
-							moment(new Date(+request.body.dueDate[0])).format("YYYY-MM-DD HH:mm:ss"),
-							moment(new Date(+request.body.dueDate[1])).format("YYYY-MM-DD HH:mm:ss")
-						]
+						[Op.gte]: moment(new Date(+request.body.dueDate[0])).format("YYYY-MM-DD")+ " 00:00:00",
+						[Op.lte]: moment(new Date(+request.body.dueDate[1])).format("YYYY-MM-DD")+ " 23:59:59"
 					};
 				}
 			}
@@ -2044,10 +2042,8 @@ class Plants {
 				request.body.assignedPeriod = request.body.assignedPeriod.split("-");
 				if(request.body.assignedPeriod[0] && request.body.assignedPeriod[1]){
 					plantWhereCondition["$plants_task.created_at$"] =  {
-						[Op.between] : [
-							moment(new Date(+request.body.assignedPeriod[0])).format("YYYY-MM-DD HH:mm:ss"),
-							moment(new Date(+request.body.assignedPeriod[1])).format("YYYY-MM-DD HH:mm:ss")
-						]
+						[Op.gte]: moment(new Date(+request.body.assignedPeriod[0])).format("YYYY-MM-DD")+ " 00:00:00",
+						[Op.lte]: moment(new Date(+request.body.assignedPeriod[1])).format("YYYY-MM-DD")+ " 23:59:59"
 					};
 				}
 			}
@@ -2056,10 +2052,8 @@ class Plants {
 				request.body.lastUpdatedPeriod = request.body.lastUpdatedPeriod.split("-");
 				if(request.body.lastUpdatedPeriod[0] && request.body.lastUpdatedPeriod[1]){
 					plantWhereCondition["$plants_task.updated_at$"] =  {
-						[Op.between] : [
-							moment(new Date(+request.body.lastUpdatedPeriod[0])).format("YYYY-MM-DD HH:mm:ss"),
-							moment(new Date(+request.body.lastUpdatedPeriod[1])).format("YYYY-MM-DD HH:mm:ss")
-						]
+						[Op.gte]: moment(new Date(+request.body.lastUpdatedPeriod[0])).format("YYYY-MM-DD")+ " 00:00:00",
+						[Op.lte]: moment(new Date(+request.body.lastUpdatedPeriod[1])).format("YYYY-MM-DD")+ " 23:59:59"
 					};
 				}
 			}
@@ -3504,7 +3498,7 @@ class Plants {
 					required: false
 				}],
 				order: [
-					["created_at", "DESC"]
+					["id", "DESC"]
 				],
 				distinct: true,
 				limit, offset
@@ -3532,7 +3526,7 @@ class Plants {
 					required: false
 				}],
 				order: [
-					["created_at", "DESC"]
+					["id", "DESC"]
 				],
 				distinct: true,
 				limit, offset
