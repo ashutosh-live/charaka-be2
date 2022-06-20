@@ -202,6 +202,30 @@ class UserModel {
 		}
 	}
 
+	public async passwordValidation(email: string, password: string, callback: Function): Promise<any> {
+		try {
+
+			let userDetail = await this.users.findOne({ where: { email: email } });
+			if (userDetail == null) {
+				return callback(true, 'VAL0004')
+			}
+
+			if (userDetail.status != 0) {
+				
+				if (!bcrypt.compareSync(password, userDetail.password)) {					
+					callback(false, null);
+				} else {
+					callback(true, "VAL0009");
+				}
+			} else {
+				return callback(true, "VAL0006")
+			}
+
+		} catch (error) {
+			return callback(true, "GEN0004")
+		}
+	}
+
 	public async passwordIsExist(userData: UpdatePassword, callback: Function): Promise<any> {
 		try {
 			let userDetail = await this.users.findOne({ where: { id: userData.userId } });

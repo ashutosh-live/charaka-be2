@@ -358,27 +358,60 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("plantId").optional().isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantsModel.plantIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0007'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					console.log("value ==>",value);
+					
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						console.log("error ==>",error);
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
 			}),
-			body("plantPartId").isNumeric().withMessage("Plant Part Id Should be numeric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					plantPartsModel.plantPartsIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['PLANT0032'].msg);
-							}else{
-								resolve(false);
-							}
-						});
+			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.plantExtractionIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0051'].msg);
+						} else {
+							resolve(false);
+						}
 					});
+				});
+			}),
+		]
+	}
+
+	public updateReplacement(){
+		return[
+			body("plantId").optional().isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					console.log("value ==>",value);
+					
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						console.log("error ==>",error);
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("plantExtractionId").optional().isNumeric().withMessage("Plant Extraction Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					plantsModel.plantExtractionIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0051'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
 			}),
 		]
 	}

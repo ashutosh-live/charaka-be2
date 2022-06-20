@@ -2557,13 +2557,13 @@ class PlantsController {
      *           required:
      *             - additiveId
      *             - plantId
-     *             - plantPartId
+     *             - plantExtractionId
      *           properties:
      *             additiveId:
      *               type: number
      *             plantId:
      *               type: number
-     *             plantPartId:
+     *             plantExtractionId:
      *               type: number
      *       - name: token
      *         in: header
@@ -2591,9 +2591,8 @@ class PlantsController {
                         let additiveData = {
                             additiveId: request.body.additiveId,
                             plantId: request.body.plantId,
-                            plantPartId: request.body.plantPartId,
-                            createdBy: request.headers.userId,
-                            createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                            plantExtractionId: request.body.plantExtractionId,
+                            createdBy: request.headers.userId || 0
                         };
 
                         additivesModel.addReplacement(additiveData, function (error: boolean,data: any) {
@@ -2614,17 +2613,91 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /additives/update-replacements/{additiveReplacementId}:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       update additives replacements
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: additiveReplacementId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             plantExtractionId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additive replacement updated Successfully
+     * 
+     */
+
+    public updateAdditiveReplacement(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.updateReplacement(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let additiveData = {
+                            additiveReplacementId: request.params.additiveReplacementId,
+                            plantId: request.body.plantId ? request.body.plantId : null,
+                            plantExtractionId: request.body.plantExtractionId ? request.body.plantExtractionId : null,
+                            updatedBy: request.headers.userId || 0
+                        };
+
+                        additivesModel.updateReplacement(additiveData, function (error: boolean,data: any) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0028",data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
     /**
      * @swagger
-     * /additives/get-replacements-list/{additiveId}:
+     * /additives/get-replacements-list/{additiveReplacementId}:
      *   get:
      *     tags:
      *       - AdditivesController
-     *     summary: Get a additives replacement list by additive ID
+     *     summary: Get a additives replacement list by additive Replacement ID
      *     parameters:
      *       - in: path
-     *         name: additiveId
+     *         name: additiveReplacementId
      *         schema:
      *           type: integer
      *         required: true
@@ -2632,7 +2705,7 @@ class PlantsController {
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get a additives replacement list by additive ID
+     *         description: Get a additives replacement list by additive Replacement ID
      *     responses:
      *       200:
      *         description: Additives replacement list display Successfully.
@@ -2650,7 +2723,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        additivesModel.getAdditiveReplacement(parseInt(request.params.additiveId), function (error: boolean, data:any) {
+                        additivesModel.getAdditiveReplacement(parseInt(request.params.additiveReplacementId), function (error: boolean, data:any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "ADTIVE0028",data);

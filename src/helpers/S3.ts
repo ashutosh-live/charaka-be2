@@ -264,7 +264,7 @@ class S3 {
 
                         var height: number = (width * Rheight) / Rwidth;
 
-                        gm(localFolderPath + file).resizeExact(width, height).noProfile().write(resizeFolderPath + file, function (err) {
+                        gm(localFolderPath + file).resize(width, height,"!").noProfile().write(resizeFolderPath + file, function (err) {
                             
                             if (fs.existsSync(localFolderPath + file)) {
                                 fs.unlinkSync(localFolderPath + file);

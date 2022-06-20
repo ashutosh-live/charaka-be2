@@ -1752,10 +1752,13 @@ class Plants {
 	public async plantIdIsExist(id: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			let queryObject = { id: id, status: 1 };
+			let queryObject = { id: id, [Op.not]:{status: 0} };
 
 
 			let categoryData = await this.plants.findOne({
+				attributes:[
+					"id"
+				],
 				where: queryObject
 			})
 
