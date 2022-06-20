@@ -195,25 +195,6 @@ class productModel {
 			return callback(true, error)
 		}
 	}
-   
-    /*public async productNameIsExist(productName: string, callback: Function): Promise<any> {
-		try {
-			let check = false;
-
-			let productData = await this.product.findOne({
-				where: { product_name: productName }
-			})
-			
-			if (productData === null) {
-				check = true;
-			}
-			return callback(check, null)
-
-		} catch (error) {
-			
-			return callback(true, error)
-		}
-	}*/
 
 
     public async addProduct(product: any, callback: Function) {
