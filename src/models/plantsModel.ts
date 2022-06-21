@@ -2507,6 +2507,124 @@ class Plants {
 		}
 	}
 
+	public async getPlantFunctionalitiesByFunctionalityId(plantId: number,functionalitiesId: number, request: Request, callback: Function): Promise<any> {
+		try {
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
+			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
+				attributes: [
+					"id",
+					"plant_id",
+					"bio_active_compounds",
+					"comment",
+					"explanation",
+					"plant_part_id",
+					"functionality_id",
+					"source_id",
+					"source_link",
+					[Sequelize.col("sources.name"),"source_name"],  
+					[Sequelize.col("functionalities.name"),"plant_functionalities_name"],  
+					[Sequelize.col("plantsParts.name"),"plant_part_name"],  
+					[Sequelize.col("plants.name"),"plant_name"]  
+				],
+				include: [{
+					model: this.functionalities,
+					as: "functionalities",
+					attributes: [],
+					required: false
+				}, {
+					model: this.plantsParts,
+					as:"plantsParts",
+					attributes:[],
+					required:false
+				},{
+					model: this.source,
+					as:"sources",
+					attributes:[],
+					required:false
+				},{
+					model: this.plants,
+					as:"plants",
+					attributes:[],
+					required:false
+				}],
+				where: { 
+					'plant_id': plantId,
+					'functionality_id': functionalitiesId
+				 },
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				]
+			});
+
+			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = page;
+			dataSet.totalResultCount = await this.plantsFunctionalities.count({
+				where: { 'plant_id': plantId }
+			});
+			dataSet.rowList = [];
+			if (Object.keys(plantsFunctionalities).length) {
+				plantsFunctionalities.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.bioActiveCompounds = {
+						label: data.bio_active_compounds
+					}
+
+					tempData.comment = {
+						label: data.comment
+					}
+
+					tempData.plantId = {
+						value: data.plant_id,
+						label: data.plant_name
+					}
+
+					tempData.explanation = {
+						label: data.explanation
+					}
+
+					tempData.functionality = {
+						value: data.functionality_id,
+						label: data.plant_functionalities_name
+					}
+
+					tempData.plantPart = {
+						value: data.plant_part_id,
+						label: data.plant_part_name
+					}
+
+
+					tempData.source = {
+						value: data.source_id,
+						label: data.source_name
+					}
+
+					tempData.sourceLink = {
+						label: data.source_link
+					}
+
+					dataSet.rowList.push({
+						id: data.id,
+						data: tempData
+					});
+				})
+			}
+			return callback(false, dataSet)
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
+
 	public async getPlantFunctionalitiesByPlantPartId(plantId: number, plantPartId: number, callback: Function): Promise<any> {
 		try {
 

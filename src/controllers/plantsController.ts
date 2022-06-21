@@ -1495,6 +1495,77 @@ class PlantsController {
 
     /**
      * @swagger
+     * /plants/get-functionalities-list/{plantId}/{functionalitiesId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants functionalities list by plant ID and functionalities Id
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: functionalitiesId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants functionalities list by plant ID
+     *     responses:
+     *       200:
+     *         description: plants functionalities list display Successfully.
+     * 
+     */
+
+    public getPlantFunctionalitiesByFunctionalityId(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.getPlantFunctionalities(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantFunctionalitiesByFunctionalityId(parseInt(request.params.plantId), parseInt(request.params.functionalitiesId), request, function (error: boolean, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0013", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
      * /plants/get-functionalities-by-plantpart/{plantId}/{plantPartId}:
      *   get:
      *     tags:
