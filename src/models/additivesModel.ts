@@ -751,7 +751,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 				allowNull: false
 			},
-			plant_id: {
+			plant_functionality_id: {
 				type: DataTypes.INTEGER,
 			},
 			created_at: {
@@ -1660,7 +1660,7 @@ class Additives {
 					["max_level", "maxLevel"],
 					["remarks", "remarks"],
 					["comments", "comments"],
-					[Sequelize.col('additivesFunctionalities.id'), 'additivesFunctionalityId'],
+					[Sequelize.col('additivesFunctionalities.functionality_id'), 'additivesFunctionalityId'],
 				],
 				include: [{
 					model: this.additivesFunctionalities,
@@ -2536,7 +2536,7 @@ class Additives {
 
 			let dbSet = {
 				additive_id: additiveSet.additiveId,
-				plant_id: additiveSet.plantId,
+				plant_functionality_id: additiveSet.plantFunctionalityId,
 				plant_extraction_id: additiveSet.plantExtractionId,
 				created_by: additiveSet.createdBy
 			}
@@ -2564,8 +2564,8 @@ class Additives {
 				updated_by: additiveSet.updatedBy
 			}
 
-			if(additiveSet.plantId){
-				dbSet.plant_id = additiveSet.plantId
+			if(additiveSet.plantFunctionalityId){
+				dbSet.plant_functionality_id = additiveSet.plantFunctionalityId
 			}
 
 			if(additiveSet.plantExtractionId){
@@ -2615,38 +2615,55 @@ class Additives {
 			responseData.totalResultCount = await this.additivesReplacements.count({
 				where: { 'additive_id': additiveId }
 			});
+			responseData.rowList = [];
 
 			if(additiveReplacement !== null){
 				for (const key in additiveReplacement) {
-					let replacementData = plantsModel.getReplacementDataFromPlant(additiveReplacement[key].plant_extraction_id);
+					let replacementData = await plantsModel.getReplacementDataFromPlant(additiveReplacement[key].plant_extraction_id);
 					replacementData = JSON.parse(JSON.stringify(replacementData));
-					// responseData.rowList.push({
-					// 	id: additiveReplacement[key].plant_extraction_id,
-					// 	data:{
-					// 		replacementId:{
-					// 			value: additiveReplacement[key].plant_extraction_id
-					// 		},
-					// 		plantName:{
-					// 			value: replacementData && replacementData.plantId ? replacementData.plantId : null,
-					// 			label: replacementData && replacementData.plantName ? replacementData.plantName : null,
-					// 		},
-					// 		plantPart:{
-					// 			value: replacementData && replacementData.plantPartId ? replacementData.plantPartId : null,
-					// 			label: replacementData && replacementData.plantPartName ? replacementData.plantPartName : null,
-					// 		},
-					// 		plantForm:{
-					// 			value: replacementData && replacementData.formId ? replacementData.formId : null,
-					// 			label: replacementData && replacementData.formName ? replacementData.formName : null,
-					// 		}
-					// 	}
-					// });
+					
+					let functionalityData = await plantsModel.getReplacementfunctionalityData(additiveReplacement[key].plant_functionality_id);
+					functionalityData = JSON.parse(JSON.stringify(functionalityData));
+
+					responseData.rowList.push({
+						id: additiveReplacement[key].plant_extraction_id,
+						data:{
+							replacementId:{
+								value: additiveReplacement[key].plant_extraction_id
+							},
+							plantName:{
+								value: replacementData && replacementData.plantId ? replacementData.plantId : null,
+								label: replacementData && replacementData.plantName ? replacementData.plantName : null,
+							},
+							plantPart:{
+								value: replacementData && replacementData.plantPartId ? replacementData.plantPartId : null,
+								label: replacementData && replacementData.plantPartName ? replacementData.plantPartName : null,
+							},
+							plantForm:{
+								value: replacementData && replacementData.formId ? replacementData.formId : null,
+								label: replacementData && replacementData.formName ? replacementData.formName : null,
+							},
+							functionality:{
+								value: functionalityData && functionalityData.functionalityId ? functionalityData.functionalityId : null,
+								label: functionalityData && functionalityData.functionalityName ? functionalityData.functionalityName : null
+							},
+							Source:{
+								value: functionalityData && functionalityData.sourceId ? functionalityData.sourceId : null,
+								label: functionalityData && functionalityData.sourceName ? functionalityData.sourceName : null
+							},
+							bioCompounds:{
+								label: functionalityData && functionalityData.bioActiveCompounds ? functionalityData.bioActiveCompounds : null
+							},
+						}
+					});
 				}
 			}
 
 			return callback(false, responseData)
 
 		} catch (error) {
-
+			console.log(error);
+			
 			return callback(true, error)
 		}
 	}

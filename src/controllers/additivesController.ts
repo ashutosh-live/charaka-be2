@@ -2556,12 +2556,12 @@ class PlantsController {
      *           type: object
      *           required:
      *             - additiveId
-     *             - plantId
+     *             - plantFunctionalityId
      *             - plantExtractionId
      *           properties:
      *             additiveId:
      *               type: number
-     *             plantId:
+     *             plantFunctionalityId:
      *               type: number
      *             plantExtractionId:
      *               type: number
@@ -2590,7 +2590,7 @@ class PlantsController {
 
                         let additiveData = {
                             additiveId: request.body.additiveId,
-                            plantId: request.body.plantId,
+                            plantFunctionalityId: request.body.plantFunctionalityId,
                             plantExtractionId: request.body.plantExtractionId,
                             createdBy: request.headers.userId || 0
                         };
@@ -2636,7 +2636,7 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
-     *             plantId:
+     *             plantFunctionalityId:
      *               type: number
      *             plantExtractionId:
      *               type: number
@@ -2665,7 +2665,7 @@ class PlantsController {
 
                         let additiveData = {
                             additiveReplacementId: request.params.additiveReplacementId,
-                            plantId: request.body.plantId ? request.body.plantId : null,
+                            plantFunctionalityId: request.body.plantFunctionalityId ? request.body.plantFunctionalityId : null,
                             plantExtractionId: request.body.plantExtractionId ? request.body.plantExtractionId : null,
                             updatedBy: request.headers.userId || 0
                         };
@@ -2690,7 +2690,7 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/get-replacements-list/{additiveId}:
+     * /additives/get-replacements-list/{additiveId}:
      *   post:
      *     tags:
      *       - AdditivesController

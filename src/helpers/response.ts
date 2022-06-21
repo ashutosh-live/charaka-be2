@@ -386,6 +386,10 @@ const responseCode = {
         code: 'PLANT0054',
         msg: 'Task already completed'
     },
+    'PLANT0055': {
+        code: 'PLANT0055',
+        msg: 'Invalid plant functionality id'
+    },
 
 
 
