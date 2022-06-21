@@ -3998,7 +3998,10 @@ class Plants {
 					as: "plantsParts",
 					attributes: [],
 					required: true
-				}]
+				}],
+				where:{
+					'$plantsParts.status$':1
+				}
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));

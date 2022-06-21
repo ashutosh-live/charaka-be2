@@ -941,6 +941,10 @@ class Additives {
 		this.additivesFunctionalities.hasOne(this.functionalities, { as: 'functionalities', foreignKey: 'id', sourceKey: 'functionality_id' });
 		this.functionalities.belongsTo(this.additivesFunctionalities, { as: 'additivesFunctionalities', foreignKey: 'functionality_id', targetKey: 'functionality_id' });
 
+		this.additives.hasOne(this.additivesFunctionalities, { as: 'additivesFunctionalities', foreignKey: 'additive_id', sourceKey: 'id' });
+		this.additivesFunctionalities.belongsTo(this.additives, { as: 'additives', foreignKey: 'id', targetKey: 'id' });
+
+
 		this.additives.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'additive_id' });
 		this.additivesSynonyms.belongsTo(this.additives, { foreignKey: 'id' });
 
@@ -1655,14 +1659,22 @@ class Additives {
 					["prior_research_ids", "priorResearchIds"],
 					["max_level", "maxLevel"],
 					["remarks", "remarks"],
-					["comments", "comments"]
+					["comments", "comments"],
+					[Sequelize.col('additivesFunctionalities.id'), 'additivesFunctionalityId'],
 				],
+				include: [{
+					model: this.additivesFunctionalities,
+					as: "additivesFunctionalities",
+					attributes: [],
+					required: false
+				}],
 				where: { id: additiveId }
 			});
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 
 			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName :null;
+			additivesData && additivesData.additivesFunctionalityId ? responsedata.additiveFunctionality = additivesData.additivesFunctionalityId :null;
 
 			if (request.body && request.body.additiveDetail) {
 
