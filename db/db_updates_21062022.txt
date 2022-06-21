@@ -1,4 +1,2 @@
-INSERT INTO product_categories(`name`) VALUES ('Confectionery'),('Meat'),('Bakery');
-
 ALTER TABLE additives_plant_replacements DROP COLUMN plant_part_id;
 ALTER TABLE additives_plant_replacements DROP COLUMN plant_id;
