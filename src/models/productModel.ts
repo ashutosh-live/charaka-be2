@@ -276,7 +276,10 @@ class productModel {
                     required: false
                 }],
                 distinct: true,
-                order: [['product_photos', 'default_image', 'DESC']],
+                order: [
+                    ["id", "DESC"],
+                    ['product_photos', 'default_image', 'DESC']
+                ],
                 limit, offset
             } : {
                 where: {
@@ -292,7 +295,10 @@ class productModel {
                         required: false
                     }],
                     distinct: true,
-                    order: [['product_photos', 'default_image', 'DESC']],
+                    order: [
+                        ["id", "DESC"],
+                        ['product_photos', 'default_image', 'DESC']
+                    ],
                     limit, offset
             };
             let productsData = await this.product.findAndCountAll(queryCheck);
@@ -466,7 +472,8 @@ class productModel {
                     model: functionalityModel.getFunctionalitiesModel(),
                     as: 'functionalities'
                 }
-            ]
+            ],
+            order: [["id", "DESC"]]
         });
     }
 
@@ -491,6 +498,19 @@ class productModel {
             }
         })
     }
+    private async updateExistedProductAdditivesNamesStatus(productId: number, ingredients: string[]): Promise<any> {
+        return await this.productAdditives.update({ status: 1 }, {
+            where: {
+                [Op.and]: [{
+                    user_product_id: productId,
+                    additive_name: {
+                        [Op.in]: ingredients
+                    },
+                    status: 0
+                }]
+            }
+        })
+    }
 
     public async searchAndAddBulkProductAdditives(productId: number, label_image: any[], ingredients: string[], addIngredient: string, callback: Function): Promise<any> {
         try {
@@ -506,6 +526,7 @@ class productModel {
                     await this.updatePreviousProductAdditivesStatus(productId);
                 }
             }
+            await this.updateExistedProductAdditivesNamesStatus(productId, ingredients);
             const SearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, ingredients);
             const SearchedAdditives = await additivesModel.getAdditivesModel().findAll({
                 where: {
@@ -514,12 +535,12 @@ class productModel {
                     }
                 }
             });
-
             let CheckNotSearchedAdditives: string[] = ingredients.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.dataValues.additive_name.toLowerCase())));
 
             if (CheckNotSearchedAdditives.length > 0) {
                 let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) => obj.toLowerCase());
-                let filterExistedNames = SearchedAdditives.map((obj: any) => obj.dataValues.name.toLowerCase())
+                let filterExistedNames = SearchedAdditives.map((obj: any) => obj.dataValues.name.toLowerCase());
+                let filterNotExistedNames = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value)).map((additive_name: any) => additive_name);
                 let FilterExistInDatabse = SearchedAdditives.filter((obj: any) => lowerCaseNames.includes(obj.dataValues.name.toLowerCase())).map((obj: any) => ({
                     user_product_id: productId,
                     additive_name: obj.dataValues.name,
@@ -534,10 +555,11 @@ class productModel {
                 }));
 
                 let InsertBulkNotSearchedProductAdditives: any = [...FilterExistInDatabse, ...FilterNotExistInDatabse];
-
                 await this.productAdditives.bulkCreate(InsertBulkNotSearchedProductAdditives);
-                const NotSearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, CheckNotSearchedAdditives);
-                return callback(false, { SearchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
+                const SearchedProductAdditivesFromAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterExistedNames);
+                const NotSearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterNotExistedNames);
+                const searchedProductAdditives: any = SearchedProductAdditives.length > 0 ? [...SearchedProductAdditives, ...SearchedProductAdditivesFromAdditives] : SearchedProductAdditivesFromAdditives;
+                return callback(false, { SearchedProductAdditives: searchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
             } else {
                 return callback(false, { SearchedProductAdditives, NotSearchedProductAdditives: [] }, "PRODUCT0021");
             }
@@ -663,7 +685,7 @@ class productModel {
             }));
 
             if (FilterEmailsExistInDatabse.length > 0) {
-                await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_LOCAL_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + '/' + productId}>Product Link</a>`, (error: any, response: any) => {
+                await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + productId}>Product Link</a>`, (error: any, response: any) => {
                     if (error) {
                         return apiResponse.validationErrorWithData(response, 'GEN0004', error);
                     } else {
@@ -715,7 +737,10 @@ class productModel {
                             }
                         }]
                 }],
-                order: [['userProducts', 'product_photos', 'default_image', 'DESC']]
+                order: [
+                    ["id", "DESC"],
+                    ['userProducts', 'product_photos', 'default_image', 'DESC']
+                ]
             });
             sharedProductsData = JSON.parse(JSON.stringify(sharedProductsData));
             return callback(false, sharedProductsData, "PRODUCT0028")
@@ -737,7 +762,8 @@ class productModel {
                     model: userModel.getUserModel(),
                     where: { status: 1 },
                     required: false
-                }
+                },
+                order: [["id", "DESC"]]
             });
             ProductAlreadySharedWithEmailsData = JSON.parse(JSON.stringify(ProductAlreadySharedWithEmailsData));
 
@@ -771,7 +797,7 @@ class productModel {
                             status: 1
                         }
                     }],
-                    order: [['product_photos', 'default_image', 'DESC']]
+                    order: [["id", "DESC"], ['product_photos', 'default_image', 'DESC']]
                 });
                 popularProductsData = JSON.parse(JSON.stringify(popularProductsData));
                 return callback(false, popularProductsData, "PRODUCT0031")

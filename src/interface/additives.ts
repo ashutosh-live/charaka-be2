@@ -26,9 +26,28 @@ interface AdditiveFoodCat{
 interface AdditiveReplacement{
     additiveId: number|string,
     plantId: number|string,
-    plantPartId: number|string,
-    createdBy: number|any,
-    createdAt: string   
+    plantExtractionId: number|string,
+    createdBy: number|any
+}
+
+interface AdditiveUpdateReplacement{
+    additiveReplacementId: number|string,
+    plantId: number|string,
+    plantExtractionId: number|string,
+    updatedBy: number|any
+}
+
+interface addAdditiveSynonims{
+    additiveId: number|string,
+    synonims: string,
+    languageId: number|string,
+    createdBy: number|any
+}
+
+interface updateAdditiveSynonims{
+    additiveSynonymId: number|string,
+    synonims?: string,
+    languageId?: number|string
 }
 
 interface AdditiveReplacementRegions{
@@ -74,4 +93,4 @@ interface AdditivesMapWithFoodCat{
     createdAt: string
 }
 
-export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat,AdditiveReplacement,AdditiveReplacementRegions};
+export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities, AdditiveUpdateReplacement, updateAdditiveSynonims,addAdditiveSynonims,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat,AdditiveReplacement,AdditiveReplacementRegions};

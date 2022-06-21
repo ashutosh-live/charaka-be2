@@ -240,7 +240,6 @@ class PlantsController {
     public updatePlantStatus(): any {
         return [
             authenticateJWT,
-            this.plantsValidation.updatePlants(),
             async (request: Request, response: Response) => {
                 try {
                     // Extract the validation errors from a request.
@@ -710,9 +709,6 @@ class PlantsController {
      *           type: array
      *           items:
      *             type: object
-     *             required:
-     *               - plantId
-     *               - statusId
      *             properties:
      *               plantId:
      *                 type: number
@@ -737,7 +733,7 @@ class PlantsController {
     public updatePlantTask(): any {
         return [
             authenticateJWT,
-            this.plantsValidation.updatePlantTask(),
+            // this.plantsValidation.updatePlantTask(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -886,7 +882,7 @@ class PlantsController {
                         plantsModel.getPlantTaskList(request, function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0006", data);
+                                return apiResponse.successResponseWithData(response, "PLANT0005", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -940,7 +936,7 @@ class PlantsController {
                         plantsModel.getPlantTaskDetail(parseInt(request.params.plantId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0006", data);
+                                return apiResponse.successResponseWithData(response, "PLANT0004", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -1833,6 +1829,61 @@ class PlantsController {
 
     /**
      * @swagger
+     * /plants/search-for-replacement?searchKey={searchKey}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants list detail by suggestion
+     *     parameters:
+     *       - in: path
+     *         name: searchKey
+     *         schema:
+     *           type: string
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants list detail by suggestion
+     *     responses:
+     *       200:
+     *         description: Plant list display Successfully.
+     * 
+     */
+
+
+    public seachPlantsReplacement(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.seachPlantsReplacement(request.query, function (error: boolean, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0013", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
      * /plants/save-files/{plantId}:
      *   post:
      *     tags:
@@ -1906,44 +1957,51 @@ class PlantsController {
                         s3.fileUploadOnLocal('uploadPlantDocs', subFolderName, request, response, ['images'], function (err) {
 
                             if (err) {
-                                return apiResponse.ErrorResponseWithMsg(response, "GEN0000", err);
+                                return apiResponse.ErrorResponseWithMsg(response, "GEN0010", err);
                             } else {
-                                s3.uploadFilesS3('plants/images', 'uploadPlantDocs/original', subFolderName, plantId, function (err, docName) {
+                                s3.resizeImage('uploadPlantDocs', subFolderName, 4, 3, function (err) {
+                                    
                                     if (err) {
-                                        return apiResponse.ErrorResponse(response, "PLANT0018");
+                                        return apiResponse.ErrorResponseWithMsg(response, "GEN0010", err);
                                     } else {
-                                        let files = [];
-                                        let responseData = [];
-                                        docName.forEach(function (name, index) {
-                                            files.push({
-                                                "plant_id": request.params.plantId,
-                                                "file_name": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
-                                                "file_path": name,
-                                                "status": 1,
-                                                "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1) ? 1 : 0,
-                                                "created_by": request.headers.userId || 0,
-                                            });
-                                        });
-
-                                        plantsModel.saveFileData(files, function (error: boolean, data) {
-
-                                            if (!error) {
-                                                data.forEach(element => {
-                                                    responseData.push({
-                                                        "plantId": element.plant_id,
-                                                        "plantImageId": element.id,
-                                                        "fileName": element.file_name,
-                                                        "filePath": element.file_path,
-                                                        "status": element.status,
-                                                        "default": element.default,
-                                                        "createdBy": element.created_by
+                                        s3.uploadFilesS3('plants/images', 'uploadPlantDocs/resize', subFolderName, plantId, function (err, docName) {
+                                            if (err) {
+                                                return apiResponse.ErrorResponse(response, "PLANT0018");
+                                            } else {
+                                                let files = [];
+                                                let responseData = [];
+                                                docName.forEach(function (name, index) {
+                                                    files.push({
+                                                        "plant_id": request.params.plantId,
+                                                        "file_name": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
+                                                        "file_path": name,
+                                                        "status": 1,
+                                                        "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1) ? 1 : 0,
+                                                        "created_by": request.headers.userId || 0,
                                                     });
                                                 });
-                                                return apiResponse.successResponseWithData(response, "PLANT0016", responseData);
-                                            }
 
-                                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                                        })
+                                                plantsModel.saveFileData(files, function (error: boolean, data) {
+
+                                                    if (!error) {
+                                                        data.forEach(element => {
+                                                            responseData.push({
+                                                                "plantId": element.plant_id,
+                                                                "plantImageId": element.id,
+                                                                "fileName": element.file_name,
+                                                                "filePath": element.file_path,
+                                                                "status": element.status,
+                                                                "default": element.default,
+                                                                "createdBy": element.created_by
+                                                            });
+                                                        });
+                                                        return apiResponse.successResponseWithData(response, "PLANT0016", responseData);
+                                                    }
+
+                                                    return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                                                })
+                                            }
+                                        });
                                     }
                                 });
                             }
