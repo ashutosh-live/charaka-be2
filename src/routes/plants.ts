@@ -47,7 +47,7 @@ class Plants {
         this.router.delete("/task/:plantTaskId",this.plantsController.deletePlantTaskByid());
         this.router.delete("/all-task/:plantId",this.plantsController.deletePlantTask());
         this.router.get("/search",this.plantsController.seachPlants());
-        this.router.get("/search-for-replacement",this.plantsController.seachPlantsReplacement());
+        this.router.get("/search-for-replacement/:functionalitiesId",this.plantsController.seachPlantsReplacement());
 
 
         this.router.post("/add-regions",this.plantsController.addPlantRegions());

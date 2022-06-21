@@ -2690,25 +2690,36 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/get-replacements-list/{additiveReplacementId}:
-     *   get:
+     * /plants/get-replacements-list/{additiveId}:
+     *   post:
      *     tags:
      *       - AdditivesController
-     *     summary: Get a additives replacement list by additive Replacement ID
+     *     summary: Get a additives replacement list by additive ID
      *     parameters:
      *       - in: path
-     *         name: additiveReplacementId
+     *         name: additiveId
      *         schema:
      *           type: integer
      *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get a additives replacement list by additive Replacement ID
+     *         description: Get a additives replacement list by additive Id.
      *     responses:
      *       200:
-     *         description: Additives replacement list display Successfully.
+     *         description: Additives replacement list display Successfully
      * 
      */
 
@@ -2723,10 +2734,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        additivesModel.getAdditiveReplacement(parseInt(request.params.additiveReplacementId), function (error: boolean, data:any) {
+                        additivesModel.getAdditiveReplacement(parseInt(request.params.additiveId), request, function (error: boolean, data:any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "ADTIVE0028",data);
+                                return apiResponse.successResponseWithData(response, "ADTIVE0045",data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "GEN0007");

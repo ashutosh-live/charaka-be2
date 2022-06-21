@@ -1829,12 +1829,17 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/search-for-replacement?searchKey={searchKey}:
+     * /plants/search-for-replacement/{functionalitiesId}?searchKey={searchKey}:
      *   get:
      *     tags:
      *       - PlantsController
      *     summary: Get a plants list detail by suggestion
      *     parameters:
+     *       - in: path
+     *         name: functionalitiesId
+     *         schema:
+     *           type: integer
+     *         required: true
      *       - in: path
      *         name: searchKey
      *         schema:
@@ -1863,7 +1868,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.seachPlantsReplacement(request.query, function (error: boolean, data: any) {
+                        plantsModel.seachPlantsReplacement(parseInt(request.params.functionalitiesId),request.query, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0013", data);

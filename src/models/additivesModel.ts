@@ -5,6 +5,8 @@ import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat,AdditiveU
 import { addAdditiveRegions } from '../interface/region';
 import * as moment from 'moment';
 import * as _ from 'lodash';
+import plantPartsModel from './plantPartsModel';
+import plantsModel from './plantsModel';
 
 class Additives {
 
@@ -2577,15 +2579,59 @@ class Additives {
 		}
 	}
 
-	public async getAdditiveReplacement(additiveId: number, callback: Function): Promise<any> {
+	public async getAdditiveReplacement(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
+
+			let responseData: {[key:string]:any} = {};
 
 			let additiveReplacement = await this.additivesReplacements.findAll({
-				where: { 'additive_id': additiveId }
+				where: { 'additive_id': additiveId },
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				]
 			});
 
 			additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
-			return callback(false, additiveReplacement)
+			
+			responseData.page = page;
+			responseData.totalResultCount = await this.additivesReplacements.count({
+				where: { 'additive_id': additiveId }
+			});
+
+			if(additiveReplacement !== null){
+				for (const key in additiveReplacement) {
+					let replacementData = plantsModel.getReplacementDataFromPlant(additiveReplacement[key].plant_extraction_id);
+					replacementData = JSON.parse(JSON.stringify(replacementData));
+					// responseData.rowList.push({
+					// 	id: additiveReplacement[key].plant_extraction_id,
+					// 	data:{
+					// 		replacementId:{
+					// 			value: additiveReplacement[key].plant_extraction_id
+					// 		},
+					// 		plantName:{
+					// 			value: replacementData && replacementData.plantId ? replacementData.plantId : null,
+					// 			label: replacementData && replacementData.plantName ? replacementData.plantName : null,
+					// 		},
+					// 		plantPart:{
+					// 			value: replacementData && replacementData.plantPartId ? replacementData.plantPartId : null,
+					// 			label: replacementData && replacementData.plantPartName ? replacementData.plantPartName : null,
+					// 		},
+					// 		plantForm:{
+					// 			value: replacementData && replacementData.formId ? replacementData.formId : null,
+					// 			label: replacementData && replacementData.formName ? replacementData.formName : null,
+					// 		}
+					// 	}
+					// });
+				}
+			}
+
+			return callback(false, responseData)
 
 		} catch (error) {
 
