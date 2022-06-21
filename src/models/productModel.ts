@@ -339,50 +339,56 @@ class productModel {
                     [Op.and]: [{
                         product_name: product.product_name,
                         user_id: product.user_id,
-                        status: 1
+                        status: 1,
+                        id: {
+                            [Op.not]: product.productId
+                        }
                     }]
                 }
             })
-            if (findProduct.length === 0){
-            let error = false;
-
-            let productObj: { [k: string]: any } = {
-                updated_at: product.updatedAt,
-                updated_by: product.updatedBy
-            }
-
-            if (product.product_name) {
-                productObj.product_name = product.product_name;
-            }
-
-            if (product.product_category_id) {
-                productObj.product_category_id = product.product_category_id;
-            }
-
-            if (product.description) {
-                productObj.description = product.description;
-            }
-            if (product.status) {
-                productObj.status = product.status;
-            }
-            const updateProduct = await this.product.update(productObj, {
-                where: {
-                    [Op.and]: [{
-                        id: product.productId,
-                        user_id: product.user_id,
-                        status: 1
-                    }]
+            if (!findProduct){
+                let error = false;
+                let productObj: { [k: string]: any } = {
+                    updated_at: product.updatedAt,
+                    updated_by: product.updatedBy
                 }
-            });
-            return callback(false, updateProduct, "PRODUCT0018");
+
+                if (product.product_name) {
+                    productObj.product_name = product.product_name;
+                }
+
+                if (product.product_category_id) {
+                    productObj.product_category_id = product.product_category_id;
+                }
+
+                if (product.description) {
+                    productObj.description = product.description;
+                }
+                if (product.status) {
+                    productObj.status = product.status;
+                }
+                const updateProduct = await this.product.update(productObj, {
+                    where: {
+                        [Op.and]: [{
+                            id: product.productId,
+                            user_id: product.user_id,
+                            status: 1
+                        }]
+                    }
+                });
+                if(updateProduct.includes(1)){
+                    return callback(false, productObj, "PRODUCT0018");
+                } else {
+                    return callback(true, null, "PRODUCT0018");
+                }
+            }
+            else {
+                return callback(true, null, "VAL0009");
+            }
+        } catch (error) {
+            return callback(true, null, "PRODUCT0018");
         }
-        else {
-            return callback(true, null, "VAL0009");
-        }
-    } catch (error) {
-        return callback(true, null, "PRODUCT0018");
     }
-}
 
     public async getproductDetail(user_id: number, productId: number, callback: Function): Promise<any> {
         try {
