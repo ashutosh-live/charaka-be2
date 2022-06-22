@@ -65,10 +65,7 @@ class AddProduct {
     public addProductAdditives() {
         return [
             body("addIngredient").notEmpty().isString().withMessage("Add Ingredient must be a non empty string"),
-            body("ingredients").isArray().notEmpty().isString().withMessage("Ingredients must be a non empty array of strings."),
-            //Sanitize Fields
-            body("addIngredient").escape(),
-            body("ingredients").escape()
+            body("ingredients.*").isArray().notEmpty().isString().withMessage("Ingredients must be a non empty array of strings.")
         ]
     }
     public updateProductAdditive() {
@@ -107,7 +104,6 @@ class AddProduct {
     public productSearchReplacements() {
         return [
             body("additivesId").isArray().notEmpty().isNumeric().withMessage("AdditivesId must be a non empty array of integers."),
-            body("functionalitiesId").isArray().notEmpty().isNumeric().withMessage("FunctionalitiesId must be a non empty array of integers."),
         ]
     }
 }

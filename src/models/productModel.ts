@@ -176,38 +176,36 @@ class productModel {
         this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id', as: 'userProducts' });
         this.sharedProduct.belongsTo(userModel.getUserModel(), { foreignKey: 'shared_with' });
 
-        additivesModel.getAdditivesPlantsReplacementsModel().hasOne(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id', as: 'plantsExtractions', sourceKey: 'plant_extraction_id' });
+        additivesModel.getAdditivesPlantsReplacementsModel().hasOne(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id', as: 'plantExtractions', sourceKey: 'plant_extraction_id' });
         plantsModel.getPlantsExtractionModel().belongsTo(additivesModel.getAdditivesPlantsReplacementsModel(), { foreignKey: 'plant_extraction_id' });
 
-        plantsModel.getPlantsExtractionModel().hasMany(plantsModel.getPlantsModel(), { foreignKey: 'id', as: 'plants', sourceKey: 'plant_id' });
-        plantsModel.getPlantsModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_id' });
+        plantsModel.getPlantsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_id' });
+        plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsModel(), { foreignKey: 'plant_id', as: 'plant' });
 
-        plantsModel.getPlantsExtractionModel().hasMany(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'plant_id', as: 'plantsFunctionalities', sourceKey: 'plant_id' });
-        plantsModel.getPlantsFunctionalitiesModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_id' });
+        additivesModel.getAdditivesPlantsReplacementsModel().belongsTo(functionalityModel.getFunctionalitiesModel(), { foreignKey: 'plant_functionality_id', as: 'plantFunctionalities' });
 
-        plantsModel.getPlantsFunctionalitiesModel().hasMany(functionalityModel.getFunctionalitiesModel(), { foreignKey: 'id', as: 'Functionalities', sourceKey: 'functionality_id' });
-        functionalityModel.getFunctionalitiesModel().belongsTo(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'functionality_id' });
 
-        plantsModel.getPlantsExtractionModel().hasMany(plantsModel.getPlantsPartsModel(), { foreignKey: 'id', as: 'plants_parts', sourceKey: 'plant_part_id' });
-        plantsModel.getPlantsPartsModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_part_id' });
+        plantsModel.getPlantsPartsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_part_id' });
+        plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsPartsModel(), { foreignKey: 'plant_part_id', as: 'plantParts' });
 
-        plantsModel.getPlantsExtractionModel().hasMany(plantsModel.getPlantsFormsModel(), { foreignKey: 'id', sourceKey: 'form_id', as: 'plantForms' });
-        plantsModel.getPlantsFormsModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'form_id', targetKey: 'id' });
+        plantsModel.getPlantsModel().hasMany(plantsModel.getPlantsImagesModel(), { foreignKey: 'plant_id', as: 'plantImages' });
+        plantsModel.getPlantsImagesModel().belongsTo(plantsModel.getPlantsModel(), { foreignKey: 'id' });
 
-        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsNutrionalModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantsNutrionalProperties' });
+        plantsModel.getPlantsFormsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id', });
+        plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsFormsModel(), { foreignKey: 'form_id', as: 'plantForms' });
+
+        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsNutrionalModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantNutrionalProperties' });
         plantsModel.getPlantsNutrionalModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
 
-        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsPhysicoModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantsPhysicochemicalProperties' });
+        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsPhysicoModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantPhysicochemicalProperties' });
         plantsModel.getPlantsPhysicoModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
 
-        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsOrganolepticModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantsOrganolepticSensoryProperties' });
+        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsOrganolepticModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantOrganolepticSensoryProperties' });
         plantsModel.getPlantsOrganolepticModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
 
-        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsAyurvedasModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantsAyurvedas' });
+        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsAyurvedasModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantAyurvedas' });
         plantsModel.getPlantsAyurvedasModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
 
-        plantsModel.getPlantsExtractionModel().hasMany(plantsModel.getPlantsImagesModel(), { foreignKey: 'plant_id', sourceKey: 'plant_id', as: 'plantsImages' });
-        plantsModel.getPlantsImagesModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_id' });
     }
 
     public async productIsExist(productId: number, callback: Function): Promise<any> {
@@ -783,15 +781,23 @@ class productModel {
         }
     }
 
-    public async SearchProductReplacements(additivesId: number[], functionalitiesId: number[], callback: Function): Promise<any> {
+    public async SearchProductReplacements(additivesId: number[], callback: Function): Promise<any> {
         try {
             const FindAdditivesPlantsReplacements = await additivesModel.getAdditivesPlantsReplacementsModel().findAndCountAll({
                 where: { additive_id: { [Op.in]: additivesId } },
                 attributes: [],
                 include: [
                     {
+                        model: functionalityModel.getFunctionalitiesModel(),
+                        as: 'plantFunctionalities',
+                        attributes: [
+                            ['name', 'plant_functionality']
+                        ],
+                        required: false
+                    },
+                    {
                         model: plantsModel.getPlantsExtractionModel(),
-                        as: 'plantsExtractions',
+                        as: 'plantExtractions',
                         attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
                         where: {
                             status: 1
@@ -800,36 +806,27 @@ class productModel {
                         include: [
                             {
                                 model: plantsModel.getPlantsModel(),
-                                as: 'plants',
+                                as: 'plant',
                                 attributes: [
                                     ['id', 'plant_id'],
                                     ['name', 'plant_name']
                                 ],
                                 required: false,
-                            },
-                            {
-                                model: plantsModel.getPlantsFunctionalitiesModel(),
-                                as: 'plantsFunctionalities',
-                                attributes: ['plant_part_id', 'functionality_id'],
-                                required: false,
-                                where: {
-                                    status: 1,
-                                    functionality_id: {
-                                        [Op.in]: functionalitiesId
+                                include: [
+                                    {
+                                        model: plantsModel.getPlantsImagesModel(),
+                                        as: 'plantImages',
+                                        attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
+                                        where: {
+                                            status: 1
+                                        },
+                                        required: false
                                     }
-                                },
-                                include: [{
-                                    model: functionalityModel.getFunctionalitiesModel(),
-                                    as: 'Functionalities',
-                                    attributes: [
-                                        ['name', 'plant_functionality']
-                                    ],
-                                    required: false
-                                }],
+                                ]
                             },
                             {
                                 model: plantsModel.getPlantsPartsModel(),
-                                as: 'plants_parts',
+                                as: 'plantParts',
                                 attributes: [
                                     ['name', 'plants_part_name']
                                 ],
@@ -839,40 +836,6 @@ class productModel {
                                 required: false
                             },
                             {
-                                model: plantsModel.getPlantsImagesModel(),
-                                as: 'plantsImages',
-                                attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
-                                where: {
-                                    status: 1
-                                },
-                                required: false
-                            },
-                            {
-                                model: plantsModel.getPlantsAyurvedasModel(),
-                                as: 'plantsAyurvedas',
-                                attributes: ['id', 'plant_id', 'plant_extraction_id', 'rasa', 'guna', 'dosha', 'panchabuta', 'temperature', 'created_at', 'updated_at'],
-                                required: false
-                            },
-                            {
-                                model: plantsModel.getPlantsNutrionalModel(),
-                                as: 'plantsNutrionalProperties',
-                                attributes: ['calories', 'proteins', 'net_carbohydrates', 'free_sugars', 'sodium', 'total_fats', 'saturated_fats', 'mono_insaturated_fats', 'poly_insaturated_fats', 'trans_fats', 'cholesterol', 'total_fiber', 'soluble_fiber', 'insoluble_fiber', 'vitamins', 'minerals'],
-                                required: false
-                            },
-                            {
-                                model: plantsModel.getPlantsPhysicoModel(),
-                                as: 'plantsPhysicochemicalProperties',
-                                attributes: ['melting_freezing_point', 'boiling_point', 'pka', 'ph_maximum_concentration', 'ec', 'moisture', 'coefficent_of_expansion', 'porosity', 'density', 'flammability', 'thermal_stability', 'viscosity', 'gelification_emulsification', 'crystallization', 'adhesive_strength', 'cohesive_strength', 'leavening_power', 'mic_mlc_microbial', 'oxidation', 'compressive_strength', 'tensile_strength', 'shear_resistance', 'impact', 'others'],
-                                required: false
-                            },
-                            {
-                                model: plantsModel.getPlantsOrganolepticModel(),
-                                as: 'plantsOrganolepticSensoryProperties',
-                                attributes: ['form_shape_size', 'taste_purge_trap', 'juiciness', 'greasiness', 'texture', 'hardness', 'plasticity', 'elasticity', 'smell', 'sound', 'color_appearance'],
-                                required: false
-
-                            },
-                            {
                                 model: plantsModel.getPlantsFormsModel(),
                                 as: 'plantForms',
                                 attributes: ['id', 'name', 'status'],
@@ -880,16 +843,39 @@ class productModel {
                                     status: 1
                                 },
                                 required: false
+                            },
+                            {
+                                model: plantsModel.getPlantsAyurvedasModel(),
+                                as: 'plantAyurvedas',
+                                attributes: ['id', 'plant_id', 'plant_extraction_id', 'rasa', 'guna', 'dosha', 'panchabuta', 'temperature', 'created_at', 'updated_at'],
+                                required: false
+                            },
+                            {
+                                model: plantsModel.getPlantsNutrionalModel(),
+                                as: 'plantNutrionalProperties',
+                                attributes: ['calories', 'proteins', 'net_carbohydrates', 'free_sugars', 'sodium', 'total_fats', 'saturated_fats', 'mono_insaturated_fats', 'poly_insaturated_fats', 'trans_fats', 'cholesterol', 'total_fiber', 'soluble_fiber', 'insoluble_fiber', 'vitamins', 'minerals'],
+                                required: false
+                            },
+                            {
+                                model: plantsModel.getPlantsPhysicoModel(),
+                                as: 'plantPhysicochemicalProperties',
+                                attributes: ['melting_freezing_point', 'boiling_point', 'pka', 'ph_maximum_concentration', 'ec', 'moisture', 'coefficent_of_expansion', 'porosity', 'density', 'flammability', 'thermal_stability', 'viscosity', 'gelification_emulsification', 'crystallization', 'adhesive_strength', 'cohesive_strength', 'leavening_power', 'mic_mlc_microbial', 'oxidation', 'compressive_strength', 'tensile_strength', 'shear_resistance', 'impact', 'others'],
+                                required: false
+                            },
+                            {
+                                model: plantsModel.getPlantsOrganolepticModel(),
+                                as: 'plantOrganolepticSensoryProperties',
+                                attributes: ['form_shape_size', 'taste_purge_trap', 'juiciness', 'greasiness', 'texture', 'hardness', 'plasticity', 'elasticity', 'smell', 'sound', 'color_appearance'],
+                                required: false
                             }
                         ]
-                    },
+                    }
                 ],
                 distinct: true,
-                order: ["plant_extraction_id"]
+                order: [["plant_extraction_id", "DESC"], ['plantExtractions', 'plant', 'plantImages', 'default', 'DESC']]
             });
             return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032")
         } catch (error) {
-            console.log(error, "CHECK")
             return callback(true, null, "GEN0004");
         }
     }

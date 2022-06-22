@@ -1174,13 +1174,8 @@ class ProductsController {
     *           type: object 
     *           required:
     *             - additivesId
-    *             - functionalitiesId
     *           properties:
     *             additivesId:
-    *               type: array
-    *               items:
-    *                 type: integer
-    *             functionalitiesId:
     *               type: array
     *               items:
     *                 type: integer
@@ -1206,8 +1201,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
-                        let functionalitiesId = request.body && request.body.functionalitiesId ? request.body.functionalitiesId : [];
-                        productModel.SearchProductReplacements(additivesId, functionalitiesId, function (error: boolean, data: any, code: string) {
+                        productModel.SearchProductReplacements(additivesId, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

@@ -641,7 +641,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 				allowNull: false
 			},
-			plant_id: {
+			plant_functionality_id: {
 				type: DataTypes.INTEGER,
 			},
 			plant_extraction_id: {
