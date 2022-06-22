@@ -385,14 +385,14 @@ class productModel {
                 if(updateProduct.includes(1)){
                     return callback(false, productObj, "PRODUCT0018");
                 } else {
-                    return callback(true, null, "PRODUCT0018");
+                    return callback(true, null, "GEN0004");
                 }
             }
             else {
                 return callback(true, null, "VAL0009");
             }
         } catch (error) {
-            return callback(true, null, "PRODUCT0018");
+            return callback(true, null, "GEN0004");
         }
     }
 
