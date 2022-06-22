@@ -2629,7 +2629,7 @@ class Additives {
 						id: additiveReplacement[key].plant_extraction_id,
 						data:{
 							replacementId:{
-								value: additiveReplacement[key].plant_extraction_id
+								value: additiveReplacement[key].plant_extraction_id+''
 							},
 							plantName:{
 								value: replacementData && replacementData.plantId ? replacementData.plantId : null,
