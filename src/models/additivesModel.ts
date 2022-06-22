@@ -5,6 +5,8 @@ import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat,AdditiveU
 import { addAdditiveRegions } from '../interface/region';
 import * as moment from 'moment';
 import * as _ from 'lodash';
+import plantPartsModel from './plantPartsModel';
+import plantsModel from './plantsModel';
 
 class Additives {
 
@@ -749,7 +751,7 @@ class Additives {
 				type: DataTypes.INTEGER,
 				allowNull: false
 			},
-			plant_id: {
+			plant_functionality_id: {
 				type: DataTypes.INTEGER,
 			},
 			created_at: {
@@ -938,6 +940,10 @@ class Additives {
 
 		this.additivesFunctionalities.hasOne(this.functionalities, { as: 'functionalities', foreignKey: 'id', sourceKey: 'functionality_id' });
 		this.functionalities.belongsTo(this.additivesFunctionalities, { as: 'additivesFunctionalities', foreignKey: 'functionality_id', targetKey: 'functionality_id' });
+
+		this.additives.hasOne(this.additivesFunctionalities, { as: 'additivesFunctionalities', foreignKey: 'additive_id', sourceKey: 'id' });
+		this.additivesFunctionalities.belongsTo(this.additives, { as: 'additives', foreignKey: 'id', targetKey: 'id' });
+
 
 		this.additives.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'additive_id' });
 		this.additivesSynonyms.belongsTo(this.additives, { foreignKey: 'id' });
@@ -1653,14 +1659,22 @@ class Additives {
 					["prior_research_ids", "priorResearchIds"],
 					["max_level", "maxLevel"],
 					["remarks", "remarks"],
-					["comments", "comments"]
+					["comments", "comments"],
+					[Sequelize.col('additivesFunctionalities.functionality_id'), 'additivesFunctionalityId'],
 				],
+				include: [{
+					model: this.additivesFunctionalities,
+					as: "additivesFunctionalities",
+					attributes: [],
+					required: false
+				}],
 				where: { id: additiveId }
 			});
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 
 			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName :null;
+			additivesData && additivesData.additivesFunctionalityId ? responsedata.additiveFunctionality = additivesData.additivesFunctionalityId :null;
 
 			if (request.body && request.body.additiveDetail) {
 
@@ -2522,7 +2536,7 @@ class Additives {
 
 			let dbSet = {
 				additive_id: additiveSet.additiveId,
-				plant_id: additiveSet.plantId,
+				plant_functionality_id: additiveSet.plantFunctionalityId,
 				plant_extraction_id: additiveSet.plantExtractionId,
 				created_by: additiveSet.createdBy
 			}
@@ -2550,8 +2564,8 @@ class Additives {
 				updated_by: additiveSet.updatedBy
 			}
 
-			if(additiveSet.plantId){
-				dbSet.plant_id = additiveSet.plantId
+			if(additiveSet.plantFunctionalityId){
+				dbSet.plant_functionality_id = additiveSet.plantFunctionalityId
 			}
 
 			if(additiveSet.plantExtractionId){
@@ -2577,18 +2591,85 @@ class Additives {
 		}
 	}
 
-	public async getAdditiveReplacement(additiveId: number, callback: Function): Promise<any> {
+	public async getAdditiveReplacement(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
+
+			let responseData: {[key:string]:any} = {};
 
 			let additiveReplacement = await this.additivesReplacements.findAll({
-				where: { 'additive_id': additiveId }
+				where: { 'additive_id': additiveId },
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				]
 			});
 
 			additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
-			return callback(false, additiveReplacement)
+			
+			responseData.page = page;
+			responseData.totalResultCount = await this.additivesReplacements.count({
+				where: { 'additive_id': additiveId }
+			});
+			responseData.rowList = [];
+
+			if(additiveReplacement !== null){
+				for (const key in additiveReplacement) {
+					let replacementData = await plantsModel.getReplacementDataFromPlant(additiveReplacement[key].plant_extraction_id);
+					replacementData = JSON.parse(JSON.stringify(replacementData));
+					
+					let functionalityData = await plantsModel.getReplacementfunctionalityData(additiveReplacement[key].plant_functionality_id);
+					functionalityData = JSON.parse(JSON.stringify(functionalityData));
+
+					responseData.rowList.push({
+						id: additiveReplacement[key].plant_extraction_id,
+						data:{
+							replacementId:{
+								value: additiveReplacement[key].plant_extraction_id
+							},
+							plantName:{
+								value: replacementData && replacementData.plantId ? replacementData.plantId : null,
+								label: replacementData && replacementData.plantName ? replacementData.plantName : null,
+							},
+							plantPart:{
+								value: replacementData && replacementData.plantPartId ? replacementData.plantPartId : null,
+								label: replacementData && replacementData.plantPartName ? replacementData.plantPartName : null,
+							},
+							plantForm:{
+								value: replacementData && replacementData.formId ? replacementData.formId : null,
+								label: replacementData && replacementData.formName ? replacementData.formName : null,
+							},
+							functionality:{
+								value: functionalityData && functionalityData.functionalityId ? functionalityData.functionalityId : null,
+								label: functionalityData && functionalityData.functionalityName ? functionalityData.functionalityName : null
+							},
+							source:{
+								value: functionalityData && functionalityData.sourceId ? functionalityData.sourceId : null,
+								label: functionalityData && functionalityData.sourceName ? functionalityData.sourceName : null
+							},
+							sourceLink:{
+								label: functionalityData && functionalityData.sourceLink ? functionalityData.sourceLink : null
+							},
+							explanation:{
+								label: functionalityData && functionalityData.explanation ? functionalityData.explanation : null
+							},
+							bioActiveCompounds:{
+								label: functionalityData && functionalityData.bioActiveCompounds ? functionalityData.bioActiveCompounds : null
+							},
+						}
+					});
+				}
+			}
+
+			return callback(false, responseData)
 
 		} catch (error) {
-
+			console.log(error);
+			
 			return callback(true, error)
 		}
 	}
