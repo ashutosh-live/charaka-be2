@@ -35,8 +35,8 @@ class ApiResponse {
 	public ErrorResponseWithMsg (res, code, msg): Promise<Response> {
 		var data = {
 			status: false,
-			code: code,
-			message: msg
+			code: responseCode[code].code,
+			message: responseCode[code].msg
 		};
 		return res.status(500).json(data);
 	};

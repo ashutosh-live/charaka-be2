@@ -202,6 +202,30 @@ class UserModel {
 		}
 	}
 
+	public async passwordValidation(email: string, password: string, callback: Function): Promise<any> {
+		try {
+
+			let userDetail = await this.users.findOne({ where: { email: email } });
+			if (userDetail == null) {
+				return callback(true, 'VAL0004')
+			}
+
+			if (userDetail.status != 0) {
+				
+				if (!bcrypt.compareSync(password, userDetail.password)) {					
+					callback(false, null);
+				} else {
+					callback(true, "VAL0010");
+				}
+			} else {
+				return callback(true, "VAL0006")
+			}
+
+		} catch (error) {
+			return callback(true, "GEN0004")
+		}
+	}
+
 	public async passwordIsExist(userData: UpdatePassword, callback: Function): Promise<any> {
 		try {
 			let userDetail = await this.users.findOne({ where: { id: userData.userId } });
@@ -266,13 +290,13 @@ class UserModel {
 				await this.usersProfiles.create(userSet);
 			} else {
 				let userSet: { [k: string]: any } = {};
-				if (userData.phone) {
+				if (userData.phone !== null) {
 					userSet.phone = userData.phone;
 				}
-				if (userData.address) {
+				if (userData.address !== null) {
 					userSet.address = userData.address;
 				}
-				if (userData.avatar) {
+				if (userData.avatar !== null) {
 					userSet.profile_image = userData.avatar;
 				}
 				userSet.updated_at = userData.updatedAt;
@@ -291,7 +315,7 @@ class UserModel {
 				userSetUpdate.first_name = userData.firstName;
 			}
 
-			if(userData.lastName){
+			if(userData.lastName !== null){
 				userSetUpdate.last_name = userData.lastName;
 			}
 

@@ -1792,10 +1792,13 @@ class Plants {
 	public async plantIdIsExist(id: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			let queryObject = { id: id, status: 1 };
+			let queryObject = { id: id, [Op.not]:{status: 0} };
 
 
 			let categoryData = await this.plants.findOne({
+				attributes:[
+					"id"
+				],
 				where: queryObject
 			})
 
@@ -2683,6 +2686,90 @@ class Plants {
 			return callback(false, plantsData)
 
 		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
+	public async seachPlantsReplacement(searchObject, callback: Function): Promise<any> {
+		try {
+			let condition: { [k: string]: any } = {};
+			let uniqueSet: { [k: string]: any } = {};
+			let searchKey = searchObject.searchKey ? searchObject.searchKey : "";
+			condition = {
+				attributes: [
+					["id", "plantId"],
+					["name", "name"]
+				],
+				order: [
+					[Sequelize.literal("plants.id"), "DESC"]
+				]
+			};
+
+			let plantWhereCondition: { [k: string]: any } = {}
+
+			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%" };
+
+
+			if (!_.isEmpty(plantWhereCondition)) {
+				condition.where = plantWhereCondition;
+			}
+
+			let plantsData = await this.plants.findAll(condition);
+
+			plantsData = JSON.parse(JSON.stringify(plantsData));
+
+			if(plantsData !== null){
+				plantsData.forEach(element => {
+					uniqueSet[element.plantId] = element.name;
+				});
+			}
+
+
+			let functionalitiesWhereCondition: { [k: string]: any } = {}
+			functionalitiesWhereCondition["$functionalities.name$"] = { [Op.like]: "%" + searchKey + "%" };
+
+			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
+				attributes: [
+					["plant_id","plantId"],
+					[Sequelize.col("plants.name"),"plantName"],  
+					[Sequelize.col("functionalities.name"),"plantFunctionalitiesName"],  
+				],
+				include: [{
+					model: this.functionalities,
+					as: "functionalities",
+					attributes: [],
+					required: false
+				},{
+					model: this.plants,
+					as:"plants",
+					attributes:[],
+					required:false
+				}],
+				where:functionalitiesWhereCondition,
+				order: [
+					["id", "DESC"]
+				]
+			});
+
+			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+
+			if(plantsFunctionalities !== null){
+				plantsFunctionalities.forEach(element => {
+					uniqueSet[element.plantId] = element.plantName;
+				});
+			}
+
+			let responseSet = [];
+			for (const key in uniqueSet) {
+				responseSet.push({
+					value:key,
+					label:uniqueSet[key]
+				})
+			}
+			return callback(false, responseSet)
+
+		} catch (error) {
+			
 			return callback(true, error)
 		}
 	}
