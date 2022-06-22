@@ -2540,8 +2540,11 @@ class Plants {
 					["bio_active_compounds","bioActiveCompounds"],
 					["functionality_id","functionalityId"],
 					["source_id","sourceId"],
+					["source_id","sourceId"],
+					["source_link","sourceLink"],
+					["explanation","explanation"],
 					[Sequelize.col("sources.name"),"sourceName"],  
-					[Sequelize.col("functionalities.name"),"functionalitiesName"]
+					[Sequelize.col("functionalities.name"),"functionalityName"]
 				],
 				include: [{
 					model: this.functionalities,

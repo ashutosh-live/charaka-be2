@@ -2647,11 +2647,17 @@ class Additives {
 								value: functionalityData && functionalityData.functionalityId ? functionalityData.functionalityId : null,
 								label: functionalityData && functionalityData.functionalityName ? functionalityData.functionalityName : null
 							},
-							Source:{
+							source:{
 								value: functionalityData && functionalityData.sourceId ? functionalityData.sourceId : null,
 								label: functionalityData && functionalityData.sourceName ? functionalityData.sourceName : null
 							},
-							bioCompounds:{
+							sourceLink:{
+								label: functionalityData && functionalityData.sourceLink ? functionalityData.sourceLink : null
+							},
+							explanation:{
+								label: functionalityData && functionalityData.explanation ? functionalityData.explanation : null
+							},
+							bioActiveCompounds:{
 								label: functionalityData && functionalityData.bioActiveCompounds ? functionalityData.bioActiveCompounds : null
 							},
 						}
