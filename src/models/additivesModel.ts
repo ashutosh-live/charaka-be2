@@ -46,6 +46,18 @@ class Additives {
 				type: DataTypes.STRING,
 				allowNull: false
 			},
+			functionality_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			product_category_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			food_category_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
 			public_id: {
 				type: DataTypes.STRING
 			},
@@ -933,14 +945,14 @@ class Additives {
 		this.users.hasMany(this.additivesTasks, { as: 'additives_task1', foreignKey: 'id' });
 		this.additivesTasks.belongsTo(this.users, { as: 'usersTable1', foreignKey: 'assigned_to' });
 
-		this.additivesFoodCategories.hasOne(this.foodCategory, { as: 'foodCategory', foreignKey: 'id', sourceKey: 'food_category_id' });
-		this.foodCategory.belongsTo(this.additivesFoodCategories, { as: 'additivesFoodCategories', foreignKey: 'food_category_id', targetKey: 'food_category_id' });
+		this.additives.hasOne(this.foodCategory, { as: 'foodCategory', foreignKey: 'id', sourceKey: 'food_category_id' });
+		this.foodCategory.belongsTo(this.additives, { as: 'additives', foreignKey: 'food_category_id', targetKey: 'food_category_id' });
 
-		this.additivesProductCategories.hasOne(this.productCategory, { as: 'productCategory', foreignKey: 'id', sourceKey: 'product_category_id' });
-		this.productCategory.belongsTo(this.additivesProductCategories, { as: 'additivesProductCategories', foreignKey: 'product_category_id', targetKey: 'product_category_id' });
+		this.additives.hasOne(this.productCategory, { as: 'productCategory', foreignKey: 'id', sourceKey: 'product_category_id' });
+		this.productCategory.belongsTo(this.additives, { as: 'additives', foreignKey: 'product_category_id', targetKey: 'product_category_id' });
 
-		this.additivesFunctionalities.hasOne(this.functionalities, { as: 'functionalities', foreignKey: 'id', sourceKey: 'functionality_id' });
-		this.functionalities.belongsTo(this.additivesFunctionalities, { as: 'additivesFunctionalities', foreignKey: 'functionality_id', targetKey: 'functionality_id' });
+		this.additives.hasOne(this.functionalities, { as: 'functionalities', foreignKey: 'id', sourceKey: 'functionality_id' });
+		this.functionalities.belongsTo(this.additives, { as: 'additives', foreignKey: 'functionality_id', targetKey: 'functionality_id' });
 
 		this.additives.hasOne(this.additivesFunctionalities, { as: 'additivesFunctionalities', foreignKey: 'additive_id', sourceKey: 'id' });
 		this.additivesFunctionalities.belongsTo(this.additives, { as: 'additives', foreignKey: 'id', targetKey: 'id' });
@@ -1169,6 +1181,18 @@ class Additives {
 					sortingSet = ["name", request.body.sortOrder];
 				}
 
+				if (request.body.sortKey == "productCategory") {
+					sortingSet = ["productCategory.name", request.body.sortOrder];
+				}
+
+				if (request.body.sortKey == "foodCategory") {
+					sortingSet = ["foodCategory.name", request.body.sortOrder];
+				}
+
+				if (request.body.sortKey == "function") {
+					sortingSet = ["functionalities.name", request.body.sortOrder];
+				}
+
 				if (request.body.sortKey == "currentStatus") {
 					sortingSet = ["status", request.body.sortOrder];
 				}
@@ -1219,10 +1243,16 @@ class Additives {
 					["id", "additiveId"],
 					["name", "additiveName"],
 					["status", "currentStatus"],
+					["functionality_id", "functionalityId"],
+					["product_category_id", "productCategoryId"],
+					["food_category_id", "foodCategoryId"],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
-					[Sequelize.col('researchStageTable.name'), 'statusName'],
+					[Sequelize.col('productCategory.name'), 'productCategoryName'],
+					[Sequelize.col('foodCategory.name'), 'foodCategoryName'],
+					[Sequelize.col('functionalities.name'), 'functionalityName'],
+					[Sequelize.col('researchStages.name'), 'statusName'],
 					[Sequelize.col('additives_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('additives_task.comment'), 'comment'],
 					[Sequelize.col('additives_task.due_date'), 'dueDate'],
@@ -1239,7 +1269,22 @@ class Additives {
 					required: false
 				}, {
 					model: this.researchStages,
-					as: "researchStageTable",
+					as: "researchStages",
+					attributes: [],
+					required: false
+				}, {
+					model: this.productCategory,
+					as: "productCategory",
+					attributes: [],
+					required: false
+				}, {
+					model: this.foodCategory,
+					as: "foodCategory",
+					attributes: [],
+					required: false
+				}, {
+					model: this.functionalities,
+					as: "functionalities",
 					attributes: [],
 					required: false
 				}],
@@ -1276,6 +1321,17 @@ class Additives {
 				additiveWhereCondition.status = request.body.currentStatus
 			}
 
+			if(request.body.productCategory){
+				additiveWhereCondition.product_category_id = request.body.productCategory;
+			}
+
+			if(request.body.foodCategory){
+				additiveWhereCondition.food_category_id = request.body.foodCategory;
+			}
+
+			if(request.body.function){
+				additiveWhereCondition.functionality_id = request.body.function;
+			}
 
 			if(request.body.assignedTo){
 				additiveWhereCondition["$additives_task.assigned_to$"] = request.body.assignedTo;
@@ -1341,21 +1397,53 @@ class Additives {
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 			// console.log("plantsData ==>",plantsData);
+			let replacementCountSet : {[key:string]: any} = {};
+			let replacementCounts = await this.additivesReplacements.findAll({
+				attributes: [
+					['additive_id', 'additiveId'],
+					[Sequelize.fn("COUNT", "additives_plant_replacements.additive_id"), "count"]
+				],
+				group: ['additives_plant_replacements.additive_id']
+			});
+			replacementCounts = JSON.parse(JSON.stringify(replacementCounts));
+
+			replacementCounts.forEach(element => {
+				replacementCountSet[element.additiveId] = element.count;
+			});
 
 			let tempData: { [k: string]: any } = {}
 			tempData.page = page;
 			tempData.totalResultCount = additivesCount;
 			tempData.rowList = [];
 
-			additivesData.forEach(dataSet => {
+			additivesData.forEach(async (dataSet) => {
 				let data: { [k: string]: any } = {}
 
 				data.additiveName = {
 					label: dataSet.additiveName
 				}
 
+				data.productCategory = {
+					value: dataSet.productCategoryId,
+					label: dataSet.productCategoryName
+				}
+
+				data.foodCategory = {
+					value: dataSet.foodCategoryId,
+					label: dataSet.foodCategoryName
+				}
+
+				data.function = {
+					value: dataSet.functionalityId,
+					label: dataSet.functionalityName
+				}
+
 				data.currentStatus = {
 					label: dataSet.statusName
+				}
+				
+				data.plantReplacement = {
+					label: replacementCountSet[dataSet.additiveId]
 				}
 
 				data.assignedTo = {
@@ -1661,11 +1749,26 @@ class Additives {
 					["max_level", "maxLevel"],
 					["remarks", "remarks"],
 					["comments", "comments"],
-					[Sequelize.col('additivesFunctionalities.functionality_id'), 'additivesFunctionalityId'],
+					["functionality_id", "functionalityId"],
+					["product_category_id", "productCategoryId"],
+					["food_category_id", "foodCategoryId"],
+					[Sequelize.col('functionalities.name'), 'functionalityName'],
+					[Sequelize.col('productCategory.name'), 'productCategoryName'],
+					[Sequelize.col('foodCategory.name'), 'foodCategoryName'],
 				],
 				include: [{
-					model: this.additivesFunctionalities,
-					as: "additivesFunctionalities",
+					model: this.functionalities,
+					as: "functionalities",
+					attributes: [],
+					required: false
+				},{
+					model: this.productCategory,
+					as: "productCategory",
+					attributes: [],
+					required: false
+				},{
+					model: this.foodCategory,
+					as: "foodCategory",
 					attributes: [],
 					required: false
 				}],
@@ -1679,65 +1782,19 @@ class Additives {
 
 			if (request.body && request.body.additiveDetail) {
 
-				let additivesFoodCatData = await this.additivesFoodCategories.findOne({
-					attributes: [
-						["food_category_id", "foodCategoryId"],
-						[Sequelize.col('foodCategory.name'), 'foodCategoryName'],
-					],
-					include: [{
-						model: this.foodCategory,
-						as: "foodCategory",
-						attributes: [],
-						required: false
-					}],
-					where: { additive_id: additiveId }
-				});
-				additivesFoodCatData = JSON.parse(JSON.stringify(additivesFoodCatData));
-
-				let additivesProductCatData = await this.additivesProductCategories.findOne({
-					attributes: [
-						["product_category_id", "productCategoryId"],
-						[Sequelize.col('productCategory.name'), 'productCategoryName'],
-					],
-					include: [{
-						model: this.productCategory,
-						as: "productCategory",
-						attributes: [],
-						required: false
-					}],
-					where: { additive_id: additiveId }
-				});
-				additivesProductCatData = JSON.parse(JSON.stringify(additivesProductCatData));
-
-				let additivesFunctionalitiesData = await this.additivesFunctionalities.findOne({
-					attributes: [
-						["functionality_id", "functionalityId"],
-						[Sequelize.col('functionalities.name'), 'functionalityName'],
-					],
-					include: [{
-						model: this.functionalities,
-						as: "functionalities",
-						attributes: [],
-						required: false
-					}],
-					where: { additive_id: additiveId }
-				});
-				additivesFunctionalitiesData = JSON.parse(JSON.stringify(additivesFunctionalitiesData));
-
-
 				responsedata.additiveDetail = {
 
-					productCategoryId: additivesProductCatData && additivesProductCatData.productCategoryId ? additivesProductCatData.productCategoryId : null,
+					productCategoryId: additivesData && additivesData.productCategoryId ? additivesData.productCategoryId : null,
 
-					productCategoryName: additivesProductCatData && additivesProductCatData.productCategoryName ? additivesProductCatData.productCategoryName : null,
+					productCategoryName: additivesData && additivesData.productCategoryName ? additivesData.productCategoryName : null,
 
-					foodCategoryId: additivesFoodCatData && additivesFoodCatData.foodCategoryId ? additivesFoodCatData.foodCategoryId : null,
+					foodCategoryId: additivesData && additivesData.foodCategoryId ? additivesData.foodCategoryId : null,
 
-					foodCategoryName: additivesFoodCatData && additivesFoodCatData.foodCategoryName ? additivesFoodCatData.foodCategoryName : null,
+					foodCategoryName: additivesData && additivesData.foodCategoryName ? additivesData.foodCategoryName : null,
 
-					functionalityId: additivesFunctionalitiesData && additivesFunctionalitiesData.functionalityId ? additivesFunctionalitiesData.functionalityId : null,
+					functionalityId: additivesData && additivesData.functionalityId ? additivesData.functionalityId : null,
 
-					functionalityName: additivesFunctionalitiesData && additivesFunctionalitiesData.functionalityName ? additivesFunctionalitiesData.functionalityName : null,
+					functionalityName: additivesData && additivesData.functionalityName ? additivesData.functionalityName : null,
 
 					additiveId: additivesData && additivesData.additiveId ? additivesData.additiveId : null,
 					additiveName: additivesData && additivesData.additiveName ? additivesData.additiveName : null,
@@ -2196,25 +2253,6 @@ class Additives {
 		}
 	}
 
-	// public async additiveStatusIdIsExist(id: number, callback: Function): Promise<any> {
-	// 	try {
-	// 		let check = false;
-	// 		let queryObject = { id: id ,status:1};
-
-
-	// 		let categoryData = await this.status.findOne({
-	// 			where: queryObject
-	// 		})
-
-	// 		if (categoryData !== null) {
-	// 			check = true;
-	// 		}
-	// 		return callback(check, null)
-
-	// 	} catch (error) {
-	// 		return callback(true, error)
-	// 	}
-	// }
 
 	public async seachTasks(searchObject, callback: Function): Promise<any> {
 		try {

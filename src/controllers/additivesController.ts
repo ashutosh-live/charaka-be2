@@ -439,6 +439,8 @@ class PlantsController {
      *               type: number
      *             foodCategory:
      *               type: number
+     *             function:
+     *               type: number
      *             taskStatus:
      *               type: number
      *             lastUpdatedBy:
