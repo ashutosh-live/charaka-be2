@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat,AdditiveUpdateReplacement, updateAdditiveSynonims, addAdditiveSynonims,AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
+import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat,AdditiveUpdateReplacement, updateAdditivesynonyms, addAdditivesynonyms,AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
 import * as moment from 'moment';
 import * as _ from 'lodash';
@@ -1032,14 +1032,14 @@ class Additives {
 		}
 	}
 
-	public async addAdditiveSynonims(sysnonimsData: addAdditiveSynonims, callback: Function): Promise<any> {
+	public async addAdditivesynonyms(sysnonimsData: addAdditivesynonyms, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
 
 			let dbSet = {
 				additive_id: sysnonimsData.additiveId,
-				name: sysnonimsData.synonims,
+				name: sysnonimsData.synonyms,
 				created_by: sysnonimsData.createdBy
 			}
 
@@ -1067,13 +1067,13 @@ class Additives {
 	}
 
 
-	public async updateAdditiveSynonym(sysnonimsData: updateAdditiveSynonims, callback: Function): Promise<any> {
+	public async updateAdditiveSynonym(sysnonimsData: updateAdditivesynonyms, callback: Function): Promise<any> {
 		try {
 			let error = false;
 
-			if(sysnonimsData.additiveSynonymId && sysnonimsData.synonims){
+			if(sysnonimsData.additiveSynonymId && sysnonimsData.synonyms){
 				await this.additivesSynonyms.update({
-					name:sysnonimsData.synonims
+					name:sysnonimsData.synonyms
 				},{
 					where:{
 						id:sysnonimsData.additiveSynonymId
@@ -1482,7 +1482,7 @@ class Additives {
 		}
 	}
 
-	public async getAdditiveSynonims(additiveId: number, request: Request, callback: Function): Promise<any> {
+	public async getAdditivesynonyms(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
 
 		}catch (error) {

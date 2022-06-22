@@ -531,7 +531,7 @@ const responseCode = {
     },
     'ADTIVE0035': {
         code: 'ADTIVE0035',
-        msg: 'Additives synonims save Successfully'
+        msg: 'Additives synonyms save Successfully'
     },
     'ADTIVE0036': {
         code: 'ADTIVE0036',
@@ -539,11 +539,11 @@ const responseCode = {
     },
     'ADTIVE0037': {
         code: 'ADTIVE0037',
-        msg: 'Additives synonims updated Successfully'
+        msg: 'Additives synonyms updated Successfully'
     },
     'ADTIVE0038': {
         code: 'ADTIVE0038',
-        msg: 'Additives synonims deleted Successfully'
+        msg: 'Additives synonyms deleted Successfully'
     },
     'ADTIVE0039': {
         code: 'ADTIVE0039',
@@ -551,7 +551,7 @@ const responseCode = {
     },
     'ADTIVE0040': {
         code: 'ADTIVE0040',
-        msg: 'Additives synonims List display Successfully'
+        msg: 'Additives synonyms List display Successfully'
     },
     'ADTIVE0041': {
         code: 'ADTIVE0041',
