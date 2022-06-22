@@ -920,8 +920,9 @@ class Additives {
 		this.additives.hasOne(this.additivesTasks, { as: 'additives_task', foreignKey: 'additive_id' });
 		this.additivesTasks.belongsTo(this.additives, { foreignKey: 'id' });
 
-		this.researchStages.hasMany(this.additives, { foreignKey: 'id' });
-		this.additives.belongsTo(this.researchStages, { as: 'researchStageTable', foreignKey: 'status' });
+		this.additives.hasOne(this.researchStages,{as:'researchStages',foreignKey: 'id',sourceKey:'status'});
+		this.researchStages.belongsTo(this.additives,{as:'additives',foreignKey: 'status',targetKey:'status'});
+
 
 		this.status.hasMany(this.additives, { foreignKey: 'id' });
 		this.additives.belongsTo(this.status, { as: 'statusTable', foreignKey: 'status' });
