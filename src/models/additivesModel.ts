@@ -997,6 +997,9 @@ class Additives {
 		this.additives.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'additive_id' });
 		this.additivesSynonyms.belongsTo(this.additives, { foreignKey: 'id' });
 
+		this.additivesSynonymsLanguages.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'id' });
+		this.additivesSynonyms.belongsTo(this.additivesSynonymsLanguages, { foreignKey: 'additive_synonym_id' });
+
 		this.additivesSynonymsLanguages.hasOne(this.languages, { as: 'languages', foreignKey: 'id' });
 		this.languages.belongsTo(this.additivesSynonymsLanguages, { foreignKey: 'language_id' });
 
@@ -1524,6 +1527,46 @@ class Additives {
 
 	public async getAdditivesynonyms(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
+
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
+			let additiveSynonyms = await this.additivesSynonyms.findAll({
+				where: {'additive_id': additiveId},
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				]
+			});
+
+			additiveSynonyms = JSON.parse(JSON.stringify(additiveSynonyms));
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = page;
+			dataSet.totalResultCount = await this.additivesSynonyms.count({
+				where: {'additive_id': additiveId}
+			});
+			dataSet.rowList = [];
+
+			if (Object.keys(additiveSynonyms).length) {
+				additiveSynonyms.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.synonyms = {
+						value: data.id,
+						label: data.name
+					}
+
+					dataSet.rowList.push({
+						id: data.id,
+						data: tempData
+					});
+				})
+			}
+
+			return callback(false, dataSet)
 
 		}catch (error) {
 			console.log(error);
