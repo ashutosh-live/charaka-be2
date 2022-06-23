@@ -773,6 +773,7 @@ class ProductsController {
             }
         ]
     }
+
     /**
      * @swagger
      * /products/{productId}/delete-product-additive/{productAdditiveId}:
@@ -889,6 +890,7 @@ class ProductsController {
             }
         ]
     }
+
     /**
     * @swagger
     * /products/status/{productId}:
@@ -998,14 +1000,29 @@ class ProductsController {
     }
 
 
-    /**
+     /**
      * @swagger
-     * /products/share-products/list:
+     * /products/shared-products/list:
      *   get:
      *     tags:
      *       - ProductsController
-     *     summary: Get a Share Products list
+     *     summary: Get a shared Products list
      *     parameters:
+     *       - name: keyword
+     *         in: query
+     *         type: string
+     *         required: false
+     *         description: search shared product by keyword name
+     *       - name: page
+     *         in: query
+     *         type: integer
+     *         required: false
+     *         description: Get shared products list by page
+     *       - name: limit
+     *         in: query
+     *         type: integer
+     *         required: false
+     *         description: Get shared products list by limit
      *       - name: token
      *         in: header
      *         type: string
@@ -1013,11 +1030,11 @@ class ProductsController {
      *         description: token
      *     responses:
      *       200:
-     *         description: Get share products list Successfully.
+     *         description: Get shared products list Successfully.
      * 
      */
 
-    public listShareProducts(): any {
+     public listShareProducts(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -1028,7 +1045,11 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.getSharedProductsList(user_id, function (error: boolean, data: any, code: string) {
+                        const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
+                        const page: number = request.query.page ? +request.query.page : null;
+                        const limit: number = request.query.limit ? +request.query.limit : null;
+
+                        productModel.getSharedProductsList(user_id, keyword, page, limit, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -1043,6 +1064,8 @@ class ProductsController {
             }
         ]
     }
+
+
     /**
      * @swagger
      * /products/{productId}/share-products/already-shared-list:
