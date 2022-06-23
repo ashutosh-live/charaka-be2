@@ -455,7 +455,7 @@ class productModel {
                         }
                     }
                 ],
-                order: [['product_photos', 'default_image', 'DESC']]
+                order: [['product_photos', 'default_image', 'DESC'], ["product_additives", "id", "DESC"]]
             });
             check = !productData;
             productData = JSON.parse(JSON.stringify(productData));
@@ -563,7 +563,7 @@ class productModel {
             let CheckNotSearchedAdditives: string[] = ingredients.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.dataValues.additive_name.toLowerCase())));
 
             if (CheckNotSearchedAdditives.length > 0) {
-                let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) => obj.t());
+                let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) => obj.toLowerCase());
                 let filterExistedNames = SearchedAdditives.map((obj: any) => obj.dataValues.name.toLowerCase());
                 let filterNotExistedNames = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value)).map((additive_name: any) => additive_name);
                 let FilterExistInDatabse = SearchedAdditives.filter((obj: any) => lowerCaseNames.includes(obj.dataValues.name.toLowerCase())).map((obj: any) => ({
@@ -572,7 +572,7 @@ class productModel {
                     additive_id: obj.dataValues.id,
                     status: 1
                 }));
-                let FilterNotExistInDatabse = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value)).map((additive_name: any) => ({
+                let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter((value: any) => !filterExistedNames.includes(value.toLowerCase())).map((additive_name: any) => ({
                     user_product_id: productId,
                     additive_name,
                     additive_id: null,
