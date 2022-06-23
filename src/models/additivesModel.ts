@@ -2026,6 +2026,26 @@ class Additives {
 		}
 	}
 
+	public async uniqueReplacementIsExist(additiveId: number, plantFunctionalityId: number,plantExtractionId: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { plant_extraction_id: plantExtractionId, additive_id: additiveId, plant_functionality_id: plantFunctionalityId};
+
+
+			let categoryData = await this.additivesReplacements.findOne({
+				where: queryObject
+			})
+
+			if (categoryData === null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
 	public async getAdditiveCount(callback: Function): Promise<any> {
 		try {
 

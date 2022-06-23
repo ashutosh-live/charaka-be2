@@ -370,13 +370,19 @@ class AdditivesPlants {
 					});
 				});
 			}),
-			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numeric.").custom((value) => {
+			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numeric.").custom((value,{req}) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.plantExtractionIsExist(value, function (error, data) {
 						if (!error) {
 							reject(responseCode['PLANT0051'].msg);
 						} else {
-							resolve(false);
+							additivesModel.uniqueReplacementIsExist(req.body.additiveId,req.body.plantFunctionalityId,value, function (error, data) {
+								if(!error){
+									reject(responseCode['ADTIVE0046'].msg);
+								}else{
+									resolve(false);
+								}
+							});
 						}
 					});
 				});

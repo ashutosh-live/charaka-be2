@@ -573,6 +573,10 @@ const responseCode = {
         code: 'ADTIVE0045',
         msg: 'Additives replacement list display Successfully'
     },
+    'ADTIVE0046': {
+        code: 'ADTIVE0046',
+        msg: 'Additives replacement detail should be unique.'
+    },
 
 
     'REGION0001': {
