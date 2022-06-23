@@ -1443,8 +1443,8 @@ class Additives {
 				}
 				
 				data.plantReplacement = {
-					value: replacementCountSet[dataSet.additiveId],
-					label: (replacementCountSet[dataSet.additiveId])+""
+					value: replacementCountSet[dataSet.additiveId] ? replacementCountSet[dataSet.additiveId] : 0,
+					label: (replacementCountSet[dataSet.additiveId] ? replacementCountSet[dataSet.additiveId] : 0)+""
 				}
 
 				data.assignedTo = {
@@ -1665,7 +1665,7 @@ class Additives {
 			functionalities = JSON.parse(JSON.stringify(functionalities));
 
 			if (functionalities !== null) {
-				filterOptionsMap.functionalities = { options: functionalities }
+				filterOptionsMap.function = { options: functionalities }
 			}
 
 			let status = await this.researchStages.findAll({
