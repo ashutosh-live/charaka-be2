@@ -1303,7 +1303,7 @@ class Additives {
 				request.body.searchColumnList.forEach(columnName => {
 
 					let tempData: { [k: string]: any } = {}
-					if (columnName == "name") {
+					if (columnName == "additiveName") {
 						tempData.name = {
 							[Op.like]: "%" + request.body.searchString + "%"
 						};
@@ -1443,7 +1443,8 @@ class Additives {
 				}
 				
 				data.plantReplacement = {
-					label: replacementCountSet[dataSet.additiveId]
+					value: replacementCountSet[dataSet.additiveId],
+					label: (replacementCountSet[dataSet.additiveId])+""
 				}
 
 				data.assignedTo = {
@@ -1595,18 +1596,14 @@ class Additives {
 		try {
 			let check = false;
 
-			let additivesData = await this.additivesTasks.findAll({
+			let additivesData = await this.users.findAll({
 				attributes: [
-					[Sequelize.col('additives_tasks.assigned_to'), 'userId'],
-					[Sequelize.fn("CONCAT", Sequelize.col('usersTable1.first_name'), " ", Sequelize.col('usersTable1.last_name')), "userName"],
+					["id", 'userId'],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"]
 				],
-				include: [{
-					model: this.users,
-					as: "usersTable1",
-					attributes: [],
-					required: true
-				}],
-				group: ['additives_tasks.assigned_to']
+				where:{
+					status:1
+				}
 			});
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
@@ -2688,7 +2685,8 @@ class Additives {
 						id: additiveReplacement[key].plant_extraction_id,
 						data:{
 							replacementId:{
-								value: additiveReplacement[key].plant_extraction_id+''
+								value: additiveReplacement[key].plant_extraction_id,
+								label: additiveReplacement[key].plant_extraction_id+''
 							},
 							plantName:{
 								value: replacementData && replacementData.plantId ? replacementData.plantId : null,
@@ -2701,6 +2699,9 @@ class Additives {
 							plantForm:{
 								value: replacementData && replacementData.formId ? replacementData.formId : null,
 								label: replacementData && replacementData.formName ? replacementData.formName : null,
+							},
+							preparation:{
+								label: replacementData && replacementData.preparation ? replacementData.preparation : null,
 							},
 							functionality:{
 								value: functionalityData && functionalityData.functionalityId ? functionalityData.functionalityId : null,

@@ -87,7 +87,7 @@ const responseCode = {
     },
     'VAL0010': {
         code: 'VAL0010',
-        msg: 'Current password and new password should not be same.'
+        msg: 'Current password & New password should not be same.'
     },
 
 
