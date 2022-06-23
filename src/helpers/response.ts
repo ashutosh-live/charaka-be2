@@ -707,16 +707,20 @@ const responseCode = {
     },
     'PRODUCT0031': {
         code: 'PRODUCT0031',
-        msg: 'Popular products list displayed successfully'
+        msg: 'Popular Products list display Successfully.'
+    },
+    'PRODUCT0032': {
+        code: 'PRODUCT0032',
+        msg: 'Product replacements searched Successfully.'
     }
-};
+}
 
 // add below code for maintain response message formatting
 let unFormatSet = ["AUTH0017"]
 
 
 for (let index in responseCode) {
-    if(!unFormatSet.includes(index))
+    if (!unFormatSet.includes(index))
         responseCode[index].msg = utility.titleCase(responseCode[index].msg);
 }
 
