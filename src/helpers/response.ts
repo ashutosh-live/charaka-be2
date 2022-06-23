@@ -575,7 +575,7 @@ const responseCode = {
     },
     'ADTIVE0046': {
         code: 'ADTIVE0046',
-        msg: 'Additives replacement detail should be unique.'
+        msg: 'Replacement already exist.'
     },
 
 
