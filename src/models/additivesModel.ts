@@ -1823,7 +1823,7 @@ class Additives {
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 
 			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName :null;
-			additivesData && additivesData.additivesFunctionalityId ? responsedata.additiveFunctionality = additivesData.functionalityId :null;
+			additivesData && additivesData.functionalityId ? responsedata.additiveFunctionality = additivesData.functionalityId :null;
 
 			if (request.body && request.body.additiveDetail) {
 
