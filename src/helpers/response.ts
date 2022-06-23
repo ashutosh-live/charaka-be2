@@ -597,6 +597,14 @@ const responseCode = {
         code: 'PRODUCT0003',
         msg: 'You already have product with this name, please choose different one'
     },
+    'PRODUCT0004': {
+        code: 'PRODUCT0004',
+        msg: 'Invalid extraction id'
+    },
+    'PRODUCT0005': {
+        code: 'PRODUCT0005',
+        msg: 'Invalid product id and extraction id'
+    },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
         msg: 'Invalid product id'
@@ -696,6 +704,10 @@ const responseCode = {
     'PRODUCT0031': {
         code: 'PRODUCT0031',
         msg: 'Popular products list displayed successfully'
+    },
+    'PRODUCT0032': {
+        code: 'PRODUCT0032',
+        msg: 'Product Additive replacement added successfully'
     }
 };
 

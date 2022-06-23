@@ -1172,6 +1172,10 @@ class Plants {
 		this.plantsParts.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'plant_part_id', targetKey: 'plant_part_id' });
 	}
 
+	public getPlantsExtractionModel() {
+		return this.plantsExtraction;
+	} 
+
 
 	public async addPlants(plantSet: AddPlant, callback: Function): Promise<any> {
 		try {
