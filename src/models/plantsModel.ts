@@ -33,6 +33,7 @@ class Plants {
 	private forms;
 	private plantsExtraction;
 	private plantsPartsForms;
+	private usersRoles;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -703,6 +704,38 @@ class Plants {
 			timestamps: false
 		});
 
+		this.usersRoles = db.define("users_roles", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			user_id: {
+				type: DataTypes.INTEGER,
+			},
+			role_id: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+
 		this.plantsOrganoleptic = db.define("plants_organoleptic_sensory_properties", {
 			id: {
 				type: DataTypes.INTEGER,
@@ -1178,6 +1211,9 @@ class Plants {
 		this.plantsExtraction.hasOne(this.plantsParts, { as: 'plantsParts', foreignKey: 'id', sourceKey: 'plant_part_id' });
 		this.plantsParts.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'plant_part_id', targetKey: 'plant_part_id' });
 
+		this.users.hasOne(this.usersRoles, { as: 'usersRoles', foreignKey: 'user_id' });
+		this.usersRoles.belongsTo(this.users, { foreignKey: 'id' });
+
 	}
 
 	public getPlantsModel() {
@@ -1595,8 +1631,17 @@ class Plants {
 					["id", 'value'],
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"]
 				],
-				where: {
-					status: 1
+				include: [{
+					model: this.usersRoles,
+					as: "usersRoles",
+					attributes: [],
+					required: true
+				}],
+				where:{
+					status:1,
+					"$usersRoles.role_id$": { 
+						[Op.in]: [process.env.USERS_ROLES_RESEARCHER, process.env.USERS_ROLES_USERS, process.env.USERS_ROLES_SUPERVISOR]
+					} 
 				}
 			});
 

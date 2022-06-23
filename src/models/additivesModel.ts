@@ -33,6 +33,7 @@ class Additives {
 	private languages;
 	private additivesSynonymsLanguages;
 	private usersProfiles;
+	private usersRoles;
 
 	constructor() {
 		this.additives = db.define("additives", {
@@ -203,6 +204,38 @@ class Additives {
 			status: {
 				type: DataTypes.INTEGER,
 				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+
+		this.usersRoles = db.define("users_roles", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			user_id: {
+				type: DataTypes.INTEGER,
+			},
+			role_id: {
+				type: DataTypes.INTEGER,
 			},
 			created_at: {
 				type: DataTypes.DATE,
@@ -957,9 +990,18 @@ class Additives {
 		this.additives.hasOne(this.additivesFunctionalities, { as: 'additivesFunctionalities', foreignKey: 'additive_id', sourceKey: 'id' });
 		this.additivesFunctionalities.belongsTo(this.additives, { as: 'additives', foreignKey: 'id', targetKey: 'id' });
 
+		this.users.hasOne(this.usersRoles, { as: 'usersRoles', foreignKey: 'user_id' });
+		this.usersRoles.belongsTo(this.users, { foreignKey: 'id' });
+
 
 		this.additives.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'additive_id' });
 		this.additivesSynonyms.belongsTo(this.additives, { foreignKey: 'id' });
+
+		this.additivesSynonymsLanguages.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'id' });
+		this.additivesSynonyms.belongsTo(this.additivesSynonymsLanguages, { foreignKey: 'additive_synonym_id' });
+
+		this.additivesSynonymsLanguages.hasOne(this.languages, { as: 'languages', foreignKey: 'id' });
+		this.languages.belongsTo(this.additivesSynonymsLanguages, { foreignKey: 'language_id' });
 
 	}
 
@@ -1489,7 +1531,48 @@ class Additives {
 	public async getAdditivesynonyms(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
 
-		} catch (error) {
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
+			let additiveSynonyms = await this.additivesSynonyms.findAll({
+				where: {'additive_id': additiveId},
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				]
+			});
+
+			additiveSynonyms = JSON.parse(JSON.stringify(additiveSynonyms));
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = page;
+			dataSet.totalResultCount = await this.additivesSynonyms.count({
+				where: {'additive_id': additiveId}
+			});
+			dataSet.rowList = [];
+
+			if (Object.keys(additiveSynonyms).length) {
+				additiveSynonyms.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.synonyms = {
+						value: data.id,
+						label: data.name
+					}
+
+					dataSet.rowList.push({
+						id: data.id,
+						data: tempData
+					});
+				})
+			}
+
+			return callback(false, dataSet)
+
+		}catch (error) {
+
 			console.log(error);
 
 			return callback(true, error)
@@ -1604,8 +1687,17 @@ class Additives {
 					["id", 'value'],
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"]
 				],
-				where: {
-					status: 1
+				include: [{
+					model: this.usersRoles,
+					as: "usersRoles",
+					attributes: [],
+					required: true
+				}],
+				where:{
+					status:1,
+					"$usersRoles.role_id$": { 
+						[Op.in]: [process.env.USERS_ROLES_RESEARCHER, process.env.USERS_ROLES_USERS, process.env.USERS_ROLES_SUPERVISOR]
+					} 
 				}
 			});
 
@@ -1777,8 +1869,8 @@ class Additives {
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 
-			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName : null;
-			additivesData && additivesData.additivesFunctionalityId ? responsedata.additiveFunctionality = additivesData.additivesFunctionalityId : null;
+			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName :null;
+			additivesData && additivesData.functionalityId ? responsedata.additiveFunctionality = additivesData.functionalityId :null;
 
 			if (request.body && request.body.additiveDetail) {
 
