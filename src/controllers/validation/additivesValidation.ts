@@ -358,14 +358,12 @@ class AdditivesPlants {
 						});
 					});
 			}),
-			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
+			body("plantFunctionalityId").optional().isNumeric().withMessage("Plant Functionality Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
-					console.log("value ==>",value);
 					
-					plantsModel.plantIdIsExist(value, function (error, data) {
-						console.log("error ==>",error);
+					plantsModel.plantFunctionalityIdIsExist(value, function (error, data) {
 						if (!error) {
-							reject(responseCode['PLANT0007'].msg);
+							reject(responseCode['PLANT0055'].msg);
 						} else {
 							resolve(false);
 						}
@@ -388,14 +386,12 @@ class AdditivesPlants {
 
 	public updateReplacement(){
 		return[
-			body("plantId").optional().isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
+			body("plantFunctionalityId").optional().isNumeric().withMessage("Plant Functionality Id Should be numeric.").custom((value) => {
 				return new Promise(function (resolve, reject) {
-					console.log("value ==>",value);
 					
-					plantsModel.plantIdIsExist(value, function (error, data) {
-						console.log("error ==>",error);
+					plantsModel.plantFunctionalityIdIsExist(value, function (error, data) {
 						if (!error) {
-							reject(responseCode['PLANT0007'].msg);
+							reject(responseCode['PLANT0055'].msg);
 						} else {
 							resolve(false);
 						}

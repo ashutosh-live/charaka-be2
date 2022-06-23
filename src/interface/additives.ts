@@ -25,14 +25,14 @@ interface AdditiveFoodCat{
 
 interface AdditiveReplacement{
     additiveId: number|string,
-    plantId: number|string,
+    plantFunctionalityId: number|string,
     plantExtractionId: number|string,
     createdBy: number|any
 }
 
 interface AdditiveUpdateReplacement{
     additiveReplacementId: number|string,
-    plantId: number|string,
+    plantFunctionalityId: number|string,
     plantExtractionId: number|string,
     updatedBy: number|any
 }

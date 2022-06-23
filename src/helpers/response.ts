@@ -386,6 +386,10 @@ const responseCode = {
         code: 'PLANT0054',
         msg: 'Task already completed'
     },
+    'PLANT0055': {
+        code: 'PLANT0055',
+        msg: 'Invalid plant functionality id'
+    },
 
 
 
@@ -564,6 +568,10 @@ const responseCode = {
     'ADTIVE0044': {
         code: 'ADTIVE0044',
         msg: 'Additive replacement updated Successfully'
+    },
+    'ADTIVE0045': {
+        code: 'ADTIVE0045',
+        msg: 'Additives replacement list display Successfully'
     },
 
 
