@@ -1598,7 +1598,7 @@ class Additives {
 
 			let additivesData = await this.users.findAll({
 				attributes: [
-					["id", 'userId'],
+					["id", 'value'],
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"]
 				],
 				where:{
