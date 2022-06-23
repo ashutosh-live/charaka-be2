@@ -1554,18 +1554,14 @@ class Plants {
 		try {
 			let check = false;
 
-			let plantData = await this.plantsTasks.findAll({
+			let plantData = await this.users.findAll({
 				attributes: [
-					[Sequelize.col('plants_tasks.assigned_to'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.last_name'), "")), "label"]
+					["id", 'value'],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"]
 				],
-				include: [{
-					model: this.users,
-					as: "usersTable2",
-					attributes: [],
-					required: true
-				}],
-				group: ['plants_tasks.assigned_to']
+				where:{
+					status:1
+				}
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
