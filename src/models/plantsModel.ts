@@ -1140,6 +1140,13 @@ class Plants {
 		this.plants.hasOne(this.source, { as: 'sources', foreignKey: 'id', sourceKey: 'source_database' });
 		this.source.belongsTo(this.plants, { as: 'plants', foreignKey: 'source_database', targetKey: 'source_database' });
 
+		this.plants.hasOne(this.plantsFunctionalities,{as:'plantsFunctionalities',foreignKey: 'plant_id', targetKey: 'id'});
+		this.plantsFunctionalities.belongsTo(this.plants,{as:'plants', foreignKey: 'id', sourceKey: 'id'});
+
+		this.plantsFunctionalities.hasOne(this.plants,{as:'plants1',foreignKey: 'id',sourceKey:'plant_id'});
+		this.plants.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities1',foreignKey: 'plant_id',targetKey:'plant_id'});
+
+
 		this.plantsFunctionalities.hasOne(this.functionalities, { as: 'functionalities', foreignKey: 'id', sourceKey: 'functionality_id' });
 		this.functionalities.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities2', foreignKey: 'functionality_id', targetKey: 'functionality_id' });
 
@@ -1149,8 +1156,8 @@ class Plants {
 		this.plantsFunctionalities.hasOne(this.source,{as:'sources',foreignKey: 'id', sourceKey:'source_id'});
 		this.source.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'source_id', targetKey: 'source_id'});
 
-		this.plantsFunctionalities.hasOne(this.plants,{as:'plants',foreignKey: 'id', sourceKey:'plant_id'});
-		this.plants.belongsTo(this.plantsFunctionalities,{as:'plantsFunctionalities2',foreignKey: 'plant_id', targetKey: 'plant_id'});
+		this.plantsExtraction.hasOne(this.plants,{as:'plants',foreignKey: 'id',sourceKey:'plant_id'});
+		this.plants.belongsTo(this.plantsExtraction,{as:'plantsExtraction',foreignKey: 'plant_id',targetKey:'plant_id'});
 
 		this.plantsExtraction.hasOne(this.forms,{as:'forms',foreignKey: 'id',sourceKey:'form_id'});
 		this.forms.belongsTo(this.plantsExtraction,{as:'plantsExtraction',foreignKey: 'form_id',targetKey:'form_id'});
@@ -1170,6 +1177,7 @@ class Plants {
 
 		this.plantsExtraction.hasOne(this.plantsParts, { as: 'plantsParts', foreignKey: 'id', sourceKey: 'plant_part_id' });
 		this.plantsParts.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'plant_part_id', targetKey: 'plant_part_id' });
+
 	}
 
 
@@ -1542,18 +1550,14 @@ class Plants {
 		try {
 			let check = false;
 
-			let plantData = await this.plantsTasks.findAll({
+			let plantData = await this.users.findAll({
 				attributes: [
-					[Sequelize.col('plants_tasks.assigned_to'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.last_name'), "")), "label"]
+					["id", 'value'],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"]
 				],
-				include: [{
-					model: this.users,
-					as: "usersTable2",
-					attributes: [],
-					required: true
-				}],
-				group: ['plants_tasks.assigned_to']
+				where:{
+					status:1
+				}
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
@@ -1756,6 +1760,30 @@ class Plants {
 
 
 			let categoryData = await this.plants.findOne({
+				attributes:[
+					"id"
+				],
+				where: queryObject
+			})
+
+			if (categoryData !== null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
+
+	public async plantFunctionalityIdIsExist(id: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { id: id, [Op.not]:{status: 0} };
+
+
+			let categoryData = await this.plantsFunctionalities.findOne({
 				attributes:[
 					"id"
 				],
@@ -2499,6 +2527,163 @@ class Plants {
 		}
 	}
 
+	public async getReplacementfunctionalityData(plantFunctionalityId: number): Promise<any> {
+		let returnData ={};
+		try {
+
+			let plantsFunctionalities = await this.plantsFunctionalities.findOne({
+				attributes: [
+					["bio_active_compounds","bioActiveCompounds"],
+					["functionality_id","functionalityId"],
+					["source_id","sourceId"],
+					["source_id","sourceId"],
+					["source_link","sourceLink"],
+					["explanation","explanation"],
+					[Sequelize.col("sources.name"),"sourceName"],  
+					[Sequelize.col("functionalities.name"),"functionalityName"]
+				],
+				include: [{
+					model: this.functionalities,
+					as: "functionalities",
+					attributes: [],
+					required: false
+				},{
+					model: this.source,
+					as:"sources",
+					attributes:[],
+					required:false
+				}],
+				where: { 'id': plantFunctionalityId }
+			});
+
+			returnData = JSON.parse(JSON.stringify(plantsFunctionalities));
+			
+			return returnData;
+
+		} catch (error) {
+
+			return returnData;			
+		}
+	}
+
+	public async getPlantFunctionalitiesByFunctionalityId(plantId: number,functionalitiesId: number, request: Request, callback: Function): Promise<any> {
+		try {
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
+			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
+				attributes: [
+					"id",
+					"plant_id",
+					"bio_active_compounds",
+					"comment",
+					"explanation",
+					"plant_part_id",
+					"functionality_id",
+					"source_id",
+					"source_link",
+					[Sequelize.col("sources.name"),"source_name"],  
+					[Sequelize.col("functionalities.name"),"plant_functionalities_name"],  
+					[Sequelize.col("plantsParts.name"),"plant_part_name"],  
+					[Sequelize.col("plants.name"),"plant_name"]  
+				],
+				include: [{
+					model: this.functionalities,
+					as: "functionalities",
+					attributes: [],
+					required: false
+				}, {
+					model: this.plantsParts,
+					as:"plantsParts",
+					attributes:[],
+					required:false
+				},{
+					model: this.source,
+					as:"sources",
+					attributes:[],
+					required:false
+				},{
+					model: this.plants,
+					as:"plants",
+					attributes:[],
+					required:false
+				}],
+				where: { 
+					'plant_id': plantId,
+					'functionality_id': functionalitiesId
+				 },
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				]
+			});
+
+			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = page;
+			dataSet.totalResultCount = await this.plantsFunctionalities.count({
+				where: { 'plant_id': plantId }
+			});
+			dataSet.rowList = [];
+			if (Object.keys(plantsFunctionalities).length) {
+				plantsFunctionalities.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.bioActiveCompounds = {
+						label: data.bio_active_compounds
+					}
+
+					tempData.comment = {
+						label: data.comment
+					}
+
+					tempData.plantId = {
+						value: data.plant_id,
+						label: data.plant_name
+					}
+
+					tempData.explanation = {
+						label: data.explanation
+					}
+
+					tempData.functionality = {
+						value: data.functionality_id,
+						label: data.plant_functionalities_name
+					}
+
+					tempData.plantPart = {
+						value: data.plant_part_id,
+						label: data.plant_part_name
+					}
+
+
+					tempData.source = {
+						value: data.source_id,
+						label: data.source_name
+					}
+
+					tempData.sourceLink = {
+						label: data.source_link
+					}
+
+					dataSet.rowList.push({
+						id: data.id,
+						data: tempData
+					});
+				})
+			}
+			return callback(false, dataSet)
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
+
 	public async getPlantFunctionalitiesByPlantPartId(plantId: number, plantPartId: number, callback: Function): Promise<any> {
 		try {
 
@@ -2650,7 +2835,7 @@ class Plants {
 		}
 	}
 
-	public async seachPlantsReplacement(searchObject, callback: Function): Promise<any> {
+	public async seachPlantsReplacement(functionalitiesId: number, searchObject, callback: Function): Promise<any> {
 		try {
 			let condition: { [k: string]: any } = {};
 			let uniqueSet: { [k: string]: any } = {};
@@ -2660,6 +2845,12 @@ class Plants {
 					["id", "plantId"],
 					["name", "name"]
 				],
+				include:[{
+					model: this.plantsFunctionalities,
+					as: "plantsFunctionalities",
+					attributes: [],
+					required: false	
+				}],
 				order: [
 					[Sequelize.literal("plants.id"), "DESC"]
 				]
@@ -2668,6 +2859,8 @@ class Plants {
 			let plantWhereCondition: { [k: string]: any } = {}
 
 			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%" };
+			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+
 
 
 			if (!_.isEmpty(plantWhereCondition)) {
@@ -2687,11 +2880,12 @@ class Plants {
 
 			let functionalitiesWhereCondition: { [k: string]: any } = {}
 			functionalitiesWhereCondition["$functionalities.name$"] = { [Op.like]: "%" + searchKey + "%" };
+			functionalitiesWhereCondition["$functionality_id$"] = functionalitiesId;
 
 			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
 				attributes: [
 					["plant_id","plantId"],
-					[Sequelize.col("plants.name"),"plantName"],  
+					[Sequelize.col("plants1.name"),"plantName"],  
 					[Sequelize.col("functionalities.name"),"plantFunctionalitiesName"],  
 				],
 				include: [{
@@ -2701,7 +2895,7 @@ class Plants {
 					required: false
 				},{
 					model: this.plants,
-					as:"plants",
+					as:"plants1",
 					attributes:[],
 					required:false
 				}],
@@ -2729,6 +2923,7 @@ class Plants {
 			return callback(false, responseSet)
 
 		} catch (error) {
+			console.log(error);
 			
 			return callback(true, error)
 		}
@@ -3631,6 +3826,51 @@ class Plants {
 		}
 	}
 
+	public async getReplacementDataFromPlant(plantExtractionId: number): Promise<any> {
+		let returnSet ={};
+		try {
+			
+			let plantData = await this.plantsExtraction.findOne({
+				attributes: [
+					['id', "plantExtractionId"],
+					['plant_id', "plantId"],
+					['plant_part_id', "plantPartId"],
+					['form_id', "formId"],
+					['preparation', "preparation"],
+					['status', "status"],
+					[Sequelize.col("plants.name"), "plantName"],
+					[Sequelize.col("forms.name"), "formName"],
+					[Sequelize.col("plantsParts.name"), "plantPartName"]
+				],
+				include: [{
+					model: this.plants,
+					as: "plants",
+					attributes: [],
+					required: true
+				},{
+					model: this.forms,
+					as: "forms",
+					attributes: [],
+					required: true
+				}, {
+					model: this.plantsParts,
+					as: "plantsParts",
+					attributes: [],
+					required: true
+				}],
+				where: { id: plantExtractionId, status: 1 }
+			});
+			
+			returnSet = JSON.parse(JSON.stringify(plantData));
+
+			return returnSet
+
+		} catch (error) {
+			
+			return returnSet;
+		}
+	}
+
 	public async getPlantExtraction(callback: Function): Promise<any> {
 		try {
 			let check = false;
@@ -3756,6 +3996,88 @@ class Plants {
 		}
 	}
 
+	public async getPlantExtractionByPlantPartId(plantId: number, plantPartId: number, request: Request, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
+
+			let plantData = await this.plantsExtraction.findAll({
+				attributes: [
+					['id', "plantExtractionId"],
+					['plant_id', "plantId"],
+					['plant_part_id', "plantPartId"],
+					['form_id', "formId"],
+					['preparation', "preparation"],
+					['status', "status"],
+					[Sequelize.col("forms.name"), "formName"],
+					[Sequelize.col("plantsParts.name"), "plantPartName"]
+				],
+				include: [{
+					model: this.forms,
+					as: "forms",
+					attributes: [],
+					required: true
+				}, {
+					model: this.plantsParts,
+					as: "plantsParts",
+					attributes: [],
+					required: true
+				}],
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				],
+				where: { status: 1, "plant_id": plantId, plant_part_id: plantPartId}
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = page;
+			dataSet.totalResultCount = await this.plantsExtraction.count({
+				where: { 'plant_id': plantId, plant_part_id: plantPartId }
+			});
+			dataSet.rowList = [];
+			if (Object.keys(plantData).length) {
+				plantData.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.plantPart = {
+						value: data.plantPartId,
+						label: data.plantPartName
+					}
+
+					tempData.plantForm = {
+						value: data.formId,
+						label: data.formName
+					}
+
+
+					tempData.preparation = {
+						label: data.preparation
+					}
+
+					dataSet.rowList.push({
+						id: data.plantExtractionId,
+						data: tempData
+					});
+				})
+			}
+
+			return callback(check, dataSet, "PLANT0049")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "PLANT0002")
+		}
+	}
+
 	public async getPlantFormByPlantPartId(plantPartId: number, request: Request, callback: Function): Promise<any> {
 		try {
 			let check = false;
@@ -3817,7 +4139,10 @@ class Plants {
 					as: "plantsParts",
 					attributes: [],
 					required: true
-				}]
+				}],
+				where:{
+					'$plantsParts.status$':1
+				}
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));

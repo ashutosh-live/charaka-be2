@@ -87,7 +87,7 @@ const responseCode = {
     },
     'VAL0010': {
         code: 'VAL0010',
-        msg: 'Current password and new password should not be same.'
+        msg: 'Current password & New password should not be same.'
     },
 
 
@@ -386,6 +386,10 @@ const responseCode = {
         code: 'PLANT0054',
         msg: 'Task already completed'
     },
+    'PLANT0055': {
+        code: 'PLANT0055',
+        msg: 'Invalid plant functionality id'
+    },
 
 
 
@@ -527,7 +531,7 @@ const responseCode = {
     },
     'ADTIVE0035': {
         code: 'ADTIVE0035',
-        msg: 'Additives synonims save Successfully'
+        msg: 'Additives synonyms save Successfully'
     },
     'ADTIVE0036': {
         code: 'ADTIVE0036',
@@ -535,11 +539,11 @@ const responseCode = {
     },
     'ADTIVE0037': {
         code: 'ADTIVE0037',
-        msg: 'Additives synonims updated Successfully'
+        msg: 'Additives synonyms updated Successfully'
     },
     'ADTIVE0038': {
         code: 'ADTIVE0038',
-        msg: 'Additives synonims deleted Successfully'
+        msg: 'Additives synonyms deleted Successfully'
     },
     'ADTIVE0039': {
         code: 'ADTIVE0039',
@@ -547,7 +551,7 @@ const responseCode = {
     },
     'ADTIVE0040': {
         code: 'ADTIVE0040',
-        msg: 'Additives synonims List display Successfully'
+        msg: 'Additives synonyms List display Successfully'
     },
     'ADTIVE0041': {
         code: 'ADTIVE0041',
@@ -564,6 +568,14 @@ const responseCode = {
     'ADTIVE0044': {
         code: 'ADTIVE0044',
         msg: 'Additive replacement updated Successfully'
+    },
+    'ADTIVE0045': {
+        code: 'ADTIVE0045',
+        msg: 'Additives replacement list display Successfully'
+    },
+    'ADTIVE0046': {
+        code: 'ADTIVE0046',
+        msg: 'Additives replacement detail should be unique.'
     },
 
 
