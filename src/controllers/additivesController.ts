@@ -706,20 +706,20 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/assinged-to-list:
+     * /additives/assigned-to-list:
      *   get:
      *     tags:
      *       - AdditivesController
-     *     summary: Get assinged to list
+     *     summary: Get assigned to list
      *     parameters:
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get assinged to list
+     *         description: Get assigned to list
      *     responses:
      *       200:
-     *         description: Assinged to list display Successfully.
+     *         description: assigned to list display Successfully.
      * 
      */
 

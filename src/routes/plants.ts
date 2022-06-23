@@ -27,8 +27,8 @@ class Plants {
         this.router.get("/form-list",this.plantsController.getFormList());
         this.router.get("/status-list",this.plantsController.getStatusList());
         this.router.get("/last-updated-by-list",this.plantsController.getLastUpdatedBy());
-        this.router.get("/assinged-from-list",this.plantsController.getAssignedFromList());
-        this.router.get("/assinged-to-list",this.plantsController.getAssignedToList());
+        this.router.get("/assigned-from-list",this.plantsController.getAssignedFromList());
+        this.router.get("/assigned-to-list",this.plantsController.getAssignedToList());
 
         this.router.get("/filters-list",this.plantsController.getFiltersList());
 

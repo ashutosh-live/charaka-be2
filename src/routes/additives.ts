@@ -29,7 +29,7 @@ class Additives {
         this.router.get("/language-list",this.additivesController.getLanguageList());
         this.router.get("/status-list",this.additivesController.getStatusList());
         this.router.get("/last-updated-by-list",this.additivesController.getLastUpdatedBy());
-        this.router.get("/assinged-to-list",this.additivesController.getAssignedToList());
+        this.router.get("/assigned-to-list",this.additivesController.getAssignedToList());
 
         this.router.get("/filters-list",this.additivesController.getFiltersList());
 

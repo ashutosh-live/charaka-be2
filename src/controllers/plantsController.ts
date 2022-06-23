@@ -506,20 +506,20 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/assinged-from-list:
+     * /plants/assigned-from-list:
      *   get:
      *     tags:
      *       - PlantsController
-     *     summary: Get assinged from list
+     *     summary: Get assigned from list
      *     parameters:
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get assinged from list
+     *         description: Get assigned from list
      *     responses:
      *       200:
-     *         description: Assinged from list display Successfully.
+     *         description: assigned from list display Successfully.
      * 
      */
 
@@ -552,20 +552,20 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/assinged-to-list:
+     * /plants/assigned-to-list:
      *   get:
      *     tags:
      *       - PlantsController
-     *     summary: Get assinged to list
+     *     summary: Get assigned to list
      *     parameters:
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get assinged to list
+     *         description: Get assigned to list
      *     responses:
      *       200:
-     *         description: Assinged to list display Successfully.
+     *         description: assigned to list display Successfully.
      * 
      */
 
