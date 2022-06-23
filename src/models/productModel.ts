@@ -421,12 +421,29 @@ class productModel {
     }
 }
 
-    public async getproductDetail(user_id: number, productId: number, callback: Function): Promise<any> {
+    public async getproductDetail(userId: number, productId: number, callback: Function): Promise<any> {
         try {
             let check = false;
 
+            const tempSQL = this.product.sequelize.dialect.queryGenerator.selectQuery('user_shared_products',{
+                attributes: ['user_product_id'],
+                where: {
+                      shared_with: userId,
+                }})
+                .slice(0,-1); // to remove the ';' from the end of the SQL
+
             let productData = await this.product.findOne({
-                where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
+                where: { [Op.and]: [{
+                        id: productId,
+                        [Op.or] : {
+                            user_id : userId,
+                            id: {
+                                [Op.in]: this.product.sequelize.literal('(' + tempSQL + ')'),
+                            }
+                        },
+                        status: 1 
+                    }] 
+                },
                 include: [
                     {
                         model: this.productAdditives,
