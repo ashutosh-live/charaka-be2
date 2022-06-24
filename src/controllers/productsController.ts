@@ -8,6 +8,7 @@ import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import productCategoryModel from '../models/productCategoryModel';
 import s3 from "../helpers/S3";
+import { request } from 'http';
 class ProductsController {
     private productsValidation: productsValidation;
 
@@ -1324,7 +1325,7 @@ class ProductsController {
 
       /**
     * @swagger
-    * /products/{productId}/delete-replacement/{extractionId}:
+    * /products/{productId}/delete-replacement/{productReplacementId}:
     *   delete:
     *     tags:
     *       - ProductsController
@@ -1337,11 +1338,11 @@ class ProductsController {
     *         required: true
     *         description: product ID
     *       - in: path
-    *         name: extractionId
+    *         name: productReplacementId
     *         schema:
     *           type: integer
     *         required: true
-    *         description: extraction ID
+    *         description: productReplacementId
     *       - name: token
     *         in: header
     *         type: string
@@ -1349,13 +1350,14 @@ class ProductsController {
     *         description: token
     *     responses:
     *       200:
-    *         description: Product Additive Replacement Deleted Successfully.
+    *         description: Product Replacement Deleted Successfully.
     */
 
     public deleteProductReplacement(): any {
         return [
-            authenticateJWT,
-            this.productsValidation.addProductReplacementToListValidation(),
+             authenticateJWT,
+            this.productsValidation.productIdValidation(),
+            this.productsValidation.productReplacementIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -1363,9 +1365,9 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        productModel.deleteProductReplacement(parseInt(request.params.productId), parseInt(request.params.extractionId), function (error: boolean, data: any) {
+                        productModel.deleteProductReplacement(parseInt(request.params.productId), parseInt(request.params.productReplacementId), function (error: boolean, data: any) {
                             if (!error) {
-                                return apiResponse.successResponse(response, "PRODUCT0033");
+                                return apiResponse.successResponse(response, "PRODUCT0034");
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PRODUCT0009");

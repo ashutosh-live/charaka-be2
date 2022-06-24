@@ -32,7 +32,7 @@ class Products {
         this.router.post('/search-replacements', this.productsController.productSearchReplacements());
         this.router.get("/popular-products/list", this.productsController.listPopularProducts());
         this.router.post("/:productId/add-replacement/:extractionId", this.productsController.addProductReplacementToList());
-        this.router.delete("/:productId/delete-replacement/:extractionId", this.productsController.deleteProductReplacement());
+        this.router.delete("/:productId/delete-replacement/:productReplacementId", this.productsController.deleteProductReplacement());
         return this.router;
     }
 }

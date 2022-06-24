@@ -264,6 +264,25 @@ class productModel {
         }
     }
 
+   public async productReplacementIsExist(productReplacementId: number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+
+            let replacementData = await this.productAdditiveReplacements.findOne({
+                where: { id: productReplacementId ,
+                         status : 1}
+            })
+            if (replacementData === null) {
+                check = true;
+            }
+            return callback(check, null)
+
+        } catch (error) {
+
+            return callback(true, error)
+        }
+    } 
+
 
     public async addProduct(product: any, callback: Function) {
         try {
@@ -1004,19 +1023,18 @@ class productModel {
         }
     }
 
-    public async deleteProductReplacement(productId: number, extractionId: number, callback: Function): Promise<any> {
+    public async deleteProductReplacement(productId: number, productReplacementId: number, callback: Function): Promise<any> {
         try {
             const deleteWhereObj = {
                 user_product_id: productId,
-                plant_extraction_id: extractionId,
+                id: productReplacementId,
                 status: 1
             }
             const deleteReplacementResult = await this.productAdditiveReplacements.update({ status: 0 }, {
                 where: deleteWhereObj
             });
-            console.log('this is data :' , deleteReplacementResult);
             if (!deleteReplacementResult.includes(1)) {
-                return callback("PRODUCT0009", null);
+                return callback("PRODUCT0035", null);
             } else {
                 return callback(null, deleteReplacementResult); 
             }

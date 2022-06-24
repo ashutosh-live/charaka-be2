@@ -89,6 +89,10 @@ const responseCode = {
         code: 'VAL0010',
         msg: 'Current password & New password should not be same.'
     },
+    'VAL0011': {
+        code: 'VAL0011',
+        msg: 'Invalid Product Additive Replacement'
+    },
 
 
     // auth error code
@@ -719,11 +723,16 @@ const responseCode = {
     },
     'PRODUCT0032': {
         code: 'PRODUCT0032',
-        msg: 'Product Additive replacement added successfully'
+        msg: 'Product additive replacement added successfully'
     },
-    'PRODUCT0033': {
-        code: 'PRODUCT0033',
-        msg: 'Product Additive replacement deleted successfully'
+    'PRODUCT0034': {
+        code: 'PRODUCT0034',
+        msg: 'Product additive replacement deleted successfully'
+    },
+    'PRODUCT0035': {
+        code: 'PRODUCT0035',
+        msg: 'Invalid product id and additive replacement id'
+
     }
 }
 
