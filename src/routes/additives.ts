@@ -18,10 +18,12 @@ class Additives {
 
         this.router.post("/properties/:additiveId",this.additivesController.additivesProperties());
         this.router.put("/update-properties",this.additivesController.updateAdditiveProperties());
-        this.router.post("/get-synonims/:additiveId",this.additivesController.getAdditiveSynonims());
-        this.router.post("/synonims/:additiveId",this.additivesController.addAdditiveSynonims());
-        this.router.put("/synonims/:additiveSynonymId",this.additivesController.updateAdditiveSynonym());
-        this.router.delete("/synonims/:additiveId/:additiveSynonymId",this.additivesController.deleteAdditiveSynonym());
+
+        this.router.post("/get-synonyms/:additiveId",this.additivesController.getAdditivesynonyms());
+        this.router.post("/synonyms/:additiveId",this.additivesController.addAdditivesynonyms());
+        this.router.put("/synonyms/:additiveSynonymId",this.additivesController.updateAdditiveSynonym());
+        this.router.delete("/synonyms/:additiveId/:additiveSynonymId",this.additivesController.deleteAdditiveSynonym());
+
         this.router.put("/update-status/:additiveId",this.additivesController.updateAdditiveStatus());
         this.router.post("/get-additive-list",this.additivesController.getAdditiveTaskList());
 
@@ -29,7 +31,7 @@ class Additives {
         this.router.get("/language-list",this.additivesController.getLanguageList());
         this.router.get("/status-list",this.additivesController.getStatusList());
         this.router.get("/last-updated-by-list",this.additivesController.getLastUpdatedBy());
-        this.router.get("/assinged-to-list",this.additivesController.getAssignedToList());
+        this.router.get("/assigned-to-list",this.additivesController.getAssignedToList());
 
         this.router.get("/filters-list",this.additivesController.getFiltersList());
 
@@ -72,7 +74,7 @@ class Additives {
         
         this.router.post("/add-replacements",this.additivesController.addReplacement());
         this.router.put("/update-replacements/:additiveReplacementId",this.additivesController.updateAdditiveReplacement());
-        this.router.get("/get-replacements-list/:additiveReplacementId",this.additivesController.getAdditiveReplacement());
+        this.router.post("/get-replacements-list/:additiveId",this.additivesController.getAdditiveReplacement());
         this.router.delete("/replacements/:additiveReplacementId",this.additivesController.deleteReplacementById());
 
         this.router.post("/add-replacements-regions",this.additivesController.addReplacementRegions());
