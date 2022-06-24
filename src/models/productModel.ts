@@ -209,6 +209,10 @@ class productModel {
         this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id', as: 'userProducts' });
         this.sharedProduct.belongsTo(userModel.getUserModel(), { foreignKey: 'shared_with' });
 
+        this.productAdditiveReplacements.belongsTo(this.product, { foreignKey: 'user_product_id', as: 'userProducts' });
+        this.productAdditiveReplacements.belongsTo(additivesModel.getAdditivesPlantsReplacementsModel(), { foreignKey: 'plant_extraction_id' });
+
+
         additivesModel.getAdditivesPlantsReplacementsModel().hasOne(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id', as: 'plantExtractions', sourceKey: 'plant_extraction_id' });
         plantsModel.getPlantsExtractionModel().belongsTo(additivesModel.getAdditivesPlantsReplacementsModel(), { foreignKey: 'plant_extraction_id' });
 
@@ -1006,12 +1010,16 @@ class productModel {
                 user_product_id: productId,
                 plant_extraction_id: extractionId,
                 status: 1
-
             }
             const deleteReplacementResult = await this.productAdditiveReplacements.update({ status: 0 }, {
                 where: deleteWhereObj
             });
-            return callback(null, deleteReplacementResult);
+            console.log('this is data :' , deleteReplacementResult);
+            if (!deleteReplacementResult.includes(1)) {
+                return callback("PRODUCT0009", null);
+            } else {
+                return callback(null, deleteReplacementResult); 
+            }
         } catch (error) {
             return callback("PRODUCT0009", null);
         }
