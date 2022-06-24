@@ -13,6 +13,7 @@ class productModel {
     private productPhoto;
     private productAdditives;
     private sharedProduct;
+    private productAdditiveReplacements;
 
     constructor() {
         this.product = db.define("user_product", {
@@ -134,6 +135,38 @@ class productModel {
                 allowNull: false
             },
             shared_with: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            }
+        }, {
+            timestamps: false
+        });
+
+        this.productAdditiveReplacements = db.define("user_product_additive_replacements", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            plant_extraction_id: {
                 type: DataTypes.INTEGER,
                 allowNull: false
             },
@@ -922,6 +955,27 @@ class productModel {
         }
     }
 
+    public async AddProductReplacementToList(productId: number, extractionId: number, callback: Function): Promise<any> {
+        try {
+            let error = false;
+            const findProduct = await this.product.findByPk(productId);
+            const findPlantExtraction = await plantsModel.getPlantsExtractionModel().findByPk(extractionId);
+            const findDuplicateResult = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ plant_extraction_id: extractionId, status: 1 }] } });
+            if (!findProduct) {
+                error = !findProduct;
+            } else if (!findPlantExtraction) {
+                error = !findPlantExtraction;
+            } else if (findDuplicateResult) {
+                error = true;
+            } else {
+                await this.productAdditiveReplacements.create({ user_product_id: productId, plant_extraction_id: extractionId });
+            }
+            return callback(error, null, !findProduct && !findPlantExtraction ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findPlantExtraction ? "PRODUCT0004" : findDuplicateResult ? "PRODUCT0004" : "PRODUCT0032");
+        } catch (error) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
     public async getPopularProductsList(productIds: Array<number>, callback: Function) {
         try {
             let popularProductsData = await this.product.findAll({
@@ -945,5 +999,23 @@ class productModel {
             return callback(true, null, "GEN0004");
         }
     }
+
+    public async deleteProductReplacement(productId: number, extractionId: number, callback: Function): Promise<any> {
+        try {
+            const deleteWhereObj = {
+                user_product_id: productId,
+                plant_extraction_id: extractionId,
+                status: 1
+
+            }
+            const deleteReplacementResult = await this.productAdditiveReplacements.update({ status: 0 }, {
+                where: deleteWhereObj
+            });
+            return callback(null, deleteReplacementResult);
+        } catch (error) {
+            return callback("PRODUCT0009", null);
+        }
+    };
+
 }
 export default new productModel();

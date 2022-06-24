@@ -1220,10 +1220,6 @@ class Plants {
 		return this.plants;
 	}
 
-	public getPlantsExtractionModel() {
-		return this.plantsExtraction;
-	}
-
 	public getPlantsFormsModel() {
 		return this.forms;
 	}
@@ -1255,6 +1251,10 @@ class Plants {
 	public getPlantsAyurvedasModel() {
 		return this.plantsAyurveda;
 	}
+
+	public getPlantsExtractionModel() {
+		return this.plantsExtraction;
+	} 
 
 
 	public async addPlants(plantSet: AddPlant, callback: Function): Promise<any> {
