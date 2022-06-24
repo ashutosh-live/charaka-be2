@@ -28,6 +28,7 @@ interface UpdateProfile{
     userId: number|any,
     firstName?: string | unknown,
     lastName?: string | unknown,
+    countryCode?: number | unknown,
     phone?: number | unknown,
     avatar?: string | unknown,
     address?: string | unknown,
