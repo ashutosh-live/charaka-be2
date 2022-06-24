@@ -270,6 +270,7 @@ class ProductsController {
     public deleteProduct(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -470,6 +471,7 @@ class ProductsController {
     public productDetail(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -747,6 +749,7 @@ class ProductsController {
     public updateProductAdditive(): any {
         return [
             authenticateJWT,
+            this.productsValidation.updateProductAdditive(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -807,6 +810,7 @@ class ProductsController {
     public deleteProductAdditive(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -974,6 +978,7 @@ class ProductsController {
     public addShareProduct(): any {
         return [
             authenticateJWT,
+            this.productsValidation.addShareProduct(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -1071,7 +1076,7 @@ class ProductsController {
     public listEmailsProductAlreadyShareWith(): any {
         return [
             authenticateJWT,
-
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -1129,6 +1134,7 @@ class ProductsController {
     public RevokeEmailProductAlreadyShareWith(): any {
         return [
             authenticateJWT,
+            this.productsValidation.productIdValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -1151,7 +1157,67 @@ class ProductsController {
             }
         ]
     }
-/**
+
+    /**
+    * @swagger
+    * /products/search-replacements:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Search Product Replacements
+    *     parameters:
+    *       - name: body
+    *         in: body
+    *         required: true
+    *         description: body
+    *         schema:
+    *           type: object 
+    *           required:
+    *             - additivesId
+    *           properties:
+    *             additivesId:
+    *               type: array
+    *               items:
+    *                 type: integer
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product Replacements Searched Successfully.
+    */
+
+    public productSearchReplacements(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.productSearchReplacements(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
+                        productModel.SearchProductReplacements(additivesId, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
      * @swagger
      * /products/popular-products/list:
      *   get:
@@ -1170,27 +1236,27 @@ class ProductsController {
      * 
      */
 
- public listPopularProducts(): any {
-    return [
-        authenticateJWT,
-        async (request: Request, response: Response) => {
-            try {
-                const errors = validationResult(request);
-                if (!errors.isEmpty()) {
-                    // Display sanitized values/errors messages.
-                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                } else {
-                    let popularProductIds = (process.env.DEFAULT_POPULAR_PRODUCTS_IDS).split(',').map(function(popularProductId){
-                        return +popularProductId;
-                    });
-                    productModel.getPopularProductsList(popularProductIds, function (error: boolean, data: any, code: string) {
-                        if (error) {
-                            return apiResponse.ErrorResponse(response, code);
-                        } else {
-                            return apiResponse.successResponseWithData(response, code, data);
-                        }
-                    })
-                }
+    public listPopularProducts(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let popularProductIds = (process.env.DEFAULT_POPULAR_PRODUCTS_IDS).split(',').map(function (popularProductId) {
+                            return +popularProductId;
+                        });
+                        productModel.getPopularProductsList(popularProductIds, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
 
                 } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");

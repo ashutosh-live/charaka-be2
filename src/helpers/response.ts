@@ -575,7 +575,7 @@ const responseCode = {
     },
     'ADTIVE0046': {
         code: 'ADTIVE0046',
-        msg: 'Additives replacement detail should be unique.'
+        msg: 'Replacement already exist.'
     },
 
 
@@ -719,16 +719,20 @@ const responseCode = {
     },
     'PRODUCT0032': {
         code: 'PRODUCT0032',
+        msg: 'Product replacements searched Successfully.'
+    },
+    'PRODUCT0033': {
+        code: 'PRODUCT0033',
         msg: 'Product Additive replacement added successfully'
     }
-};
+}
 
 // add below code for maintain response message formatting
 let unFormatSet = ["AUTH0017"]
 
 
 for (let index in responseCode) {
-    if(!unFormatSet.includes(index))
+    if (!unFormatSet.includes(index))
         responseCode[index].msg = utility.titleCase(responseCode[index].msg);
 }
 

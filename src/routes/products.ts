@@ -1,6 +1,6 @@
 import * as express from 'express';
 import ProductsController from '../controllers/productsController';
-import * as multer from'multer';
+import * as multer from 'multer';
 const upload = multer();
 class Products {
     private productsController: ProductsController;
@@ -13,15 +13,15 @@ class Products {
     }
     public route(): any {
         this.router.get("/categories/list", this.productsController.productsCategoriesList());
-        this.router.post("/add",upload.any(), this.productsController.addProduct());
+        this.router.post("/add", upload.any(), this.productsController.addProduct());
         this.router.get("/list", this.productsController.listProducts());
         this.router.delete("/delete/:productId", this.productsController.deleteProduct());
-        this.router.put("/edit/:productId",this.productsController.editProduct());
-        this.router.post("/add-image/:productId",upload.any(),this.productsController.addImageProduct());
-        this.router.delete("/product-images",this.productsController.deleteImageProduct());
+        this.router.put("/edit/:productId", this.productsController.editProduct());
+        this.router.post("/add-image/:productId", upload.any(), this.productsController.addImageProduct());
+        this.router.delete("/product-images", this.productsController.deleteImageProduct());
         this.router.get("/detail/:productId", this.productsController.productDetail());
-        this.router.put("/update-default-image/:productId",this.productsController.updateDefaultImage());
-        this.router.put("/status/:productId",this.productsController.updateStatusForCompleteProduct());
+        this.router.put("/update-default-image/:productId", this.productsController.updateDefaultImage());
+        this.router.put("/status/:productId", this.productsController.updateStatusForCompleteProduct());
         this.router.post('/:productId/add-bulk-product-additives', upload.any(), this.productsController.searchBulkAddProductAdditives());
         this.router.put('/:productId/edit-product-additive/:productAdditiveId', this.productsController.updateProductAdditive());
         this.router.delete('/:productId/delete-product-additive/:productAdditiveId', this.productsController.deleteProductAdditive());
@@ -29,6 +29,7 @@ class Products {
         this.router.get('/share-products/list', this.productsController.listShareProducts());
         this.router.get('/:productId/share-products/already-shared-list', this.productsController.listEmailsProductAlreadyShareWith());
         this.router.post('/:productId/share-products/revoke-email/:userId', this.productsController.RevokeEmailProductAlreadyShareWith());
+        this.router.post('/search-replacements', this.productsController.productSearchReplacements());
         this.router.get("/popular-products/list", this.productsController.listPopularProducts());
         this.router.post("/:productId/add-replacement/:extractionId", this.productsController.addProductReplacementToList());
         return this.router;

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat,AdditiveUpdateReplacement, updateAdditivesynonyms, addAdditivesynonyms,AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
+import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveUpdateReplacement, updateAdditivesynonyms, addAdditivesynonyms, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
 import * as moment from 'moment';
 import * as _ from 'lodash';
@@ -33,6 +33,7 @@ class Additives {
 	private languages;
 	private additivesSynonymsLanguages;
 	private usersProfiles;
+	private usersRoles;
 
 	constructor() {
 		this.additives = db.define("additives", {
@@ -203,6 +204,38 @@ class Additives {
 			status: {
 				type: DataTypes.INTEGER,
 				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+
+		this.usersRoles = db.define("users_roles", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			user_id: {
+				type: DataTypes.INTEGER,
+			},
+			role_id: {
+				type: DataTypes.INTEGER,
 			},
 			created_at: {
 				type: DataTypes.DATE,
@@ -927,13 +960,13 @@ class Additives {
 
 		this.users.hasOne(this.usersProfiles, { as: 'usersProfiles', foreignKey: 'user_id' });
 		this.usersProfiles.belongsTo(this.users, { foreignKey: 'id' });
-		
+
 
 		this.additives.hasOne(this.additivesTasks, { as: 'additives_task', foreignKey: 'additive_id' });
 		this.additivesTasks.belongsTo(this.additives, { foreignKey: 'id' });
 
-		this.additives.hasOne(this.researchStages,{as:'researchStages',foreignKey: 'id',sourceKey:'status'});
-		this.researchStages.belongsTo(this.additives,{as:'additives',foreignKey: 'status',targetKey:'status'});
+		this.additives.hasOne(this.researchStages, { as: 'researchStages', foreignKey: 'id', sourceKey: 'status' });
+		this.researchStages.belongsTo(this.additives, { as: 'additives', foreignKey: 'status', targetKey: 'status' });
 
 
 		this.status.hasMany(this.additives, { foreignKey: 'id' });
@@ -957,9 +990,18 @@ class Additives {
 		this.additives.hasOne(this.additivesFunctionalities, { as: 'additivesFunctionalities', foreignKey: 'additive_id', sourceKey: 'id' });
 		this.additivesFunctionalities.belongsTo(this.additives, { as: 'additives', foreignKey: 'id', targetKey: 'id' });
 
+		this.users.hasOne(this.usersRoles, { as: 'usersRoles', foreignKey: 'user_id' });
+		this.usersRoles.belongsTo(this.users, { foreignKey: 'id' });
+
 
 		this.additives.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'additive_id' });
 		this.additivesSynonyms.belongsTo(this.additives, { foreignKey: 'id' });
+
+		this.additivesSynonymsLanguages.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'id' });
+		this.additivesSynonyms.belongsTo(this.additivesSynonymsLanguages, { foreignKey: 'additive_synonym_id' });
+
+		this.additivesSynonymsLanguages.hasOne(this.languages, { as: 'languages', foreignKey: 'id' });
+		this.languages.belongsTo(this.additivesSynonymsLanguages, { foreignKey: 'language_id' });
 
 	}
 
@@ -971,6 +1013,9 @@ class Additives {
 		return this.additivesFunctionalities;
 	}
 
+	public getAdditivesPlantsReplacementsModel() {
+		return this.additivesReplacements;
+	}
 
 	public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
 		try {
@@ -981,10 +1026,10 @@ class Additives {
 			if (request.body.propertyName) {
 				let setDb: { [k: string]: any } = {};
 
-				let whereSet: {[key:string]:any} = {additive_id: request.body.additiveId};
+				let whereSet: { [key: string]: any } = { additive_id: request.body.additiveId };
 
-				if(request.body.propertyType.toLowerCase() == "additivedetail"){
-					whereSet = {id: request.body.additiveId}
+				if (request.body.propertyType.toLowerCase() == "additivedetail") {
+					whereSet = { id: request.body.additiveId }
 				}
 
 				let additiveSet = await propertyObject.findOne({
@@ -992,25 +1037,25 @@ class Additives {
 				});
 
 				if (additiveSet !== null) {
-					let whereSet: {[key:string]:any} = {additive_id: request.body.additiveId};
+					let whereSet: { [key: string]: any } = { additive_id: request.body.additiveId };
 
-					if(request.body.propertyType.toLowerCase() == "additivedetail"){
-						whereSet = {id: request.body.additiveId}
+					if (request.body.propertyType.toLowerCase() == "additivedetail") {
+						whereSet = { id: request.body.additiveId }
 					}
-					
-					setDb[request.body.propertyName] = request.body.propertyValue;				
-					setDb["updated_by"] =  request.headers.userId || 0;
+
+					setDb[request.body.propertyName] = request.body.propertyValue;
+					setDb["updated_by"] = request.headers.userId || 0;
 
 					let returnData = await propertyObject.update(setDb, {
 						where: whereSet
 					});
-	
+
 					if (returnData !== null) {
 						check = false;
 					}
 				} else {
 					setDb["additive_id"] = request.body.additiveId;
-					setDb["created_by"] =  request.headers.userId || 0;
+					setDb["created_by"] = request.headers.userId || 0;
 					setDb[request.body.propertyName] = request.body.propertyValue;
 					let returnData = await propertyObject.create(setDb);
 
@@ -1052,7 +1097,7 @@ class Additives {
 					additive_synonym_id: additivesSynonyms.id,
 					language_id: sysnonimsData.languageId,
 					created_by: sysnonimsData.createdBy
-				}	
+				}
 				await this.additivesSynonymsLanguages.create(dbLangSet);
 			}
 
@@ -1071,22 +1116,22 @@ class Additives {
 		try {
 			let error = false;
 
-			if(sysnonimsData.additiveSynonymId && sysnonimsData.synonyms){
+			if (sysnonimsData.additiveSynonymId && sysnonimsData.synonyms) {
 				await this.additivesSynonyms.update({
-					name:sysnonimsData.synonyms
-				},{
-					where:{
-						id:sysnonimsData.additiveSynonymId
+					name: sysnonimsData.synonyms
+				}, {
+					where: {
+						id: sysnonimsData.additiveSynonymId
 					}
 				});
 			}
 
-			if(sysnonimsData.additiveSynonymId && sysnonimsData.languageId){
+			if (sysnonimsData.additiveSynonymId && sysnonimsData.languageId) {
 				await this.additivesSynonymsLanguages.update({
-					language_id:sysnonimsData.languageId
-				},{
-					where:{
-						additive_synonym_id:sysnonimsData.additiveSynonymId
+					language_id: sysnonimsData.languageId
+				}, {
+					where: {
+						additive_synonym_id: sysnonimsData.additiveSynonymId
 					}
 				});
 			}
@@ -1108,58 +1153,58 @@ class Additives {
 			});
 
 			await this.additivesSynonyms.destroy({
-				where: { 'id': additiveSynonymId , 'additive_id': additiveId}
+				where: { 'id': additiveSynonymId, 'additive_id': additiveId }
 			});
 
 			return callback(false)
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true)
 		}
 	}
 
-	public async updateAdditiveStatus(additiveId: number, userId , callback: Function): Promise<any> {
+	public async updateAdditiveStatus(additiveId: number, userId, callback: Function): Promise<any> {
 		try {
 			let error = false;
 
 			let currentStatus = await this.additives.findOne({
-				attributes:[
+				attributes: [
 					"status"
 				],
-				where:{ "id":additiveId}
+				where: { "id": additiveId }
 			})
-			
+
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 
-			if(currentStatus === null){
-				return callback(error,"ADTIVE0007");
+			if (currentStatus === null) {
+				return callback(error, "ADTIVE0007");
 			}
 
-			if(currentStatus.status && currentStatus.status <= 1){
-				return callback(error,"ADTIVE0041");
+			if (currentStatus.status && currentStatus.status <= 1) {
+				return callback(error, "ADTIVE0041");
 			}
 
-			if(currentStatus.status && currentStatus.status >= 8){
-				return callback(error,"ADTIVE0042");
+			if (currentStatus.status && currentStatus.status >= 8) {
+				return callback(error, "ADTIVE0042");
 			}
-			
+
 			currentStatus.status++;
 
-			await this.additives.update({status: currentStatus.status,updated_by: userId}, {
+			await this.additives.update({ status: currentStatus.status, updated_by: userId }, {
 				where: {
 					id: additiveId
 				}
 			});
 
-			await this.additivesTasks.update({research_stage_id: currentStatus.status,updated_by: userId}, {
+			await this.additivesTasks.update({ research_stage_id: currentStatus.status, updated_by: userId }, {
 				where: {
 					additive_id: additiveId
 				}
 			});
 
-			return callback(error,"ADTIVE0043");
+			return callback(error, "ADTIVE0043");
 
 		} catch (error) {
 			console.log(error);
@@ -1321,65 +1366,65 @@ class Additives {
 				additiveWhereCondition.status = request.body.currentStatus
 			}
 
-			if(request.body.productCategory){
+			if (request.body.productCategory) {
 				additiveWhereCondition.product_category_id = request.body.productCategory;
 			}
 
-			if(request.body.foodCategory){
+			if (request.body.foodCategory) {
 				additiveWhereCondition.food_category_id = request.body.foodCategory;
 			}
 
-			if(request.body.function){
+			if (request.body.function) {
 				additiveWhereCondition.functionality_id = request.body.function;
 			}
 
-			if(request.body.assignedTo){
+			if (request.body.assignedTo) {
 				additiveWhereCondition["$additives_task.assigned_to$"] = request.body.assignedTo;
 			}
 
-			if(request.body.assignedFrom){
+			if (request.body.assignedFrom) {
 				additiveWhereCondition["$additives_task.created_by$"] = request.body.assignedFrom;
 			}
 
-			if(request.body.taskStatus){
+			if (request.body.taskStatus) {
 				additiveWhereCondition["$additives_task.status$"] = request.body.taskStatus;
 			}
 
-			if(request.body.lastUpdatedBy){
+			if (request.body.lastUpdatedBy) {
 				additiveWhereCondition["$additives_task.updated_by$"] = request.body.lastUpdatedBy;
 			}
-			
-			if(request.body.dueDate){
+
+			if (request.body.dueDate) {
 				request.body.dueDate = request.body.dueDate.split("-");
-				if(request.body.dueDate[0] && request.body.dueDate[1]){
-					additiveWhereCondition["$additives_task.due_date$"] =  {
-						[Op.gte]: moment(new Date(+request.body.dueDate[0])).format("YYYY-MM-DD")+ " 00:00:00",
-						[Op.lte]: moment(new Date(+request.body.dueDate[1])).format("YYYY-MM-DD")+ " 23:59:59"
+				if (request.body.dueDate[0] && request.body.dueDate[1]) {
+					additiveWhereCondition["$additives_task.due_date$"] = {
+						[Op.gte]: moment(new Date(+request.body.dueDate[0])).format("YYYY-MM-DD") + " 00:00:00",
+						[Op.lte]: moment(new Date(+request.body.dueDate[1])).format("YYYY-MM-DD") + " 23:59:59"
 					};
 				}
 			}
 
 			if (request.body.assignedPeriod) {
 				request.body.assignedPeriod = request.body.assignedPeriod.split("-");
-				if(request.body.assignedPeriod[0] && request.body.assignedPeriod[1]){
-					additiveWhereCondition["$additives_task.created_at$"] =  {
-						[Op.gte]: moment(new Date(+request.body.assignedPeriod[0])).format("YYYY-MM-DD")+ " 00:00:00",
-						[Op.lte]: moment(new Date(+request.body.assignedPeriod[1])).format("YYYY-MM-DD")+ " 23:59:59"
+				if (request.body.assignedPeriod[0] && request.body.assignedPeriod[1]) {
+					additiveWhereCondition["$additives_task.created_at$"] = {
+						[Op.gte]: moment(new Date(+request.body.assignedPeriod[0])).format("YYYY-MM-DD") + " 00:00:00",
+						[Op.lte]: moment(new Date(+request.body.assignedPeriod[1])).format("YYYY-MM-DD") + " 23:59:59"
 					};
 				}
 			}
 
-			if(request.body.lastUpdatedPeriod){
+			if (request.body.lastUpdatedPeriod) {
 				request.body.lastUpdatedPeriod = request.body.lastUpdatedPeriod.split("-");
-				if(request.body.lastUpdatedPeriod[0] && request.body.lastUpdatedPeriod[1]){
-					additiveWhereCondition["$additives_task.updated_at$"] =  {
-						[Op.gte]: moment(new Date(+request.body.lastUpdatedPeriod[0])).format("YYYY-MM-DD")+ " 00:00:00",
-						[Op.lte]: moment(new Date(+request.body.lastUpdatedPeriod[1])).format("YYYY-MM-DD")+ " 23:59:59"
+				if (request.body.lastUpdatedPeriod[0] && request.body.lastUpdatedPeriod[1]) {
+					additiveWhereCondition["$additives_task.updated_at$"] = {
+						[Op.gte]: moment(new Date(+request.body.lastUpdatedPeriod[0])).format("YYYY-MM-DD") + " 00:00:00",
+						[Op.lte]: moment(new Date(+request.body.lastUpdatedPeriod[1])).format("YYYY-MM-DD") + " 23:59:59"
 					};
 				}
 			}
 
-			if(Object.keys(additiveWhereCondition).length || conditionCheck){				
+			if (Object.keys(additiveWhereCondition).length || conditionCheck) {
 				condition.where = additiveWhereCondition;
 			}
 
@@ -1397,7 +1442,7 @@ class Additives {
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 			// console.log("plantsData ==>",plantsData);
-			let replacementCountSet : {[key:string]: any} = {};
+			let replacementCountSet: { [key: string]: any } = {};
 			let replacementCounts = await this.additivesReplacements.findAll({
 				attributes: [
 					['additive_id', 'additiveId'],
@@ -1441,10 +1486,10 @@ class Additives {
 				data.currentStatus = {
 					label: dataSet.statusName
 				}
-				
+
 				data.plantReplacement = {
 					value: replacementCountSet[dataSet.additiveId] ? replacementCountSet[dataSet.additiveId] : 0,
-					label: (replacementCountSet[dataSet.additiveId] ? replacementCountSet[dataSet.additiveId] : 0)+""
+					label: (replacementCountSet[dataSet.additiveId] ? replacementCountSet[dataSet.additiveId] : 0) + ""
 				}
 
 				data.assignedTo = {
@@ -1452,7 +1497,7 @@ class Additives {
 					date: dataSet.taskCreatedAt ? moment(dataSet.taskCreatedAt).format("x") : dataSet.taskCreatedAt,
 					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image ? userObj[dataSet.assignedTo].profile_image : null,
 				}
-				
+
 				data.lastUpdatedBy = {
 					label: userObj[dataSet.taskUpdatedBy] ? (userObj[dataSet.taskUpdatedBy].first_name) + (userObj[dataSet.taskUpdatedBy].last_name ? " " + userObj[dataSet.taskUpdatedBy].last_name : "") : null,
 					date: dataSet.taskUpdatedAt ? moment(dataSet.taskUpdatedAt).format("x") : dataSet.taskUpdatedAt,
@@ -1486,7 +1531,48 @@ class Additives {
 	public async getAdditivesynonyms(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
 
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
+			let additiveSynonyms = await this.additivesSynonyms.findAll({
+				where: {'additive_id': additiveId},
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				]
+			});
+
+			additiveSynonyms = JSON.parse(JSON.stringify(additiveSynonyms));
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = page;
+			dataSet.totalResultCount = await this.additivesSynonyms.count({
+				where: {'additive_id': additiveId}
+			});
+			dataSet.rowList = [];
+
+			if (Object.keys(additiveSynonyms).length) {
+				additiveSynonyms.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.synonyms = {
+						value: data.id,
+						label: data.name
+					}
+
+					dataSet.rowList.push({
+						id: data.id,
+						data: tempData
+					});
+				})
+			}
+
+			return callback(false, dataSet)
+
 		}catch (error) {
+
 			console.log(error);
 
 			return callback(true, error)
@@ -1513,8 +1599,8 @@ class Additives {
 
 			let plantData = await this.researchStages.findAll({
 				attributes: [
-					['id',"value"],
-					['name',"label"]
+					['id', "value"],
+					['name', "label"]
 				],
 				where: { status: 1 }
 			});
@@ -1539,9 +1625,9 @@ class Additives {
 
 			let plantData = await this.languages.findAll({
 				attributes: [
-					['id',"value"],
-					['name',"label"],
-					["short_code","code"]
+					['id', "value"],
+					['name', "label"],
+					["short_code", "code"]
 				]
 			});
 
@@ -1601,8 +1687,17 @@ class Additives {
 					["id", 'value'],
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"]
 				],
+				include: [{
+					model: this.usersRoles,
+					as: "usersRoles",
+					attributes: [],
+					required: true
+				}],
 				where:{
-					status:1
+					status:1,
+					"$usersRoles.role_id$": { 
+						[Op.in]: [process.env.USERS_ROLES_RESEARCHER, process.env.USERS_ROLES_USERS, process.env.USERS_ROLES_SUPERVISOR]
+					} 
 				}
 			});
 
@@ -1735,7 +1830,7 @@ class Additives {
 	public async additivesProperties(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			let responsedata: {[key:string]:any} = {};
+			let responsedata: { [key: string]: any } = {};
 
 			let additivesData = await this.additives.findOne({
 				attributes: [
@@ -1758,12 +1853,12 @@ class Additives {
 					as: "functionalities",
 					attributes: [],
 					required: false
-				},{
+				}, {
 					model: this.productCategory,
 					as: "productCategory",
 					attributes: [],
 					required: false
-				},{
+				}, {
 					model: this.foodCategory,
 					as: "foodCategory",
 					attributes: [],
@@ -1775,7 +1870,7 @@ class Additives {
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 
 			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName :null;
-			additivesData && additivesData.additivesFunctionalityId ? responsedata.additiveFunctionality = additivesData.additivesFunctionalityId :null;
+			additivesData && additivesData.functionalityId ? responsedata.additiveFunctionality = additivesData.functionalityId :null;
 
 			if (request.body && request.body.additiveDetail) {
 
@@ -1914,7 +2009,7 @@ class Additives {
 					if (element.dueDate) {
 						tempDataSet.due_date = element.dueDate ? moment(new Date(+element.dueDate)).format("YYYY-MM-DD HH:mm:ss") : null;
 					}
-					
+
 
 					await this.additivesTasks.update(tempDataSet, {
 						where: {
@@ -1931,12 +2026,12 @@ class Additives {
 					});
 				}
 
-				let updateSet: {[key:string]: any} = {};
+				let updateSet: { [key: string]: any } = {};
 
 				element.stage ? updateSet.status = element.stage : null;
 				element.comment ? updateSet.comment = element.comment : null;
 
-				if(Object.keys(updateSet).length){
+				if (Object.keys(updateSet).length) {
 					await this.additives.update(updateSet, {
 						where: {
 							id: element.additiveId
@@ -2023,10 +2118,10 @@ class Additives {
 		}
 	}
 
-	public async uniqueReplacementIsExist(additiveId: number, plantFunctionalityId: number,plantExtractionId: number, callback: Function): Promise<any> {
+	public async uniqueReplacementIsExist(additiveId: number, plantFunctionalityId: number, plantExtractionId: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			let queryObject = { plant_extraction_id: plantExtractionId, additive_id: additiveId, plant_functionality_id: plantFunctionalityId};
+			let queryObject = { plant_extraction_id: plantExtractionId, additive_id: additiveId, plant_functionality_id: plantFunctionalityId };
 
 
 			let categoryData = await this.additivesReplacements.findOne({
@@ -2616,21 +2711,21 @@ class Additives {
 		try {
 			let error = true;
 
-			let dbSet: {[key: string]: any} = {
+			let dbSet: { [key: string]: any } = {
 				updated_by: additiveSet.updatedBy
 			}
 
-			if(additiveSet.plantFunctionalityId){
+			if (additiveSet.plantFunctionalityId) {
 				dbSet.plant_functionality_id = additiveSet.plantFunctionalityId
 			}
 
-			if(additiveSet.plantExtractionId){
+			if (additiveSet.plantExtractionId) {
 				dbSet.plant_extraction_id = additiveSet.plantExtractionId
 			}
 
-			let additiveData = await this.additivesReplacements.updated(dbSet,{
-				where:{
-					id:additiveSet.additiveReplacementId
+			let additiveData = await this.additivesReplacements.updated(dbSet, {
+				where: {
+					id: additiveSet.additiveReplacementId
 				}
 			});
 
@@ -2654,7 +2749,7 @@ class Additives {
 			let offset = 0 + (page - 1) * limit;
 
 
-			let responseData: {[key:string]:any} = {};
+			let responseData: { [key: string]: any } = {};
 
 			let additiveReplacement = await this.additivesReplacements.findAll({
 				where: { 'additive_id': additiveId },
@@ -2666,58 +2761,58 @@ class Additives {
 			});
 
 			additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
-			
+
 			responseData.page = page;
 			responseData.totalResultCount = await this.additivesReplacements.count({
 				where: { 'additive_id': additiveId }
 			});
 			responseData.rowList = [];
 
-			if(additiveReplacement !== null){
+			if (additiveReplacement !== null) {
 				for (const key in additiveReplacement) {
 					let replacementData = await plantsModel.getReplacementDataFromPlant(additiveReplacement[key].plant_extraction_id);
 					replacementData = JSON.parse(JSON.stringify(replacementData));
-					
+
 					let functionalityData = await plantsModel.getReplacementfunctionalityData(additiveReplacement[key].plant_functionality_id);
 					functionalityData = JSON.parse(JSON.stringify(functionalityData));
 
 					responseData.rowList.push({
 						id: additiveReplacement[key].plant_extraction_id,
-						data:{
-							replacementId:{
+						data: {
+							replacementId: {
 								value: additiveReplacement[key].plant_extraction_id,
-								label: additiveReplacement[key].plant_extraction_id+''
+								label: additiveReplacement[key].plant_extraction_id + ''
 							},
-							plantName:{
+							plantName: {
 								value: replacementData && replacementData.plantId ? replacementData.plantId : null,
 								label: replacementData && replacementData.plantName ? replacementData.plantName : null,
 							},
-							plantPart:{
+							plantPart: {
 								value: replacementData && replacementData.plantPartId ? replacementData.plantPartId : null,
 								label: replacementData && replacementData.plantPartName ? replacementData.plantPartName : null,
 							},
-							plantForm:{
+							plantForm: {
 								value: replacementData && replacementData.formId ? replacementData.formId : null,
 								label: replacementData && replacementData.formName ? replacementData.formName : null,
 							},
-							preparation:{
+							preparation: {
 								label: replacementData && replacementData.preparation ? replacementData.preparation : null,
 							},
-							functionality:{
+							functionality: {
 								value: functionalityData && functionalityData.functionalityId ? functionalityData.functionalityId : null,
 								label: functionalityData && functionalityData.functionalityName ? functionalityData.functionalityName : null
 							},
-							source:{
+							source: {
 								value: functionalityData && functionalityData.sourceId ? functionalityData.sourceId : null,
 								label: functionalityData && functionalityData.sourceName ? functionalityData.sourceName : null
 							},
-							sourceLink:{
+							sourceLink: {
 								label: functionalityData && functionalityData.sourceLink ? functionalityData.sourceLink : null
 							},
-							explanation:{
+							explanation: {
 								label: functionalityData && functionalityData.explanation ? functionalityData.explanation : null
 							},
-							bioActiveCompounds:{
+							bioActiveCompounds: {
 								label: functionalityData && functionalityData.bioActiveCompounds ? functionalityData.bioActiveCompounds : null
 							},
 						}
@@ -2729,7 +2824,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			
+
 			return callback(true, error)
 		}
 	}
