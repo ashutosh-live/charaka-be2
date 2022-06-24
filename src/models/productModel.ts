@@ -209,8 +209,7 @@ class productModel {
         this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id', as: 'userProducts' });
         this.sharedProduct.belongsTo(userModel.getUserModel(), { foreignKey: 'shared_with' });
 
-        additivesModel.getAdditivesPlantsReplacementsModel().hasOne(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id', as: 'plantExtractions', sourceKey: 'plant_extraction_id' });
-        plantsModel.getPlantsExtractionModel().belongsTo(additivesModel.getAdditivesPlantsReplacementsModel(), { foreignKey: 'plant_extraction_id' });
+        additivesModel.getAdditivesPlantsReplacementsModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_extraction_id', as: 'plantExtractions' });
 
         plantsModel.getPlantsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_id' });
         plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsModel(), { foreignKey: 'plant_id', as: 'plant' });
@@ -966,8 +965,8 @@ class productModel {
     public async AddProductReplacementToList(productId: number, extractionId: number, callback: Function): Promise<any> {
         try {
             let error = false;
-            const findProduct = await this.product.findByPk(productId);
-            const findPlantExtraction = await plantsModel.getPlantsExtractionModel().findByPk(extractionId);
+            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, status: 1 }] } });
+            const findPlantExtraction = await plantsModel.getPlantsExtractionModel().findOne({ where: { [Op.and]: [{ id: extractionId, status: 1 }] } });
             const findDuplicateResult = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ plant_extraction_id: extractionId, status: 1 }] } });
             if (!findProduct) {
                 error = !findProduct;
