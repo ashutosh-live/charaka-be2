@@ -505,26 +505,20 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/get-synonyms/{additiveId}:
-     *   post:
+     * /additives/get-synonyms/{additiveId}:
+     *   get:
      *     tags:
-     *       - PlantsController
+     *       - AdditivesController
      *     description:
      *       Get Additives synonyms List Api
      *     produces:
      *       - application/json
      *     parameters:
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: true
+     *       - in: path
+     *         name: additiveId
      *         schema:
-     *           type: object
-     *           properties:
-     *             page:
-     *               type: number
-     *             limit:
-     *               type: number
+     *           type: integer
+     *         required: true
      *       - name: token
      *         in: header
      *         type: string
@@ -546,7 +540,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        additivesModel.getAdditivesynonyms(parseInt(request.params.additiveId),request, function (error: boolean, data: any) {
+                        additivesModel.getAdditivesynonyms(parseInt(request.params.additiveId), function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "ADTIVE0040", data);
