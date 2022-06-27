@@ -808,6 +808,10 @@ class AuthController {
      *         type: string
      *         required: false
      *       - in: formData
+     *         name: countryCode
+     *         type: integer
+     *         required: false
+     *       - in: formData
      *         name: phone
      *         type: integer
      *         required: false
@@ -845,6 +849,7 @@ class AuthController {
                       userId: request.headers && request.headers.userId ? request.headers.userId : 0,
                       firstName: request.body.firstName ? request.body.firstName : null,
                       lastName: request.body.lastName ? request.body.lastName : null,
+                      countryCode: request.body.countryCode ? request.body.countryCode : null,
                       phone: request.body.phone ? request.body.phone : null,
                       address: request.body.address ? request.body.address : null,
                       updatedBy: request.headers.userId ? request.headers.userId : null,

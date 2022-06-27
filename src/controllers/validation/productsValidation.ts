@@ -106,6 +106,22 @@ class AddProduct {
             body("additivesId").isArray().notEmpty().isNumeric().withMessage("AdditivesId must be a non empty array of integers."),
         ]
     }
+    public addProductReplacementToListValidation() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    productModel.productIsExist(value, function (error, data) {
+                        if (error) {
+                            reject(responseCode['VAL0004'].msg);
+                        } else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            check('extractionId').isNumeric().trim().withMessage("Extraction Id Should be numeric.")
+        ]
+    }
 }
 
 
