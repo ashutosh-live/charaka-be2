@@ -158,12 +158,12 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/synonims/{additiveId}:
+     * /additives/synonyms/{additiveId}:
      *   post:
      *     tags:
      *       - AdditivesController
      *     description:
-     *       Add Additives synonims
+     *       Add Additives synonyms
      *     produces:
      *       - application/json
      *     parameters:
@@ -179,7 +179,7 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
-     *             synonims:
+     *             synonyms:
      *               type: string
      *             languageId:
      *               type: number
@@ -189,14 +189,14 @@ class PlantsController {
      *         required: true
      *     responses:
      *       200:
-     *         description: Additives synonims save Successfully.
+     *         description: Additives synonyms save Successfully.
      * 
      */
 
-    public addAdditiveSynonims(): any {
+    public addAdditivesynonyms(): any {
         return [
             authenticateJWT,
-            this.additivesValidation.addAdditiveSynonims(),
+            this.additivesValidation.addAdditivesynonyms(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -206,11 +206,11 @@ class PlantsController {
                     } else {
                         let sysnonimsData = {
                             additiveId:request.params.additiveId,
-                            synonims: request.body.synonims,
+                            synonyms: request.body.synonyms,
                             languageId: request.body.languageId,
                             createdBy: request.headers.userId  || 0
                         }
-                        additivesModel.addAdditiveSynonims(sysnonimsData,function (error, data) {
+                        additivesModel.addAdditivesynonyms(sysnonimsData,function (error, data) {
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "ADTIVE0035", data);
                             }
@@ -228,12 +228,12 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/synonims/{additiveSynonymId}:
+     * /additives/synonyms/{additiveSynonymId}:
      *   put:
      *     tags:
      *       - AdditivesController
      *     description:
-     *       Add Additives synonims
+     *       Add Additives synonyms
      *     produces:
      *       - application/json
      *     parameters:
@@ -249,7 +249,7 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
-     *             synonims:
+     *             synonyms:
      *               type: string
      *             languageId:
      *               type: number
@@ -259,14 +259,14 @@ class PlantsController {
      *         required: true
      *     responses:
      *       200:
-     *         description: Additives synonims updated Successfully.
+     *         description: Additives synonyms updated Successfully.
      * 
      */
 
     public updateAdditiveSynonym(): any {
         return [
             authenticateJWT,
-            this.additivesValidation.updateAdditiveSynonims(),
+            this.additivesValidation.updateAdditivesynonyms(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -276,7 +276,7 @@ class PlantsController {
                     } else {
                         let sysnonimsData = {
                             additiveSynonymId:request.params.additiveSynonymId,
-                            synonims: request.body.synonims ? request.body.synonims : null,
+                            synonyms: request.body.synonyms ? request.body.synonyms : null,
                             languageId: request.body.languageId ? request.body.languageId: null
                         }
                         additivesModel.updateAdditiveSynonym(sysnonimsData,function (error, data) {
@@ -296,12 +296,12 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/synonims/{additiveId}/{additiveSynonymId}:
+     * /additives/synonyms/{additiveId}/{additiveSynonymId}:
      *   delete:
      *     tags:
      *       - AdditivesController
      *     description:
-     *       Add Additives synonims
+     *       Add Additives synonyms
      *     produces:
      *       - application/json
      *     parameters:
@@ -321,7 +321,7 @@ class PlantsController {
      *         required: true
      *     responses:
      *       200:
-     *         description: Additives synonims deleted Successfully.
+     *         description: Additives synonyms deleted Successfully.
      * 
      */
 
@@ -439,6 +439,8 @@ class PlantsController {
      *               type: number
      *             foodCategory:
      *               type: number
+     *             function:
+     *               type: number
      *             taskStatus:
      *               type: number
      *             lastUpdatedBy:
@@ -503,12 +505,12 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/get-synonims/{additiveId}:
+     * /plants/get-synonyms/{additiveId}:
      *   post:
      *     tags:
      *       - PlantsController
      *     description:
-     *       Get Additives synonims List Api
+     *       Get Additives synonyms List Api
      *     produces:
      *       - application/json
      *     parameters:
@@ -529,11 +531,11 @@ class PlantsController {
      *         required: true
      *     responses:
      *       200:
-     *         description: Additives synonims List display Successfully
+     *         description: Additives synonyms List display Successfully
      * 
      */
 
-    public getAdditiveSynonims(): any {
+    public getAdditivesynonyms(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -544,7 +546,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        additivesModel.getAdditiveSynonims(parseInt(request.params.additiveId),request, function (error: boolean, data: any) {
+                        additivesModel.getAdditivesynonyms(parseInt(request.params.additiveId),request, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "ADTIVE0040", data);
@@ -704,20 +706,20 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/assinged-to-list:
+     * /additives/assigned-to-list:
      *   get:
      *     tags:
      *       - AdditivesController
-     *     summary: Get assinged to list
+     *     summary: Get assigned to list
      *     parameters:
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get assinged to list
+     *         description: Get assigned to list
      *     responses:
      *       200:
-     *         description: Assinged to list display Successfully.
+     *         description: assigned to list display Successfully.
      * 
      */
 
@@ -2556,12 +2558,12 @@ class PlantsController {
      *           type: object
      *           required:
      *             - additiveId
-     *             - plantId
+     *             - plantFunctionalityId
      *             - plantExtractionId
      *           properties:
      *             additiveId:
      *               type: number
-     *             plantId:
+     *             plantFunctionalityId:
      *               type: number
      *             plantExtractionId:
      *               type: number
@@ -2590,7 +2592,7 @@ class PlantsController {
 
                         let additiveData = {
                             additiveId: request.body.additiveId,
-                            plantId: request.body.plantId,
+                            plantFunctionalityId: request.body.plantFunctionalityId,
                             plantExtractionId: request.body.plantExtractionId,
                             createdBy: request.headers.userId || 0
                         };
@@ -2636,7 +2638,7 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
-     *             plantId:
+     *             plantFunctionalityId:
      *               type: number
      *             plantExtractionId:
      *               type: number
@@ -2665,7 +2667,7 @@ class PlantsController {
 
                         let additiveData = {
                             additiveReplacementId: request.params.additiveReplacementId,
-                            plantId: request.body.plantId ? request.body.plantId : null,
+                            plantFunctionalityId: request.body.plantFunctionalityId ? request.body.plantFunctionalityId : null,
                             plantExtractionId: request.body.plantExtractionId ? request.body.plantExtractionId : null,
                             updatedBy: request.headers.userId || 0
                         };
@@ -2690,25 +2692,36 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/get-replacements-list/{additiveReplacementId}:
-     *   get:
+     * /additives/get-replacements-list/{additiveId}:
+     *   post:
      *     tags:
      *       - AdditivesController
-     *     summary: Get a additives replacement list by additive Replacement ID
+     *     summary: Get a additives replacement list by additive ID
      *     parameters:
      *       - in: path
-     *         name: additiveReplacementId
+     *         name: additiveId
      *         schema:
      *           type: integer
      *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get a additives replacement list by additive Replacement ID
+     *         description: Get a additives replacement list by additive Id.
      *     responses:
      *       200:
-     *         description: Additives replacement list display Successfully.
+     *         description: Additives replacement list display Successfully
      * 
      */
 
@@ -2723,10 +2736,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        additivesModel.getAdditiveReplacement(parseInt(request.params.additiveReplacementId), function (error: boolean, data:any) {
+                        additivesModel.getAdditiveReplacement(parseInt(request.params.additiveId), request, function (error: boolean, data:any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "ADTIVE0028",data);
+                                return apiResponse.successResponseWithData(response, "ADTIVE0045",data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "GEN0007");
