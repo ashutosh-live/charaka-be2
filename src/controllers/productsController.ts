@@ -1264,6 +1264,63 @@ class ProductsController {
             }
         ]
     }
+
+    /**
+    * @swagger
+    * /products/{productId}/add-replacement/{extractionId}:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Add Replacement to list
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - in: path
+    *         name: extractionId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: extraction ID
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product Additive Replacement Added Successfully.
+    */
+
+    public addProductReplacementToList(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addProductReplacementToListValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.AddProductReplacementToList(parseInt(request.params.productId), parseInt(request.params.extractionId), function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 
