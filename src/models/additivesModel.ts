@@ -997,11 +997,11 @@ class Additives {
 		this.additives.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'additive_id' });
 		this.additivesSynonyms.belongsTo(this.additives, { foreignKey: 'id' });
 
-		this.additivesSynonymsLanguages.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'id' });
-		this.additivesSynonyms.belongsTo(this.additivesSynonymsLanguages, { foreignKey: 'additive_synonym_id' });
+		this.additivesSynonymsLanguages.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'id', sourceKey: "additive_synonym_id" });
+		this.additivesSynonyms.belongsTo(this.additivesSynonymsLanguages, {as: 'additivesSynonymsLanguages', foreignKey: 'additive_synonym_id', targetKey: "additive_synonym_id"});
 
-		this.additivesSynonymsLanguages.hasOne(this.languages, { as: 'languages', foreignKey: 'id' });
-		this.languages.belongsTo(this.additivesSynonymsLanguages, { foreignKey: 'language_id' });
+		this.additivesSynonymsLanguages.hasOne(this.languages, { as: 'languages', foreignKey: 'id', sourceKey: "language_id" });
+		this.languages.belongsTo(this.additivesSynonymsLanguages, {as: 'additivesSynonymsLanguages', foreignKey: 'language_id', targetKey: "language_id"});
 
 	}
 
@@ -1528,45 +1528,84 @@ class Additives {
 		}
 	}
 
-	public async getAdditivesynonyms(additiveId: number, request: Request, callback: Function): Promise<any> {
+	public async getAdditivesynonyms(additiveId: number, callback: Function): Promise<any> {
 		try {
 
-			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
-			let page = request.body.page || 1;
-			let offset = 0 + (page - 1) * limit;
-
-			let additiveSynonyms = await this.additivesSynonyms.findAll({
-				where: {'additive_id': additiveId},
-				offset: offset,
-				limit: parseInt(limit),
+			let additiveSynonyms = await this.additivesSynonymsLanguages.findAll({
+				attributes:[
+					[Sequelize.col('additive_synonym_id'), 'additivesSynonymsId'],
+					[Sequelize.col('additivesSynonyms.name'), 'additivesSynonymsName'],
+					[Sequelize.col('languages.id'), 'additivesSynonymsLanguageId'],		
+					[Sequelize.col('languages.name'), 'additivesSynonymsLanguageName'],
+					[Sequelize.col('languages.short_code'), 'additivesSynonymsLanguageShortCode']
+				],
+				include:[{
+					model: this.additivesSynonyms,
+					as: 'additivesSynonyms',
+					attributes: [],
+					required: false
+				},{
+					model: this.languages,
+					as: 'languages',
+					attributes: [],
+					required: false
+				}],
+				where: {'$additivesSynonyms.additive_id$': additiveId},
 				order: [
 					["id", "DESC"]
 				]
 			});
 
 			additiveSynonyms = JSON.parse(JSON.stringify(additiveSynonyms));
+
+			let additiveSynonymsUnique: { [k: string]: any } = {};
+
+			additiveSynonyms.forEach( data => {
+				if(!additiveSynonymsUnique[data.additivesSynonymsId]){
+					additiveSynonymsUnique[data.additivesSynonymsId] = [];
+				}
+				if(!additiveSynonymsUnique[data.additivesSynonymsId].languageSet){
+					additiveSynonymsUnique[data.additivesSynonymsId].languageSet = [];
+				}
+				if(!additiveSynonymsUnique[data.additivesSynonymsId].languageString){
+					additiveSynonymsUnique[data.additivesSynonymsId].languageString = [];
+				}
+				additiveSynonymsUnique[data.additivesSynonymsId].id = data.additivesSynonymsId;
+				additiveSynonymsUnique[data.additivesSynonymsId].name = data.additivesSynonymsName;
+				additiveSynonymsUnique[data.additivesSynonymsId].languageString.push(data.additivesSynonymsLanguageName);
+				additiveSynonymsUnique[data.additivesSynonymsId].languageSet.push({
+					value: data.additivesSynonymsLanguageId,
+					label: data.additivesSynonymsLanguageName,
+					code: data.additivesSynonymsLanguageShortCode
+				});
+			})			
+
 			let dataSet: { [k: string]: any } = {};
-			dataSet.page = page;
-			dataSet.totalResultCount = await this.additivesSynonyms.count({
-				where: {'additive_id': additiveId}
-			});
+			dataSet.page = 0;
+			dataSet.totalResultCount = 0;
 			dataSet.rowList = [];
 
-			if (Object.keys(additiveSynonyms).length) {
-				additiveSynonyms.forEach(data => {
+			if (Object.keys(additiveSynonymsUnique).length) {
+				for(var key in additiveSynonymsUnique) {
 
 					let tempData: { [k: string]: any } = {};
 
 					tempData.synonyms = {
-						value: data.id,
-						label: data.name
+						value: additiveSynonymsUnique[key].id,
+						label: additiveSynonymsUnique[key].name
+					}
+
+					tempData.languageSet = additiveSynonymsUnique[key].languageSet;
+
+					tempData.languageString = {
+						label: additiveSynonymsUnique[key].languageString.join(",")
 					}
 
 					dataSet.rowList.push({
-						id: data.id,
+						id: additiveSynonymsUnique[key].id,
 						data: tempData
 					});
-				})
+				}
 			}
 
 			return callback(false, dataSet)
