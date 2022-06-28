@@ -1321,6 +1321,126 @@ class ProductsController {
             }
         ]
     }
+
+    /** 
+    * @swagger
+    * /products/{productId}/replacement-log-add/{productAdditiveReplacementId}:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Add Log For Single Replacement
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - in: path
+    *         name: productAdditiveReplacementId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product additive replacement ID
+    *       - in: formData
+    *         name: comment
+    *         type: string
+    *         required: true
+    *         description: comment
+    *       - in: formData
+    *         name: file
+    *         type: file
+    *         required: false
+    *         description: file
+    *       - in: formData
+    *         name: tags
+    *         type: array
+    *         items:
+    *           type: string
+    *         example: ["str1", "str2"]
+    *         required: false
+    *         description: tags
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product Log For Single Replacement Added Successfully.
+    */
+    public addLogForSingleReplacement(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addLogForSingleReplacementValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let ReplacementDataForLogs = {
+                            productId: parseInt(request.params.productId),
+                            productAdditiveReplacementId: parseInt(request.params.productAdditiveReplacementId),
+                            comment: request.body.comment,
+                            status: 1
+                        }
+                        let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+                        // Limit number of files
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                        if (request.files.length > maxFileLimit) {
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                        } else {
+                            productModel.AddLogForSingleReplacement(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    if (request.files.length > 0) {
+                                        let subFolderName = randomstring.generate({
+                                            length: 6,
+                                            charset: 'alphabetic'
+                                        });
+                                        s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementLogDocs', 'productReplacementLog/files', subFolderName, request, response, ['files'], replacementLogDataObj.id, async function (err: any, docName: any) {
+                                            if (err) {
+                                                return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                            } else {
+                                                let files = [];
+                                                docName.forEach(function (name, index) {
+                                                    files.push({
+                                                        "user_product_replacement_log_id": replacementLogDataObj.id,
+                                                        "file": name,
+                                                        "status": 1
+                                                    });
+                                                });
+                                                productModel.saveDataForSingleReplacement(replacementLogDataObj.id, files, tags, function (error: boolean, data: any, code: string) {
+                                                    if (error) {
+                                                        return apiResponse.ErrorResponse(response, code);
+                                                    } else {
+                                                        return apiResponse.successResponseWithData(response, code, data);
+                                                    }
+                                                });
+                                            }
+                                        });
+                                    } else {
+                                        productModel.saveDataForSingleReplacement(replacementLogDataObj.id, [], tags, function (error: boolean, data: any, code: string) {
+                                            if (error) {
+                                                return apiResponse.ErrorResponse(response, code);
+                                            } else {
+                                                return apiResponse.successResponseWithData(response, code, data);
+                                            }
+                                        });
+                                    }
+                                }
+                            })
+                        }
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 
