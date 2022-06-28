@@ -115,6 +115,9 @@ class Additives {
 			profile_image: {
 				type: DataTypes.STRING
 			},
+			avatar: {
+				type: DataTypes.STRING
+			},
 			phone: {
 				type: DataTypes.INTEGER,
 			},
@@ -152,6 +155,10 @@ class Additives {
 			},
 			assigned_to: {
 				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			assigned_at: {
+				type: DataTypes.DATE,
 				allowNull: false
 			},
 			research_stage_id: {
@@ -997,11 +1004,11 @@ class Additives {
 		this.additives.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'additive_id' });
 		this.additivesSynonyms.belongsTo(this.additives, { foreignKey: 'id' });
 
-		this.additivesSynonymsLanguages.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'id' });
-		this.additivesSynonyms.belongsTo(this.additivesSynonymsLanguages, { foreignKey: 'additive_synonym_id' });
+		this.additivesSynonymsLanguages.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'id', sourceKey: "additive_synonym_id" });
+		this.additivesSynonyms.belongsTo(this.additivesSynonymsLanguages, {as: 'additivesSynonymsLanguages', foreignKey: 'additive_synonym_id', targetKey: "additive_synonym_id"});
 
-		this.additivesSynonymsLanguages.hasOne(this.languages, { as: 'languages', foreignKey: 'id' });
-		this.languages.belongsTo(this.additivesSynonymsLanguages, { foreignKey: 'language_id' });
+		this.additivesSynonymsLanguages.hasOne(this.languages, { as: 'languages', foreignKey: 'id', sourceKey: "language_id" });
+		this.languages.belongsTo(this.additivesSynonymsLanguages, {as: 'additivesSynonymsLanguages', foreignKey: 'language_id', targetKey: "language_id"});
 
 	}
 
@@ -1266,7 +1273,7 @@ class Additives {
 					'updated_at',
 					[Sequelize.col('usersProfiles.phone'), 'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
-					[Sequelize.col('usersProfiles.profile_image'), 'profile_image']
+					[Sequelize.col('usersProfiles.avatar'), 'avatar']
 				],
 				include: [{
 					model: this.usersProfiles,
@@ -1303,6 +1310,7 @@ class Additives {
 					[Sequelize.col('additives_task.due_date'), 'dueDate'],
 					[Sequelize.col('additives_task.status'), 'taskStatus'],
 					[Sequelize.col('additives_task.created_by'), 'taskCreatedBy'],
+					[Sequelize.col('additives_task.assigned_at'), 'taskAssignedAt'],
 					[Sequelize.col('additives_task.created_at'), 'taskCreatedAt'],
 					[Sequelize.col('additives_task.updated_by'), 'taskUpdatedBy'],
 					[Sequelize.col('additives_task.updated_at'), 'taskUpdatedAt']
@@ -1407,7 +1415,7 @@ class Additives {
 			if (request.body.assignedPeriod) {
 				request.body.assignedPeriod = request.body.assignedPeriod.split("-");
 				if (request.body.assignedPeriod[0] && request.body.assignedPeriod[1]) {
-					additiveWhereCondition["$additives_task.created_at$"] = {
+					additiveWhereCondition["$additives_task.assigned_at$"] = {
 						[Op.gte]: moment(new Date(+request.body.assignedPeriod[0])).format("YYYY-MM-DD") + " 00:00:00",
 						[Op.lte]: moment(new Date(+request.body.assignedPeriod[1])).format("YYYY-MM-DD") + " 23:59:59"
 					};
@@ -1494,14 +1502,14 @@ class Additives {
 
 				data.assignedTo = {
 					label: userObj[dataSet.assignedTo] ? (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " " + userObj[dataSet.assignedTo].last_name : "") : null,
-					date: dataSet.taskCreatedAt ? moment(dataSet.taskCreatedAt).format("x") : dataSet.taskCreatedAt,
-					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image ? userObj[dataSet.assignedTo].profile_image : null,
+					date: dataSet.taskAssignedAt ? moment(dataSet.taskAssignedAt).format("x") : dataSet.taskAssignedAt,
+					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].avatar ? userObj[dataSet.assignedTo].avatar : null,
 				}
 
 				data.lastUpdatedBy = {
 					label: userObj[dataSet.taskUpdatedBy] ? (userObj[dataSet.taskUpdatedBy].first_name) + (userObj[dataSet.taskUpdatedBy].last_name ? " " + userObj[dataSet.taskUpdatedBy].last_name : "") : null,
 					date: dataSet.taskUpdatedAt ? moment(dataSet.taskUpdatedAt).format("x") : dataSet.taskUpdatedAt,
-					avatar: userObj[dataSet.taskUpdatedBy] && userObj[dataSet.taskUpdatedBy].profile_image ? userObj[dataSet.taskUpdatedBy].profile_image : null,
+					avatar: userObj[dataSet.taskUpdatedBy] && userObj[dataSet.taskUpdatedBy].avatar ? userObj[dataSet.taskUpdatedBy].avatar : null,
 				}
 
 				data.dueDate = {
@@ -1528,45 +1536,84 @@ class Additives {
 		}
 	}
 
-	public async getAdditivesynonyms(additiveId: number, request: Request, callback: Function): Promise<any> {
+	public async getAdditivesynonyms(additiveId: number, callback: Function): Promise<any> {
 		try {
 
-			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
-			let page = request.body.page || 1;
-			let offset = 0 + (page - 1) * limit;
-
-			let additiveSynonyms = await this.additivesSynonyms.findAll({
-				where: {'additive_id': additiveId},
-				offset: offset,
-				limit: parseInt(limit),
+			let additiveSynonyms = await this.additivesSynonymsLanguages.findAll({
+				attributes:[
+					[Sequelize.col('additive_synonym_id'), 'additivesSynonymsId'],
+					[Sequelize.col('additivesSynonyms.name'), 'additivesSynonymsName'],
+					[Sequelize.col('languages.id'), 'additivesSynonymsLanguageId'],		
+					[Sequelize.col('languages.name'), 'additivesSynonymsLanguageName'],
+					[Sequelize.col('languages.short_code'), 'additivesSynonymsLanguageShortCode']
+				],
+				include:[{
+					model: this.additivesSynonyms,
+					as: 'additivesSynonyms',
+					attributes: [],
+					required: false
+				},{
+					model: this.languages,
+					as: 'languages',
+					attributes: [],
+					required: false
+				}],
+				where: {'$additivesSynonyms.additive_id$': additiveId},
 				order: [
 					["id", "DESC"]
 				]
 			});
 
 			additiveSynonyms = JSON.parse(JSON.stringify(additiveSynonyms));
+
+			let additiveSynonymsUnique: { [k: string]: any } = {};
+
+			additiveSynonyms.forEach( data => {
+				if(!additiveSynonymsUnique[data.additivesSynonymsId]){
+					additiveSynonymsUnique[data.additivesSynonymsId] = [];
+				}
+				if(!additiveSynonymsUnique[data.additivesSynonymsId].languageSet){
+					additiveSynonymsUnique[data.additivesSynonymsId].languageSet = [];
+				}
+				if(!additiveSynonymsUnique[data.additivesSynonymsId].languageString){
+					additiveSynonymsUnique[data.additivesSynonymsId].languageString = [];
+				}
+				additiveSynonymsUnique[data.additivesSynonymsId].id = data.additivesSynonymsId;
+				additiveSynonymsUnique[data.additivesSynonymsId].name = data.additivesSynonymsName;
+				additiveSynonymsUnique[data.additivesSynonymsId].languageString.push(data.additivesSynonymsLanguageName);
+				additiveSynonymsUnique[data.additivesSynonymsId].languageSet.push({
+					value: data.additivesSynonymsLanguageId,
+					label: data.additivesSynonymsLanguageName,
+					code: data.additivesSynonymsLanguageShortCode
+				});
+			})			
+
 			let dataSet: { [k: string]: any } = {};
-			dataSet.page = page;
-			dataSet.totalResultCount = await this.additivesSynonyms.count({
-				where: {'additive_id': additiveId}
-			});
+			dataSet.page = 0;
+			dataSet.totalResultCount = Object.keys(additiveSynonymsUnique).length;
 			dataSet.rowList = [];
 
-			if (Object.keys(additiveSynonyms).length) {
-				additiveSynonyms.forEach(data => {
+			if (Object.keys(additiveSynonymsUnique).length) {
+				for(var key in additiveSynonymsUnique) {
 
 					let tempData: { [k: string]: any } = {};
 
 					tempData.synonyms = {
-						value: data.id,
-						label: data.name
+						value: additiveSynonymsUnique[key].id,
+						label: additiveSynonymsUnique[key].name
+					}
+
+					tempData.languageSet = additiveSynonymsUnique[key].languageSet;
+
+					tempData.languageString = {
+						label: additiveSynonymsUnique[key].languageString.join(",")
 					}
 
 					dataSet.rowList.push({
-						id: data.id,
+						id: additiveSynonymsUnique[key].id,
 						data: tempData
 					});
-				})
+				}
 			}
 
 			return callback(false, dataSet)
@@ -1986,6 +2033,7 @@ class Additives {
 					insertData.push({
 						additive_id: element.additiveId ? element.additiveId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
+						assigned_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
 						research_stage_id: element.researchStageId ? element.researchStageId : null,
 						comment: element.comment ? element.comment : null,
 						due_date: element.dueDate ? moment(element.dueDate).format("YYYY-MM-DD HH:mm:ss") : null,
@@ -1999,6 +2047,8 @@ class Additives {
 					}
 					if (element.assignedTo) {
 						tempDataSet.assigned_to = element.assignedTo;
+						tempDataSet.assigned_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
+
 					}
 					if (element.researchStageId) {
 						tempDataSet.research_stage_id = element.researchStageId;
