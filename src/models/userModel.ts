@@ -71,6 +71,9 @@ class UserModel {
 			profile_image: {
 				type: DataTypes.STRING
 			},
+			avatar: {
+				type: DataTypes.STRING
+			},
 			country_code: {
 				type: DataTypes.INTEGER
 			},
@@ -161,7 +164,7 @@ class UserModel {
 					'password',
 					[Sequelize.col('usersProfiles.phone'),'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
-					[Sequelize.col('usersProfiles.profile_image'), 'avatar']
+					[Sequelize.col('usersProfiles.avatar'), 'avatar']
 				],
 				include: [{
 					model: this.usersProfiles,
@@ -525,7 +528,7 @@ class UserModel {
 			
 			let userData = await this.users.findOne({
 				where: { id: userId },
-				attributes: ["id", "email", ["first_name", "firstName"], ["last_name", "lastName"], "status", [Sequelize.col('usersProfiles.country_code'), 'countryCode'], [Sequelize.col('usersProfiles.phone'), 'phone'], [Sequelize.col('usersProfiles.address'), 'address'], [Sequelize.col('usersProfiles.profile_image'), 'avatar']],
+				attributes: ["id", "email", ["first_name", "firstName"], ["last_name", "lastName"], "status", [Sequelize.col('usersProfiles.country_code'), 'countryCode'], [Sequelize.col('usersProfiles.phone'), 'phone'], [Sequelize.col('usersProfiles.address'), 'address'], [Sequelize.col('usersProfiles.avatar'), 'avatar']],
 				include: [{
 					model: this.usersProfiles,
 					as: "usersProfiles",
