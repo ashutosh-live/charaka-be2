@@ -272,3 +272,8 @@ ALTER TABLE additives  ADD remarks text AFTER max_level;
 ALTER TABLE additives  ADD food_category_id int DEFAULT NULL AFTER name;
 ALTER TABLE additives  ADD product_category_id int DEFAULT NULL AFTER name;
 ALTER TABLE additives  ADD functionality_id int DEFAULT NULL AFTER name;
+
+ALTER TABLE users_profiles ADD avatar varchar(100) DEFAULT NULL AFTER profile_image;
+ALTER TABLE plants_tasks ADD assigned_at timestamp NULL DEFAULT NULL AFTER assigned_to;
+ALTER TABLE additives_tasks ADD assigned_at timestamp NULL DEFAULT NULL AFTER assigned_to;
+
