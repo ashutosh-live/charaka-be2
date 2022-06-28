@@ -105,6 +105,10 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false
 			},
+			assigned_at: {
+				type: DataTypes.DATE,
+				allowNull: false
+			},
 			research_stage_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false
@@ -1125,6 +1129,9 @@ class Plants {
 			profile_image: {
 				type: DataTypes.STRING
 			},
+			avatar: {
+				type: DataTypes.STRING
+			},
 			phone: {
 				type: DataTypes.INTEGER,
 			},
@@ -1774,6 +1781,7 @@ class Plants {
 					insertData.push({
 						plant_id: element.plantId ? element.plantId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
+						assigned_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
 						research_stage_id: element.stage ? element.stage : null,
 						comment: element.comment ? element.comment : null,
 						due_date: element.dueDate ? moment(new Date(+element.dueDate)).format("YYYY-MM-DD HH:mm:ss") : null,
@@ -1787,6 +1795,7 @@ class Plants {
 					}
 					if (element.assignedTo) {
 						tempDataSet.assigned_to = element.assignedTo;
+						tempDataSet.assigned_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
 					}
 					if (element.researchStageId) {
 						tempDataSet.research_stage_id = element.stage;
@@ -2029,7 +2038,7 @@ class Plants {
 					'updated_at',
 					[Sequelize.col('usersProfiles.phone'), 'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
-					[Sequelize.col('usersProfiles.profile_image'), 'profile_image']
+					[Sequelize.col('usersProfiles.avatar'), 'avatar']
 				],
 				include: [{
 					model: this.usersProfiles,
@@ -2062,6 +2071,7 @@ class Plants {
 					[Sequelize.col('plants_task.comment'), 'comment'],
 					[Sequelize.col('plants_task.due_date'), 'dueDate'],
 					[Sequelize.col('plants_task.status'), 'taskStatus'],
+					[Sequelize.col('plants_task.assigned_at'), 'taskAssignedAt'],
 					[Sequelize.col('plants_task.created_by'), 'taskCreatedBy'],
 					[Sequelize.col('plants_task.created_at'), 'taskCreatedAt'],
 					[Sequelize.col('plants_task.updated_by'), 'taskUpdatedBy'],
@@ -2156,7 +2166,7 @@ class Plants {
 			if (request.body.assignedPeriod) {
 				request.body.assignedPeriod = request.body.assignedPeriod.split("-");
 				if (request.body.assignedPeriod[0] && request.body.assignedPeriod[1]) {
-					plantWhereCondition["$plants_task.created_at$"] = {
+					plantWhereCondition["$plants_task.assigned_at$"] = {
 						[Op.gte]: moment(new Date(+request.body.assignedPeriod[0])).format("YYYY-MM-DD") + " 00:00:00",
 						[Op.lte]: moment(new Date(+request.body.assignedPeriod[1])).format("YYYY-MM-DD") + " 23:59:59"
 					};
@@ -2214,14 +2224,14 @@ class Plants {
 
 				data.assignedTo = {
 					label: userObj[dataSet.assignedTo] ? (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " " + userObj[dataSet.assignedTo].last_name : "") : null,
-					date: dataSet.taskCreatedAt ? moment(dataSet.taskCreatedAt).format("x") : dataSet.taskCreatedAt,
-					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image ? userObj[dataSet.assignedTo].profile_image : null,
+					date: dataSet.taskAssignedAt ? moment(dataSet.taskAssignedAt).format("x") : dataSet.taskAssignedAt,
+					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].avatar ? userObj[dataSet.assignedTo].avatar : null,
 				}
 
 				data.lastUpdatedBy = {
 					label: userObj[dataSet.taskUpdatedBy] ? (userObj[dataSet.taskUpdatedBy].first_name) + (userObj[dataSet.taskUpdatedBy].last_name ? " " + userObj[dataSet.taskUpdatedBy].last_name : "") : null,
 					date: dataSet.taskUpdatedAt ? moment(dataSet.taskUpdatedAt).format("x") : dataSet.taskUpdatedAt,
-					avatar: userObj[dataSet.taskUpdatedBy] && userObj[dataSet.taskUpdatedBy].profile_image ? userObj[dataSet.taskUpdatedBy].profile_image : null,
+					avatar: userObj[dataSet.taskUpdatedBy] && userObj[dataSet.taskUpdatedBy].avatar ? userObj[dataSet.taskUpdatedBy].avatar : null,
 				}
 
 				data.dueDate = {
