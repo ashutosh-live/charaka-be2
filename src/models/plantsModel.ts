@@ -1263,7 +1263,6 @@ class Plants {
 		return this.plantsAyurveda;
 	}
 
-
 	public async addPlants(plantSet: AddPlant, callback: Function): Promise<any> {
 		try {
 			let error = true;

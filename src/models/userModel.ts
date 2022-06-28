@@ -74,6 +74,9 @@ class UserModel {
 			avatar: {
 				type: DataTypes.STRING
 			},
+			country_code: {
+				type: DataTypes.INTEGER
+			},
 			phone: {
 				type: DataTypes.INTEGER,
 			},
@@ -458,6 +461,7 @@ class UserModel {
 			if (userAlreadyExist === null) {
 				let userSet: { [k: string]: any } = {};
 				userSet.user_id = userData.userId;
+				userSet.country_code = userData.countryCode;
 				userSet.phone = userData.phone;
 				if (userData.address) {
 					userSet.address = userData.address;
@@ -472,6 +476,7 @@ class UserModel {
 			} else {
 				let userSet: { [k: string]: any } = {};
 				userSet.phone = userData.phone;
+				userSet.country_code = userData.countryCode;
 				if (userData.address) {
 					userSet.address = userData.address;
 				}
@@ -523,7 +528,7 @@ class UserModel {
 			
 			let userData = await this.users.findOne({
 				where: { id: userId },
-				attributes: ["id","email",["first_name","firstName"],["last_name","lastName"],"status",[Sequelize.col('usersProfiles.phone'), 'phone'],[Sequelize.col('usersProfiles.address'), 'address'],[Sequelize.col('usersProfiles.avatar'), 'avatar']],
+				attributes: ["id", "email", ["first_name", "firstName"], ["last_name", "lastName"], "status", [Sequelize.col('usersProfiles.country_code'), 'countryCode'], [Sequelize.col('usersProfiles.phone'), 'phone'], [Sequelize.col('usersProfiles.address'), 'address'], [Sequelize.col('usersProfiles.avatar'), 'avatar']],
 				include: [{
 					model: this.usersProfiles,
 					as: "usersProfiles",

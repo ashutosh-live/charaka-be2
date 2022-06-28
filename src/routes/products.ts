@@ -31,6 +31,7 @@ class Products {
         this.router.post('/:productId/share-products/revoke-email/:userId', this.productsController.RevokeEmailProductAlreadyShareWith());
         this.router.post('/search-replacements', this.productsController.productSearchReplacements());
         this.router.get("/popular-products/list", this.productsController.listPopularProducts());
+        this.router.post("/:productId/add-replacement/:extractionId", this.productsController.addProductReplacementToList());
         return this.router;
     }
 }
