@@ -115,6 +115,9 @@ class Additives {
 			profile_image: {
 				type: DataTypes.STRING
 			},
+			avatar: {
+				type: DataTypes.STRING
+			},
 			phone: {
 				type: DataTypes.INTEGER,
 			},
@@ -152,6 +155,10 @@ class Additives {
 			},
 			assigned_to: {
 				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			assigned_at: {
+				type: DataTypes.DATE,
 				allowNull: false
 			},
 			research_stage_id: {
@@ -1266,7 +1273,7 @@ class Additives {
 					'updated_at',
 					[Sequelize.col('usersProfiles.phone'), 'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
-					[Sequelize.col('usersProfiles.profile_image'), 'profile_image']
+					[Sequelize.col('usersProfiles.avatar'), 'avatar']
 				],
 				include: [{
 					model: this.usersProfiles,
@@ -1303,6 +1310,7 @@ class Additives {
 					[Sequelize.col('additives_task.due_date'), 'dueDate'],
 					[Sequelize.col('additives_task.status'), 'taskStatus'],
 					[Sequelize.col('additives_task.created_by'), 'taskCreatedBy'],
+					[Sequelize.col('additives_task.assigned_at'), 'taskAssignedAt'],
 					[Sequelize.col('additives_task.created_at'), 'taskCreatedAt'],
 					[Sequelize.col('additives_task.updated_by'), 'taskUpdatedBy'],
 					[Sequelize.col('additives_task.updated_at'), 'taskUpdatedAt']
@@ -1407,7 +1415,7 @@ class Additives {
 			if (request.body.assignedPeriod) {
 				request.body.assignedPeriod = request.body.assignedPeriod.split("-");
 				if (request.body.assignedPeriod[0] && request.body.assignedPeriod[1]) {
-					additiveWhereCondition["$additives_task.created_at$"] = {
+					additiveWhereCondition["$additives_task.assigned_at$"] = {
 						[Op.gte]: moment(new Date(+request.body.assignedPeriod[0])).format("YYYY-MM-DD") + " 00:00:00",
 						[Op.lte]: moment(new Date(+request.body.assignedPeriod[1])).format("YYYY-MM-DD") + " 23:59:59"
 					};
@@ -1494,14 +1502,14 @@ class Additives {
 
 				data.assignedTo = {
 					label: userObj[dataSet.assignedTo] ? (userObj[dataSet.assignedTo].first_name) + (userObj[dataSet.assignedTo].last_name ? " " + userObj[dataSet.assignedTo].last_name : "") : null,
-					date: dataSet.taskCreatedAt ? moment(dataSet.taskCreatedAt).format("x") : dataSet.taskCreatedAt,
-					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].profile_image ? userObj[dataSet.assignedTo].profile_image : null,
+					date: dataSet.taskAssignedAt ? moment(dataSet.taskAssignedAt).format("x") : dataSet.taskAssignedAt,
+					avatar: userObj[dataSet.assignedTo] && userObj[dataSet.assignedTo].avatar ? userObj[dataSet.assignedTo].avatar : null,
 				}
 
 				data.lastUpdatedBy = {
 					label: userObj[dataSet.taskUpdatedBy] ? (userObj[dataSet.taskUpdatedBy].first_name) + (userObj[dataSet.taskUpdatedBy].last_name ? " " + userObj[dataSet.taskUpdatedBy].last_name : "") : null,
 					date: dataSet.taskUpdatedAt ? moment(dataSet.taskUpdatedAt).format("x") : dataSet.taskUpdatedAt,
-					avatar: userObj[dataSet.taskUpdatedBy] && userObj[dataSet.taskUpdatedBy].profile_image ? userObj[dataSet.taskUpdatedBy].profile_image : null,
+					avatar: userObj[dataSet.taskUpdatedBy] && userObj[dataSet.taskUpdatedBy].avatar ? userObj[dataSet.taskUpdatedBy].avatar : null,
 				}
 
 				data.dueDate = {
@@ -1582,7 +1590,7 @@ class Additives {
 
 			let dataSet: { [k: string]: any } = {};
 			dataSet.page = 0;
-			dataSet.totalResultCount = 0;
+			dataSet.totalResultCount = Object.keys(additiveSynonymsUnique).length;
 			dataSet.rowList = [];
 
 			if (Object.keys(additiveSynonymsUnique).length) {
@@ -2025,6 +2033,7 @@ class Additives {
 					insertData.push({
 						additive_id: element.additiveId ? element.additiveId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
+						assigned_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
 						research_stage_id: element.researchStageId ? element.researchStageId : null,
 						comment: element.comment ? element.comment : null,
 						due_date: element.dueDate ? moment(element.dueDate).format("YYYY-MM-DD HH:mm:ss") : null,
@@ -2038,6 +2047,8 @@ class Additives {
 					}
 					if (element.assignedTo) {
 						tempDataSet.assigned_to = element.assignedTo;
+						tempDataSet.assigned_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
+
 					}
 					if (element.researchStageId) {
 						tempDataSet.research_stage_id = element.researchStageId;
