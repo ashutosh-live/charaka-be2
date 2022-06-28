@@ -567,7 +567,7 @@ const responseCode = {
     },
     'ADTIVE0043': {
         code: 'ADTIVE0043',
-        msg: 'Additive status updated completed'
+        msg: 'Additive Status Updated Successfully'
     },
     'ADTIVE0044': {
         code: 'ADTIVE0044',
