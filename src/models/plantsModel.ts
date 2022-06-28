@@ -1256,7 +1256,6 @@ class Plants {
 		return this.plantsExtraction;
 	} 
 
-
 	public async addPlants(plantSet: AddPlant, callback: Function): Promise<any> {
 		try {
 			let error = true;

@@ -723,7 +723,11 @@ const responseCode = {
     },
     'PRODUCT0032': {
         code: 'PRODUCT0032',
-        msg: 'Product additive replacement added successfully'
+        msg: 'Product replacements searched Successfully.'
+    },
+    'PRODUCT0033': {
+        code: 'PRODUCT0033',
+        msg: 'Product Additive replacement added successfully'
     },
     'PRODUCT0034': {
         code: 'PRODUCT0034',
@@ -732,8 +736,8 @@ const responseCode = {
     'PRODUCT0035': {
         code: 'PRODUCT0035',
         msg: 'Invalid product id and additive replacement id'
-
     }
+   
 }
 
 // add below code for maintain response message formatting

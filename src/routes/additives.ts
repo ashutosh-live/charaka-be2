@@ -19,7 +19,7 @@ class Additives {
         this.router.post("/properties/:additiveId",this.additivesController.additivesProperties());
         this.router.put("/update-properties",this.additivesController.updateAdditiveProperties());
 
-        this.router.post("/get-synonyms/:additiveId",this.additivesController.getAdditivesynonyms());
+        this.router.get("/get-synonyms/:additiveId",this.additivesController.getAdditivesynonyms());
         this.router.post("/synonyms/:additiveId",this.additivesController.addAdditivesynonyms());
         this.router.put("/synonyms/:additiveSynonymId",this.additivesController.updateAdditiveSynonym());
         this.router.delete("/synonyms/:additiveId/:additiveSynonymId",this.additivesController.deleteAdditiveSynonym());

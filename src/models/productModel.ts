@@ -215,6 +215,7 @@ class productModel {
 
         additivesModel.getAdditivesPlantsReplacementsModel().hasOne(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id', as: 'plantExtractions', sourceKey: 'plant_extraction_id' });
         plantsModel.getPlantsExtractionModel().belongsTo(additivesModel.getAdditivesPlantsReplacementsModel(), { foreignKey: 'plant_extraction_id' });
+        additivesModel.getAdditivesPlantsReplacementsModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_extraction_id', as: 'plantExtractions' });
 
         plantsModel.getPlantsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_id' });
         plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsModel(), { foreignKey: 'plant_id', as: 'plant' });
@@ -432,73 +433,81 @@ class productModel {
                     [Op.and]: [{
                         product_name: product.product_name,
                         user_id: product.user_id,
-                        status: 1
+                        status: 1,
+                        id: {
+                            [Op.not]: product.productId
+                        }
                     }]
                 }
             })
-            if (findProduct.length === 0){
-            let error = false;
-
-            let productObj: { [k: string]: any } = {
-                updated_at: product.updatedAt,
-                updated_by: product.updatedBy
-            }
-
-            if (product.product_name) {
-                productObj.product_name = product.product_name;
-            }
-
-            if (product.product_category_id) {
-                productObj.product_category_id = product.product_category_id;
-            }
-
-            if (product.description) {
-                productObj.description = product.description;
-            }
-            if (product.status) {
-                productObj.status = product.status;
-            }
-            const updateProduct = await this.product.update(productObj, {
-                where: {
-                    [Op.and]: [{
-                        id: product.productId,
-                        user_id: product.user_id,
-                        status: 1
-                    }]
+            if (!findProduct) {
+                let error = false;
+                let productObj: { [k: string]: any } = {
+                    updated_at: product.updatedAt,
+                    updated_by: product.updatedBy
                 }
-            });
-            return callback(false, updateProduct, "PRODUCT0018");
+
+                if (product.product_name) {
+                    productObj.product_name = product.product_name;
+                }
+
+                if (product.product_category_id) {
+                    productObj.product_category_id = product.product_category_id;
+                }
+
+                if (product.description) {
+                    productObj.description = product.description;
+                }
+                if (product.status) {
+                    productObj.status = product.status;
+                }
+                const updateProduct = await this.product.update(productObj, {
+                    where: {
+                        [Op.and]: [{
+                            id: product.productId,
+                            user_id: product.user_id,
+                            status: 1
+                        }]
+                    }
+                });
+                if (updateProduct.includes(1)) {
+                    return callback(false, productObj, "PRODUCT0018");
+                } else {
+                    return callback(true, null, "GEN0004");
+                }
+            }
+            else {
+                return callback(true, null, "VAL0009");
+            }
+        } catch (error) {
+            return callback(true, null, "GEN0004");
         }
-        else {
-            return callback(true, null, "VAL0009");
-        }
-    } catch (error) {
-        return callback(true, null, "PRODUCT0018");
     }
-}
 
     public async getproductDetail(userId: number, productId: number, callback: Function): Promise<any> {
         try {
             let check = false;
 
-            const tempSQL = this.product.sequelize.dialect.queryGenerator.selectQuery('user_shared_products',{
+            const tempSQL = this.product.sequelize.dialect.queryGenerator.selectQuery('user_shared_products', {
                 attributes: ['user_product_id'],
                 where: {
-                      shared_with: userId,
-                }})
-                .slice(0,-1); // to remove the ';' from the end of the SQL
+                    shared_with: userId,
+                }
+            })
+                .slice(0, -1); // to remove the ';' from the end of the SQL
 
             let productData = await this.product.findOne({
-                where: { [Op.and]: [{
+                where: {
+                    [Op.and]: [{
                         id: productId,
-                        [Op.or] : {
-                            user_id : userId,
+                        [Op.or]: {
+                            user_id: userId,
                             id: {
                                 [Op.in]: this.product.sequelize.literal('(' + tempSQL + ')'),
                             }
                         },
-                        status: 1 
-                    }] 
+                        status: 1
+                    }]
                 },
                 include: [
                     {
@@ -981,8 +990,8 @@ class productModel {
     public async AddProductReplacementToList(productId: number, extractionId: number, callback: Function): Promise<any> {
         try {
             let error = false;
-            const findProduct = await this.product.findByPk(productId);
-            const findPlantExtraction = await plantsModel.getPlantsExtractionModel().findByPk(extractionId);
+            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, status: 1 }] } });
+            const findPlantExtraction = await plantsModel.getPlantsExtractionModel().findOne({ where: { [Op.and]: [{ id: extractionId, status: 1 }] } });
             const findDuplicateResult = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ plant_extraction_id: extractionId, status: 1 }] } });
             if (!findProduct) {
                 error = !findProduct;
@@ -993,7 +1002,7 @@ class productModel {
             } else {
                 await this.productAdditiveReplacements.create({ user_product_id: productId, plant_extraction_id: extractionId });
             }
-            return callback(error, null, !findProduct && !findPlantExtraction ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findPlantExtraction ? "PRODUCT0004" : findDuplicateResult ? "PRODUCT0004" : "PRODUCT0032");
+            return callback(error, null, !findProduct && !findPlantExtraction ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findPlantExtraction ? "PRODUCT0004" : findDuplicateResult ? "PRODUCT0004" : "PRODUCT0033");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }

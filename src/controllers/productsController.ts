@@ -1374,8 +1374,6 @@ class ProductsController {
                         })
 
                     }
-
-
                 } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
