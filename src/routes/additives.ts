@@ -27,6 +27,8 @@ class Additives {
         this.router.put("/update-status/:additiveId",this.additivesController.updateAdditiveStatus());
         this.router.post("/get-additive-list",this.additivesController.getAdditiveTaskList());
 
+        this.router.post("/get-activity-log/:additiveId",this.additivesController.getActivityLog());
+
         //additivies lookup apis
         this.router.get("/language-list",this.additivesController.getLanguageList());
         this.router.get("/status-list",this.additivesController.getStatusList());
