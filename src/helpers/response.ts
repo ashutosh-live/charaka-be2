@@ -724,6 +724,10 @@ const responseCode = {
     'PRODUCT0033': {
         code: 'PRODUCT0033',
         msg: 'Product Additive replacement added successfully'
+    },
+    'PRODUCT0034': {
+        code: 'PRODUCT0034',
+        msg: 'Product Not Found'
     }
 }
 

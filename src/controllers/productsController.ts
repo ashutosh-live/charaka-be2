@@ -480,13 +480,22 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.getproductDetail(user_id, parseInt(request.params.productId), function (error, data, code) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            productModel.getproductDetail(product.id, function (error, data, code) {
+                                console.log(error, data, code);
+                                
+                                 if (error) {
+                                     return apiResponse.ErrorResponse(response, code);
+                                 } else {
+                                     return apiResponse.successResponseWithData(response, code, data);
+                                 }
+                             })
+                            
+                        }).catch((err) =>{
+                            return apiResponse.ErrorResponse(response, "PRODUCT0034");
+                            
+                        });
+                       
                     }
 
                 } catch (err) {
