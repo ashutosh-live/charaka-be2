@@ -282,3 +282,5 @@ ALTER TABLE additives_activity_logs MODIFY header_request JSON;
 
 ALTER TABLE plants_activity_logs MODIFY user_agent text;
 ALTER TABLE additives_activity_logs MODIFY user_agent text;
+
+ALTER TABLE additives_synonyms ADD language_id int unsigned DEFAULT NULL AFTER name;

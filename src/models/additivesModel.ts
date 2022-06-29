@@ -759,6 +759,9 @@ class Additives {
 				type: DataTypes.STRING,
 				allowNull: false
 			},
+			language_id: {
+				type: DataTypes.INTEGER
+			},
 			created_at: {
 				type: DataTypes.DATE,
 				allowNull: false,
@@ -1140,13 +1143,17 @@ class Additives {
 
 			if (additivesSynonyms) {
 				error = false;
+				let dbLangSet = [];
+				sysnonimsData.language.forEach(id => {
+					dbLangSet.push({
+						additive_synonym_id: additivesSynonyms.id,
+						language_id: id,
+						created_by: sysnonimsData.createdBy
+					})			
+				});
 
-				let dbLangSet = {
-					additive_synonym_id: additivesSynonyms.id,
-					language_id: sysnonimsData.languageId,
-					created_by: sysnonimsData.createdBy
-				}
-				await this.additivesSynonymsLanguages.create(dbLangSet);
+
+				await this.additivesSynonymsLanguages.bulkCreate(dbLangSet);
 			}
 
 			return callback(error, additivesSynonyms.id)
@@ -1174,14 +1181,24 @@ class Additives {
 				});
 			}
 
-			if (sysnonimsData.additiveSynonymId && sysnonimsData.languageId) {
-				await this.additivesSynonymsLanguages.update({
-					language_id: sysnonimsData.languageId
-				}, {
+			if (sysnonimsData.additiveSynonymId && sysnonimsData.language) {
+
+				await this.additivesSynonymsLanguages.destroy({
 					where: {
 						additive_synonym_id: sysnonimsData.additiveSynonymId
 					}
 				});
+
+				let dbLangSet = [];
+				sysnonimsData.language.forEach(id => {
+					dbLangSet.push({
+						additive_synonym_id: sysnonimsData.additiveSynonymId,
+						language_id: id,
+						created_by: sysnonimsData.createdBy
+					})			
+				});
+				await this.additivesSynonymsLanguages.bulkCreate(dbLangSet);
+
 			}
 
 			return callback(error, sysnonimsData.additiveSynonymId)
@@ -1655,7 +1672,7 @@ class Additives {
 						label: additiveSynonymsUnique[key].name
 					}
 
-					tempData.languageSet = additiveSynonymsUnique[key].languageSet;
+					tempData.language = additiveSynonymsUnique[key].languageSet;
 
 					tempData.languageString = {
 						label: additiveSynonymsUnique[key].languageString.join(",")
@@ -2040,6 +2057,7 @@ class Additives {
 					["prior_research_ids", "priorResearchIds"],
 					["max_level", "maxLevel"],
 					["remarks", "remarks"],
+					["status", "status"],
 					["comments", "comments"],
 					["functionality_id", "functionalityId"],
 					["product_category_id", "productCategoryId"],
@@ -2071,6 +2089,7 @@ class Additives {
 
 			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName :null;
 			additivesData && additivesData.functionalityId ? responsedata.additiveFunctionality = additivesData.functionalityId :null;
+			additivesData && additivesData.status ? responsedata.additiveStatus = additivesData.status :null;
 
 			if (request.body && request.body.additiveDetail) {
 

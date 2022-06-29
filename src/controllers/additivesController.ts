@@ -181,8 +181,10 @@ class PlantsController {
      *           properties:
      *             synonyms:
      *               type: string
-     *             languageId:
-     *               type: number
+     *             language:
+     *               type: array
+     *               items:
+     *                 type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -207,7 +209,7 @@ class PlantsController {
                         let sysnonimsData = {
                             additiveId:request.params.additiveId,
                             synonyms: request.body.synonyms,
-                            languageId: request.body.languageId,
+                            language: request.body.language,
                             createdBy: request.headers.userId  || 0
                         }
                         additivesModel.addAdditivesynonyms(sysnonimsData,function (error, data) {
@@ -251,8 +253,10 @@ class PlantsController {
      *           properties:
      *             synonyms:
      *               type: string
-     *             languageId:
-     *               type: number
+     *             language:
+     *               type: array
+     *               items:
+     *                 type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -277,7 +281,8 @@ class PlantsController {
                         let sysnonimsData = {
                             additiveSynonymId:request.params.additiveSynonymId,
                             synonyms: request.body.synonyms ? request.body.synonyms : null,
-                            languageId: request.body.languageId ? request.body.languageId: null
+                            language: request.body.language ? request.body.language: null,
+                            createdBy: request.headers.userId  || 0
                         }
                         additivesModel.updateAdditiveSynonym(sysnonimsData,function (error, data) {
                             if (!error) {
