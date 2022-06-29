@@ -1477,7 +1477,7 @@ class ProductsController {
                                                     if (error) {
                                                         return apiResponse.ErrorResponse(response, code);
                                                     } else {
-                                                        return apiResponse.successResponseWithData(response, code, data);
+                                                        return apiResponse.successResponseWithData(response, code, replacementLogDataObj.id);
                                                     }
                                                 });
                                             }
@@ -1487,7 +1487,7 @@ class ProductsController {
                                             if (error) {
                                                 return apiResponse.ErrorResponse(response, code);
                                             } else {
-                                                return apiResponse.successResponseWithData(response, code, data);
+                                                return apiResponse.successResponseWithData(response, code, replacementLogDataObj.id);
                                             }
                                         });
                                     }
