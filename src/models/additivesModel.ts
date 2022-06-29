@@ -34,6 +34,7 @@ class Additives {
 	private additivesSynonymsLanguages;
 	private usersProfiles;
 	private usersRoles;
+	private additivesActivityLog;
 
 	constructor() {
 		this.additives = db.define("additives", {
@@ -197,6 +198,41 @@ class Additives {
 		}, {
 			timestamps: false
 		});
+
+		this.additivesActivityLog = db.define("additives_activity_logs", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			additive_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			user_id: {
+				type: DataTypes.INTEGER,
+			},
+			activity_log: {
+				type: DataTypes.JSON
+			},
+			ip: {
+				type: DataTypes.STRING
+			},
+			user_agent: {
+				type: DataTypes.STRING,
+			},
+			header_request: {
+				type: DataTypes.JSON
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			}
+		}, {
+			timestamps: false
+		});
+
 
 		this.researchStages = db.define("research_stages", {
 			id: {
@@ -723,6 +759,9 @@ class Additives {
 				type: DataTypes.STRING,
 				allowNull: false
 			},
+			language_id: {
+				type: DataTypes.INTEGER
+			},
 			created_at: {
 				type: DataTypes.DATE,
 				allowNull: false,
@@ -1010,6 +1049,11 @@ class Additives {
 		this.additivesSynonymsLanguages.hasOne(this.languages, { as: 'languages', foreignKey: 'id', sourceKey: "language_id" });
 		this.languages.belongsTo(this.additivesSynonymsLanguages, {as: 'additivesSynonymsLanguages', foreignKey: 'language_id', targetKey: "language_id"});
 
+		this.additivesActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id' });
+		this.users.belongsTo(this.additivesActivityLog, { foreignKey: 'user_id' });
+
+		this.additivesActivityLog.hasOne(this.additives, { as: 'additives', foreignKey: 'id' });
+		this.additives.belongsTo(this.additivesActivityLog, { foreignKey: 'additive_id' });
 	}
 
 	public getAdditivesModel() {
@@ -1099,13 +1143,17 @@ class Additives {
 
 			if (additivesSynonyms) {
 				error = false;
+				let dbLangSet = [];
+				sysnonimsData.language.forEach(id => {
+					dbLangSet.push({
+						additive_synonym_id: additivesSynonyms.id,
+						language_id: id,
+						created_by: sysnonimsData.createdBy
+					})			
+				});
 
-				let dbLangSet = {
-					additive_synonym_id: additivesSynonyms.id,
-					language_id: sysnonimsData.languageId,
-					created_by: sysnonimsData.createdBy
-				}
-				await this.additivesSynonymsLanguages.create(dbLangSet);
+
+				await this.additivesSynonymsLanguages.bulkCreate(dbLangSet);
 			}
 
 			return callback(error, additivesSynonyms.id)
@@ -1133,14 +1181,24 @@ class Additives {
 				});
 			}
 
-			if (sysnonimsData.additiveSynonymId && sysnonimsData.languageId) {
-				await this.additivesSynonymsLanguages.update({
-					language_id: sysnonimsData.languageId
-				}, {
+			if (sysnonimsData.additiveSynonymId && sysnonimsData.language) {
+
+				await this.additivesSynonymsLanguages.destroy({
 					where: {
 						additive_synonym_id: sysnonimsData.additiveSynonymId
 					}
 				});
+
+				let dbLangSet = [];
+				sysnonimsData.language.forEach(id => {
+					dbLangSet.push({
+						additive_synonym_id: sysnonimsData.additiveSynonymId,
+						language_id: id,
+						created_by: sysnonimsData.createdBy
+					})			
+				});
+				await this.additivesSynonymsLanguages.bulkCreate(dbLangSet);
+
 			}
 
 			return callback(error, sysnonimsData.additiveSynonymId)
@@ -1172,7 +1230,7 @@ class Additives {
 		}
 	}
 
-	public async updateAdditiveStatus(additiveId: number, userId, callback: Function): Promise<any> {
+	public async updateAdditiveStatus(additiveId: number, userId, request: Request,callback: Function): Promise<any> {
 		try {
 			let error = false;
 
@@ -1210,6 +1268,17 @@ class Additives {
 					additive_id: additiveId
 				}
 			});
+
+			let logSet = {
+				additive_id : additiveId,
+				user_id : request.headers.userId || 0,
+				activity_log : { research_stage_id: currentStatus.status, updated_by: userId },
+				ip : request.headers['x-forwarded-for'] || request.connection.remoteAddress,
+				user_agent : request.headers['user-agent'].replace(/\//g, " "),
+				header_request : request.headers
+			}
+			
+			await this.additivesActivityLog.create(logSet);
 
 			return callback(error, "ADTIVE0043");
 
@@ -1603,7 +1672,7 @@ class Additives {
 						label: additiveSynonymsUnique[key].name
 					}
 
-					tempData.languageSet = additiveSynonymsUnique[key].languageSet;
+					tempData.language = additiveSynonymsUnique[key].languageSet;
 
 					tempData.languageString = {
 						label: additiveSynonymsUnique[key].languageString.join(",")
@@ -1724,6 +1793,107 @@ class Additives {
 			return callback(true, null, "PLANT0002")
 		}
 	}
+
+	public async getActivityLog(additiveId: number, request: Request, callback: Function): Promise<any> {
+		try {
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
+			let additivesActivityLog = await this.additivesActivityLog.findAll({
+				attributes: [
+					"id",
+					"additive_id",
+					"user_id",
+					"activity_log",
+					"ip",
+					"user_agent",
+					"header_request",
+					"created_at",
+					[Sequelize.col("additives.name"), "additive_name"],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "user_name"]
+				],
+				include: [{
+					model: this.additives,
+					as: "additives",
+					attributes: [],
+					required: false
+				}, {
+					model: this.users,
+					as: "users",
+					attributes: [],
+					required: false
+				}],
+				where: { 'additive_id': additiveId },
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				]
+			});
+
+			additivesActivityLog = JSON.parse(JSON.stringify(additivesActivityLog));
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = page;
+			dataSet.totalResultCount = await this.additivesActivityLog.count({
+				where: { 'additive_id': additiveId }
+			});
+			dataSet.rowList = [];
+			if (Object.keys(additivesActivityLog).length) {
+				additivesActivityLog.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.additivesActivityLog = {
+						value: data.id
+					}
+
+					tempData.additive = {
+						value: data.additive_id,
+						label: data.additive_name
+					}
+
+					tempData.user = {
+						value: data.user_id,
+						label: data.user_name
+					}
+
+					tempData.activityLog = {
+						label: data.activity_log
+					}
+
+					tempData.ip = {
+						label: data.ip
+					}
+
+					tempData.userAgent = {
+						label: data.user_agent
+					}
+
+					tempData.headerRequest = {
+						label: data.header_request
+					}
+
+					tempData.createdAt = {
+						label: data.created_at ? moment(data.created_at).format("x") : data.created_at
+
+					}
+
+					dataSet.rowList.push({
+						id: data.id,
+						data: tempData
+					});
+				})
+			}
+			return callback(false, dataSet)
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
+
 
 	public async getAssignedToList(callback: Function): Promise<any> {
 		try {
@@ -1887,6 +2057,7 @@ class Additives {
 					["prior_research_ids", "priorResearchIds"],
 					["max_level", "maxLevel"],
 					["remarks", "remarks"],
+					["status", "status"],
 					["comments", "comments"],
 					["functionality_id", "functionalityId"],
 					["product_category_id", "productCategoryId"],
@@ -1918,6 +2089,7 @@ class Additives {
 
 			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName :null;
 			additivesData && additivesData.functionalityId ? responsedata.additiveFunctionality = additivesData.functionalityId :null;
+			additivesData && additivesData.status ? responsedata.additiveStatus = additivesData.status :null;
 
 			if (request.body && request.body.additiveDetail) {
 
@@ -2025,6 +2197,18 @@ class Additives {
 			let insertData = [];
 			let count = 1;
 			request.body.forEach(async (element) => {
+
+				let logSet = {
+					additive_id : element.additiveId,
+					user_id : request.headers.userId || 0,
+					activity_log : element,
+					ip : request.headers['x-forwarded-for'] || request.connection.remoteAddress,
+					user_agent : request.headers['user-agent'].replace(/\//g, " "),
+					header_request : request.headers
+				}
+				
+				await this.additivesActivityLog.create(logSet);
+
 				let additiveData = await this.additivesTasks.findOne({
 					where: { additive_id: element.additiveId }
 				});

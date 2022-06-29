@@ -46,6 +46,10 @@ const responseCode = {
         code: 'GEN0010',
         msg: 'Error Occurred While Uploading Image'
     },
+    'GEN0011': {
+        code: 'GEN0011',
+        msg: 'Activity log display Successfully'
+    },
 
 
     // validation error code
