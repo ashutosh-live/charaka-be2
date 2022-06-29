@@ -482,8 +482,6 @@ class ProductsController {
                         const user_id = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             productModel.getproductDetail(product.id, function (error, data, code) {
-                                console.log(error, data, code);
-                                
                                  if (error) {
                                      return apiResponse.ErrorResponse(response, code);
                                  } else {

@@ -1,4 +1,4 @@
-import { DataTypes, Op } from 'sequelize';
+import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import * as mailer from "../helpers/mailer";
 import apiResponse from '../helpers/apiResponse';
@@ -241,6 +241,14 @@ class productModel {
         plantsModel.getPlantsAyurvedasModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
 
         this.productAdditiveReplacements.belongsTo(plantsModel.getPlantsExtractionModel(),{foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantExtractions' });
+
+        plantsModel.getPlantsExtractionModel().belongsToMany(functionalityModel.getFunctionalitiesModel(), {
+            through: plantsModel.getPlantsFunctionalitiesModel(),
+            uniqueKey: 'product_additive_extraction_replacements_functionalities2',
+            sourceKey: "plant_part_id",
+            foreignKey: 'plant_part_id',
+            otherKey: 'functionality_id',
+        });
 
     }
 
@@ -525,6 +533,14 @@ class productModel {
                                         status: 1
                                     },
                                     required: false
+                                },
+                                {
+                                    model: functionalityModel.getFunctionalitiesModel(),
+                                    where: {
+                                        status: 1
+                                    },
+                                    attributes: ['id', 'name', 'description', 'status'],
+                                    through: { attributes: [] }
                                 }
                             ]
                         }
@@ -572,8 +588,6 @@ class productModel {
             productData['replacementData'] = replacementData;
             return callback(check, productData, !check ? "PRODUCT0020" : "PRODUCT0007");
         } catch (error) {
-            console.log(error);
-            
             return callback(true, null, "GEN0004")
         }
     }
@@ -582,7 +596,7 @@ class productModel {
         return new Promise(async (resolve, reject) => {
             try {
                 let whereQuery;
-                const sharedProducts = this.sharedProduct.findAll({
+                const sharedProducts = await this.sharedProduct.findAll({
                     attributes: ['user_product_id'],
                     where: {
                         shared_with: userId,
