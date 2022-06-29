@@ -343,10 +343,31 @@ class productModel {
             let check = false;
 
             let productData = await this.product.findOne({
-                where: { id: productId }
+                where: { id: productId, status: 1 }
             })
 
             if (productData === null) {
+                check = true;
+            }
+            return callback(check, null)
+
+        } catch (error) {
+
+            return callback(true, error)
+        }
+    }
+
+    public async productReplacementIsExist(productReplacementId: number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+
+            let replacementData = await this.productAdditiveReplacements.findOne({
+                where: {
+                    id: productReplacementId,
+                    status: 1
+                }
+            })
+            if (replacementData === null) {
                 check = true;
             }
             return callback(check, null)
@@ -1081,7 +1102,7 @@ class productModel {
         }
     }
 
-    public async getPopularProductsList(productIds: Array<number>, callback: Function): Promise<any> {
+    public async getPopularProductsList(productIds: Array<number>, callback: Function) {
         try {
             let popularProductsData = await this.product.findAll({
                 where: {
@@ -1104,11 +1125,32 @@ class productModel {
             return callback(true, null, "GEN0004");
         }
     }
-    public async AddLogForSingleReplacement(replacementLogData: any, callback: Function): Promise<any> {
+
+    public async deleteProductReplacement(productId: number, productReplacementId: number, callback: Function): Promise<any> {
+        try {
+            const deleteWhereObj = {
+                user_product_id: productId,
+                id: productReplacementId,
+                status: 1
+            }
+            const deleteReplacementResult = await this.productAdditiveReplacements.update({ status: 0 }, {
+                where: deleteWhereObj
+            });
+            if (!deleteReplacementResult.includes(1)) {
+                return callback(true, "PRODUCT0035");
+            } else {
+                return callback(false, "PRODUCT0034");
+            }
+        } catch (error) {
+            return callback(true, "GEN0004");
+        }
+    };
+
+    public async AddLogForSingleReplacement(user_id: number, replacementLogData: any, callback: Function): Promise<any> {
         try {
             let error = false;
             let productReplacementLogObj: any = {};
-            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: replacementLogData.productId, status: 1 }] } });
+            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: replacementLogData.productId, user_id, status: 1 }] } });
             const findProductAdditivesReplacement = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ id: replacementLogData.productAdditiveReplacementId, status: 1 }] } });
             const findProductReplacementLog = await this.productReplacementLogs.findOne({
                 where: {
@@ -1133,7 +1175,7 @@ class productModel {
                     status: replacementLogData.status
                 });
             }
-            return callback(error, productReplacementLogObj, !findProduct && !findProductAdditivesReplacement ? "PRODUCT0036" : !findProduct ? "PRODUCT0007" : !findProductAdditivesReplacement ? "PRODUCT0035" : findProductReplacementLog ? "PRODUCT0006" : "PRODUCT0034");
+            return callback(error, productReplacementLogObj, !findProduct && !findProductAdditivesReplacement ? "PRODUCT0036" : !findProduct ? "PRODUCT0007" : !findProductAdditivesReplacement ? "PRODUCT0037" : findProductReplacementLog ? "PRODUCT0006" : "PRODUCT0036");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
@@ -1168,7 +1210,7 @@ class productModel {
                         }
                     })
                 } else {
-                    return callback(false, null, "PRODUCT0034");
+                    return callback(false, null, "PRODUCT0036");
                 }
             }
         } catch (error) {
@@ -1179,7 +1221,7 @@ class productModel {
     public async saveFilesDataForSingleReplacement(files: Array<any>, callback?: Function): Promise<any> {
         try {
             await this.productReplacementLogsFiles.bulkCreate(files);
-            return callback && callback(false, null, "PRODUCT0034");
+            return callback && callback(false, null, "PRODUCT0036");
         } catch (error) {
             return callback && callback(true, null, "GEN0004");
         }
@@ -1205,7 +1247,7 @@ class productModel {
                 status: 1
             }))
             await this.productReplacementLogsTags.bulkCreate(TagsDataObj);
-            return callback(false, null, "PRODUCT0034");
+            return callback(false, null, "PRODUCT0036");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }

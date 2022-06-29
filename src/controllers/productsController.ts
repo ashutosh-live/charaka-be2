@@ -8,6 +8,7 @@ import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import productCategoryModel from '../models/productCategoryModel';
 import s3 from "../helpers/S3";
+import { request } from 'http';
 class ProductsController {
     private productsValidation: productsValidation;
 
@@ -1322,6 +1323,64 @@ class ProductsController {
         ]
     }
 
+    /**
+  * @swagger
+  * /products/{productId}/delete-replacement/{productReplacementId}:
+  *   delete:
+  *     tags:
+  *       - ProductsController
+  *     summary: Delete Replacement 
+  *     parameters:
+  *       - in: path
+  *         name: productId
+  *         schema:
+  *           type: integer
+  *         required: true
+  *         description: product ID
+  *       - in: path
+  *         name: productReplacementId
+  *         schema:
+  *           type: integer
+  *         required: true
+  *         description: productReplacementId
+  *       - name: token
+  *         in: header
+  *         type: string
+  *         required: false
+  *         description: token
+  *     responses:
+  *       200:
+  *         description: Product Replacement Deleted Successfully.
+  */
+
+    public deleteProductReplacement(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.productIdValidation(),
+            this.productsValidation.productReplacementIdValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.deleteProductReplacement(parseInt(request.params.productId), parseInt(request.params.productReplacementId), function (error: boolean, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponse(response, code);
+                            }
+                        })
+
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
     /** 
     * @swagger
     * /products/{productId}/replacement-log-add/{productAdditiveReplacementId}:
@@ -1380,6 +1439,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+                        const user_id = +request.headers.userId;
                         let ReplacementDataForLogs = {
                             productId: parseInt(request.params.productId),
                             productAdditiveReplacementId: parseInt(request.params.productAdditiveReplacementId),
@@ -1392,7 +1452,7 @@ class ProductsController {
                         if (request.files.length > maxFileLimit) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
-                            productModel.AddLogForSingleReplacement(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+                            productModel.AddLogForSingleReplacement(user_id, ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
@@ -1417,7 +1477,7 @@ class ProductsController {
                                                     if (error) {
                                                         return apiResponse.ErrorResponse(response, code);
                                                     } else {
-                                                        return apiResponse.successResponseWithData(response, code, data);
+                                                        return apiResponse.successResponseWithData(response, code, replacementLogDataObj.id);
                                                     }
                                                 });
                                             }
@@ -1427,7 +1487,7 @@ class ProductsController {
                                             if (error) {
                                                 return apiResponse.ErrorResponse(response, code);
                                             } else {
-                                                return apiResponse.successResponseWithData(response, code, data);
+                                                return apiResponse.successResponseWithData(response, code, replacementLogDataObj.id);
                                             }
                                         });
                                     }
@@ -1442,6 +1502,7 @@ class ProductsController {
         ]
     }
 }
+
 
 
 export default ProductsController;
