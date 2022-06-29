@@ -139,6 +139,24 @@ class AddProduct {
             }),
         ]
     }
+    public addLogForSingleReplacementValidation() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    productModel.productIsExist(value, function (error, data) {
+                        if (error) {
+                            reject(responseCode['VAL0004'].msg);
+                        } else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            check('productAdditiveReplacementId').isNumeric().trim().withMessage("Product Additive ReplacementId Id Should be numeric."),
+            body("comment").notEmpty().isString().withMessage("Comment must be a non empty string"),
+            body("tags.*").optional().isArray().isString().withMessage("tags must be an array of strings.")
+        ]
+    }
 }
 
 

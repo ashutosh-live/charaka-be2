@@ -46,6 +46,10 @@ const responseCode = {
         code: 'GEN0010',
         msg: 'Error Occurred While Uploading Image'
     },
+    'GEN0011': {
+        code: 'GEN0011',
+        msg: 'Activity log display Successfully'
+    },
 
 
     // validation error code
@@ -621,6 +625,10 @@ const responseCode = {
         code: 'PRODUCT0005',
         msg: 'Invalid product id and extraction id'
     },
+    'PRODUCT0006': {
+        code: 'PRODUCT0006',
+        msg: 'Already created.'
+    },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
         msg: 'Invalid product id'
@@ -735,9 +743,17 @@ const responseCode = {
     },
     'PRODUCT0035': {
         code: 'PRODUCT0035',
-        msg: 'Invalid product id and additive replacement id'
-    }
-   
+        msg: 'Invalid product id and product additive replacement id'
+    },
+    'PRODUCT0036': {
+        code: 'PRODUCT0036',
+        msg: 'Product additive replacement log added successfully'
+    },
+    'PRODUCT0037': {
+        code: 'PRODUCT0037',
+        msg: 'Invalid product additive replacement id.'
+    },
+
 }
 
 // add below code for maintain response message formatting
