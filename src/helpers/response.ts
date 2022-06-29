@@ -173,6 +173,11 @@ const responseCode = {
         msg: 'Email sent successfully'
     },
 
+    'USER0001': {
+        code: 'USER0001',
+        msg: 'user roles count display successfully'
+    },
+
     // Plant error code
     'PLANT0001': {
         code: 'PLANT0001',
