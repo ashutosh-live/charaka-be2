@@ -617,6 +617,10 @@ const responseCode = {
         code: 'PRODUCT0005',
         msg: 'Invalid product id and extraction id'
     },
+    'PRODUCT0006': {
+        code: 'PRODUCT0006',
+        msg: 'Already created.'
+    },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
         msg: 'Invalid product id'
@@ -724,6 +728,18 @@ const responseCode = {
     'PRODUCT0033': {
         code: 'PRODUCT0033',
         msg: 'Product Additive replacement added successfully'
+    },
+    'PRODUCT0034': {
+        code: 'PRODUCT0034',
+        msg: 'Product additive replacement log added successfully'
+    },
+    'PRODUCT0035': {
+        code: 'PRODUCT0035',
+        msg: 'Invalid product additive replacement id.'
+    },
+    'PRODUCT0036': {
+        code: 'PRODUCT0036',
+        msg: 'Invalid product id and product additive replacement id'
     }
 }
 
