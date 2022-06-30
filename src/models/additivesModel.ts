@@ -1053,7 +1053,7 @@ class Additives {
 		this.users.belongsTo(this.additivesActivityLog, { foreignKey: 'user_id' });
 
 		this.additivesActivityLog.hasOne(this.additives, { as: 'additives', foreignKey: 'id' });
-		this.additives.belongsTo(this.additivesActivityLog, { foreignKey: 'additive_id' });
+		// this.additives.belongsTo(this.additivesActivityLog, { foreignKey: 'additive_id' });
 	}
 
 	public getAdditivesModel() {

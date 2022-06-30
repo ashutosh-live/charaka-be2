@@ -1459,15 +1459,15 @@ class PlantsController {
 
                         let functionalitiesData = {
                             plantFunctionalitiesId: request.params.plantFunctionalitiesId,
-                            plantId:request.body.plantId ? request.body.plantId : null,
-                            plantPartId:request.body.plantPart ? request.body.plantPart : null,
-                            functionalityId:request.body.functionality ? request.body.functionality : null,
-                            explanation:request.body.explanation? request.body.explanation: null,
-                            bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
-                            comment:request.body.comment? request.body.comment: null,
-                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
-                            sourceId:request.body.source? request.body.source: null,
-                            sourceLink:request.body.sourceLink? request.body.sourceLink: null,
+                            plantId :request.body.plantId !== null ? request.body.plantId : null,
+                            plantPartId:request.body.plantPart !== null  ? request.body.plantPart : null,
+                            functionalityId:request.body.functionality !== null  ? request.body.functionality : null,
+                            explanation:request.body.explanation !== null ? request.body.explanation: null,
+                            bioActiveCompounds:request.body.bioActiveCompounds !== null ? request.body.bioActiveCompounds: null,
+                            comment:request.body.comment !== null ? request.body.comment: null,
+                            edibleParts:request.body.edibleParts !== null ? request.body.edibleParts: null,
+                            sourceId:request.body.source !== null ? request.body.source: null,
+                            sourceLink:request.body.sourceLink !== null ? request.body.sourceLink: null,
                             updatedBy: request.headers.userId  || 0
                         } 
                         

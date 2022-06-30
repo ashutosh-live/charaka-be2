@@ -548,7 +548,7 @@ const responseCode = {
     },
     'ADTIVE0035': {
         code: 'ADTIVE0035',
-        msg: 'Additives synonyms save Successfully'
+        msg: 'Additives synonym saved Successfully'
     },
     'ADTIVE0036': {
         code: 'ADTIVE0036',
@@ -556,11 +556,11 @@ const responseCode = {
     },
     'ADTIVE0037': {
         code: 'ADTIVE0037',
-        msg: 'Additives synonyms updated Successfully'
+        msg: 'Additives synonym updated Successfully'
     },
     'ADTIVE0038': {
         code: 'ADTIVE0038',
-        msg: 'Additives synonyms deleted Successfully'
+        msg: 'Additives synonym deleted Successfully'
     },
     'ADTIVE0039': {
         code: 'ADTIVE0039',

@@ -2618,39 +2618,39 @@ class Plants {
 				updated_by: functionalitiesData.updatedBy
 			}
 
-			if (functionalitiesData.plantId) {
+			if (functionalitiesData.plantId !== null ) {
 				dbSet.plant_id = functionalitiesData.plantId;
 			}
 
-			if (functionalitiesData.plantPartId) {
+			if (functionalitiesData.plantPartId !== null ) {
 				dbSet.plant_part_id = functionalitiesData.plantPartId;
 			}
 
-			if (functionalitiesData.functionalityId) {
+			if (functionalitiesData.functionalityId !== null ) {
 				dbSet.functionality_id = functionalitiesData.functionalityId;
 			}
 
-			if (functionalitiesData.explanation) {
+			if (functionalitiesData.explanation !== null ) {
 				dbSet.explanation = functionalitiesData.explanation;
 			}
 
-			if (functionalitiesData.bioActiveCompounds) {
+			if (functionalitiesData.bioActiveCompounds !== null ) {
 				dbSet.bio_active_compounds = functionalitiesData.bioActiveCompounds;
 			}
 
-			if (functionalitiesData.comment) {
+			if (functionalitiesData.comment !== null ) {
 				dbSet.comment = functionalitiesData.comment;
 			}
 
-			if (functionalitiesData.sourceId) {
+			if (functionalitiesData.sourceId !== null ) {
 				dbSet.source_id = functionalitiesData.sourceId;
 			}
 
-			if (functionalitiesData.sourceLink) {
+			if (functionalitiesData.sourceLink !== null ) {
 				dbSet.source_link = functionalitiesData.sourceLink;
 			}
 
-			if (functionalitiesData.edibleParts) {
+			if (functionalitiesData.edibleParts !== null ) {
 				dbSet.edible_parts = functionalitiesData.edibleParts;
 			}
 
