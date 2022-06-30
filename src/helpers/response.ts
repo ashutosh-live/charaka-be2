@@ -46,6 +46,10 @@ const responseCode = {
         code: 'GEN0010',
         msg: 'Error Occurred While Uploading Image'
     },
+    'GEN0011': {
+        code: 'GEN0011',
+        msg: 'Activity log display Successfully'
+    },
 
 
     // validation error code
@@ -88,6 +92,10 @@ const responseCode = {
     'VAL0010': {
         code: 'VAL0010',
         msg: 'Current password & New password should not be same.'
+    },
+    'VAL0011': {
+        code: 'VAL0011',
+        msg: 'Invalid Product Additive Replacement'
     },
 
 
@@ -617,6 +625,10 @@ const responseCode = {
         code: 'PRODUCT0005',
         msg: 'Invalid product id and extraction id'
     },
+    'PRODUCT0006': {
+        code: 'PRODUCT0006',
+        msg: 'Already created.'
+    },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
         msg: 'Invalid product id'
@@ -724,6 +736,22 @@ const responseCode = {
     'PRODUCT0033': {
         code: 'PRODUCT0033',
         msg: 'Product Additive replacement added successfully'
+    },
+    'PRODUCT0034': {
+        code: 'PRODUCT0034',
+        msg: 'Product additive replacement deleted successfully'
+    },
+    'PRODUCT0035': {
+        code: 'PRODUCT0035',
+        msg: 'Invalid product id and product additive replacement id'
+    },
+    'PRODUCT0036': {
+        code: 'PRODUCT0036',
+        msg: 'Product additive replacement log added successfully'
+    },
+    'PRODUCT0037': {
+        code: 'PRODUCT0037',
+        msg: 'Invalid product additive replacement id.'
     },
     'PRODUCT0038': {
         code: 'PRODUCT0038',

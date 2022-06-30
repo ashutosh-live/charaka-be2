@@ -62,6 +62,7 @@ class AddProduct {
             }),
         ]
     }
+
     public addProductAdditives() {
         return [
             body("addIngredient").notEmpty().isString().withMessage("Add Ingredient must be a non empty string"),
@@ -120,6 +121,40 @@ class AddProduct {
                 });
             }),
             check('extractionId').isNumeric().trim().withMessage("Extraction Id Should be numeric.")
+        ]
+    }
+
+    public productReplacementIdValidation() {
+        return [
+            check('productReplacementId').isNumeric().trim().withMessage("Product Replacement Id Should be numeric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    productModel.productReplacementIsExist(value, function (error, data) {
+                        if (error) {
+                            reject(responseCode['VAL0011'].msg);
+                        } else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+        ]
+    }
+    public addLogForSingleReplacementValidation() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
+                return new Promise(function (resolve, reject) {
+                    productModel.productIsExist(value, function (error, data) {
+                        if (error) {
+                            reject(responseCode['VAL0004'].msg);
+                        } else {
+                            resolve(false);
+                        }
+                    });
+                });
+            }),
+            check('productAdditiveReplacementId').isNumeric().trim().withMessage("Product Additive ReplacementId Id Should be numeric."),
+            body("comment").notEmpty().isString().withMessage("Comment must be a non empty string"),
+            body("tags.*").optional().isArray().isString().withMessage("tags must be an array of strings.")
         ]
     }
 }

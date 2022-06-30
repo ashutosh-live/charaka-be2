@@ -32,6 +32,7 @@ class Plants {
 
         this.router.get("/filters-list",this.plantsController.getFiltersList());
 
+        this.router.post("/get-activity-log/:plantId",this.plantsController.getActivityLog());
 
 
         this.router.post("/save-files/:plantId",this.plantsController.saveFilesPlant());

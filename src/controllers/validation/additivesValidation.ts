@@ -42,34 +42,34 @@ class AdditivesPlants {
 	public addAdditivesynonyms(){
 		return [
 			body("synonyms").isLength({ min: 1, max:250 }).withMessage("synonyms should be string and less than 250 char."),
-			body("languageId").isNumeric().withMessage("Language Id Should be numeric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					additivesModel.languageIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['ADTIVE0036'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
+			// body("languageId").isNumeric().withMessage("Language Id Should be numeric.").custom((value) => {
+			// 	return new Promise(function(resolve, reject) {
+			// 		additivesModel.languageIdIsExist(value,function(error,data){							
+			// 				if (!error) {
+			// 					reject(responseCode['ADTIVE0036'].msg);
+			// 				}else{
+			// 					resolve(false);
+			// 				}
+			// 			});
+			// 		});
+			// }),
 		]
 	}
 
 	public updateAdditivesynonyms(){
 		return [
 			body("synonyms").optional().isLength({ min: 1, max:250 }).withMessage("synonyms should be string and less than 250 char."),
-			body("languageId").optional().isNumeric().withMessage("Language Id Should be numeric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					additivesModel.languageIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['ADTIVE0036'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
+			// body("languageId").optional().isNumeric().withMessage("Language Id Should be numeric.").custom((value) => {
+			// 	return new Promise(function(resolve, reject) {
+			// 		additivesModel.languageIdIsExist(value,function(error,data){							
+			// 				if (!error) {
+			// 					reject(responseCode['ADTIVE0036'].msg);
+			// 				}else{
+			// 					resolve(false);
+			// 				}
+			// 			});
+			// 		});
+			// }),
 		]
 	}
 

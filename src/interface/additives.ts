@@ -40,14 +40,15 @@ interface AdditiveUpdateReplacement{
 interface addAdditivesynonyms{
     additiveId: number|string,
     synonyms: string,
-    languageId: number|string,
+    language: any,
     createdBy: number|any
 }
 
 interface updateAdditivesynonyms{
     additiveSynonymId: number|string,
     synonyms?: string,
-    languageId?: number|string
+    language?: any,
+    createdBy: number|any
 }
 
 interface AdditiveReplacementRegions{

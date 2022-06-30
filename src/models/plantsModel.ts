@@ -34,6 +34,7 @@ class Plants {
 	private plantsExtraction;
 	private plantsPartsForms;
 	private usersRoles;
+	private plantsActivityLog;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -141,6 +142,40 @@ class Plants {
 			updated_by: {
 				type: DataTypes.INTEGER,
 			},
+		}, {
+			timestamps: false
+		});
+
+		this.plantsActivityLog = db.define("plants_activity_logs", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			user_id: {
+				type: DataTypes.INTEGER,
+			},
+			activity_log: {
+				type: DataTypes.JSON
+			},
+			ip: {
+				type: DataTypes.STRING
+			},
+			user_agent: {
+				type: DataTypes.STRING,
+			},
+			header_request: {
+				type: DataTypes.JSON
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			}
 		}, {
 			timestamps: false
 		});
@@ -1221,14 +1256,15 @@ class Plants {
 		this.users.hasOne(this.usersRoles, { as: 'usersRoles', foreignKey: 'user_id' });
 		this.usersRoles.belongsTo(this.users, { foreignKey: 'id' });
 
+		this.plantsActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id' });
+		this.users.belongsTo(this.plantsActivityLog, { foreignKey: 'user_id' });
+
+		this.plantsActivityLog.hasOne(this.plants, { as: 'plants', foreignKey: 'id' });
+		this.plants.belongsTo(this.plantsActivityLog, { foreignKey: 'plant_id' });
 	}
 
 	public getPlantsModel() {
 		return this.plants;
-	}
-
-	public getPlantsExtractionModel() {
-		return this.plantsExtraction;
 	}
 
 	public getPlantsFormsModel() {
@@ -1262,6 +1298,10 @@ class Plants {
 	public getPlantsAyurvedasModel() {
 		return this.plantsAyurveda;
 	}
+
+	public getPlantsExtractionModel() {
+		return this.plantsExtraction;
+	} 
 
 	public async addPlants(plantSet: AddPlant, callback: Function): Promise<any> {
 		try {
@@ -1361,7 +1401,7 @@ class Plants {
 	}
 
 
-	public async updatePlantsStatus(plantId: number, userId, callback: Function): Promise<any> {
+	public async updatePlantsStatus(plantId: number, userId, request: Request,callback: Function): Promise<any> {
 		try {
 			let error = false;
 
@@ -1399,6 +1439,17 @@ class Plants {
 					plant_id: plantId
 				}
 			});
+
+			let logSet = {
+				plant_id : plantId,
+				user_id : request.headers.userId || 0,
+				activity_log : { research_stage_id: currentStatus.status, updated_by: userId },
+				ip : request.headers['x-forwarded-for'] || request.connection.remoteAddress,
+				user_agent : request.headers['user-agent'].replace(/\//g, " "),
+				header_request : request.headers
+			}
+			
+			await this.plantsActivityLog.create(logSet);
 
 			return callback(error, "PLANT0052");
 
@@ -1628,6 +1679,106 @@ class Plants {
 		}
 	}
 
+	public async getActivityLog(plantId: number, request: Request, callback: Function): Promise<any> {
+		try {
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit;
+
+			let plantsActivityLog = await this.plantsActivityLog.findAll({
+				attributes: [
+					"id",
+					"plant_id",
+					"user_id",
+					"activity_log",
+					"ip",
+					"user_agent",
+					"header_request",
+					"created_at",
+					[Sequelize.col("plants.name"), "plants_name"],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "user_name"]
+				],
+				include: [{
+					model: this.plants,
+					as: "plants",
+					attributes: [],
+					required: false
+				}, {
+					model: this.users,
+					as: "users",
+					attributes: [],
+					required: false
+				}],
+				where: { 'plant_id': plantId },
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				]
+			});
+
+			plantsActivityLog = JSON.parse(JSON.stringify(plantsActivityLog));
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = page;
+			dataSet.totalResultCount = await this.plantsActivityLog.count({
+				where: { 'plant_id': plantId }
+			});
+			dataSet.rowList = [];
+			if (Object.keys(plantsActivityLog).length) {
+				plantsActivityLog.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.plantsActivityLog = {
+						value: data.id
+					}
+
+					tempData.plant = {
+						value: data.plant_id,
+						label: data.plant_name
+					}
+
+					tempData.user = {
+						value: data.user_id,
+						label: data.user_name
+					}
+
+					tempData.activityLog = {
+						label: data.activity_log
+					}
+
+					tempData.ip = {
+						label: data.ip
+					}
+
+					tempData.userAgent = {
+						label: data.user_agent
+					}
+
+					tempData.headerRequest = {
+						label: data.header_request
+					}
+
+					tempData.createdAt = {
+						label: data.created_at ? moment(data.created_at).format("x") : data.created_at
+
+					}
+
+					dataSet.rowList.push({
+						id: data.id,
+						data: tempData
+					});
+				})
+			}
+			return callback(false, dataSet)
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
+
 	public async getAssignedToList(callback: Function): Promise<any> {
 		try {
 			let check = false;
@@ -1773,6 +1924,19 @@ class Plants {
 			let insertData = [];
 			let count = 1;
 			request.body.forEach(async (element) => {
+
+				let logSet = {
+					plant_id : element.plantId,
+					user_id : request.headers.userId || 0,
+					activity_log : element,
+					ip : request.headers['x-forwarded-for'] || request.connection.remoteAddress,
+					user_agent : request.headers['user-agent'].replace(/\//g, " "),
+					header_request : request.headers
+				}
+				console.log("logSet ==> ",logSet);
+				
+				await this.plantsActivityLog.create(logSet);
+
 				let plantData = await this.plantsTasks.findOne({
 					where: { plant_id: element.plantId }
 				});
