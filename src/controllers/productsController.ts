@@ -481,13 +481,20 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.getproductDetail(user_id, parseInt(request.params.productId), function (error, data, code) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            productModel.getproductDetail(product.id, function (error, data, code) {
+                                 if (error) {
+                                     return apiResponse.ErrorResponse(response, code);
+                                 } else {
+                                     return apiResponse.successResponseWithData(response, code, data);
+                                 }
+                             })
+                            
+                        }).catch((err) =>{
+                            return apiResponse.ErrorResponse(response, "PRODUCT0038");
+                            
+                        });
+                       
                     }
 
                 } catch (err) {
@@ -1161,12 +1168,18 @@ class ProductsController {
 
     /**
     * @swagger
-    * /products/search-replacements:
+    * /products/{productId}/search-replacements:
     *   post:
     *     tags:
     *       - ProductsController
     *     summary: Search Product Replacements
     *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
     *       - name: body
     *         in: body
     *         required: true
@@ -1202,7 +1215,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
-                        productModel.SearchProductReplacements(additivesId, function (error: boolean, data: any, code: string) {
+                        productModel.SearchProductReplacements(parseInt(request.params.productId), additivesId, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

@@ -1,4 +1,4 @@
-import { DataTypes, Op } from 'sequelize';
+import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import * as mailer from "../helpers/mailer";
 import apiResponse from '../helpers/apiResponse';
@@ -7,6 +7,8 @@ import functionalityModel from './functionalityModel';
 import additivesModel from './additivesModel';
 import plantsModel from './plantsModel';
 import { JsonWebTokenError } from 'jsonwebtoken';
+import { resolve } from 'path';
+import { reject } from 'lodash';
 
 class productModel {
     private product;
@@ -336,6 +338,17 @@ class productModel {
         plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsAyurvedasModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantAyurvedas' });
         plantsModel.getPlantsAyurvedasModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
 
+        plantsModel.getPlantsExtractionModel().hasMany(this.productAdditiveReplacements, { foreignKey: 'plant_extraction_id', as: 'productAdditiveReplacements' });
+        this.productAdditiveReplacements.belongsTo(plantsModel.getPlantsExtractionModel(),{foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantExtractions' });
+
+        plantsModel.getPlantsExtractionModel().belongsToMany(functionalityModel.getFunctionalitiesModel(), {
+            through: plantsModel.getPlantsFunctionalitiesModel(),
+            uniqueKey: 'product_additive_extraction_replacements_functionalities2',
+            sourceKey: "plant_part_id",
+            foreignKey: 'plant_part_id',
+            otherKey: 'functionality_id',
+        });
+
     }
 
     public async productIsExist(productId: number, callback: Function): Promise<any> {
@@ -578,30 +591,87 @@ class productModel {
         }
     }
 
-    public async getproductDetail(userId: number, productId: number, callback: Function): Promise<any> {
+    public async getproductDetail(productId: number, callback: Function): Promise<any> {
         try {
             let check = false;
+                const replacementData = await this.productAdditiveReplacements.findAll({
+                    where:{
+                        [Op.and]: [{
+                            user_product_id: productId,
+                            status: 1
+                        }]
+                    },
+                    attributes: [["id", "replacement_id"], "user_product_id", "plant_extraction_id", "status"],
+                    include: [
+                        
+                        {
+                            model: plantsModel.getPlantsExtractionModel(),
+                            as: 'plantExtractions',
+                            attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
+                            where: {
+                                status: 1
+                            },
+                            required: false,
+                            include: [
+                                {
+                                    model: plantsModel.getPlantsModel(),
+                                    as: 'plant',
+                                    attributes: [
+                                        ['id', 'plant_id'],
+                                        ['name', 'plant_name']
+                                    ],
+                                    required: false,
+                                    include: [
+                                        {
+                                            model: plantsModel.getPlantsImagesModel(),
+                                            as: 'plantImages',
+                                            attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
+                                            where: {
+                                                status: 1
+                                            },
+                                            required: false
+                                        }
 
-            const tempSQL = this.product.sequelize.dialect.queryGenerator.selectQuery('user_shared_products', {
-                attributes: ['user_product_id'],
+                                    ]
+                                },
+                                {
+                                    model: plantsModel.getPlantsPartsModel(),
+                                    as: 'plantParts',
+                                    attributes: [
+                                        ['name', 'plants_part_name']
+                                    ],
+                                    where: {
+                                        status: 1
+                                    },
+                                    required: false
+                                },
+                                {
+                                    model: plantsModel.getPlantsFormsModel(),
+                                    as: 'plantForms',
+                                    attributes: ['id', 'name', 'status'],
+                                    where: {
+                                        status: 1
+                                    },
+                                    required: false
+                                },
+                                {
+                                    model: functionalityModel.getFunctionalitiesModel(),
+                                    where: {
+                                        status: 1
+                                    },
+                                    attributes: ['id', 'name', 'description', 'status'],
+                                    through: { attributes: [] }
+                                }
+                            ]
+                        }
+                    ],
+                    order: [["plant_extraction_id", "DESC"], ['plantExtractions', 'plant', 'plantImages', 'default', 'DESC']]
+                });
+            
+                let productData = await this.product.findOne({
                 where: {
-                    shared_with: userId,
-                }
-            })
-                .slice(0, -1); // to remove the ';' from the end of the SQL
-
-            let productData = await this.product.findOne({
-                where: {
-                    [Op.and]: [{
                         id: productId,
-                        [Op.or]: {
-                            user_id: userId,
-                            id: {
-                                [Op.in]: this.product.sequelize.literal('(' + tempSQL + ')'),
-                            }
-                        },
                         status: 1
-                    }]
                 },
                 include: [
                     {
@@ -635,11 +705,58 @@ class productModel {
             });
             check = !productData;
             productData = JSON.parse(JSON.stringify(productData));
-
+            productData['replacementData'] = replacementData;
             return callback(check, productData, !check ? "PRODUCT0020" : "PRODUCT0007");
         } catch (error) {
             return callback(true, null, "GEN0004")
         }
+    }
+
+    public checkIfProductExistsToUser(userId: number, productId: number): Promise<any>{
+        return new Promise(async (resolve, reject) => {
+            try {
+                let whereQuery;
+                const sharedProducts = await this.sharedProduct.findAll({
+                    attributes: ['user_product_id'],
+                    where: {
+                        shared_with: userId,
+                    }
+                });
+                if(sharedProducts && sharedProducts.length){
+                    let sharedProductId = sharedProducts.map((product) => {
+                        return product.user_product_id;
+                    });
+                    whereQuery = {
+                        [Op.and]: [{
+                            id: productId,
+                            [Op.or]: {
+                                user_id: userId,
+                                id: {
+                                    [Op.in]: sharedProductId,
+                                }
+                            },
+                            status: 1
+                        }]
+                    }
+                }else{
+                    whereQuery = {
+                            id: productId,
+                            user_id: userId,
+                            status: 1
+                    }
+                }
+                let productData = await this.product.findOne({
+                    attributes: ['id'],
+                    where: whereQuery
+                });
+                if(!productData) reject("Product Not found");
+                resolve(productData);
+            } catch (error) {
+                reject(error);
+            }
+        });
+        
+        
     }
 
     public async findProductAdditivesByProductId(productId: number): Promise<any> {
@@ -982,7 +1099,7 @@ class productModel {
         }
     }
 
-    public async SearchProductReplacements(additivesId: number[], callback: Function): Promise<any> {
+    public async SearchProductReplacements(productId: number, additivesId: number[], callback: Function): Promise<any> {
         try {
             const FindAdditivesPlantsReplacements = await additivesModel.getAdditivesPlantsReplacementsModel().findAndCountAll({
                 where: { additive_id: { [Op.in]: additivesId } },
@@ -1005,6 +1122,13 @@ class productModel {
                         },
                         required: false,
                         include: [
+                            {
+                                model: this.productAdditiveReplacements,
+                                as: 'productAdditiveReplacements',
+                                where: { [Op.and]: [{ user_product_id: productId, status: 1 }] },
+                                required: false,
+                                attributes: ["id", "user_product_id", "plant_extraction_id", "status"]
+                            },
                             {
                                 model: plantsModel.getPlantsModel(),
                                 as: 'plant',
@@ -1084,6 +1208,7 @@ class productModel {
     public async AddProductReplacementToList(productId: number, extractionId: number, callback: Function): Promise<any> {
         try {
             let error = false;
+            let productAdditiveReplacementData: any, data: any;
             const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, status: 1 }] } });
             const findPlantExtraction = await plantsModel.getPlantsExtractionModel().findOne({ where: { [Op.and]: [{ id: extractionId, status: 1 }] } });
             const findDuplicateResult = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ plant_extraction_id: extractionId, status: 1 }] } });
@@ -1094,9 +1219,12 @@ class productModel {
             } else if (findDuplicateResult) {
                 error = true;
             } else {
-                await this.productAdditiveReplacements.create({ user_product_id: productId, plant_extraction_id: extractionId });
+                productAdditiveReplacementData = await this.productAdditiveReplacements.create({ user_product_id: productId, plant_extraction_id: extractionId });
             }
-            return callback(error, null, !findProduct && !findPlantExtraction ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findPlantExtraction ? "PRODUCT0004" : findDuplicateResult ? "PRODUCT0004" : "PRODUCT0033");
+            if (productAdditiveReplacementData) {
+                data = { id: productAdditiveReplacementData.id, user_product_id: productAdditiveReplacementData.user_product_id, plant_extraction_id: productAdditiveReplacementData.plant_extraction_id, status: productAdditiveReplacementData.status };
+            }
+            return callback(error, data, !findProduct && !findPlantExtraction ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findPlantExtraction ? "PRODUCT0004" : findDuplicateResult ? "PRODUCT0004" : "PRODUCT0033");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
