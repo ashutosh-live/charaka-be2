@@ -4,6 +4,8 @@ import * as _ from  'lodash';
 import db from '../helpers/databaseConfig';
 import { Registration, Login, UpdatePassword, UpdateProfile, updateUserStatus } from '../interface/auth';
 import roleModel from './roleModel';
+import * as moment from 'moment';
+
 class UserModel {
 
 	private users;
@@ -171,10 +173,8 @@ class UserModel {
 		});
 
 		this.users.hasOne(this.usersProfiles,{as:'usersProfiles',foreignKey: 'user_id'});
-		this.usersProfiles.belongsTo(this.users,{foreignKey: 'id'});
 
 		this.usersRoles.hasOne(this.roles, { as: 'roles', foreignKey: 'id' , sourceKey: 'role_id' });
-		this.roles.belongsTo(this.usersRoles, {as: 'usersRoles', foreignKey: 'role_id', targetKey: 'role_id' });
 
 	}
 
@@ -475,24 +475,49 @@ class UserModel {
 
 	public async getUserDetail(userId: number, callback: Function): Promise<any> {
 		try {
-			let check = false;
-			
-			let userData = await this.users.findOne({
-				where: { id: userId },
-				attributes: ["id","email",["first_name","firstName"],["last_name","lastName"],"status",[Sequelize.col('users_profiles.phone'), 'phone'],[Sequelize.col('user_profiles.address'), 'address']],
+			let userSet = {};
+			let userData = await this.users.findOne({ 
+				attributes: [
+					'id',
+					'email',
+					'first_name',
+					'last_name',
+					'password',
+					[Sequelize.col('usersProfiles.phone'),'phone'],
+					[Sequelize.col('usersProfiles.address'), 'address'],
+					[Sequelize.col('usersProfiles.avatar'), 'avatar']
+				],
 				include: [{
 					model: this.usersProfiles,
+					as:"usersProfiles",
 					attributes:[],
-					required:true
-				}]
+					required:false
+				}],
+				order:[
+					["id", "DESC"]
+				],				
+				where: { id: userId} 
 			});
 
 			userData = JSON.parse(JSON.stringify(userData));
 			
-			if (userData === null) {
-				check = true;
+			if (userData !== null) {
+				roleModel.findRoleId(userId, function (roleIdList) {
+					userSet = {
+						id: userData.id,
+						email: userData.email,
+						firstName: userData.first_name,
+						lastName: userData.last_name,
+						phone: userData.phone,
+						address: userData.address,
+						avatar: userData.avatar,  //remove after getting user profile image
+						roleIds: roleIdList
+					}
+					return callback(false, userSet,"AUTH0013");
+				});
+			}else{
+				return callback(true, userSet,"GEN0007")
 			}
-			return callback(check, userData,"AUTH0013")
 
 		} catch (error) {
 			console.log(error);
@@ -711,6 +736,27 @@ class UserModel {
 			console.log(error);
 
 			return callback(true, null, "GEN0007")
+		}
+	}
+
+	public async getUserRoleList(callback: Function): Promise<any> {
+		try {
+
+			let rolesData = await this.roles.findAll();
+
+			rolesData = JSON.parse(JSON.stringify(rolesData));
+			if (Object.keys(rolesData).length) {
+				rolesData.forEach(data => {
+					data.createdAt = data.createdAt ? moment(data.createdAt).format("x") : data.createdAt;
+					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("x") : data.updatedAt;
+				})
+			}
+			return callback(false, rolesData)
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
 		}
 	}
 
