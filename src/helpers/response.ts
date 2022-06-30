@@ -181,6 +181,10 @@ const responseCode = {
         code: 'USER0001',
         msg: 'user roles count display successfully'
     },
+    'USER0002': {
+        code: 'USER0002',
+        msg: 'Filters list display Successfully'
+    },
 
     // Plant error code
     'PLANT0001': {

@@ -656,5 +656,63 @@ class UserModel {
 			return callback(true, null, "GEN0004")
 		}
 	}
+
+	public async getUserFilterList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let filterOptionsMap: { [k: string]: any } = {};
+
+				filterOptionsMap.currentStatus = { options: [
+					{
+						value: 0,
+						label: "Inactive"
+					},
+					{
+						value: 1,
+						label: "Active"
+					}
+				] }
+
+			let roles = await this.roles.findAll({
+				attributes: [
+					["id", 'value'],
+					["name", "label"],
+				]
+			});
+
+			roles = JSON.parse(JSON.stringify(roles));
+
+			if (roles !== null) {
+				filterOptionsMap.roles = { options: roles }
+			}
+
+			let lastUpdatedBy = await this.users.findAll({
+				attributes: [
+					[Sequelize.fn('DISTINCT', Sequelize.col('id')), 'value'],				
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "label"],
+				],
+				where:{
+					updated_by:{
+					  [Op.not]: null
+					} 
+				}
+			});
+
+			lastUpdatedBy = JSON.parse(JSON.stringify(lastUpdatedBy));
+
+			if (lastUpdatedBy !== null) {
+				filterOptionsMap.lastUpdatedBy = { options: lastUpdatedBy }
+			}
+
+
+			return callback(check, { filterOptionsMap }, "USER0002")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "GEN0007")
+		}
+	}
+
 }
 export default new UserModel();

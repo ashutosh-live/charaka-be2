@@ -62,6 +62,51 @@ class userManagementController {
             }];
     }
 
+    /**
+     * @swagger
+     * /users/filters-list:
+     *   get:
+     *     tags:
+     *       - UserManagementController
+     *     summary: Get filters list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get filters list
+     *     responses:
+     *       200:
+     *         description: Filters list display Successfully.
+     * 
+     */
+
+    public getUserFilterList(): any {
+      return [
+          authenticateJWT,
+          async (request: Request, response: Response) => {
+              try {
+                  const errors = validationResult(request);
+                  if (!errors.isEmpty()) {
+                      // Display sanitized values/errors messages.
+                      return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                  } else {
+
+                      userModel.getUserFilterList(function (error, data, code) {
+                          if (error) {
+                              return apiResponse.ErrorResponse(response, code);
+                          } else {
+                              return apiResponse.successResponseWithData(response, code, data);
+                          }
+                      })
+                  }
+
+              } catch (err) {
+                  return apiResponse.ErrorResponse(response, "GEN0004");
+              }
+          }
+      ]
+  }
 
 
 }

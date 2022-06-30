@@ -18,6 +18,7 @@ class userManagement {
     public route(): any {
 
         this.router.get("/get-roles-count",this.userManagementController.getUserRoleCount());
+        this.router.get("/filters-list",this.userManagementController.getUserFilterList());
 
         return this.router;
     }
