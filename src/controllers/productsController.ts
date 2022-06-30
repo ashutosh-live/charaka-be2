@@ -1167,12 +1167,18 @@ class ProductsController {
 
     /**
     * @swagger
-    * /products/search-replacements:
+    * /products/{productId}/search-replacements:
     *   post:
     *     tags:
     *       - ProductsController
     *     summary: Search Product Replacements
     *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
     *       - name: body
     *         in: body
     *         required: true
@@ -1208,7 +1214,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
-                        productModel.SearchProductReplacements(additivesId, function (error: boolean, data: any, code: string) {
+                        productModel.SearchProductReplacements(parseInt(request.params.productId), additivesId, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

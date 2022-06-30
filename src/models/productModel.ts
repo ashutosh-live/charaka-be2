@@ -240,6 +240,7 @@ class productModel {
         plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsAyurvedasModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantAyurvedas' });
         plantsModel.getPlantsAyurvedasModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
 
+        plantsModel.getPlantsExtractionModel().hasMany(this.productAdditiveReplacements, { foreignKey: 'id' });
         this.productAdditiveReplacements.belongsTo(plantsModel.getPlantsExtractionModel(),{foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantExtractions' });
 
         plantsModel.getPlantsExtractionModel().belongsToMany(functionalityModel.getFunctionalitiesModel(), {
@@ -481,7 +482,7 @@ class productModel {
                             status: 1
                         }]
                     },
-                    attributes: [],
+                    attributes: [["id", "replacement_id"], "user_product_id", "plant_extraction_id", "status"],
                     include: [
                         
                         {
@@ -979,7 +980,7 @@ class productModel {
         }
     }
 
-    public async SearchProductReplacements(additivesId: number[], callback: Function): Promise<any> {
+    public async SearchProductReplacements(productId: number, additivesId: number[], callback: Function): Promise<any> {
         try {
             const FindAdditivesPlantsReplacements = await additivesModel.getAdditivesPlantsReplacementsModel().findAndCountAll({
                 where: { additive_id: { [Op.in]: additivesId } },
@@ -1002,6 +1003,12 @@ class productModel {
                         },
                         required: false,
                         include: [
+                            {
+                                model: this.productAdditiveReplacements,
+                                where: { [Op.and]: [{ user_product_id: productId, status: 1 }] },
+                                required: false,
+                                attributes: ["id", "user_product_id", "plant_extraction_id", "status"]
+                            },
                             {
                                 model: plantsModel.getPlantsModel(),
                                 as: 'plant',
@@ -1072,6 +1079,7 @@ class productModel {
                 distinct: true,
                 order: [["plant_extraction_id", "DESC"], ['plantExtractions', 'plant', 'plantImages', 'default', 'DESC']]
             });
+            // const ReplacementId = this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ user_product_id: productId, status: 1 }] } })
             return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032")
         } catch (error) {
             return callback(true, null, "GEN0004");
@@ -1081,6 +1089,7 @@ class productModel {
     public async AddProductReplacementToList(productId: number, extractionId: number, callback: Function): Promise<any> {
         try {
             let error = false;
+            let productAdditiveReplacementData: any;
             const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, status: 1 }] } });
             const findPlantExtraction = await plantsModel.getPlantsExtractionModel().findOne({ where: { [Op.and]: [{ id: extractionId, status: 1 }] } });
             const findDuplicateResult = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ plant_extraction_id: extractionId, status: 1 }] } });
@@ -1091,9 +1100,9 @@ class productModel {
             } else if (findDuplicateResult) {
                 error = true;
             } else {
-                await this.productAdditiveReplacements.create({ user_product_id: productId, plant_extraction_id: extractionId });
+                productAdditiveReplacementData = await this.productAdditiveReplacements.create({ user_product_id: productId, plant_extraction_id: extractionId });
             }
-            return callback(error, null, !findProduct && !findPlantExtraction ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findPlantExtraction ? "PRODUCT0004" : findDuplicateResult ? "PRODUCT0004" : "PRODUCT0033");
+            return callback(error, { id: productAdditiveReplacementData.id, user_product_id: productAdditiveReplacementData.user_product_id, plant_extraction_id: productAdditiveReplacementData.plant_extraction_id, status: productAdditiveReplacementData.status }, !findProduct && !findPlantExtraction ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findPlantExtraction ? "PRODUCT0004" : findDuplicateResult ? "PRODUCT0004" : "PRODUCT0033");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
