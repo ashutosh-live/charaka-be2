@@ -1043,12 +1043,16 @@ class productModel {
                         {
                             model: userModel.getUserModel(),
                             as: 'product_users',
-                            required: false,
+                            where: {
+                                status: 1
+                            },
+                            required: true,
                             attributes: [
                                 ["id", "id"],
                                 ["email", "email"],
                                 ["first_name", "first_name"],
-                                ["last_name", "last_name"]
+                                ["last_name", "last_name"],
+                                "status"
                             ]
                         },
                         {
