@@ -687,7 +687,7 @@ class UserModel {
 			let check = false;
 			let filterOptionsMap: { [k: string]: any } = {};
 
-				filterOptionsMap.currentStatus = { options: [
+				filterOptionsMap.status = { options: [
 					{
 						value: 0,
 						label: "Inactive"
@@ -708,7 +708,7 @@ class UserModel {
 			roles = JSON.parse(JSON.stringify(roles));
 
 			if (roles !== null) {
-				filterOptionsMap.roles = { options: roles }
+				filterOptionsMap.role = { options: roles }
 			}
 
 			let lastUpdatedBy = await this.users.findAll({
