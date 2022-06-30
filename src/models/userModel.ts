@@ -8,6 +8,8 @@ class UserModel {
 
 	private users;
 	private usersProfiles;
+	private usersRoles;
+	private roles;
 
 	constructor() {
 		this.users = db.define("users", {
@@ -37,6 +39,72 @@ class UserModel {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.usersRoles = db.define("users_roles", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			user_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			role_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false
+		});
+
+		this.roles = db.define("roles", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING
+			},
+			status: {
+				type: DataTypes.INTEGER
 			},
 			created_at: {
 				type: DataTypes.DATE,
@@ -104,6 +172,10 @@ class UserModel {
 
 		this.users.hasOne(this.usersProfiles,{as:'usersProfiles',foreignKey: 'user_id'});
 		this.usersProfiles.belongsTo(this.users,{foreignKey: 'id'});
+
+		this.usersRoles.hasOne(this.roles, { as: 'roles', foreignKey: 'id' , sourceKey: 'role_id' });
+		this.roles.belongsTo(this.usersRoles, {as: 'usersRoles', foreignKey: 'role_id', targetKey: 'role_id' });
+
 	}
 
 	public getUserModel() {
@@ -549,6 +621,98 @@ class UserModel {
 		}
 	}
 
-			
+
+	public async getUserRoleCount(callback: Function): Promise<any> {
+		try {
+
+			let usersRolesCount = await this.usersRoles.findAll({
+				attributes: [
+					['role_id', 'roleId'],
+					[Sequelize.col('roles.name'), 'roleName'],
+					[Sequelize.fn("COUNT", "users_roles.id"), "count"]
+				],
+				include: [{
+					model: this.roles,
+					as: "roles",
+					attributes: [],
+					required: true
+				}],
+				group: ['users_roles.role_id']
+			});
+			const totalCount = await this.usersRoles.count();
+
+
+			usersRolesCount = JSON.parse(JSON.stringify(usersRolesCount));
+
+			usersRolesCount.forEach(data => {
+				data.percentage = ((data.count / totalCount) * 100).toFixed(2);
+			});
+
+			return callback(false, usersRolesCount, "USER0001")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "GEN0004")
+		}
+	}
+
+	public async getUserFilterList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let filterOptionsMap: { [k: string]: any } = {};
+
+				filterOptionsMap.currentStatus = { options: [
+					{
+						value: 0,
+						label: "Inactive"
+					},
+					{
+						value: 1,
+						label: "Active"
+					}
+				] }
+
+			let roles = await this.roles.findAll({
+				attributes: [
+					["id", 'value'],
+					["name", "label"],
+				]
+			});
+
+			roles = JSON.parse(JSON.stringify(roles));
+
+			if (roles !== null) {
+				filterOptionsMap.roles = { options: roles }
+			}
+
+			let lastUpdatedBy = await this.users.findAll({
+				attributes: [
+					[Sequelize.fn('DISTINCT', Sequelize.col('id')), 'value'],				
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "label"],
+				],
+				where:{
+					updated_by:{
+					  [Op.not]: null
+					} 
+				}
+			});
+
+			lastUpdatedBy = JSON.parse(JSON.stringify(lastUpdatedBy));
+
+			if (lastUpdatedBy !== null) {
+				filterOptionsMap.lastUpdatedBy = { options: lastUpdatedBy }
+			}
+
+
+			return callback(check, { filterOptionsMap }, "USER0002")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "GEN0007")
+		}
+	}
+
 }
 export default new UserModel();
