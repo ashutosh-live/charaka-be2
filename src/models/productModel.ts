@@ -1019,30 +1019,40 @@ class productModel {
         }
     }
 
-    public async getSharedProductsList(user_id: number, callback: Function): Promise<any> {
+    public async getSharedProductsList(user_id: number, keyword: string, page: number, size: number, callback: Function): Promise<any> {
         try {
-            let sharedProductsData = await this.sharedProduct.findAll({
+            let check = false;
+            const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+            const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
+            const queryCheck = {
                 where: {
                     [Op.and]: [{
                         shared_with: user_id,
-                        status: 1
+                        status: 1,
                     }]
                 },
                 include: [{
                     model: this.product,
                     as: 'userProducts',
-                    where: { status: 1 },
-                    required: false,
+                    where: {
+                        status: 1,
+                        ...(keyword ? {product_name: {[Op.like]: `%${keyword}%`}} : {})
+                    },
+                    required: true,
                     include: [
                         {
                             model: userModel.getUserModel(),
                             as: 'product_users',
-                            required: false,
+                            where: {
+                                status: 1
+                            },
+                            required: true,
                             attributes: [
                                 ["id", "id"],
                                 ["email", "email"],
                                 ["first_name", "first_name"],
-                                ["last_name", "last_name"]
+                                ["last_name", "last_name"],
+                                "status"
                             ]
                         },
                         {
@@ -1054,17 +1064,24 @@ class productModel {
                             }
                         }]
                 }],
+                distinct: true,
                 order: [
                     ["id", "DESC"],
                     ['userProducts', 'product_photos', 'default_image', 'DESC']
-                ]
-            });
+                ],
+                limit, offset
+            };
+            let sharedProductsData = await this.sharedProduct.findAndCountAll(queryCheck);
             sharedProductsData = JSON.parse(JSON.stringify(sharedProductsData));
-            return callback(false, sharedProductsData, "PRODUCT0028")
+            if (sharedProductsData === null) {
+                check = true;
+            }
+            return callback(check, sharedProductsData, "PRODUCT0028")
         } catch (e) {
             return callback(true, null, "GEN0004");
         }
     }
+
 
     public async getEmailsProductAlreadyShareWithList(productId: number, callback: Function): Promise<any> {
         try {
