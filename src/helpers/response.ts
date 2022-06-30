@@ -46,6 +46,10 @@ const responseCode = {
         code: 'GEN0010',
         msg: 'Error Occurred While Uploading Image'
     },
+    'GEN0011': {
+        code: 'GEN0011',
+        msg: 'Activity log display Successfully'
+    },
 
 
     // validation error code
@@ -87,7 +91,11 @@ const responseCode = {
     },
     'VAL0010': {
         code: 'VAL0010',
-        msg: 'Current password and new password should not be same.'
+        msg: 'Current password & New password should not be same.'
+    },
+    'VAL0011': {
+        code: 'VAL0011',
+        msg: 'Invalid Product Additive Replacement'
     },
 
 
@@ -167,6 +175,15 @@ const responseCode = {
     'AUTH0019': {
         code: 'AUTH0019',
         msg: 'Email sent successfully'
+    },
+
+    'USER0001': {
+        code: 'USER0001',
+        msg: 'user roles count display successfully'
+    },
+    'USER0002': {
+        code: 'USER0002',
+        msg: 'Filters list display Successfully'
     },
 
     // Plant error code
@@ -531,7 +548,7 @@ const responseCode = {
     },
     'ADTIVE0035': {
         code: 'ADTIVE0035',
-        msg: 'Additives synonims save Successfully'
+        msg: 'Additives synonym saved Successfully'
     },
     'ADTIVE0036': {
         code: 'ADTIVE0036',
@@ -539,11 +556,11 @@ const responseCode = {
     },
     'ADTIVE0037': {
         code: 'ADTIVE0037',
-        msg: 'Additives synonims updated Successfully'
+        msg: 'Additives synonym updated Successfully'
     },
     'ADTIVE0038': {
         code: 'ADTIVE0038',
-        msg: 'Additives synonims deleted Successfully'
+        msg: 'Additives synonym deleted Successfully'
     },
     'ADTIVE0039': {
         code: 'ADTIVE0039',
@@ -551,7 +568,7 @@ const responseCode = {
     },
     'ADTIVE0040': {
         code: 'ADTIVE0040',
-        msg: 'Additives synonims List display Successfully'
+        msg: 'Additives synonyms List display Successfully'
     },
     'ADTIVE0041': {
         code: 'ADTIVE0041',
@@ -563,7 +580,7 @@ const responseCode = {
     },
     'ADTIVE0043': {
         code: 'ADTIVE0043',
-        msg: 'Additive status updated completed'
+        msg: 'Additive Status Updated Successfully'
     },
     'ADTIVE0044': {
         code: 'ADTIVE0044',
@@ -572,6 +589,10 @@ const responseCode = {
     'ADTIVE0045': {
         code: 'ADTIVE0045',
         msg: 'Additives replacement list display Successfully'
+    },
+    'ADTIVE0046': {
+        code: 'ADTIVE0046',
+        msg: 'Replacement already exist.'
     },
 
 
@@ -604,6 +625,18 @@ const responseCode = {
     'PRODUCT0003': {
         code: 'PRODUCT0003',
         msg: 'You already have product with this name, please choose different one'
+    },
+    'PRODUCT0004': {
+        code: 'PRODUCT0004',
+        msg: 'Invalid extraction id'
+    },
+    'PRODUCT0005': {
+        code: 'PRODUCT0005',
+        msg: 'Invalid product id and extraction id'
+    },
+    'PRODUCT0006': {
+        code: 'PRODUCT0006',
+        msg: 'Already created.'
     },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
@@ -704,15 +737,43 @@ const responseCode = {
     'PRODUCT0031': {
         code: 'PRODUCT0031',
         msg: 'Popular products list displayed successfully'
+    },
+    'PRODUCT0032': {
+        code: 'PRODUCT0032',
+        msg: 'Product replacements searched Successfully.'
+    },
+    'PRODUCT0033': {
+        code: 'PRODUCT0033',
+        msg: 'Product Additive replacement added successfully'
+    },
+    'PRODUCT0034': {
+        code: 'PRODUCT0034',
+        msg: 'Product additive replacement deleted successfully'
+    },
+    'PRODUCT0035': {
+        code: 'PRODUCT0035',
+        msg: 'Invalid product id and product additive replacement id'
+    },
+    'PRODUCT0036': {
+        code: 'PRODUCT0036',
+        msg: 'Product additive replacement log added successfully'
+    },
+    'PRODUCT0037': {
+        code: 'PRODUCT0037',
+        msg: 'Invalid product additive replacement id.'
+    },
+    'PRODUCT0038': {
+        code: 'PRODUCT0038',
+        msg: 'Product Not Found'
     }
-};
+}
 
 // add below code for maintain response message formatting
 let unFormatSet = ["AUTH0017"]
 
 
 for (let index in responseCode) {
-    if(!unFormatSet.includes(index))
+    if (!unFormatSet.includes(index))
         responseCode[index].msg = utility.titleCase(responseCode[index].msg);
 }
 

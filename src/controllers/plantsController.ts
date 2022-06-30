@@ -249,7 +249,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let userId = request.headers.userId || 0;
-                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId), userId, function (error: boolean, code: any) {
+                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId), userId, request,function (error: boolean, code: any) {
 
                             if (!error) {
                                 return apiResponse.successResponse(response,code);
@@ -506,20 +506,20 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/assinged-from-list:
+     * /plants/assigned-from-list:
      *   get:
      *     tags:
      *       - PlantsController
-     *     summary: Get assinged from list
+     *     summary: Get assigned from list
      *     parameters:
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get assinged from list
+     *         description: Get assigned from list
      *     responses:
      *       200:
-     *         description: Assinged from list display Successfully.
+     *         description: assigned from list display Successfully.
      * 
      */
 
@@ -552,20 +552,20 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/assinged-to-list:
+     * /plants/assigned-to-list:
      *   get:
      *     tags:
      *       - PlantsController
-     *     summary: Get assinged to list
+     *     summary: Get assigned to list
      *     parameters:
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get assinged to list
+     *         description: Get assigned to list
      *     responses:
      *       200:
-     *         description: Assinged to list display Successfully.
+     *         description: assigned to list display Successfully.
      * 
      */
 
@@ -632,6 +632,69 @@ class PlantsController {
                             } else {
                                 return apiResponse.successResponseWithData(response, code, data);
                             }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /plants/get-activity-log/{plantId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get activity log
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get activity log
+     *     responses:
+     *       200:
+     *         description: Activity log display Successfully.
+     * 
+     */
+
+    public getActivityLog(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getActivityLog(parseInt(request.params.plantId),request,function (error, data) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "GEN0011", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+
                         })
                     }
 
@@ -1396,15 +1459,15 @@ class PlantsController {
 
                         let functionalitiesData = {
                             plantFunctionalitiesId: request.params.plantFunctionalitiesId,
-                            plantId:request.body.plantId ? request.body.plantId : null,
-                            plantPartId:request.body.plantPart ? request.body.plantPart : null,
-                            functionalityId:request.body.functionality ? request.body.functionality : null,
-                            explanation:request.body.explanation? request.body.explanation: null,
-                            bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
-                            comment:request.body.comment? request.body.comment: null,
-                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
-                            sourceId:request.body.source? request.body.source: null,
-                            sourceLink:request.body.sourceLink? request.body.sourceLink: null,
+                            plantId :request.body.plantId !== null ? request.body.plantId : null,
+                            plantPartId:request.body.plantPart !== null  ? request.body.plantPart : null,
+                            functionalityId:request.body.functionality !== null  ? request.body.functionality : null,
+                            explanation:request.body.explanation !== null ? request.body.explanation: null,
+                            bioActiveCompounds:request.body.bioActiveCompounds !== null ? request.body.bioActiveCompounds: null,
+                            comment:request.body.comment !== null ? request.body.comment: null,
+                            edibleParts:request.body.edibleParts !== null ? request.body.edibleParts: null,
+                            sourceId:request.body.source !== null ? request.body.source: null,
+                            sourceLink:request.body.sourceLink !== null ? request.body.sourceLink: null,
                             updatedBy: request.headers.userId  || 0
                         } 
                         

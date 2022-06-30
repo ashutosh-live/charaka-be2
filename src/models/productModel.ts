@@ -1,17 +1,24 @@
-import { DataTypes, Op } from 'sequelize';
+import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import * as mailer from "../helpers/mailer";
 import apiResponse from '../helpers/apiResponse';
 import userModel from './userModel';
 import functionalityModel from './functionalityModel';
 import additivesModel from './additivesModel';
+import plantsModel from './plantsModel';
 import { JsonWebTokenError } from 'jsonwebtoken';
+import { resolve } from 'path';
+import { reject } from 'lodash';
 
 class productModel {
     private product;
     private productPhoto;
     private productAdditives;
     private sharedProduct;
+    private productAdditiveReplacements;
+    private productReplacementLogs;
+    private productReplacementLogsFiles;
+    private productReplacementLogsTags;
 
     constructor() {
         this.product = db.define("user_product", {
@@ -43,7 +50,7 @@ class productModel {
             },
             completed_at: {
                 type: DataTypes.DATE,
-                allowNull : true
+                allowNull: true
             },
             label_image_path: {
                 type: DataTypes.STRING
@@ -153,6 +160,133 @@ class productModel {
             timestamps: false
         });
 
+        this.productAdditiveReplacements = db.define("user_product_additive_replacements", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            plant_extraction_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            }
+        }, {
+            timestamps: false
+        });
+
+        this.productReplacementLogs = db.define("user_product_replacement_logs", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_id: {
+                type: DataTypes.INTEGER
+            },
+            user_product_additive_replacement_id: {
+                type: DataTypes.INTEGER
+            },
+            comment: {
+                type: DataTypes.TEXT
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            }
+        }, {
+            timestamps: false
+        });
+
+        this.productReplacementLogsFiles = db.define("user_product_replacement_log_files", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_replacement_log_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            file: {
+                type: DataTypes.STRING
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            }
+        }, {
+            timestamps: false
+        });
+
+        this.productReplacementLogsTags = db.define("user_product_replacement_log_tags", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_replacement_log_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            tag: {
+                type: DataTypes.STRING
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            }
+        }, {
+            timestamps: false
+        });
+
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
 
@@ -175,26 +309,87 @@ class productModel {
         this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id', as: 'userProducts' });
         this.sharedProduct.belongsTo(userModel.getUserModel(), { foreignKey: 'shared_with' });
 
+        additivesModel.getAdditivesPlantsReplacementsModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_extraction_id', as: 'plantExtractions' });
+
+        plantsModel.getPlantsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_id' });
+        plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsModel(), { foreignKey: 'plant_id', as: 'plant' });
+
+        additivesModel.getAdditivesPlantsReplacementsModel().belongsTo(functionalityModel.getFunctionalitiesModel(), { foreignKey: 'plant_functionality_id', as: 'plantFunctionalities' });
+
+
+        plantsModel.getPlantsPartsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_part_id' });
+        plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsPartsModel(), { foreignKey: 'plant_part_id', as: 'plantParts' });
+
+        plantsModel.getPlantsModel().hasMany(plantsModel.getPlantsImagesModel(), { foreignKey: 'plant_id', as: 'plantImages' });
+        plantsModel.getPlantsImagesModel().belongsTo(plantsModel.getPlantsModel(), { foreignKey: 'id' });
+
+        plantsModel.getPlantsFormsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id', });
+        plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsFormsModel(), { foreignKey: 'form_id', as: 'plantForms' });
+
+        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsNutrionalModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantNutrionalProperties' });
+        plantsModel.getPlantsNutrionalModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
+
+        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsPhysicoModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantPhysicochemicalProperties' });
+        plantsModel.getPlantsPhysicoModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
+
+        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsOrganolepticModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantOrganolepticSensoryProperties' });
+        plantsModel.getPlantsOrganolepticModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
+
+        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsAyurvedasModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantAyurvedas' });
+        plantsModel.getPlantsAyurvedasModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
+
+        plantsModel.getPlantsExtractionModel().hasMany(this.productAdditiveReplacements, { foreignKey: 'plant_extraction_id', as: 'productAdditiveReplacements' });
+        this.productAdditiveReplacements.belongsTo(plantsModel.getPlantsExtractionModel(),{foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantExtractions' });
+
+        plantsModel.getPlantsExtractionModel().belongsToMany(functionalityModel.getFunctionalitiesModel(), {
+            through: plantsModel.getPlantsFunctionalitiesModel(),
+            uniqueKey: 'product_additive_extraction_replacements_functionalities2',
+            sourceKey: "plant_part_id",
+            foreignKey: 'plant_part_id',
+            otherKey: 'functionality_id',
+        });
+
     }
 
     public async productIsExist(productId: number, callback: Function): Promise<any> {
-		try {
-			let check = false;
+        try {
+            let check = false;
 
-			let productData = await this.product.findOne({
-				where: { id: productId }
-			})
-			
-			if (productData === null) {
-				check = true;
-			}
-			return callback(check, null)
+            let productData = await this.product.findOne({
+                where: { id: productId, status: 1 }
+            })
 
-		} catch (error) {
-			
-			return callback(true, error)
-		}
-	}
+            if (productData === null) {
+                check = true;
+            }
+            return callback(check, null)
+
+        } catch (error) {
+
+            return callback(true, error)
+        }
+    }
+
+    public async productReplacementIsExist(productReplacementId: number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+
+            let replacementData = await this.productAdditiveReplacements.findOne({
+                where: {
+                    id: productReplacementId,
+                    status: 1
+                }
+            })
+            if (replacementData === null) {
+                check = true;
+            }
+            return callback(check, null)
+
+        } catch (error) {
+
+            return callback(true, error)
+        }
+    }
 
 
     public async addProduct(product: any, callback: Function) {
@@ -239,9 +434,9 @@ class productModel {
             const deleteWhereObj = {
                 user_product_id: productId,
                 status: 1
-                
+
             }
-            if(imageIds.length) {
+            if (imageIds.length) {
                 deleteWhereObj['id'] = imageIds;
             }
             const deleteImageResult = await this.productPhoto.update({ status: 0 }, {
@@ -288,18 +483,18 @@ class productModel {
                         status: 1
                     }]
                 },
-                    include: [{
-                        model: this.productPhoto,
-                        as: "product_photos",
-                        where: { status: 1 },
-                        required: false
-                    }],
-                    distinct: true,
-                    order: [
-                        ["id", "DESC"],
-                        ['product_photos', 'default_image', 'DESC']
-                    ],
-                    limit, offset
+                include: [{
+                    model: this.productPhoto,
+                    as: "product_photos",
+                    where: { status: 1 },
+                    required: false
+                }],
+                distinct: true,
+                order: [
+                    ["id", "DESC"],
+                    ['product_photos', 'default_image', 'DESC']
+                ],
+                limit, offset
             };
             let productsData = await this.product.findAndCountAll(queryCheck);
             productsData = JSON.parse(JSON.stringify(productsData));
@@ -352,7 +547,7 @@ class productModel {
                     }]
                 }
             })
-            if (!findProduct){
+            if (!findProduct) {
                 let error = false;
                 let productObj: { [k: string]: any } = {
                     updated_at: product.updatedAt,
@@ -382,7 +577,7 @@ class productModel {
                         }]
                     }
                 });
-                if(updateProduct.includes(1)){
+                if (updateProduct.includes(1)) {
                     return callback(false, productObj, "PRODUCT0018");
                 } else {
                     return callback(true, null, "GEN0004");
@@ -396,12 +591,88 @@ class productModel {
         }
     }
 
-    public async getproductDetail(user_id: number, productId: number, callback: Function): Promise<any> {
+    public async getproductDetail(productId: number, callback: Function): Promise<any> {
         try {
             let check = false;
+                const replacementData = await this.productAdditiveReplacements.findAll({
+                    where:{
+                        [Op.and]: [{
+                            user_product_id: productId,
+                            status: 1
+                        }]
+                    },
+                    attributes: [["id", "replacement_id"], "user_product_id", "plant_extraction_id", "status"],
+                    include: [
+                        
+                        {
+                            model: plantsModel.getPlantsExtractionModel(),
+                            as: 'plantExtractions',
+                            attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
+                            where: {
+                                status: 1
+                            },
+                            required: false,
+                            include: [
+                                {
+                                    model: plantsModel.getPlantsModel(),
+                                    as: 'plant',
+                                    attributes: [
+                                        ['id', 'plant_id'],
+                                        ['name', 'plant_name']
+                                    ],
+                                    required: false,
+                                    include: [
+                                        {
+                                            model: plantsModel.getPlantsImagesModel(),
+                                            as: 'plantImages',
+                                            attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
+                                            where: {
+                                                status: 1
+                                            },
+                                            required: false
+                                        }
 
-            let productData = await this.product.findOne({
-                where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
+                                    ]
+                                },
+                                {
+                                    model: plantsModel.getPlantsPartsModel(),
+                                    as: 'plantParts',
+                                    attributes: [
+                                        ['name', 'plants_part_name']
+                                    ],
+                                    where: {
+                                        status: 1
+                                    },
+                                    required: false
+                                },
+                                {
+                                    model: plantsModel.getPlantsFormsModel(),
+                                    as: 'plantForms',
+                                    attributes: ['id', 'name', 'status'],
+                                    where: {
+                                        status: 1
+                                    },
+                                    required: false
+                                },
+                                {
+                                    model: functionalityModel.getFunctionalitiesModel(),
+                                    where: {
+                                        status: 1
+                                    },
+                                    attributes: ['id', 'name', 'description', 'status'],
+                                    through: { attributes: [] }
+                                }
+                            ]
+                        }
+                    ],
+                    order: [["plant_extraction_id", "DESC"], ['plantExtractions', 'plant', 'plantImages', 'default', 'DESC']]
+                });
+            
+                let productData = await this.product.findOne({
+                where: {
+                        id: productId,
+                        status: 1
+                },
                 include: [
                     {
                         model: this.productAdditives,
@@ -430,15 +701,62 @@ class productModel {
                         }
                     }
                 ],
-                order: [['product_photos', 'default_image', 'DESC']]
+                order: [['product_photos', 'default_image', 'DESC'], ["product_additives", "id", "DESC"]]
             });
             check = !productData;
             productData = JSON.parse(JSON.stringify(productData));
-
+            productData['replacementData'] = replacementData;
             return callback(check, productData, !check ? "PRODUCT0020" : "PRODUCT0007");
         } catch (error) {
             return callback(true, null, "GEN0004")
         }
+    }
+
+    public checkIfProductExistsToUser(userId: number, productId: number): Promise<any>{
+        return new Promise(async (resolve, reject) => {
+            try {
+                let whereQuery;
+                const sharedProducts = await this.sharedProduct.findAll({
+                    attributes: ['user_product_id'],
+                    where: {
+                        shared_with: userId,
+                    }
+                });
+                if(sharedProducts && sharedProducts.length){
+                    let sharedProductId = sharedProducts.map((product) => {
+                        return product.user_product_id;
+                    });
+                    whereQuery = {
+                        [Op.and]: [{
+                            id: productId,
+                            [Op.or]: {
+                                user_id: userId,
+                                id: {
+                                    [Op.in]: sharedProductId,
+                                }
+                            },
+                            status: 1
+                        }]
+                    }
+                }else{
+                    whereQuery = {
+                            id: productId,
+                            user_id: userId,
+                            status: 1
+                    }
+                }
+                let productData = await this.product.findOne({
+                    attributes: ['id'],
+                    where: whereQuery
+                });
+                if(!productData) reject("Product Not found");
+                resolve(productData);
+            } catch (error) {
+                reject(error);
+            }
+        });
+        
+        
     }
 
     public async findProductAdditivesByProductId(productId: number): Promise<any> {
@@ -547,13 +865,12 @@ class productModel {
                     additive_id: obj.dataValues.id,
                     status: 1
                 }));
-                let FilterNotExistInDatabse = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value)).map((additive_name: any) => ({
+                let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter((value: any) => !filterExistedNames.includes(value.toLowerCase())).map((additive_name: any) => ({
                     user_product_id: productId,
                     additive_name,
                     additive_id: null,
                     status: 1
                 }));
-
                 let InsertBulkNotSearchedProductAdditives: any = [...FilterExistInDatabse, ...FilterNotExistInDatabse];
                 await this.productAdditives.bulkCreate(InsertBulkNotSearchedProductAdditives);
                 const SearchedProductAdditivesFromAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterExistedNames);
@@ -618,8 +935,8 @@ class productModel {
             const defaultImageResult = await this.productPhoto.update({ default_image: true }, {
                 where: {
                     [Op.and]: [{
-                    id: imageId,
-                    user_product_id: productId,
+                        id: imageId,
+                        user_product_id: productId,
                         status: 1
                     }]
                 }
@@ -795,29 +1112,286 @@ class productModel {
         }
     }
 
-    public async getPopularProductsList(productIds: Array<number>, callback: Function) {
+    public async SearchProductReplacements(productId: number, additivesId: number[], callback: Function): Promise<any> {
         try {
-                let popularProductsData = await this.product.findAll({
-                    where: {
-                        id: productIds,
-                        status: 1
+            const FindAdditivesPlantsReplacements = await additivesModel.getAdditivesPlantsReplacementsModel().findAndCountAll({
+                where: { additive_id: { [Op.in]: additivesId } },
+                attributes: [],
+                include: [
+                    {
+                        model: functionalityModel.getFunctionalitiesModel(),
+                        as: 'plantFunctionalities',
+                        attributes: [
+                            ['name', 'plant_functionality']
+                        ],
+                        required: false
                     },
-                    include: [{
-                        model: this.productPhoto,
-                        as: 'product_photos',
-                        required: false,
+                    {
+                        model: plantsModel.getPlantsExtractionModel(),
+                        as: 'plantExtractions',
+                        attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
                         where: {
                             status: 1
-                        }
-                    }],
-                    order: [["id", "DESC"], ['product_photos', 'default_image', 'DESC']]
-                });
-                popularProductsData = JSON.parse(JSON.stringify(popularProductsData));
-                return callback(false, popularProductsData, "PRODUCT0031")
-            } catch (e) {
-                return callback(true, null, "GEN0004");
-            }
+                        },
+                        required: false,
+                        include: [
+                            {
+                                model: this.productAdditiveReplacements,
+                                as: 'productAdditiveReplacements',
+                                where: { [Op.and]: [{ user_product_id: productId, status: 1 }] },
+                                required: false,
+                                attributes: ["id", "user_product_id", "plant_extraction_id", "status"]
+                            },
+                            {
+                                model: plantsModel.getPlantsModel(),
+                                as: 'plant',
+                                attributes: [
+                                    ['id', 'plant_id'],
+                                    ['name', 'plant_name']
+                                ],
+                                required: false,
+                                include: [
+                                    {
+                                        model: plantsModel.getPlantsImagesModel(),
+                                        as: 'plantImages',
+                                        attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
+                                        where: {
+                                            status: 1
+                                        },
+                                        required: false
+                                    }
+                                ]
+                            },
+                            {
+                                model: plantsModel.getPlantsPartsModel(),
+                                as: 'plantParts',
+                                attributes: [
+                                    ['name', 'plants_part_name']
+                                ],
+                                where: {
+                                    status: 1
+                                },
+                                required: false
+                            },
+                            {
+                                model: plantsModel.getPlantsFormsModel(),
+                                as: 'plantForms',
+                                attributes: ['id', 'name', 'status'],
+                                where: {
+                                    status: 1
+                                },
+                                required: false
+                            },
+                            {
+                                model: plantsModel.getPlantsAyurvedasModel(),
+                                as: 'plantAyurvedas',
+                                attributes: ['id', 'plant_id', 'plant_extraction_id', 'rasa', 'guna', 'dosha', 'panchabuta', 'temperature', 'created_at', 'updated_at'],
+                                required: false
+                            },
+                            {
+                                model: plantsModel.getPlantsNutrionalModel(),
+                                as: 'plantNutrionalProperties',
+                                attributes: ['calories', 'proteins', 'net_carbohydrates', 'free_sugars', 'sodium', 'total_fats', 'saturated_fats', 'mono_insaturated_fats', 'poly_insaturated_fats', 'trans_fats', 'cholesterol', 'total_fiber', 'soluble_fiber', 'insoluble_fiber', 'vitamins', 'minerals'],
+                                required: false
+                            },
+                            {
+                                model: plantsModel.getPlantsPhysicoModel(),
+                                as: 'plantPhysicochemicalProperties',
+                                attributes: ['melting_freezing_point', 'boiling_point', 'pka', 'ph_maximum_concentration', 'ec', 'moisture', 'coefficent_of_expansion', 'porosity', 'density', 'flammability', 'thermal_stability', 'viscosity', 'gelification_emulsification', 'crystallization', 'adhesive_strength', 'cohesive_strength', 'leavening_power', 'mic_mlc_microbial', 'oxidation', 'compressive_strength', 'tensile_strength', 'shear_resistance', 'impact', 'others'],
+                                required: false
+                            },
+                            {
+                                model: plantsModel.getPlantsOrganolepticModel(),
+                                as: 'plantOrganolepticSensoryProperties',
+                                attributes: ['form_shape_size', 'taste_purge_trap', 'juiciness', 'greasiness', 'texture', 'hardness', 'plasticity', 'elasticity', 'smell', 'sound', 'color_appearance'],
+                                required: false
+                            }
+                        ]
+                    }
+                ],
+                distinct: true,
+                order: [["plant_extraction_id", "DESC"], ['plantExtractions', 'plant', 'plantImages', 'default', 'DESC']]
+            });
+            return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032")
+        } catch (error) {
+            return callback(true, null, "GEN0004");
         }
-          
     }
-    export default new productModel();
+
+    public async AddProductReplacementToList(productId: number, extractionId: number, callback: Function): Promise<any> {
+        try {
+            let error = false;
+            let productAdditiveReplacementData: any, data: any;
+            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, status: 1 }] } });
+            const findPlantExtraction = await plantsModel.getPlantsExtractionModel().findOne({ where: { [Op.and]: [{ id: extractionId, status: 1 }] } });
+            const findDuplicateResult = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ plant_extraction_id: extractionId, status: 1 }] } });
+            if (!findProduct) {
+                error = !findProduct;
+            } else if (!findPlantExtraction) {
+                error = !findPlantExtraction;
+            } else if (findDuplicateResult) {
+                error = true;
+            } else {
+                productAdditiveReplacementData = await this.productAdditiveReplacements.create({ user_product_id: productId, plant_extraction_id: extractionId });
+            }
+            if (productAdditiveReplacementData) {
+                data = { id: productAdditiveReplacementData.id, user_product_id: productAdditiveReplacementData.user_product_id, plant_extraction_id: productAdditiveReplacementData.plant_extraction_id, status: productAdditiveReplacementData.status };
+            }
+            return callback(error, data, !findProduct && !findPlantExtraction ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findPlantExtraction ? "PRODUCT0004" : findDuplicateResult ? "PRODUCT0004" : "PRODUCT0033");
+        } catch (error) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+    public async getPopularProductsList(productIds: Array<number>, callback: Function) {
+        try {
+            let popularProductsData = await this.product.findAll({
+                where: {
+                    id: productIds,
+                    status: 1
+                },
+                include: [{
+                    model: this.productPhoto,
+                    as: 'product_photos',
+                    required: false,
+                    where: {
+                        status: 1
+                    }
+                }],
+                order: [["id", "DESC"], ['product_photos', 'default_image', 'DESC']]
+            });
+            popularProductsData = JSON.parse(JSON.stringify(popularProductsData));
+            return callback(false, popularProductsData, "PRODUCT0031")
+        } catch (e) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+    public async deleteProductReplacement(productId: number, productReplacementId: number, callback: Function): Promise<any> {
+        try {
+            const deleteWhereObj = {
+                user_product_id: productId,
+                id: productReplacementId,
+                status: 1
+            }
+            const deleteReplacementResult = await this.productAdditiveReplacements.update({ status: 0 }, {
+                where: deleteWhereObj
+            });
+            if (!deleteReplacementResult.includes(1)) {
+                return callback(true, "PRODUCT0035");
+            } else {
+                return callback(false, "PRODUCT0034");
+            }
+        } catch (error) {
+            return callback(true, "GEN0004");
+        }
+    };
+
+    public async AddLogForSingleReplacement(user_id: number, replacementLogData: any, callback: Function): Promise<any> {
+        try {
+            let error = false;
+            let productReplacementLogObj: any = {};
+            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: replacementLogData.productId, user_id, status: 1 }] } });
+            const findProductAdditivesReplacement = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ id: replacementLogData.productAdditiveReplacementId, status: 1 }] } });
+            const findProductReplacementLog = await this.productReplacementLogs.findOne({
+                where: {
+                    [Op.and]: [{
+                        user_product_id: replacementLogData.productId,
+                        user_product_additive_replacement_id: replacementLogData.productAdditiveReplacementId,
+                        status: replacementLogData.status
+                    }]
+                }
+            })
+            if (!findProduct) {
+                error = !findProduct;
+            } else if (!findProductAdditivesReplacement) {
+                error = !findProductAdditivesReplacement;
+            } else if (findProductReplacementLog) {
+                error = true;
+            } else {
+                productReplacementLogObj = await this.productReplacementLogs.create({
+                    user_product_id: replacementLogData.productId,
+                    user_product_additive_replacement_id: replacementLogData.productAdditiveReplacementId,
+                    comment: replacementLogData.comment,
+                    status: replacementLogData.status
+                });
+            }
+            return callback(error, productReplacementLogObj, !findProduct && !findProductAdditivesReplacement ? "PRODUCT0036" : !findProduct ? "PRODUCT0007" : !findProductAdditivesReplacement ? "PRODUCT0037" : findProductReplacementLog ? "PRODUCT0006" : "PRODUCT0036");
+        } catch (error) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+    public async saveDataForSingleReplacement(replacementLogId: number, files: Array<any>, tags: string[], callback: Function): Promise<any> {
+        try {
+            if (files.length > 0 && tags.length > 0) {
+                await this.saveFilesDataForSingleReplacement(files);
+                await this.saveTagsForSingleReplacement(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+                    if (error) {
+                        return callback(true, null, "GEN0004");
+                    } else {
+                        return callback(false, data, code);
+                    }
+                })
+            } else {
+                if (files.length > 0) {
+                    await this.saveFilesDataForSingleReplacement(files, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return callback(true, null, "GEN0004");
+                        } else {
+                            return callback(false, data, code);
+                        }
+                    });
+                } else if (replacementLogId && tags.length > 0) {
+                    await this.saveTagsForSingleReplacement(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return callback(true, null, "GEN0004");
+                        } else {
+                            return callback(false, data, code);
+                        }
+                    })
+                } else {
+                    return callback(false, null, "PRODUCT0036");
+                }
+            }
+        } catch (error) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+    public async saveFilesDataForSingleReplacement(files: Array<any>, callback?: Function): Promise<any> {
+        try {
+            await this.productReplacementLogsFiles.bulkCreate(files);
+            return callback && callback(false, null, "PRODUCT0036");
+        } catch (error) {
+            return callback && callback(true, null, "GEN0004");
+        }
+    }
+
+    public async saveTagsForSingleReplacement(replacementLogId: number, tags: string[], callback: Function): Promise<any> {
+        try {
+            const findLogTag = await this.productReplacementLogsTags.findAll({
+                where: {
+                    [Op.and]: [{
+                        user_product_replacement_log_id: replacementLogId,
+                        tag: {
+                            [Op.in]: tags
+                        },
+                        status: 1
+                    }]
+                }
+            });
+            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.dataValues.tag.toLowerCase())));
+            const TagsDataObj = filterNewTags.map((tagName: string) => ({
+                user_product_replacement_log_id: replacementLogId,
+                tag: tagName,
+                status: 1
+            }))
+            await this.productReplacementLogsTags.bulkCreate(TagsDataObj);
+            return callback(false, null, "PRODUCT0036");
+        } catch (error) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+}
+export default new productModel();

@@ -158,12 +158,12 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/synonims/{additiveId}:
+     * /additives/synonyms/{additiveId}:
      *   post:
      *     tags:
      *       - AdditivesController
      *     description:
-     *       Add Additives synonims
+     *       Add Additives synonyms
      *     produces:
      *       - application/json
      *     parameters:
@@ -179,24 +179,26 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
-     *             synonims:
+     *             synonyms:
      *               type: string
-     *             languageId:
-     *               type: number
+     *             language:
+     *               type: array
+     *               items:
+     *                 type: number
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
      *     responses:
      *       200:
-     *         description: Additives synonims save Successfully.
+     *         description: Additives synonyms save Successfully.
      * 
      */
 
-    public addAdditiveSynonims(): any {
+    public addAdditivesynonyms(): any {
         return [
             authenticateJWT,
-            this.additivesValidation.addAdditiveSynonims(),
+            this.additivesValidation.addAdditivesynonyms(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -206,11 +208,11 @@ class PlantsController {
                     } else {
                         let sysnonimsData = {
                             additiveId:request.params.additiveId,
-                            synonims: request.body.synonims,
-                            languageId: request.body.languageId,
+                            synonyms: request.body.synonyms,
+                            language: request.body.language,
                             createdBy: request.headers.userId  || 0
                         }
-                        additivesModel.addAdditiveSynonims(sysnonimsData,function (error, data) {
+                        additivesModel.addAdditivesynonyms(sysnonimsData,function (error, data) {
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "ADTIVE0035", data);
                             }
@@ -228,12 +230,12 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/synonims/{additiveSynonymId}:
+     * /additives/synonyms/{additiveSynonymId}:
      *   put:
      *     tags:
      *       - AdditivesController
      *     description:
-     *       Add Additives synonims
+     *       Add Additives synonyms
      *     produces:
      *       - application/json
      *     parameters:
@@ -249,24 +251,26 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
-     *             synonims:
+     *             synonyms:
      *               type: string
-     *             languageId:
-     *               type: number
+     *             language:
+     *               type: array
+     *               items:
+     *                 type: number
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
      *     responses:
      *       200:
-     *         description: Additives synonims updated Successfully.
+     *         description: Additives synonyms updated Successfully.
      * 
      */
 
     public updateAdditiveSynonym(): any {
         return [
             authenticateJWT,
-            this.additivesValidation.updateAdditiveSynonims(),
+            this.additivesValidation.updateAdditivesynonyms(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -276,8 +280,9 @@ class PlantsController {
                     } else {
                         let sysnonimsData = {
                             additiveSynonymId:request.params.additiveSynonymId,
-                            synonims: request.body.synonims ? request.body.synonims : null,
-                            languageId: request.body.languageId ? request.body.languageId: null
+                            synonyms: request.body.synonyms ? request.body.synonyms : null,
+                            language: request.body.language ? request.body.language: null,
+                            createdBy: request.headers.userId  || 0
                         }
                         additivesModel.updateAdditiveSynonym(sysnonimsData,function (error, data) {
                             if (!error) {
@@ -296,12 +301,12 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/synonims/{additiveId}/{additiveSynonymId}:
+     * /additives/synonyms/{additiveId}/{additiveSynonymId}:
      *   delete:
      *     tags:
      *       - AdditivesController
      *     description:
-     *       Add Additives synonims
+     *       Add Additives synonyms
      *     produces:
      *       - application/json
      *     parameters:
@@ -321,7 +326,7 @@ class PlantsController {
      *         required: true
      *     responses:
      *       200:
-     *         description: Additives synonims deleted Successfully.
+     *         description: Additives synonyms deleted Successfully.
      * 
      */
 
@@ -389,7 +394,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let userId = request.headers.userId || 0;
-                        additivesModel.updateAdditiveStatus(parseInt(request.params.additiveId), userId, function (error: boolean, code: any) {
+                        additivesModel.updateAdditiveStatus(parseInt(request.params.additiveId), userId, request,function (error: boolean, code: any) {
 
                             if (!error) {
                                 return apiResponse.successResponse(response,code);
@@ -438,6 +443,8 @@ class PlantsController {
      *             productCategory:
      *               type: number
      *             foodCategory:
+     *               type: number
+     *             function:
      *               type: number
      *             taskStatus:
      *               type: number
@@ -503,37 +510,31 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/get-synonims/{additiveId}:
-     *   post:
+     * /additives/get-synonyms/{additiveId}:
+     *   get:
      *     tags:
-     *       - PlantsController
+     *       - AdditivesController
      *     description:
-     *       Get Additives synonims List Api
+     *       Get Additives synonyms List Api
      *     produces:
      *       - application/json
      *     parameters:
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: true
+     *       - in: path
+     *         name: additiveId
      *         schema:
-     *           type: object
-     *           properties:
-     *             page:
-     *               type: number
-     *             limit:
-     *               type: number
+     *           type: integer
+     *         required: true
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
      *     responses:
      *       200:
-     *         description: Additives synonims List display Successfully
+     *         description: Additives synonyms List display Successfully
      * 
      */
 
-    public getAdditiveSynonims(): any {
+    public getAdditivesynonyms(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -544,7 +545,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        additivesModel.getAdditiveSynonims(parseInt(request.params.additiveId),request, function (error: boolean, data: any) {
+                        additivesModel.getAdditivesynonyms(parseInt(request.params.additiveId), function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "ADTIVE0040", data);
@@ -704,20 +705,20 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/assinged-to-list:
+     * /additives/assigned-to-list:
      *   get:
      *     tags:
      *       - AdditivesController
-     *     summary: Get assinged to list
+     *     summary: Get assigned to list
      *     parameters:
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get assinged to list
+     *         description: Get assigned to list
      *     responses:
      *       200:
-     *         description: Assinged to list display Successfully.
+     *         description: assigned to list display Successfully.
      * 
      */
 
@@ -747,6 +748,70 @@ class PlantsController {
             }
         ]
     }
+
+    /**
+     * @swagger
+     * /additives/get-activity-log/{additiveId}:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get activity log
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get activity log
+     *     responses:
+     *       200:
+     *         description: Activity log display Successfully.
+     * 
+     */
+
+    public getActivityLog(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getActivityLog(parseInt(request.params.additiveId),request,function (error, data) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "GEN0011", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
     /**
      * @swagger

@@ -39,37 +39,37 @@ class AdditivesPlants {
 		]
 	}
 
-	public addAdditiveSynonims(){
+	public addAdditivesynonyms(){
 		return [
-			body("synonims").isLength({ min: 1, max:250 }).withMessage("synonims should be string and less than 250 char."),
-			body("languageId").isNumeric().withMessage("Language Id Should be numeric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					additivesModel.languageIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['ADTIVE0036'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
+			body("synonyms").isLength({ min: 1, max:250 }).withMessage("synonyms should be string and less than 250 char."),
+			// body("languageId").isNumeric().withMessage("Language Id Should be numeric.").custom((value) => {
+			// 	return new Promise(function(resolve, reject) {
+			// 		additivesModel.languageIdIsExist(value,function(error,data){							
+			// 				if (!error) {
+			// 					reject(responseCode['ADTIVE0036'].msg);
+			// 				}else{
+			// 					resolve(false);
+			// 				}
+			// 			});
+			// 		});
+			// }),
 		]
 	}
 
-	public updateAdditiveSynonims(){
+	public updateAdditivesynonyms(){
 		return [
-			body("synonims").optional().isLength({ min: 1, max:250 }).withMessage("synonims should be string and less than 250 char."),
-			body("languageId").optional().isNumeric().withMessage("Language Id Should be numeric.").custom((value) => {
-				return new Promise(function(resolve, reject) {
-					additivesModel.languageIdIsExist(value,function(error,data){							
-							if (!error) {
-								reject(responseCode['ADTIVE0036'].msg);
-							}else{
-								resolve(false);
-							}
-						});
-					});
-			}),
+			body("synonyms").optional().isLength({ min: 1, max:250 }).withMessage("synonyms should be string and less than 250 char."),
+			// body("languageId").optional().isNumeric().withMessage("Language Id Should be numeric.").custom((value) => {
+			// 	return new Promise(function(resolve, reject) {
+			// 		additivesModel.languageIdIsExist(value,function(error,data){							
+			// 				if (!error) {
+			// 					reject(responseCode['ADTIVE0036'].msg);
+			// 				}else{
+			// 					resolve(false);
+			// 				}
+			// 			});
+			// 		});
+			// }),
 		]
 	}
 
@@ -370,13 +370,19 @@ class AdditivesPlants {
 					});
 				});
 			}),
-			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numeric.").custom((value) => {
+			body("plantExtractionId").isNumeric().withMessage("Plant Extraction Id Should be numeric.").custom((value,{req}) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.plantExtractionIsExist(value, function (error, data) {
 						if (!error) {
 							reject(responseCode['PLANT0051'].msg);
 						} else {
-							resolve(false);
+							additivesModel.uniqueReplacementIsExist(req.body.additiveId,req.body.plantFunctionalityId,value, function (error, data) {
+								if(!error){
+									reject(responseCode['ADTIVE0046'].msg);
+								}else{
+									resolve(false);
+								}
+							});
 						}
 					});
 				});
