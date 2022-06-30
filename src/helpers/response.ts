@@ -762,7 +762,10 @@ const responseCode = {
         code: 'PRODUCT0037',
         msg: 'Invalid product additive replacement id.'
     },
-
+    'PRODUCT0038': {
+        code: 'PRODUCT0038',
+        msg: 'Product Not Found'
+    }
 }
 
 // add below code for maintain response message formatting
