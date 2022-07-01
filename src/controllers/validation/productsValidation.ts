@@ -1,23 +1,10 @@
 import { body, check } from "express-validator";
-import productModel from "../../models/productModel";
-import responseCode from '../../helpers/response';
-import productCategoryModel from '../../models/productCategoryModel';
 
 class AddProduct {
     public addProduct() {
         return [
             body("product_name").isLength({ min: 1, max: 50 }).trim().withMessage("Product name cannot be empty."),
-            body("product_category_id").isNumeric().withMessage("Invalid product Category.").custom((value) => {
-                return new Promise(function (resolve, reject) {
-                    productCategoryModel.productCategoryIdIsExist(value, function (error, data) {
-                        if (!error) {
-                            reject(responseCode['PRODUCT0026'].msg);
-                        } else {
-                            resolve(false);
-                        }
-                    });
-                });
-            }),
+            body("product_category_id").isNumeric().withMessage("Invalid product Category."),
             body("product_description").isLength({ max: 5000 }).trim().withMessage("Product description cannot be of more than 5000 chars."),
 
 
@@ -49,17 +36,7 @@ class AddProduct {
 
     public productIdValidation() {
         return [
-            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
-                return new Promise(function (resolve, reject) {
-                    productModel.productIsExist(value, function (error, data) {
-                        if (error) {
-                            reject(responseCode['PRODUCT0007'].msg);
-                        } else {
-                            resolve(false);
-                        }
-                    });
-                });
-            }),
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.")
         ]
     }
 
@@ -71,34 +48,14 @@ class AddProduct {
     }
     public updateProductAdditive() {
         return [
-            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
-                return new Promise(function (resolve, reject) {
-                    productModel.productIsExist(value, function (error, data) {
-                        if (error) {
-                            reject(responseCode['PRODUCT0007'].msg);
-                        } else {
-                            resolve(false);
-                        }
-                    });
-                });
-            }),
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric."),
             check('productAdditiveId').isNumeric().trim().withMessage("Product Additive Id Should be numeric."),
             body("additive_name").notEmpty().isString().withMessage("Additive Name must be a non empty string"),
         ]
     }
     public addShareProduct() {
         return [
-            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
-                return new Promise(function (resolve, reject) {
-                    productModel.productIsExist(value, function (error, data) {
-                        if (error) {
-                            reject(responseCode['PRODUCT0007'].msg);
-                        } else {
-                            resolve(false);
-                        }
-                    });
-                });
-            }),
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric."),
             body("[]").isArray().notEmpty().withMessage("body must be a non empty array of strings.").isEmail().withMessage("body must have a valid email address."),
         ]
     }
@@ -109,49 +66,19 @@ class AddProduct {
     }
     public addProductReplacementToListValidation() {
         return [
-            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
-                return new Promise(function (resolve, reject) {
-                    productModel.productIsExist(value, function (error, data) {
-                        if (error) {
-                            reject(responseCode['VAL0004'].msg);
-                        } else {
-                            resolve(false);
-                        }
-                    });
-                });
-            }),
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric."),
             check('extractionId').isNumeric().trim().withMessage("Extraction Id Should be numeric.")
         ]
     }
 
     public productReplacementIdValidation() {
         return [
-            check('productReplacementId').isNumeric().trim().withMessage("Product Replacement Id Should be numeric.").custom((value) => {
-                return new Promise(function (resolve, reject) {
-                    productModel.productReplacementIsExist(value, function (error, data) {
-                        if (error) {
-                            reject(responseCode['VAL0011'].msg);
-                        } else {
-                            resolve(false);
-                        }
-                    });
-                });
-            }),
+            check('productReplacementId').isNumeric().trim().withMessage("Product Replacement Id Should be numeric.")
         ]
     }
     public addLogForSingleReplacementValidation() {
         return [
-            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric.").custom((value) => {
-                return new Promise(function (resolve, reject) {
-                    productModel.productIsExist(value, function (error, data) {
-                        if (error) {
-                            reject(responseCode['VAL0004'].msg);
-                        } else {
-                            resolve(false);
-                        }
-                    });
-                });
-            }),
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric."),
             check('productAdditiveReplacementId').isNumeric().trim().withMessage("Product Additive ReplacementId Id Should be numeric."),
             body("comment").notEmpty().isString().withMessage("Comment must be a non empty string"),
             body("tags.*").optional().isArray().isString().withMessage("tags must be an array of strings.")
