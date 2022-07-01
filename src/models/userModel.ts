@@ -358,7 +358,7 @@ class UserModel {
 					userSet.address = userData.address;
 				}
 				if (userData.avatar) {
-					userSet.profile_image = userData.avatar;
+					userSet.avatar = userData.avatar;
 				}
 				userSet.created_at = userData.updatedAt;
 				userSet.created_by = userData.updatedBy;
@@ -375,7 +375,7 @@ class UserModel {
 					userSet.address = userData.address;
 				}
 				if (userData.avatar !== null) {
-					userSet.profile_image = userData.avatar;
+					userSet.avatar = userData.avatar;
 				}
 				userSet.updated_at = userData.updatedAt;
 				userSet.updated_by = userData.updatedBy;
