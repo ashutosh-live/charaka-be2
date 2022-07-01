@@ -163,7 +163,7 @@ class userManagementController {
 
     /**
      * @swagger
-     * /users/edit-profile:
+     * /users/edit-profile/{userId}:
      *   put:
      *     tags:
      *       - UserManagementController
@@ -171,6 +171,11 @@ class userManagementController {
      *     produces:
      *       - application/json
      *     parameters:
+     *       - in: path
+     *         name: userId
+     *         schema:
+     *           type: integer
+     *         required: true
      *       - name: body
      *         description: Request object
      *         in: body
@@ -188,6 +193,10 @@ class userManagementController {
      *               type: number
      *             address:
      *               type: string
+     *             roles:
+     *               type: array
+     *               items:
+     *                 type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -210,12 +219,13 @@ class userManagementController {
                       return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                   } else {
                       let data = {
-                          userId:request.headers && request.headers.userId ? request.headers.userId: 0,
+                          userId:request.params.userId ? request.params.userId : 0,
                           firstName: request.body.firstName ? request.body.firstName:null,
-                          lastName: request.body.lastName ? request.body.lastName:null,
-                          phone: request.body.phone ? request.body.phone:null,
-                          avatar: request.body.avatar ? request.body.avatar:null,
-                          address: request.body.address ? request.body.address:null,
+                          lastName: request.body.lastName !== null ? request.body.lastName:null,
+                          phone: request.body.phone !== null ? request.body.phone:null,
+                          avatar: request.body.avatar !== null ? request.body.avatar:null,
+                          address: request.body.address !== null ? request.body.address:null,
+                          roles: request.body.roles !== null ? request.body.roles: null,
                           updatedBy: request.headers.userId ? request.headers.userId: null,
                           updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                       }
@@ -282,6 +292,84 @@ class userManagementController {
           }
       ]
   }
+
+    /**
+     * @swagger
+     * /users/create-user:
+     *   post:
+     *     tags:
+     *       - UserManagementController
+     *     description:
+     *       User creation Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: User creation object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - firstName
+     *             - lastName
+     *             - email
+     *             - password
+     *           properties:
+     *             firstName:
+     *               type: string
+     *             lastName:
+     *               type: string
+     *             email:
+     *               type: string
+     *             password:
+     *               type: string
+     *     responses:
+     *       200:
+     *         description: User Created Successfully
+     * 
+     */
+
+    public register(): any {
+      return [
+          // this.userManagementValidation.createUser(),
+          async (request: Request, response: Response) => {
+              try {
+                  // Extract the validation errors from a request.
+                  const errors = validationResult(request);
+                  if (!errors.isEmpty()) {
+                      // Display sanitized values/errors messages.
+                      return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                  } else {
+
+                      let userData = {
+                          firstName: request.body.firstName,
+                          lastName: request.body.lastName ? request.body.lastName : '',
+                          email: request.body.email,
+                          password: request.body.password,
+                          status: parseInt(process.env.DEFAULT_USER_STATUS_ID),
+                          createdBy: request.headers.userId || 1,
+                          createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                      };
+
+                      userModel.createUser(userData, function (error) {
+                          if (!error) {
+                              return apiResponse.successResponse(response, "AUTH0001");
+                          }
+
+                          return apiResponse.unauthorizedResponse(response, "AUTH0002");
+                      })
+
+
+                  }
+              } catch (error) {
+                  //throw error in json response with status 500.
+                  return apiResponse.ErrorResponse(response, "GEN0004");
+              }
+          }
+      ]
+  }
+
 }
 
 export default userManagementController
