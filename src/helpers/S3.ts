@@ -24,7 +24,7 @@ class S3 {
 
     private fileValidation(file, extType){
         let extensionList = {
-            images: ['png', 'jpg', 'jpeg', 'tif'],
+            images: ['png', 'jpg', 'jpeg', 'tif', 'webp'],
             docs: ['doc', 'docx', 'odt', 'pdf', 'rtf', 'tex', 'txt', 'wks', 'wps', 'wpd', 'xlsm', 'xlsx', 'xlt'],
             pdf: ['pdf'],
             file: ['png', 'jpg', 'jpeg', 'tif', 'doc', 'docx', 'odt', 'pdf', 'rtf', 'tex', 'txt', 'wks', 'wps', 'wpd', 'xlsm', 'csv', 'xls', 'xlsx', 'xlt'],
