@@ -348,7 +348,7 @@ class productModel {
             foreignKey: 'plant_part_id',
             otherKey: 'functionality_id',
         });
-
+        this.productAdditiveReplacements.hasOne(this.productReplacementLogs, { foreignKey: 'user_product_additive_replacement_id', as: "productReplacementLog" })
         this.productReplacementLogs.hasMany(this.productReplacementLogsFiles, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsFiles' });
         this.productReplacementLogs.hasMany(this.productReplacementLogsTags, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsTags' });
     }
@@ -605,7 +605,16 @@ class productModel {
                     },
                     attributes: [["id", "replacement_id"], "user_product_id", "plant_extraction_id", "status"],
                     include: [
-                        
+                        {
+                            model: this.productReplacementLogs,
+                            as: 'productReplacementLog',
+                            where: {
+                                user_product_id: productId,
+                                status: 1
+                            },
+                            attributes: ["id"],
+                            required: false
+                        },
                         {
                             model: plantsModel.getPlantsExtractionModel(),
                             as: 'plantExtractions',
