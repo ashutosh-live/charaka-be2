@@ -163,7 +163,7 @@ class userManagementController {
 
     /**
      * @swagger
-     * /users/edit-profile:
+     * /users/edit-profile/{userId}:
      *   put:
      *     tags:
      *       - UserManagementController
@@ -171,6 +171,11 @@ class userManagementController {
      *     produces:
      *       - application/json
      *     parameters:
+     *       - in: path
+     *         name: userId
+     *         schema:
+     *           type: integer
+     *         required: true
      *       - name: body
      *         description: Request object
      *         in: body
@@ -210,7 +215,7 @@ class userManagementController {
                       return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                   } else {
                       let data = {
-                          userId:request.headers && request.headers.userId ? request.headers.userId: 0,
+                          userId:request.params.userId ? request.params.userId : 0,
                           firstName: request.body.firstName ? request.body.firstName:null,
                           lastName: request.body.lastName ? request.body.lastName:null,
                           phone: request.body.phone ? request.body.phone:null,
