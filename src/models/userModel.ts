@@ -392,7 +392,8 @@ class UserModel {
 			if(userData.firstName){
 				userSetUpdate.first_name = userData.firstName;
 			}
-
+			console.log(userData.lastName);
+			
 			if(userData.lastName !== null){
 				userSetUpdate.last_name = userData.lastName;
 			}
@@ -407,6 +408,22 @@ class UserModel {
 					}
 				});
 			}
+			console.log("before",userData.roles);
+			if(userData.roles && userData.roles.length){
+				console.log("after",userData.roles);
+				
+				let roleSet=[];
+				await this.usersRoles.destroy({
+					where:{user_id:userData.userId}
+				});
+				userData.roles.forEach(element => {
+					roleSet.push({
+						user_id: userData.userId,
+						role_id: element
+					});
+				});
+				await this.usersRoles.bulkCreate(roleSet);
+			}
 
 			callback(false, "AUTH0010");
 
@@ -414,6 +431,22 @@ class UserModel {
 			console.log(error);
 
 			return callback(true, "GEN0004")
+		}
+	}
+
+	public async createUser(userData: Registration, callback: Function): Promise<any> {
+		try {
+			let error = true;
+			userData.password = await bcrypt.hashSync(userData.password, 10);
+			const data = await this.users.create({ first_name: userData.firstName, last_name: userData.lastName, email: userData.email, password: userData.password, status: userData.status, created_at: userData.createdAt, created_by: userData.createdBy });
+			if (data.id) {
+				
+
+			} else {
+				return callback(error);
+			}
+		} catch (error) {
+			return callback(true);
 		}
 	}
 
@@ -695,6 +728,10 @@ class UserModel {
 					{
 						value: 1,
 						label: "Active"
+					},
+					{
+						value: 2,
+						label: "Deleted"
 					}
 				] }
 
