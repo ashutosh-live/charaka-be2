@@ -109,6 +109,179 @@ class userManagementController {
   }
 
 
+    /**
+     * @swagger
+     * /users/user-details/{userId}:
+     *   get:
+     *     tags:
+     *       - UserManagementController
+     *     summary: Get a user by ID
+     *     parameters:
+     *       - in: path
+     *         name: userId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a user by ID
+     *     responses:
+     *       200:
+     *         description: Get User detail Successfully.
+     * 
+     */
+
+    public getUserDetail():any {
+      return [
+          authenticateJWT,
+          async (request: Request, response: Response) => {
+              try {
+                  const errors = validationResult(request);
+                  if (!errors.isEmpty()) {
+                      // Display sanitized values/errors messages.
+                      return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                  } else {
+                      
+                      userModel.getUserDetail(parseInt(request.params.userId), function (error, data,code) {
+                          if (error) {
+                              return apiResponse.ErrorResponse(response, code);
+                          } else {
+                              return apiResponse.successResponseWithData(response, code, data);
+                          }
+                      })
+                  }
+
+              } catch (err) {
+                  return apiResponse.ErrorResponse(response, "GEN0004");
+              }
+          }
+      ];
+    }
+
+
+    /**
+     * @swagger
+     * /users/edit-profile:
+     *   put:
+     *     tags:
+     *       - UserManagementController
+     *     description: Update user profile detail
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: Request object
+     *         in: body
+     *         required: false
+     *         schema:
+     *           type: object
+     *           properties:
+     *             firstName:
+     *               type: string
+     *             lastName:
+     *               type: string
+     *             avatar:
+     *               type: string
+     *             phone:
+     *               type: number
+     *             address:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Profile Updated Successfully.
+     * 
+     */
+
+    public editProfile(): any {
+      return [
+          authenticateJWT,
+          this.userManagementValidation.editProfile(),
+          async (request: Request, response: Response) => {
+              try {
+                  const errors = validationResult(request);
+                  if (!errors.isEmpty()) {
+                      // Display sanitized values/errors messages.
+                      return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                  } else {
+                      let data = {
+                          userId:request.headers && request.headers.userId ? request.headers.userId: 0,
+                          firstName: request.body.firstName ? request.body.firstName:null,
+                          lastName: request.body.lastName ? request.body.lastName:null,
+                          phone: request.body.phone ? request.body.phone:null,
+                          avatar: request.body.avatar ? request.body.avatar:null,
+                          address: request.body.address ? request.body.address:null,
+                          updatedBy: request.headers.userId ? request.headers.userId: null,
+                          updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                      }
+
+                      userModel.updateProfile(data, function (error, code) {
+                          if (error) {
+                              return apiResponse.ErrorResponse(response, code);
+                          } else {
+                              return apiResponse.successResponse(response, code);
+                          }
+                      })
+                  }
+
+              } catch (err) {
+                  return apiResponse.ErrorResponse(response, "GEN0004");
+              }
+          }];
+    }
+
+    /**
+     * @swagger
+     * /users/get-role-list:
+     *   get:
+     *     tags:
+     *       - UserManagementController
+     *     summary: Get a role list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a role list
+     *     responses:
+     *       200:
+     *         description: Role list display Successfully.
+     * 
+     */
+
+    public getUserRoleList(): any {
+      return [
+          authenticateJWT,
+          async (request: Request, response: Response) => {
+              try {
+                  const errors = validationResult(request);
+                  if (!errors.isEmpty()) {
+                      // Display sanitized values/errors messages.
+                      return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                  } else {
+
+                      userModel.getUserRoleList(function (error: boolean, data: any) {
+
+                          if (!error) {
+                              return apiResponse.successResponseWithData(response, "USER0003", data);
+                          }
+
+                          return apiResponse.unauthorizedResponse(response, "GEN0007");
+                      })
+
+                  }
+
+              } catch (err) {
+                  return apiResponse.ErrorResponse(response, "GEN0004");
+              }
+          }
+      ]
+  }
 }
 
 export default userManagementController
