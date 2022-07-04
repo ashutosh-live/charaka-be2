@@ -376,10 +376,17 @@ class productModel {
         }
     }
 
-    public async saveFileData(files: Array<any>, callback: Function) {
+    public async saveFileData(user_id: number, productId: number, files: Array<any>, callback: Function) {
         try {
+            let check = false;
+            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, user_id, status: 1 }] } });
+            if (!findProduct) {
+                check = !findProduct;
+                return callback(check, null, "PRODUCT0007");
+            } else {
             const filesData = await this.productPhoto.bulkCreate(files);
             return callback(false, filesData, "PRODUCT0008");
+            }
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
@@ -398,9 +405,9 @@ class productModel {
             await this.productPhoto.update({ status: 0 }, {
                 where: deleteWhereObj
             });
-            return callback(false, "PRODUCT0019");
+            return callback(false, null, "PRODUCT0019");
         } catch (error) {
-            return callback(true, "GEN0004");
+            return callback(true, null, "GEN0004");
         }
     };
 
@@ -476,11 +483,11 @@ class productModel {
                 await this.product.update({ status: 0 }, {
                     where: { id: productId, user_id, status: 1 }
                 });
-                await this.deleteImageProduct(productId, [], function (error: boolean, code: string) {
+                await this.deleteImageProduct(productId, [], function (error: boolean, data: any, code: string) {
                     if (error) {
-                        return callback(true, "GEN0004");
+                        return callback(true, null, "GEN0004");
                     } else {
-                        return callback(false, "PRODUCT0015");
+                        return callback(false, null, "PRODUCT0015");
                     }
                 });
                 return callback(check, null, "PRODUCT0015");

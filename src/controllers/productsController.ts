@@ -108,7 +108,7 @@ class ProductsController {
                                                 "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
                                             });
                                         });
-                                        productModel.saveFileData(files, function (error: boolean, filesData: any, fileCode: string) {
+                                        productModel.saveFileData(productObj.user_id, productObj.id, files, function (error: boolean, filesData: any, fileCode: string) {
                                             if (!error) {
                                                 return apiResponse.successResponseWithData(response, code, productObj);
                                             } else {
@@ -427,7 +427,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        productModel.deleteImageProduct(request.body.product_id, request.body.image_ids, function (error: boolean, code: string) {
+                        productModel.deleteImageProduct(request.body.product_id, request.body.image_ids, function (error: boolean, data: any, code: string) {
                             if (!error) {
                                 return apiResponse.successResponse(response, code);
                             }
@@ -543,7 +543,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        let productId = request.params.productId
+                        let productId = parseInt(request.params.productId)
                         let subFolderName = randomstring.generate({
                             length: 6,
                             charset: 'alphabetic'
@@ -574,12 +574,12 @@ class ProductsController {
 
                                 });
 
-                                productModel.saveFileData(files, function (error: boolean, filesData: Array<any>, fileCode: string) {
+                                productModel.saveFileData(user_id, productId, files, function (error: boolean, filesData: Array<any>, fileCode: string) {
                                     if (!error) {
                                         let newDefaultImageObj = files.find(x => x.default_image);
                                         if (newDefaultImageObj) {
                                             let newSavedDefaultImageObj = filesData.find(x => x.photo_path === newDefaultImageObj.photo_path);
-                                            productModel.updateDefaultImage(user_id, parseInt(productId), newSavedDefaultImageObj.id, function (error: boolean, data: any, code: string) {
+                                            productModel.updateDefaultImage(user_id, productId, newSavedDefaultImageObj.id, function (error: boolean, data: any, code: string) {
                                                 if (!error) {
                                                     return apiResponse.successResponseWithData(response, "PRODUCT0008", filesData);
                                                 }
