@@ -5,10 +5,36 @@ import responseCode from '../../helpers/response';
 // valication for registation request
 
 class UserManagementValidation {
+
+	public createUser(){
+		return [
+			body("firstName").matches(/^[a-zA-Z ]{1,20}$/).trim().withMessage("First name has not empty and non-alphanumeric characters."),
+			body("email").isEmail().withMessage("Email must be a valid email address.").custom((value) => {
+				return new Promise(function(resolve, reject) {
+					userModel.emailIsExist(value,false,function(error,data){							
+						if (!error) {
+							reject(responseCode['VAL0001'].msg);
+						}else{
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("address").optional().isLength({ max: 250 }).trim().withMessage("Address length should be under 250 char."),
+
+			// Sanitize fields.
+			body("firstName").escape(),
+			body("lastName").escape(),
+			body("email").escape(),
+			body("password").escape()
+		]
+	}
+
 	public editProfile(){
 		return [
 			body("firstName").optional().matches(/^[a-zA-Z ]{1,20}$/).trim().withMessage("First name has not empty and non-alphanumeric characters."),
-			body("firstName").escape(),
+			body("address").optional().isLength({ max: 250 }).trim().withMessage("Address length should be under 250 char."),
+
 		];
 	}
 }
