@@ -6,6 +6,7 @@ import userModel from './userModel';
 import functionalityModel from './functionalityModel';
 import additivesModel from './additivesModel';
 import plantsModel from './plantsModel';
+import productCategoryModel from './productCategoryModel'
 
 class productModel {
     private product;
@@ -346,6 +347,7 @@ class productModel {
             otherKey: 'functionality_id',
         });
 
+        this.product.belongsTo(productCategoryModel.getProductCategoryModel(), { foreignKey: 'product_category_id', as: 'product_category' });
     }
 
     public async addProduct(product: any, callback: Function) {
@@ -514,7 +516,10 @@ class productModel {
                     [Op.and]: [{
                         product_name: product.product_name,
                         user_id: product.user_id,
-                        status: 1
+                        status: 1,
+                        id: {
+                            [Op.not]: product.productId
+                        }
                     }]
                 }
             });
@@ -536,7 +541,7 @@ class productModel {
 
                 if (product.product_category_id) {
                     productObj.product_category_id = product.product_category_id;
-                }
+                    }
 
                 if (product.description) {
                     productObj.description = product.description;
@@ -677,6 +682,7 @@ class productModel {
             productData['replacementData'] = replacementData;
             return callback(check, productData, !check ? "PRODUCT0020" : "PRODUCT0007");
         } catch (error) {
+            console.log (" errorrrrrrrrrrr is : ", error);
             return callback(true, null, "GEN0004")
         }
     }
