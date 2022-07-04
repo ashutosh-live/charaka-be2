@@ -6,6 +6,7 @@ import userModel from './userModel';
 import functionalityModel from './functionalityModel';
 import additivesModel from './additivesModel';
 import plantsModel from './plantsModel';
+import foodCategoryModel from './foodCategoryModel';
 
 class productModel {
     private product;
@@ -292,6 +293,8 @@ class productModel {
 
         additivesModel.getAdditivesModel().hasMany(this.productAdditives, { as: 'additive', foreignKey: 'additive_id' });
         this.productAdditives.belongsTo(additivesModel.getAdditivesModel(), { foreignKey: 'additive_id' });
+
+        additivesModel.getAdditivesModel().hasOne(foodCategoryModel.getFoodCategoryModel(), { as: 'food_category', foreignKey: 'id', sourceKey: 'food_category_id' });
 
         this.productAdditives.belongsToMany(functionalityModel.getFunctionalitiesModel(), {
             through: additivesModel.getAdditivesFunctionalitiesModel(),
@@ -664,7 +667,12 @@ class productModel {
                         include: [
                             {
                                 model: additivesModel.getAdditivesModel(),
-                                as: 'additive'
+                                as: 'additive',
+                                include: [{
+                                    model: foodCategoryModel.getFoodCategoryModel(),
+                                    as: 'food_category',
+                                    attributes: ["id", "name", "description", "status"]
+                                }]
                             },
                             {
                                 model: functionalityModel.getFunctionalitiesModel(),
@@ -764,7 +772,12 @@ class productModel {
             include: [
                 {
                     model: additivesModel.getAdditivesModel(),
-                    as: 'additive'
+                    as: 'additive',
+                    include: [{
+                        model: foodCategoryModel.getFoodCategoryModel(),
+                        as: 'food_category',
+                        attributes: ["id", "name", "description", "status"]
+                    }]
                 },
                 {
                     model: functionalityModel.getFunctionalitiesModel(),
@@ -1283,20 +1296,21 @@ class productModel {
             let productAdditiveReplacementData: any, data: any;
             const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, user_id, status: 1 }] } });
             const findPlantExtraction = await plantsModel.getPlantsExtractionModel().findOne({ where: { [Op.and]: [{ id: extractionId, status: 1 }] } });
-            const findDuplicateResult = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ user_product_id: productId, plant_extraction_id: extractionId, status: 1 }] } });
+            const findDuplicateResult = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ user_product_id: productId, plant_extraction_id: extractionId }] } });
             if (!findProduct) {
                 error = !findProduct;
             } else if (!findPlantExtraction) {
                 error = !findPlantExtraction;
             } else if (findDuplicateResult) {
-                error = true;
+                await this.productAdditiveReplacements.update({ status: 1 }, { where: { [Op.and]: [{ user_product_id: productId, plant_extraction_id: extractionId, status: 0 }] } });
+                productAdditiveReplacementData = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ user_product_id: productId, plant_extraction_id: extractionId, status: 1 }] } });
             } else {
                 productAdditiveReplacementData = await this.productAdditiveReplacements.create({ user_product_id: productId, plant_extraction_id: extractionId });
             }
             if (productAdditiveReplacementData) {
                 data = { id: productAdditiveReplacementData.id, user_product_id: productAdditiveReplacementData.user_product_id, plant_extraction_id: productAdditiveReplacementData.plant_extraction_id, status: productAdditiveReplacementData.status };
             }
-            return callback(error, data, !findProduct && !findPlantExtraction ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findPlantExtraction ? "PRODUCT0004" : findDuplicateResult ? "PRODUCT0006" : "PRODUCT0033");
+            return callback(error, data, !findProduct && !findPlantExtraction ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findPlantExtraction ? "PRODUCT0004" : "PRODUCT0033");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
