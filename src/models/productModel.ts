@@ -294,8 +294,7 @@ class productModel {
         additivesModel.getAdditivesModel().hasMany(this.productAdditives, { as: 'additive', foreignKey: 'additive_id' });
         this.productAdditives.belongsTo(additivesModel.getAdditivesModel(), { foreignKey: 'additive_id' });
 
-        additivesModel.getAdditivesModel().hasOne(foodCategoryModel.getFoodCategoryModel(), { as: 'food_category', foreignKey: 'id', sourceKey: 'food_category_id' });
-        foodCategoryModel.getFoodCategoryModel().belongsTo(additivesModel.getAdditivesModel(), { foreignKey: 'food_category_id' })
+        additivesModel.getAdditivesModel().belongsTo(foodCategoryModel.getFoodCategoryModel(), { foreignKey: 'food_category_id' });
 
         this.productAdditives.belongsToMany(functionalityModel.getFunctionalitiesModel(), {
             through: additivesModel.getAdditivesFunctionalitiesModel(),
