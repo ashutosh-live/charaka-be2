@@ -776,18 +776,18 @@ class UserModel {
 		}
 	}
 
-	public async getUserRoleList(callback: Function): Promise<any> {
+	public async getUserRolesList(callback: Function): Promise<any> {
 		try {
 
-			let rolesData = await this.roles.findAll();
+			let rolesData = await this.roles.findAll({
+				attributes:[
+					["id","value"],
+					["name","label"]
+				]
+			});
 
 			rolesData = JSON.parse(JSON.stringify(rolesData));
-			if (Object.keys(rolesData).length) {
-				rolesData.forEach(data => {
-					data.createdAt = data.createdAt ? moment(data.createdAt).format("x") : data.createdAt;
-					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("x") : data.updatedAt;
-				})
-			}
+
 			return callback(false, rolesData)
 
 		} catch (error) {

@@ -247,7 +247,7 @@ class userManagementController {
 
     /**
      * @swagger
-     * /users/get-role-list:
+     * /users/get-roles-list:
      *   get:
      *     tags:
      *       - UserManagementController
@@ -264,7 +264,7 @@ class userManagementController {
      * 
      */
 
-    public getUserRoleList(): any {
+    public getUserRolesList(): any {
       return [
           authenticateJWT,
           async (request: Request, response: Response) => {
@@ -275,7 +275,7 @@ class userManagementController {
                       return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                   } else {
 
-                      userModel.getUserRoleList(function (error: boolean, data: any) {
+                      userModel.getUserRolesList(function (error: boolean, data: any) {
 
                           if (!error) {
                               return apiResponse.successResponseWithData(response, "USER0003", data);
