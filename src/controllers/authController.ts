@@ -543,10 +543,10 @@ class AuthController {
                         let data = {
                             userId:request.headers && request.headers.userId ? request.headers.userId: 0,
                             firstName: request.body.firstName ? request.body.firstName:null,
-                            lastName: request.body.lastName ? request.body.lastName:null,
-                            phone: request.body.phone ? request.body.phone:null,
-                            avatar: request.body.avatar ? request.body.avatar:null,
-                            address: request.body.address ? request.body.address:null,
+                            lastName: request.body.lastName != null ? request.body.lastName:null,
+                            phone: request.body.phone != null ? request.body.phone:null,
+                            avatar: request.body.avatar != null ? request.body.avatar:null,
+                            address: request.body.address != null ? request.body.address:null,
                             updatedBy: request.headers.userId ? request.headers.userId: null,
                             updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         }
