@@ -125,6 +125,9 @@ class FoodCategory {
 
 	}
 
+	public getFoodCategoryModel() {
+		return this.foodCategory;
+	}
 
 	public async foodCategoryIsExist(id: number, callback: Function): Promise<any> {
 		try {
