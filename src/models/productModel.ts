@@ -6,6 +6,7 @@ import userModel from './userModel';
 import functionalityModel from './functionalityModel';
 import additivesModel from './additivesModel';
 import plantsModel from './plantsModel';
+import productCategoryModel from './productCategoryModel'
 import foodCategoryModel from './foodCategoryModel';
 
 class productModel {
@@ -348,6 +349,8 @@ class productModel {
             foreignKey: 'plant_part_id',
             otherKey: 'functionality_id',
         });
+
+        this.product.belongsTo(productCategoryModel.getProductCategoryModel(), { foreignKey: 'product_category_id', as: 'product_category' });
         this.productAdditiveReplacements.hasOne(this.productReplacementLogs, { foreignKey: 'user_product_additive_replacement_id', as: "productReplacementLog" })
         this.productReplacementLogs.hasMany(this.productReplacementLogsFiles, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsFiles' });
         this.productReplacementLogs.hasMany(this.productReplacementLogsTags, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsTags' });
@@ -519,7 +522,10 @@ class productModel {
                     [Op.and]: [{
                         product_name: product.product_name,
                         user_id: product.user_id,
-                        status: 1
+                        status: 1,
+                        id: {
+                            [Op.not]: product.productId
+                        }
                     }]
                 }
             });
@@ -541,7 +547,7 @@ class productModel {
 
                 if (product.product_category_id) {
                     productObj.product_category_id = product.product_category_id;
-                }
+                    }
 
                 if (product.description) {
                     productObj.description = product.description;
