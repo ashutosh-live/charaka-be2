@@ -193,7 +193,7 @@ class userManagementController {
      *               type: number
      *             address:
      *               type: string
-     *             roles:
+     *             roleIds:
      *               type: array
      *               items:
      *                 type: number
@@ -225,7 +225,7 @@ class userManagementController {
                           phone: request.body.phone !== null ? request.body.phone:null,
                           avatar: request.body.avatar !== null ? request.body.avatar:null,
                           address: request.body.address !== null ? request.body.address:null,
-                          roles: request.body.roles !== null ? request.body.roles: null,
+                          roles: request.body.roleIds !== null ? request.body.roleIds: null,
                           updatedBy: request.headers.userId ? request.headers.userId: null,
                           updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                       }
