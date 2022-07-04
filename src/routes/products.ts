@@ -25,8 +25,8 @@ class Products {
         this.router.post('/:productId/add-bulk-product-additives', upload.any(), this.productsController.searchBulkAddProductAdditives());
         this.router.put('/:productId/edit-product-additive/:productAdditiveId', this.productsController.updateProductAdditive());
         this.router.delete('/:productId/delete-product-additive/:productAdditiveId', this.productsController.deleteProductAdditive());
-        this.router.post('/:productId/share-product', this.productsController.addShareProduct());
-        this.router.get('/share-products/list', this.productsController.listShareProducts());
+        this.router.post('/:productId/share-product/:encryptedProductId', this.productsController.addShareProduct());
+        this.router.get('/shared-products/list', this.productsController.listShareProducts());
         this.router.get('/:productId/share-products/already-shared-list', this.productsController.listEmailsProductAlreadyShareWith());
         this.router.post('/:productId/share-products/revoke-email/:userId', this.productsController.RevokeEmailProductAlreadyShareWith());
         this.router.post('/:productId/search-replacements', this.productsController.productSearchReplacements());
@@ -34,6 +34,8 @@ class Products {
         this.router.post("/:productId/add-replacement/:extractionId", this.productsController.addProductReplacementToList());
         this.router.delete("/:productId/delete-replacement/:productReplacementId", this.productsController.deleteProductReplacement());
         this.router.post("/:productId/replacement-log-add/:productAdditiveReplacementId", upload.any(), this.productsController.addLogForSingleReplacement());
+        this.router.get("/:productId/:productAdditiveReplacementId/replacement-log-details/:productReplacementLogId", this.productsController.getProductReplacementLogDetail());
+        this.router.put("/:productId/:productAdditiveReplacementId/replacement-log-edit/:productReplacementLogId", upload.any(), this.productsController.updateSingleProductReplacementLog());
         return this.router;
     }
 }

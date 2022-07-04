@@ -15,7 +15,7 @@ const responseCode = {
         msg: "Invalid or unauthorised user"
     },
     'GEN0003': {
-        code: 'GEN0002',
+        code: 'GEN0003',
         msg: 'Validation error'
     },
     'GEN0004': {
@@ -644,7 +644,7 @@ const responseCode = {
     },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
-        msg: 'Invalid product id'
+        msg: 'Product Not Found'
     },
     'PRODUCT0008': {
         code: 'PRODUCT0008',
@@ -760,7 +760,7 @@ const responseCode = {
     },
     'PRODUCT0036': {
         code: 'PRODUCT0036',
-        msg: 'Product additive replacement log added successfully'
+        msg: 'Product replacement log added successfully'
     },
     'PRODUCT0037': {
         code: 'PRODUCT0037',
@@ -768,8 +768,16 @@ const responseCode = {
     },
     'PRODUCT0038': {
         code: 'PRODUCT0038',
-        msg: 'Product Not Found'
-    }
+        msg: 'Product Additive Not Found.'
+    },
+    'PRODUCT0039': {
+        code: 'PRODUCT0039',
+        msg: 'Product replacement log details fetched successfully.'
+    },
+    'PRODUCT0040': {
+        code: 'PRODUCT0040',
+        msg: 'Product replacement log updated successfully'
+    },
 }
 
 // add below code for maintain response message formatting
