@@ -400,7 +400,7 @@ class productModel {
         }
     }
 
-    public async deleteImageProduct(productId: number, imageIds: Array<number>, callback: Function) {
+    public async deleteImageProduct(productId: number, imageIds: Array<number>, callback?: Function) {
         try {
             const deleteWhereObj = {
                 user_product_id: productId,
@@ -413,9 +413,9 @@ class productModel {
             await this.productPhoto.update({ status: 0 }, {
                 where: deleteWhereObj
             });
-            return callback(false, null, "PRODUCT0019");
+            return callback && callback(false, null, "PRODUCT0019");
         } catch (error) {
-            return callback(true, null, "GEN0004");
+            return callback && callback(true, null, "GEN0004");
         }
     };
 
@@ -489,15 +489,9 @@ class productModel {
                 return callback(check, null, "PRODUCT0007");
             } else {
                 await this.product.update({ status: 0 }, {
-                    where: { id: productId, user_id, status: 1 }
+                    where: { [Op.and]: [{ id: productId, user_id, status: 1 }] }
                 });
-                await this.deleteImageProduct(productId, [], function (error: boolean, data: any, code: string) {
-                    if (error) {
-                        return callback(true, null, "GEN0004");
-                    } else {
-                        return callback(false, null, "PRODUCT0015");
-                    }
-                });
+                await this.deleteImageProduct(productId, []);
                 return callback(check, null, "PRODUCT0015");
             }
         } catch (error) {
