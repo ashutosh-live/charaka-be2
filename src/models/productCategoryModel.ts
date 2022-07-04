@@ -80,6 +80,12 @@ class productCategory {
 			return callback(true, null, "GEN0004")
 		}
 	}
+
+	public getProductCategoryModel() {
+		return this.productCategory;
+	}
 }
+
+
 
 export default new productCategory();
