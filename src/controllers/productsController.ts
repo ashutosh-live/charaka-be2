@@ -283,7 +283,7 @@ class ProductsController {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                return apiResponse.successResponseWithData(response, code, data);
+                                return apiResponse.successResponse(response, code);
                             }
                         })
                     }
