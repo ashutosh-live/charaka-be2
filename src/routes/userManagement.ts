@@ -21,7 +21,7 @@ class userManagement {
         this.router.get("/filters-list",this.userManagementController.getUserFilterList());
         this.router.get("/get-roles-list",this.userManagementController.getUserRolesList());
         this.router.get("/user-details/:userId",this.userManagementController.getUserDetail());
-        // this.router.put("/create-user",this.userManagementController.createUser());
+        this.router.post("/create-user",this.userManagementController.createUser());
         this.router.put("/edit-profile/:userId",this.userManagementController.editProfile());
 
         return this.router;
