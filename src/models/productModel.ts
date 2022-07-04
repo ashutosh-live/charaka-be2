@@ -682,7 +682,6 @@ class productModel {
             productData['replacementData'] = replacementData;
             return callback(check, productData, !check ? "PRODUCT0020" : "PRODUCT0007");
         } catch (error) {
-            console.log (" errorrrrrrrrrrr is : ", error);
             return callback(true, null, "GEN0004")
         }
     }
