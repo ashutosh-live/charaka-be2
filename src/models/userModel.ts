@@ -379,7 +379,6 @@ class UserModel {
 				}
 				userSet.updated_at = userData.updatedAt;
 				userSet.updated_by = userData.updatedBy;
-				console.log(userSet);
 				
 				await this.usersProfiles.update(userSet, {
 					where: {
@@ -392,10 +391,13 @@ class UserModel {
 			if(userData.firstName){
 				userSetUpdate.first_name = userData.firstName;
 			}
-			console.log(userData.lastName);
 			
 			if(userData.lastName !== null){
 				userSetUpdate.last_name = userData.lastName;
+			}
+
+			if(userData.status !== null){
+				userSetUpdate.status = userData.status;
 			}
 
 			if(!_.isEmpty(userSetUpdate)){
@@ -408,9 +410,7 @@ class UserModel {
 					}
 				});
 			}
-			console.log("before",userData.roles);
 			if(userData.roles && userData.roles.length){
-				console.log("after",userData.roles);
 				
 				let roleSet=[];
 				await this.usersRoles.destroy({

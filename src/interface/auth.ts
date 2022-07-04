@@ -32,6 +32,7 @@ interface UpdateProfile{
     phone?: number | unknown,
     avatar?: string | unknown,
     address?: string | unknown,
+    status?: number | unknown,
     roles?: any,
     updatedBy:any,
     updatedAt?: string | unknown
