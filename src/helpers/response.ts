@@ -15,7 +15,7 @@ const responseCode = {
         msg: "Invalid or unauthorised user"
     },
     'GEN0003': {
-        code: 'GEN0002',
+        code: 'GEN0003',
         msg: 'Validation error'
     },
     'GEN0004': {
@@ -644,7 +644,7 @@ const responseCode = {
     },
     'PRODUCT0007': {
         code: 'PRODUCT0007',
-        msg: 'Invalid product id'
+        msg: 'Product Not Found'
     },
     'PRODUCT0008': {
         code: 'PRODUCT0008',
@@ -768,7 +768,7 @@ const responseCode = {
     },
     'PRODUCT0038': {
         code: 'PRODUCT0038',
-        msg: 'Product Not Found.'
+        msg: 'Product Additive Not Found.'
     },
     'PRODUCT0039': {
         code: 'PRODUCT0039',
