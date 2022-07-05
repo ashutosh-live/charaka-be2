@@ -67,7 +67,7 @@ class AddProduct {
     public addProductReplacementToListValidation() {
         return [
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric."),
-            check('extractionId').isNumeric().trim().withMessage("Extraction Id Should be numeric.")
+            check('additivePlantReplacementId').isNumeric().trim().withMessage("Additive Plant ReplacementId Id Should be numeric.")
         ]
     }
 

@@ -636,7 +636,7 @@ const responseCode = {
     },
     'PRODUCT0005': {
         code: 'PRODUCT0005',
-        msg: 'Invalid product id and extraction id'
+        msg: 'Invalid product id and additive plant replacement id'
     },
     'PRODUCT0006': {
         code: 'PRODUCT0006',
@@ -778,6 +778,14 @@ const responseCode = {
         code: 'PRODUCT0040',
         msg: 'Product replacement log updated successfully'
     },
+    'PRODUCT0041': {
+        code: 'PRODUCT0041',
+        msg: 'Product replacement details fetched successfully'
+    },
+    'PRODUCT0042': {
+        code: 'PRODUCT0042',
+        msg: 'Invalid additive plant replacement id'
+    }
 }
 
 // add below code for maintain response message formatting
