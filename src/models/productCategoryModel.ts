@@ -80,6 +80,9 @@ class productCategory {
 			return callback(true, null, "GEN0004")
 		}
 	}
+
 }
+
+
 
 export default new productCategory();

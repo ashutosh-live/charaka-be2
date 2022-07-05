@@ -193,7 +193,9 @@ class userManagementController {
      *               type: number
      *             address:
      *               type: string
-     *             roles:
+     *             status:
+     *               type: number
+     *             roleIds:
      *               type: array
      *               items:
      *                 type: number
@@ -225,7 +227,8 @@ class userManagementController {
                           phone: request.body.phone !== null ? request.body.phone:null,
                           avatar: request.body.avatar !== null ? request.body.avatar:null,
                           address: request.body.address !== null ? request.body.address:null,
-                          roles: request.body.roles !== null ? request.body.roles: null,
+                          status: request.body.status !== null ? request.body.status: null,
+                          roles: request.body.roleIds !== null ? request.body.roleIds: null,
                           updatedBy: request.headers.userId ? request.headers.userId: null,
                           updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                       }
@@ -247,7 +250,7 @@ class userManagementController {
 
     /**
      * @swagger
-     * /users/get-role-list:
+     * /users/get-roles-list:
      *   get:
      *     tags:
      *       - UserManagementController
@@ -264,7 +267,7 @@ class userManagementController {
      * 
      */
 
-    public getUserRoleList(): any {
+    public getUserRolesList(): any {
       return [
           authenticateJWT,
           async (request: Request, response: Response) => {
@@ -275,7 +278,7 @@ class userManagementController {
                       return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                   } else {
 
-                      userModel.getUserRoleList(function (error: boolean, data: any) {
+                      userModel.getUserRolesList(function (error: boolean, data: any) {
 
                           if (!error) {
                               return apiResponse.successResponseWithData(response, "USER0003", data);
@@ -314,7 +317,10 @@ class userManagementController {
      *             - firstName
      *             - lastName
      *             - email
-     *             - password
+     *             - phone
+     *             - address
+     *             - avatar
+     *             - roleIds
      *           properties:
      *             firstName:
      *               type: string
@@ -322,17 +328,30 @@ class userManagementController {
      *               type: string
      *             email:
      *               type: string
-     *             password:
+     *             phone:
+     *               type: number
+     *             address:
      *               type: string
+     *             avatar:
+     *               type: string
+     *             roleIds:
+     *               type: array
+     *               items:
+     *                 type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
      *     responses:
      *       200:
      *         description: User Created Successfully
      * 
      */
 
-    public register(): any {
+    public createUser(): any {
       return [
-          // this.userManagementValidation.createUser(),
+          authenticateJWT,
+          this.userManagementValidation.createUser(),
           async (request: Request, response: Response) => {
               try {
                   // Extract the validation errors from a request.
@@ -346,10 +365,12 @@ class userManagementController {
                           firstName: request.body.firstName,
                           lastName: request.body.lastName ? request.body.lastName : '',
                           email: request.body.email,
-                          password: request.body.password,
+                          phone: request.body.phone ? request.body.phone : null,
+                          address: request.body.address ? request.body.address : null,
+                          roleIds: request.body.roleIds ? request.body.roleIds : null,
+                          avatar: request.body.avatar ? request.body.avatar : null,
                           status: parseInt(process.env.DEFAULT_USER_STATUS_ID),
-                          createdBy: request.headers.userId || 1,
-                          createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
+                          createdBy: request.headers.userId || 0
                       };
 
                       userModel.createUser(userData, function (error) {
@@ -369,6 +390,146 @@ class userManagementController {
           }
       ]
   }
+
+    /**
+     * @swagger
+     * /users/get-users-list:
+     *   post:
+     *     tags:
+     *       - UserManagementController
+     *     description:
+     *       Get Users List Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             searchColumnList:
+     *               type: array
+     *               items:
+     *                 type: string
+     *             searchString:
+     *               type: string
+     *             currentStatus:
+     *               type: number
+     *             role:
+     *               type: number
+     *             lastUpdatedBy:
+     *               type: number
+     *             lastUpdatedPeriod:
+     *               type: string
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Users list display Successfully
+     * 
+     */
+
+    public getUsersList(): any {
+        return [
+            authenticateJWT,
+            this.userManagementValidation.getUsersList(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        userModel.getUsersList(request, function (error: boolean, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "USER0004", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /users/update-status:
+     *   put:
+     *     tags:
+     *       - UserManagementController
+     *     description:
+     *       Update users status Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: Array
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: array
+     *           items:
+     *             type: object
+     *             properties:
+     *               userId:
+     *                 type: number
+     *               status:
+     *                 type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Users status updated Successfully
+     * 
+     */
+
+    public updateUsersStatus(): any {
+        return [
+            authenticateJWT,
+            this.userManagementValidation.userIdValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        userModel.updateUsersStatus(request, function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "USER0005");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

@@ -9,6 +9,18 @@ interface Registration{
     createdAt: string
 }
 
+interface CreateUser{
+    firstName: string,
+    lastName?: string,
+    email: string,
+    address?: string,
+    phone?: number,
+    avatar?: string,
+    roleIds?: any,
+    status: number,
+    createdBy: string| any
+}
+
 interface Login{
     email: string,
     password: string,
@@ -32,6 +44,7 @@ interface UpdateProfile{
     phone?: number | unknown,
     avatar?: string | unknown,
     address?: string | unknown,
+    status?: number | unknown,
     roles?: any,
     updatedBy:any,
     updatedAt?: string | unknown
@@ -43,4 +56,4 @@ interface updateUserStatus{
     statusId: number,
 }
 
-export {Registration, Login, UserMapWithRole, UpdatePassword,UpdateProfile,updateUserStatus};
+export {Registration, Login, UserMapWithRole, UpdatePassword,UpdateProfile, CreateUser,updateUserStatus};

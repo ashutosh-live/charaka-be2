@@ -26,6 +26,7 @@ class productModel {
     private forms;
     private plantsExtraction;
     private functionalities;
+    private foodCategory;
 
     constructor() {
         this.product = db.define("user_product", {
@@ -1049,6 +1050,44 @@ class productModel {
             timestamps: false
         });
 
+        this.foodCategory = db.define("food_categories", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            name: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            description: {
+                type: DataTypes.STRING,
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 0
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
 
@@ -1057,6 +1096,8 @@ class productModel {
 
         this.additives.hasMany(this.productAdditives, { as: 'additive', foreignKey: 'additive_id' });
         this.productAdditives.belongsTo(this.additives, { foreignKey: 'additive_id' });
+
+        this.additives.belongsTo(this.foodCategory, { foreignKey: 'food_category_id' });
 
         this.productAdditives.belongsToMany(this.functionalities, {
             through: this.additivesFunctionalities,
@@ -1143,15 +1184,15 @@ class productModel {
                 check = !findProduct;
                 return callback(check, null, "PRODUCT0007");
             } else {
-            const filesData = await this.productPhoto.bulkCreate(files);
-            return callback(false, filesData, "PRODUCT0008");
+                const filesData = await this.productPhoto.bulkCreate(files);
+                return callback(false, filesData, "PRODUCT0008");
             }
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
     }
 
-    public async deleteImageProduct(productId: number, imageIds: Array<number>, callback: Function) {
+    public async deleteImageProduct(productId: number, imageIds: Array<number>, callback?: Function) {
         try {
             const deleteWhereObj = {
                 user_product_id: productId,
@@ -1164,9 +1205,9 @@ class productModel {
             await this.productPhoto.update({ status: 0 }, {
                 where: deleteWhereObj
             });
-            return callback(false, null, "PRODUCT0019");
+            return callback && callback(false, null, "PRODUCT0019");
         } catch (error) {
-            return callback(true, null, "GEN0004");
+            return callback && callback(true, null, "GEN0004");
         }
     };
 
@@ -1240,15 +1281,9 @@ class productModel {
                 return callback(check, null, "PRODUCT0007");
             } else {
                 await this.product.update({ status: 0 }, {
-                    where: { id: productId, user_id, status: 1 }
+                    where: { [Op.and]: [{ id: productId, user_id, status: 1 }] }
                 });
-                await this.deleteImageProduct(productId, [], function (error: boolean, data: any, code: string) {
-                    if (error) {
-                        return callback(true, null, "GEN0004");
-                    } else {
-                        return callback(false, null, "PRODUCT0015");
-                    }
-                });
+                await this.deleteImageProduct(productId, []);
                 return callback(check, null, "PRODUCT0015");
             }
         } catch (error) {
@@ -1273,7 +1308,10 @@ class productModel {
                     [Op.and]: [{
                         product_name: product.product_name,
                         user_id: product.user_id,
-                        status: 1
+                        status: 1,
+                        id: {
+                            [Op.not]: product.productId
+                        }
                     }]
                 }
             });
@@ -1322,108 +1360,108 @@ class productModel {
     public async getproductDetail(productId: number, callback: Function): Promise<any> {
         try {
             let check = false;
-                const replacementData = await this.productAdditiveReplacements.findAll({
-                    where:{
-                        [Op.and]: [{
+            const replacementData = await this.productAdditiveReplacements.findAll({
+                where: {
+                    [Op.and]: [{
+                        user_product_id: productId,
+                        status: 1
+                    }]
+                },
+                attributes: [["id", "user_product_additive_replacement_id"], "user_product_id", "additives_plant_replacement_id", "status"],
+                include: [
+                    {
+                        model: this.productReplacementLogs,
+                        as: 'productReplacementLog',
+                        where: {
                             user_product_id: productId,
                             status: 1
-                        }]
-                    },
-                    attributes: [["id", "user_product_additive_replacement_id"], "user_product_id", "additives_plant_replacement_id", "status"],
-                    include: [
-                        {
-                            model: this.productReplacementLogs,
-                            as: 'productReplacementLog',
-                            where: {
-                                user_product_id: productId,
-                                status: 1
-                            },
-                            attributes: ["id"],
-                            required: false
                         },
-                        {
-                            model: this.additivesPlantReplacements,
-                            attributes: ["id", "plant_extraction_id", "additive_id", "plant_functionality_id"],
-                            required: true,
-                            include: [
-                                {
-                                    model: this.plantsFunctionalities,
-                                    as: 'plantFunctionality',
-                                    attributes: ["id", "functionality_id"],
-                                    required: false,
-                                    include: [{
-                                        model: this.functionalities,
-                                        as: 'functionality',
-                                        attributes: [
-                                            ['id', 'functionality_id'],
-                                            ['name', 'functionality_name'],
-                                            ['description', 'functionality_desc'],
-                                            ['status', 'functionality_status']
-                                        ],
-                                        required: false
-                                    }]
-                                },
-                                {
-                                    model: this.plantsExtraction,
-                                    as: 'plantExtractions',
-                                    attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
-                                    where: {
-                                        status: 1
-                                    },
-                                    required: false,
-                                    include: [
-                                        {
-                                            model: this.plants,
-                                            as: 'plant',
-                                            attributes: [
-                                                ['id', 'plant_id'],
-                                                ['name', 'plant_name']
-                                            ],
-                                            required: false,
-                                            include: [
-                                                {
-                                                    model: this.plantsImages,
-                                                    as: 'plantImages',
-                                                    attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
-                                                    where: {
-                                                        status: 1
-                                                    },
-                                                    required: false
-                                                }
-
-                                            ]
-                                        },
-                                        {
-                                            model: this.plantsParts,
-                                            as: 'plantParts',
-                                            attributes: [
-                                                ['name', 'plants_part_name']
-                                            ],
-                                            where: {
-                                                status: 1
-                                            },
-                                            required: false
-                                        },
-                                        {
-                                            model: this.forms,
-                                            as: 'plantForms',
-                                            attributes: ['id', 'name', 'status'],
-                                            where: {
-                                                status: 1
-                                            },
-                                            required: false
-                                        }
-                                    ]
+                        attributes: ["id"],
+                        required: false
+                    },
+                    {
+                        model: this.additivesPlantReplacements,
+                        attributes: ["id", "plant_extraction_id", "additive_id", "plant_functionality_id"],
+                        required: true,
+                        include: [
+                            {
+                                model: this.plantsFunctionalities,
+                                as: 'plantFunctionality',
+                                attributes: ["id", "functionality_id"],
+                                required: false,
+                                include: [{
+                                    model: this.functionalities,
+                                    as: 'functionality',
+                                    attributes: [
+                                        ['id', 'functionality_id'],
+                                        ['name', 'functionality_name'],
+                                        ['description', 'functionality_desc'],
+                                        ['status', 'functionality_status']
+                                    ],
+                                    required: false
                                 }]
-                        }
-                    ],
-                    order: [["additives_plant_replacement_id", "DESC"], ['additives_plant_replacement', 'plantExtractions', 'plant', 'plantImages', 'default', 'DESC']]
-                });
-            
-                let productData = await this.product.findOne({
+                            },
+                            {
+                                model: this.plantsExtraction,
+                                as: 'plantExtractions',
+                                attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
+                                where: {
+                                    status: 1
+                                },
+                                required: false,
+                                include: [
+                                    {
+                                        model: this.plants,
+                                        as: 'plant',
+                                        attributes: [
+                                            ['id', 'plant_id'],
+                                            ['name', 'plant_name']
+                                        ],
+                                        required: false,
+                                        include: [
+                                            {
+                                                model: this.plantsImages,
+                                                as: 'plantImages',
+                                                attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
+                                                where: {
+                                                    status: 1
+                                                },
+                                                required: false
+                                            }
+
+                                        ]
+                                    },
+                                    {
+                                        model: this.plantsParts,
+                                        as: 'plantParts',
+                                        attributes: [
+                                            ['name', 'plants_part_name']
+                                        ],
+                                        where: {
+                                            status: 1
+                                        },
+                                        required: false
+                                    },
+                                    {
+                                        model: this.forms,
+                                        as: 'plantForms',
+                                        attributes: ['id', 'name', 'status'],
+                                        where: {
+                                            status: 1
+                                        },
+                                        required: false
+                                    }
+                                ]
+                            }]
+                    }
+                ],
+                order: [["additives_plant_replacement_id", "DESC"], ['additives_plant_replacement', 'plantExtractions', 'plant', 'plantImages', 'default', 'DESC']]
+            });
+
+            let productData = await this.product.findOne({
                 where: {
-                        id: productId,
-                        status: 1
+                    id: productId,
+                    status: 1
                 },
                 include: [
                     {
@@ -1436,11 +1474,30 @@ class productModel {
                         include: [
                             {
                                 model: this.additives,
-                                as: 'additive'
+                                as: 'additive',
+                                attributes: ["id",
+                                    "name",
+                                    "functionality_id",
+                                    "product_category_id",
+                                    "food_category_id",
+                                    "public_id",
+                                    "enumber",
+                                    "prior_research_ids",
+                                    "max_level",
+                                    "remarks",
+                                    "comments"],
+                                include: [{
+                                    model: this.foodCategory,
+                                    as: 'food_category',
+                                    attributes: ["id", "name", "description", "status"],
+                                    required: false
+                                }]
                             },
                             {
                                 model: this.functionalities,
-                                as: 'functionalities'
+                                as: 'functionalities',
+                                attributes: ["id", "name", "description", "status"],
+                                required: false
                             }
                         ]
                     },
@@ -1464,7 +1521,7 @@ class productModel {
         }
     }
 
-    public checkIfProductExistsToUser(userId: number, productId: number): Promise<any>{
+    public checkIfProductExistsToUser(userId: number, productId: number): Promise<any> {
         return new Promise(async (resolve, reject) => {
             try {
                 let whereQuery;
@@ -1474,7 +1531,7 @@ class productModel {
                         shared_with: userId,
                     }
                 });
-                if(sharedProducts && sharedProducts.length){
+                if (sharedProducts && sharedProducts.length) {
                     let sharedProductId = sharedProducts.map((product) => {
                         return product.user_product_id;
                     });
@@ -1490,25 +1547,25 @@ class productModel {
                             status: 1
                         }]
                     }
-                }else{
+                } else {
                     whereQuery = {
-                            id: productId,
-                            user_id: userId,
-                            status: 1
+                        id: productId,
+                        user_id: userId,
+                        status: 1
                     }
                 }
                 let productData = await this.product.findOne({
                     attributes: ['id'],
                     where: whereQuery
                 });
-                if(!productData) reject("Product Not found");
+                if (!productData) reject("Product Not found");
                 resolve(productData);
             } catch (error) {
                 reject(error);
             }
         });
-        
-        
+
+
     }
 
     public async findProductAdditivesByProductId(productId: number): Promise<any> {
@@ -1536,11 +1593,30 @@ class productModel {
             include: [
                 {
                     model: this.additives,
-                    as: 'additive'
+                    as: 'additive',
+                    attributes: ["id",
+                        "name",
+                        "functionality_id",
+                        "product_category_id",
+                        "food_category_id",
+                        "public_id",
+                        "enumber",
+                        "prior_research_ids",
+                        "max_level",
+                        "remarks",
+                        "comments"],
+                    include: [{
+                        model: this.foodCategory,
+                        as: 'food_category',
+                        attributes: ["id", "name", "description", "status"],
+                        required: false
+                    }]
                 },
                 {
                     model: this.functionalities,
-                    as: 'functionalities'
+                    as: 'functionalities',
+                    attributes: ["id", "name", "description", "status"],
+                    required: false
                 }
             ],
             order: [["id", "DESC"]]
@@ -1598,54 +1674,54 @@ class productModel {
                 error = !findProduct;
                 return callback(error, null, "PRODUCT0007");
             } else {
-            if (label_image.length > 0 && addIngredient === "false") {
-                await this.productLabelImagePathUpdate(productId, label_image[0].label_image_path);
-            } else if (addIngredient === "false") {
-                await this.productLabelImagePathUpdate(productId, "");
-            }
-
-            if (addIngredient === "false") {
-                const FindExistingProductAdditivesByProductId = await this.findProductAdditivesByProductId(productId);
-                if (FindExistingProductAdditivesByProductId.length > 0) {
-                    await this.updatePreviousProductAdditivesStatus(productId);
+                if (label_image.length > 0 && addIngredient === "false") {
+                    await this.productLabelImagePathUpdate(productId, label_image[0].label_image_path);
+                } else if (addIngredient === "false") {
+                    await this.productLabelImagePathUpdate(productId, "");
                 }
-            }
-            await this.updateExistedProductAdditivesNamesStatus(productId, ingredients);
-            const SearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, ingredients);
-                const SearchedAdditives = await this.additives.findAll({
-                where: {
-                    name: {
-                        [Op.in]: ingredients
+
+                if (addIngredient === "false") {
+                    const FindExistingProductAdditivesByProductId = await this.findProductAdditivesByProductId(productId);
+                    if (FindExistingProductAdditivesByProductId.length > 0) {
+                        await this.updatePreviousProductAdditivesStatus(productId);
                     }
                 }
-            });
-            let CheckNotSearchedAdditives: string[] = ingredients.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.dataValues.additive_name.toLowerCase())));
+                await this.updateExistedProductAdditivesNamesStatus(productId, ingredients);
+                const SearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, ingredients);
+                const SearchedAdditives = await this.additives.findAll({
+                    where: {
+                        name: {
+                            [Op.in]: ingredients
+                        }
+                    }
+                });
+                let CheckNotSearchedAdditives: string[] = ingredients.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.dataValues.additive_name.toLowerCase())));
 
-            if (CheckNotSearchedAdditives.length > 0) {
-                let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) => obj.toLowerCase());
-                let filterExistedNames = SearchedAdditives.map((obj: any) => obj.dataValues.name.toLowerCase());
-                let filterNotExistedNames = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value)).map((additive_name: any) => additive_name);
-                let FilterExistInDatabse = SearchedAdditives.filter((obj: any) => lowerCaseNames.includes(obj.dataValues.name.toLowerCase())).map((obj: any) => ({
-                    user_product_id: productId,
-                    additive_name: obj.dataValues.name,
-                    additive_id: obj.dataValues.id,
-                    status: 1
-                }));
-                let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter((value: any) => !filterExistedNames.includes(value.toLowerCase())).map((additive_name: any) => ({
-                    user_product_id: productId,
-                    additive_name,
-                    additive_id: null,
-                    status: 1
-                }));
-                let InsertBulkNotSearchedProductAdditives: any = [...FilterExistInDatabse, ...FilterNotExistInDatabse];
-                await this.productAdditives.bulkCreate(InsertBulkNotSearchedProductAdditives);
-                const SearchedProductAdditivesFromAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterExistedNames);
-                const NotSearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterNotExistedNames);
-                const searchedProductAdditives: any = SearchedProductAdditives.length > 0 ? [...SearchedProductAdditives, ...SearchedProductAdditivesFromAdditives] : SearchedProductAdditivesFromAdditives;
-                return callback(false, { SearchedProductAdditives: searchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
-            } else {
-                return callback(false, { SearchedProductAdditives, NotSearchedProductAdditives: [] }, "PRODUCT0021");
-            }
+                if (CheckNotSearchedAdditives.length > 0) {
+                    let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) => obj.toLowerCase());
+                    let filterExistedNames = SearchedAdditives.map((obj: any) => obj.dataValues.name.toLowerCase());
+                    let filterNotExistedNames = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value)).map((additive_name: any) => additive_name);
+                    let FilterExistInDatabse = SearchedAdditives.filter((obj: any) => lowerCaseNames.includes(obj.dataValues.name.toLowerCase())).map((obj: any) => ({
+                        user_product_id: productId,
+                        additive_name: obj.dataValues.name,
+                        additive_id: obj.dataValues.id,
+                        status: 1
+                    }));
+                    let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter((value: any) => !filterExistedNames.includes(value.toLowerCase())).map((additive_name: any) => ({
+                        user_product_id: productId,
+                        additive_name,
+                        additive_id: null,
+                        status: 1
+                    }));
+                    let InsertBulkNotSearchedProductAdditives: any = [...FilterExistInDatabse, ...FilterNotExistInDatabse];
+                    await this.productAdditives.bulkCreate(InsertBulkNotSearchedProductAdditives);
+                    const SearchedProductAdditivesFromAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterExistedNames);
+                    const NotSearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterNotExistedNames);
+                    const searchedProductAdditives: any = SearchedProductAdditives.length > 0 ? [...SearchedProductAdditives, ...SearchedProductAdditivesFromAdditives] : SearchedProductAdditivesFromAdditives;
+                    return callback(false, { SearchedProductAdditives: searchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
+                } else {
+                    return callback(false, { SearchedProductAdditives, NotSearchedProductAdditives: [] }, "PRODUCT0021");
+                }
             }
         } catch (error) {
             return callback(true, null, "GEN0004")
@@ -1714,26 +1790,26 @@ class productModel {
                 error = !findProduct;
                 return callback(error, null, "PRODUCT0007");
             } else {
-            await this.productPhoto.update({ default_image: false }, {
-                where: {
-                    [Op.and]: [{
-                        id: {
-                            [Op.not]: imageId
-                        },
-                        user_product_id: productId,
-                        status: 1
-                    }]
-                }
-            });
+                await this.productPhoto.update({ default_image: false }, {
+                    where: {
+                        [Op.and]: [{
+                            id: {
+                                [Op.not]: imageId
+                            },
+                            user_product_id: productId,
+                            status: 1
+                        }]
+                    }
+                });
                 await this.productPhoto.update({ default_image: true }, {
-                where: {
-                    [Op.and]: [{
-                        id: imageId,
-                        user_product_id: productId,
-                        status: 1
-                    }]
-                }
-            });
+                    where: {
+                        [Op.and]: [{
+                            id: imageId,
+                            user_product_id: productId,
+                            status: 1
+                        }]
+                    }
+                });
                 return callback(false, null, "PRODUCT0024");
             }
         } catch (error) {
@@ -1782,50 +1858,50 @@ class productModel {
                 error = !findProduct;
                 return callback(error, null, "PRODUCT0007")
             } else {
-            const SharedWith = await this.sharedProduct.findAll({
-                where: {
-                    [Op.and]: [{
-                        user_product_id: productId,
-                        status: 1
-                    }]
-                }
-            });
-                const UserData = await this.users.findAll({
-                where: {
-                    [Op.and]: [{
-                        id: {
-                            [Op.ne]: user_id
-                        },
-                        email: {
-                            [Op.in]: emailsArray
-                        },
-                        status: 1
-                    }]
-                }
-            })
-            const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.dataValues.email.toLowerCase())));
-            const filterExistedUserId = SharedWith.map((obj: any) => obj.dataValues.shared_with);
-            const filterExistedEmails = UserData.filter((obj: any) => filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
-            const FilterEmailSharedWith = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
-            const FilterEmailsExistInDatabse = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => ({
-                user_product_id: productId,
-                shared_with: obj.dataValues.id,
-                status: 1
-            }));
-
-            if (FilterEmailsExistInDatabse.length > 0) {
-                await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + encryptedProductId}>Product Link</a>`, (error: any, response: any) => {
-                    if (error) {
-                        return apiResponse.validationErrorWithData(response, 'GEN0004', error);
-                    } else {
-                        return apiResponse.successResponseWithData(response, "AUTH0019", FilterEmailSharedWith);
+                const SharedWith = await this.sharedProduct.findAll({
+                    where: {
+                        [Op.and]: [{
+                            user_product_id: productId,
+                            status: 1
+                        }]
                     }
                 });
-                await this.sharedProduct.bulkCreate(FilterEmailsExistInDatabse);
-                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
-            } else {
-                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
-            }
+                const UserData = await this.users.findAll({
+                    where: {
+                        [Op.and]: [{
+                            id: {
+                                [Op.ne]: user_id
+                            },
+                            email: {
+                                [Op.in]: emailsArray
+                            },
+                            status: 1
+                        }]
+                    }
+                })
+                const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.dataValues.email.toLowerCase())));
+                const filterExistedUserId = SharedWith.map((obj: any) => obj.dataValues.shared_with);
+                const filterExistedEmails = UserData.filter((obj: any) => filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
+                const FilterEmailSharedWith = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
+                const FilterEmailsExistInDatabse = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => ({
+                    user_product_id: productId,
+                    shared_with: obj.dataValues.id,
+                    status: 1
+                }));
+
+                if (FilterEmailsExistInDatabse.length > 0) {
+                    await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + encryptedProductId}>Product Link</a>`, (error: any, response: any) => {
+                        if (error) {
+                            return apiResponse.validationErrorWithData(response, 'GEN0004', error);
+                        } else {
+                            return apiResponse.successResponseWithData(response, "AUTH0019", FilterEmailSharedWith);
+                        }
+                    });
+                    await this.sharedProduct.bulkCreate(FilterEmailsExistInDatabse);
+                    return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
+                } else {
+                    return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
+                }
             }
         } catch (e) {
             return callback(true, null, "GEN0004");
@@ -1849,7 +1925,7 @@ class productModel {
                     as: 'userProducts',
                     where: {
                         status: 1,
-                        ...(keyword ? {product_name: {[Op.like]: `%${keyword}%`}} : {})
+                        ...(keyword ? { product_name: { [Op.like]: `%${keyword}%` } } : {})
                     },
                     required: true,
                     include: [
@@ -1904,23 +1980,23 @@ class productModel {
                 error = !findProduct;
                 return callback(error, null, "PRODUCT0007")
             } else {
-            let ProductAlreadySharedWithEmailsData = await this.sharedProduct.findAll({
-                where: {
-                    [Op.and]: [{
-                        user_product_id: productId,
-                        status: 1
-                    }]
-                },
-                include: {
-                    model: this.users,
-                    where: { status: 1 },
-                    required: false
-                },
-                order: [["id", "DESC"]]
-            });
-            ProductAlreadySharedWithEmailsData = JSON.parse(JSON.stringify(ProductAlreadySharedWithEmailsData));
+                let ProductAlreadySharedWithEmailsData = await this.sharedProduct.findAll({
+                    where: {
+                        [Op.and]: [{
+                            user_product_id: productId,
+                            status: 1
+                        }]
+                    },
+                    include: {
+                        model: this.users,
+                        where: { status: 1 },
+                        required: false
+                    },
+                    order: [["id", "DESC"]]
+                });
+                ProductAlreadySharedWithEmailsData = JSON.parse(JSON.stringify(ProductAlreadySharedWithEmailsData));
 
-            return callback(false, ProductAlreadySharedWithEmailsData, "PRODUCT0029")
+                return callback(false, ProductAlreadySharedWithEmailsData, "PRODUCT0029")
             }
         } catch (e) {
             return callback(true, null, "GEN0004");
@@ -1945,123 +2021,123 @@ class productModel {
                 return callback(error, null, "PRODUCT0007")
             } else {
                 const FindAdditivesPlantsReplacements = await this.additivesPlantReplacements.findAndCountAll({
-                where: { additive_id: { [Op.in]: additivesId } },
+                    where: { additive_id: { [Op.in]: additivesId } },
                     attributes: ["id", "additive_id"],
-                include: [
-                    {
-                        model: this.productAdditives,
-                        as: 'productAdditive',
-                        attributes: ["id", "user_product_id", "additive_name", "additive_id", "status"],
-                        required: true,
-                        include: [{
-                            model: this.additives,
-                            attributes: ["id", 'name'],
-                            required: true
-                        }]
-                    },
-                    {
-                        model: this.productAdditiveReplacements,
-                        as: 'productAdditiveReplacements',
-                        where: { [Op.and]: [{ user_product_id: productId, status: 1 }] },
-                        required: false,
-                        attributes: ["id", "user_product_id", "additives_plant_replacement_id", "status"]
-                    },
-                    {
-                        model: this.plantsFunctionalities,
-                        as: 'plantFunctionality',
-                        attributes: ["id", "plant_id", "plant_part_id", "functionality_id", "plant_sub_part", "source", "source_link", "edible_parts",
-                            ["comment", "additionalInfo"],
-                            ["bio_active_compounds", "bioActiveCompounds"],
-                            ["explanation", "functionalityJustification"],
-                            "status"
-                        ],
-                        required: false,
-                        include: [{
-                            model: this.functionalities,
-                            as: 'functionality',
-                            attributes: [
-                                ['id', 'functionality_id'],
-                                ['name', 'functionality_name'],
-                                ['description', 'functionality_desc'],
-                                ['status', 'functionality_status']
-                            ],
-                            required: false
-                        }]
-                    },
-                    {
-                        model: this.plantsExtraction,
-                        as: 'plantExtractions',
-                        attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
-                        where: {
-                            status: 1
+                    include: [
+                        {
+                            model: this.productAdditives,
+                            as: 'productAdditive',
+                            attributes: ["id", "user_product_id", "additive_name", "additive_id", "status"],
+                            required: true,
+                            include: [{
+                                model: this.additives,
+                                attributes: ["id", 'name'],
+                                required: true
+                            }]
                         },
-                        required: true,
-                        include: [
-                            {
-                                model: this.plants,
-                                as: 'plant',
+                        {
+                            model: this.productAdditiveReplacements,
+                            as: 'productAdditiveReplacements',
+                            where: { [Op.and]: [{ user_product_id: productId, status: 1 }] },
+                            required: false,
+                            attributes: ["id", "user_product_id", "additives_plant_replacement_id", "status"]
+                        },
+                        {
+                            model: this.plantsFunctionalities,
+                            as: 'plantFunctionality',
+                            attributes: ["id", "plant_id", "plant_part_id", "functionality_id", "plant_sub_part", "source", "source_link", "edible_parts",
+                                ["comment", "additionalInfo"],
+                                ["bio_active_compounds", "bioActiveCompounds"],
+                                ["explanation", "functionalityJustification"],
+                                "status"
+                            ],
+                            required: false,
+                            include: [{
+                                model: this.functionalities,
+                                as: 'functionality',
                                 attributes: [
-                                    ['id', 'plant_id'],
-                                    ['name', 'plant_name']
+                                    ['id', 'functionality_id'],
+                                    ['name', 'functionality_name'],
+                                    ['description', 'functionality_desc'],
+                                    ['status', 'functionality_status']
                                 ],
-                                required: true,
-                                include: [
-                                    {
-                                        model: this.plantsImages,
-                                        as: 'plantImages',
-                                        attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
-                                        where: {
-                                            status: 1
-                                        },
-                                        required: false
-                                    }
-                                ]
+                                required: false
+                            }]
+                        },
+                        {
+                            model: this.plantsExtraction,
+                            as: 'plantExtractions',
+                            attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
+                            where: {
+                                status: 1
                             },
-                            {
-                                model: this.plantsParts,
-                                as: 'plantParts',
-                                attributes: [
-                                    ['name', 'plants_part_name']
-                                ],
-                                where: {
-                                    status: 1
+                            required: true,
+                            include: [
+                                {
+                                    model: this.plants,
+                                    as: 'plant',
+                                    attributes: [
+                                        ['id', 'plant_id'],
+                                        ['name', 'plant_name']
+                                    ],
+                                    required: true,
+                                    include: [
+                                        {
+                                            model: this.plantsImages,
+                                            as: 'plantImages',
+                                            attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
+                                            where: {
+                                                status: 1
+                                            },
+                                            required: false
+                                        }
+                                    ]
                                 },
-                                required: false
-                            },
-                            {
-                                model: this.forms,
-                                as: 'plantForms',
-                                attributes: ['id', 'name', 'status'],
-                                where: {
-                                    status: 1
+                                {
+                                    model: this.plantsParts,
+                                    as: 'plantParts',
+                                    attributes: [
+                                        ['name', 'plants_part_name']
+                                    ],
+                                    where: {
+                                        status: 1
+                                    },
+                                    required: false
                                 },
-                                required: false
-                            },
-                            {
-                                model: this.plantsNutrional,
-                                as: 'plantNutrionalProperties',
-                                attributes: ['calories', 'proteins', 'net_carbohydrates', 'free_sugars', 'sodium', 'total_fats', 'saturated_fats', 'mono_insaturated_fats', 'poly_insaturated_fats', 'trans_fats', 'cholesterol', 'total_fiber', 'soluble_fiber', 'insoluble_fiber', 'vitamins', 'minerals'],
-                                required: false
-                            },
-                            {
-                                model: this.plantsPhysico,
-                                as: 'plantPhysicochemicalProperties',
-                                attributes: ['melting_freezing_point', 'boiling_point', 'pka', 'ph_maximum_concentration', 'ec', 'moisture', 'coefficent_of_expansion', 'porosity', 'density', 'flammability', 'thermal_stability', 'viscosity', 'gelification_emulsification', 'crystallization', 'adhesive_strength', 'cohesive_strength', 'leavening_power', 'mic_mlc_microbial', 'oxidation', 'compressive_strength', 'tensile_strength', 'shear_resistance', 'impact', 'others'],
-                                required: false
-                            },
-                            {
-                                model: this.plantsOrganoleptic,
-                                as: 'plantOrganolepticSensoryProperties',
-                                attributes: ['form_shape_size', 'taste_purge_trap', 'juiciness', 'greasiness', 'texture', 'hardness', 'plasticity', 'elasticity', 'smell', 'sound', 'color_appearance'],
-                                required: false
-                            }
-                        ]
-                    }
-                ],
-                distinct: true,
-                order: [["plant_extraction_id", "DESC"], ['plantExtractions', 'plant', 'plantImages', 'default', 'DESC']]
-            });
-            return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032")
+                                {
+                                    model: this.forms,
+                                    as: 'plantForms',
+                                    attributes: ['id', 'name', 'status'],
+                                    where: {
+                                        status: 1
+                                    },
+                                    required: false
+                                },
+                                {
+                                    model: this.plantsNutrional,
+                                    as: 'plantNutrionalProperties',
+                                    attributes: ['calories', 'proteins', 'net_carbohydrates', 'free_sugars', 'sodium', 'total_fats', 'saturated_fats', 'mono_insaturated_fats', 'poly_insaturated_fats', 'trans_fats', 'cholesterol', 'total_fiber', 'soluble_fiber', 'insoluble_fiber', 'vitamins', 'minerals'],
+                                    required: false
+                                },
+                                {
+                                    model: this.plantsPhysico,
+                                    as: 'plantPhysicochemicalProperties',
+                                    attributes: ['melting_freezing_point', 'boiling_point', 'pka', 'ph_maximum_concentration', 'ec', 'moisture', 'coefficent_of_expansion', 'porosity', 'density', 'flammability', 'thermal_stability', 'viscosity', 'gelification_emulsification', 'crystallization', 'adhesive_strength', 'cohesive_strength', 'leavening_power', 'mic_mlc_microbial', 'oxidation', 'compressive_strength', 'tensile_strength', 'shear_resistance', 'impact', 'others'],
+                                    required: false
+                                },
+                                {
+                                    model: this.plantsOrganoleptic,
+                                    as: 'plantOrganolepticSensoryProperties',
+                                    attributes: ['form_shape_size', 'taste_purge_trap', 'juiciness', 'greasiness', 'texture', 'hardness', 'plasticity', 'elasticity', 'smell', 'sound', 'color_appearance'],
+                                    required: false
+                                }
+                            ]
+                        }
+                    ],
+                    distinct: true,
+                    order: [["plant_extraction_id", "DESC"], ['plantExtractions', 'plant', 'plantImages', 'default', 'DESC']]
+                });
+                return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032")
             }
         } catch (error) {
             return callback(true, null, "GEN0004");
@@ -2080,7 +2156,8 @@ class productModel {
             } else if (!findAdditivePlantReplacement) {
                 error = !findAdditivePlantReplacement;
             } else if (findDuplicateResult) {
-                error = true;
+                await this.productAdditiveReplacements.update({ status: 1 }, { where: { [Op.and]: [{ user_product_id: productId, additives_plant_replacement_id: additivePlantReplacementId, status: 0 }] } });
+                productAdditiveReplacementData = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ user_product_id: productId, additives_plant_replacement_id: additivePlantReplacementId, status: 1 }] } });
             } else {
                 productAdditiveReplacementData = await this.productAdditiveReplacements.create({ user_product_id: productId, additives_plant_replacement_id: additivePlantReplacementId });
             }
@@ -2129,13 +2206,13 @@ class productModel {
                 error = !findProductAdditiveReplacement;
                 return callback(error, null, "PRODUCT0037");
             } else {
-            const deleteWhereObj = {
-                user_product_id: productId,
-                id: productReplacementId,
-                status: 1
-            }
+                const deleteWhereObj = {
+                    user_product_id: productId,
+                    id: productReplacementId,
+                    status: 1
+                }
                 await this.productAdditiveReplacements.update({ status: 0 }, {
-                where: deleteWhereObj
+                    where: deleteWhereObj
                 });
                 return callback(false, null, "PRODUCT0034");
             }
