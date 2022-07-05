@@ -1259,8 +1259,8 @@ class Plants {
 		this.plantsActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id' });
 		this.users.belongsTo(this.plantsActivityLog, { foreignKey: 'user_id' });
 
-		this.plantsActivityLog.hasOne(this.plants, { as: 'plants', foreignKey: 'id' });
-		this.plants.belongsTo(this.plantsActivityLog, { foreignKey: 'plant_id' });
+		this.plantsActivityLog.hasOne(this.plants, { as: 'plants', foreignKey: 'id', sourceKey: 'plant_id'});
+		// this.plants.belongsTo(this.plantsActivityLog, { foreignKey: 'plant_id' });
 	}
 
 	public getPlantsModel() {
@@ -1695,7 +1695,7 @@ class Plants {
 					"user_agent",
 					"header_request",
 					"created_at",
-					[Sequelize.col("plants.name"), "plants_name"],
+					[Sequelize.col("plants.name"), "plant_name"],
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "user_name"]
 				],
 				include: [{
@@ -1730,7 +1730,8 @@ class Plants {
 					let tempData: { [k: string]: any } = {};
 
 					tempData.plantsActivityLog = {
-						value: data.id
+						value: data.id,
+						label: data.id+''
 					}
 
 					tempData.plant = {
@@ -1744,7 +1745,7 @@ class Plants {
 					}
 
 					tempData.activityLog = {
-						label: data.activity_log
+						label: data.activity_log ? JSON.stringify(data.activity_log) : null
 					}
 
 					tempData.ip = {
@@ -1752,11 +1753,11 @@ class Plants {
 					}
 
 					tempData.userAgent = {
-						label: data.user_agent
+						label: data.user_agent ? JSON.stringify(data.user_agent) : null
 					}
 
 					tempData.headerRequest = {
-						label: data.header_request
+						label: data.header_request ? JSON.stringify(data.header_request) : null
 					}
 
 					tempData.createdAt = {
