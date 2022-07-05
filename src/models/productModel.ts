@@ -6,6 +6,7 @@ import userModel from './userModel';
 import functionalityModel from './functionalityModel';
 import additivesModel from './additivesModel';
 import plantsModel from './plantsModel';
+import productCategoryModel from './productCategoryModel'
 import foodCategoryModel from './foodCategoryModel';
 
 class productModel {
@@ -348,6 +349,8 @@ class productModel {
             foreignKey: 'plant_part_id',
             otherKey: 'functionality_id',
         });
+
+        this.product.belongsTo(productCategoryModel.getProductCategoryModel(), { foreignKey: 'product_category_id', as: 'product_category' });
         this.productAdditiveReplacements.hasOne(this.productReplacementLogs, { foreignKey: 'user_product_additive_replacement_id', as: "productReplacementLog" })
         this.productReplacementLogs.hasMany(this.productReplacementLogsFiles, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsFiles' });
         this.productReplacementLogs.hasMany(this.productReplacementLogsTags, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsTags' });
@@ -397,7 +400,7 @@ class productModel {
         }
     }
 
-    public async deleteImageProduct(productId: number, imageIds: Array<number>, callback: Function) {
+    public async deleteImageProduct(productId: number, imageIds: Array<number>, callback?: Function) {
         try {
             const deleteWhereObj = {
                 user_product_id: productId,
@@ -410,9 +413,9 @@ class productModel {
             await this.productPhoto.update({ status: 0 }, {
                 where: deleteWhereObj
             });
-            return callback(false, null, "PRODUCT0019");
+            return callback && callback(false, null, "PRODUCT0019");
         } catch (error) {
-            return callback(true, null, "GEN0004");
+            return callback && callback(true, null, "GEN0004");
         }
     };
 
@@ -486,15 +489,9 @@ class productModel {
                 return callback(check, null, "PRODUCT0007");
             } else {
                 await this.product.update({ status: 0 }, {
-                    where: { id: productId, user_id, status: 1 }
+                    where: { [Op.and]: [{ id: productId, user_id, status: 1 }] }
                 });
-                await this.deleteImageProduct(productId, [], function (error: boolean, data: any, code: string) {
-                    if (error) {
-                        return callback(true, null, "GEN0004");
-                    } else {
-                        return callback(false, null, "PRODUCT0015");
-                    }
-                });
+                await this.deleteImageProduct(productId, []);
                 return callback(check, null, "PRODUCT0015");
             }
         } catch (error) {
@@ -519,7 +516,10 @@ class productModel {
                     [Op.and]: [{
                         product_name: product.product_name,
                         user_id: product.user_id,
-                        status: 1
+                        status: 1,
+                        id: {
+                            [Op.not]: product.productId
+                        }
                     }]
                 }
             });
@@ -541,7 +541,7 @@ class productModel {
 
                 if (product.product_category_id) {
                     productObj.product_category_id = product.product_category_id;
-                }
+                    }
 
                 if (product.description) {
                     productObj.description = product.description;
