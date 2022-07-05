@@ -1,3 +1,4 @@
+import { Request, Response } from 'express';
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import * as bcrypt from 'bcrypt';
 import * as _ from  'lodash';
@@ -185,7 +186,6 @@ class UserModel {
 
 	public async emailIsExist(email: string, withStatus: boolean, callback: Function): Promise<any> {
 		try {
-			let check = false;
 			let queryObject = { email: email };
 
 			if (withStatus) {
@@ -596,6 +596,7 @@ class UserModel {
 						phone: userData.phone,
 						address: userData.address,
 						avatar: userData.avatar,  //remove after getting user profile image
+						status: userData.status,  //remove after getting user profile image
 						roleIds: roleIdList
 					}
 					return callback(false, userSet,"AUTH0013");
@@ -682,6 +683,7 @@ class UserModel {
 			if(userData.lastName){
 				userSetUpdate.last_name = userData.lastName;
 			}
+
 			if (Object.keys(userSetUpdate).length > 0) {
 				userSetUpdate.updated_by = userData.updatedBy;
 
@@ -772,7 +774,7 @@ class UserModel {
 			let check = false;
 			let filterOptionsMap: { [k: string]: any } = {};
 
-				filterOptionsMap.status = { options: [
+				filterOptionsMap.currentStatus = { options: [
 					{
 						value: 0,
 						label: "Inactive"
@@ -849,5 +851,274 @@ class UserModel {
 		}
 	}
 
+	public async getUsersList(request: Request, callback: Function): Promise<any> {
+		try {
+			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			let offset = 0 + (page - 1) * limit
+			let condition: { [k: string]: any } = {};
+
+			let status = ["Inactive","Active","Deleted"];
+
+			let sortingSet = ["id", "DESC"];
+			if (request.body.sortKey && request.body.sortOrder) {
+				if (request.body.sortKey == "name") {
+					sortingSet = ["first_name", request.body.sortOrder];
+				}
+
+				if (request.body.sortKey == "email") {
+					sortingSet = ["email", request.body.sortOrder];
+				}
+
+				if (request.body.sortKey == "currentStatus") {
+					sortingSet = ["status", request.body.sortOrder];
+				}
+
+				if (request.body.sortKey == "lastUpdatedBy") {
+					sortingSet = ["updated_by", request.body.sortOrder];
+				}
+
+				// if (request.body.sortKey == "role") {
+				// 	sortingSet = ["users_roles.role_id", request.body.sortOrder];
+				// }
+
+			}
+
+			let usersDetail = await this.users.findAll({
+				attributes: [
+					'id',
+					'email',
+					'first_name',
+					'last_name',
+					'created_at',
+					'updated_at',
+					[Sequelize.col('usersProfiles.phone'), 'phone'],
+					[Sequelize.col('usersProfiles.address'), 'address'],
+					[Sequelize.col('usersProfiles.avatar'), 'avatar']
+				],
+				include: [{
+					model: this.usersProfiles,
+					as: "usersProfiles",
+					attributes: [],
+					required: false
+				}]
+			});
+			let userObj = {};
+
+			usersDetail = JSON.parse(JSON.stringify(usersDetail));
+
+			usersDetail.forEach(data => {
+				userObj[data.id] = data
+			})
+
+			let usersRoles = await this.usersRoles.findAll({
+				attributes: [
+					['user_id', 'userId'],
+					['role_id', 'roleId'],
+					[Sequelize.col('roles.name'), 'roleName']
+				],
+				include: [{
+					model: this.roles,
+					as: "roles",
+					attributes: [],
+					required: true
+				}]
+			});
+
+			usersRoles = JSON.parse(JSON.stringify(usersRoles));
+			let usersRolesSet = {};
+
+			usersRoles.forEach(element => {
+				if(!usersRolesSet[element.userId]){
+					usersRolesSet[element.userId]= [];
+				}
+				usersRolesSet[element.userId].push(element.roleName);
+			});
+
+
+			condition = {
+				attributes: [
+					["id", "userId"],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "name"],
+					["email", "email"],
+					["status", "currentStatus"],
+					['created_by', 'createdBy'],
+					['created_at', 'createdAt'],
+					['updated_by', 'updatedBy'],
+					[Sequelize.col('usersProfiles.phone'), 'phoneNo']
+				],
+				include: [{
+					model: this.usersProfiles,
+					as: 'usersProfiles',
+					attributes: [],
+					required: false
+				}],
+				offset: offset,
+				limit: parseInt(limit),
+				order: [
+					sortingSet
+				]
+			};
+
+			let userWhereCondition: { [k: string]: any } = {}
+			let conditionCheck = false;
+
+			if (request.body.searchColumnList && request.body.searchString) {
+				let tempArSet = []
+				request.body.searchColumnList.forEach(columnName => {
+
+					if (columnName == "name") {
+						tempArSet.push({
+							first_name:{
+								[Op.like]: "%" + request.body.searchString + "%"
+							}
+						})
+						tempArSet.push({
+							last_name:{
+								[Op.like]: "%" + request.body.searchString + "%"
+							}
+						})
+							
+					}
+
+					if (columnName == "email") {
+						tempArSet.push({
+							email:{
+								[Op.like]: "%" + request.body.searchString + "%"
+							}
+						})
+					}
+					
+				})
+				if (tempArSet.length) {
+					conditionCheck = true;
+					userWhereCondition = { [Op.or]: tempArSet };
+				}
+			}
+
+
+			if (request.body.currentStatus) {
+				userWhereCondition.status = request.body.currentStatus
+			}
+
+
+			if (request.body.role) {
+				let userIdSet = [];
+				let usersRolesCheck = await this.usersRoles.findAll({
+					attributes: [
+						['user_id', 'userId']
+					],
+					where:{role_id:request.body.role}
+				});
+				usersRolesCheck = JSON.parse(JSON.stringify(usersRolesCheck));
+				usersRolesCheck.forEach(element => {
+					userIdSet.push(element.userId);
+				});
+
+				userWhereCondition.id = {
+					[Op.in]: userIdSet
+				}
+			}
+
+			if (request.body.lastUpdatedBy) {
+				userWhereCondition.updated_by= request.body.lastUpdatedBy;
+			}
+
+			if (request.body.lastUpdatedPeriod) {
+				request.body.lastUpdatedPeriod = request.body.lastUpdatedPeriod.split("-");
+				if (request.body.lastUpdatedPeriod[0] && request.body.lastUpdatedPeriod[1]) {
+					userWhereCondition.updated_at = {
+						[Op.gte]: moment(new Date(+request.body.lastUpdatedPeriod[0])).format("YYYY-MM-DD") + " 00:00:00",
+						[Op.lte]: moment(new Date(+request.body.lastUpdatedPeriod[1])).format("YYYY-MM-DD") + " 23:59:59"
+					};
+				}
+			}
+
+			if (Object.keys(userWhereCondition).length || conditionCheck) {
+				condition.where = userWhereCondition;
+			}
+
+
+			// console.log("condition ==>",JSON.stringify(condition));
+
+			let usersData = await this.users.findAll(condition);
+
+			delete condition.attributes;
+			delete condition.offset;
+			delete condition.limit;
+			delete condition.order;
+
+			let usersCount = await this.users.count(condition);
+
+			usersData = JSON.parse(JSON.stringify(usersData));
+			// console.log("plantsData ==>",plantsData);
+
+			let tempData: { [k: string]: any } = {}
+			tempData.page = page;
+			tempData.totalResultCount = usersCount;
+			tempData.rowList = [];
+
+			usersData.forEach(dataSet => {
+				let data: { [k: string]: any } = {}
+
+				data.name = {
+					label: dataSet.name
+				}
+
+				data.email = {
+					label: dataSet.email
+				}
+
+				data.status = {
+					label: status[dataSet.currentStatus]
+				}
+
+				data.phoneNo = {
+					label: dataSet.phoneNo
+				}
+				
+				data.role = {
+					label: usersRolesSet[dataSet.userId] ? usersRolesSet[dataSet.userId].join(", ") : null,
+				}
+
+				data.lastUpdatedBy = {
+					label: userObj[dataSet.updatedBy] ? (userObj[dataSet.updatedBy].first_name) + (userObj[dataSet.updatedBy].last_name ? " " + userObj[dataSet.updatedBy].last_name : "") : null,
+					date: dataSet.updatedAt ? moment(dataSet.updatedAt).format("x") : dataSet.updatedAt,
+					avatar: userObj[dataSet.updatedBy] && userObj[dataSet.updatedBy].avatar ? userObj[dataSet.updatedBy].avatar : null,
+				}
+
+				tempData.rowList.push({
+					id: dataSet.userId,
+					data: data
+				});
+			})
+
+			return callback(false, tempData)
+
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
+
+	public async updateUsersStatus(request: Request, callback: Function): Promise<any> {
+		try {
+			
+			request.body.forEach(async (element) => {
+				await this.users.update({ status: element.status }, {
+					where: {
+						id: element.userId
+					}
+				});
+			});
+
+			return callback(false);
+
+		} catch (error) {
+			return callback(true, "GEN0004")
+		}
+	}
 }
 export default new UserModel();
