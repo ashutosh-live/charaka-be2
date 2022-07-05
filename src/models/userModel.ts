@@ -186,7 +186,6 @@ class UserModel {
 
 	public async emailIsExist(email: string, withStatus: boolean, callback: Function): Promise<any> {
 		try {
-			let check = false;
 			let queryObject = { email: email };
 
 			if (withStatus) {
@@ -684,6 +683,7 @@ class UserModel {
 			if(userData.lastName){
 				userSetUpdate.last_name = userData.lastName;
 			}
+
 			if (Object.keys(userSetUpdate).length > 0) {
 				userSetUpdate.updated_by = userData.updatedBy;
 
@@ -774,7 +774,7 @@ class UserModel {
 			let check = false;
 			let filterOptionsMap: { [k: string]: any } = {};
 
-				filterOptionsMap.status = { options: [
+				filterOptionsMap.currentStatus = { options: [
 					{
 						value: 0,
 						label: "Inactive"
@@ -967,28 +967,28 @@ class UserModel {
 				let tempArSet = []
 				request.body.searchColumnList.forEach(columnName => {
 
-					let tempData: { [k: string]: any } = {}
 					if (columnName == "name") {
-						tempData.$or = [
-							{
-								first_name: {
-										[Op.like]: "%" + request.body.searchString + "%"
-								}
-							},
-							{
-								last_name: {
-										[Op.like]: "%" + request.body.searchString + "%"
-								}
+						tempArSet.push({
+							first_name:{
+								[Op.like]: "%" + request.body.searchString + "%"
 							}
-						];
+						})
+						tempArSet.push({
+							last_name:{
+								[Op.like]: "%" + request.body.searchString + "%"
+							}
+						})
+							
 					}
+
 					if (columnName == "email") {
-						tempData.email = {
-							[Op.like]: "%" + request.body.searchString + "%"
-						};
+						tempArSet.push({
+							email:{
+								[Op.like]: "%" + request.body.searchString + "%"
+							}
+						})
 					}
-					if (Object.keys(tempData).length)
-						tempArSet.push(tempData);
+					
 				})
 				if (tempArSet.length) {
 					conditionCheck = true;
@@ -1069,7 +1069,7 @@ class UserModel {
 					label: dataSet.email
 				}
 
-				data.currentStatus = {
+				data.status = {
 					label: status[dataSet.currentStatus]
 				}
 
@@ -1078,7 +1078,7 @@ class UserModel {
 				}
 				
 				data.role = {
-					label: usersRolesSet[dataSet.userId] ? usersRolesSet[dataSet.userId].join(",") : null,
+					label: usersRolesSet[dataSet.userId] ? usersRolesSet[dataSet.userId].join(", ") : null,
 				}
 
 				data.lastUpdatedBy = {
@@ -1103,6 +1103,22 @@ class UserModel {
 		}
 	}
 
+	public async updateUsersStatus(request: Request, callback: Function): Promise<any> {
+		try {
+			
+			request.body.forEach(async (element) => {
+				await this.users.update({ status: element.status }, {
+					where: {
+						id: element.userId
+					}
+				});
+			});
 
+			return callback(false);
+
+		} catch (error) {
+			return callback(true, "GEN0004")
+		}
+	}
 }
 export default new UserModel();

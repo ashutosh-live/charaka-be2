@@ -193,6 +193,10 @@ const responseCode = {
         code: 'USER0004',
         msg: 'Users list display Successfully'
     },
+    'USER0005': {
+        code: 'USER0005',
+        msg: 'Users status updated Successfully'
+    },
 
     // Plant error code
     'PLANT0001': {

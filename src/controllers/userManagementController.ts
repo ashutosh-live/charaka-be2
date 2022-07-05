@@ -467,6 +467,70 @@ class userManagementController {
         ]
     }
 
+    /**
+     * @swagger
+     * /users/update-status:
+     *   put:
+     *     tags:
+     *       - UserManagementController
+     *     description:
+     *       Update users status Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: Array
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: array
+     *           items:
+     *             type: object
+     *             properties:
+     *               userId:
+     *                 type: number
+     *               status:
+     *                 type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Users status updated Successfully
+     * 
+     */
+
+    public updateUsersStatus(): any {
+        return [
+            authenticateJWT,
+            this.userManagementValidation.userIdValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        userModel.updateUsersStatus(request, function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "USER0005");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 }
 
 export default userManagementController
