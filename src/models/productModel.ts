@@ -860,16 +860,16 @@ class productModel {
                     }
                 }
             });
-            let CheckNotSearchedAdditives: string[] = ingredients.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.dataValues.additive_name.toLowerCase())));
+                let CheckNotSearchedAdditives: string[] = ingredients.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.additive_name.toLowerCase())));
 
             if (CheckNotSearchedAdditives.length > 0) {
                 let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) => obj.toLowerCase());
-                let filterExistedNames = SearchedAdditives.map((obj: any) => obj.dataValues.name.toLowerCase());
+                let filterExistedNames = SearchedAdditives.map((obj: any) => obj.name.toLowerCase());
                 let filterNotExistedNames = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value)).map((additive_name: any) => additive_name);
-                let FilterExistInDatabse = SearchedAdditives.filter((obj: any) => lowerCaseNames.includes(obj.dataValues.name.toLowerCase())).map((obj: any) => ({
+                let FilterExistInDatabse = SearchedAdditives.filter((obj: any) => lowerCaseNames.includes(obj.name.toLowerCase())).map((obj: any) => ({
                     user_product_id: productId,
-                    additive_name: obj.dataValues.name,
-                    additive_id: obj.dataValues.id,
+                    additive_name: obj.name,
+                    additive_id: obj.id,
                     status: 1
                 }));
                 let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter((value: any) => !filterExistedNames.includes(value.toLowerCase())).map((additive_name: any) => ({
@@ -1031,6 +1031,8 @@ class productModel {
                     }]
                 }
             });
+
+                const loggedInUserData = await userModel.getUserModel().findOne({ where: { id: user_id, status: 1 } });
             const UserData = await userModel.getUserModel().findAll({
                 where: {
                     [Op.and]: [{
@@ -1044,28 +1046,22 @@ class productModel {
                     }]
                 }
             })
-            const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.dataValues.email.toLowerCase())));
-            const filterExistedUserId = SharedWith.map((obj: any) => obj.dataValues.shared_with);
-            const filterExistedEmails = UserData.filter((obj: any) => filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
-            const FilterEmailSharedWith = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
-            const FilterEmailsExistInDatabse = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => ({
+                const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.email.toLowerCase())));
+                const filterExistedUserId = SharedWith.map((obj: any) => obj.shared_with);
+                const filterExistedEmails = UserData.filter((obj: any) => filterExistedUserId.includes(obj.id)).map((obj: any) => obj.email);
+                const FilterEmailSharedWith = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.id)).map((obj: any) => obj);
+                const FilterEmailsExistInDatabse = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.id)).map((obj: any) => ({
                 user_product_id: productId,
-                shared_with: obj.dataValues.id,
+                    shared_with: obj.id,
                 status: 1
             }));
-
+                let emailSharedWithInRes = FilterEmailSharedWith.map((obj: any) => obj.email);
             if (FilterEmailsExistInDatabse.length > 0) {
-                await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + encryptedProductId}>Product Link</a>`, (error: any, response: any) => {
-                    if (error) {
-                        return apiResponse.validationErrorWithData(response, 'GEN0004', error);
-                    } else {
-                        return apiResponse.successResponseWithData(response, "AUTH0019", FilterEmailSharedWith);
-                    }
-                });
+                await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', encryptedProductId, loggedInUserData);
                 await this.sharedProduct.bulkCreate(FilterEmailsExistInDatabse);
-                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
+                return callback(false, { EmailSharedWith: emailSharedWithInRes, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
             } else {
-                return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
+                return callback(false, { EmailSharedWith: emailSharedWithInRes, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
             }
             }
         } catch (e) {
@@ -1461,7 +1457,7 @@ class productModel {
                     }]
                 }
             });
-            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.dataValues.tag.toLowerCase())));
+            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.tag.toLowerCase())));
             const TagsDataObj = filterNewTags.map((tagName: string) => ({
                 user_product_replacement_log_id: replacementLogId,
                 tag: tagName,
@@ -1665,7 +1661,7 @@ class productModel {
                     }]
                 }
             });
-            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.dataValues.tag.toLowerCase())));
+            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.tag.toLowerCase())));
             const TagsDataObj = filterNewTags.map((tagName: string) => ({
                 user_product_replacement_log_id: replacementLogId,
                 tag: tagName,
