@@ -1,10 +1,12 @@
 import { DataTypes, Op,Sequelize } from 'sequelize';
 import * as bcrypt from 'bcrypt';
 import * as _ from  'lodash';
-import db from '../helpers/databaseConfig';
-import { Registration, Login, UpdatePassword, UpdateProfile, updateUserStatus } from '../interface/auth';
-import roleModel from './roleModel';
+import * as randomstring from 'randomstring';
 import * as moment from 'moment';
+import db from '../helpers/databaseConfig';
+import { Registration, Login, UpdatePassword, CreateUser, UpdateProfile, updateUserStatus } from '../interface/auth';
+import roleModel from './roleModel';
+import * as mailer from "../helpers/mailer";
 
 class UserModel {
 
@@ -30,8 +32,7 @@ class UserModel {
 				allowNull: false
 			},
 			last_name: {
-				type: DataTypes.STRING,
-				allowNull: false
+				type: DataTypes.STRING
 			},
 			password: {
 				type: DataTypes.STRING,
@@ -379,7 +380,6 @@ class UserModel {
 				}
 				userSet.updated_at = userData.updatedAt;
 				userSet.updated_by = userData.updatedBy;
-				console.log(userSet);
 				
 				await this.usersProfiles.update(userSet, {
 					where: {
@@ -392,10 +392,13 @@ class UserModel {
 			if(userData.firstName){
 				userSetUpdate.first_name = userData.firstName;
 			}
-			console.log(userData.lastName);
 			
 			if(userData.lastName !== null){
 				userSetUpdate.last_name = userData.lastName;
+			}
+
+			if(userData.status !== null){
+				userSetUpdate.status = userData.status;
 			}
 
 			if(!_.isEmpty(userSetUpdate)){
@@ -408,9 +411,7 @@ class UserModel {
 					}
 				});
 			}
-			console.log("before",userData.roles);
 			if(userData.roles && userData.roles.length){
-				console.log("after",userData.roles);
 				
 				let roleSet=[];
 				await this.usersRoles.destroy({
@@ -434,18 +435,68 @@ class UserModel {
 		}
 	}
 
-	public async createUser(userData: Registration, callback: Function): Promise<any> {
+	public async createUser(userData: CreateUser, callback: Function): Promise<any> {
 		try {
 			let error = true;
-			userData.password = await bcrypt.hashSync(userData.password, 10);
-			const data = await this.users.create({ first_name: userData.firstName, last_name: userData.lastName, email: userData.email, password: userData.password, status: userData.status, created_at: userData.createdAt, created_by: userData.createdBy });
-			if (data.id) {
-				
+			let userDataSet: {[key: string]: any} = {};
+			let userProfileDataSet: {[key: string]: any} = {};
+			let randomPass = randomstring.generate({ length: 6, charset: 'alphabetic' });
+			let password = await bcrypt.hashSync(randomPass, 10);
+			let userName = `${userData.firstName}${userData.lastName ? " " + userData.lastName: ""}`;
 
-			} else {
-				return callback(error);
+			userDataSet.email = userData.email;
+			userDataSet.first_name = userData.firstName;
+			userDataSet.status = userData.status;
+			userDataSet.password = password;
+			userData.lastName ? userDataSet.last_name = userData.lastName : null;
+			userData.createdBy ? userDataSet.created_by = userData.createdBy : null;
+
+			let userDetail = await this.users.create(userDataSet);
+			
+			if(userDetail === null){
+				return callback(error);		
 			}
+
+			let message = `Hi ${userName}, \n
+			Your account is active, Please check the blow button to access your account. \n
+			Your temporary login information in blow. \n
+			Username: ${userData.email} \n
+			Password: ${randomPass} \n
+			Thank you`;
+
+			mailer.send(process.env.EMAIL_ADDRESS, userDataSet.email, 'CHARAKA LOGIN DETAILS', message, (err, result) => {
+			});
+
+			error = false;
+			userData.phone ? userProfileDataSet.phone = userData.phone : null;
+			userData.address ? userProfileDataSet.address = userData.address : null;
+			userData.avatar ? userProfileDataSet.avatar = userData.avatar : null;
+
+			if(Object.keys(userProfileDataSet).length){
+				userData.createdBy ? userProfileDataSet.created_by = userData.createdBy : null;
+				userProfileDataSet.user_id = userDetail.id;
+				await this.usersProfiles.create(userProfileDataSet);
+			}
+
+			if(!userData.roleIds || userData.roleIds.length == 0){
+				userData.roleIds = [process.env.DEFAULT_ROLE_ID];
+			}
+
+			let roleSet=[];
+			userData.roleIds.forEach(element => {
+				roleSet.push({
+					user_id: userDetail.id,
+					role_id: element
+				});
+			});
+			await this.usersRoles.bulkCreate(roleSet);
+
+			
+			return callback(error);
+
 		} catch (error) {
+			console.log(error);
+			
 			return callback(true);
 		}
 	}
@@ -516,6 +567,7 @@ class UserModel {
 					'first_name',
 					'last_name',
 					'password',
+					'status',
 					[Sequelize.col('usersProfiles.phone'),'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
 					[Sequelize.col('usersProfiles.avatar'), 'avatar']
@@ -776,18 +828,18 @@ class UserModel {
 		}
 	}
 
-	public async getUserRoleList(callback: Function): Promise<any> {
+	public async getUserRolesList(callback: Function): Promise<any> {
 		try {
 
-			let rolesData = await this.roles.findAll();
+			let rolesData = await this.roles.findAll({
+				attributes:[
+					["id","value"],
+					["name","label"]
+				]
+			});
 
 			rolesData = JSON.parse(JSON.stringify(rolesData));
-			if (Object.keys(rolesData).length) {
-				rolesData.forEach(data => {
-					data.createdAt = data.createdAt ? moment(data.createdAt).format("x") : data.createdAt;
-					data.updatedAt = data.updatedAt ? moment(data.updatedAt).format("x") : data.updatedAt;
-				})
-			}
+
 			return callback(false, rolesData)
 
 		} catch (error) {
