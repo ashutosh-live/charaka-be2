@@ -6,6 +6,12 @@ import responseCode from '../../helpers/response';
 
 class UserManagementValidation {
 
+	public isUserExist(){
+		return [
+			body("email").isEmail().withMessage("Email must be a valid email address.")
+		]
+	}
+
 	public createUser(){
 		return [
 			body("firstName").matches(/^[a-zA-Z]{1,}[a-zA-Z ]{1,20}$/).trim().withMessage("First name has not empty and non-alphanumeric characters."),

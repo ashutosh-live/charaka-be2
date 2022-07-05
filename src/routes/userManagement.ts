@@ -25,6 +25,7 @@ class userManagement {
         this.router.put("/edit-profile/:userId",this.userManagementController.editProfile());
         this.router.post("/get-users-list",this.userManagementController.getUsersList());
         this.router.put("/update-status",this.userManagementController.updateUsersStatus());
+        this.router.post("/is-user-exist",this.userManagementController.isUserExist());
 
         return this.router;
     }

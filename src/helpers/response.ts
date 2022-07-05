@@ -197,6 +197,15 @@ const responseCode = {
         code: 'USER0005',
         msg: 'Users status updated Successfully'
     },
+    'USER0006': {
+        code: 'USER0006',
+        msg: 'Users is not exist'
+    },
+    'USER0007': {
+        code: 'USER0007',
+        msg: 'Users already exist'
+    },
+
 
     // Plant error code
     'PLANT0001': {
