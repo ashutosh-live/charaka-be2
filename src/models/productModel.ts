@@ -2,10 +2,6 @@ import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import * as mailer from "../helpers/mailer";
 import apiResponse from '../helpers/apiResponse';
-import userModel from './userModel';
-import functionalityModel from './functionalityModel';
-import additivesModel from './additivesModel';
-import plantsModel from './plantsModel';
 
 class productModel {
     private product;
@@ -16,6 +12,20 @@ class productModel {
     private productReplacementLogs;
     private productReplacementLogsFiles;
     private productReplacementLogsTags;
+    private users;
+    private additives;
+    private additivesFunctionalities;
+    private additivesPlantReplacements;
+    private plants;
+    private plantsParts;
+    private plantsFunctionalities;
+    private plantsImages;
+    private plantsPhysico;
+    private plantsNutrional;
+    private plantsOrganoleptic;
+    private forms;
+    private plantsExtraction;
+    private functionalities;
 
     constructor() {
         this.product = db.define("user_product", {
@@ -284,69 +294,814 @@ class productModel {
             timestamps: false
         });
 
+        this.users = db.define("users", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            email: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            first_name: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            last_name: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            password: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.additives = db.define("additives", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            name: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            functionality_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            product_category_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            food_category_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            public_id: {
+                type: DataTypes.STRING
+            },
+            enumber: {
+                type: DataTypes.STRING
+            },
+            prior_research_ids: {
+                type: DataTypes.STRING
+            },
+            max_level: {
+                type: DataTypes.STRING,
+            },
+            remarks: {
+                type: DataTypes.STRING,
+            },
+            comments: {
+                type: DataTypes.STRING,
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.additivesFunctionalities = db.define("additives_functionalities", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            additive_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            functionality_id: {
+                type: DataTypes.INTEGER,
+                defaultValue: 0,
+                allowNull: false,
+            },
+            additive_sub_part: {
+                type: DataTypes.STRING,
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.additivesPlantReplacements = db.define("additives_plant_replacements", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_extraction_id: {
+                type: DataTypes.INTEGER,
+            },
+            additive_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            plant_functionality_id: {
+                type: DataTypes.INTEGER,
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.plants = db.define("plants", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            name: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            scientific_name: {
+                type: DataTypes.STRING,
+            },
+            family: {
+                type: DataTypes.STRING,
+            },
+            edible_use: {
+                type: DataTypes.STRING,
+            },
+            edible_parts: {
+                type: DataTypes.STRING,
+            },
+            remarks: {
+                type: DataTypes.STRING,
+            },
+            comment: {
+                type: DataTypes.STRING,
+            },
+            source_database: {
+                type: DataTypes.NUMBER,
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.plantsFunctionalities = db.define("plants_functionalities", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            plant_part_id: {
+                type: DataTypes.INTEGER,
+                defaultValue: 0,
+            },
+            functionality_id: {
+                type: DataTypes.INTEGER,
+                defaultValue: 0,
+                allowNull: false,
+            },
+            explanation: {
+                type: DataTypes.STRING,
+            },
+            bio_active_compounds: {
+                type: DataTypes.STRING,
+            },
+            edible_parts: {
+                type: DataTypes.STRING,
+            },
+            source_link: {
+                type: DataTypes.STRING,
+            },
+            source_id: {
+                type: DataTypes.INTEGER,
+            },
+            source: {
+                type: DataTypes.STRING,
+            },
+            comment: {
+                type: DataTypes.STRING,
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.forms = db.define("forms", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            name: {
+                type: DataTypes.STRING,
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.plantsExtraction = db.define("plants_extraction", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            plant_part_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            form_id: {
+                type: DataTypes.INTEGER,
+                defaultValue: 0,
+                allowNull: false,
+            },
+            preparation: {
+                type: DataTypes.STRING,
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.plantsParts = db.define("plants_parts", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            name: {
+                type: DataTypes.STRING,
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.plantsImages = db.define("plants_images", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            file_name: {
+                type: DataTypes.STRING,
+            },
+            file_path: {
+                type: DataTypes.STRING,
+            },
+            default: {
+                type: DataTypes.INTEGER,
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.plantsPhysico = db.define("plants_physicochemical_properties", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            plant_extraction_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            melting_freezing_point: {
+                type: DataTypes.STRING,
+            },
+            boiling_point: {
+                type: DataTypes.STRING,
+            },
+            pka: {
+                type: DataTypes.INTEGER,
+            },
+            ph_maximum_concentration: {
+                type: DataTypes.STRING,
+            },
+            ec: {
+                type: DataTypes.STRING,
+            },
+            moisture: {
+                type: DataTypes.INTEGER,
+            },
+            coefficent_of_expansion: {
+                type: DataTypes.STRING,
+            },
+            porosity: {
+                type: DataTypes.STRING,
+            },
+            density: {
+                type: DataTypes.INTEGER,
+            },
+            flammability: {
+                type: DataTypes.STRING,
+            },
+            thermal_stability: {
+                type: DataTypes.STRING,
+            },
+            viscosity: {
+                type: DataTypes.INTEGER,
+            },
+            gelification_emulsification: {
+                type: DataTypes.STRING,
+            },
+            crystallization: {
+                type: DataTypes.INTEGER,
+            },
+            adhesive_strength: {
+                type: DataTypes.STRING,
+            },
+            cohesive_strength: {
+                type: DataTypes.STRING,
+            },
+            leavening_power: {
+                type: DataTypes.INTEGER,
+            },
+            mic_mlc_microbial: {
+                type: DataTypes.STRING,
+            },
+            oxidation: {
+                type: DataTypes.INTEGER,
+            },
+            compressive_strength: {
+                type: DataTypes.STRING,
+            },
+            tensile_strength: {
+                type: DataTypes.STRING,
+            },
+            shear_resistance: {
+                type: DataTypes.INTEGER,
+            },
+            impact: {
+                type: DataTypes.INTEGER,
+            },
+            others: {
+                type: DataTypes.INTEGER,
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.plantsNutrional = db.define("plants_nutrional_properties", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            plant_extraction_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            calories: {
+                type: DataTypes.STRING,
+            },
+            proteins: {
+                type: DataTypes.STRING,
+            },
+            net_carbohydrates: {
+                type: DataTypes.INTEGER,
+            },
+            free_sugars: {
+                type: DataTypes.STRING,
+            },
+            sodium: {
+                type: DataTypes.STRING,
+            },
+            total_fats: {
+                type: DataTypes.INTEGER,
+            },
+            saturated_fats: {
+                type: DataTypes.STRING,
+            },
+            mono_insaturated_fats: {
+                type: DataTypes.STRING,
+            },
+            poly_insaturated_fats: {
+                type: DataTypes.INTEGER,
+            },
+            trans_fats: {
+                type: DataTypes.STRING,
+            },
+            cholesterol: {
+                type: DataTypes.STRING,
+            },
+            total_fiber: {
+                type: DataTypes.INTEGER,
+            },
+            soluble_fiber: {
+                type: DataTypes.STRING,
+            },
+            insoluble_fiber: {
+                type: DataTypes.INTEGER,
+            },
+            vitamins: {
+                type: DataTypes.STRING,
+            },
+            minerals: {
+                type: DataTypes.STRING,
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.plantsOrganoleptic = db.define("plants_organoleptic_sensory_properties", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            plant_extraction_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            form_shape_size: {
+                type: DataTypes.STRING,
+            },
+            taste_purge_trap: {
+                type: DataTypes.STRING,
+            },
+            juiciness: {
+                type: DataTypes.INTEGER,
+            },
+            greasiness: {
+                type: DataTypes.STRING,
+            },
+            texture: {
+                type: DataTypes.STRING,
+            },
+            hardness: {
+                type: DataTypes.STRING,
+            },
+            plasticity: {
+                type: DataTypes.STRING,
+            },
+            elasticity: {
+                type: DataTypes.STRING,
+            },
+            sound: {
+                type: DataTypes.STRING,
+            },
+            smell: {
+                type: DataTypes.INTEGER,
+            },
+            color_appearance: {
+                type: DataTypes.STRING,
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.functionalities = db.define("functionalities", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            name: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            description: {
+                type: DataTypes.STRING,
+            },
+            status: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 1
+            },
+            created_at: {
+                type: DataTypes.DATE,
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
 
         this.product.hasMany(this.productAdditives, { foreignKey: 'user_product_id', as: 'product_additives' });
         this.productAdditives.belongsTo(this.product, { foreignKey: 'id' });
 
-        additivesModel.getAdditivesModel().hasMany(this.productAdditives, { as: 'additive', foreignKey: 'additive_id' });
-        this.productAdditives.belongsTo(additivesModel.getAdditivesModel(), { foreignKey: 'additive_id' });
+        this.additives.hasMany(this.productAdditives, { as: 'additive', foreignKey: 'additive_id' });
+        this.productAdditives.belongsTo(this.additives, { foreignKey: 'additive_id' });
 
-        this.productAdditives.belongsToMany(functionalityModel.getFunctionalitiesModel(), {
-            through: additivesModel.getAdditivesFunctionalitiesModel(),
+        this.productAdditives.belongsToMany(this.functionalities, {
+            through: this.additivesFunctionalities,
             uniqueKey: 'product_additive_functionalities',
             sourceKey: "additive_id",
             foreignKey: 'additive_id',
             otherKey: 'functionality_id',
         });
 
-        this.product.belongsTo(userModel.getUserModel(), { foreignKey: 'user_id', as: 'product_users' });
+        this.product.belongsTo(this.users, { foreignKey: 'user_id', as: 'product_users' });
 
         this.sharedProduct.belongsTo(this.product, { foreignKey: 'user_product_id', as: 'userProducts' });
-        this.sharedProduct.belongsTo(userModel.getUserModel(), { foreignKey: 'shared_with' });
+        this.sharedProduct.belongsTo(this.users, { foreignKey: 'shared_with' });
 
-        additivesModel.getAdditivesPlantsReplacementsModel().belongsTo(this.productAdditives, { foreignKey: 'additive_id', targetKey: 'additive_id', as: 'productAdditve' });
+        this.additivesPlantReplacements.belongsTo(this.productAdditives, { foreignKey: 'additive_id', targetKey: 'additive_id', as: 'productAdditive' });
 
-        additivesModel.getAdditivesPlantsReplacementsModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_extraction_id', as: 'plantExtractions' });
+        this.additivesPlantReplacements.belongsTo(this.plantsExtraction, { foreignKey: 'plant_extraction_id', as: 'plantExtractions' });
 
-        plantsModel.getPlantsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_id' });
-        plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsModel(), { foreignKey: 'plant_id', as: 'plant' });
+        this.plants.hasMany(this.plantsExtraction, { foreignKey: 'plant_id' });
+        this.plantsExtraction.belongsTo(this.plants, { foreignKey: 'plant_id', as: 'plant' });
 
-        additivesModel.getAdditivesPlantsReplacementsModel().belongsTo(plantsModel.getPlantsFunctionalitiesModel(), { foreignKey: 'plant_functionality_id', as: 'plantFunctionality' });
-        plantsModel.getPlantsFunctionalitiesModel().belongsTo(functionalityModel.getFunctionalitiesModel(), { foreignKey: 'functionality_id', as: 'functionality' });
+        this.additivesPlantReplacements.belongsTo(this.plantsFunctionalities, { foreignKey: 'plant_functionality_id', as: 'plantFunctionality' });
+        this.plantsFunctionalities.belongsTo(this.functionalities, { foreignKey: 'functionality_id', as: 'functionality' });
 
-        plantsModel.getPlantsPartsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'plant_part_id' });
-        plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsPartsModel(), { foreignKey: 'plant_part_id', as: 'plantParts' });
+        this.plantsParts.hasMany(this.plantsExtraction, { foreignKey: 'plant_part_id' });
+        this.plantsExtraction.belongsTo(this.plantsParts, { foreignKey: 'plant_part_id', as: 'plantParts' });
 
-        plantsModel.getPlantsModel().hasMany(plantsModel.getPlantsImagesModel(), { foreignKey: 'plant_id', as: 'plantImages' });
-        plantsModel.getPlantsImagesModel().belongsTo(plantsModel.getPlantsModel(), { foreignKey: 'id' });
+        this.plants.hasMany(this.plantsImages, { foreignKey: 'plant_id', as: 'plantImages' });
+        this.plantsImages.belongsTo(this.plants, { foreignKey: 'id' });
 
-        plantsModel.getPlantsFormsModel().hasMany(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id', });
-        plantsModel.getPlantsExtractionModel().belongsTo(plantsModel.getPlantsFormsModel(), { foreignKey: 'form_id', as: 'plantForms' });
+        this.forms.hasMany(this.plantsExtraction, { foreignKey: 'id', });
+        this.plantsExtraction.belongsTo(this.forms, { foreignKey: 'form_id', as: 'plantForms' });
 
-        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsNutrionalModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantNutrionalProperties' });
-        plantsModel.getPlantsNutrionalModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
+        this.plantsExtraction.hasOne(this.plantsNutrional, { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantNutrionalProperties' });
+        this.plantsNutrional.belongsTo(this.plantsExtraction, { foreignKey: 'id' });
 
-        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsPhysicoModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantPhysicochemicalProperties' });
-        plantsModel.getPlantsPhysicoModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
+        this.plantsExtraction.hasOne(this.plantsPhysico, { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantPhysicochemicalProperties' });
+        this.plantsPhysico.belongsTo(this.plantsExtraction, { foreignKey: 'id' });
 
-        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsOrganolepticModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantOrganolepticSensoryProperties' });
-        plantsModel.getPlantsOrganolepticModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
+        this.plantsExtraction.hasOne(this.plantsOrganoleptic, { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantOrganolepticSensoryProperties' });
+        this.plantsOrganoleptic.belongsTo(this.plantsExtraction, { foreignKey: 'id' });
 
-        plantsModel.getPlantsExtractionModel().hasOne(plantsModel.getPlantsAyurvedasModel(), { foreignKey: 'plant_extraction_id', sourceKey: 'id', as: 'plantAyurvedas' });
-        plantsModel.getPlantsAyurvedasModel().belongsTo(plantsModel.getPlantsExtractionModel(), { foreignKey: 'id' });
+        this.additivesPlantReplacements.hasOne(this.productAdditiveReplacements, { foreignKey: 'additives_plant_replacement_id', as: 'productAdditiveReplacements' });
+        this.productAdditiveReplacements.belongsTo(this.additivesPlantReplacements, { foreignKey: 'additives_plant_replacement_id' });
 
-        additivesModel.getAdditivesPlantsReplacementsModel().hasOne(this.productAdditiveReplacements, { foreignKey: 'additives_plant_replacement_id', as: 'productAdditiveReplacements' });
-        this.productAdditiveReplacements.belongsTo(additivesModel.getAdditivesPlantsReplacementsModel(), { foreignKey: 'additives_plant_replacement_id' });
-
-        // plantsModel.getPlantsExtractionModel().belongsToMany(functionalityModel.getFunctionalitiesModel(), {
-        //     through: plantsModel.getPlantsFunctionalitiesModel(),
-        //     uniqueKey: 'product_additive_extraction_replacements_functionalities2',
-        //     sourceKey: "plant_part_id",
-        //     foreignKey: 'plant_part_id',
-        //     otherKey: 'functionality_id',
-        // });
         this.productAdditiveReplacements.hasOne(this.productReplacementLogs, { foreignKey: 'user_product_additive_replacement_id', as: "productReplacementLog" })
         this.productReplacementLogs.hasMany(this.productReplacementLogsFiles, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsFiles' });
         this.productReplacementLogs.hasMany(this.productReplacementLogsTags, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsTags' });
@@ -587,15 +1342,17 @@ class productModel {
                             required: false
                         },
                         {
-                            model: additivesModel.getAdditivesPlantsReplacementsModel(),
+                            model: this.additivesPlantReplacements,
+                            attributes: ["id", "plant_extraction_id", "additive_id", "plant_functionality_id"],
+                            required: true,
                             include: [
                                 {
-                                    model: plantsModel.getPlantsFunctionalitiesModel(),
+                                    model: this.plantsFunctionalities,
                                     as: 'plantFunctionality',
-                                    // attributes: [],
+                                    attributes: ["id", "functionality_id"],
                                     required: false,
                                     include: [{
-                                        model: functionalityModel.getFunctionalitiesModel(),
+                                        model: this.functionalities,
                                         as: 'functionality',
                                         attributes: [
                                             ['id', 'functionality_id'],
@@ -607,7 +1364,7 @@ class productModel {
                                     }]
                                 },
                                 {
-                                    model: plantsModel.getPlantsExtractionModel(),
+                                    model: this.plantsExtraction,
                                     as: 'plantExtractions',
                                     attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
                                     where: {
@@ -616,7 +1373,7 @@ class productModel {
                                     required: false,
                                     include: [
                                         {
-                                            model: plantsModel.getPlantsModel(),
+                                            model: this.plants,
                                             as: 'plant',
                                             attributes: [
                                                 ['id', 'plant_id'],
@@ -625,7 +1382,7 @@ class productModel {
                                             required: false,
                                             include: [
                                                 {
-                                                    model: plantsModel.getPlantsImagesModel(),
+                                                    model: this.plantsImages,
                                                     as: 'plantImages',
                                                     attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
                                                     where: {
@@ -637,7 +1394,7 @@ class productModel {
                                             ]
                                         },
                                         {
-                                            model: plantsModel.getPlantsPartsModel(),
+                                            model: this.plantsParts,
                                             as: 'plantParts',
                                             attributes: [
                                                 ['name', 'plants_part_name']
@@ -648,7 +1405,7 @@ class productModel {
                                             required: false
                                         },
                                         {
-                                            model: plantsModel.getPlantsFormsModel(),
+                                            model: this.forms,
                                             as: 'plantForms',
                                             attributes: ['id', 'name', 'status'],
                                             where: {
@@ -678,11 +1435,11 @@ class productModel {
                         },
                         include: [
                             {
-                                model: additivesModel.getAdditivesModel(),
+                                model: this.additives,
                                 as: 'additive'
                             },
                             {
-                                model: functionalityModel.getFunctionalitiesModel(),
+                                model: this.functionalities,
                                 as: 'functionalities'
                             }
                         ]
@@ -778,11 +1535,11 @@ class productModel {
             },
             include: [
                 {
-                    model: additivesModel.getAdditivesModel(),
+                    model: this.additives,
                     as: 'additive'
                 },
                 {
-                    model: functionalityModel.getFunctionalitiesModel(),
+                    model: this.functionalities,
                     as: 'functionalities'
                 }
             ],
@@ -855,7 +1612,7 @@ class productModel {
             }
             await this.updateExistedProductAdditivesNamesStatus(productId, ingredients);
             const SearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, ingredients);
-            const SearchedAdditives = await additivesModel.getAdditivesModel().findAll({
+                const SearchedAdditives = await this.additives.findAll({
                 where: {
                     name: {
                         [Op.in]: ingredients
@@ -1033,7 +1790,7 @@ class productModel {
                     }]
                 }
             });
-            const UserData = await userModel.getUserModel().findAll({
+                const UserData = await this.users.findAll({
                 where: {
                     [Op.and]: [{
                         id: {
@@ -1097,7 +1854,7 @@ class productModel {
                     required: true,
                     include: [
                         {
-                            model: userModel.getUserModel(),
+                            model: this.users,
                             as: 'product_users',
                             where: {
                                 status: 1
@@ -1155,7 +1912,7 @@ class productModel {
                     }]
                 },
                 include: {
-                    model: userModel.getUserModel(),
+                    model: this.users,
                     where: { status: 1 },
                     required: false
                 },
@@ -1187,17 +1944,17 @@ class productModel {
                 error = !findProduct;
                 return callback(error, null, "PRODUCT0007")
             } else {
-            const FindAdditivesPlantsReplacements = await additivesModel.getAdditivesPlantsReplacementsModel().findAndCountAll({
+                const FindAdditivesPlantsReplacements = await this.additivesPlantReplacements.findAndCountAll({
                 where: { additive_id: { [Op.in]: additivesId } },
-                attributes: ["additive_id"],
+                    attributes: ["id", "additive_id"],
                 include: [
                     {
                         model: this.productAdditives,
-                        as: 'productAdditve',
+                        as: 'productAdditive',
                         attributes: ["id", "user_product_id", "additive_name", "additive_id", "status"],
                         required: true,
                         include: [{
-                            model: additivesModel.getAdditivesModel(),
+                            model: this.additives,
                             attributes: ["id", 'name'],
                             required: true
                         }]
@@ -1210,7 +1967,7 @@ class productModel {
                         attributes: ["id", "user_product_id", "additives_plant_replacement_id", "status"]
                     },
                     {
-                        model: plantsModel.getPlantsFunctionalitiesModel(),
+                        model: this.plantsFunctionalities,
                         as: 'plantFunctionality',
                         attributes: ["id", "plant_id", "plant_part_id", "functionality_id", "plant_sub_part", "source", "source_link", "edible_parts",
                             ["comment", "additionalInfo"],
@@ -1220,7 +1977,7 @@ class productModel {
                         ],
                         required: false,
                         include: [{
-                            model: functionalityModel.getFunctionalitiesModel(),
+                            model: this.functionalities,
                             as: 'functionality',
                             attributes: [
                                 ['id', 'functionality_id'],
@@ -1232,7 +1989,7 @@ class productModel {
                         }]
                     },
                     {
-                        model: plantsModel.getPlantsExtractionModel(),
+                        model: this.plantsExtraction,
                         as: 'plantExtractions',
                         attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
                         where: {
@@ -1241,7 +1998,7 @@ class productModel {
                         required: true,
                         include: [
                             {
-                                model: plantsModel.getPlantsModel(),
+                                model: this.plants,
                                 as: 'plant',
                                 attributes: [
                                     ['id', 'plant_id'],
@@ -1250,7 +2007,7 @@ class productModel {
                                 required: true,
                                 include: [
                                     {
-                                        model: plantsModel.getPlantsImagesModel(),
+                                        model: this.plantsImages,
                                         as: 'plantImages',
                                         attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
                                         where: {
@@ -1261,7 +2018,7 @@ class productModel {
                                 ]
                             },
                             {
-                                model: plantsModel.getPlantsPartsModel(),
+                                model: this.plantsParts,
                                 as: 'plantParts',
                                 attributes: [
                                     ['name', 'plants_part_name']
@@ -1272,7 +2029,7 @@ class productModel {
                                 required: false
                             },
                             {
-                                model: plantsModel.getPlantsFormsModel(),
+                                model: this.forms,
                                 as: 'plantForms',
                                 attributes: ['id', 'name', 'status'],
                                 where: {
@@ -1281,25 +2038,19 @@ class productModel {
                                 required: false
                             },
                             {
-                                model: plantsModel.getPlantsAyurvedasModel(),
-                                as: 'plantAyurvedas',
-                                attributes: ['id', 'plant_id', 'plant_extraction_id', 'rasa', 'guna', 'dosha', 'panchabuta', 'temperature', 'created_at', 'updated_at'],
-                                required: false
-                            },
-                            {
-                                model: plantsModel.getPlantsNutrionalModel(),
+                                model: this.plantsNutrional,
                                 as: 'plantNutrionalProperties',
                                 attributes: ['calories', 'proteins', 'net_carbohydrates', 'free_sugars', 'sodium', 'total_fats', 'saturated_fats', 'mono_insaturated_fats', 'poly_insaturated_fats', 'trans_fats', 'cholesterol', 'total_fiber', 'soluble_fiber', 'insoluble_fiber', 'vitamins', 'minerals'],
                                 required: false
                             },
                             {
-                                model: plantsModel.getPlantsPhysicoModel(),
+                                model: this.plantsPhysico,
                                 as: 'plantPhysicochemicalProperties',
                                 attributes: ['melting_freezing_point', 'boiling_point', 'pka', 'ph_maximum_concentration', 'ec', 'moisture', 'coefficent_of_expansion', 'porosity', 'density', 'flammability', 'thermal_stability', 'viscosity', 'gelification_emulsification', 'crystallization', 'adhesive_strength', 'cohesive_strength', 'leavening_power', 'mic_mlc_microbial', 'oxidation', 'compressive_strength', 'tensile_strength', 'shear_resistance', 'impact', 'others'],
                                 required: false
                             },
                             {
-                                model: plantsModel.getPlantsOrganolepticModel(),
+                                model: this.plantsOrganoleptic,
                                 as: 'plantOrganolepticSensoryProperties',
                                 attributes: ['form_shape_size', 'taste_purge_trap', 'juiciness', 'greasiness', 'texture', 'hardness', 'plasticity', 'elasticity', 'smell', 'sound', 'color_appearance'],
                                 required: false
@@ -1322,7 +2073,7 @@ class productModel {
             let error = false;
             let productAdditiveReplacementData: any, data: any;
             const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, user_id, status: 1 }] } });
-            const findAdditivePlantReplacement = await additivesModel.getAdditivesPlantsReplacementsModel().findOne({ where: { id: additivePlantReplacementId } });
+            const findAdditivePlantReplacement = await this.additivesPlantReplacements.findOne({ where: { id: additivePlantReplacementId } });
             const findDuplicateResult = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ user_product_id: productId, additives_plant_replacement_id: additivePlantReplacementId, status: 1 }] } });
             if (!findProduct) {
                 error = !findProduct;
@@ -1336,7 +2087,7 @@ class productModel {
             if (productAdditiveReplacementData) {
                 data = { id: productAdditiveReplacementData.id, user_product_id: productAdditiveReplacementData.user_product_id, additives_plant_replacement_id: productAdditiveReplacementData.additives_plant_replacement_id, status: productAdditiveReplacementData.status };
             }
-            return callback(error, data, !findProduct && !findAdditivePlantReplacement ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findAdditivePlantReplacement ? "PRODUCT0042" : findDuplicateResult ? "PRODUCT0006" : "PRODUCT0033");
+            return callback(error, data, !findProduct && !findAdditivePlantReplacement ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findAdditivePlantReplacement ? "PRODUCT0004" : findDuplicateResult ? "PRODUCT0006" : "PRODUCT0033");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
@@ -1727,18 +2478,18 @@ class productModel {
             let error = false;
             let productAdditivePlantReplacementDetail: any;
             const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, user_id, status: 1 }] } });
-            const findAdditivePlantReplacement = await additivesModel.getAdditivesPlantsReplacementsModel().findOne({ where: { id: additivePlantReplacementId } });
+            const findAdditivePlantReplacement = await this.additivesPlantReplacements.findOne({ where: { id: additivePlantReplacementId } });
             if (!findProduct) {
                 error = !findProduct;
             } else if (!findAdditivePlantReplacement) {
                 error = !findAdditivePlantReplacement;
             } else {
-                productAdditivePlantReplacementDetail = await additivesModel.getAdditivesPlantsReplacementsModel().findOne({
+                productAdditivePlantReplacementDetail = await this.additivesPlantReplacements.findOne({
                     where: { id: additivePlantReplacementId },
                     attributes: ["id", "additive_id", "plant_extraction_id", "plant_functionality_id"],
                     include: [
                         {
-                            model: plantsModel.getPlantsFunctionalitiesModel(),
+                            model: this.plantsFunctionalities,
                             as: 'plantFunctionality',
                             attributes: ["id", "plant_id", "plant_part_id", "functionality_id", "plant_sub_part", "source", "source_link", "edible_parts",
                                 ["comment", "additionalInfo"],
@@ -1748,7 +2499,7 @@ class productModel {
                             ],
                             required: false,
                             include: [{
-                                model: functionalityModel.getFunctionalitiesModel(),
+                                model: this.functionalities,
                                 as: 'functionality',
                                 attributes: [
                                     ['id', 'functionality_id'],
@@ -1760,7 +2511,7 @@ class productModel {
                             }]
                         },
                         {
-                            model: plantsModel.getPlantsExtractionModel(),
+                            model: this.plantsExtraction,
                             as: 'plantExtractions',
                             attributes: ['id', 'plant_id', 'plant_part_id', 'form_id', 'preparation', 'status'],
                             where: {
@@ -1769,7 +2520,7 @@ class productModel {
                             required: true,
                             include: [
                                 {
-                                    model: plantsModel.getPlantsModel(),
+                                    model: this.plants,
                                     as: 'plant',
                                     attributes: [
                                         ['id', 'plant_id'],
@@ -1782,7 +2533,7 @@ class productModel {
                                     required: true,
                                     include: [
                                         {
-                                            model: plantsModel.getPlantsImagesModel(),
+                                            model: this.plantsImages,
                                             as: 'plantImages',
                                             attributes: ['id', 'plant_id', 'file_name', 'file_path', 'default', 'status', 'created_at', 'updated_at'],
                                             where: {
@@ -1793,7 +2544,7 @@ class productModel {
                                     ]
                                 },
                                 {
-                                    model: plantsModel.getPlantsPartsModel(),
+                                    model: this.plantsParts,
                                     as: 'plantParts',
                                     attributes: [
                                         ['name', 'plants_part_name']
@@ -1804,7 +2555,7 @@ class productModel {
                                     required: false
                                 },
                                 {
-                                    model: plantsModel.getPlantsFormsModel(),
+                                    model: this.forms,
                                     as: 'plantForms',
                                     attributes: ['id', 'name', 'status'],
                                     where: {
@@ -1813,19 +2564,19 @@ class productModel {
                                     required: false
                                 },
                                 {
-                                    model: plantsModel.getPlantsNutrionalModel(),
+                                    model: this.plantsNutrional,
                                     as: 'plantNutrionalProperties',
                                     attributes: ['calories', 'proteins', 'net_carbohydrates', 'free_sugars', 'sodium', 'total_fats', 'saturated_fats', 'mono_insaturated_fats', 'poly_insaturated_fats', 'trans_fats', 'cholesterol', 'total_fiber', 'soluble_fiber', 'insoluble_fiber', 'vitamins', 'minerals'],
                                     required: false
                                 },
                                 {
-                                    model: plantsModel.getPlantsPhysicoModel(),
+                                    model: this.plantsPhysico,
                                     as: 'plantPhysicochemicalProperties',
                                     attributes: ['melting_freezing_point', 'boiling_point', 'pka', 'ph_maximum_concentration', 'ec', 'moisture', 'coefficent_of_expansion', 'porosity', 'density', 'flammability', 'thermal_stability', 'viscosity', 'gelification_emulsification', 'crystallization', 'adhesive_strength', 'cohesive_strength', 'leavening_power', 'mic_mlc_microbial', 'oxidation', 'compressive_strength', 'tensile_strength', 'shear_resistance', 'impact', 'others'],
                                     required: false
                                 },
                                 {
-                                    model: plantsModel.getPlantsOrganolepticModel(),
+                                    model: this.plantsOrganoleptic,
                                     as: 'plantOrganolepticSensoryProperties',
                                     attributes: ['form_shape_size', 'taste_purge_trap', 'juiciness', 'greasiness', 'texture', 'hardness', 'plasticity', 'elasticity', 'smell', 'sound', 'color_appearance'],
                                     required: false
@@ -1836,7 +2587,7 @@ class productModel {
                 })
             }
 
-            return callback(error, productAdditivePlantReplacementDetail ? productAdditivePlantReplacementDetail : null, !findProduct && !findAdditivePlantReplacement ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findAdditivePlantReplacement ? "PRODUCT0042" : "PRODUCT0041");
+            return callback(error, productAdditivePlantReplacementDetail ? productAdditivePlantReplacementDetail : null, !findProduct && !findAdditivePlantReplacement ? "PRODUCT0005" : !findProduct ? "PRODUCT0007" : !findAdditivePlantReplacement ? "PRODUCT0004" : "PRODUCT0041");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }

@@ -43,10 +43,6 @@ class Functionalities {
 
 	}
 
-	public getFunctionalitiesModel() {
-		return this.functionalities;
-	}
-
 	public async functionalityIsExist(id: number, callback: Function): Promise<any> {
 		try {
 			let check = false;

@@ -632,7 +632,7 @@ const responseCode = {
     },
     'PRODUCT0004': {
         code: 'PRODUCT0004',
-        msg: 'Invalid extraction id'
+        msg: 'Invalid additive plant replacement id'
     },
     'PRODUCT0005': {
         code: 'PRODUCT0005',
@@ -781,10 +781,6 @@ const responseCode = {
     'PRODUCT0041': {
         code: 'PRODUCT0041',
         msg: 'Product replacement details fetched successfully'
-    },
-    'PRODUCT0042': {
-        code: 'PRODUCT0042',
-        msg: 'Invalid additive plant replacement id'
     }
 }
 
