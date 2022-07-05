@@ -37,6 +37,17 @@ class UserManagementValidation {
 
 		];
 	}
+
+	public getUsersList() {
+		return [
+			body("currentStatus").optional().isNumeric().withMessage("Current Status Id Should be numeric."),
+			body("role").optional().isNumeric().withMessage("Role Should be numeric."),
+			body("lastUpdatedBy").optional().isNumeric().withMessage("User Id Should be numeric."),
+			body("page").optional().isNumeric().withMessage("page Should be numeric."),
+			body("limit").optional().isNumeric().withMessage("Limit Should be numeric."),
+
+		];
+	}
 }
 
 export default UserManagementValidation;

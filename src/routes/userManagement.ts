@@ -23,6 +23,7 @@ class userManagement {
         this.router.get("/user-details/:userId",this.userManagementController.getUserDetail());
         this.router.post("/create-user",this.userManagementController.createUser());
         this.router.put("/edit-profile/:userId",this.userManagementController.editProfile());
+        this.router.post("/get-users-list",this.userManagementController.getUsersList());
 
         return this.router;
     }
