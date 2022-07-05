@@ -1951,7 +1951,8 @@ class Plants {
 						comment: element.comment ? element.comment : null,
 						due_date: element.dueDate ? moment(new Date(+element.dueDate)).format("YYYY-MM-DD HH:mm:ss") : null,
 						status: 1,
-						created_by: request.headers.userId ? request.headers.userId : 0
+						created_by: request.headers.userId ? request.headers.userId : 0,
+						updated_by: request.headers.userId ? request.headers.userId : 0
 					});
 				} else {
 					let tempDataSet: { [k: string]: any } = {

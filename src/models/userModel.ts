@@ -1120,5 +1120,23 @@ class UserModel {
 			return callback(true, "GEN0004")
 		}
 	}
+
+	public async isUserExist(email: string, callback: Function): Promise<any> {
+		try {
+			let queryObject = { email: email };
+
+			let userData = await this.users.findOne({
+				where: queryObject
+			})
+
+			if(userData === null){
+				return callback(false)
+			}
+			return callback(true)
+
+		} catch (error) {
+			return callback(error, null)
+		}
+	}
 }
 export default new UserModel();
