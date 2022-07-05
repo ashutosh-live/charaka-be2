@@ -1785,7 +1785,7 @@ class ProductsController {
     public getProductRelacementDetail(): any {
         return [
             authenticateJWT,
-            this.productsValidation.addLogForSingleReplacementValidation(),
+            this.productsValidation.addProductReplacementToListValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
