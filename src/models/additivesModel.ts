@@ -1056,18 +1056,6 @@ class Additives {
 		// this.additives.belongsTo(this.additivesActivityLog, { foreignKey: 'additive_id' });
 	}
 
-	public getAdditivesModel() {
-		return this.additives;
-	}
-
-	public getAdditivesFunctionalitiesModel() {
-		return this.additivesFunctionalities;
-	}
-
-	public getAdditivesPlantsReplacementsModel() {
-		return this.additivesReplacements;
-	}
-
 	public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
 		try {
 			let check = true;

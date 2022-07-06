@@ -1263,46 +1263,6 @@ class Plants {
 		// this.plants.belongsTo(this.plantsActivityLog, { foreignKey: 'plant_id' });
 	}
 
-	public getPlantsModel() {
-		return this.plants;
-	}
-
-	public getPlantsFormsModel() {
-		return this.forms;
-	}
-
-	public getPlantsFunctionalitiesModel() {
-		return this.plantsFunctionalities;
-	}
-
-	public getPlantsPartsModel() {
-		return this.plantsParts;
-	}
-
-	public getPlantsNutrionalModel() {
-		return this.plantsNutrional;
-	}
-
-	public getPlantsPhysicoModel() {
-		return this.plantsPhysico;
-	}
-
-	public getPlantsOrganolepticModel() {
-		return this.plantsOrganoleptic;
-	}
-
-	public getPlantsImagesModel() {
-		return this.plantsImages;
-	}
-
-	public getPlantsAyurvedasModel() {
-		return this.plantsAyurveda;
-	}
-
-	public getPlantsExtractionModel() {
-		return this.plantsExtraction;
-	} 
-
 	public async addPlants(plantSet: AddPlant, callback: Function): Promise<any> {
 		try {
 			let error = true;
