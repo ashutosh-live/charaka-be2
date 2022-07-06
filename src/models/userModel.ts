@@ -1035,6 +1035,16 @@ class UserModel {
 				}
 			}
 
+			if (request.body.createdPeriod) {
+				request.body.createdPeriod = request.body.createdPeriod.split("-");
+				if (request.body.createdPeriod[0] && request.body.createdPeriod[1]) {
+					userWhereCondition.created_at = {
+						[Op.gte]: moment(new Date(+request.body.createdPeriod[0])).format("YYYY-MM-DD") + " 00:00:00",
+						[Op.lte]: moment(new Date(+request.body.createdPeriod[1])).format("YYYY-MM-DD") + " 23:59:59"
+					};
+				}
+			}
+
 			if (Object.keys(userWhereCondition).length || conditionCheck) {
 				condition.where = userWhereCondition;
 			}
