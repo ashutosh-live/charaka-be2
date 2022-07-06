@@ -421,8 +421,10 @@ class userManagementController {
      *               type: number
      *             lastUpdatedBy:
      *               type: number
+     *             createdPeriod:
+     *               type: number
      *             lastUpdatedPeriod:
-     *               type: string
+     *               type: number
      *             page:
      *               type: number
      *             limit:
