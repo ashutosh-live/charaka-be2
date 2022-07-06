@@ -362,16 +362,19 @@ class ProductsController {
                             updatedBy: request.headers.userId,
                             updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         }
-                        productModel.editProduct(productData, function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
+                        productModel.checkIfProductExistsToUser(productData.user_id, parseInt(request.params.productId)).then((product) => {
+                            productModel.editProduct(productData, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) =>{
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                            
+                        });
                     };
-
-
                 } catch (error) {
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");

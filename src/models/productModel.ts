@@ -1332,15 +1332,6 @@ class productModel {
     public async editProduct(product: any, callback: Function): Promise<any> {
         try {
             let error = false;
-            const findProduct = await this.product.findOne({
-                where: {
-                    [Op.and]: [{
-                        id: product.productId,
-                        user_id: product.user_id,
-                        status: 1
-                    }]
-                }
-            });
             const findDuplicateProduct = await this.product.findOne({
                 where: {
                     [Op.and]: [{
@@ -1353,10 +1344,7 @@ class productModel {
                     }]
                 }
             });
-            if (!findProduct) {
-                error = !findProduct;
-                return callback(error, null, "PRODUCT0007");
-            } else if (findDuplicateProduct) {
+             if (findDuplicateProduct) {
                 error = true;
                 return callback(error, null, "PRODUCT0003");
             } else {
@@ -1379,13 +1367,13 @@ class productModel {
                 if (product.status) {
                     productObj.status = product.status;
                 }
+                
                 await this.product.update(productObj, {
                     where: {
                         [Op.and]: [{
                             id: product.productId,
-                            user_id: product.user_id,
-                            status: 1
-                        }]
+                            status: 1,
+                        }]    
                     }
                 });
                 return callback(false, productObj, "PRODUCT0018");
@@ -1567,6 +1555,7 @@ class productModel {
                     attributes: ['user_product_id'],
                     where: {
                         shared_with: userId,
+                        status : 1,
                     }
                 });
                 if (sharedProducts && sharedProducts.length) {
@@ -1592,6 +1581,7 @@ class productModel {
                         status: 1
                     }
                 }
+                
                 let productData = await this.product.findOne({
                     attributes: ['id'],
                     where: whereQuery
