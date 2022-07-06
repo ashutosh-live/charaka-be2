@@ -374,11 +374,7 @@ class ProductsController {
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                             
                         });
-                       
-                       
                     };
-
-
                 } catch (error) {
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");

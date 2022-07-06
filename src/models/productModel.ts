@@ -1294,15 +1294,6 @@ class productModel {
     public async editProduct(product: any, callback: Function): Promise<any> {
         try {
             let error = false;
-            const findProduct = await this.product.findOne({
-                where: {
-                    [Op.and]: [{
-                        id: product.productId,
-                        user_id: product.user_id,
-                        status: 1
-                    }]
-                }
-            });
             const findDuplicateProduct = await this.product.findOne({
                 where: {
                     [Op.and]: [{
