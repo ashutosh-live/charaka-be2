@@ -945,6 +945,7 @@ class UserModel {
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
+					['updated_at', 'updatedAt'],
 					[Sequelize.col('usersProfiles.phone'), 'phoneNo']
 				],
 				include: [{
@@ -1069,7 +1070,7 @@ class UserModel {
 					label: dataSet.email
 				}
 
-				data.status = {
+				data.currentStatus = {
 					label: status[dataSet.currentStatus]
 				}
 
@@ -1085,6 +1086,12 @@ class UserModel {
 					label: userObj[dataSet.updatedBy] ? (userObj[dataSet.updatedBy].first_name) + (userObj[dataSet.updatedBy].last_name ? " " + userObj[dataSet.updatedBy].last_name : "") : null,
 					date: dataSet.updatedAt ? moment(dataSet.updatedAt).format("x") : dataSet.updatedAt,
 					avatar: userObj[dataSet.updatedBy] && userObj[dataSet.updatedBy].avatar ? userObj[dataSet.updatedBy].avatar : null,
+				}
+
+				data.createdBy = {
+					label: userObj[dataSet.createdBy] ? (userObj[dataSet.createdBy].first_name) + (userObj[dataSet.createdBy].last_name ? " " + userObj[dataSet.createdBy].last_name : "") : null,
+					date: dataSet.createdAt ? moment(dataSet.createdAt).format("x") : dataSet.createdAt,
+					avatar: userObj[dataSet.createdBy] && userObj[dataSet.createdBy].avatar ? userObj[dataSet.createdBy].avatar : null,
 				}
 
 				tempData.rowList.push({
