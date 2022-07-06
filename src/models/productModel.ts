@@ -16,6 +16,7 @@ class productModel {
     private additives;
     private additivesFunctionalities;
     private additivesPlantReplacements;
+    private additivesSynonyms;
     private plants;
     private plantsParts;
     private plantsFunctionalities;
@@ -477,6 +478,43 @@ class productModel {
             created_by: {
                 type: DataTypes.INTEGER,
                 allowNull: false,
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
+        this.additivesSynonyms = db.define("additives_synonyms", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            additive_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            name: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            language_id: {
+                type: DataTypes.INTEGER
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
             },
             updated_by: {
                 type: DataTypes.INTEGER,
@@ -1693,29 +1731,45 @@ class productModel {
                         name: {
                             [Op.in]: ingredients
                         }
-                    }
+                    },
+                    attributes: ["id", "name"]
                 });
-                let CheckNotSearchedAdditives: string[] = ingredients.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.dataValues.additive_name.toLowerCase())));
+                const SearchedSynonyms = await this.additivesSynonyms.findAll({
+                    where: {
+                        name: {
+                            [Op.in]: ingredients
+                        }
+                    },
+                    attributes: ["id", "name", "additive_id"]
+                });
 
+                let CheckNotSearchedAdditives: string[] = ingredients.filter((req: string) => !SearchedProductAdditives.some((res: any) => (req.toLowerCase() === res.additive_name.toLowerCase())));
                 if (CheckNotSearchedAdditives.length > 0) {
                     let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) => obj.toLowerCase());
-                    let filterExistedNames = SearchedAdditives.map((obj: any) => obj.dataValues.name.toLowerCase());
-                    let filterNotExistedNames = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value)).map((additive_name: any) => additive_name);
-                    let FilterExistInDatabse = SearchedAdditives.filter((obj: any) => lowerCaseNames.includes(obj.dataValues.name.toLowerCase())).map((obj: any) => ({
+                    let filterExistedNames = SearchedAdditives.map((obj: any) => obj.name.toLowerCase());
+                    let filterExistedSynonymNames = SearchedSynonyms.map((obj: any) => obj.name.toLowerCase());
+                    let filterNotExistedNames = lowerCaseNames.filter((value: any) => !filterExistedNames.includes(value) && !filterExistedSynonymNames.includes(value)).map((additive_name: any) => additive_name);
+                    let FilterExistSynonymInDatabase = SearchedSynonyms.filter((obj: any) => lowerCaseNames.includes(obj.name.toLowerCase())).map((obj: any) => ({
                         user_product_id: productId,
-                        additive_name: obj.dataValues.name,
-                        additive_id: obj.dataValues.id,
+                        additive_name: obj.name,
+                        additive_id: obj.additive_id,
                         status: 1
                     }));
-                    let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter((value: any) => !filterExistedNames.includes(value.toLowerCase())).map((additive_name: any) => ({
+                    let FilterExistInDatabse = SearchedAdditives.filter((obj: any) => lowerCaseNames.includes(obj.name.toLowerCase())).map((obj: any) => ({
+                        user_product_id: productId,
+                        additive_name: obj.name,
+                        additive_id: obj.id,
+                        status: 1
+                    }));
+                    let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter((value: any) => !filterExistedNames.includes(value.toLowerCase()) && !filterExistedSynonymNames.includes(value.toLowerCase())).map((additive_name: any) => ({
                         user_product_id: productId,
                         additive_name,
                         additive_id: null,
                         status: 1
                     }));
-                    let InsertBulkNotSearchedProductAdditives: any = [...FilterExistInDatabse, ...FilterNotExistInDatabse];
+                    let InsertBulkNotSearchedProductAdditives: any = [...FilterExistInDatabse, ...FilterExistSynonymInDatabase, ...FilterNotExistInDatabse];
                     await this.productAdditives.bulkCreate(InsertBulkNotSearchedProductAdditives);
-                    const SearchedProductAdditivesFromAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterExistedNames);
+                    const SearchedProductAdditivesFromAdditives = await this.findBulkProductAdditivesUsingArray(productId, [...filterExistedNames, ...filterExistedSynonymNames]);
                     const NotSearchedProductAdditives = await this.findBulkProductAdditivesUsingArray(productId, filterNotExistedNames);
                     const searchedProductAdditives: any = SearchedProductAdditives.length > 0 ? [...SearchedProductAdditives, ...SearchedProductAdditivesFromAdditives] : SearchedProductAdditivesFromAdditives;
                     return callback(false, { SearchedProductAdditives: searchedProductAdditives, NotSearchedProductAdditives }, "PRODUCT0021")
