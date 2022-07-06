@@ -81,9 +81,6 @@ class productCategory {
 		}
 	}
 
-	public getProductCategoryModel() {
-		return this.productCategory;
-	}
 }
 
 

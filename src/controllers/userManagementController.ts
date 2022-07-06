@@ -421,8 +421,10 @@ class userManagementController {
      *               type: number
      *             lastUpdatedBy:
      *               type: number
+     *             createdPeriod:
+     *               type: number
      *             lastUpdatedPeriod:
-     *               type: string
+     *               type: number
      *             page:
      *               type: number
      *             limit:
@@ -531,6 +533,73 @@ class userManagementController {
         ]
     }
 
+
+
+    /**
+     * @swagger
+     * /users/is-user-exist:
+     *   post:
+     *     tags:
+     *       - UserManagementController
+     *     description:
+     *       user exist checking Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: user exist checking Api
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - email
+     *           properties:
+     *             email:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: User is not exist
+     * 
+     */
+
+    public isUserExist(): any {
+        return [
+            authenticateJWT,
+            this.userManagementValidation.isUserExist(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let email = request.body.email;
+
+                        userModel.isUserExist(email, function (error) {
+                            if (!error) {
+                                return apiResponse.successResponse(response, "USER0006");
+                            }
+  
+                            return apiResponse.unauthorizedResponse(response, "USER0007");
+                        })
+  
+  
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+  
 }
 
 export default userManagementController

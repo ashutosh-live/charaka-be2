@@ -31,11 +31,12 @@ class Products {
         this.router.post('/:productId/share-products/revoke-email/:userId', this.productsController.RevokeEmailProductAlreadyShareWith());
         this.router.post('/:productId/search-replacements', this.productsController.productSearchReplacements());
         this.router.get("/popular-products/list", this.productsController.listPopularProducts());
-        this.router.post("/:productId/add-replacement/:extractionId", this.productsController.addProductReplacementToList());
+        this.router.post("/:productId/add-replacement/:additivePlantReplacementId", this.productsController.addProductReplacementToList());
         this.router.delete("/:productId/delete-replacement/:productReplacementId", this.productsController.deleteProductReplacement());
         this.router.post("/:productId/replacement-log-add/:productAdditiveReplacementId", upload.any(), this.productsController.addLogForSingleReplacement());
         this.router.get("/:productId/:productAdditiveReplacementId/replacement-log-details/:productReplacementLogId", this.productsController.getProductReplacementLogDetail());
         this.router.put("/:productId/:productAdditiveReplacementId/replacement-log-edit/:productReplacementLogId", upload.any(), this.productsController.updateSingleProductReplacementLog());
+        this.router.get("/:productId/replacement-details/:additivePlantReplacementId", this.productsController.getProductRelacementDetail());
         return this.router;
     }
 }

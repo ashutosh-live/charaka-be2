@@ -197,6 +197,15 @@ const responseCode = {
         code: 'USER0005',
         msg: 'Users status updated Successfully'
     },
+    'USER0006': {
+        code: 'USER0006',
+        msg: 'Users is not exist'
+    },
+    'USER0007': {
+        code: 'USER0007',
+        msg: 'Users already exist'
+    },
+
 
     // Plant error code
     'PLANT0001': {
@@ -640,11 +649,11 @@ const responseCode = {
     },
     'PRODUCT0004': {
         code: 'PRODUCT0004',
-        msg: 'Invalid extraction id'
+        msg: 'Invalid additive plant replacement id'
     },
     'PRODUCT0005': {
         code: 'PRODUCT0005',
-        msg: 'Invalid product id and extraction id'
+        msg: 'Invalid product id and additive plant replacement id'
     },
     'PRODUCT0006': {
         code: 'PRODUCT0006',
@@ -786,6 +795,10 @@ const responseCode = {
         code: 'PRODUCT0040',
         msg: 'Product replacement log updated successfully'
     },
+    'PRODUCT0041': {
+        code: 'PRODUCT0041',
+        msg: 'Product replacement details fetched successfully'
+    }
 }
 
 // add below code for maintain response message formatting

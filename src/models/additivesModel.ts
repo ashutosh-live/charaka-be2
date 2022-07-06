@@ -1052,20 +1052,8 @@ class Additives {
 		this.additivesActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id' });
 		this.users.belongsTo(this.additivesActivityLog, { foreignKey: 'user_id' });
 
-		this.additivesActivityLog.hasOne(this.additives, { as: 'additives', foreignKey: 'id' });
+		this.additivesActivityLog.hasOne(this.additives, { as: 'additives', foreignKey: 'id', sourceKey: "additive_id"  });
 		// this.additives.belongsTo(this.additivesActivityLog, { foreignKey: 'additive_id' });
-	}
-
-	public getAdditivesModel() {
-		return this.additives;
-	}
-
-	public getAdditivesFunctionalitiesModel() {
-		return this.additivesFunctionalities;
-	}
-
-	public getAdditivesPlantsReplacementsModel() {
-		return this.additivesReplacements;
 	}
 
 	public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -1845,7 +1833,8 @@ class Additives {
 					let tempData: { [k: string]: any } = {};
 
 					tempData.additivesActivityLog = {
-						value: data.id
+						value: data.id,
+						label: data.id+''
 					}
 
 					tempData.additive = {
@@ -1859,7 +1848,7 @@ class Additives {
 					}
 
 					tempData.activityLog = {
-						label: data.activity_log
+						label: data.activity_log ? JSON.stringify(data.activity_log) : null
 					}
 
 					tempData.ip = {
@@ -1867,11 +1856,11 @@ class Additives {
 					}
 
 					tempData.userAgent = {
-						label: data.user_agent
+						label: data.user_agent ? JSON.stringify(data.user_agent) : null
 					}
 
 					tempData.headerRequest = {
-						label: data.header_request
+						label: data.header_request ? JSON.stringify(data.header_request) : null
 					}
 
 					tempData.createdAt = {
@@ -2222,7 +2211,8 @@ class Additives {
 						comment: element.comment ? element.comment : null,
 						due_date: element.dueDate ? moment(element.dueDate).format("YYYY-MM-DD HH:mm:ss") : null,
 						status: element.status ? element.status : 1,
-						created_by: request.headers.userId ? request.headers.userId : 0
+						created_by: request.headers.userId ? request.headers.userId : 0,
+						updated_by: request.headers.userId ? request.headers.userId : 0
 					});
 				} else {
 					let tempDataSet: { [k: string]: any } = {

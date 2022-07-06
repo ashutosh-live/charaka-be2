@@ -180,10 +180,6 @@ class UserModel {
 
 	}
 
-	public getUserModel() {
-		return this.users;
-	}
-
 	public async emailIsExist(email: string, withStatus: boolean, callback: Function): Promise<any> {
 		try {
 			let queryObject = { email: email };
@@ -945,6 +941,7 @@ class UserModel {
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
+					['updated_at', 'updatedAt'],
 					[Sequelize.col('usersProfiles.phone'), 'phoneNo']
 				],
 				include: [{
@@ -1034,6 +1031,16 @@ class UserModel {
 				}
 			}
 
+			if (request.body.createdPeriod) {
+				request.body.createdPeriod = request.body.createdPeriod.split("-");
+				if (request.body.createdPeriod[0] && request.body.createdPeriod[1]) {
+					userWhereCondition.created_at = {
+						[Op.gte]: moment(new Date(+request.body.createdPeriod[0])).format("YYYY-MM-DD") + " 00:00:00",
+						[Op.lte]: moment(new Date(+request.body.createdPeriod[1])).format("YYYY-MM-DD") + " 23:59:59"
+					};
+				}
+			}
+
 			if (Object.keys(userWhereCondition).length || conditionCheck) {
 				condition.where = userWhereCondition;
 			}
@@ -1069,7 +1076,7 @@ class UserModel {
 					label: dataSet.email
 				}
 
-				data.status = {
+				data.currentStatus = {
 					label: status[dataSet.currentStatus]
 				}
 
@@ -1085,6 +1092,12 @@ class UserModel {
 					label: userObj[dataSet.updatedBy] ? (userObj[dataSet.updatedBy].first_name) + (userObj[dataSet.updatedBy].last_name ? " " + userObj[dataSet.updatedBy].last_name : "") : null,
 					date: dataSet.updatedAt ? moment(dataSet.updatedAt).format("x") : dataSet.updatedAt,
 					avatar: userObj[dataSet.updatedBy] && userObj[dataSet.updatedBy].avatar ? userObj[dataSet.updatedBy].avatar : null,
+				}
+
+				data.createdBy = {
+					label: userObj[dataSet.createdBy] ? (userObj[dataSet.createdBy].first_name) + (userObj[dataSet.createdBy].last_name ? " " + userObj[dataSet.createdBy].last_name : "") : null,
+					date: dataSet.createdAt ? moment(dataSet.createdAt).format("x") : dataSet.createdAt,
+					avatar: userObj[dataSet.createdBy] && userObj[dataSet.createdBy].avatar ? userObj[dataSet.createdBy].avatar : null,
 				}
 
 				tempData.rowList.push({
@@ -1118,6 +1131,24 @@ class UserModel {
 
 		} catch (error) {
 			return callback(true, "GEN0004")
+		}
+	}
+
+	public async isUserExist(email: string, callback: Function): Promise<any> {
+		try {
+			let queryObject = { email: email };
+
+			let userData = await this.users.findOne({
+				where: queryObject
+			})
+
+			if(userData === null){
+				return callback(false)
+			}
+			return callback(true)
+
+		} catch (error) {
+			return callback(error, null)
 		}
 	}
 }
