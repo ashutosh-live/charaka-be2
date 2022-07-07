@@ -3133,16 +3133,50 @@ class Additives {
 			const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
 			const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
 			const queryCheck = keyword ? {
+				attributes: ["id",
+					"name",
+					"functionality_id",
+					"product_category_id",
+					"food_category_id",
+					"public_id",
+					"enumber",
+					"prior_research_ids",
+					"max_level",
+					"remarks",
+					"comments"],
 				where: {
 					name: {
 						[Op.like]: `%${keyword}%`
 					}
 				},
+				include: [{
+					model: this.foodCategory,
+					as: 'foodCategory',
+					attributes: ["id", "name", "description", "status"],
+					required: false
+				}],
 				order: [
 					["id", "DESC"]
 				],
 				limit, offset
 			} : {
+					attributes: ["id",
+						"name",
+						"functionality_id",
+						"product_category_id",
+						"food_category_id",
+						"public_id",
+						"enumber",
+						"prior_research_ids",
+						"max_level",
+						"remarks",
+						"comments"],
+					include: [{
+						model: this.foodCategory,
+						as: 'foodCategory',
+						attributes: ["id", "name", "description", "status"],
+						required: false
+					}],
 				order: [
 					["id", "DESC"]
 				],
