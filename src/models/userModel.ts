@@ -457,7 +457,8 @@ class UserModel {
 				APP_NAME: userData.roleIds.includes(process.env.USERS_ROLES_USERS) ? process.env.USER_APP_NAME : process.env.ADMIN_APP_NAME,
 				NAME: userName,
 				EMAIL_ADDRESS: userData.email,
-				PASSWORD: randomPass
+				PASSWORD: randomPass,
+				LOGIN_URL: process.env.LOGIN_APP_URL
 			};
 
 			let subjectKeys: {[key:string]: any} = {};
