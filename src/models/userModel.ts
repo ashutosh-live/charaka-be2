@@ -999,7 +999,7 @@ class UserModel {
 			}
 
 
-			if (request.body.currentStatus) {
+			if (request.body.currentStatus !== null) {
 				userWhereCondition.status = request.body.currentStatus
 			}
 
