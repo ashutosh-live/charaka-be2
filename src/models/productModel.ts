@@ -1,6 +1,5 @@
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import * as mailer from "../helpers/mailer";
 import emailTemplate from "../helpers/template";
 
 class productModel {
