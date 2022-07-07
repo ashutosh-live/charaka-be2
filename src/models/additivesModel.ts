@@ -1919,13 +1919,18 @@ class Additives {
 					}
 
 					tempData.dueDate = {
-						label: activityLog.dueDate && activityLog.dueDate != "" ? moment(activityLog.dueDate).format("x") : null,
+						date: activityLog.dueDate && activityLog.dueDate != "" ? moment(activityLog.dueDate).format("x") : null,
 					}
 
 					tempData.createdBy = {
 						value: activityLog.createdBy && activityLog.createdBy != "" ? activityLog.createdBy : null,
 						label: activityLog.createdBy && activityLog.createdBy != "" ? userObj[activityLog.createdBy].name:null,
 						date: activityLog.createdAt && activityLog.createdAt != "" ? moment(activityLog.createdAt).format("x") : null
+					}
+
+					tempData.createdAt = {
+						date: data.created_at ? moment(data.created_at).format("x") : data.created_at
+
 					}
 
 					dataSet.rowList.push({

@@ -1771,7 +1771,7 @@ class Plants {
 					}
 
 					tempData.dueDate = {
-						label: activityLog.dueDate && activityLog.dueDate != "" ? moment(activityLog.dueDate).format("x") : null,
+						date: activityLog.dueDate && activityLog.dueDate != "" ? moment(activityLog.dueDate).format("x") : null,
 					}
 
 					tempData.createdBy = {
@@ -1785,7 +1785,7 @@ class Plants {
 					}
 
 					tempData.createdAt = {
-						label: data.created_at ? moment(data.created_at).format("x") : data.created_at
+						date: data.created_at ? moment(data.created_at).format("x") : data.created_at
 
 					}
 
