@@ -1,6 +1,7 @@
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import * as mailer from "../helpers/mailer";
+import emailTemplate from "../helpers/template";
 
 class productModel {
     private product;
@@ -1932,9 +1933,20 @@ class productModel {
                     shared_with: obj.id,
                     status: 1
                 }));
+                let userName: string = loggedInUserData.first_name + ' ' + loggedInUserData.last_name;
                 let emailSharedWithInRes = FilterEmailSharedWith.map((obj: any) => obj.email);
+                let templateKeys: { [key: string]: any } = {
+                    SENDERNAME: userName,
+                    SHAREDPRODUCTLINK: `${process.env.FE_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + encryptedProductId}`
+                };
+
+                let subjectKeys: { [key: string]: any } = {};
+
                 if (FilterEmailsExistInDatabse.length > 0) {
-                    await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', encryptedProductId, loggedInUserData);
+                    FilterEmailSharedWith.map((to: any) => {
+                        templateKeys["NAME"] = to.first_name + ' ' + to.last_name;
+                        emailTemplate.sendEmailTemplate(process.env.CREATE_SHARED_USER_EMAIL_TEMPLATE_ID, to.email, subjectKeys, templateKeys, (err) => { });
+                    })
                     await this.sharedProduct.bulkCreate(FilterEmailsExistInDatabse);
                     return callback(false, { EmailSharedWith: emailSharedWithInRes, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
                 } else {
