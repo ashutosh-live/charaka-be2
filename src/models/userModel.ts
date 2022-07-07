@@ -7,7 +7,7 @@ import * as moment from 'moment';
 import db from '../helpers/databaseConfig';
 import { Registration, Login, UpdatePassword, CreateUser, UpdateProfile, updateUserStatus } from '../interface/auth';
 import roleModel from './roleModel';
-import * as mailer from "../helpers/mailer";
+import emailTemplate from "../helpers/template";
 
 class UserModel {
 
@@ -244,7 +244,7 @@ class UserModel {
 				order:[
 					["id", "DESC"]
 				],				
-				where: { email: userData.email, [Op.not]: { status: 0 } } 
+				where: { email: userData.email, status: 1 } 
 			});
 
 			if (userDetail === null) {
@@ -453,14 +453,18 @@ class UserModel {
 				return callback(error);		
 			}
 
-			let message = `Hi ${userName}, \n
-			Your account is active, Please check the blow button to access your account. \n
-			Your temporary login information in blow. \n
-			Username: ${userData.email} \n
-			Password: ${randomPass} \n
-			Thank you`;
+			let templateKeys: {[key:string]: any} = {
+				APP_NAME: userData.roleIds.includes(process.env.USERS_ROLES_USERS) ? process.env.USER_APP_NAME : process.env.ADMIN_APP_NAME,
+				NAME: userName,
+				EMAIL_ADDRESS: userData.email,
+				PASSWORD: randomPass
+			};
 
-			mailer.send(process.env.EMAIL_ADDRESS, userDataSet.email, 'CHARAKA LOGIN DETAILS', message, (err, result) => {
+			let subjectKeys: {[key:string]: any} = {};
+
+			console.log("templateKeys", templateKeys);
+			
+			emailTemplate.sendEmailTemplate(process.env.CREATE_USER_EMAIL_TEMPLATE_ID, userDataSet.email, subjectKeys, templateKeys, (err) => {
 			});
 
 			error = false;
