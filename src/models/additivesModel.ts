@@ -1242,6 +1242,7 @@ class Additives {
 			if (currentStatus.status && currentStatus.status >= 8) {
 				return callback(error, "ADTIVE0042");
 			}
+			let oldStatus = currentStatus.status;
 
 			currentStatus.status++;
 
@@ -1257,14 +1258,31 @@ class Additives {
 				}
 			});
 
+			//-------------------------------------------------------------
+
+			let activityLog : {[key: string]: any} = {
+				apiCall: "Additive Detail Page",
+				taskAssigner: "",
+				taskAssignedTo:  "",
+				taskAssignedAt: "",
+				oldStatus: oldStatus ? oldStatus: "",
+				newStatus: currentStatus.status ? currentStatus.status : "",
+				taskComment:  "",
+				dueDate: "",
+				createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+				createdBy: request.headers.userId || 0
+			};
+
 			let logSet = {
 				additive_id : additiveId,
 				user_id : request.headers.userId || 0,
-				activity_log : { research_stage_id: currentStatus.status, updated_by: userId },
+				activity_log : activityLog,
 				ip : request.headers['x-forwarded-for'] || request.connection.remoteAddress,
 				user_agent : request.headers['user-agent'].replace(/\//g, " "),
 				header_request : request.headers
 			}
+
+			console.log("logSet ==> ",logSet);
 			
 			await this.additivesActivityLog.create(logSet);
 
@@ -1798,17 +1816,11 @@ class Additives {
 					"user_agent",
 					"header_request",
 					"created_at",
-					[Sequelize.col("additives.name"), "additive_name"],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "user_name"]
+					[Sequelize.col("additives.name"), "additive_name"]
 				],
 				include: [{
 					model: this.additives,
 					as: "additives",
-					attributes: [],
-					required: false
-				}, {
-					model: this.users,
-					as: "users",
 					attributes: [],
 					required: false
 				}],
@@ -1827,10 +1839,43 @@ class Additives {
 				where: { 'additive_id': additiveId }
 			});
 			dataSet.rowList = [];
+
+
+			let usersDetail = await this.users.findAll({
+				attributes: [
+					'id',
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "name"],
+				]
+			});
+			let userObj = {};
+
+			usersDetail = JSON.parse(JSON.stringify(usersDetail));
+
+			usersDetail.forEach(data => {
+				userObj[data.id] = data
+			})
+
+			let researchStages = await this.researchStages.findAll({
+				attributes: [
+					'id',
+					'name'
+				]
+			});
+
+			let researchStagesObj = {};
+
+			researchStages = JSON.parse(JSON.stringify(researchStages));
+
+			researchStages.forEach(data => {
+				researchStagesObj[data.id] = data.name
+			})
+
 			if (Object.keys(additivesActivityLog).length) {
 				additivesActivityLog.forEach(data => {
 
 					let tempData: { [k: string]: any } = {};
+
+					let activityLog = data.activity_log;
 
 					tempData.additivesActivityLog = {
 						value: data.id,
@@ -1842,30 +1887,45 @@ class Additives {
 						label: data.additive_name
 					}
 
-					tempData.user = {
-						value: data.user_id,
-						label: data.user_name
-					}
-
-					tempData.activityLog = {
-						label: data.activity_log ? JSON.stringify(data.activity_log) : null
-					}
-
 					tempData.ip = {
 						label: data.ip
 					}
 
-					tempData.userAgent = {
-						label: data.user_agent ? JSON.stringify(data.user_agent) : null
+
+					tempData.taskAssigner = {
+						value: activityLog.taskAssigner && activityLog.taskAssigner != "" ? activityLog.taskAssigner : null,
+						label: activityLog.taskAssigner && activityLog.taskAssigner != "" ? userObj[activityLog.taskAssigner].name:null,
+						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null
 					}
 
-					tempData.headerRequest = {
-						label: data.header_request ? JSON.stringify(data.header_request) : null
+					tempData.taskAssignedTo = {
+						value: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? activityLog.taskAssignedTo : null,
+						label: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? userObj[activityLog.taskAssignedTo].name:null,
+						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null
 					}
 
-					tempData.createdAt = {
-						label: data.created_at ? moment(data.created_at).format("x") : data.created_at
+					tempData.oldStatus = {
+						value: activityLog.oldStatus && activityLog.oldStatus != "" ? activityLog.oldStatus : null,
+						label: activityLog.oldStatus && activityLog.oldStatus != "" ? researchStagesObj[activityLog.oldStatus] : null,
+					}
 
+					tempData.newStatus = {
+						value: activityLog.newStatus && activityLog.newStatus != "" ? activityLog.newStatus : null,
+						label: activityLog.newStatus && activityLog.newStatus != "" ? researchStagesObj[activityLog.newStatus] : null,
+					}
+
+					tempData.taskComment = {
+						label: activityLog.taskComment && activityLog.taskComment != "" ? activityLog.taskComment : null,
+					}
+
+					tempData.dueDate = {
+						label: activityLog.dueDate && activityLog.dueDate != "" ? moment(activityLog.dueDate).format("x") : null,
+					}
+
+					tempData.createdBy = {
+						value: activityLog.createdBy && activityLog.createdBy != "" ? activityLog.createdBy : null,
+						label: activityLog.createdBy && activityLog.createdBy != "" ? userObj[activityLog.createdBy].name:null,
+						date: activityLog.createdAt && activityLog.createdAt != "" ? moment(activityLog.createdAt).format("x") : null
 					}
 
 					dataSet.rowList.push({
@@ -2187,17 +2247,6 @@ class Additives {
 			let count = 1;
 			request.body.forEach(async (element) => {
 
-				let logSet = {
-					additive_id : element.additiveId,
-					user_id : request.headers.userId || 0,
-					activity_log : element,
-					ip : request.headers['x-forwarded-for'] || request.connection.remoteAddress,
-					user_agent : request.headers['user-agent'].replace(/\//g, " "),
-					header_request : request.headers
-				}
-				
-				await this.additivesActivityLog.create(logSet);
-
 				let additiveData = await this.additivesTasks.findOne({
 					where: { additive_id: element.additiveId }
 				});
@@ -2262,6 +2311,45 @@ class Additives {
 						}
 					});
 				}
+
+				let oldData: {[key:string] : any} = {};
+
+				if(element.stage){
+					oldData = await this.additives.findOne({
+						attributes:[
+							"status"
+						],
+						where:{
+							id: element.additiveId
+						}
+					});
+					oldData = JSON.parse(JSON.stringify(oldData));
+				}
+
+				let activityLog : {[key: string]: any} = {
+					apiCall: "Additive List Page",
+					taskAssigner: element.stage ? request.headers.userId :"",
+					taskAssignedTo: element.assignedTo ? element.assignedTo : "",
+					taskAssignedAt: element.assignedTo ? moment(new Date()). format("YYYY-MM-DD HH:mm:ss") : "",
+					oldStatus: element.stage ? oldData.status : "",
+					newStatus: element.stage ? element.stage : "",
+					taskComment: element.comment ? element.comment : "",
+					dueDate: element.dueDate ? moment(new Date(+element.dueDate)).format("YYYY-MM-DD HH:mm:ss") : null,
+					createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+					createdBy: request.headers.userId || 0
+				};
+
+				let logSet = {
+					additive_id : element.additiveId,
+					user_id : request.headers.userId || 0,
+					activity_log : activityLog,
+					ip : request.headers['x-forwarded-for'] || request.connection.remoteAddress,
+					user_agent : request.headers['user-agent'].replace(/\//g, " "),
+					header_request : request.headers
+				}
+				console.log("logSet ==> ",logSet);
+				
+				await this.additivesActivityLog.create(logSet);
 
 				if (count == request.body.length) {
 
