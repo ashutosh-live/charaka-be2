@@ -1845,7 +1845,14 @@ class Additives {
 				attributes: [
 					'id',
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "name"],
-				]
+					[Sequelize.col('usersProfiles.avatar'), 'avatar']
+				],
+				include: [{
+					model: this.usersProfiles,
+					as: "usersProfiles",
+					attributes: [],
+					required: false
+				}]
 			});
 			let userObj = {};
 
@@ -1894,14 +1901,16 @@ class Additives {
 
 					tempData.taskAssigner = {
 						value: activityLog.taskAssigner && activityLog.taskAssigner != "" ? activityLog.taskAssigner : null,
-						label: activityLog.taskAssigner && activityLog.taskAssigner != "" ? userObj[activityLog.taskAssigner].name:null,
-						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null
+						label: activityLog.taskAssigner && activityLog.taskAssigner != "" && userObj[activityLog.taskAssigner] ? userObj[activityLog.taskAssigner].name:null,
+						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null,
+						avatar: activityLog.taskAssigner && activityLog.taskAssigner != "" && userObj[activityLog.taskAssigner] ? userObj[activityLog.taskAssigner].avatar:null,
 					}
 
 					tempData.taskAssignedTo = {
 						value: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? activityLog.taskAssignedTo : null,
 						label: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? userObj[activityLog.taskAssignedTo].name:null,
-						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null
+						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null,
+						avatar: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" && userObj[activityLog.taskAssignedTo] ? userObj[activityLog.taskAssignedTo].avatar:null,
 					}
 
 					tempData.oldStatus = {
@@ -1919,13 +1928,19 @@ class Additives {
 					}
 
 					tempData.dueDate = {
-						label: activityLog.dueDate && activityLog.dueDate != "" ? moment(activityLog.dueDate).format("x") : null,
+						date: activityLog.dueDate && activityLog.dueDate != "" ? moment(activityLog.dueDate).format("x") : null,
 					}
 
 					tempData.createdBy = {
 						value: activityLog.createdBy && activityLog.createdBy != "" ? activityLog.createdBy : null,
 						label: activityLog.createdBy && activityLog.createdBy != "" ? userObj[activityLog.createdBy].name:null,
-						date: activityLog.createdAt && activityLog.createdAt != "" ? moment(activityLog.createdAt).format("x") : null
+						date: activityLog.createdAt && activityLog.createdAt != "" ? moment(activityLog.createdAt).format("x") : null,
+						avatar: activityLog.createdBy && activityLog.createdBy != "" && userObj[activityLog.createdBy] ? userObj[activityLog.createdBy].avatar:null,
+					}
+
+					tempData.createdAt = {
+						date: data.created_at ? moment(data.created_at).format("x") : data.created_at
+
 					}
 
 					dataSet.rowList.push({
@@ -3221,16 +3236,50 @@ class Additives {
 			const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
 			const offset = page > 1 ? (page - 1) * limit : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
 			const queryCheck = keyword ? {
+				attributes: ["id",
+					"name",
+					"functionality_id",
+					"product_category_id",
+					"food_category_id",
+					"public_id",
+					"enumber",
+					"prior_research_ids",
+					"max_level",
+					"remarks",
+					"comments"],
 				where: {
 					name: {
 						[Op.like]: `%${keyword}%`
 					}
 				},
+				include: [{
+					model: this.foodCategory,
+					as: 'foodCategory',
+					attributes: ["id", "name", "description", "status"],
+					required: false
+				}],
 				order: [
 					["id", "DESC"]
 				],
 				limit, offset
 			} : {
+					attributes: ["id",
+						"name",
+						"functionality_id",
+						"product_category_id",
+						"food_category_id",
+						"public_id",
+						"enumber",
+						"prior_research_ids",
+						"max_level",
+						"remarks",
+						"comments"],
+					include: [{
+						model: this.foodCategory,
+						as: 'foodCategory',
+						attributes: ["id", "name", "description", "status"],
+						required: false
+					}],
 				order: [
 					["id", "DESC"]
 				],

@@ -1702,7 +1702,14 @@ class Plants {
 				attributes: [
 					'id',
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "name"],
-				]
+					[Sequelize.col('usersProfiles.avatar'), 'avatar']
+				],
+				include: [{
+					model: this.usersProfiles,
+					as: "usersProfiles",
+					attributes: [],
+					required: false
+				}]
 			});
 			let userObj = {};
 
@@ -1747,13 +1754,15 @@ class Plants {
 					tempData.taskAssigner = {
 						value: activityLog.taskAssigner && activityLog.taskAssigner != "" ? activityLog.taskAssigner : null,
 						label: activityLog.taskAssigner && activityLog.taskAssigner != "" ? userObj[activityLog.taskAssigner].name:null,
-						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null
+						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null,
+						avatar: activityLog.taskAssigner && activityLog.taskAssigner != "" && userObj[activityLog.taskAssigner] ? userObj[activityLog.taskAssigner].avatar:null,
 					}
 
 					tempData.taskAssignedTo = {
 						value: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? activityLog.taskAssignedTo : null,
 						label: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? userObj[activityLog.taskAssignedTo].name:null,
-						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null
+						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null,
+						avatar: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" && userObj[activityLog.taskAssignedTo] ? userObj[activityLog.taskAssignedTo].avatar:null,
 					}
 
 					tempData.oldStatus = {
@@ -1771,13 +1780,14 @@ class Plants {
 					}
 
 					tempData.dueDate = {
-						label: activityLog.dueDate && activityLog.dueDate != "" ? moment(activityLog.dueDate).format("x") : null,
+						date: activityLog.dueDate && activityLog.dueDate != "" ? moment(activityLog.dueDate).format("x") : null,
 					}
 
 					tempData.createdBy = {
 						value: activityLog.createdBy && activityLog.createdBy != "" ? activityLog.createdBy : null,
 						label: activityLog.createdBy && activityLog.createdBy != "" ? userObj[activityLog.createdBy].name:null,
-						date: activityLog.createdAt && activityLog.createdAt != "" ? moment(activityLog.createdAt).format("x") : null
+						date: activityLog.createdAt && activityLog.createdAt != "" ? moment(activityLog.createdAt).format("x") : null,
+						avatar: activityLog.createdBy && activityLog.createdBy != "" && userObj[activityLog.createdBy] ? userObj[activityLog.createdBy].avatar:null,
 					}
 
 					tempData.ip = {
@@ -1785,7 +1795,7 @@ class Plants {
 					}
 
 					tempData.createdAt = {
-						label: data.created_at ? moment(data.created_at).format("x") : data.created_at
+						date: data.created_at ? moment(data.created_at).format("x") : data.created_at
 
 					}
 
