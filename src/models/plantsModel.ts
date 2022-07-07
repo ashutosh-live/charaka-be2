@@ -2003,19 +2003,6 @@ class Plants {
 					});
 				}
 
-				let updateSet: { [key: string]: any } = {};
-
-				element.stage ? updateSet.status = element.stage : null;
-				element.comment ? updateSet.comment = element.comment : null;
-
-				if (Object.keys(updateSet).length) {
-					await this.plants.update(updateSet, {
-						where: {
-							id: element.plantId
-						}
-					});
-				}
-
 				let oldData: {[key:string] : any} = {};
 
 				if(element.stage){
@@ -2028,6 +2015,19 @@ class Plants {
 						}
 					});
 					oldData = JSON.parse(JSON.stringify(oldData));
+				}
+
+				let updateSet: { [key: string]: any } = {};
+
+				element.stage ? updateSet.status = element.stage : null;
+				element.comment ? updateSet.comment = element.comment : null;
+
+				if (Object.keys(updateSet).length) {
+					await this.plants.update(updateSet, {
+						where: {
+							id: element.plantId
+						}
+					});
 				}
 
 				let activityLog : {[key: string]: any} = {
