@@ -999,7 +999,7 @@ class UserModel {
 			}
 
 
-			if (request.body.currentStatus !== null) {
+			if (request.body.currentStatus !== null && request.body.currentStatus !== undefined) {
 				userWhereCondition.status = request.body.currentStatus
 			}
 
@@ -1063,7 +1063,7 @@ class UserModel {
 			let usersCount = await this.users.count(condition);
 
 			usersData = JSON.parse(JSON.stringify(usersData));
-			// console.log("plantsData ==>",plantsData);
+			// console.log("plantsData ==>",usersData);
 
 			let tempData: { [k: string]: any } = {}
 			tempData.page = page;
@@ -1082,7 +1082,7 @@ class UserModel {
 				}
 
 				data.currentStatus = {
-					label: status[dataSet.currentStatus]
+					label: status[dataSet.currentStatus] ? status[dataSet.currentStatus]: null
 				}
 
 				data.phoneNo = {
