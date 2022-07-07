@@ -1,7 +1,6 @@
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import * as mailer from "../helpers/mailer";
-import apiResponse from '../helpers/apiResponse';
+import emailTemplate from "../helpers/template";
 
 class productModel {
     private product;
@@ -1344,7 +1343,7 @@ class productModel {
                     }]
                 }
             });
-             if (findDuplicateProduct) {
+            if (findDuplicateProduct) {
                 error = true;
                 return callback(error, null, "PRODUCT0003");
             } else {
@@ -1367,13 +1366,13 @@ class productModel {
                 if (product.status) {
                     productObj.status = product.status;
                 }
-                
+
                 await this.product.update(productObj, {
                     where: {
                         [Op.and]: [{
                             id: product.productId,
                             status: 1,
-                        }]    
+                        }]
                     }
                 });
                 return callback(false, productObj, "PRODUCT0018");
@@ -1555,7 +1554,7 @@ class productModel {
                     attributes: ['user_product_id'],
                     where: {
                         shared_with: userId,
-                        status : 1,
+                        status: 1,
                     }
                 });
                 if (sharedProducts && sharedProducts.length) {
@@ -1581,7 +1580,7 @@ class productModel {
                         status: 1
                     }
                 }
-                
+
                 let productData = await this.product.findOne({
                     attributes: ['id'],
                     where: whereQuery
@@ -1922,29 +1921,35 @@ class productModel {
                             status: 1
                         }]
                     }
-                })
-                const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.dataValues.email.toLowerCase())));
-                const filterExistedUserId = SharedWith.map((obj: any) => obj.dataValues.shared_with);
-                const filterExistedEmails = UserData.filter((obj: any) => filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
-                const FilterEmailSharedWith = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
-                const FilterEmailsExistInDatabse = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => ({
+                });
+                const loggedInUserData = await this.users.findOne({ where: { id: user_id, status: 1 } });
+                const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.email.toLowerCase())));
+                const filterExistedUserId = SharedWith.map((obj: any) => obj.shared_with);
+                const filterExistedEmails = UserData.filter((obj: any) => filterExistedUserId.includes(obj.id)).map((obj: any) => obj.email);
+                const FilterEmailSharedWith = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.id)).map((obj: any) => obj);
+                const FilterEmailsExistInDatabse = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.id)).map((obj: any) => ({
                     user_product_id: productId,
-                    shared_with: obj.dataValues.id,
+                    shared_with: obj.id,
                     status: 1
                 }));
+                let userName: string = loggedInUserData.first_name + ' ' + loggedInUserData.last_name;
+                let emailSharedWithInRes = FilterEmailSharedWith.map((obj: any) => obj.email);
+                let templateKeys: { [key: string]: any } = {
+                    SENDERNAME: userName,
+                    SHAREDPRODUCTLINK: `${process.env.FE_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + encryptedProductId}`
+                };
+
+                let subjectKeys: { [key: string]: any } = {};
 
                 if (FilterEmailsExistInDatabse.length > 0) {
-                    await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + encryptedProductId}>Product Link</a>`, (error: any, response: any) => {
-                        if (error) {
-                            return apiResponse.validationErrorWithData(response, 'GEN0004', error);
-                        } else {
-                            return apiResponse.successResponseWithData(response, "AUTH0019", FilterEmailSharedWith);
-                        }
-                    });
+                    FilterEmailSharedWith.map((to: any) => {
+                        templateKeys["NAME"] = to.first_name + ' ' + to.last_name;
+                        emailTemplate.sendEmailTemplate(process.env.CREATE_SHARED_USER_EMAIL_TEMPLATE_ID, to.email, subjectKeys, templateKeys, (err) => { });
+                    })
                     await this.sharedProduct.bulkCreate(FilterEmailsExistInDatabse);
-                    return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
+                    return callback(false, { EmailSharedWith: emailSharedWithInRes, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
                 } else {
-                    return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
+                    return callback(false, { EmailSharedWith: emailSharedWithInRes, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
                 }
             }
         } catch (e) {
@@ -2359,7 +2364,7 @@ class productModel {
                     }]
                 }
             });
-            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.dataValues.tag.toLowerCase())));
+            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.tag.toLowerCase())));
             const TagsDataObj = filterNewTags.map((tagName: string) => ({
                 user_product_replacement_log_id: replacementLogId,
                 tag: tagName,
@@ -2563,7 +2568,7 @@ class productModel {
                     }]
                 }
             });
-            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.dataValues.tag.toLowerCase())));
+            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.tag.toLowerCase())));
             const TagsDataObj = filterNewTags.map((tagName: string) => ({
                 user_product_replacement_log_id: replacementLogId,
                 tag: tagName,
