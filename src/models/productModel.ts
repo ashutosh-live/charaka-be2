@@ -27,6 +27,7 @@ class productModel {
     private plantsExtraction;
     private functionalities;
     private foodCategory;
+    private comment;
 
     constructor() {
         this.product = db.define("user_product", {
@@ -1124,6 +1125,41 @@ class productModel {
         }, {
             timestamps: false
         });
+
+        this.comment = db.define("user_product_comments", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            comment: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
+
 
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
@@ -2718,5 +2754,33 @@ class productModel {
             return callback(true, null, "GEN0004");
         }
     }
+
+    
+ public async saveComment(commentObj, callback: Function): Promise<any> {
+    try {
+        if (!commentObj.id) {
+            const commentData = await this.comment.create(commentObj);
+            return callback(false, commentData, "PRODUCT0042");
+        }
+        else {
+            const commentData = await this.comment.update({
+                comment: commentObj.comment,
+                updated_by: commentObj.updated_by
+            }, {
+                where: {
+                    id: commentObj.id,
+                    created_by: commentObj.created_by
+                }
+            });
+            if(commentData.includes(1)) {
+                return callback(false, commentObj, "PRODUCT0042");
+            }
+        }
+        return callback(true, null, "PRODUCT0009");
+
+    } catch (error) {
+        return callback(true,null, "GEN0004")
+    }
+}
 }
 export default new productModel();
