@@ -1,4 +1,4 @@
-import { DataTypes, Op, Sequelize } from 'sequelize';
+import { DataTypes, Op } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import emailTemplate from "../helpers/template";
 
@@ -1330,7 +1330,8 @@ class productModel {
 
     public async editProduct(product: any, callback: Function): Promise<any> {
         try {
-            let error = false;
+            let error = false; 
+            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: product.productId, user_id: product.user_id, status: 1 }] } });
             const findDuplicateProduct = await this.product.findOne({
                 where: {
                     [Op.and]: [{
@@ -1343,7 +1344,10 @@ class productModel {
                     }]
                 }
             });
-            if (findDuplicateProduct) {
+            if (!findProduct) {
+                error = !findProduct;
+                return callback(error, null, "PRODUCT0007");
+            } else if (findDuplicateProduct) {
                 error = true;
                 return callback(error, null, "PRODUCT0003");
             } else {
@@ -1371,7 +1375,8 @@ class productModel {
                     where: {
                         [Op.and]: [{
                             id: product.productId,
-                            status: 1,
+                            user_id: product.user_id,
+                            status: 1
                         }]
                     }
                 });
@@ -2270,11 +2275,10 @@ class productModel {
         }
     };
 
-    public async AddProductReplacementLog(user_id: number, replacementLogData: any, callback: Function): Promise<any> {
+    public async AddProductReplacementLog(replacementLogData: any, callback: Function): Promise<any> {
         try {
             let error = false;
             let productReplacementLogObj: any = {};
-            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: replacementLogData.productId, user_id, status: 1 }] } });
             const findProductAdditivesReplacement = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ id: replacementLogData.productAdditiveReplacementId, user_product_id: replacementLogData.productId, status: 1 }] } });
             const findProductReplacementLog = await this.productReplacementLogs.findOne({
                 where: {
@@ -2285,9 +2289,7 @@ class productModel {
                     }]
                 }
             })
-            if (!findProduct) {
-                error = !findProduct;
-            } else if (!findProductAdditivesReplacement) {
+            if (!findProductAdditivesReplacement) {
                 error = !findProductAdditivesReplacement;
             } else if (findProductReplacementLog) {
                 error = true;
@@ -2299,7 +2301,7 @@ class productModel {
                     status: replacementLogData.status
                 });
             }
-            return callback(error, productReplacementLogObj, !findProduct && !findProductAdditivesReplacement ? "PRODUCT0036" : !findProduct ? "PRODUCT0007" : !findProductAdditivesReplacement ? "PRODUCT0037" : findProductReplacementLog ? "PRODUCT0006" : "PRODUCT0036");
+            return callback(error, productReplacementLogObj, !findProductAdditivesReplacement ? "PRODUCT0037" : findProductReplacementLog ? "PRODUCT0006" : "PRODUCT0036");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
@@ -2377,15 +2379,12 @@ class productModel {
         }
     }
 
-    public async getProductReplacementLogDetail(user_id: number, productId: number, productAdditiveReplacementId: number, productReplacementLogId: number, callback: Function): Promise<any> {
+    public async getProductReplacementLogDetail(productId: number, productAdditiveReplacementId: number, productReplacementLogId: number, callback: Function): Promise<any> {
         try {
             let error = false;
             let getProductReplacementData: any;
-            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, user_id, status: 1 }] } });
-            const findProductAdditivesReplacement = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ id: productAdditiveReplacementId, status: 1 }] } });
-            if (!findProduct) {
-                error = !findProduct;
-            } else if (!findProductAdditivesReplacement) {
+            const findProductAdditivesReplacement = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ id: productAdditiveReplacementId, user_product_id: productId, status: 1 }] } });
+            if (!findProductAdditivesReplacement) {
                 error = !findProductAdditivesReplacement;
             } else {
                 getProductReplacementData = await this.productReplacementLogs.findOne({
@@ -2412,21 +2411,24 @@ class productModel {
                         }
                     ]
                 });
+                if (!getProductReplacementData) {
+                    error = !getProductReplacementData;
+                }
             }
-            return callback(error, getProductReplacementData, !findProduct && !findProductAdditivesReplacement ? "PRODUCT0036" : !findProduct ? "PRODUCT0007" : !findProductAdditivesReplacement ? "PRODUCT0037" : "PRODUCT0039")
+            return callback(error, getProductReplacementData, !getProductReplacementData ? "PRODUCT0035" : !findProductAdditivesReplacement ? "PRODUCT0037" : "PRODUCT0039")
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
     }
 
-    public async updateProductReplacementLog(user_id: number, replacementLogData: any, callback: Function): Promise<any> {
+    public async updateProductReplacementLog(replacementLogData: any, callback: Function): Promise<any> {
         try {
             let error = false;
             let updateProductReplacementLogObj: any = {};
-            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: replacementLogData.productId, user_id, status: 1 }] } });
+            const findProductReplacementLog = await this.productReplacementLogs.findOne({ where: { [Op.and]: [{ id: replacementLogData.id, user_product_id: replacementLogData.productId, user_product_additive_replacement_id: replacementLogData.productAdditiveReplacementId, status: 1 }] } });
             const findProductAdditivesReplacement = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ id: replacementLogData.productAdditiveReplacementId, user_product_id: replacementLogData.productId, status: 1 }] } });
-            if (!findProduct) {
-                error = !findProduct;
+            if (!findProductReplacementLog) {
+                error = !findProductReplacementLog;
             } else if (!findProductAdditivesReplacement) {
                 error = !findProductAdditivesReplacement;
             } else {
@@ -2446,7 +2448,7 @@ class productModel {
                     }
                 })
             }
-            return callback(error, updateProductReplacementLogObj, !findProduct && !findProductAdditivesReplacement ? "PRODUCT0036" : !findProduct ? "PRODUCT0007" : !findProductAdditivesReplacement ? "PRODUCT0037" : "PRODUCT0040");
+            return callback(error, updateProductReplacementLogObj, !findProductReplacementLog ? "PRODUCT0035" : !findProductAdditivesReplacement ? "PRODUCT0037" : "PRODUCT0040");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }

@@ -773,7 +773,7 @@ const responseCode = {
     },
     'PRODUCT0035': {
         code: 'PRODUCT0035',
-        msg: 'Invalid product id and product additive replacement id'
+        msg: 'Invalid product replacement log id'
     },
     'PRODUCT0036': {
         code: 'PRODUCT0036',
