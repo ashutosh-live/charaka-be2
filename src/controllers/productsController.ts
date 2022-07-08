@@ -1863,7 +1863,6 @@ class ProductsController {
                         let productData = {
                             user_product_id: +request.params.productId,
                             comment: request.body.comment,
-                            created_by: +request.headers.userId,
                         };
                         productModel.saveComment( productData, function (error: boolean, data: any, code: string) {
                             if (error) {

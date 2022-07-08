@@ -1143,20 +1143,13 @@ class productModel {
             },
             created_at: {
                 type: DataTypes.DATE,
-                defaultValue: DataTypes.NOW
-            },
-            created_by: {
-                type: DataTypes.INTEGER,
                 allowNull: false,
+                defaultValue: DataTypes.NOW
             },
             updated_at: {
-                type: DataTypes.DATE,
-                defaultValue: DataTypes.NOW
-            },
-            updated_by: {
-                type: DataTypes.INTEGER,
-            },
-        }, {
+                type: DataTypes.DATE
+            }
+        },{
             timestamps: false
         });
 
@@ -2765,11 +2758,9 @@ class productModel {
         else {
             const commentData = await this.comment.update({
                 comment: commentObj.comment,
-                updated_by: commentObj.updated_by
             }, {
                 where: {
                     id: commentObj.id,
-                    created_by: commentObj.created_by
                 }
             });
             if(commentData.includes(1)) {
