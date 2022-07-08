@@ -27,6 +27,7 @@ class productModel {
     private plantsExtraction;
     private functionalities;
     private foodCategory;
+    private comment;
 
     constructor() {
         this.product = db.define("user_product", {
@@ -1125,6 +1126,34 @@ class productModel {
             timestamps: false
         });
 
+        this.comment = db.define("user_product_comments", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            comment: {
+                type: DataTypes.STRING,
+                allowNull: false
+            }, 
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+        },{
+            timestamps: false
+        });
+
+
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
 
@@ -1183,6 +1212,9 @@ class productModel {
         this.productAdditiveReplacements.hasOne(this.productReplacementLogs, { foreignKey: 'user_product_additive_replacement_id', as: "productReplacementLog" })
         this.productReplacementLogs.hasMany(this.productReplacementLogsFiles, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsFiles' });
         this.productReplacementLogs.hasMany(this.productReplacementLogsTags, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsTags' });
+
+        this.product.hasOne(this.comment, { foreignKey: 'user_product_id', as: 'product_comment' });
+        this.comment.belongsTo(this.product, { foreignKey: 'id' });
     }
 
     public async addProduct(product: any, callback: Function) {
@@ -1538,6 +1570,14 @@ class productModel {
                         where: {
                             status: 1
                         }
+                    },
+                    {
+                        model: this.comment,
+                        as: "product_comment",
+                        required: false,
+                        where: {
+                            user_product_id: productId,
+                        },
                     }
                 ],
                 order: [['product_photos', 'default_image', 'DESC'], ["product_additives", "id", "DESC"]]
@@ -2720,5 +2760,31 @@ class productModel {
             return callback(true, null, "GEN0004");
         }
     }
+
+    
+ public async saveComment(commentObj, callback: Function): Promise<any> {
+    try {
+        if (!commentObj.id) {
+            const commentData = await this.comment.create(commentObj);
+            return callback(false, commentData, "PRODUCT0042");
+        }
+        else {
+            const commentData = await this.comment.update({
+                comment: commentObj.comment,
+            }, {
+                where: {
+                    id: commentObj.id,
+                }
+            });
+            if(commentData.includes(1)) {
+                return callback(false, commentObj, "PRODUCT0042");
+            }
+        }
+        return callback(true, null, "PRODUCT0009");
+
+    } catch (error) {
+        return callback(true,null, "GEN0004")
+    }
+}
 }
 export default new productModel();

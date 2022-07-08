@@ -798,7 +798,11 @@ const responseCode = {
     'PRODUCT0041': {
         code: 'PRODUCT0041',
         msg: 'Product replacement details fetched successfully'
-    }
+    },
+    'PRODUCT0042': {
+        code: 'PRODUCT00042',
+        msg: 'User comment saved successfully'
+    },
 }
 
 // add below code for maintain response message formatting

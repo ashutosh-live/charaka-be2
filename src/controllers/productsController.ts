@@ -1819,8 +1819,79 @@ class ProductsController {
             }
         ]
     }
+
+ /**
+    * @swagger
+    * /products/{productId}/save-comment:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Save Comment
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - comment
+    *           properties:
+    *             comment:
+    *               type: string
+    *               description: product comment
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product comment saved Successfully.
+    */
+
+  public saveComment(): any {
+    return [
+        authenticateJWT,
+        this.productsValidation.saveComment(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    productModel.checkIfProductExistsToUser(+request.headers.userId, parseInt(request.params.productId))
+                    .then((product) => {
+                        let productData = {
+                            user_product_id: +request.params.productId,
+                            comment: request.body.comment,
+                        };
+                        productModel.saveComment( productData, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }) .catch((err) =>{
+                        return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                    });
+                }
+
+            } catch (err) {
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
 }
 
+
+}
 
 
 export default ProductsController;

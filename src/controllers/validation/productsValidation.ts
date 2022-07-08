@@ -84,6 +84,12 @@ class AddProduct {
             body("tags.*").optional().isArray().isString().withMessage("tags must be an array of strings.")
         ]
     }
+
+    public saveComment() {
+        return [
+            body("comment").notEmpty().isString().isLength({ min: 0, max:250 }).withMessage("Comment must be a non empty string")
+        ]
+    }
 }
 
 
