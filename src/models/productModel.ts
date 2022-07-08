@@ -2781,10 +2781,10 @@ class productModel {
             });
             if(commentData.includes(1)) {
                 return callback(false, commentObj, "PRODUCT0042");
+            } else {
+                return callback(true, null, "PRODUCT0043");
             }
         }
-        return callback(true, null, "PRODUCT00043");
-
     } catch (error) {
         return callback(true,null, "GEN0004")
     }
