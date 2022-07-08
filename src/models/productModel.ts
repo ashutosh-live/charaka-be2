@@ -1140,7 +1140,7 @@ class productModel {
             comment: {
                 type: DataTypes.STRING,
                 allowNull: false
-            },
+            }, 
             created_at: {
                 type: DataTypes.DATE,
                 allowNull: false,
@@ -1148,7 +1148,7 @@ class productModel {
             },
             updated_at: {
                 type: DataTypes.DATE
-            }
+            },
         },{
             timestamps: false
         });
@@ -1212,6 +1212,9 @@ class productModel {
         this.productAdditiveReplacements.hasOne(this.productReplacementLogs, { foreignKey: 'user_product_additive_replacement_id', as: "productReplacementLog" })
         this.productReplacementLogs.hasMany(this.productReplacementLogsFiles, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsFiles' });
         this.productReplacementLogs.hasMany(this.productReplacementLogsTags, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsTags' });
+
+        this.product.hasOne(this.comment, { foreignKey: 'user_product_id', as: 'product_comment' });
+        this.comment.belongsTo(this.product, { foreignKey: 'id' });
     }
 
     public async addProduct(product: any, callback: Function) {
@@ -1562,6 +1565,14 @@ class productModel {
                         where: {
                             status: 1
                         }
+                    },
+                    {
+                        model: this.comment,
+                        as: "product_comment",
+                        required: false,
+                        where: {
+                            user_product_id: productId,
+                        },
                     }
                 ],
                 order: [['product_photos', 'default_image', 'DESC'], ["product_additives", "id", "DESC"]]
