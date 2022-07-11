@@ -182,12 +182,12 @@ class UserModel {
 
 	public async emailIsExist(email: string, withStatus: boolean, callback: Function): Promise<any> {
 		try {
-			let queryObject = { email: email };
+			let queryObject: {[key: string] : any} = { email: email };
 
 			if (withStatus) {
-				queryObject[Op.not] = { status: 0 }
+				queryObject.status = 1
 			}
-
+			
 			let userData = await this.users.findOne({
 				where: queryObject
 			})
@@ -249,7 +249,7 @@ class UserModel {
 			});
 
 			if (userDetail === null) {
-				return callback(true, "AUTH0008", null);
+				return callback(true, "AUTH0005", null);
 			}
 			userDetail = JSON.parse(JSON.stringify(userDetail));
 			if (!bcrypt.compareSync(userData.password, userDetail.password)) {
