@@ -1,4 +1,4 @@
-import { DataTypes, Op } from 'sequelize';
+import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import emailTemplate from "../helpers/template";
 
@@ -1140,7 +1140,7 @@ class productModel {
             comment: {
                 type: DataTypes.STRING,
                 allowNull: false
-            }, 
+            },
             created_at: {
                 type: DataTypes.DATE,
                 allowNull: false,
@@ -1149,7 +1149,7 @@ class productModel {
             updated_at: {
                 type: DataTypes.DATE
             },
-        },{
+        }, {
             timestamps: false
         });
 
@@ -1362,7 +1362,7 @@ class productModel {
 
     public async editProduct(product: any, callback: Function): Promise<any> {
         try {
-            let error = false; 
+            let error = false;
             const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: product.productId, user_id: product.user_id, status: 1 }] } });
             const findDuplicateProduct = await this.product.findOne({
                 where: {
@@ -2507,7 +2507,26 @@ class productModel {
                     }
                 })
             } else {
-                if (files.length > 0 && fileIds.length > 0) {
+                if (files.length > 0 && tags.length === 0 && fileIds.length > 0) {
+                    await this.updateFilesDataForProductReplacement(files);
+                    await this.deleteProductReplacementFilesOnUpdate(replacementLogId, fileIds)
+                    await this.updateTagsForProductReplacement(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return callback(true, null, "GEN0004");
+                        } else {
+                            return callback(false, data, code);
+                        }
+                    })
+                } else if (files.length > 0 && tags.length === 0) {
+                    await this.updateFilesDataForProductReplacement(files);
+                    await this.updateTagsForProductReplacement(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return callback(true, null, "GEN0004");
+                        } else {
+                            return callback(false, data, code);
+                        }
+                    })
+                } else if (files.length > 0 && fileIds.length > 0) {
                     await this.deleteProductReplacementFilesOnUpdate(replacementLogId, fileIds);
                     await this.updateFilesDataForProductReplacement(files, function (error: boolean, data: any, code: string) {
                         if (error) {
@@ -2543,6 +2562,14 @@ class productModel {
                         }
                     });
                 } else if (replacementLogId && tags.length > 0) {
+                    await this.updateTagsForProductReplacement(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return callback(true, null, "GEN0004");
+                        } else {
+                            return callback(false, data, code);
+                        }
+                    })
+                } else if (replacementLogId && tags.length === 0) {
                     await this.updateTagsForProductReplacement(replacementLogId, tags, function (error: boolean, data: any, code: string) {
                         if (error) {
                             return callback(true, null, "GEN0004");
@@ -2761,35 +2788,48 @@ class productModel {
         }
     }
 
-    
- public async saveComment(commentObj, callback: Function): Promise<any> {
-    try {
-        const findProduct = await this.comment.findOne({
-            where: {
-                    user_product_id: commentObj.user_product_id
-            }
-        });
-        if (!findProduct) {
-            const commentData = await this.comment.create(commentObj);
-            return callback(false, commentData, "PRODUCT0042");
-        }
-        else {
-            const commentData = await this.comment.update({
-                comment: commentObj.comment,
-            }, {
+    public async saveComment(commentObj, callback: Function): Promise<any> {
+        try {
+            const findProduct = await this.comment.findOne({
                 where: {
-                    user_product_id: commentObj.user_product_id,
+                    user_product_id: commentObj.user_product_id
                 }
             });
-            if(commentData.includes(1)) {
-                return callback(false, commentObj, "PRODUCT0042");
-            } else {
-                return callback(true, null, "PRODUCT0043");
+            if (!findProduct) {
+                const commentData = await this.comment.create(commentObj);
+                return callback(false, commentData, "PRODUCT0042");
             }
+            else {
+                const commentData = await this.comment.update({
+                    comment: commentObj.comment,
+                }, {
+                    where: {
+                        user_product_id: commentObj.user_product_id,
+                    }
+                });
+                if (commentData.includes(1)) {
+                    return callback(false, commentObj, "PRODUCT0042");
+                } else {
+                    return callback(true, null, "PRODUCT0043");
+                }
+            }
+        } catch (error) {
+            return callback(true, null, "GEN0004")
         }
-    } catch (error) {
-        return callback(true,null, "GEN0004")
     }
-}
+
+    public async getUniqueReplacementLogTags(callback: Function): Promise<any> {
+        try {
+            const uniqueTags = await this.productReplacementLogsTags.findAll({
+                where: { status: 1 },
+                attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('tag')), 'tag']],
+                order: [["id", "DESC"]]
+            });
+            const tags = uniqueTags.length > 0 ? uniqueTags.map((data: any) => { return data.tag }) : [];
+            return callback(false, tags, "PRODUCT0044")
+        } catch (error) {
+            return callback(true, null, "GEN0004");
+        }
+    }
 }
 export default new productModel();
