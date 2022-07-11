@@ -185,9 +185,9 @@ class UserModel {
 			let queryObject: {[key: string] : any} = { email: email };
 
 			if (withStatus) {
-				queryObject.status = { status: 1 }
+				queryObject.status = 1
 			}
-
+			
 			let userData = await this.users.findOne({
 				where: queryObject
 			})
