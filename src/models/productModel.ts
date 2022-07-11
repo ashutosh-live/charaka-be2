@@ -2507,7 +2507,26 @@ class productModel {
                     }
                 })
             } else {
-                if (files.length > 0 && fileIds.length > 0) {
+                if (files.length > 0 && tags.length === 0 && fileIds.length > 0) {
+                    await this.updateFilesDataForProductReplacement(files);
+                    await this.deleteProductReplacementFilesOnUpdate(replacementLogId, fileIds)
+                    await this.updateTagsForProductReplacement(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return callback(true, null, "GEN0004");
+                        } else {
+                            return callback(false, data, code);
+                        }
+                    })
+                } else if (files.length > 0 && tags.length === 0) {
+                    await this.updateFilesDataForProductReplacement(files);
+                    await this.updateTagsForProductReplacement(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return callback(true, null, "GEN0004");
+                        } else {
+                            return callback(false, data, code);
+                        }
+                    })
+                } else if (files.length > 0 && fileIds.length > 0) {
                     await this.deleteProductReplacementFilesOnUpdate(replacementLogId, fileIds);
                     await this.updateFilesDataForProductReplacement(files, function (error: boolean, data: any, code: string) {
                         if (error) {
