@@ -1364,11 +1364,20 @@ class Plants {
 	public async updatePlantsStatus(plantId: number, userId, request: Request,callback: Function): Promise<any> {
 		try {
 			let error = false;
-
+			
 			let currentStatus = await this.plants.findOne({
 				attributes: [
-					"status"
+					"status",
+					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
+					[Sequelize.col('plants_task.assigned_at'), 'assignedAt'],
+					[Sequelize.col('plants_task.updated_by'), 'assigner'],
 				],
+				include: [{
+					model: this.plantsTasks,
+					as: 'plants_task',
+					attributes: [],
+					required: false
+				}],
 				where: { "id": plantId }
 			})
 
@@ -1406,9 +1415,9 @@ class Plants {
 
 			let activityLog : {[key: string]: any} = {
 				apiCall: "Plant Detail Page",
-				taskAssigner: "",
-				taskAssignedTo:  "",
-				taskAssignedAt: "",
+				taskAssigner: currentStatus.assigner ? currentStatus.assigner : "",
+				taskAssignedTo:  currentStatus.assignedTo ? currentStatus.assignedTo : "",
+				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
 				oldStatus: oldStatus ? oldStatus: "",
 				newStatus: currentStatus.status ? currentStatus.status : "",
 				taskComment:  "",

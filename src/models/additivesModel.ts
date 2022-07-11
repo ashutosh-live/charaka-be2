@@ -1224,10 +1224,19 @@ class Additives {
 
 			let currentStatus = await this.additives.findOne({
 				attributes: [
-					"status"
+					"status",
+					[Sequelize.col('additives_task.assigned_to'), 'assignedTo'],
+					[Sequelize.col('additives_task.assigned_at'), 'assignedAt'],
+					[Sequelize.col('additives_task.updated_by'), 'assigner'],
 				],
+				include: [{
+					model: this.additivesTasks,
+					as: 'additives_task',
+					attributes: [],
+					required: false
+				}],
 				where: { "id": additiveId }
-			})
+			});
 
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 
@@ -1262,9 +1271,9 @@ class Additives {
 
 			let activityLog : {[key: string]: any} = {
 				apiCall: "Additive Detail Page",
-				taskAssigner: "",
-				taskAssignedTo:  "",
-				taskAssignedAt: "",
+				taskAssigner: currentStatus.assigner ? currentStatus.assigner : "",
+				taskAssignedTo:  currentStatus.assignedTo ? currentStatus.assignedTo : "",
+				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
 				oldStatus: oldStatus ? oldStatus: "",
 				newStatus: currentStatus.status ? currentStatus.status : "",
 				taskComment:  "",
