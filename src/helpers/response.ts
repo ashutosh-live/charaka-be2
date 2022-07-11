@@ -773,7 +773,7 @@ const responseCode = {
     },
     'PRODUCT0035': {
         code: 'PRODUCT0035',
-        msg: 'Invalid product id and product additive replacement id'
+        msg: 'Invalid product replacement log id'
     },
     'PRODUCT0036': {
         code: 'PRODUCT0036',
@@ -798,7 +798,15 @@ const responseCode = {
     'PRODUCT0041': {
         code: 'PRODUCT0041',
         msg: 'Product replacement details fetched successfully'
-    }
+    },
+    'PRODUCT0042': {
+        code: 'PRODUCT00042',
+        msg: 'User comment saved successfully'
+    },
+    'PRODUCT0043': {
+        code: 'PRODUCT0043',
+        msg: ' new comment is same as previous comment '
+    },
 }
 
 // add below code for maintain response message formatting

@@ -231,6 +231,7 @@ class UserModel {
 					'first_name',
 					'last_name',
 					'password',
+					[Sequelize.col('usersProfiles.country_code'), 'country_code'],
 					[Sequelize.col('usersProfiles.phone'),'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
 					[Sequelize.col('usersProfiles.avatar'), 'avatar']
@@ -261,6 +262,7 @@ class UserModel {
 						email: userDetail.email,
 						firstName: userDetail.first_name,
 						lastName: userDetail.last_name,
+						countryCode: userDetail.country_code,
 						phone: userDetail.phone,
 						address: userDetail.address,
 						avatar: userDetail.avatar,  //remove after getting user profile image

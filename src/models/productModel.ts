@@ -1,7 +1,6 @@
-import { DataTypes, Op, Sequelize } from 'sequelize';
+import { DataTypes, Op } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import * as mailer from "../helpers/mailer";
-import apiResponse from '../helpers/apiResponse';
+import emailTemplate from "../helpers/template";
 
 class productModel {
     private product;
@@ -28,6 +27,7 @@ class productModel {
     private plantsExtraction;
     private functionalities;
     private foodCategory;
+    private comment;
 
     constructor() {
         this.product = db.define("user_product", {
@@ -1126,6 +1126,34 @@ class productModel {
             timestamps: false
         });
 
+        this.comment = db.define("user_product_comments", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            comment: {
+                type: DataTypes.STRING,
+                allowNull: false
+            }, 
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+        },{
+            timestamps: false
+        });
+
+
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
 
@@ -1184,6 +1212,9 @@ class productModel {
         this.productAdditiveReplacements.hasOne(this.productReplacementLogs, { foreignKey: 'user_product_additive_replacement_id', as: "productReplacementLog" })
         this.productReplacementLogs.hasMany(this.productReplacementLogsFiles, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsFiles' });
         this.productReplacementLogs.hasMany(this.productReplacementLogsTags, { foreignKey: 'user_product_replacement_log_id', as: 'productReplacementLogsTags' });
+
+        this.product.hasOne(this.comment, { foreignKey: 'user_product_id', as: 'product_comment' });
+        this.comment.belongsTo(this.product, { foreignKey: 'id' });
     }
 
     public async addProduct(product: any, callback: Function) {
@@ -1331,7 +1362,8 @@ class productModel {
 
     public async editProduct(product: any, callback: Function): Promise<any> {
         try {
-            let error = false;
+            let error = false; 
+            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: product.productId, user_id: product.user_id, status: 1 }] } });
             const findDuplicateProduct = await this.product.findOne({
                 where: {
                     [Op.and]: [{
@@ -1344,7 +1376,10 @@ class productModel {
                     }]
                 }
             });
-             if (findDuplicateProduct) {
+            if (!findProduct) {
+                error = !findProduct;
+                return callback(error, null, "PRODUCT0007");
+            } else if (findDuplicateProduct) {
                 error = true;
                 return callback(error, null, "PRODUCT0003");
             } else {
@@ -1367,13 +1402,14 @@ class productModel {
                 if (product.status) {
                     productObj.status = product.status;
                 }
-                
+
                 await this.product.update(productObj, {
                     where: {
                         [Op.and]: [{
                             id: product.productId,
-                            status: 1,
-                        }]    
+                            user_id: product.user_id,
+                            status: 1
+                        }]
                     }
                 });
                 return callback(false, productObj, "PRODUCT0018");
@@ -1534,6 +1570,14 @@ class productModel {
                         where: {
                             status: 1
                         }
+                    },
+                    {
+                        model: this.comment,
+                        as: "product_comment",
+                        required: false,
+                        where: {
+                            user_product_id: productId,
+                        },
                     }
                 ],
                 order: [['product_photos', 'default_image', 'DESC'], ["product_additives", "id", "DESC"]]
@@ -1555,7 +1599,7 @@ class productModel {
                     attributes: ['user_product_id'],
                     where: {
                         shared_with: userId,
-                        status : 1,
+                        status: 1,
                     }
                 });
                 if (sharedProducts && sharedProducts.length) {
@@ -1581,7 +1625,7 @@ class productModel {
                         status: 1
                     }
                 }
-                
+
                 let productData = await this.product.findOne({
                     attributes: ['id'],
                     where: whereQuery
@@ -1922,29 +1966,35 @@ class productModel {
                             status: 1
                         }]
                     }
-                })
-                const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.dataValues.email.toLowerCase())));
-                const filterExistedUserId = SharedWith.map((obj: any) => obj.dataValues.shared_with);
-                const filterExistedEmails = UserData.filter((obj: any) => filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
-                const FilterEmailSharedWith = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => obj.dataValues.email);
-                const FilterEmailsExistInDatabse = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.dataValues.id)).map((obj: any) => ({
+                });
+                const loggedInUserData = await this.users.findOne({ where: { id: user_id, status: 1 } });
+                const FilterEmailNotExistInDatabse: string[] = emailsArray.filter((req: string) => !UserData.some((res: any) => (req.toLowerCase() === res.email.toLowerCase())));
+                const filterExistedUserId = SharedWith.map((obj: any) => obj.shared_with);
+                const filterExistedEmails = UserData.filter((obj: any) => filterExistedUserId.includes(obj.id)).map((obj: any) => obj.email);
+                const FilterEmailSharedWith = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.id)).map((obj: any) => obj);
+                const FilterEmailsExistInDatabse = UserData.filter((obj: any) => !filterExistedUserId.includes(obj.id)).map((obj: any) => ({
                     user_product_id: productId,
-                    shared_with: obj.dataValues.id,
+                    shared_with: obj.id,
                     status: 1
                 }));
+                let userName: string = loggedInUserData.first_name + ' ' + loggedInUserData.last_name;
+                let emailSharedWithInRes = FilterEmailSharedWith.map((obj: any) => obj.email);
+                let templateKeys: { [key: string]: any } = {
+                    SENDERNAME: userName,
+                    SHAREDPRODUCTLINK: `${process.env.FE_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + encryptedProductId}`
+                };
+
+                let subjectKeys: { [key: string]: any } = {};
 
                 if (FilterEmailsExistInDatabse.length > 0) {
-                    await mailer.sendMultipleMail(process.env.EMAIL_ADDRESS, FilterEmailSharedWith, 'Share Product from Charaka', `Please find details below for the shared product <a href=${process.env.FE_APP_NAME + process.env.FE_PRODUCT_DETAIL_URL + encryptedProductId}>Product Link</a>`, (error: any, response: any) => {
-                        if (error) {
-                            return apiResponse.validationErrorWithData(response, 'GEN0004', error);
-                        } else {
-                            return apiResponse.successResponseWithData(response, "AUTH0019", FilterEmailSharedWith);
-                        }
-                    });
+                    FilterEmailSharedWith.map((to: any) => {
+                        templateKeys["NAME"] = to.first_name + ' ' + to.last_name;
+                        emailTemplate.sendEmailTemplate(process.env.CREATE_SHARED_USER_EMAIL_TEMPLATE_ID, to.email, subjectKeys, templateKeys, (err) => { });
+                    })
                     await this.sharedProduct.bulkCreate(FilterEmailsExistInDatabse);
-                    return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
+                    return callback(false, { EmailSharedWith: emailSharedWithInRes, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
                 } else {
-                    return callback(false, { EmailSharedWith: FilterEmailSharedWith, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
+                    return callback(false, { EmailSharedWith: emailSharedWithInRes, EmailAlreadySharedWith: filterExistedEmails, EmailNotExisted: FilterEmailNotExistInDatabse }, "PRODUCT0027");
                 }
             }
         } catch (e) {
@@ -2265,11 +2315,10 @@ class productModel {
         }
     };
 
-    public async AddProductReplacementLog(user_id: number, replacementLogData: any, callback: Function): Promise<any> {
+    public async AddProductReplacementLog(replacementLogData: any, callback: Function): Promise<any> {
         try {
             let error = false;
             let productReplacementLogObj: any = {};
-            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: replacementLogData.productId, user_id, status: 1 }] } });
             const findProductAdditivesReplacement = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ id: replacementLogData.productAdditiveReplacementId, user_product_id: replacementLogData.productId, status: 1 }] } });
             const findProductReplacementLog = await this.productReplacementLogs.findOne({
                 where: {
@@ -2280,9 +2329,7 @@ class productModel {
                     }]
                 }
             })
-            if (!findProduct) {
-                error = !findProduct;
-            } else if (!findProductAdditivesReplacement) {
+            if (!findProductAdditivesReplacement) {
                 error = !findProductAdditivesReplacement;
             } else if (findProductReplacementLog) {
                 error = true;
@@ -2294,7 +2341,7 @@ class productModel {
                     status: replacementLogData.status
                 });
             }
-            return callback(error, productReplacementLogObj, !findProduct && !findProductAdditivesReplacement ? "PRODUCT0036" : !findProduct ? "PRODUCT0007" : !findProductAdditivesReplacement ? "PRODUCT0037" : findProductReplacementLog ? "PRODUCT0006" : "PRODUCT0036");
+            return callback(error, productReplacementLogObj, !findProductAdditivesReplacement ? "PRODUCT0037" : findProductReplacementLog ? "PRODUCT0006" : "PRODUCT0036");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
@@ -2359,7 +2406,7 @@ class productModel {
                     }]
                 }
             });
-            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.dataValues.tag.toLowerCase())));
+            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.tag.toLowerCase())));
             const TagsDataObj = filterNewTags.map((tagName: string) => ({
                 user_product_replacement_log_id: replacementLogId,
                 tag: tagName,
@@ -2372,15 +2419,12 @@ class productModel {
         }
     }
 
-    public async getProductReplacementLogDetail(user_id: number, productId: number, productAdditiveReplacementId: number, productReplacementLogId: number, callback: Function): Promise<any> {
+    public async getProductReplacementLogDetail(productId: number, productAdditiveReplacementId: number, productReplacementLogId: number, callback: Function): Promise<any> {
         try {
             let error = false;
             let getProductReplacementData: any;
-            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: productId, user_id, status: 1 }] } });
-            const findProductAdditivesReplacement = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ id: productAdditiveReplacementId, status: 1 }] } });
-            if (!findProduct) {
-                error = !findProduct;
-            } else if (!findProductAdditivesReplacement) {
+            const findProductAdditivesReplacement = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ id: productAdditiveReplacementId, user_product_id: productId, status: 1 }] } });
+            if (!findProductAdditivesReplacement) {
                 error = !findProductAdditivesReplacement;
             } else {
                 getProductReplacementData = await this.productReplacementLogs.findOne({
@@ -2407,21 +2451,24 @@ class productModel {
                         }
                     ]
                 });
+                if (!getProductReplacementData) {
+                    error = !getProductReplacementData;
+                }
             }
-            return callback(error, getProductReplacementData, !findProduct && !findProductAdditivesReplacement ? "PRODUCT0036" : !findProduct ? "PRODUCT0007" : !findProductAdditivesReplacement ? "PRODUCT0037" : "PRODUCT0039")
+            return callback(error, getProductReplacementData, !getProductReplacementData ? "PRODUCT0035" : !findProductAdditivesReplacement ? "PRODUCT0037" : "PRODUCT0039")
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
     }
 
-    public async updateProductReplacementLog(user_id: number, replacementLogData: any, callback: Function): Promise<any> {
+    public async updateProductReplacementLog(replacementLogData: any, callback: Function): Promise<any> {
         try {
             let error = false;
             let updateProductReplacementLogObj: any = {};
-            const findProduct = await this.product.findOne({ where: { [Op.and]: [{ id: replacementLogData.productId, user_id, status: 1 }] } });
+            const findProductReplacementLog = await this.productReplacementLogs.findOne({ where: { [Op.and]: [{ id: replacementLogData.id, user_product_id: replacementLogData.productId, user_product_additive_replacement_id: replacementLogData.productAdditiveReplacementId, status: 1 }] } });
             const findProductAdditivesReplacement = await this.productAdditiveReplacements.findOne({ where: { [Op.and]: [{ id: replacementLogData.productAdditiveReplacementId, user_product_id: replacementLogData.productId, status: 1 }] } });
-            if (!findProduct) {
-                error = !findProduct;
+            if (!findProductReplacementLog) {
+                error = !findProductReplacementLog;
             } else if (!findProductAdditivesReplacement) {
                 error = !findProductAdditivesReplacement;
             } else {
@@ -2441,7 +2488,7 @@ class productModel {
                     }
                 })
             }
-            return callback(error, updateProductReplacementLogObj, !findProduct && !findProductAdditivesReplacement ? "PRODUCT0036" : !findProduct ? "PRODUCT0007" : !findProductAdditivesReplacement ? "PRODUCT0037" : "PRODUCT0040");
+            return callback(error, updateProductReplacementLogObj, !findProductReplacementLog ? "PRODUCT0035" : !findProductAdditivesReplacement ? "PRODUCT0037" : "PRODUCT0040");
         } catch (error) {
             return callback(true, null, "GEN0004");
         }
@@ -2563,7 +2610,7 @@ class productModel {
                     }]
                 }
             });
-            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.dataValues.tag.toLowerCase())));
+            const filterNewTags: string[] = tags.filter((req: string) => !findLogTag.some((res: any) => (req.toLowerCase() === res.tag.toLowerCase())));
             const TagsDataObj = filterNewTags.map((tagName: string) => ({
                 user_product_replacement_log_id: replacementLogId,
                 tag: tagName,
@@ -2713,5 +2760,36 @@ class productModel {
             return callback(true, null, "GEN0004");
         }
     }
+
+    
+ public async saveComment(commentObj, callback: Function): Promise<any> {
+    try {
+        const findProduct = await this.comment.findOne({
+            where: {
+                    user_product_id: commentObj.user_product_id
+            }
+        });
+        if (!findProduct) {
+            const commentData = await this.comment.create(commentObj);
+            return callback(false, commentData, "PRODUCT0042");
+        }
+        else {
+            const commentData = await this.comment.update({
+                comment: commentObj.comment,
+            }, {
+                where: {
+                    user_product_id: commentObj.user_product_id,
+                }
+            });
+            if(commentData.includes(1)) {
+                return callback(false, commentObj, "PRODUCT0042");
+            } else {
+                return callback(true, null, "PRODUCT0043");
+            }
+        }
+    } catch (error) {
+        return callback(true,null, "GEN0004")
+    }
+}
 }
 export default new productModel();
