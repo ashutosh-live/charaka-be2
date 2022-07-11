@@ -2764,7 +2764,12 @@ class productModel {
     
  public async saveComment(commentObj, callback: Function): Promise<any> {
     try {
-        if (!commentObj.id) {
+        const findProduct = await this.comment.findOne({
+            where: {
+                    user_product_id: commentObj.user_product_id
+            }
+        });
+        if (!findProduct) {
             const commentData = await this.comment.create(commentObj);
             return callback(false, commentData, "PRODUCT0042");
         }
@@ -2773,15 +2778,15 @@ class productModel {
                 comment: commentObj.comment,
             }, {
                 where: {
-                    id: commentObj.id,
+                    user_product_id: commentObj.user_product_id,
                 }
             });
             if(commentData.includes(1)) {
                 return callback(false, commentObj, "PRODUCT0042");
+            } else {
+                return callback(true, null, "PRODUCT0043");
             }
         }
-        return callback(true, null, "PRODUCT0009");
-
     } catch (error) {
         return callback(true,null, "GEN0004")
     }

@@ -1865,10 +1865,9 @@ class ProductsController {
                     // Display sanitized values/errors messages.
                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                 } else {
-                    productModel.checkIfProductExistsToUser(+request.headers.userId, parseInt(request.params.productId))
-                    .then((product) => {
+                    productModel.checkIfProductExistsToUser(+request.headers.userId, parseInt(request.params.productId)).then((product) => {
                         let productData = {
-                            user_product_id: +request.params.productId,
+                            user_product_id: product.id,
                             comment: request.body.comment,
                         };
                         productModel.saveComment( productData, function (error: boolean, data: any, code: string) {
@@ -1879,6 +1878,7 @@ class ProductsController {
                             }
                         })
                     }) .catch((err) =>{
+                        console.log("errorrrrrrrrr is :", err);
                         return apiResponse.ErrorResponse(response, "PRODUCT0007");
                     });
                 }

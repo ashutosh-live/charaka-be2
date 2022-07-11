@@ -803,6 +803,10 @@ const responseCode = {
         code: 'PRODUCT00042',
         msg: 'User comment saved successfully'
     },
+    'PRODUCT0043': {
+        code: 'PRODUCT0043',
+        msg: ' new comment is same as previous comment '
+    },
 }
 
 // add below code for maintain response message formatting
