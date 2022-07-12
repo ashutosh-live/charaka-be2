@@ -212,11 +212,11 @@ class PlantsController {
                             language: request.body.language,
                             createdBy: request.headers.userId  || 0
                         }
-                        additivesModel.addAdditivesynonyms(sysnonimsData,function (error, data) {
+                        additivesModel.addAdditivesynonyms(sysnonimsData,function (error, code, data) {
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "ADTIVE0035", data);
+                                return apiResponse.successResponseWithData(response, code, data);
                             }
-                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                            return apiResponse.unauthorizedResponse(response, code);
                         })
                     }
 
@@ -230,7 +230,7 @@ class PlantsController {
 
     /**
      * @swagger
-     * /additives/synonyms/{additiveSynonymId}:
+     * /additives/synonyms/{additiveId}/{additiveSynonymId}:
      *   put:
      *     tags:
      *       - AdditivesController
@@ -239,6 +239,11 @@ class PlantsController {
      *     produces:
      *       - application/json
      *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
      *       - in: path
      *         name: additiveSynonymId
      *         schema:
@@ -279,16 +284,17 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let sysnonimsData = {
+                            additiveId:request.params.additiveId,
                             additiveSynonymId:request.params.additiveSynonymId,
                             synonyms: request.body.synonyms ? request.body.synonyms : null,
                             language: request.body.language ? request.body.language: null,
                             createdBy: request.headers.userId  || 0
                         }
-                        additivesModel.updateAdditiveSynonym(sysnonimsData,function (error, data) {
+                        additivesModel.updateAdditiveSynonym(sysnonimsData,function (error, code,data) {
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "ADTIVE0037", data);
+                                return apiResponse.successResponseWithData(response, code, data);
                             }
-                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                            return apiResponse.unauthorizedResponse(response, code);
                         })
                     }
 

@@ -1120,6 +1120,32 @@ class Additives {
 		try {
 			let error = true;
 
+			for (const key in sysnonimsData.language) {
+				let additiveSynonyms = await this.additivesSynonymsLanguages.findOne({
+					attributes:[
+						[Sequelize.col('additive_synonym_id'), 'additivesSynonymsId'],
+						[Sequelize.col('additivesSynonyms.name'), 'additivesSynonymsName'],
+						[Sequelize.col('languages.id'), 'additivesSynonymsLanguageId'],		
+						[Sequelize.col('languages.name'), 'additivesSynonymsLanguageName'],
+						[Sequelize.col('languages.short_code'), 'additivesSynonymsLanguageShortCode']
+					],
+					include:[{
+						model: this.additivesSynonyms,
+						as: 'additivesSynonyms',
+						attributes: [],
+						required: false
+					},{
+						model: this.languages,
+						as: 'languages',
+						attributes: [],
+						required: false
+					}],
+					where: {'$additivesSynonyms.additive_id$': sysnonimsData.additiveId, '$additivesSynonyms.name$': sysnonimsData.synonyms, 'language_id': sysnonimsData.language[key]}
+				});
+				if(additiveSynonyms !== null){
+					return callback(error, 'ADTIVE0047');
+				}
+			}
 
 			let dbSet = {
 				additive_id: sysnonimsData.additiveId,
@@ -1144,13 +1170,13 @@ class Additives {
 				await this.additivesSynonymsLanguages.bulkCreate(dbLangSet);
 			}
 
-			return callback(error, additivesSynonyms.id)
+			return callback(error, 'ADTIVE0035', additivesSynonyms.id)
 
 
 		} catch (error) {
 			console.log(error);
 
-			return callback(true)
+			return callback(true,'GEN0007')
 		}
 	}
 
@@ -1158,6 +1184,33 @@ class Additives {
 	public async updateAdditiveSynonym(sysnonimsData: updateAdditivesynonyms, callback: Function): Promise<any> {
 		try {
 			let error = false;
+
+			for (const key in sysnonimsData.language) {
+				let additiveSynonyms = await this.additivesSynonymsLanguages.findOne({
+					attributes:[
+						[Sequelize.col('additive_synonym_id'), 'additivesSynonymsId'],
+						[Sequelize.col('additivesSynonyms.name'), 'additivesSynonymsName'],
+						[Sequelize.col('languages.id'), 'additivesSynonymsLanguageId'],		
+						[Sequelize.col('languages.name'), 'additivesSynonymsLanguageName'],
+						[Sequelize.col('languages.short_code'), 'additivesSynonymsLanguageShortCode']
+					],
+					include:[{
+						model: this.additivesSynonyms,
+						as: 'additivesSynonyms',
+						attributes: [],
+						required: false
+					},{
+						model: this.languages,
+						as: 'languages',
+						attributes: [],
+						required: false
+					}],
+					where: {'$additivesSynonyms.additive_id$': sysnonimsData.additiveId, '$additivesSynonyms.name$': sysnonimsData.synonyms, 'language_id': sysnonimsData.language[key]}
+				});
+				if(additiveSynonyms !== null){
+					return callback(true, 'ADTIVE0047');
+				}
+			}
 
 			if (sysnonimsData.additiveSynonymId && sysnonimsData.synonyms) {
 				await this.additivesSynonyms.update({
@@ -1189,13 +1242,12 @@ class Additives {
 
 			}
 
-			return callback(error, sysnonimsData.additiveSynonymId)
+			return callback(error, "ADTIVE0037",sysnonimsData.additiveSynonymId)
 
 
 		} catch (error) {
-			console.log(error);
 
-			return callback(true)
+			return callback(true, "GEN0007")
 		}
 	}
 
@@ -1224,9 +1276,11 @@ class Additives {
 
 			let currentStatus = await this.additives.findOne({
 				attributes: [
+					"comments",
 					"status",
 					[Sequelize.col('additives_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('additives_task.assigned_at'), 'assignedAt'],
+					[Sequelize.col('additives_task.due_date'), 'dueDate'],
 					[Sequelize.col('additives_task.updated_by'), 'assigner'],
 				],
 				include: [{
@@ -1276,8 +1330,8 @@ class Additives {
 				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
 				oldStatus: oldStatus ? oldStatus: "",
 				newStatus: currentStatus.status ? currentStatus.status : "",
-				taskComment:  "",
-				dueDate: "",
+				taskComment: currentStatus.comments ? currentStatus.comments : "",
+				dueDate: currentStatus.dueDate ? currentStatus.dueDate : "",
 				createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
 				createdBy: request.headers.userId || 0
 			};

@@ -1367,9 +1367,11 @@ class Plants {
 			
 			let currentStatus = await this.plants.findOne({
 				attributes: [
+					"comments",
 					"status",
 					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('plants_task.assigned_at'), 'assignedAt'],
+					[Sequelize.col('plants_task.due_date'), 'dueDate'],
 					[Sequelize.col('plants_task.updated_by'), 'assigner'],
 				],
 				include: [{
@@ -1420,8 +1422,8 @@ class Plants {
 				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
 				oldStatus: oldStatus ? oldStatus: "",
 				newStatus: currentStatus.status ? currentStatus.status : "",
-				taskComment:  "",
-				dueDate: "",
+				taskComment: currentStatus.comments ? currentStatus.comments : "",
+				dueDate: currentStatus.dueDate ? currentStatus.dueDate : "",
 				createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
 				createdBy: request.headers.userId || 0
 			};

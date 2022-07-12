@@ -45,6 +45,7 @@ interface addAdditivesynonyms{
 }
 
 interface updateAdditivesynonyms{
+    additiveId: number|string,
     additiveSynonymId: number|string,
     synonyms?: string,
     language?: any,
