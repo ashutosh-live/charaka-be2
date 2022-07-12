@@ -1208,7 +1208,7 @@ class Additives {
 					where: {'$additivesSynonyms.additive_id$': sysnonimsData.additiveId, '$additivesSynonyms.name$': sysnonimsData.synonyms, 'language_id': sysnonimsData.language[key]}
 				});
 				if(additiveSynonyms !== null){
-					return callback(error, 'ADTIVE0047');
+					return callback(true, 'ADTIVE0047');
 				}
 			}
 
