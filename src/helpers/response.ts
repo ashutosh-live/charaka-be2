@@ -615,6 +615,10 @@ const responseCode = {
         code: 'ADTIVE0046',
         msg: 'Replacement already exist.'
     },
+    'ADTIVE0047': {
+        code: 'ADTIVE0047',
+        msg: 'Additives synonym already exist.'
+    },
 
 
     'REGION0001': {
