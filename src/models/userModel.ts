@@ -696,14 +696,20 @@ class UserModel {
 					}
 				});
 			}
-			await this.getUserDetailWithProfileImage(userData.userId, function (error: boolean, data: any, code: string) {
-				if (error) {
-					return callback(true, "GEN0004");
-				} else {
-					callback(false, "AUTH0010", data);
-				}
+			const data = await this.users.findOne({
+				where: { id: userData.userId },
+				attributes: ["id", "email", ["first_name", "firstName"], ["last_name", "lastName"], "status", [Sequelize.col('usersProfiles.country_code'), 'countryCode'], [Sequelize.col('usersProfiles.phone'), 'phone'], [Sequelize.col('usersProfiles.address'), 'address'], [Sequelize.col('usersProfiles.profile_image'), 'avatar']],
+				include: [{
+					model: this.usersProfiles,
+					as: "usersProfiles",
+					attributes: [],
+					required: true
+				}]
 			});
-
+			if (data === null) {
+				return callback(true, "VAL0004", null);
+			}
+			return callback(false, "AUTH0010", data);
 		} catch (error) {
 			return callback(true, "GEN0004")
 		}

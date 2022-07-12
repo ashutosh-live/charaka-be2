@@ -809,8 +809,12 @@ const responseCode = {
     },
     'PRODUCT0043': {
         code: 'PRODUCT0043',
-        msg: ' new comment is same as previous comment '
+        msg: 'new comment is same as previous comment'
     },
+    'PRODUCT0044': {
+        code: 'PRODUCT0044',
+        msg: 'Replacement log tags list display successfully.'
+    }
 }
 
 // add below code for maintain response message formatting

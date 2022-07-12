@@ -362,13 +362,13 @@ class ProductsController {
                             updatedBy: request.headers.userId,
                             updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         }
-                            productModel.editProduct(productData, function (error: boolean, data: any, code: string) {
-                                if (error) {
-                                    return apiResponse.ErrorResponse(response, code);
-                                } else {
-                                    return apiResponse.successResponseWithData(response, code, data);
-                                }
-                            })
+                        productModel.editProduct(productData, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
                     };
                 } catch (error) {
                     //throw error in json response with status 500.
@@ -478,17 +478,17 @@ class ProductsController {
                         const user_id = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             productModel.getproductDetail(product.id, function (error, data, code) {
-                                 if (error) {
-                                     return apiResponse.ErrorResponse(response, code);
-                                 } else {
-                                     return apiResponse.successResponseWithData(response, code, data);
-                                 }
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
                             })
-                        }).catch((err) =>{
+                        }).catch((err) => {
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
-                            
+
                         });
-                       
+
                     }
 
                 } catch (err) {
@@ -1012,41 +1012,41 @@ class ProductsController {
     }
 
 
-     /**
-     * @swagger
-     * /products/shared-products/list:
-     *   get:
-     *     tags:
-     *       - ProductsController
-     *     summary: Get a shared Products list
-     *     parameters:
-     *       - name: keyword
-     *         in: query
-     *         type: string
-     *         required: false
-     *         description: search shared product by keyword name
-     *       - name: page
-     *         in: query
-     *         type: integer
-     *         required: false
-     *         description: Get shared products list by page
-     *       - name: limit
-     *         in: query
-     *         type: integer
-     *         required: false
-     *         description: Get shared products list by limit
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: false
-     *         description: token
-     *     responses:
-     *       200:
-     *         description: Get shared products list Successfully.
-     * 
-     */
+    /**
+    * @swagger
+    * /products/shared-products/list:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get a shared Products list
+    *     parameters:
+    *       - name: keyword
+    *         in: query
+    *         type: string
+    *         required: false
+    *         description: search shared product by keyword name
+    *       - name: page
+    *         in: query
+    *         type: integer
+    *         required: false
+    *         description: Get shared products list by page
+    *       - name: limit
+    *         in: query
+    *         type: integer
+    *         required: false
+    *         description: Get shared products list by limit
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Get shared products list Successfully.
+    * 
+    */
 
-     public listShareProducts(): any {
+    public listShareProducts(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -1598,12 +1598,12 @@ class ProductsController {
                         const user_id = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             productModel.getProductReplacementLogDetail(product.id, parseInt(request.params.productAdditiveReplacementId), parseInt(request.params.productReplacementLogId), function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
                         }).catch((err) => {
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                         });
@@ -1696,61 +1696,61 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
-                        let ReplacementDataForLogs = {
-                            productId: product.id,
-                            productAdditiveReplacementId: parseInt(request.params.productAdditiveReplacementId),
-                            id: parseInt(request.params.productReplacementLogId),
-                            comment: request.body.comment,
-                        }
-                        let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
-                        let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
-                        // Limit number of files
-                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if (request.files.length > maxFileLimit) {
-                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');
-                        } else {
-                            productModel.updateProductReplacementLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
-                                if (error) {
-                                    return apiResponse.ErrorResponse(response, code);
-                                } else {
-                                    if (request.files.length > 0) {
-                                        let subFolderName = randomstring.generate({
-                                            length: 6,
-                                            charset: 'alphabetic'
-                                        });
-                                        s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementLogDocs', 'productReplacementLog/files', subFolderName, request, response, ['files'], ReplacementDataForLogs.id, async function (err: any, docName: any) {
-                                            if (err) {
-                                                return apiResponse.ErrorResponse(response, "PRODUCT0010");
-                                            } else {
-                                                let files = [];
-                                                docName.forEach(function (name, index) {
-                                                    files.push({
-                                                        "user_product_replacement_log_id": ReplacementDataForLogs.id,
-                                                        "file": name,
-                                                        "status": 1
-                                                    });
-                                                });
-                                                productModel.updateDataForFilesAndTags(ReplacementDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
-                                                    if (error) {
-                                                        return apiResponse.ErrorResponse(response, code);
-                                                    } else {
-                                                        return apiResponse.successResponseWithData(response, code, { id: ReplacementDataForLogs.id });
-                                                    }
-                                                });
-                                            }
-                                        });
+                            let ReplacementDataForLogs = {
+                                productId: product.id,
+                                productAdditiveReplacementId: parseInt(request.params.productAdditiveReplacementId),
+                                id: parseInt(request.params.productReplacementLogId),
+                                comment: request.body.comment,
+                            }
+                            let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+                            let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
+                            // Limit number of files
+                            const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                            if (request.files.length > maxFileLimit) {
+                                return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                            } else {
+                                productModel.updateProductReplacementLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+                                    if (error) {
+                                        return apiResponse.ErrorResponse(response, code);
                                     } else {
-                                        productModel.updateDataForFilesAndTags(ReplacementDataForLogs.id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
-                                            if (error) {
-                                                return apiResponse.ErrorResponse(response, code);
-                                            } else {
-                                                return apiResponse.successResponseWithData(response, code, { id: ReplacementDataForLogs.id });
-                                            }
-                                        });
+                                        if (request.files.length > 0) {
+                                            let subFolderName = randomstring.generate({
+                                                length: 6,
+                                                charset: 'alphabetic'
+                                            });
+                                            s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementLogDocs', 'productReplacementLog/files', subFolderName, request, response, ['files'], ReplacementDataForLogs.id, async function (err: any, docName: any) {
+                                                if (err) {
+                                                    return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                                } else {
+                                                    let files = [];
+                                                    docName.forEach(function (name, index) {
+                                                        files.push({
+                                                            "user_product_replacement_log_id": ReplacementDataForLogs.id,
+                                                            "file": name,
+                                                            "status": 1
+                                                        });
+                                                    });
+                                                    productModel.updateDataForFilesAndTags(ReplacementDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                        if (error) {
+                                                            return apiResponse.ErrorResponse(response, code);
+                                                        } else {
+                                                            return apiResponse.successResponseWithData(response, code, { id: ReplacementDataForLogs.id });
+                                                        }
+                                                    });
+                                                }
+                                            });
+                                        } else {
+                                            productModel.updateDataForFilesAndTags(ReplacementDataForLogs.id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                if (error) {
+                                                    return apiResponse.ErrorResponse(response, code);
+                                                } else {
+                                                    return apiResponse.successResponseWithData(response, code, { id: ReplacementDataForLogs.id });
+                                                }
+                                            });
+                                        }
                                     }
-                                }
-                            })
-                        }
+                                })
+                            }
                         }).catch((err) => {
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                         });
@@ -1820,30 +1820,89 @@ class ProductsController {
         ]
     }
 
- /**
+    /**
+       * @swagger
+       * /products/{productId}/save-comment:
+       *   post:
+       *     tags:
+       *       - ProductsController
+       *     summary: Save Comment
+       *     parameters:
+       *       - in: path
+       *         name: productId
+       *         schema:
+       *           type: integer
+       *         required: true
+       *         description: product ID
+       *       - in: body
+       *         name: body
+       *         schema:
+       *           type: object
+       *           required:
+       *             - comment
+       *           properties:
+       *             comment:
+       *               type: string
+       *               description: product comment
+       *       - name: token
+       *         in: header
+       *         type: string
+       *         required: false
+       *         description: token
+       *     responses:
+       *       200:
+       *         description: Product comment saved Successfully.
+       */
+
+    public saveComment(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.saveComment(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.checkIfProductExistsToUser(+request.headers.userId, parseInt(request.params.productId)).then((product) => {
+                            let productData = {
+                                user_product_id: product.id,
+                                comment: request.body.comment,
+                            };
+                            productModel.saveComment(productData, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
     * @swagger
-    * /products/{productId}/save-comment:
-    *   post:
+    * /products/{productId}/replacement-log-tags:
+    *   get:
     *     tags:
     *       - ProductsController
-    *     summary: Save Comment
+    *     summary: Get Unique Replacement Log Tags
     *     parameters:
     *       - in: path
     *         name: productId
     *         schema:
     *           type: integer
     *         required: true
-    *         description: product ID
-    *       - in: body
-    *         name: body
-    *         schema:
-    *           type: object
-    *           required:
-    *             - comment
-    *           properties:
-    *             comment:
-    *               type: string
-    *               description: product comment
+    *         description: product Id
     *       - name: token
     *         in: header
     *         type: string
@@ -1851,44 +1910,40 @@ class ProductsController {
     *         description: token
     *     responses:
     *       200:
-    *         description: Product comment saved Successfully.
+    *         description: Get replacement log tags list Successfully.
     */
 
-  public saveComment(): any {
-    return [
-        authenticateJWT,
-        this.productsValidation.saveComment(),
-        async (request: Request, response: Response) => {
-            try {
-                const errors = validationResult(request);
-                if (!errors.isEmpty()) {
-                    // Display sanitized values/errors messages.
-                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                } else {
-                    productModel.checkIfProductExistsToUser(+request.headers.userId, parseInt(request.params.productId)).then((product) => {
-                        let productData = {
-                            user_product_id: product.id,
-                            comment: request.body.comment,
-                        };
-                        productModel.saveComment( productData, function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
-                    }) .catch((err) =>{
-                        console.log("errorrrrrrrrr is :", err);
-                        return apiResponse.ErrorResponse(response, "PRODUCT0007");
-                    });
-                }
+    public getUniqueReplacementLogTags(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.productIdValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            productModel.getUniqueReplacementLogTags(function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
 
-            } catch (err) {
-                return apiResponse.ErrorResponse(response, "GEN0004");
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
             }
-        }
-    ]
-}
+        ]
+    }
 
 
 }
