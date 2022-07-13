@@ -87,7 +87,7 @@ class AddProduct {
 
     public saveComment() {
         return [
-            body("comment").notEmpty().isString().isLength({ min: 0, max:250 }).withMessage("Comment must be a non empty string")
+            body("comment").notEmpty().isString().withMessage("Comment must be a non empty string")
         ]
     }
 }
