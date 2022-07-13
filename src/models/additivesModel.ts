@@ -1345,7 +1345,7 @@ class Additives {
 				header_request : request.headers
 			}
 
-			console.log("logSet ==> ",logSet);
+			// console.log("logSet ==> ",logSet);
 			
 			await this.additivesActivityLog.create(logSet);
 

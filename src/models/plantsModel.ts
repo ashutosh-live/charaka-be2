@@ -1367,7 +1367,7 @@ class Plants {
 			
 			let currentStatus = await this.plants.findOne({
 				attributes: [
-					"comments",
+					"comment",
 					"status",
 					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('plants_task.assigned_at'), 'assignedAt'],
@@ -1422,7 +1422,7 @@ class Plants {
 				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
 				oldStatus: oldStatus ? oldStatus: "",
 				newStatus: currentStatus.status ? currentStatus.status : "",
-				taskComment: currentStatus.comments ? currentStatus.comments : "",
+				taskComment: currentStatus.comment ? currentStatus.comment : "",
 				dueDate: currentStatus.dueDate ? currentStatus.dueDate : "",
 				createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
 				createdBy: request.headers.userId || 0
@@ -1437,7 +1437,7 @@ class Plants {
 				header_request : request.headers
 			}
 
-			console.log("logSet ==> ",logSet);
+			// console.log("logSet ==> ",logSet);
 			
 			await this.plantsActivityLog.create(logSet);
 
