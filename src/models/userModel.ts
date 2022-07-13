@@ -234,7 +234,8 @@ class UserModel {
 					[Sequelize.col('usersProfiles.country_code'), 'country_code'],
 					[Sequelize.col('usersProfiles.phone'),'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
-					[Sequelize.col('usersProfiles.avatar'), 'avatar']
+					[Sequelize.col('usersProfiles.avatar'), 'avatar'],
+					[Sequelize.col('usersProfiles.profile_image'), 'profile_image']
 				],
 				include: [{
 					model: this.usersProfiles,
@@ -266,6 +267,7 @@ class UserModel {
 						phone: userDetail.phone,
 						address: userDetail.address,
 						avatar: userDetail.avatar,  //remove after getting user profile image
+						profileImage: userDetail.profile_image,
 						roleIds: roleIdList
 					}
 					return callback(false, null, userSet);
@@ -698,7 +700,7 @@ class UserModel {
 			}
 			const data = await this.users.findOne({
 				where: { id: userData.userId },
-				attributes: ["id", "email", ["first_name", "firstName"], ["last_name", "lastName"], "status", [Sequelize.col('usersProfiles.country_code'), 'countryCode'], [Sequelize.col('usersProfiles.phone'), 'phone'], [Sequelize.col('usersProfiles.address'), 'address'], [Sequelize.col('usersProfiles.profile_image'), 'avatar']],
+				attributes: ["id", "email", ["first_name", "firstName"], ["last_name", "lastName"], "status", [Sequelize.col('usersProfiles.country_code'), 'countryCode'], [Sequelize.col('usersProfiles.phone'), 'phone'], [Sequelize.col('usersProfiles.address'), 'address'], [Sequelize.col('usersProfiles.profile_image'), 'profileImage']],
 				include: [{
 					model: this.usersProfiles,
 					as: "usersProfiles",
