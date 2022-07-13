@@ -1364,11 +1364,22 @@ class Plants {
 	public async updatePlantsStatus(plantId: number, userId, request: Request,callback: Function): Promise<any> {
 		try {
 			let error = false;
-
+			
 			let currentStatus = await this.plants.findOne({
 				attributes: [
-					"status"
+					"comments",
+					"status",
+					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
+					[Sequelize.col('plants_task.assigned_at'), 'assignedAt'],
+					[Sequelize.col('plants_task.due_date'), 'dueDate'],
+					[Sequelize.col('plants_task.updated_by'), 'assigner'],
 				],
+				include: [{
+					model: this.plantsTasks,
+					as: 'plants_task',
+					attributes: [],
+					required: false
+				}],
 				where: { "id": plantId }
 			})
 
@@ -1406,13 +1417,13 @@ class Plants {
 
 			let activityLog : {[key: string]: any} = {
 				apiCall: "Plant Detail Page",
-				taskAssigner: "",
-				taskAssignedTo:  "",
-				taskAssignedAt: "",
+				taskAssigner: currentStatus.assigner ? currentStatus.assigner : "",
+				taskAssignedTo:  currentStatus.assignedTo ? currentStatus.assignedTo : "",
+				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
 				oldStatus: oldStatus ? oldStatus: "",
 				newStatus: currentStatus.status ? currentStatus.status : "",
-				taskComment:  "",
-				dueDate: "",
+				taskComment: currentStatus.comments ? currentStatus.comments : "",
+				dueDate: currentStatus.dueDate ? currentStatus.dueDate : "",
 				createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
 				createdBy: request.headers.userId || 0
 			};
@@ -2003,19 +2014,6 @@ class Plants {
 					});
 				}
 
-				let updateSet: { [key: string]: any } = {};
-
-				element.stage ? updateSet.status = element.stage : null;
-				element.comment ? updateSet.comment = element.comment : null;
-
-				if (Object.keys(updateSet).length) {
-					await this.plants.update(updateSet, {
-						where: {
-							id: element.plantId
-						}
-					});
-				}
-
 				let oldData: {[key:string] : any} = {};
 
 				if(element.stage){
@@ -2028,6 +2026,19 @@ class Plants {
 						}
 					});
 					oldData = JSON.parse(JSON.stringify(oldData));
+				}
+
+				let updateSet: { [key: string]: any } = {};
+
+				element.stage ? updateSet.status = element.stage : null;
+				element.comment ? updateSet.comment = element.comment : null;
+
+				if (Object.keys(updateSet).length) {
+					await this.plants.update(updateSet, {
+						where: {
+							id: element.plantId
+						}
+					});
 				}
 
 				let activityLog : {[key: string]: any} = {

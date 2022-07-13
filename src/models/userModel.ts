@@ -182,12 +182,12 @@ class UserModel {
 
 	public async emailIsExist(email: string, withStatus: boolean, callback: Function): Promise<any> {
 		try {
-			let queryObject = { email: email };
+			let queryObject: {[key: string] : any} = { email: email };
 
 			if (withStatus) {
-				queryObject[Op.not] = { status: 0 }
+				queryObject.status = 1
 			}
-
+			
 			let userData = await this.users.findOne({
 				where: queryObject
 			})
@@ -231,9 +231,11 @@ class UserModel {
 					'first_name',
 					'last_name',
 					'password',
+					[Sequelize.col('usersProfiles.country_code'), 'country_code'],
 					[Sequelize.col('usersProfiles.phone'),'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
-					[Sequelize.col('usersProfiles.avatar'), 'avatar']
+					[Sequelize.col('usersProfiles.avatar'), 'avatar'],
+					[Sequelize.col('usersProfiles.profile_image'), 'profile_image']
 				],
 				include: [{
 					model: this.usersProfiles,
@@ -248,7 +250,7 @@ class UserModel {
 			});
 
 			if (userDetail === null) {
-				return callback(true, "AUTH0008", null);
+				return callback(true, "AUTH0005", null);
 			}
 			userDetail = JSON.parse(JSON.stringify(userDetail));
 			if (!bcrypt.compareSync(userData.password, userDetail.password)) {
@@ -261,9 +263,11 @@ class UserModel {
 						email: userDetail.email,
 						firstName: userDetail.first_name,
 						lastName: userDetail.last_name,
+						countryCode: userDetail.country_code,
 						phone: userDetail.phone,
 						address: userDetail.address,
 						avatar: userDetail.avatar,  //remove after getting user profile image
+						profileImage: userDetail.profile_image,
 						roleIds: roleIdList
 					}
 					return callback(false, null, userSet);
@@ -694,14 +698,20 @@ class UserModel {
 					}
 				});
 			}
-			await this.getUserDetailWithProfileImage(userData.userId, function (error: boolean, data: any, code: string) {
-				if (error) {
-					return callback(true, "GEN0004");
-				} else {
-					callback(false, "AUTH0010", data);
-				}
+			const data = await this.users.findOne({
+				where: { id: userData.userId },
+				attributes: ["id", "email", ["first_name", "firstName"], ["last_name", "lastName"], "status", [Sequelize.col('usersProfiles.country_code'), 'countryCode'], [Sequelize.col('usersProfiles.phone'), 'phone'], [Sequelize.col('usersProfiles.address'), 'address'], [Sequelize.col('usersProfiles.profile_image'), 'profileImage']],
+				include: [{
+					model: this.usersProfiles,
+					as: "usersProfiles",
+					attributes: [],
+					required: true
+				}]
 			});
-
+			if (data === null) {
+				return callback(true, "VAL0004", null);
+			}
+			return callback(false, "AUTH0010", data);
 		} catch (error) {
 			return callback(true, "GEN0004")
 		}

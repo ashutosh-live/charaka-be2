@@ -615,6 +615,10 @@ const responseCode = {
         code: 'ADTIVE0046',
         msg: 'Replacement already exist.'
     },
+    'ADTIVE0047': {
+        code: 'ADTIVE0047',
+        msg: 'Additives synonym already exist.'
+    },
 
 
     'REGION0001': {
@@ -773,7 +777,7 @@ const responseCode = {
     },
     'PRODUCT0035': {
         code: 'PRODUCT0035',
-        msg: 'Invalid product id and product additive replacement id'
+        msg: 'Invalid product replacement log id'
     },
     'PRODUCT0036': {
         code: 'PRODUCT0036',
@@ -805,8 +809,12 @@ const responseCode = {
     },
     'PRODUCT0043': {
         code: 'PRODUCT0043',
-        msg: ' new comment is same as previous comment '
+        msg: 'new comment is same as previous comment'
     },
+    'PRODUCT0044': {
+        code: 'PRODUCT0044',
+        msg: 'Replacement log tags list display successfully.'
+    }
 }
 
 // add below code for maintain response message formatting
