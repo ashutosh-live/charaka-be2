@@ -2213,6 +2213,10 @@ class Additives {
 				where: { id: additiveId }
 			});
 
+			if(additivesData === null){
+				return callback(true, null, "GEN0004")
+			}
+
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 
 			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName :null;
