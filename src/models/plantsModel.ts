@@ -1845,7 +1845,8 @@ class Plants {
 					"$usersRoles.role_id$": { 
 						[Op.in]: [process.env.USERS_ROLES_RESEARCHER, process.env.USERS_ROLES_USERS, process.env.USERS_ROLES_SUPERVISOR]
 					} 
-				}
+				},
+				group:[`users.id`]
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
@@ -2043,7 +2044,7 @@ class Plants {
 
 				let activityLog : {[key: string]: any} = {
 					apiCall: "Plant List Page",
-					taskAssigner: element.stage ? request.headers.userId :"",
+					taskAssigner: element.assignedTo ? request.headers.userId :"",
 					taskAssignedTo: element.assignedTo ? element.assignedTo : "",
 					taskAssignedAt: element.assignedTo ? moment(new Date()). format("YYYY-MM-DD HH:mm:ss") : "",
 					oldStatus: element.stage ? oldData.status : "",
