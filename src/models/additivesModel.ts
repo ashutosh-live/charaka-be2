@@ -2214,7 +2214,7 @@ class Additives {
 			});
 
 			if(additivesData === null){
-				return callback(true, null, "GEN0004")
+				return callback(true, null, "GEN0012")
 			}
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));

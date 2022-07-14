@@ -1537,7 +1537,7 @@ class Plants {
 			});
 
 			if(plantData === null){
-				return callback(true, null, "GEN0004")
+				return callback(true, null, "GEN0012")
 			}
 
 			plantData = JSON.parse(JSON.stringify(plantData));

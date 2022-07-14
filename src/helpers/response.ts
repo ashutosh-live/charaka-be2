@@ -50,6 +50,10 @@ const responseCode = {
         code: 'GEN0011',
         msg: 'Activity log display Successfully'
     },
+    'GEN0012': {
+        code: 'GEN0012',
+        msg: 'Data not found.'
+    },
 
 
     // validation error code
