@@ -2042,7 +2042,8 @@ class Additives {
 					"$usersRoles.role_id$": { 
 						[Op.in]: [process.env.USERS_ROLES_RESEARCHER, process.env.USERS_ROLES_USERS, process.env.USERS_ROLES_SUPERVISOR]
 					} 
-				}
+				},
+				group:[`users.id`]
 			});
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
@@ -2211,6 +2212,10 @@ class Additives {
 				}],
 				where: { id: additiveId }
 			});
+
+			if(additivesData === null){
+				return callback(true, null, "GEN0012")
+			}
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 
@@ -2406,7 +2411,7 @@ class Additives {
 
 				let activityLog : {[key: string]: any} = {
 					apiCall: "Additive List Page",
-					taskAssigner: element.stage ? request.headers.userId :"",
+					taskAssigner: element.assignedTo ? request.headers.userId :"",
 					taskAssignedTo: element.assignedTo ? element.assignedTo : "",
 					taskAssignedAt: element.assignedTo ? moment(new Date()). format("YYYY-MM-DD HH:mm:ss") : "",
 					oldStatus: element.stage ? oldData.status : "",

@@ -305,7 +305,7 @@ class PlantsController {
                     } else {
                         plantsModel.getPlantDetail(parseInt(request.params.plantId), function (error, data, code) {
                             if (error) {
-                                return apiResponse.ErrorResponse(response, code);
+                                return apiResponse.notFoundResponse(response, code);
                             } else {
                                 return apiResponse.successResponseWithData(response, code, data);
                             }

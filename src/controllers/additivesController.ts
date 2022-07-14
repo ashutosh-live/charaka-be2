@@ -67,7 +67,7 @@ class PlantsController {
                         
                         additivesModel.additivesProperties(parseInt(request.params.additiveId), request,function (error, data,code) {
                             if (error) {
-                                return apiResponse.ErrorResponse(response, code);
+                                return apiResponse.notFoundResponse(response, code);
                             } else {
                                 return apiResponse.successResponseWithData(response, code, data);
                             }

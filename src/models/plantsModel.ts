@@ -642,6 +642,30 @@ class Plants {
 			others: {
 				type: DataTypes.INTEGER,
 			},
+			antioxidant_acitivity: {
+				type: DataTypes.INTEGER,
+			},
+			emulsion_stability: {
+				type: DataTypes.INTEGER,
+			},
+			emulsion_ability: {
+				type: DataTypes.INTEGER,
+			},
+			foam_ability: {
+				type: DataTypes.INTEGER,
+			},
+			foam_capacity: {
+				type: DataTypes.INTEGER,
+			},
+			water_holding_capacity: {
+				type: DataTypes.INTEGER,
+			},
+			oil_holding_capacity: {
+				type: DataTypes.INTEGER,
+			},
+			least_gelation_concentration: {
+				type: DataTypes.INTEGER,
+			},
 			created_at: {
 				type: DataTypes.DATE,
 				defaultValue: DataTypes.NOW
@@ -1512,6 +1536,10 @@ class Plants {
 				where: { plant_id: plantId, status: 1 }
 			});
 
+			if(plantData === null){
+				return callback(true, null, "GEN0012")
+			}
+
 			plantData = JSON.parse(JSON.stringify(plantData));
 			plantImgData = JSON.parse(JSON.stringify(plantImgData));
 
@@ -1845,7 +1873,8 @@ class Plants {
 					"$usersRoles.role_id$": { 
 						[Op.in]: [process.env.USERS_ROLES_RESEARCHER, process.env.USERS_ROLES_USERS, process.env.USERS_ROLES_SUPERVISOR]
 					} 
-				}
+				},
+				group:[`users.id`]
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
@@ -2043,7 +2072,7 @@ class Plants {
 
 				let activityLog : {[key: string]: any} = {
 					apiCall: "Plant List Page",
-					taskAssigner: element.stage ? request.headers.userId :"",
+					taskAssigner: element.assignedTo ? request.headers.userId :"",
 					taskAssignedTo: element.assignedTo ? element.assignedTo : "",
 					taskAssignedAt: element.assignedTo ? moment(new Date()). format("YYYY-MM-DD HH:mm:ss") : "",
 					oldStatus: element.stage ? oldData.status : "",
@@ -3585,6 +3614,14 @@ class Plants {
 						["shear_resistance", "shearResistance"],
 						["impact", "impact"],
 						["others", "others"],
+						"antioxidant_acitivity",
+						"emulsion_stability",
+						"emulsion_ability",
+						"foam_ability",
+						"foam_capacity",
+						"water_holding_capacity",
+						"oil_holding_capacity",
+						"least_gelation_concentration",
 						["created_at", "createdAt"],
 						["updated_at", "updatedAt"],
 						["created_by", "createdBy"],
