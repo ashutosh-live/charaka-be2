@@ -2396,9 +2396,7 @@ class Plants {
 			// 		}
 			// }
 			//----------------------------------------------------------
-			let tempArSet: Object[] = [
-				{"$plants_task.status$": 1}, {status: 1}
-			]
+			let tempArSet: Object[] = []
 
 
 			if (request.body.searchColumnList && request.body.searchString) {
@@ -2421,10 +2419,24 @@ class Plants {
 
 			}
 
-			if (tempArSet.length) {
-				conditionCheck = true;
-				plantWhereCondition = { [Op.or]: tempArSet };
+			conditionCheck = true;
+			let tempSetcondition: Object[] = [{
+				[Op.or]: [
+					{"$plants_task.status$": 1}, 
+					{status: 1}
+				]
+			}]
+
+			if(tempArSet.length){
+				tempSetcondition.push({
+					[Op.or]: tempArSet
+				});
 			}
+
+			plantWhereCondition = { 
+				[Op.and]: tempSetcondition
+			};
+			
 
 			if (request.body.sourceId) {
 				plantWhereCondition.source_database = request.body.sourceId

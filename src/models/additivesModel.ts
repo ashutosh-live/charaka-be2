@@ -1498,9 +1498,7 @@ class Additives {
 			// 	  }
 			// }
 			//----------------------------------------------------------
-			let tempArSet: Object[] = [
-				{"$additives_task.status$": 1}, {status: 1}
-			]
+			let tempArSet: Object[] = [];
 
 			if (request.body.searchColumnList && request.body.searchString) {
 				request.body.searchColumnList.forEach(columnName => {
@@ -1516,12 +1514,24 @@ class Additives {
 				})
 
 			}
+			conditionCheck = true;
+			let tempSetcondition: Object[] = [{
+				[Op.or]: [
+					{"$additives_task.status$": 1}, 
+					{status: 1}
+				]
+			}]
 
-			if (tempArSet.length) {
-				conditionCheck = true;
-				additiveWhereCondition = { [Op.or]: tempArSet };
+			if(tempArSet.length){
+				tempSetcondition.push({
+					[Op.or]: tempArSet
+				});
 			}
 
+			additiveWhereCondition = { 
+				[Op.and]: tempSetcondition
+			};
+			
 			if (request.body.currentStatus) {
 				additiveWhereCondition.status = request.body.currentStatus
 			}
