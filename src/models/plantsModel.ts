@@ -2004,7 +2004,37 @@ class Plants {
 					where: { plant_id: element.plantId }
 				});
 
-				if (plantData == null) {
+				let oldData: {[key:string] : any} = {};
+
+				let createCheck = false;
+
+				if(element.stage){
+					oldData = await this.plants.findOne({
+						attributes:[
+							"status"
+						],
+						where:{
+							id: element.plantId
+						}
+					});
+					oldData = JSON.parse(JSON.stringify(oldData));
+
+					if(oldData.status == 9){
+						createCheck = true;
+						let tempDataSet: { [k: string]: any } = {
+							status: 2,
+							updated_by: request.headers.userId ? request.headers.userId : 0
+						}
+
+						await this.plantsTasks.update(tempDataSet, {
+							where: {
+								plant_id: element.plantId
+							}
+						});
+					}
+				}
+
+				if (plantData == null || createCheck) {
 					insertData.push({
 						plant_id: element.plantId ? element.plantId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
@@ -2041,20 +2071,6 @@ class Plants {
 							plant_id: element.plantId
 						}
 					});
-				}
-
-				let oldData: {[key:string] : any} = {};
-
-				if(element.stage){
-					oldData = await this.plants.findOne({
-						attributes:[
-							"status"
-						],
-						where:{
-							id: element.plantId
-						}
-					});
-					oldData = JSON.parse(JSON.stringify(oldData));
 				}
 
 				let updateSet: { [key: string]: any } = {};
@@ -2380,9 +2396,10 @@ class Plants {
 			// 		}
 			// }
 			//----------------------------------------------------------
-			
+			let tempArSet: Object[] = []
+
+
 			if (request.body.searchColumnList && request.body.searchString) {
-				let tempArSet = []
 				request.body.searchColumnList.forEach(columnName => {
 
 					let tempData: { [k: string]: any } = {}
@@ -2399,12 +2416,27 @@ class Plants {
 					if (Object.keys(tempData).length)
 						tempArSet.push(tempData);
 				})
-				if (tempArSet.length) {
-					conditionCheck = true;
-					plantWhereCondition = { [Op.or]: tempArSet };
-				}
+
 			}
 
+			conditionCheck = true;
+			let tempSetcondition: Object[] = [{
+				[Op.or]: [
+					{"$plants_task.status$": 1}, 
+					{status: 1}
+				]
+			}]
+
+			if(tempArSet.length){
+				tempSetcondition.push({
+					[Op.or]: tempArSet
+				});
+			}
+
+			plantWhereCondition = { 
+				[Op.and]: tempSetcondition
+			};
+			
 
 			if (request.body.sourceId) {
 				plantWhereCondition.source_database = request.body.sourceId
@@ -2460,8 +2492,6 @@ class Plants {
 					};
 				}
 			}
-
-			plantWhereCondition["$plants_task.status$"] = 1;
 
 			if (Object.keys(plantWhereCondition).length || conditionCheck) {
 				condition.where = plantWhereCondition;

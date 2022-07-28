@@ -1498,9 +1498,9 @@ class Additives {
 			// 	  }
 			// }
 			//----------------------------------------------------------
+			let tempArSet: Object[] = [];
 
 			if (request.body.searchColumnList && request.body.searchString) {
-				let tempArSet = []
 				request.body.searchColumnList.forEach(columnName => {
 
 					let tempData: { [k: string]: any } = {}
@@ -1512,12 +1512,26 @@ class Additives {
 					if (Object.keys(tempData).length)
 						tempArSet.push(tempData);
 				})
-				if (tempArSet.length) {
-					conditionCheck = true;
-					additiveWhereCondition = { [Op.or]: tempArSet };
-				}
+
+			}
+			conditionCheck = true;
+			let tempSetcondition: Object[] = [{
+				[Op.or]: [
+					{"$additives_task.status$": 1}, 
+					{status: 1}
+				]
+			}]
+
+			if(tempArSet.length){
+				tempSetcondition.push({
+					[Op.or]: tempArSet
+				});
 			}
 
+			additiveWhereCondition = { 
+				[Op.and]: tempSetcondition
+			};
+			
 			if (request.body.currentStatus) {
 				additiveWhereCondition.status = request.body.currentStatus
 			}
@@ -1579,8 +1593,6 @@ class Additives {
 					};
 				}
 			}
-
-			additiveWhereCondition["$additives_task.status$"] = 1;
 
 
 			if (Object.keys(additiveWhereCondition).length || conditionCheck) {
@@ -2348,6 +2360,8 @@ class Additives {
 				});
 
 				let oldData: {[key:string] : any} = {};
+				
+				let createCheck = false;
 
 				if(element.stage){
 					oldData = await this.additives.findOne({
@@ -2359,9 +2373,23 @@ class Additives {
 						}
 					});
 					oldData = JSON.parse(JSON.stringify(oldData));
+
+					if(oldData.status == 9){
+						createCheck = true;
+						let tempDataSet: { [k: string]: any } = {
+							status: 2,
+							updated_by: request.headers.userId ? request.headers.userId : 0
+						}
+	
+						await this.additivesTasks.update(tempDataSet, {
+							where: {
+								additive_id: element.additiveId
+							}
+						});
+					}
 				}
 
-				if (additiveData == null) {
+				if (additiveData == null || createCheck) {
 					insertData.push({
 						additive_id: element.additiveId ? element.additiveId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
