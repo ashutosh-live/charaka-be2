@@ -1365,7 +1365,7 @@ class Additives {
 			let offset = 0 + (page - 1) * limit
 			let condition: { [k: string]: any } = {};
 
-			let sortingSet = ["id", "DESC"];
+			let sortingSet = ["updated_at", "DESC"];
 			if (request.body.sortKey && request.body.sortOrder) {
 				if (request.body.sortKey == "additiveName") {
 					sortingSet = ["name", request.body.sortOrder];
