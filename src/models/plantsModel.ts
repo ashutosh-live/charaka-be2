@@ -2004,7 +2004,37 @@ class Plants {
 					where: { plant_id: element.plantId }
 				});
 
-				if (plantData == null) {
+				let oldData: {[key:string] : any} = {};
+
+				let createCheck = false;
+
+				if(element.stage){
+					oldData = await this.plants.findOne({
+						attributes:[
+							"status"
+						],
+						where:{
+							id: element.plantId
+						}
+					});
+					oldData = JSON.parse(JSON.stringify(oldData));
+
+					if(oldData.status == 9){
+						createCheck = true;
+						let tempDataSet: { [k: string]: any } = {
+							status: 2,
+							updated_by: request.headers.userId ? request.headers.userId : 0
+						}
+						
+						await this.plantsTasks.update(tempDataSet, {
+							where: {
+								plant_id: element.plantId
+							}
+						});
+					}
+				}
+
+				if (plantData == null || createCheck) {
 					insertData.push({
 						plant_id: element.plantId ? element.plantId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
@@ -2041,20 +2071,6 @@ class Plants {
 							plant_id: element.plantId
 						}
 					});
-				}
-
-				let oldData: {[key:string] : any} = {};
-
-				if(element.stage){
-					oldData = await this.plants.findOne({
-						attributes:[
-							"status"
-						],
-						where:{
-							id: element.plantId
-						}
-					});
-					oldData = JSON.parse(JSON.stringify(oldData));
 				}
 
 				let updateSet: { [key: string]: any } = {};

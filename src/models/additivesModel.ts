@@ -2348,6 +2348,8 @@ class Additives {
 				});
 
 				let oldData: {[key:string] : any} = {};
+				
+				let createCheck = false;
 
 				if(element.stage){
 					oldData = await this.additives.findOne({
@@ -2359,9 +2361,23 @@ class Additives {
 						}
 					});
 					oldData = JSON.parse(JSON.stringify(oldData));
+
+					if(oldData.status == 9){
+						createCheck = true;
+						let tempDataSet: { [k: string]: any } = {
+							status: 2,
+							updated_by: request.headers.userId ? request.headers.userId : 0
+						}
+	
+						await this.additivesTasks.update(tempDataSet, {
+							where: {
+								additive_id: element.additiveId
+							}
+						});
+					}
 				}
 
-				if (additiveData == null) {
+				if (additiveData == null || createCheck) {
 					insertData.push({
 						additive_id: element.additiveId ? element.additiveId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
