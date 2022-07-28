@@ -1489,6 +1489,16 @@ class Additives {
 			let additiveWhereCondition: { [k: string]: any } = {}
 			let conditionCheck = false;
 
+			//----------------------------------------------------------
+			// const [addituveTaskIdObj,mataData] = await db.query("select a.id as id from additives_tasks a, (select additive_id, max(id) as id  from additives_tasks group by additive_id) b where a.additive_id = b.additive_id and a.id = b.id");
+			// let addituveTaskIds = addituveTaskIdObj.map((data: { [k: string]: any }) => data.id);
+			// if(addituveTaskIds.length){
+			// 	additiveWhereCondition["$additives_task.id$"] = {
+			// 		[Op.in]: addituveTaskIds
+			// 	  }
+			// }
+			//----------------------------------------------------------
+
 			if (request.body.searchColumnList && request.body.searchString) {
 				let tempArSet = []
 				request.body.searchColumnList.forEach(columnName => {
@@ -1569,6 +1579,9 @@ class Additives {
 					};
 				}
 			}
+
+			additiveWhereCondition["$additives_task.status$"] = 1;
+
 
 			if (Object.keys(additiveWhereCondition).length || conditionCheck) {
 				condition.where = additiveWhereCondition;

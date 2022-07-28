@@ -2371,6 +2371,16 @@ class Plants {
 			let plantWhereCondition: { [k: string]: any } = {}
 			let conditionCheck = false;
 
+			//----------------------------------------------------------
+			// const [plantTaskIdObj,mataData] = await db.query("select a.id as id from plants_tasks a, (select plant_id, max(id) as id  from plants_tasks group by plant_id) b where a.plant_id = b.plant_id and a.id = b.id");
+			// let plantTaskIds = plantTaskIdObj.map((data: { [k: string]: any }) => data.id);
+			// if(plantTaskIds.length){
+			// 	plantWhereCondition["$plants_task.id$"] = {
+			// 		[Op.in]: plantTaskIds
+			// 		}
+			// }
+			//----------------------------------------------------------
+			
 			if (request.body.searchColumnList && request.body.searchString) {
 				let tempArSet = []
 				request.body.searchColumnList.forEach(columnName => {
@@ -2450,6 +2460,8 @@ class Plants {
 					};
 				}
 			}
+
+			plantWhereCondition["$plants_task.status$"] = 1;
 
 			if (Object.keys(plantWhereCondition).length || conditionCheck) {
 				condition.where = plantWhereCondition;
