@@ -1498,9 +1498,11 @@ class Additives {
 			// 	  }
 			// }
 			//----------------------------------------------------------
+			let tempArSet: Object[] = [
+				{"$additives_task.status$": 1}, {status: 1}
+			]
 
 			if (request.body.searchColumnList && request.body.searchString) {
-				let tempArSet = []
 				request.body.searchColumnList.forEach(columnName => {
 
 					let tempData: { [k: string]: any } = {}
@@ -1512,10 +1514,12 @@ class Additives {
 					if (Object.keys(tempData).length)
 						tempArSet.push(tempData);
 				})
-				if (tempArSet.length) {
-					conditionCheck = true;
-					additiveWhereCondition = { [Op.or]: tempArSet };
-				}
+
+			}
+
+			if (tempArSet.length) {
+				conditionCheck = true;
+				additiveWhereCondition = { [Op.or]: tempArSet };
 			}
 
 			if (request.body.currentStatus) {
@@ -1579,8 +1583,6 @@ class Additives {
 					};
 				}
 			}
-
-			additiveWhereCondition["$additives_task.status$"] = 1;
 
 
 			if (Object.keys(additiveWhereCondition).length || conditionCheck) {

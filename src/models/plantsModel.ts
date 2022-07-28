@@ -2025,7 +2025,7 @@ class Plants {
 							status: 2,
 							updated_by: request.headers.userId ? request.headers.userId : 0
 						}
-						
+
 						await this.plantsTasks.update(tempDataSet, {
 							where: {
 								plant_id: element.plantId
@@ -2396,9 +2396,12 @@ class Plants {
 			// 		}
 			// }
 			//----------------------------------------------------------
-			
+			let tempArSet: Object[] = [
+				{"$plants_task.status$": 1}, {status: 1}
+			]
+
+
 			if (request.body.searchColumnList && request.body.searchString) {
-				let tempArSet = []
 				request.body.searchColumnList.forEach(columnName => {
 
 					let tempData: { [k: string]: any } = {}
@@ -2415,12 +2418,13 @@ class Plants {
 					if (Object.keys(tempData).length)
 						tempArSet.push(tempData);
 				})
-				if (tempArSet.length) {
-					conditionCheck = true;
-					plantWhereCondition = { [Op.or]: tempArSet };
-				}
+
 			}
 
+			if (tempArSet.length) {
+				conditionCheck = true;
+				plantWhereCondition = { [Op.or]: tempArSet };
+			}
 
 			if (request.body.sourceId) {
 				plantWhereCondition.source_database = request.body.sourceId
@@ -2476,8 +2480,6 @@ class Plants {
 					};
 				}
 			}
-
-			plantWhereCondition["$plants_task.status$"] = 1;
 
 			if (Object.keys(plantWhereCondition).length || conditionCheck) {
 				condition.where = plantWhereCondition;
