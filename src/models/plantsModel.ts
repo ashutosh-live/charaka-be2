@@ -2339,6 +2339,33 @@ class Plants {
 				userObj[data.id] = data
 			})
 
+
+			let latestTask = await this.plantsTasks.findAll({
+				attributes: [
+					[Sequelize.fn('max', Sequelize.col('id')),"id"]
+				],
+				group: ['plant_id']
+			}); 
+			latestTask = JSON.parse(JSON.stringify(latestTask));
+			
+			let latestTaskIds = [];
+
+			if(latestTask.length){
+				latestTaskIds = latestTask.map(element => {
+					return element.id;	
+				});
+			}
+			
+			let taskInclude:  { [k: string]: any } =  {
+				model: this.plantsTasks,
+				as: 'plants_task',
+				attributes: [],
+				required: false
+			}
+
+			latestTaskIds.length ? taskInclude.where = {id: latestTaskIds}: null;
+
+
 			condition = {
 				attributes: [
 					["id", "plantId"],
@@ -2361,12 +2388,9 @@ class Plants {
 					[Sequelize.col('plants_task.updated_by'), 'taskUpdatedBy'],
 					[Sequelize.col('plants_task.updated_at'), 'taskUpdatedAt']
 				],
-				include: [{
-					model: this.plantsTasks,
-					as: 'plants_task',
-					attributes: [],
-					required: false
-				}, {
+				include: [
+					taskInclude
+				, {
 					model: this.researchStages,
 					as: "researchStages",
 					attributes: [],
@@ -2400,6 +2424,7 @@ class Plants {
 
 
 			if (request.body.searchColumnList && request.body.searchString) {
+				let tempArSet = [];
 				request.body.searchColumnList.forEach(columnName => {
 
 					let tempData: { [k: string]: any } = {}
@@ -2416,27 +2441,15 @@ class Plants {
 					if (Object.keys(tempData).length)
 						tempArSet.push(tempData);
 				})
+				if (tempArSet.length) {
 
-			}
+					conditionCheck = true;
 
-			conditionCheck = true;
-			let tempSetcondition: Object[] = [{
-				[Op.or]: [
-					{"$plants_task.status$": 1}, 
-					{status: 1}
-				]
-			}]
+					plantWhereCondition = { [Op.or]: tempArSet };
 
-			if(tempArSet.length){
-				tempSetcondition.push({
-					[Op.or]: tempArSet
-				});
-			}
+				}
 
-			plantWhereCondition = { 
-				[Op.and]: tempSetcondition
-			};
-			
+			}			
 
 			if (request.body.sourceId) {
 				plantWhereCondition.source_database = request.body.sourceId

@@ -1428,6 +1428,31 @@ class Additives {
 				userObj[data.id] = data
 			})
 
+			let latestTask = await this.additivesTasks.findAll({
+				attributes: [
+					[Sequelize.fn('max', Sequelize.col('id')),"id"]
+				],
+				group: ['additive_id']
+			}); 
+			latestTask = JSON.parse(JSON.stringify(latestTask));
+			
+			let latestTaskIds = [];
+
+			if(latestTask.length){
+				latestTaskIds = latestTask.map(element => {
+					return element.id;	
+				});
+			}
+			
+			let taskInclude:  { [k: string]: any } =  {
+				model: this.additivesTasks,
+				as: 'additives_task',
+				attributes: [],
+				required: false
+			}
+
+			latestTaskIds.length ? taskInclude.where = {id: latestTaskIds}: null;
+
 			condition = {
 				attributes: [
 					["id", "additiveId"],
@@ -1453,12 +1478,9 @@ class Additives {
 					[Sequelize.col('additives_task.updated_by'), 'taskUpdatedBy'],
 					[Sequelize.col('additives_task.updated_at'), 'taskUpdatedAt']
 				],
-				include: [{
-					model: this.additivesTasks,
-					as: 'additives_task',
-					attributes: [],
-					required: false
-				}, {
+				include: [
+					taskInclude
+				, {
 					model: this.researchStages,
 					as: "researchStages",
 					attributes: [],
@@ -1501,6 +1523,7 @@ class Additives {
 			let tempArSet: Object[] = [];
 
 			if (request.body.searchColumnList && request.body.searchString) {
+				let tempArSet = [];
 				request.body.searchColumnList.forEach(columnName => {
 
 					let tempData: { [k: string]: any } = {}
@@ -1512,25 +1535,14 @@ class Additives {
 					if (Object.keys(tempData).length)
 						tempArSet.push(tempData);
 				})
+				if (tempArSet.length) {
 
+					conditionCheck = true;
+
+					additiveWhereCondition = { [Op.or]: tempArSet };
+
+				}
 			}
-			conditionCheck = true;
-			let tempSetcondition: Object[] = [{
-				[Op.or]: [
-					{"$additives_task.status$": 1}, 
-					{status: 1}
-				]
-			}]
-
-			if(tempArSet.length){
-				tempSetcondition.push({
-					[Op.or]: tempArSet
-				});
-			}
-
-			additiveWhereCondition = { 
-				[Op.and]: tempSetcondition
-			};
 			
 			if (request.body.currentStatus) {
 				additiveWhereCondition.status = request.body.currentStatus
