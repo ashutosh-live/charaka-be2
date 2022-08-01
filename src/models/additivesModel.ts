@@ -1520,7 +1520,6 @@ class Additives {
 			// 	  }
 			// }
 			//----------------------------------------------------------
-			let tempArSet: Object[] = [];
 
 			if (request.body.searchColumnList && request.body.searchString) {
 				let tempArSet = [];
@@ -2389,7 +2388,7 @@ class Additives {
 					if(oldData.status == 9){
 						createCheck = true;
 						let tempDataSet: { [k: string]: any } = {
-							status: 2,
+							// status: 2,
 							updated_by: request.headers.userId ? request.headers.userId : 0
 						}
 	
