@@ -1104,6 +1104,25 @@ class Additives {
 					}
 				}
 
+				if (request.body.propertyType.toLowerCase() == "additivedetail" && request.body.propertyName == "comments") {
+				
+					let latestTask = await this.additivesTasks.findOne({
+						attributes: [
+							[Sequelize.fn('max', Sequelize.col('id')),"id"]
+						],
+						where:{additive_id:request.body.additiveId},
+						group: ['additive_id']
+					}); 
+					latestTask = JSON.parse(JSON.stringify(latestTask));
+					if(latestTask.id){
+						await this.additivesTasks.update({comment:request.body.propertyValue, updated_by: request.headers.userId || 0}, {
+							where: {
+								id: latestTask.id
+							}
+						});
+					}	
+				}
+
 
 			}
 
@@ -2451,7 +2470,7 @@ class Additives {
 				let updateSet: { [key: string]: any } = {};
 
 				element.stage ? updateSet.status = element.stage : null;
-				element.comment ? updateSet.comment = element.comment : null;
+				element.comment ? updateSet.comments = element.comment : null;
 
 				if (Object.keys(updateSet).length) {
 					await this.additives.update(updateSet, {

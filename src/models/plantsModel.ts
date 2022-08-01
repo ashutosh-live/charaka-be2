@@ -1362,6 +1362,22 @@ class Plants {
 
 			if (plantSet.comment !== null) {
 				dbSet.comment = plantSet.comment;
+
+				let latestTask = await this.plantsTasks.findOne({
+					attributes: [
+						[Sequelize.fn('max', Sequelize.col('id')),"id"]
+					],
+					where:{plant_id:plantSet.plantId},
+					group: ['plant_id']
+				}); 
+				latestTask = JSON.parse(JSON.stringify(latestTask));
+				if(latestTask.id){
+					await this.plantsTasks.update({comment:plantSet.comment, updated_by: plantSet.updatedBy}, {
+						where: {
+							id: latestTask.id
+						}
+					});
+				}
 			}
 
 			if (plantSet.sourceId !== null) {
