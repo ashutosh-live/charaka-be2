@@ -1362,22 +1362,6 @@ class Plants {
 
 			if (plantSet.comment !== null) {
 				dbSet.comment = plantSet.comment;
-
-				let latestTask = await this.plantsTasks.findOne({
-					attributes: [
-						[Sequelize.fn('max', Sequelize.col('id')),"id"]
-					],
-					where:{plant_id:plantSet.plantId},
-					group: ['plant_id']
-				}); 
-				latestTask = JSON.parse(JSON.stringify(latestTask));
-				if(latestTask.id){
-					await this.plantsTasks.update({comment:plantSet.comment, updated_by: plantSet.updatedBy}, {
-						where: {
-							id: latestTask.id
-						}
-					});
-				}
 			}
 
 			if (plantSet.sourceId !== null) {
@@ -3309,40 +3293,40 @@ class Plants {
 			}
 
 
-			let functionalitiesWhereCondition: { [k: string]: any } = {}
-			functionalitiesWhereCondition["$functionalities.name$"] = { [Op.like]: "%" + searchKey + "%" };
-			functionalitiesWhereCondition["$functionality_id$"] = functionalitiesId;
+			// let functionalitiesWhereCondition: { [k: string]: any } = {}
+			// functionalitiesWhereCondition["$functionalities.name$"] = { [Op.like]: "%" + searchKey + "%" };
+			// functionalitiesWhereCondition["$functionality_id$"] = functionalitiesId;
 
-			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
-				attributes: [
-					["plant_id", "plantId"],
-					[Sequelize.col("plants1.name"), "plantName"],
-					[Sequelize.col("functionalities.name"), "plantFunctionalitiesName"],
-				],
-				include: [{
-					model: this.functionalities,
-					as: "functionalities",
-					attributes: [],
-					required: false
-				}, {
-					model: this.plants,
-					as: "plants1",
-					attributes: [],
-					required: false
-				}],
-				where: functionalitiesWhereCondition,
-				order: [
-					["id", "DESC"]
-				]
-			});
+			// let plantsFunctionalities = await this.plantsFunctionalities.findAll({
+			// 	attributes: [
+			// 		["plant_id", "plantId"],
+			// 		[Sequelize.col("plants1.name"), "plantName"],
+			// 		[Sequelize.col("functionalities.name"), "plantFunctionalitiesName"],
+			// 	],
+			// 	include: [{
+			// 		model: this.functionalities,
+			// 		as: "functionalities",
+			// 		attributes: [],
+			// 		required: false
+			// 	}, {
+			// 		model: this.plants,
+			// 		as: "plants1",
+			// 		attributes: [],
+			// 		required: false
+			// 	}],
+			// 	where: functionalitiesWhereCondition,
+			// 	order: [
+			// 		["id", "DESC"]
+			// 	]
+			// });
 
-			plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
+			// plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
 
-			if (plantsFunctionalities !== null) {
-				plantsFunctionalities.forEach(element => {
-					uniqueSet[element.plantId] = element.plantName;
-				});
-			}
+			// if (plantsFunctionalities !== null) {
+			// 	plantsFunctionalities.forEach(element => {
+			// 		uniqueSet[element.plantId] = element.plantName;
+			// 	});
+			// }
 
 			let responseSet = [];
 			for (const key in uniqueSet) {

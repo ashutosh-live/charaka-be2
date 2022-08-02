@@ -258,6 +258,10 @@ class UserModel {
 			} else {
 
 				roleModel.findRoleId(userDetail.id, function (roleIdList) {
+					
+					if(roleIdList.includes(parseInt(process.env.DEFAULT_ROLE_ID))){
+						return callback(true, 'AUTH0003', null);
+					}
 					userSet = {
 						id: userDetail.id,
 						email: userDetail.email,

@@ -1104,25 +1104,6 @@ class Additives {
 					}
 				}
 
-				if (request.body.propertyType.toLowerCase() == "additivedetail" && request.body.propertyName == "comments") {
-				
-					let latestTask = await this.additivesTasks.findOne({
-						attributes: [
-							[Sequelize.fn('max', Sequelize.col('id')),"id"]
-						],
-						where:{additive_id:request.body.additiveId},
-						group: ['additive_id']
-					}); 
-					latestTask = JSON.parse(JSON.stringify(latestTask));
-					if(latestTask.id){
-						await this.additivesTasks.update({comment:request.body.propertyValue, updated_by: request.headers.userId || 0}, {
-							where: {
-								id: latestTask.id
-							}
-						});
-					}	
-				}
-
 
 			}
 
