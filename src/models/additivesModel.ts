@@ -2451,7 +2451,7 @@ class Additives {
 				let updateSet: { [key: string]: any } = {};
 
 				element.stage ? updateSet.status = element.stage : null;
-				element.comment ? updateSet.comment = element.comment : null;
+				element.comment ? updateSet.comments = element.comment : null;
 
 				if (Object.keys(updateSet).length) {
 					await this.additives.update(updateSet, {
