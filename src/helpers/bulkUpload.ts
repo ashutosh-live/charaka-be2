@@ -1,0 +1,169 @@
+import * as xlsx from 'xlsx';
+import * as moment from 'moment';
+import * as randomstring from 'randomstring';
+import * as _ from 'lodash';
+import plantsModel from "../models/plantsModel";
+
+class BulkUpload {
+
+    constructor(){
+       
+    }
+
+    public readBulkFile(uploadedFile) {
+        //convert array data into json
+        var headers = [];
+        var sheet = uploadedFile;
+        var range = xlsx.utils.decode_range(sheet['!ref']);
+        var C, R = range.s.r;
+        /* start in the first row */
+        /* walk every column in the range */
+        const configDateFields = ['End Time', 'Start Time', 'Listing Start Date', 'Listing End Date', 'Service Transfer Date', 'Redemption Expired Date', 'Redeemed Date', 'Postponed Date', 'Conveyed To HUD Date', 'DDLPI', 'Last Sold', 'Unavailable Date', 'Auction Date', 'File Received', 'Foreclosure Atty Referral', 'Judgement Entered', 'First Legal Action Completed', 'Valuation Date', 'Foreclosure Sale Held Date', 'Foreclosure Resume Date', 'Attorney Referral date']
+        
+        for (C = range.s.c; C <= range.e.c; ++C) {
+            var cell = sheet[xlsx.utils.encode_cell({
+                c: C,
+                r: R
+            })];
+            /* find the cell in the first row */
+
+            var hdr = C; // replaced header with coulumn name
+            if (cell && cell.t) {
+                hdr = xlsx.utils.format_cell(cell);
+            }
+            headers.push(hdr);
+        }
+        // For each sheets, convert to json.
+        var data = xlsx.utils.sheet_to_json(uploadedFile);
+        if (data.length > 0) {
+            data.forEach(function(row) {
+                // Set empty cell to blank string ' '.
+                headers.forEach(function(hd) {
+                    if (configDateFields.includes(hd) && row[hd]) {
+                        // Handle Day Light Saving Time Dilation By UTC Time Standard
+                        var date = new Date(row[hd]);
+                        if (date instanceof Date && !isNaN(date.valueOf())) { // Check If Date is Valid
+                            let isoDate = new Date(row[hd]).toISOString();
+                            if (moment(isoDate).isDST()) { // Check if Date is Under Day Light Saving Time
+                                let haltTime = moment(isoDate).utcOffset();
+                                row[hd] = moment(isoDate).utcOffset(-1 * (haltTime)).format('MM/DD/YYYY');
+                            }
+                        }
+                    }
+                    if (row[hd] === undefined) {
+                        row[hd] = null;
+                    }
+                });
+            });
+        }
+        return data;
+    }
+
+    public readBulkFileColName(uploadedFile) {
+        //convert array data into json
+        var headers = [];
+        var sheet = uploadedFile;
+        var range = xlsx.utils.decode_range(sheet['!ref']);
+        var C, R = range.s.r;
+        /* start in the first row */
+        /* walk every column in the range */
+        
+        for (C = range.s.c; C <= range.e.c; ++C) {
+            var cell = sheet[xlsx.utils.encode_cell({
+                c: C,
+                r: R
+            })];
+            /* find the cell in the first row */
+
+            var hdr = C; // replaced header with coulumn name
+            if (cell && cell.t) {
+                hdr = xlsx.utils.format_cell(cell);
+            }
+            headers.push(hdr);
+        }
+        
+        return headers;
+    }
+
+    public bulkDuplicate(bulkData, callback) {
+        var commonNameArray = [];
+        var matchedCommonName = [];
+        bulkData.forEach(function(obj) {
+            if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
+                (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]): null;
+            }
+            commonNameArray.push(obj["Common Name"]);
+        });
+        commonNameArray = undefined;
+        matchedCommonName = _.uniq(matchedCommonName);
+        if (matchedCommonName.length) {
+            callback(true, {
+                'matchedCommonName': matchedCommonName,
+            });
+        } else {
+            callback(false, null);
+        }
+    }
+
+    public processCsvPlantData(data) {
+        var plantList: {[key: string]: any} = {};
+        let missingFields = [];
+
+        // console.log(JSON.stringify(data));
+        data.forEach(function(obj, index) {
+            //console.log(JSON.stringify(obj, undefined, 2));
+            
+            var plantDetail: {[key: string]: any} = {};
+
+            plantList[Number(index)+1] = plantDetail; // Assigning the key for objects.
+
+
+
+            /* propertyDetail Object*/
+            plantDetail.commonName = (obj['Common Name'] || obj['Common Name'] === null) ? obj['Common Name'] : missingFields.push('Common Name');
+            plantDetail.scientificName = (obj['Scientific Name'] || obj['Scientific Name'] === null) ? obj['Scientific Name'] : null;
+            plantDetail.family = (obj['family'] || obj['family'] === null) ? obj['family'] : null;
+            plantDetail.remarks = (obj['remarks'] || obj['remarks'] === null) ? obj['remarks'] : null;
+            plantDetail.comment = (obj['comment'] || obj['comment'] === null) ? obj['comment'] : null;
+            plantDetail.edibleParts = (obj['Edible Parts'] || obj['Edible Parts'] === null) ? obj['Edible Parts'] : null;
+            plantDetail.edibleUse = (obj['Edible Use'] || obj['Edible Use'] === null) ? obj['Edible Use'] : null;
+            plantDetail.sourceId = (obj['Source Id'] || obj['Source Id'] === null) ? obj['Source Id'] : null;
+
+
+        });
+        missingFields = _.uniq(missingFields);
+        
+        return {plantList,missingFields};
+    }
+
+    public plantValidation(bulkDataList){
+        let data: {[key:string]: any} = {};
+        let fields: {[key:string]: any} = {};
+
+        for(let index in bulkDataList) {
+            
+            let validationObj: {[key:string]: any} = {}
+            let fieldSet = [];
+            
+            if(bulkDataList[index].commonName ===null || bulkDataList[index].commonName == null || bulkDataList[index].commonName == ""){
+                validationObj.commonName = "Common Name Field should not empty.";
+                fieldSet.push('commonName');
+            }
+            if(bulkDataList[index].sourceId && isNaN(bulkDataList[index].sourceId)){
+                validationObj.sourceId = "Source id should be numeric.";
+                fieldSet.push('sourceId');
+            }
+            
+            if(Object.keys(validationObj).length){
+                data[index] = validationObj;
+                fields[index] = fieldSet;
+            }
+        };
+
+
+        return {data,fields}
+
+    }
+}
+
+export default new BulkUpload();

@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import * as moment from 'moment';
 import * as randomstring from 'randomstring';
+import * as xlsx from 'xlsx';
+import * as rimraf from 'rimraf';
 import { validationResult } from "express-validator";
 import PlantsValidation from "./validation/plantsValidation";
 import plantsModel from "../models/plantsModel";
@@ -8,6 +10,7 @@ import functionalitiesModel from "../models/functionalityModel";
 import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import s3 from "../helpers/S3";
+import bulkUpload from "../helpers/bulkUpload";
 class PlantsController {
     private plantsValidation: PlantsValidation;
 
@@ -2096,12 +2099,12 @@ class PlantsController {
                         s3.fileUploadOnLocal('uploadPlantDocs', subFolderName, request, response, ['images'], function (err) {
 
                             if (err) {
-                                return apiResponse.ErrorResponseWithMsg(response, "GEN0010", err);
+                                return apiResponse.ErrorResponse(response, "GEN0010");
                             } else {
                                 s3.resizeImage('uploadPlantDocs', subFolderName, 4, 3, function (err) {
                                     
                                     if (err) {
-                                        return apiResponse.ErrorResponseWithMsg(response, "GEN0010", err);
+                                        return apiResponse.ErrorResponse(response, "GEN0010");
                                     } else {
                                         s3.uploadFilesS3('plants/images', 'uploadPlantDocs/resize', subFolderName, plantId, function (err, docName) {
                                             if (err) {
@@ -4354,6 +4357,143 @@ class PlantsController {
                     }
 
                 } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /plants/csv-bulkupload:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Plants Bulkupload
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: formData
+     *         name: csv
+     *         type: file
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Csv uploaded Successfully
+     * 
+     */
+
+    public csvBulkuploadPlants(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let subFolderName = randomstring.generate({
+                            length: 6,
+                            charset: 'alphabetic'
+                        });
+                        s3.fileUploadOnLocal('uploadPlantBulkDocs', subFolderName, request, response, ['csv'], function (err) {
+
+                            if (err) {
+                                return apiResponse.ErrorResponse(response, "GEN0014");
+                            } else {
+                                try{
+                                    if(request.files && request.files[0]){
+                                        var file = request.files[0];
+                                        var jsonData: {[key: string]: any} = {};
+                                        var bulkDataList = [];
+                                        var wb = xlsx.readFile(file.path, { raw: true });
+                                        rimraf(file.destination, function () { }); //delete uploaded file affter reading data
+                                        if (wb && wb.SheetNames && wb.SheetNames[0] && wb.Sheets[wb.SheetNames[0]]) {
+                                            var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
+                                            if (data.length) {
+                                                
+                                                bulkUpload.bulkDuplicate(data, function (err, errData) {
+
+                                                    if (err) {
+                                                        let msg = "";
+                                                        if (errData.matchedCommonName.length) {
+                                                            msg = `Duplicate Records found. Duplicate Common Name : ${errData.matchedCommonName.toString()}`;
+                                                        };
+                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017",msg,1,null);
+                                                    } else {
+
+                                                        var dataList: {[k:string]:any} = bulkUpload.processCsvPlantData(data);
+
+                                                        if(dataList.missingFields.length){
+                                                            let msg = `Field(s) are missing in the file uploaded- ${dataList.missingFields}`;
+                                                            return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017",msg,2,null);
+                                                        }
+
+                                                        bulkDataList = bulkDataList.concat(dataList.plantList);
+                                                        jsonData.bulkDataList = bulkDataList;
+
+                                                        let validation: {[key: string]:any} = bulkUpload.plantValidation(dataList.plantList);
+                                                        
+                                                        if(validation.data && Object.keys(validation.data).length){
+                                                            let data = {
+                                                                plantList: dataList.plantList,
+                                                                data: validation.data,
+                                                                field: validation.fields
+                                                            }
+
+                                                            return apiResponse.ErrorResponseWithMsgStage(response, "GEN0018",null,2,data);
+                                                        }
+
+                                                        plantsModel.savePlantBulkuploadData(dataList.plantList,function (error: boolean, data: any, code: string) {
+
+                                                            if (error) {
+                                                                let responseData = {
+                                                                    plantList: dataList.plantList,
+                                                                    data: validation.data,
+                                                                    field: validation.fields,
+                                                                    suggestedFieldErrors:"",
+                                                                    houseCanaryFieldValues:""
+                                                                }
+    
+                                                                return apiResponse.ErrorResponseWithMsgStage(response, "GEN0018",null,2,responseData);
+                                                            }
+                                
+                                                            return apiResponse.successResponseWithData(response, code, data);
+                                                        })
+                                                        
+
+                                                    }
+                                                });
+            
+                                            } else {
+                                                return apiResponse.ErrorResponse(response, "GEN0016");
+                                            }
+                                        }
+                                    }else{
+                                        return apiResponse.ErrorResponse(response, "GEN0015");
+                                    }
+                                }catch(error){
+                                    return apiResponse.ErrorResponse(response, "GEN0004");
+                                }
+                            }
+
+
+                        })
+
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

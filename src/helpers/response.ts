@@ -54,6 +54,30 @@ const responseCode = {
         code: 'GEN0012',
         msg: 'Data not found.'
     },
+    'GEN0013': {
+        code: 'GEN0013',
+        msg: 'Csv uploaded Successfully.'
+    },
+    'GEN0014': {
+        code: 'GEN0014',
+        msg: 'Error Occurred While Uploading file'
+    },
+    'GEN0015': {
+        code: 'GEN0015',
+        msg: 'Attached file not found, please try again'
+    },
+    'GEN0016': {
+        code: 'GEN0016',
+        msg: 'You Are Trying To Upload Empty File. Please try again later'
+    },
+    'GEN0017': {
+        code: 'GEN0017',
+        msg: 'Field(s) are missing in the file uploaded'
+    },
+    'GEN0018': {
+        code: 'GEN0018',
+        msg: 'Incorrect data format for value'
+    },
 
 
     // validation error code

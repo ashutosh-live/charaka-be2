@@ -4646,6 +4646,46 @@ class Plants {
 			return callback(true, error)
 		}
 	}
+
+	public async savePlantBulkuploadData(plantSet: AddPlant, callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+
+			let dbSet = {
+				name: plantSet.commonName,
+				scientific_name: plantSet.scientificName,
+				species: plantSet.species,
+				genus: plantSet.genus,
+				family: plantSet.family,
+				edible_rating: plantSet.edibleRating,
+				remarks: plantSet.remarks,
+				edible_parts: plantSet.edibleParts,
+				source_database: plantSet.sourceId,
+				status: plantSet.status,
+				created_by: plantSet.createdBy,
+			}
+
+			let plantData = await this.plants.create(dbSet);
+
+			if (plantData.id) {
+				foodCategoryModel.plantMapWithFoodCat({ plantId: plantData.id, foodCategoryId: plantSet.foodCategoryId, createdBy: plantSet.createdBy }, function (err, code) {
+
+					if (!err) {
+						error = false;
+					}
+					return callback(error, plantData.id);
+				})
+			} else {
+				return callback(error, null)
+
+			}
+
+		} catch (error) {
+
+			return callback(true, error)
+		}
+	}
 }
 
 export default new Plants();
