@@ -1280,8 +1280,8 @@ class Plants {
 		this.users.hasOne(this.usersRoles, { as: 'usersRoles', foreignKey: 'user_id' });
 		this.usersRoles.belongsTo(this.users, { foreignKey: 'id' });
 
-		this.plantsActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id' });
-		this.users.belongsTo(this.plantsActivityLog, { foreignKey: 'user_id' });
+		this.plantsActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id' , sourceKey: 'user_id'});
+		// this.users.belongsTo(this.plantsActivityLog, { foreignKey: 'user_id' });
 
 		this.plantsActivityLog.hasOne(this.plants, { as: 'plants', foreignKey: 'id', sourceKey: 'plant_id'});
 		// this.plants.belongsTo(this.plantsActivityLog, { foreignKey: 'plant_id' });
@@ -4646,6 +4646,76 @@ class Plants {
 			return callback(true, error)
 		}
 	}
+
+	public async getPlantReportDailyDataFromLog(objData,callback: Function): Promise<any> {
+		try{
+
+			let userList = await this.users.findAll({
+				attributes:[
+					"id",
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "userName"]
+				],
+				where:{
+					status:1
+				}
+			});
+			userList = JSON.parse(JSON.stringify(userList));
+
+			let tempObjData = {};
+			userList.forEach(element => {
+				tempObjData[element.id] = {
+					"plants":{
+						4: 0,
+						5: 0,
+						userName:element.userName,	
+					},
+					"additives":{
+						4: 0,
+						5: 0,
+						userName:element.userName,	
+					}
+				}
+			});
+
+			let plantData = await this.plantsActivityLog.findAll({
+				attributes: [
+					["created_at", "reportingDate"],
+					[Sequelize.col("users.id"), "userId"],
+					[Sequelize.literal("activity_log->>'$.newStatus'"), "status"]
+				],
+				include: [{
+					model: this.users,
+					as: "users",
+					attributes: [],
+					required: true
+				}],
+				where: {
+					[Op.or]:[
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
+					]
+				}
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+			// console.log("plantData",plantData);
+
+			plantData.forEach(element => {
+				
+				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = tempObjData;
+				}
+				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants'][element.status]++;
+			});			
+			
+			return callback(false, objData);
+		}catch(error){
+			console.log(error);
+			
+			return callback(true, error);
+		}
+	}
+
 }
 
 export default new Plants();

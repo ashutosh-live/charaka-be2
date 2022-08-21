@@ -10,6 +10,7 @@ import IndexRouter from './routes/index';
 import ApiRouter from './routes/api';
 import apiResponse from './helpers/apiResponse';
 import db from './helpers/databaseConfig';
+import cron from './helpers/cron';
 import { log } from 'util';
 
 class App {
@@ -26,6 +27,7 @@ class App {
 		this.db = db;
 		this.swaggerDocs = swaggerJSDoc(Options);	
 		this.config();
+		cron.dailyReportCron();
 	}
 
 	private config(): void | any{

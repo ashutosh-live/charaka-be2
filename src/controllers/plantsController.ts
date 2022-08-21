@@ -1,13 +1,17 @@
 import { Request, Response } from 'express';
+import * as fs from 'fs';
 import * as moment from 'moment';
 import * as randomstring from 'randomstring';
 import { validationResult } from "express-validator";
 import PlantsValidation from "./validation/plantsValidation";
 import plantsModel from "../models/plantsModel";
+import additivesModel from "../models/additivesModel";
 import functionalitiesModel from "../models/functionalityModel";
 import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import s3 from "../helpers/S3";
+import * as mailer from "../helpers/mailer";
+
 class PlantsController {
     private plantsValidation: PlantsValidation;
 
@@ -4358,6 +4362,71 @@ class PlantsController {
                 }
             }
         ]
+    }
+
+
+    public emailReportCron(): any {
+ 
+        let listOfEmailId = process.env.REPORTING_EMAIL_LIST;
+        let subject = "Daily Report sheet";
+        let body = "";
+
+        let objData: {[key:string]: any} = {};
+
+
+        plantsModel.getPlantReportDailyDataFromLog(objData, function (error: boolean, data: any) {
+            additivesModel.getAdditivesReportDailyDataFromLog(data, function (error: boolean, dataAdd: any) {
+                
+                var dir = './reports';
+                if (!fs.existsSync(dir)) {
+                    fs.mkdirSync(dir);
+                }
+
+                dir = './reports/'+moment(new Date()).format("YYYY-MM-DD");
+                if (!fs.existsSync(dir)) {
+                    fs.mkdirSync(dir);
+                }
+
+                let fileName = "dailyReport_"+moment(new Date()).format("YYYY-MM-DD")+".xls";
+                let path = dir+"/"+fileName;
+
+                var writeStream = fs.createWriteStream(path);
+
+                var header="Reporting date"+"\t"+"User"+"\t"+"Category"+"\t"+"Reviewed"+"\t"+"Review Approved"+"\n";
+                writeStream.write(header);
+
+                for (let index in dataAdd) {
+                    for (let index1 in dataAdd[index]) {
+                        
+                        var rowPlant = index+"\t"+(dataAdd[index][index1].plants.userName)+"\t"+"Plants"+"\t"+(dataAdd[index][index1].plants[4])+"\t"+(dataAdd[index][index1].plants[5])+"\n";
+                        var rowAdditive = index+"\t"+(dataAdd[index][index1].additives.userName)+"\t"+"Additives"+"\t"+(dataAdd[index][index1].plants[4])+"\t"+(dataAdd[index][index1].plants[5])+"\n";
+
+                        writeStream.write(rowPlant);
+                        writeStream.write(rowAdditive);
+                    }
+                }
+
+
+                writeStream.close();
+
+                mailer.sendWithAttachment(process.env.EMAIL_ADDRESS, listOfEmailId, subject, body, fileName, path, (err, result) => {
+                    if (err) {
+                        console.log("Something went wrong:-Daily Report cron")
+                        
+                    } else{
+                        console.log("Daily Report sent Successfully")
+
+                    }
+                    if (fs.existsSync(path)) {
+                        fs.unlinkSync(path);
+                        fs.rmdirSync(dir);
+                    }
+                    return false;
+                });
+
+            })
+        })
+
     }
 
 }
