@@ -920,10 +920,6 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
-			plant_extraction_id: {
-				type: DataTypes.INTEGER,
-				allowNull: false,
-			},
 			zone_availability: {
 				type: DataTypes.STRING,
 			},
@@ -978,10 +974,6 @@ class Plants {
 				primaryKey: true
 			},
 			plant_id: {
-				type: DataTypes.INTEGER,
-				allowNull: false,
-			},
-			plant_extraction_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
@@ -3918,6 +3910,59 @@ class Plants {
 			return callback(true)
 		}
 	}
+
+	public async updatePlantSusatainAyurveda(request: Request, callback: Function): Promise<any> {
+		try {
+			let check = true;
+
+			let propertyObject = this.getPropertyObject(request.body.propertyType);
+
+			if (request.body.propertyName) {
+				let setDb: { [k: string]: any } = {};
+
+				let plantsSet = await propertyObject.findOne({
+					where: {
+						plant_id: request.body.plantId
+					}
+				});
+
+				if (plantsSet !== null) {
+
+					setDb[request.body.propertyName] = request.body.propertyValue;
+					setDb["updated_by"] = request.headers.userId || 0;
+					let returnData = await propertyObject.update(setDb, {
+						where: {
+							plant_id: request.body.plantId
+						}
+					});
+
+					if (returnData !== null) {
+						check = false;
+					}
+				} else {
+					setDb["plant_id"] = request.body.plantId;
+					setDb["created_by"] = request.headers.userId || 0;
+					setDb[request.body.propertyName] = request.body.propertyValue;
+					let returnData = await propertyObject.create(setDb);
+
+
+					if (returnData !== null) {
+						check = false;
+					}
+				}
+
+
+			}
+
+			return callback(check)
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true)
+		}
+	}
+
 
 	private getPropertyObject(propertyType: string) {
 		if (propertyType.toLowerCase() == "physicochemical") {

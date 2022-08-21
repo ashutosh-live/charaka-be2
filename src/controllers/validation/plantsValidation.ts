@@ -535,7 +535,7 @@ class AddPlants {
 				});
 			}),
 			body("propertyType").custom((value) => {
-				let tables = ["physicochemical", "organoleptic", "nutrional", "toxicology", "sustainability", "ayurveda"];				
+				let tables = ["physicochemical", "organoleptic", "nutrional", "toxicology"];				
 				if (tables.indexOf(value.toLowerCase()) === -1) {
 					return Promise.reject("Invalid property Type");
 				}
@@ -553,6 +553,30 @@ class AddPlants {
 						}
 					});
 				});
+			})
+		]
+	}
+
+	public updatePlantSusatainAyurveda() {
+		return [
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("propertyType").custom((value) => {
+				let tables = ["sustainability", "ayurveda"];				
+				if (tables.indexOf(value.toLowerCase()) === -1) {
+					return Promise.reject("Invalid property Type");
+				}
+				return Promise.resolve(false);
 			})
 		]
 	}

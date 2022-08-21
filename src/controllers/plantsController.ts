@@ -3234,6 +3234,79 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /plants/update-sustainability-ayurveda-properties:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Update properties
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plantId
+     *             - propertyName
+     *             - propertyType
+     *             - propertyValue
+     *           properties:
+     *             plantId:
+     *               type: number
+     *             propertyName:
+     *               type: string
+     *             propertyType:
+     *               type: string
+     *             propertyValue:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Data updated Successfully
+     * 
+     */
+
+    public updatePlantSusatainAyurveda(): any {
+        return [
+            authenticateJWT,
+            this.plantsValidation.updatePlantSusatainAyurveda(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        plantsModel.updatePlantSusatainAyurveda(request, function (error: boolean, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "GEN0006", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
     /**
      * @swagger
