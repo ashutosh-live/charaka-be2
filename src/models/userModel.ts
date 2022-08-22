@@ -256,26 +256,39 @@ class UserModel {
 			if (!bcrypt.compareSync(userData.password, userDetail.password)) {
 				callback(true, "AUTH0006", null);
 			} else {
+				let roleIds = []
+				let userRoleList = [];
+				await roleModel.findRoleId(userDetail.id, function (roleIdList) {
 
-				roleModel.findRoleId(userDetail.id, function (roleIdList) {
-					
-					if(roleIdList.includes(parseInt(process.env.DEFAULT_ROLE_ID))){
+					if (roleIdList.includes(parseInt(process.env.DEFAULT_ROLE_ID))) {
 						return callback(true, 'AUTH0003', null);
 					}
-					userSet = {
-						id: userDetail.id,
-						email: userDetail.email,
-						firstName: userDetail.first_name,
-						lastName: userDetail.last_name,
-						countryCode: userDetail.country_code,
-						phone: userDetail.phone,
-						address: userDetail.address,
-						avatar: userDetail.avatar,  //remove after getting user profile image
-						profileImage: userDetail.profile_image,
-						roleIds: roleIdList
-					}
-					return callback(false, null, userSet);
-				});
+					roleIds = roleIdList
+				})
+
+				let rolesList = await this.roles.findAll({
+					where: {
+						id: { [Op.in]: roleIds }          // Getting user role name
+					},
+					attributes: ['name'],
+				})
+				rolesList.forEach(role => userRoleList.push(role.name));
+
+				userSet = {
+					id: userDetail.id,
+					email: userDetail.email,
+					firstName: userDetail.first_name,
+					lastName: userDetail.last_name,
+					countryCode: userDetail.country_code,
+					phone: userDetail.phone,
+					address: userDetail.address,
+					avatar: userDetail.avatar,  //remove after getting user profile image
+					profileImage: userDetail.profile_image,
+					roleIds: roleIds,
+					userRole: userRoleList
+				}
+				return callback(false, null, userSet);
+
 			}
 
 		} catch (error) {
