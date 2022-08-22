@@ -535,7 +535,7 @@ class AddPlants {
 				});
 			}),
 			body("propertyType").custom((value) => {
-				let tables = ["physicochemical", "organoleptic", "nutrional", "toxicology"];				
+				let tables = ["physicochemical", "organoleptic", "nutrional", "toxicology", "sustainability", "ayurveda"];				
 				if (tables.indexOf(value.toLowerCase()) === -1) {
 					return Promise.reject("Invalid property Type");
 				}

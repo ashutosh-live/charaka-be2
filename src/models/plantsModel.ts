@@ -3806,7 +3806,7 @@ class Plants {
 						["created_by", "createdBy"],
 						["updated_by", "updatedBy"]
 					],
-					where: { "plant_id": plantId, 'plant_extraction_id': plantExtractionId },
+					where: { "plant_id": plantId},
 				});
 
 				sustainability = JSON.parse(JSON.stringify(sustainability));
@@ -3835,7 +3835,7 @@ class Plants {
 						["created_by", "createdBy"],
 						["updated_by", "updatedBy"]
 					],
-					where: { "plant_id": plantId, 'plant_extraction_id': plantExtractionId },
+					where: { "plant_id": plantId},
 				});
 
 				ayurvedas = JSON.parse(JSON.stringify(ayurvedas));
@@ -3876,11 +3876,17 @@ class Plants {
 
 					setDb[request.body.propertyName] = request.body.propertyValue;
 					setDb["updated_by"] = request.headers.userId || 0;
+
+					let conditionSet: {[key:string]: any} = {
+						plant_id: request.body.plantId,
+					}
+
+					if (request.body.propertyType.toLowerCase() != "sustainability" || request.body.propertyType.toLowerCase() != "ayurveda"){
+						conditionSet.plant_extraction_id = request.body.plantExtractionId;
+					}
+
 					let returnData = await propertyObject.update(setDb, {
-						where: {
-							plant_id: request.body.plantId,
-							plant_extraction_id: request.body.plantExtractionId
-						}
+						where: conditionSet
 					});
 
 					if (returnData !== null) {
@@ -3888,7 +3894,11 @@ class Plants {
 					}
 				} else {
 					setDb["plant_id"] = request.body.plantId;
-					setDb["plant_extraction_id"] = request.body.plantExtractionId;
+
+					if (request.body.propertyType.toLowerCase() != "sustainability" || request.body.propertyType.toLowerCase() != "ayurveda"){
+						setDb["plant_extraction_id"] = request.body.plantExtractionId;
+					}
+
 					setDb["created_by"] = request.headers.userId || 0;
 					setDb[request.body.propertyName] = request.body.propertyValue;
 					let returnData = await propertyObject.create(setDb);
