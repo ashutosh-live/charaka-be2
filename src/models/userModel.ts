@@ -256,12 +256,17 @@ class UserModel {
 			if (!bcrypt.compareSync(userData.password, userDetail.password)) {
 				callback(true, "AUTH0006", null);
 			} else {
+				let roleIds = []
+				let userRoleList = [];
+				roleModel.findRoleNameId(userDetail.id, async function (roleSet) {
 
-				roleModel.findRoleId(userDetail.id, function (roleIdList) {
-					
-					if(roleIdList.includes(parseInt(process.env.DEFAULT_ROLE_ID))){
+					if (roleSet.roleIdList.includes(parseInt(process.env.DEFAULT_ROLE_ID))) {
 						return callback(true, 'AUTH0003', null);
 					}
+					
+					roleIds = roleSet.roleIdList;
+					userRoleList = roleSet.rolesNameArr;
+
 					userSet = {
 						id: userDetail.id,
 						email: userDetail.email,
@@ -272,10 +277,12 @@ class UserModel {
 						address: userDetail.address,
 						avatar: userDetail.avatar,  //remove after getting user profile image
 						profileImage: userDetail.profile_image,
-						roleIds: roleIdList
+						roleIds: roleIds,
+						userRole: userRoleList
 					}
 					return callback(false, null, userSet);
-				});
+				})
+
 			}
 
 		} catch (error) {

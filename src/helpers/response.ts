@@ -54,6 +54,10 @@ const responseCode = {
         code: 'GEN0012',
         msg: 'Data not found.'
     },
+    'GEN0013': {
+        code: 'GEN0013',
+        msg: 'Daily Report sent Successfully.'
+    },
 
 
     // validation error code

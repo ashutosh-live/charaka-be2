@@ -3415,6 +3415,74 @@ class Additives {
 			return callback(true, null, "GEN0004")
 		}
 	}
+
+	public async getAdditivesReportDailyDataFromLog(objData,callback: Function): Promise<any> {
+		try{
+			
+			let userList = await this.users.findAll({
+				attributes:[
+					"id",
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "userName"]
+				],
+				where:{
+					status:1
+				}
+			});
+			userList = JSON.parse(JSON.stringify(userList));
+
+			let tempObjData = {};
+			userList.forEach(element => {
+				tempObjData[element.id] = {
+					"plants":{
+						4: 0,
+						5: 0,
+						userName:element.userName,	
+					},
+					"additives":{
+						4: 0,
+						5: 0,
+						userName:element.userName,	
+					}
+				}
+			});
+
+			let additivesData = await this.additivesActivityLog.findAll({
+				attributes: [
+					["created_at", "reportingDate"],
+					[Sequelize.col("users.id"), "userId"],
+					[Sequelize.literal("activity_log->>'$.newStatus'"), "status"]
+				],
+				include: [{
+					model: this.users,
+					as: "users",
+					attributes: [],
+					required: true
+				}],
+				where: {
+					[Op.or]:[
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
+					]
+				}
+			});
+
+			additivesData = JSON.parse(JSON.stringify(additivesData));
+			// console.log("plantData",plantData);
+
+			additivesData.forEach(element => {
+				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = tempObjData;
+				}				
+				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'][element.status]++;
+			});				
+			
+			return callback(false, objData);
+		}catch(error){
+			console.log(error);
+			
+			return callback(true, error);
+		}
+	}
 }
 
 export default new Additives();

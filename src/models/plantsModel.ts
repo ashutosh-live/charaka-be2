@@ -920,10 +920,6 @@ class Plants {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
-			plant_extraction_id: {
-				type: DataTypes.INTEGER,
-				allowNull: false,
-			},
 			zone_availability: {
 				type: DataTypes.STRING,
 			},
@@ -978,10 +974,6 @@ class Plants {
 				primaryKey: true
 			},
 			plant_id: {
-				type: DataTypes.INTEGER,
-				allowNull: false,
-			},
-			plant_extraction_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
@@ -1280,8 +1272,8 @@ class Plants {
 		this.users.hasOne(this.usersRoles, { as: 'usersRoles', foreignKey: 'user_id' });
 		this.usersRoles.belongsTo(this.users, { foreignKey: 'id' });
 
-		this.plantsActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id' });
-		this.users.belongsTo(this.plantsActivityLog, { foreignKey: 'user_id' });
+		this.plantsActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id' , sourceKey: 'user_id'});
+		// this.users.belongsTo(this.plantsActivityLog, { foreignKey: 'user_id' });
 
 		this.plantsActivityLog.hasOne(this.plants, { as: 'plants', foreignKey: 'id', sourceKey: 'plant_id'});
 		// this.plants.belongsTo(this.plantsActivityLog, { foreignKey: 'plant_id' });
@@ -3814,7 +3806,7 @@ class Plants {
 						["created_by", "createdBy"],
 						["updated_by", "updatedBy"]
 					],
-					where: { "plant_id": plantId, 'plant_extraction_id': plantExtractionId },
+					where: { "plant_id": plantId},
 				});
 
 				sustainability = JSON.parse(JSON.stringify(sustainability));
@@ -3843,7 +3835,7 @@ class Plants {
 						["created_by", "createdBy"],
 						["updated_by", "updatedBy"]
 					],
-					where: { "plant_id": plantId, 'plant_extraction_id': plantExtractionId },
+					where: { "plant_id": plantId},
 				});
 
 				ayurvedas = JSON.parse(JSON.stringify(ayurvedas));
@@ -3884,11 +3876,17 @@ class Plants {
 
 					setDb[request.body.propertyName] = request.body.propertyValue;
 					setDb["updated_by"] = request.headers.userId || 0;
+
+					let conditionSet: {[key:string]: any} = {
+						plant_id: request.body.plantId,
+					}
+
+					if (request.body.propertyType.toLowerCase() != "sustainability" || request.body.propertyType.toLowerCase() != "ayurveda"){
+						conditionSet.plant_extraction_id = request.body.plantExtractionId;
+					}
+
 					let returnData = await propertyObject.update(setDb, {
-						where: {
-							plant_id: request.body.plantId,
-							plant_extraction_id: request.body.plantExtractionId
-						}
+						where: conditionSet
 					});
 
 					if (returnData !== null) {
@@ -3896,7 +3894,11 @@ class Plants {
 					}
 				} else {
 					setDb["plant_id"] = request.body.plantId;
-					setDb["plant_extraction_id"] = request.body.plantExtractionId;
+
+					if (request.body.propertyType.toLowerCase() != "sustainability" || request.body.propertyType.toLowerCase() != "ayurveda"){
+						setDb["plant_extraction_id"] = request.body.plantExtractionId;
+					}
+
 					setDb["created_by"] = request.headers.userId || 0;
 					setDb[request.body.propertyName] = request.body.propertyValue;
 					let returnData = await propertyObject.create(setDb);
@@ -3918,6 +3920,59 @@ class Plants {
 			return callback(true)
 		}
 	}
+
+	public async updatePlantSusatainAyurveda(request: Request, callback: Function): Promise<any> {
+		try {
+			let check = true;
+
+			let propertyObject = this.getPropertyObject(request.body.propertyType);
+
+			if (request.body.propertyName) {
+				let setDb: { [k: string]: any } = {};
+
+				let plantsSet = await propertyObject.findOne({
+					where: {
+						plant_id: request.body.plantId
+					}
+				});
+
+				if (plantsSet !== null) {
+
+					setDb[request.body.propertyName] = request.body.propertyValue;
+					setDb["updated_by"] = request.headers.userId || 0;
+					let returnData = await propertyObject.update(setDb, {
+						where: {
+							plant_id: request.body.plantId
+						}
+					});
+
+					if (returnData !== null) {
+						check = false;
+					}
+				} else {
+					setDb["plant_id"] = request.body.plantId;
+					setDb["created_by"] = request.headers.userId || 0;
+					setDb[request.body.propertyName] = request.body.propertyValue;
+					let returnData = await propertyObject.create(setDb);
+
+
+					if (returnData !== null) {
+						check = false;
+					}
+				}
+
+
+			}
+
+			return callback(check)
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true)
+		}
+	}
+
 
 	private getPropertyObject(propertyType: string) {
 		if (propertyType.toLowerCase() == "physicochemical") {
@@ -4646,6 +4701,76 @@ class Plants {
 			return callback(true, error)
 		}
 	}
+
+	public async getPlantReportDailyDataFromLog(objData,callback: Function): Promise<any> {
+		try{
+
+			let userList = await this.users.findAll({
+				attributes:[
+					"id",
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "userName"]
+				],
+				where:{
+					status:1
+				}
+			});
+			userList = JSON.parse(JSON.stringify(userList));
+
+			let tempObjData = {};
+			userList.forEach(element => {
+				tempObjData[element.id] = {
+					"plants":{
+						4: 0,
+						5: 0,
+						userName:element.userName,	
+					},
+					"additives":{
+						4: 0,
+						5: 0,
+						userName:element.userName,	
+					}
+				}
+			});
+
+			let plantData = await this.plantsActivityLog.findAll({
+				attributes: [
+					["created_at", "reportingDate"],
+					[Sequelize.col("users.id"), "userId"],
+					[Sequelize.literal("activity_log->>'$.newStatus'"), "status"]
+				],
+				include: [{
+					model: this.users,
+					as: "users",
+					attributes: [],
+					required: true
+				}],
+				where: {
+					[Op.or]:[
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
+					]
+				}
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+			// console.log("plantData",plantData);
+
+			plantData.forEach(element => {
+				
+				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = tempObjData;
+				}
+				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants'][element.status]++;
+			});			
+			
+			return callback(false, objData);
+		}catch(error){
+			console.log(error);
+			
+			return callback(true, error);
+		}
+	}
+
 }
 
 export default new Plants();
