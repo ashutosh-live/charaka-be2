@@ -130,7 +130,7 @@ class RoleModel{
 			rolesNameArr.push(element.role_name);
 		});
 
-		return callback({roleIdList,rolesNameArr})
+		return callback({rolesArr,rolesNameArr})
 	}
 
 
