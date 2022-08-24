@@ -2821,9 +2821,9 @@ class Plants {
 
 	public async getPlantFunctionalities(plantId: number, request: Request, callback: Function): Promise<any> {
 		try {
-			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			//let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
 			let page = request.body.page || 1;
-			let offset = 0 + (page - 1) * limit;
+			//let offset = 0 + (page - 1) * limit;
 
 			let plantsFunctionalities = await this.plantsFunctionalities.findAll({
 				attributes: [
@@ -2863,8 +2863,8 @@ class Plants {
 					required: false
 				}],
 				where: { 'plant_id': plantId },
-				offset: offset,
-				limit: parseInt(limit),
+				//offset: offset,
+				//limit: parseInt(limit),
 				order: [
 					["id", "DESC"]
 				]
@@ -4395,9 +4395,9 @@ class Plants {
 	public async getPlantExtractionByPlantId(plantId: number, request: Request, callback: Function): Promise<any> {
 		try {
 			let check = false;
-			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			//let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
 			let page = request.body.page || 1;
-			let offset = 0 + (page - 1) * limit;
+			//let offset = 0 + (page - 1) * limit;
 
 
 			let plantData = await this.plantsExtraction.findAll({
@@ -4422,8 +4422,8 @@ class Plants {
 					attributes: [],
 					required: true
 				}],
-				offset: offset,
-				limit: parseInt(limit),
+				//offset: offset,
+				//limit: parseInt(limit),
 				order: [
 					["id", "DESC"]
 				],
