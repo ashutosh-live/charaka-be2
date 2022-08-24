@@ -411,6 +411,9 @@ class UserModel {
 			if(userData.status !== null){
 				userSetUpdate.status = userData.status;
 			}
+			if(userData.email !== null ){
+				userSetUpdate.email = userData.email;
+			}
 
 			if(!_.isEmpty(userSetUpdate)){
 				userSetUpdate.updated_at = userData.updatedAt;
