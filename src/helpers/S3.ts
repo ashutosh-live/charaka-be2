@@ -140,9 +140,9 @@ class S3 {
                         Body: fileContent
                     };
 
-                    if(process.env.APP_ENV == "prod"){
-                        params.ACL = 'public-read'
-                    }
+                    // if(process.env.APP_ENV == "prod"){
+                    //     params.ACL = 'public-read'
+                    // }
 
                     var s3 = new aws.S3();
                     s3.upload(params, function(err, data) {
