@@ -1944,7 +1944,7 @@ class Plants {
 
 			let sourceDatabase = await this.source.findAll({
 				attributes: [
-					['id', 'value'],
+					['name', 'value'],
 					['name', 'label']
 				]
 			});
@@ -2286,7 +2286,7 @@ class Plants {
 					sortingSet = ["current_status", request.body.sortOrder];
 				}
 
-				if (request.body.sortKey == "sourceId") {
+				if (request.body.sortKey == "sourceDatabase") {
 					sortingSet = ["source_database", request.body.sortOrder];
 				}
 
@@ -2363,7 +2363,7 @@ class Plants {
 					["id", "plantId"],
 					["scientific_name", "scientificName"],
 					["name", "commonName"],
-					["source_database", "sourceId"],
+					["source_database", "sourceDatabase"],
 					["status", "currentStatus"],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
@@ -2441,8 +2441,8 @@ class Plants {
 
 			}			
 
-			if (request.body.sourceId) {
-				plantWhereCondition.source_database = request.body.sourceId
+			if (request.body.sourceDatabase) {
+				plantWhereCondition.source_database = request.body.sourceDatabase
 			}
 
 			if (request.body.currentStatus) {
@@ -2552,8 +2552,8 @@ class Plants {
 				}
 
 				data.source = {
-					value: dataSet.sourceId,
-					label: dataSet.sourceName
+					value: dataSet.sourceDatabase,
+					label: dataSet.sourceDatabase
 				}
 
 				data.currentComment = {
