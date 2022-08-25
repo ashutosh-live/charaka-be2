@@ -4797,17 +4797,10 @@ class Plants {
 				return callback(error, "PLANT0007");
 			}
 
-			if (currentStatus.status && currentStatus.status <= 1) {
-				return callback(error, "PLANT0053");
-			};
-
-			if (currentStatus.status && currentStatus.status >= 8) {
-				return callback(error, "PLANT0054");
-			};
-
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 			let oldStatus = currentStatus.status;
-			currentStatus.status--;
+			currentStatus.status = 9;
+
 			await this.plants.update({ status: currentStatus.status, updated_by: userId }, {
 				where: {
 					id: plantId
@@ -4871,7 +4864,7 @@ class Plants {
 
 			await this.plantsActivityLog.create(logSet);
 
-			return callback(error, "PLANT0052");
+			return callback(error, "PLANT0056");
 
 		} catch (error) {
 

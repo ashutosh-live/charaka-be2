@@ -3118,6 +3118,63 @@ class PlantsController {
             }
         ]
     }
+
+
+             /**
+     * @swagger
+     * /additives/add-status-to-rework:
+     *   put:
+     *     tags:
+     *       - additivesController
+     *     description:
+     *       Add status to rework
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant reassigned Successfully
+     * 
+     */
+
+              public reworkStatus(): any {
+                return [
+                    authenticateJWT,
+                    async (request: Request, response: Response) => {
+                        try {
+                            // Extract the validation errors from a request.
+                            const errors = validationResult(request);
+                            if (!errors.isEmpty()) {
+                                // Display sanitized values/errors messages.
+                                return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                            } else {
+                                let userId = request.headers.userId || 0;
+                                additivesModel.reworkStatusAdditive(parseInt(request.body.additiveId), userId, request,function (error: boolean, code: any) {
+        
+                                    if (!error) {
+                                        return apiResponse.successResponse(response,code);
+                                    }
+                                    return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                                })
+        
+        
+                            }
+                        } catch (error) {
+                            //throw error in json response with status 500.
+                            return apiResponse.ErrorResponse(response, "GEN0004");
+                        }
+                    }
+                ]
+            }
 }
 
 export default PlantsController;

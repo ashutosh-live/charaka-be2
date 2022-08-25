@@ -3483,6 +3483,109 @@ class Additives {
 			return callback(true, error);
 		}
 	}
+
+
+	public async reworkStatusAdditive(additiveId: number, userId, request: Request, callback: Function): Promise<any> {
+		try {
+
+			let error = false;
+
+			let currentStatus = await this.additives.findOne({
+				attributes: [
+					"comments",
+					"status",
+					[Sequelize.col('additives_task.assigned_to'), 'assignedTo'],
+					[Sequelize.col('additives_task.assigned_at'), 'assignedAt'],
+					[Sequelize.col('additives_task.due_date'), 'dueDate'],
+					[Sequelize.col('additives_task.updated_by'), 'assigner'],
+				],
+				include: [{
+					model: this.additivesTasks,
+					as: 'additives_task',
+					attributes: [],
+					required: false
+				}],
+				where: { "id": additiveId }
+			});
+
+			if (currentStatus === null) {
+				return callback(error, "ADTIVE0007");
+			}
+
+			currentStatus = JSON.parse(JSON.stringify(currentStatus));
+			let oldStatus = currentStatus.status;
+			currentStatus.status = 9;
+
+			await this.additives.update({ status: currentStatus.status, updated_by: userId }, {
+				where: {
+					id: additiveId
+				}
+			});
+			await this.additivesTasks.update({ research_stage_id: currentStatus.status, updated_by: userId }, {
+				where: {
+					additive_id: additiveId
+				}
+			});
+
+
+			let additiveActivity = await this.additivesActivityLog.findAll({
+				where: {
+					additive_id: additiveId,
+					[Op.and]: [
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: null }),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: userId }),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: '' })
+					]
+				},
+				attributes: [
+					[Sequelize.literal("activity_log->>'$.taskAssignedTo'"), "userId"]
+				],
+				order: [
+					["created_at", "DESC"]
+				],
+				limit: 1
+			})
+			await this.additivesTasks.update({
+				assigned_to: additiveActivity[0].dataValues.userId, updated_by: userId
+			},
+				{ where: { additive_id: additiveId } },
+			);
+
+			let assignedTo = await this.additivesTasks.findOne({
+				where: {additive_id: additiveId },
+			});
+	     // -------------------------------------------------------------
+
+			let activityLog: { [key: string]: any } = {
+				apiCall: "Additive Detail Page",
+				taskAssigner: currentStatus.assigner ? currentStatus.assigner : "",
+				taskAssignedTo: assignedTo.assigned_to ? assignedTo.assigned_to : "",
+				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
+				oldStatus: oldStatus ? oldStatus : "",
+				newStatus: currentStatus.status ? currentStatus.status : "",
+				taskComment: currentStatus.comments ? currentStatus.comments : "",
+				dueDate: currentStatus.dueDate ? currentStatus.dueDate : "",
+				createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+				createdBy: request.headers.userId || 0
+			};
+			let logSet = {
+				additive_id: additiveId,
+				user_id: request.headers.userId || 0,
+				activity_log: activityLog,
+				ip: request.headers['x-forwarded-for'] || request.connection.remoteAddress,
+				user_agent: request.headers['user-agent'].replace(/\//g, " "),
+				header_request: request.headers
+			};
+
+			await this.additivesActivityLog.create(logSet);
+
+			return callback(error, "ADTIVE0048");
+
+		} catch (error) {
+
+			return callback(true, error)
+		}
+	}	
 }
 
 export default new Additives();
