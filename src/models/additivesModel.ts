@@ -3509,7 +3509,10 @@ class Additives {
 			});
 
 			if (currentStatus === null) {
-				return callback(error, "ADTIVE0007");
+				return callback(error, "ADTIVE0007", null);
+			}
+			if (currentStatus === 9) {
+				return callback(error, "ADTIVE0049", null);
 			}
 
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
@@ -3579,7 +3582,7 @@ class Additives {
 
 			await this.additivesActivityLog.create(logSet);
 
-			return callback(error, "ADTIVE0048");
+			return callback(error, "ADTIVE0048", {currentStatus: currentStatus.status});
 
 		} catch (error) {
 

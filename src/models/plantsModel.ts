@@ -4796,6 +4796,9 @@ class Plants {
 			if (currentStatus === null) {
 				return callback(error, "PLANT0007", null);
 			}
+			if (currentStatus === 9) {
+				return callback(error, "PLANT0007", null);
+			}
 
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 			let oldStatus = currentStatus.status;
