@@ -144,6 +144,7 @@ class S3 {
                     //     params.ACL = 'public-read'
                     // }
 
+
                     var s3 = new aws.S3();
                     s3.upload(params, function(err, data) {
                         console.log(err,data);
