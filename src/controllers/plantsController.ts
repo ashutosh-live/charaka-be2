@@ -4501,6 +4501,61 @@ class PlantsController {
         })
 
     }
+         /**
+     * @swagger
+     * /plants/add-status-to-rework:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add status to rework
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant updated Successfully
+     * 
+     */
+
+          public reworkStatus(): any {
+            return [
+                authenticateJWT,
+                async (request: Request, response: Response) => {
+                    try {
+                        // Extract the validation errors from a request.
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            let userId = request.headers.userId || 0;
+                            plantsModel.reworkStatus(parseInt(request.body.plantId), userId, request,function (error: boolean, code: any, data:any) {
+    
+                                if (!error) {
+                                    return apiResponse.successResponseWithData(response,code,data);
+                                }
+                                return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                            })
+    
+    
+                        }
+                    } catch (error) {
+                        //throw error in json response with status 500.
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
 
 }
 
