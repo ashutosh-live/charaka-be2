@@ -4794,7 +4794,7 @@ class Plants {
 			});
 
 			if (currentStatus === null) {
-				return callback(error, "PLANT0007");
+				return callback(error, "PLANT0007", null);
 			}
 
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
@@ -4864,11 +4864,11 @@ class Plants {
 
 			await this.plantsActivityLog.create(logSet);
 
-			return callback(error, "PLANT0056");
+			return callback(error, "PLANT0056", { currentStatus :currentStatus.status });
 
 		} catch (error) {
 
-			return callback(true, error)
+			return callback(true, error, null)
 		}
 	}	
 }
