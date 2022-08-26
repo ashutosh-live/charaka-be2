@@ -3473,7 +3473,7 @@ class Additives {
 				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = tempObjData;
 				}				
-				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'][element.status]++;
+				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId] && objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'] ? objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'][element.status]++ : null;
 			});				
 			
 			return callback(false, objData);
@@ -3505,18 +3505,20 @@ class Additives {
 					attributes: [],
 					required: false
 				}],
-				where: { "id": additiveId }
+				where: { "id": additiveId, '$additives_task.status$': 1 }
 			});
 
 			if (currentStatus === null) {
 				return callback(error, "ADTIVE0007", null);
 			}
-			if (currentStatus === 9) {
-				return callback(error, "ADTIVE0049", null);
-			}
 
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 			let oldStatus = currentStatus.status;
+
+			if (currentStatus.status === 9) {
+				return callback(error, "ADTIVE0049", null);
+			}
+
 			currentStatus.status = 9;
 
 			await this.additives.update({ status: currentStatus.status, updated_by: userId }, {
@@ -3526,43 +3528,43 @@ class Additives {
 			});
 			await this.additivesTasks.update({ research_stage_id: currentStatus.status, updated_by: userId }, {
 				where: {
-					additive_id: additiveId
+					additive_id: additiveId, status:1
 				}
 			});
 
 
-			let additiveActivity = await this.additivesActivityLog.findAll({
+			let additiveActivity = await this.additivesActivityLog.findOne({
+				attributes: [
+					[Sequelize.literal("activity_log->>'$.taskAssignedTo'"), "userId"]
+				],
 				where: {
 					additive_id: additiveId,
 					[Op.and]: [
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: null }),
-						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: userId }),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: currentStatus.assignedTo }),
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: '' })
 					]
 				},
-				attributes: [
-					[Sequelize.literal("activity_log->>'$.taskAssignedTo'"), "userId"]
-				],
 				order: [
 					["created_at", "DESC"]
 				],
 				limit: 1
 			})
+
+			additiveActivity = JSON.parse(JSON.stringify(additiveActivity));
+
 			await this.additivesTasks.update({
-				assigned_to: additiveActivity[0].dataValues.userId, updated_by: userId
+				assigned_to: additiveActivity.userId, updated_by: userId
 			},
-				{ where: { additive_id: additiveId } },
+				{ where: { additive_id: additiveId , status:1} },
 			);
 
-			let assignedTo = await this.additivesTasks.findOne({
-				where: {additive_id: additiveId },
-			});
 	     // -------------------------------------------------------------
 
 			let activityLog: { [key: string]: any } = {
 				apiCall: "Additive Detail Page",
 				taskAssigner: currentStatus.assigner ? currentStatus.assigner : "",
-				taskAssignedTo: assignedTo.assigned_to ? assignedTo.assigned_to : "",
+				taskAssignedTo: additiveActivity.userId ? additiveActivity.userId : "",
 				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
 				oldStatus: oldStatus ? oldStatus : "",
 				newStatus: currentStatus.status ? currentStatus.status : "",

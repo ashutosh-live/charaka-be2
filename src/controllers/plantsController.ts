@@ -4501,9 +4501,10 @@ class PlantsController {
         })
 
     }
-         /**
+    
+    /**
      * @swagger
-     * /plants/add-status-to-rework:
+     * /plants/add-status-to-rework/{plantId}:
      *   put:
      *     tags:
      *       - PlantsController
@@ -4539,7 +4540,7 @@ class PlantsController {
                             return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                         } else {
                             let userId = request.headers.userId || 0;
-                            plantsModel.reworkStatus(parseInt(request.body.plantId), userId, request,function (error: boolean, code: any, data:any) {
+                            plantsModel.reworkStatus(parseInt(request.params.plantId), userId, request,function (error: boolean, code: any, data:any) {
     
                                 if (!error) {
                                     return apiResponse.successResponseWithData(response,code,data);

@@ -3120,12 +3120,12 @@ class PlantsController {
     }
 
 
-             /**
+    /**
      * @swagger
-     * /additives/add-status-to-rework:
+     * /additives/add-status-to-rework/{additiveId}:
      *   put:
      *     tags:
-     *       - additivesController
+     *       - AdditivesController
      *     description:
      *       Add status to rework
      *     produces:
@@ -3158,12 +3158,12 @@ class PlantsController {
                                 return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                             } else {
                                 let userId = request.headers.userId || 0;
-                                additivesModel.reworkStatusAdditive(parseInt(request.body.additiveId), userId, request,function (error: boolean, code: any,data: any) {
+                                additivesModel.reworkStatusAdditive(parseInt(request.params.additiveId), userId, request,function (error: boolean, code: any,data: any) {
         
                                     if (!error) {
                                         return apiResponse.successResponseWithData(response,code,data);
                                     }
-                                    return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                                    return apiResponse.unauthorizedResponse(response, "GEN0007");
                                 })
         
         

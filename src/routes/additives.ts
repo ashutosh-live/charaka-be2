@@ -87,7 +87,7 @@ class Additives {
         // // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
 
         this.router.get("/list-paginate", this.additivesController.getAdditivesListWithPagination());
-        this.router.put("/add-status-to-rework",this.additivesController.reworkStatus());
+        this.router.put("/add-status-to-rework/:additiveId",this.additivesController.reworkStatus());
 
         return this.router;
     }

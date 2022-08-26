@@ -1784,14 +1784,14 @@ class Plants {
 
 					tempData.taskAssigner = {
 						value: activityLog.taskAssigner && activityLog.taskAssigner != "" ? activityLog.taskAssigner : null,
-						label: activityLog.taskAssigner && activityLog.taskAssigner != "" ? userObj[activityLog.taskAssigner].name:null,
+						label: activityLog.taskAssigner && activityLog.taskAssigner != "" && userObj[activityLog.taskAssigner] ? userObj[activityLog.taskAssigner].name:null,
 						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null,
 						avatar: activityLog.taskAssigner && activityLog.taskAssigner != "" && userObj[activityLog.taskAssigner] ? userObj[activityLog.taskAssigner].avatar:null,
 					}
 
 					tempData.taskAssignedTo = {
 						value: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? activityLog.taskAssignedTo : null,
-						label: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? userObj[activityLog.taskAssignedTo].name:null,
+						label: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" && userObj[activityLog.taskAssignedTo] ? userObj[activityLog.taskAssignedTo].name:null,
 						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null,
 						avatar: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" && userObj[activityLog.taskAssignedTo] ? userObj[activityLog.taskAssignedTo].avatar:null,
 					}
@@ -4760,7 +4760,7 @@ class Plants {
 				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = tempObjData;
 				}
-				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants'][element.status]++;
+				(objData[moment(element.reportingDate).format("DD-MM-YYYY")] && objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId] && objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']) ?  objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants'][element.status]++ : null;
 			});			
 			
 			return callback(false, objData);
@@ -4791,18 +4791,20 @@ class Plants {
 					attributes: [],
 					required: false
 				}],
-				where: { "id": plantId }
+				where: { "id": plantId, '$plants_task.status$':1 }
 			});
 
 			if (currentStatus === null) {
 				return callback(error, "PLANT0007", null);
 			}
-			if (currentStatus === 9) {
-				return callback(error, "PLANT0007", null);
-			}
 
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 			let oldStatus = currentStatus.status;
+
+			if (currentStatus.status == 9) {
+				return callback(error, "PLANT0058", null);
+			}
+			
 			currentStatus.status = 9;
 
 			await this.plants.update({ status: currentStatus.status, updated_by: userId }, {
@@ -4817,38 +4819,38 @@ class Plants {
 			});
 
 
-			let plantActivity = await this.plantsActivityLog.findAll({
+			let plantActivity = await this.plantsActivityLog.findOne({
+				attributes: [
+					[Sequelize.literal("activity_log->>'$.taskAssignedTo'"), "userId"]
+				],
 				where: {
 					plant_id: plantId,
 					[Op.and]: [
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: null }),
-						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: userId }),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: currentStatus.assignedTo }),
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: '' })
 					]
 				},
-				attributes: [
-					[Sequelize.literal("activity_log->>'$.taskAssignedTo'"), "userId"]
-				],
 				order: [
 					["created_at", "DESC"]
 				],
 				limit: 1
 			})
+
+			plantActivity = JSON.parse(JSON.stringify(plantActivity));
+
 			await this.plantsTasks.update({
-				assigned_to: plantActivity[0].dataValues.userId, updated_by: userId
+				assigned_to: plantActivity.userId, updated_by: userId
 			},
-				{ where: { plant_id: plantId } },
+				{ where: { plant_id: plantId, status:1 } },
 			);
 
-			let assignedTo = await this.plantsTasks.findOne({
-				where: { plant_id: plantId },
-			});
 	     // -------------------------------------------------------------
 
 			let activityLog: { [key: string]: any } = {
 				apiCall: "Plant Detail Page",
 				taskAssigner: currentStatus.assigner ? currentStatus.assigner : "",
-				taskAssignedTo: assignedTo.assigned_to ? assignedTo.assigned_to : "",
+				taskAssignedTo: plantActivity.userId ? plantActivity.userId : "",
 				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
 				oldStatus: oldStatus ? oldStatus : "",
 				newStatus: currentStatus.status ? currentStatus.status : "",
@@ -4871,7 +4873,8 @@ class Plants {
 			return callback(error, "PLANT0056", { currentStatus :currentStatus.status });
 
 		} catch (error) {
-
+			console.log(error);
+			
 			return callback(true, error, null)
 		}
 	}	

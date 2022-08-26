@@ -444,7 +444,10 @@ const responseCode = {
         code: 'PLANT0057',
         msg: 'Plant status is already reassigned'
     },
-
+    'PLANT0058': {
+        code: 'PLANT0058',
+        msg: 'Plant status is already reassigned'
+    },
 
     'ADTIVE0001': {
         code: 'ADTIVE0001',
