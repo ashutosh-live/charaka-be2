@@ -127,10 +127,10 @@ class RoleModel{
 		let rolesNameArr =[];
 		roleIdList.forEach(element => {
 			rolesArr.push(element.role_id);
-			rolesNameArr.push(element.role_name);
+			rolesNameArr.push(element.role_name.toLowerCase());
 		});
 
-		return callback({roleIdList,rolesNameArr})
+		return callback({rolesArr,rolesNameArr})
 	}
 
 

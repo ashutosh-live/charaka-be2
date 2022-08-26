@@ -400,10 +400,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let userId = request.headers.userId || 0;
-                        additivesModel.updateAdditiveStatus(parseInt(request.params.additiveId), userId, request,function (error: boolean, code: any) {
+                        additivesModel.updateAdditiveStatus(parseInt(request.params.additiveId), userId, request,function (error: boolean, code: any, data) {
 
                             if (!error) {
-                                return apiResponse.successResponse(response,code);
+                                return apiResponse.successResponseWithData(response,code,data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "GEN0007");
@@ -3118,6 +3118,63 @@ class PlantsController {
             }
         ]
     }
+
+
+    /**
+     * @swagger
+     * /additives/add-status-to-rework/{additiveId}:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Add status to rework
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant reassigned Successfully
+     * 
+     */
+
+              public reworkStatus(): any {
+                return [
+                    authenticateJWT,
+                    async (request: Request, response: Response) => {
+                        try {
+                            // Extract the validation errors from a request.
+                            const errors = validationResult(request);
+                            if (!errors.isEmpty()) {
+                                // Display sanitized values/errors messages.
+                                return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                            } else {
+                                let userId = request.headers.userId || 0;
+                                additivesModel.reworkStatusAdditive(parseInt(request.params.additiveId), userId, request,function (error: boolean, code: any,data: any) {
+        
+                                    if (!error) {
+                                        return apiResponse.successResponseWithData(response,code,data);
+                                    }
+                                    return apiResponse.unauthorizedResponse(response, "GEN0007");
+                                })
+        
+        
+                            }
+                        } catch (error) {
+                            //throw error in json response with status 500.
+                            return apiResponse.ErrorResponse(response, "GEN0004");
+                        }
+                    }
+                ]
+            }
 }
 
 export default PlantsController;

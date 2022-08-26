@@ -253,10 +253,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let userId = request.headers.userId || 0;
-                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId), userId, request,function (error: boolean, code: any) {
+                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId), userId, request,function (error: boolean, code: any,data) {
 
                             if (!error) {
-                                return apiResponse.successResponse(response,code);
+                                return apiResponse.successResponseWithData(response,code,data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -3964,6 +3964,8 @@ class PlantsController {
      *               type: number
      *             plantForm:
      *               type: number
+     *             plantSubPart:
+     *               type: number
      *             preparation:
      *               type: string
      *       - name: token
@@ -3993,6 +3995,7 @@ class PlantsController {
                             plantId: request.body.plantId ? request.body.plantId : null,
                             plantPartId: request.body.plantPart ? request.body.plantPart : null,
                             formId: request.body.plantForm,
+                            plantSubPartId: request.body.plantSubPart || 0,
                             preparation: request.body.preparation,
                             status: 1,
                             createdBy: request.headers.userId
@@ -4285,6 +4288,8 @@ class PlantsController {
      *               type: number
      *             plantForm:
      *               type: number
+     *             plantSubPart:
+     *               type: number
      *             preparation:
      *               type: string
      *       - name: token
@@ -4313,6 +4318,7 @@ class PlantsController {
                         let plantData = {
                             plantPartId: request.body.plantPart !== null ? request.body.plantPart : null,
                             formId: request.body.plantForm !== null ? request.body.plantForm : null,
+                            plantSubPartId: request.body.plantSubPart !== null ? request.body.plantSubPart : null,
                             preparation: request.body.preparation !== null ? request.body.preparation : null,
                             updatedBy: request.headers.userId
                         };
@@ -4501,6 +4507,62 @@ class PlantsController {
         })
 
     }
+    
+    /**
+     * @swagger
+     * /plants/add-status-to-rework/{plantId}:
+     *   put:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add status to rework
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant updated Successfully
+     * 
+     */
+
+          public reworkStatus(): any {
+            return [
+                authenticateJWT,
+                async (request: Request, response: Response) => {
+                    try {
+                        // Extract the validation errors from a request.
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            let userId = request.headers.userId || 0;
+                            plantsModel.reworkStatus(parseInt(request.params.plantId), userId, request,function (error: boolean, code: any, data:any) {
+    
+                                if (!error) {
+                                    return apiResponse.successResponseWithData(response,code,data);
+                                }
+                                return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                            })
+    
+    
+                        }
+                    } catch (error) {
+                        //throw error in json response with status 500.
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
 
 }
 

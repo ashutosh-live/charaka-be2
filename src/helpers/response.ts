@@ -436,8 +436,18 @@ const responseCode = {
         code: 'PLANT0055',
         msg: 'Invalid plant functionality id'
     },
-
-
+    'PLANT0056': {
+        code: 'PLANT0056',
+        msg: 'Plant reassigned successfully'
+    },
+    'PLANT0057': {
+        code: 'PLANT0057',
+        msg: 'Plant status is already reassigned'
+    },
+    'PLANT0058': {
+        code: 'PLANT0058',
+        msg: 'Plant status is already reassigned'
+    },
 
     'ADTIVE0001': {
         code: 'ADTIVE0001',
@@ -626,6 +636,14 @@ const responseCode = {
     'ADTIVE0047': {
         code: 'ADTIVE0047',
         msg: 'Additives synonym already exist.'
+    },
+    'ADTIVE0048': {
+        code: 'ADTIVE0048',
+        msg: 'Additive reassigned successfully.'
+    },
+    'ADTIVE0049': {
+        code: 'ADTIVE0049',
+        msg: 'Additive status is already reassigned.'
     },
 
 
