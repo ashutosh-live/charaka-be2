@@ -31,10 +31,12 @@ class Plants {
 	private functionalities;
 	private source;
 	private forms;
+	private subParts;
 	private plantsExtraction;
 	private plantsPartsForms;
 	private usersRoles;
 	private plantsActivityLog;
+	private plantsPartsSubParts;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -400,6 +402,38 @@ class Plants {
 			timestamps: false
 		});
 
+		this.subParts = db.define("plants_sub_parts", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+
 		this.plantsExtraction = db.define("plants_extraction", {
 			id: {
 				type: DataTypes.INTEGER,
@@ -412,6 +446,10 @@ class Plants {
 				allowNull: false,
 			},
 			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			plant_sub_part_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
@@ -1097,6 +1135,47 @@ class Plants {
 			form_id: {
 				type: DataTypes.INTEGER,
 			},
+			plant_sub_part_id: {
+				type: DataTypes.INTEGER,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+
+
+		this.plantsPartsSubParts = db.define("plants_parts_subparts", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			plant_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			plant_sub_part_id: {
+				type: DataTypes.INTEGER,
+			},
 			status: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
@@ -1253,11 +1332,21 @@ class Plants {
 		this.plantsExtraction.hasOne(this.forms, { as: 'forms', foreignKey: 'id', sourceKey: 'form_id' });
 		this.forms.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'form_id', targetKey: 'form_id' });
 
+		this.plantsExtraction.hasOne(this.subParts, { as: 'subParts', foreignKey: 'id', sourceKey: 'plant_sub_part_id' });
+		this.subParts.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'plant_sub_part_id', targetKey: 'plant_sub_part_id' });
+
+
 		this.plantsPartsForms.hasOne(this.forms, { as: 'forms', foreignKey: 'id', sourceKey: 'form_id' });
 		this.forms.belongsTo(this.plantsExtraction, { as: 'plantsPartsForms', foreignKey: 'form_id', targetKey: 'form_id' });
 
 		this.plantsPartsForms.hasOne(this.plantsParts, { as: 'plantsParts', foreignKey: 'id', sourceKey: 'plant_part_id' });
 		this.plantsParts.belongsTo(this.plantsExtraction, { as: 'plantsPartsForms', foreignKey: 'plant_part_id', targetKey: 'plant_part_id' });
+
+		this.plantsPartsSubParts.hasOne(this.subParts, { as: 'subParts', foreignKey: 'id', sourceKey: 'plant_sub_part_id' });
+		this.subParts.belongsTo(this.plantsExtraction, { as: 'plantsPartsSubParts', foreignKey: 'plant_sub_part_id', targetKey: 'plant_sub_part_id' });
+
+		this.plantsPartsSubParts.hasOne(this.plantsParts, { as: 'plantsParts', foreignKey: 'id', sourceKey: 'plant_part_id' });
+		this.plantsParts.belongsTo(this.plantsExtraction, { as: 'plantsPartsSubParts', foreignKey: 'plant_part_id', targetKey: 'plant_part_id' });
 
 
 		this.plants.hasOne(this.researchStages, { as: 'researchStages', foreignKey: 'id', sourceKey: 'status' });
@@ -4205,6 +4294,7 @@ class Plants {
 				plant_id: plantSet.plantId,
 				plant_part_id: plantSet.plantPartId,
 				form_id: plantSet.formId,
+				plant_sub_part_id: plantSet.plantSubPartId,
 				preparation: plantSet.preparation,
 				status: plantSet.status,
 				created_by: plantSet.createdBy
@@ -4359,16 +4449,23 @@ class Plants {
 					['plant_id', "plantId"],
 					['plant_part_id', "plantPartId"],
 					['form_id', "formId"],
+					['plant_sub_part_id','plantSubPartId'],
 					['preparation', "preparation"],
 					['status', "status"],
 					[Sequelize.col("forms.name"), "formName"],
+					[Sequelize.col("subParts.name"), "subPartName"],
 					[Sequelize.col("plantsParts.name"), "plantPartName"]
 				],
 				include: [{
 					model: this.forms,
 					as: "forms",
 					attributes: [],
-					required: true
+					required: false
+				},{
+					model: this.subParts,
+					as: "subParts",
+					attributes: [],
+					required: false
 				}, {
 					model: this.plantsParts,
 					as: "plantsParts",
@@ -4406,16 +4503,23 @@ class Plants {
 					['plant_id', "plantId"],
 					['plant_part_id', "plantPartId"],
 					['form_id', "formId"],
+					['plant_sub_part_id','plantSubPartId'],
 					['preparation', "preparation"],
 					['status', "status"],
 					[Sequelize.col("forms.name"), "formName"],
+					[Sequelize.col("subParts.name"), "subPartName"],
 					[Sequelize.col("plantsParts.name"), "plantPartName"]
 				],
 				include: [{
 					model: this.forms,
 					as: "forms",
 					attributes: [],
-					required: true
+					required: false
+				},{
+					model: this.subParts,
+					as: "subParts",
+					attributes: [],
+					required: false
 				}, {
 					model: this.plantsParts,
 					as: "plantsParts",
@@ -4431,7 +4535,6 @@ class Plants {
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
-
 			let dataSet: { [k: string]: any } = {};
 			dataSet.page = page;
 			dataSet.totalResultCount = await this.plantsExtraction.count({
@@ -4625,7 +4728,44 @@ class Plants {
 
 			plantData = JSON.parse(JSON.stringify(plantData));
 
+			let plantDataSubPart = await this.plantsPartsSubParts.findAll({
+				attributes: [
+					["plant_part_id", "plantPartId"],
+					['plant_sub_part_id', "plantSubPartId"],
+					[Sequelize.col("plantsParts.name"), "plantPartName"],
+					[Sequelize.col("subParts.name"), "subPartsName"],
+				],
+				include: [{
+					model: this.plantsParts,
+					as: "plantsParts",
+					attributes: [],
+					required: true
+				}, {
+					model: this.subParts,
+					as: "subParts",
+					attributes: [],
+					required: true
+				}],
+				where: {
+					'$plantsParts.status$': 1
+				}
+			});
+			plantDataSubPart = JSON.parse(JSON.stringify(plantDataSubPart));
+
+			let plantDataPart = await this.plantsParts.findAll({
+				attributes: [
+					"id",
+					"name"
+				],
+				where: {
+					status: 1
+				}
+			});
+
+			plantDataPart = JSON.parse(JSON.stringify(plantDataPart));
+
 			let dataSet: { [key: string]: any } = {};
+			let dataSetSubPart: { [key: string]: any } = {};
 			let partSet = [];
 			let responseSet = [];
 
@@ -4633,10 +4773,7 @@ class Plants {
 				plantData.forEach(data => {
 					if (!dataSet.hasOwnProperty(data.plantPartId)) {
 						dataSet[data.plantPartId] = [];
-						partSet.push({
-							value: data.plantPartId,
-							label: data.plantPartName
-						});
+						
 					}
 					dataSet[data.plantPartId].push({
 						value: data.formId,
@@ -4644,11 +4781,34 @@ class Plants {
 					});
 				})
 
+			}
+
+			if(Object.keys(plantDataSubPart).length){
+				plantDataSubPart.forEach(data => {
+					if (!dataSetSubPart.hasOwnProperty(data.plantPartId)) {
+						dataSetSubPart[data.plantPartId] = [];
+					}
+					dataSetSubPart[data.plantPartId].push({
+						value: data.plantSubPartId,
+						label: data.subPartsName
+					});
+				})
+			}
+
+			if(Object.keys(plantDataPart).length){
+				plantDataPart.forEach(data => {
+					partSet.push({
+						value: data.id,
+						label: data.name
+					});
+				})
+
 				partSet.forEach(data => {
 					responseSet.push({
 						value: data.value,
 						label: data.label,
-						forms: dataSet[data.value] || []
+						forms: dataSet[data.value] || [],
+						subPart: dataSetSubPart[data.value] || []
 					});
 				})
 			}
@@ -4676,6 +4836,10 @@ class Plants {
 
 			if (plantSet.formId !== null) {
 				dbSet.form_id = plantSet.formId;
+			}
+
+			if (plantSet.plantSubPartId !== null) {
+				dbSet.plant_sub_part_id = plantSet.plantSubPartId;
 			}
 
 			if (plantSet.preparation !== null) {

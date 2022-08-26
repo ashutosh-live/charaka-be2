@@ -3964,6 +3964,8 @@ class PlantsController {
      *               type: number
      *             plantForm:
      *               type: number
+     *             plantSubPart:
+     *               type: number
      *             preparation:
      *               type: string
      *       - name: token
@@ -3993,6 +3995,7 @@ class PlantsController {
                             plantId: request.body.plantId ? request.body.plantId : null,
                             plantPartId: request.body.plantPart ? request.body.plantPart : null,
                             formId: request.body.plantForm,
+                            plantSubPartId: request.body.plantSubPart || 0,
                             preparation: request.body.preparation,
                             status: 1,
                             createdBy: request.headers.userId
@@ -4285,6 +4288,8 @@ class PlantsController {
      *               type: number
      *             plantForm:
      *               type: number
+     *             plantSubPart:
+     *               type: number
      *             preparation:
      *               type: string
      *       - name: token
@@ -4313,6 +4318,7 @@ class PlantsController {
                         let plantData = {
                             plantPartId: request.body.plantPart !== null ? request.body.plantPart : null,
                             formId: request.body.plantForm !== null ? request.body.plantForm : null,
+                            plantSubPartId: request.body.plantSubPart !== null ? request.body.plantSubPart : null,
                             preparation: request.body.preparation !== null ? request.body.preparation : null,
                             updatedBy: request.headers.userId
                         };

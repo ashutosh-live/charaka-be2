@@ -30,6 +30,7 @@ interface addPlantExtraction{
     plantId: number|string,
     plantPartId: number|string,
     formId: number|string,
+    plantSubPartId:number|string,
     preparation: number|string,
     status: number,
     createdBy: number|any
@@ -38,6 +39,7 @@ interface addPlantExtraction{
 interface updatePlantExtraction{
     plantPartId?: number|string,
     formId?: number|string,
+    plantSubPartId?: number|string,
     preparation?: number|string,
     status?: number,
     updatedBy: number|any
