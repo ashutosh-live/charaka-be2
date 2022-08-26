@@ -4808,7 +4808,7 @@ class Plants {
 						value: data.value,
 						label: data.label,
 						forms: dataSet[data.value] || [],
-						subPart: dataSetSubPart[data.value] || []
+						subParts: dataSetSubPart[data.value] || []
 					});
 				})
 			}
