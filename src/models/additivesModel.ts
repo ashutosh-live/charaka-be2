@@ -1349,7 +1349,7 @@ class Additives {
 			
 			await this.additivesActivityLog.create(logSet);
 
-			return callback(error, "ADTIVE0043");
+			return callback(error, "ADTIVE0043",{currentStatus: currentStatus.status});
 
 		} catch (error) {
 			console.log(error);

@@ -1546,7 +1546,7 @@ class Plants {
 			
 			await this.plantsActivityLog.create(logSet);
 
-			return callback(error, "PLANT0052");
+			return callback(error, "PLANT0052", {currentStatus: currentStatus.status});
 
 		} catch (error) {
 			console.log(error);
@@ -4556,6 +4556,10 @@ class Plants {
 						label: data.formName
 					}
 
+					tempData.plantSubPart = {
+						value: data.plantSubPartId,
+						label: data.subPartName
+					}
 
 					tempData.preparation = {
 						label: data.preparation
@@ -4591,9 +4595,11 @@ class Plants {
 					['plant_id', "plantId"],
 					['plant_part_id', "plantPartId"],
 					['form_id', "formId"],
+					['plant_sub_part_id','plantSubPartId'],
 					['preparation', "preparation"],
 					['status', "status"],
 					[Sequelize.col("forms.name"), "formName"],
+					[Sequelize.col("subParts.name"), "subPartName"],
 					[Sequelize.col("plantsParts.name"), "plantPartName"]
 				],
 				include: [{
@@ -4601,6 +4607,11 @@ class Plants {
 					as: "forms",
 					attributes: [],
 					required: true
+				},{
+					model: this.subParts,
+					as: "subParts",
+					attributes: [],
+					required: false
 				}, {
 					model: this.plantsParts,
 					as: "plantsParts",
@@ -4638,6 +4649,10 @@ class Plants {
 						label: data.formName
 					}
 
+					tempData.plantSubPart = {
+						value: data.plantSubPartId,
+						label: data.subPartName
+					}
 
 					tempData.preparation = {
 						label: data.preparation

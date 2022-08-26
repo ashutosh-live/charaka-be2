@@ -253,10 +253,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let userId = request.headers.userId || 0;
-                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId), userId, request,function (error: boolean, code: any) {
+                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId), userId, request,function (error: boolean, code: any,data) {
 
                             if (!error) {
-                                return apiResponse.successResponse(response,code);
+                                return apiResponse.successResponseWithData(response,code,data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
