@@ -3425,7 +3425,8 @@ class Additives {
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "userName"]
 				],
 				where:{
-					status:1
+					status:1,
+					id: [6, 11, 8]
 				}
 			});
 			userList = JSON.parse(JSON.stringify(userList));
@@ -3462,7 +3463,8 @@ class Additives {
 					[Op.or]:[
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
-					]
+					],
+					userId: [6, 11, 8]
 				}
 			});
 
