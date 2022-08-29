@@ -4618,6 +4618,7 @@ class PlantsController {
                                         var jsonData: {[key: string]: any} = {};
                                         var bulkDataList = [];
                                         var wb = xlsx.readFile(file.path, { raw: true });
+                                        let userId = request.headers.userId;
                                         rimraf(file.destination, function () { }); //delete uploaded file affter reading data
                                         if (wb && wb.SheetNames && wb.SheetNames[0] && wb.Sheets[wb.SheetNames[0]]) {
                                             var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
@@ -4655,18 +4656,16 @@ class PlantsController {
                                                             return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019",null,2,data);
                                                         }
 
-                                                        plantsModel.savePlantBulkuploadData(dataList.plantList,function (error: boolean, data: any, code: string) {
-
+                                                        plantsModel.savePlantBulkuploadData(dataList.plantList,userId,function (error: boolean, data: any, code: string,stage:number) {
+                                                            
                                                             if (error) {
                                                                 let responseData = {
                                                                     plantList: dataList.plantList,
-                                                                    data: validation.data,
-                                                                    field: validation.fields,
-                                                                    suggestedFieldErrors:"",
-                                                                    houseCanaryFieldValues:""
+                                                                    data: data.data,
+                                                                    field: data.fields
                                                                 }
     
-                                                                return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019",null,2,responseData);
+                                                                return apiResponse.ErrorResponseWithMsgStage(response, code,null,stage,responseData);
                                                             }
                                 
                                                             return apiResponse.successResponseWithData(response, code, data);

@@ -5058,42 +5058,79 @@ class Plants {
 		}
 	}	
 
-	public async savePlantBulkuploadData(plantSet: AddPlant, callback: Function): Promise<any> {
+	public async savePlantBulkuploadData(bulkDataList: AddPlant, userId,callback: Function): Promise<any> {
 		try {
 			let error = true;
 
+			let data: {[key:string]: any} = {};
+			let fields: {[key:string]: any} = {};
+			let dbSet = [];
+			
+			for(let index in bulkDataList) {
+				
+				let validationObj: {[key:string]: any} = {}
+				let fieldSet = [];
+				
+				let commonNameSet = await this.plants.findOne({
+					attributes:['id'],
+					where: {name: bulkDataList[index].commonName}
+				});
 
-			let dbSet = {
-				name: plantSet.commonName,
-				scientific_name: plantSet.scientificName,
-				species: plantSet.species,
-				genus: plantSet.genus,
-				family: plantSet.family,
-				edible_rating: plantSet.edibleRating,
-				remarks: plantSet.remarks,
-				edible_parts: plantSet.edibleParts,
-				source_database: plantSet.sourceId,
-				status: plantSet.status,
-				created_by: plantSet.createdBy,
-			}
 
-			let plantData = await this.plants.create(dbSet);
+				if(commonNameSet != null){
+					validationObj.columnName = "Comman name already exist.";
+					fieldSet.push('columnName');	
+				}				
 
-			if (plantData.id) {
-				foodCategoryModel.plantMapWithFoodCat({ plantId: plantData.id, foodCategoryId: plantSet.foodCategoryId, createdBy: plantSet.createdBy }, function (err, code) {
+				if(bulkDataList[index].sourceId ){
+					
+					let sourceDatabase = await this.source.findOne({
+						attributes:['id'],
+						where: {id: bulkDataList[index].sourceId}
+					});
 
-					if (!err) {
-						error = false;
+					if(sourceDatabase === null){
+						validationObj.sourceId = "Invalid Source id.";
+						fieldSet.push('sourceId');	
 					}
-					return callback(error, plantData.id);
-				})
-			} else {
-				return callback(error, null)
+				}
+				
+				if(Object.keys(validationObj).length){
+					data[index] = validationObj;
+					fields[index] = fieldSet;
+				}
 
+				let tempSet: {[key:string]: any} = {
+					name: bulkDataList[index].commonName,
+					status: 1,
+					created_by: userId
+				};
+
+
+				bulkDataList[index].scientificName ? tempSet.scientific_name = bulkDataList[index].scientificName : null;
+				bulkDataList[index].family ? tempSet.family = bulkDataList[index].family : null;
+				bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
+				bulkDataList[index].comment ? tempSet.comment = bulkDataList[index].comment : null;
+				bulkDataList[index].edibleParts ? tempSet.edible_rating = bulkDataList[index].edibleParts : null;
+				bulkDataList[index].edibleUse ? tempSet.edible_parts = bulkDataList[index].edibleUse : null;
+				bulkDataList[index].sourceId ? tempSet.source_database = bulkDataList[index].sourceId : null;
+
+				dbSet.push(tempSet);
+			};
+	
+			if(Object.keys(data).length){
+				return callback(error, {data,fields},"GEN0019",3);
 			}
+			
+			let plantData = await this.plants.bulkCreate(dbSet);
+
+			error = false;
+			return callback(error, plantData, "GEN0013", null);
+
 
 		} catch (error) {
-
+			console.log(error);
+			
 			return callback(true, error)
 		}
 	}

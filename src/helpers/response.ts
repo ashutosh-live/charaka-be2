@@ -80,7 +80,7 @@ const responseCode = {
     },
     'GEN0019': {
         code: 'GEN0019',
-        msg: 'Incorrect data format for value'
+        msg: 'Invalid csv data.'
     },
 
 
