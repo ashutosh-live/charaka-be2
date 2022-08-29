@@ -3464,7 +3464,9 @@ class Additives {
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
 					],
-					"users.id":[6, 11, 8],
+					[Op.and]: [
+						Sequelize.where(Sequelize.literal('users.id'), { [Op.in]: [6, 11, 8] }),
+					]
 				}
 			});
 

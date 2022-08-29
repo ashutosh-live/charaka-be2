@@ -4891,7 +4891,7 @@ class Plants {
 				],
 				where:{
 					status:1,
-					id: [6, 11, 8]
+					id: [6, 8, 11]
 				}
 			});
 			userList = JSON.parse(JSON.stringify(userList));
@@ -4929,7 +4929,9 @@ class Plants {
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
 					],
-					"users.id":[6, 11, 8],
+					[Op.and]: [
+						Sequelize.where(Sequelize.literal('users.id'), { [Op.in]: [6, 8, 11] }),
+					]
 				}
 			});
 
