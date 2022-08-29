@@ -91,6 +91,8 @@ class Plants {
 
         this.router.put("/update-properties",this.plantsController.updatePlantProperties());
 
+        this.router.put("/update-sustainability-ayurveda-properties",this.plantsController.updatePlantSusatainAyurveda());
+
 
         this.router.post("/add-functionalities",this.plantsController.addFunctionalities());
         this.router.put("/update-functionalities/:plantFunctionalitiesId",this.plantsController.updatePlantFunctionalities());
@@ -118,6 +120,8 @@ class Plants {
         // this.router.post("/task-feedback",this.plantsController.addTaskFeedback());
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
         this.router.get("/list-paginate", this.plantsController.plantListWithPagination());
+        this.router.put("/add-status-to-rework/:plantId",this.plantsController.reworkStatus());
+
         return this.router;
     }
 }

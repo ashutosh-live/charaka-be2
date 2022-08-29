@@ -16,7 +16,7 @@ class AddPlants {
 
 	public addPlants() {
 		return [
-			body("commonName").isLength({ min: 1, max: 50 }).trim().withMessage("Common name has not empty and non-alphanumeric characters."),
+			body("commonName").isLength({ min: 1, max: 200 }).trim().withMessage("Common name has not empty and non-alphanumeric characters."),
 			body("scientificName").isLength({ min: 1, max: 100 }).trim().withMessage("Scientific name has not empty and non-alphanumeric characters."),
 			body("species").isLength({ min: 1, max: 50 }).trim().withMessage("Species has not empty and non-alphanumeric characters."),
 			body("foodCategoryId").isNumeric().withMessage("Invalid Food Category.").custom((value) => {
@@ -52,7 +52,7 @@ class AddPlants {
 
 	public updatePlants() {
 		return [
-			body("commonName").optional().isLength({ min: 1, max: 50 }).trim().withMessage("Common name should not empty."),
+			body("commonName").optional().isLength({ min: 1, max: 200 }).trim().withMessage("Common name should not empty."),
 			body("sourceId").optional().isNumeric().withMessage("Invalid source Id.").custom((value) => {
 				return new Promise(function (resolve, reject) {
 					plantsModel.sourceIsExist(value, function (error, data) {
@@ -553,6 +553,30 @@ class AddPlants {
 						}
 					});
 				});
+			})
+		]
+	}
+
+	public updatePlantSusatainAyurveda() {
+		return [
+			body("plantId").isNumeric().withMessage("Plant Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+
+					plantsModel.plantIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['PLANT0007'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("propertyType").custom((value) => {
+				let tables = ["sustainability", "ayurveda"];				
+				if (tables.indexOf(value.toLowerCase()) === -1) {
+					return Promise.reject("Invalid property Type");
+				}
+				return Promise.resolve(false);
 			})
 		]
 	}

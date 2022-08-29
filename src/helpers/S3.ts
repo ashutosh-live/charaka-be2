@@ -134,12 +134,16 @@ class S3 {
                     
                     const fileContent = fs.readFileSync(localFolderPath + file);
                     // Setting up S3 upload parameters
-                    let params = {
+                    let params: any = {
                         Bucket: mainThis.bucket,
                         Key: key, // File name you want to save as in S3
-                        Body: fileContent,
-                        // ACL: 'public-read',
+                        Body: fileContent
                     };
+
+                    // if(process.env.APP_ENV == "prod"){
+                    //     params.ACL = 'public-read'
+                    // }
+
 
                     var s3 = new aws.S3();
                     s3.upload(params, function(err, data) {

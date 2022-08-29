@@ -1349,7 +1349,7 @@ class Additives {
 			
 			await this.additivesActivityLog.create(logSet);
 
-			return callback(error, "ADTIVE0043");
+			return callback(error, "ADTIVE0043",{currentStatus: currentStatus.status});
 
 		} catch (error) {
 			console.log(error);
@@ -3415,6 +3415,182 @@ class Additives {
 			return callback(true, null, "GEN0004")
 		}
 	}
+
+	public async getAdditivesReportDailyDataFromLog(objData,callback: Function): Promise<any> {
+		try{
+			
+			let userList = await this.users.findAll({
+				attributes:[
+					"id",
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "userName"]
+				],
+				where:{
+					status:1
+				}
+			});
+			userList = JSON.parse(JSON.stringify(userList));
+
+			let tempObjData = {};
+			userList.forEach(element => {
+				tempObjData[element.id] = {
+					"plants":{
+						4: 0,
+						5: 0,
+						userName:element.userName,	
+					},
+					"additives":{
+						4: 0,
+						5: 0,
+						userName:element.userName,	
+					}
+				}
+			});
+
+			let additivesData = await this.additivesActivityLog.findAll({
+				attributes: [
+					["created_at", "reportingDate"],
+					[Sequelize.col("users.id"), "userId"],
+					[Sequelize.literal("activity_log->>'$.newStatus'"), "status"]
+				],
+				include: [{
+					model: this.users,
+					as: "users",
+					attributes: [],
+					required: true
+				}],
+				where: {
+					[Op.or]:[
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
+					]
+				}
+			});
+
+			additivesData = JSON.parse(JSON.stringify(additivesData));
+			// console.log("plantData",plantData);
+
+			additivesData.forEach(element => {
+				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = tempObjData;
+				}				
+				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId] && objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'] ? objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'][element.status]++ : null;
+			});				
+			
+			return callback(false, objData);
+		}catch(error){
+			console.log(error);
+			
+			return callback(true, error);
+		}
+	}
+
+
+	public async reworkStatusAdditive(additiveId: number, userId, request: Request, callback: Function): Promise<any> {
+		try {
+
+			let error = false;
+
+			let currentStatus = await this.additives.findOne({
+				attributes: [
+					"comments",
+					"status",
+					[Sequelize.col('additives_task.assigned_to'), 'assignedTo'],
+					[Sequelize.col('additives_task.assigned_at'), 'assignedAt'],
+					[Sequelize.col('additives_task.due_date'), 'dueDate'],
+					[Sequelize.col('additives_task.updated_by'), 'assigner'],
+				],
+				include: [{
+					model: this.additivesTasks,
+					as: 'additives_task',
+					attributes: [],
+					required: false
+				}],
+				where: { "id": additiveId, '$additives_task.status$': 1 }
+			});
+
+			if (currentStatus === null) {
+				return callback(error, "ADTIVE0007", null);
+			}
+
+			currentStatus = JSON.parse(JSON.stringify(currentStatus));
+			let oldStatus = currentStatus.status;
+
+			if (currentStatus.status === 9) {
+				return callback(error, "ADTIVE0049", null);
+			}
+
+			currentStatus.status = 9;
+
+			await this.additives.update({ status: currentStatus.status, updated_by: userId }, {
+				where: {
+					id: additiveId
+				}
+			});
+			await this.additivesTasks.update({ research_stage_id: currentStatus.status, updated_by: userId }, {
+				where: {
+					additive_id: additiveId, status:1
+				}
+			});
+
+
+			let additiveActivity = await this.additivesActivityLog.findOne({
+				attributes: [
+					[Sequelize.literal("activity_log->>'$.taskAssignedTo'"), "userId"]
+				],
+				where: {
+					additive_id: additiveId,
+					[Op.and]: [
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: null }),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: currentStatus.assignedTo }),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.taskAssignedTo\')'), { [Op.ne]: '' })
+					]
+				},
+				order: [
+					["created_at", "DESC"]
+				],
+				limit: 1
+			})
+
+			additiveActivity = JSON.parse(JSON.stringify(additiveActivity));
+
+			await this.additivesTasks.update({
+				assigned_to: additiveActivity.userId, updated_by: userId
+			},
+				{ where: { additive_id: additiveId , status:1} },
+			);
+
+	     // -------------------------------------------------------------
+
+			let activityLog: { [key: string]: any } = {
+				apiCall: "Additive Detail Page",
+				taskAssigner: currentStatus.assigner ? currentStatus.assigner : "",
+				taskAssignedTo: additiveActivity.userId ? additiveActivity.userId : "",
+				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
+				oldStatus: oldStatus ? oldStatus : "",
+				newStatus: currentStatus.status ? currentStatus.status : "",
+				taskComment: currentStatus.comments ? currentStatus.comments : "",
+				dueDate: currentStatus.dueDate ? currentStatus.dueDate : "",
+				createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+				createdBy: request.headers.userId || 0
+			};
+			let logSet = {
+				additive_id: additiveId,
+				user_id: request.headers.userId || 0,
+				activity_log: activityLog,
+				ip: request.headers['x-forwarded-for'] || request.connection.remoteAddress,
+				user_agent: request.headers['user-agent'].replace(/\//g, " "),
+				header_request: request.headers
+			};
+
+			await this.additivesActivityLog.create(logSet);
+
+			return callback(error, "ADTIVE0048", {currentStatus: currentStatus.status});
+
+		} catch (error) {
+
+			return callback(true, error)
+		}
+	}	
 }
 
 export default new Additives();

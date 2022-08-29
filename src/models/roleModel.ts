@@ -1,4 +1,4 @@
-import { DataTypes } from 'sequelize';
+import { DataTypes, Op,Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import {UserMapWithRole} from '../interface/auth';
 
@@ -75,6 +75,9 @@ class RoleModel{
 		}, {
 			timestamps: false
 		});
+
+		this.users_roles.hasOne(this.roles, { as: 'roles', foreignKey: 'id', sourceKey: "role_id"  });
+
 	}
 
 	public async userMapWithRole(data: UserMapWithRole, callback: Function) : Promise<any>{
@@ -104,6 +107,33 @@ class RoleModel{
 		}
 	}
 
+	public async findRoleNameId(user_id:number, callback: Function): Promise<any>{		
+		let roleIdList = await this.users_roles.findAll({
+			attributes:[
+				'role_id',
+				[Sequelize.col('roles.name'), 'role_name'],
+			],
+			include: [{
+				model: this.roles,
+				as:"roles",
+				attributes:[],
+				required:false
+			}],
+			where: {user_id: user_id} ,
+		});
+
+		roleIdList = JSON.parse(JSON.stringify(roleIdList));
+		let rolesArr =[];
+		let rolesNameArr =[];
+		roleIdList.forEach(element => {
+			rolesArr.push(element.role_id);
+			rolesNameArr.push(element.role_name.toLowerCase());
+		});
+
+		return callback({rolesArr,rolesNameArr})
+	}
+
+
 	public async findRoleId(user_id:number, callback: Function): Promise<any>{
 		let roleIdList = await this.users_roles.findAll({where: {user_id: user_id} ,attributes:['role_id']});
 		roleIdList = JSON.parse(JSON.stringify(roleIdList));
@@ -113,6 +143,7 @@ class RoleModel{
 		});
 		return callback(rolesArr)
 	}
+
 
 
 }
