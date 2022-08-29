@@ -4490,6 +4490,7 @@ class PlantsController {
 
                 mailer.sendWithAttachment(process.env.EMAIL_ADDRESS, listOfEmailId, subject, body, fileName, path, (err, result) => {
                     if (err) {
+                        console.log(err);
                         console.log("Something went wrong:-Daily Report cron")
                         
                     } else{
