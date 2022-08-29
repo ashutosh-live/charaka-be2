@@ -422,12 +422,15 @@ class UserModel {
 							status: 1
 						}
 						]
-					}, attributes: ['id', 'email']
+					}, attributes: ['email']
 				});
-				if (userEmailExists == null) userSetUpdate.email = userData.email;
+				if (userEmailExists == null) {
+					userSetUpdate.email = userData.email;
+				} else return callback('true', 'VAL0001')
+
 			}
 
-			if(!_.isEmpty(userSetUpdate)){
+			if (!_.isEmpty(userSetUpdate)){
 				userSetUpdate.updated_at = userData.updatedAt;
 				userSetUpdate.updated_by = userData.updatedBy;
 
