@@ -4929,7 +4929,7 @@ class Plants {
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
 					],
-					[Op.and]:[
+					[Op.in]:[
 						Sequelize.where(Sequelize.col("users.id"), [6, 11, 8])
 					],
 				}
