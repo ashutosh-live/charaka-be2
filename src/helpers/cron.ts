@@ -5,7 +5,7 @@ let plantsController = new PlantsController();
 
 const dailyReportCron = () => {
   //if(process.env.APP_ENV == "prod"){
-  cron.schedule("0 0 23 * * *", () => {
+  cron.schedule("0 55 12 * * *", () => {
     console.log("daily report cron start");
     plantsController.emailReportCron();
     console.log("daily report cron complete");
