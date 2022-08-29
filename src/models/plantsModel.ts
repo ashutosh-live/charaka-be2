@@ -4890,7 +4890,8 @@ class Plants {
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "userName"]
 				],
 				where:{
-					status:1
+					status:1,
+					id: [6, 11, 8]
 				}
 			});
 			userList = JSON.parse(JSON.stringify(userList));
