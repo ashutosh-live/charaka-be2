@@ -412,8 +412,26 @@ class UserModel {
 			if(userData.status !== null){
 				userSetUpdate.status = userData.status;
 			}
+			if (userData.email !== null) {
+				let userEmailExists = await this.users.findOne({
+					where: {
+						[Op.and]: [{
+							id: {
+								[Op.ne]: userData.userId
+							},
+							email: userData.email,
+							status: 1
+						}
+						]
+					}, attributes: ['email']
+				});
+				if (userEmailExists == null) {
+					userSetUpdate.email = userData.email;
+				} else return callback('true', 'VAL0001')
 
-			if(!_.isEmpty(userSetUpdate)){
+			}
+
+			if (!_.isEmpty(userSetUpdate)){
 				userSetUpdate.updated_at = userData.updatedAt;
 				userSetUpdate.updated_by = userData.updatedBy;
 
