@@ -122,13 +122,13 @@ class BulkUpload {
             /* propertyDetail Object*/
             plantDetail.commonName = (obj['Common Name'] || obj['Common Name'] === null) ? obj['Common Name'] : missingFields.push('Common Name');
             plantDetail.scientificName = (obj['Scientific Name'] || obj['Scientific Name'] === null) ? obj['Scientific Name'] : null;
-            plantDetail.family = (obj['family'] || obj['family'] === null) ? obj['family'] : null;
-            plantDetail.remarks = (obj['remarks'] || obj['remarks'] === null) ? obj['remarks'] : null;
-            plantDetail.comment = (obj['comment'] || obj['comment'] === null) ? obj['comment'] : null;
+            plantDetail.family = (obj['Family'] || obj['Family'] === null) ? obj['Family'] : null;
+            plantDetail.remarks = (obj['Remarks'] || obj['Remarks'] === null) ? obj['Remarks'] : null;
+            plantDetail.comment = (obj['Comment'] || obj['Comment'] === null) ? obj['Comment'] : null;
             plantDetail.edibleParts = (obj['Edible Parts'] || obj['Edible Parts'] === null) ? obj['Edible Parts'] : null;
             plantDetail.edibleUse = (obj['Edible Use'] || obj['Edible Use'] === null) ? obj['Edible Use'] : null;
-            plantDetail.sourceId = (obj['Source Id'] || obj['Source Id'] === null) ? obj['Source Id'] : null;
-
+            //plantDetail.sourceId = (obj['Source Id'] || obj['Source Id'] === null) ? obj['Source Id'] : null;
+            plantDetail.source = (obj['Source'] || obj['Source'] === null) ? obj['Source'] : null;
 
         });
         missingFields = _.uniq(missingFields);
