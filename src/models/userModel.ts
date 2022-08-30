@@ -420,7 +420,6 @@ class UserModel {
 								[Op.ne]: userData.userId
 							},
 							email: userData.email,
-							status: 1
 						}
 						]
 					}, attributes: ['email']
