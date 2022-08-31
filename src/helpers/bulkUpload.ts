@@ -109,10 +109,10 @@ class BulkUpload {
         var commonNameArray = [];
         var matchedCommonName = [];
         for(let index in bulkData) {
-            if (!(commonNameArray.indexOf(bulkData[index]["Common Name"]) == -1)) {
-                (bulkData[index]["Common Name"]) ? matchedCommonName.push(bulkData[index]["Common Name"]): null;
+            if (!(commonNameArray.indexOf(bulkData[index].name) == -1)) {
+                (bulkData[index].name) ? matchedCommonName.push(bulkData[index].name): null;
             }
-            commonNameArray.push(bulkData[index]["Common Name"]);
+            commonNameArray.push(bulkData[index].name);
         }
         commonNameArray = undefined;
         matchedCommonName = _.uniq(matchedCommonName);
@@ -166,12 +166,8 @@ class BulkUpload {
             let fieldSet = [];
             
             if(bulkDataList[index].name ===null || bulkDataList[index].name == null || bulkDataList[index].name == ""){
-                validationObj.commonName = "Common Name Field should not empty.";
-                fieldSet.push('commonName');
-            }
-            if(bulkDataList[index].sourceId && isNaN(bulkDataList[index].sourceId)){
-                validationObj.sourceId = "Source id should be numeric.";
-                fieldSet.push('sourceId');
+                validationObj.name = "Name Field should not empty.";
+                fieldSet.push('name');
             }
             
             if(Object.keys(validationObj).length){

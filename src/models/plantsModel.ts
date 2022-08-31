@@ -5078,8 +5078,8 @@ class Plants {
 
 
 				if(commonNameSet != null){
-					validationObj.commonName = "Comman name already exist.";
-					fieldSet.push(validationObj.commonName);
+					validationObj.name = "Comman name already exist.";
+					fieldSet.push(validationObj.name);
 				}					
 				if (bulkDataList[index].source_database !==null) {
 					let sourceName = await this.source.findOne({

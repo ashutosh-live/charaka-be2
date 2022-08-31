@@ -4722,21 +4722,21 @@ class PlantsController {
      *             plantBulkuploadList:
      *               type: object
      *               properties:
-     *                 commonName:
-     *                   type: number
-     *                 scientificName:
-     *                   type: number
-     *                 family:
-     *                   type: number
-     *                 edibleUse:
+     *                 name:
      *                   type: string
-     *                 edibleParts:
+     *                 scientific_name:
+     *                   type: string
+     *                 family:
+     *                   type: string
+     *                 edible_use:
+     *                   type: string
+     *                 edible_parts:
      *                   type: string
      *                 remarks:
      *                   type: string
      *                 comment:
      *                   type: string
-     *                 source:
+     *                 source_database:
      *                   type: string
      *       - name: token
      *         in: header
@@ -4770,7 +4770,7 @@ class PlantsController {
                                 if (err) {
                                     let msg = "";
                                     if (errData.matchedCommonName.length) {
-                                        msg = `Duplicate Records found. Duplicate Common Name : ${errData.matchedCommonName.toString()}`;
+                                        msg = `Duplicate Records found. Duplicate Name : ${errData.matchedCommonName.toString()}`;
                                     };
                                     return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017",msg,1,null);
                                 } else {
@@ -4792,11 +4792,11 @@ class PlantsController {
                                         if (error) {
                                             let responseData = {
                                                 plantList: plantList,
-                                                data: data.data,
-                                                field: data.fields
+                                                data: data ? data.data : null,
+                                                field: data ? data.fields : null
                                             }
 
-                                            return apiResponse.ErrorResponseWithMsgStage(response, code,null,stage,responseData);
+                                            return apiResponse.ErrorResponseWithMsgStage(response, code,null,3,responseData);
                                         }
             
                                         return apiResponse.successResponseWithData(response, code, data);
