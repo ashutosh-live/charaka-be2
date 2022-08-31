@@ -120,15 +120,15 @@ class BulkUpload {
 
 
             /* propertyDetail Object*/
-            plantDetail.commonName = (obj['Common Name'] || obj['Common Name'] === null) ? obj['Common Name'] : missingFields.push('Common Name');
-            plantDetail.scientificName = (obj['Scientific Name'] || obj['Scientific Name'] === null) ? obj['Scientific Name'] : null;
+            plantDetail.name = (obj['Common Name'] || obj['Common Name'] === null) ? obj['Common Name'] : missingFields.push('Common Name');
+            plantDetail.scientific_name = (obj['Scientific Name'] || obj['Scientific Name'] === null) ? obj['Scientific Name'] : null;
             plantDetail.family = (obj['Family'] || obj['Family'] === null) ? obj['Family'] : null;
             plantDetail.remarks = (obj['Remarks'] || obj['Remarks'] === null) ? obj['Remarks'] : null;
             plantDetail.comment = (obj['Comment'] || obj['Comment'] === null) ? obj['Comment'] : null;
-            plantDetail.edibleParts = (obj['Edible Parts'] || obj['Edible Parts'] === null) ? obj['Edible Parts'] : null;
-            plantDetail.edibleUse = (obj['Edible Use'] || obj['Edible Use'] === null) ? obj['Edible Use'] : null;
+            plantDetail.edible_parts = (obj['Edible Parts'] || obj['Edible Parts'] === null) ? obj['Edible Parts'] : null;
+            plantDetail.edible_use = (obj['Edible Use'] || obj['Edible Use'] === null) ? obj['Edible Use'] : null;
             //plantDetail.sourceId = (obj['Source Id'] || obj['Source Id'] === null) ? obj['Source Id'] : null;
-            plantDetail.source = (obj['Source'] || obj['Source'] === null) ? obj['Source'] : null;
+            plantDetail.source_database = (obj['Source'] || obj['Source'] === null) ? obj['Source'] : null;
 
         });
         missingFields = _.uniq(missingFields);
@@ -145,7 +145,7 @@ class BulkUpload {
             let validationObj: {[key:string]: any} = {}
             let fieldSet = [];
             
-            if(bulkDataList[index].commonName ===null || bulkDataList[index].commonName == null || bulkDataList[index].commonName == ""){
+            if(bulkDataList[index].name ===null || bulkDataList[index].name == null || bulkDataList[index].name == ""){
                 validationObj.commonName = "Common Name Field should not empty.";
                 fieldSet.push('commonName');
             }

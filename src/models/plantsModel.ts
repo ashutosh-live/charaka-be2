@@ -5073,7 +5073,7 @@ class Plants {
 				
 				let commonNameSet = await this.plants.findOne({
 					attributes:['id'],
-					where: {name: bulkDataList[index].commonName}
+					where: {name: bulkDataList[index].name}
 				});
 
 
@@ -5081,15 +5081,15 @@ class Plants {
 					validationObj.commonName = "Comman name already exist.";
 					fieldSet.push(validationObj.commonName);
 				}					
-				if (bulkDataList[index].source !==null) {
+				if (bulkDataList[index].source_database !==null) {
 					let sourceName = await this.source.findOne({
-						where: { name: bulkDataList[index].source },
+						where: { name: bulkDataList[index].source_database },
 						attributes: ['name']
 					});
 
 					if (sourceName === null) {
 						await this.source.create({
-							name: bulkDataList[index].source,
+							name: bulkDataList[index].source_database,
 							status: 1,
 							created_by: userId
 						})
@@ -5102,26 +5102,26 @@ class Plants {
 				}
 
 				let tempSet: {[key:string]: any} = {
-					name: bulkDataList[index].commonName,
+					name: bulkDataList[index].name,
 					status: 1,
 					created_by: userId
 				};
 
 
-				bulkDataList[index].scientificName ? tempSet.scientific_name = bulkDataList[index].scientificName : null;
+				bulkDataList[index].scientific_name ? tempSet.scientific_name = bulkDataList[index].scientific_name : null;
 				bulkDataList[index].family ? tempSet.family = bulkDataList[index].family : null;
 				bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
 				bulkDataList[index].comment ? tempSet.comment = bulkDataList[index].comment : null;
-				bulkDataList[index].edibleParts ? tempSet.edible_parts = bulkDataList[index].edible_parts : null;
-				bulkDataList[index].edibleUse ? tempSet.edibleUse = bulkDataList[index].edibleUse : null;
-				bulkDataList[index].source ? tempSet.source_database = bulkDataList[index].source : null;
+				bulkDataList[index].edible_parts ? tempSet.edible_parts = bulkDataList[index].edible_parts : null;
+				bulkDataList[index].edible_use ? tempSet.edible_use = bulkDataList[index].edible_use : null;
+				bulkDataList[index].source_database ? tempSet.source_database = bulkDataList[index].source_database : null;
 
 				dbSet.push(tempSet);
 			};
 			if(Object.keys(data).length){
 				return callback(error, {data,fields},"GEN0019",3);
 			}
-			
+
 			let plantData = await this.plants.bulkCreate(dbSet);
 
 			error = false;
