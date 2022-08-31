@@ -105,6 +105,26 @@ class BulkUpload {
         }
     }
 
+    public bulkDuplicateJson(bulkData, callback) {
+        var commonNameArray = [];
+        var matchedCommonName = [];
+        for(let index in bulkData) {
+            if (!(commonNameArray.indexOf(bulkData[index]["Common Name"]) == -1)) {
+                (bulkData[index]["Common Name"]) ? matchedCommonName.push(bulkData[index]["Common Name"]): null;
+            }
+            commonNameArray.push(bulkData[index]["Common Name"]);
+        }
+        commonNameArray = undefined;
+        matchedCommonName = _.uniq(matchedCommonName);
+        if (matchedCommonName.length) {
+            callback(true, {
+                'matchedCommonName': matchedCommonName,
+            });
+        } else {
+            callback(false, null);
+        }
+    }
+
     public processCsvPlantData(data) {
         var plantList: {[key: string]: any} = {};
         let missingFields = [];

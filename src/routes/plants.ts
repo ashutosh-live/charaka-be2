@@ -24,7 +24,7 @@ class Plants {
         // this.router.delete("/delete/:plantId",this.plantsController.deletePlant());
 
         this.router.post("/csv-bulkupload",this.plantsController.csvBulkuploadPlants());
-        // this.router.post("/json-bulkupload",this.plantsController.jsonBulkuploadPlants());
+        this.router.post("/json-bulkupload",this.plantsController.jsonBulkuploadPlants());
 
 
         this.router.get("/source-list",this.plantsController.getSourceList());
