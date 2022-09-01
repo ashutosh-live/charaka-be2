@@ -3426,7 +3426,7 @@ class Additives {
 				],
 				where:{
 					status:1,
-					id: [6, 11, 8]
+					id: [process.env.REPORTING_USERID_LIST]
 				}
 			});
 			userList = JSON.parse(JSON.stringify(userList));
@@ -3464,16 +3464,16 @@ class Additives {
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
 					],
-					[Op.and]: [
-						Sequelize.where(Sequelize.literal('users.id'), { [Op.in]: [6, 11, 8] }),
-					]
+					'$users.id$':{
+						[Op.in]:[process.env.REPORTING_USERID_LIST]
+					}
 				}
 			});
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
-			// console.log("plantData",plantData);
+			// console.log("additivesData",additivesData);
 
-			additivesData.forEach(element => {
+			additivesData.forEach(element => {				
 				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = tempObjData;
 				}				
