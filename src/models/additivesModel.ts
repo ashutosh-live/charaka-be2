@@ -3600,7 +3600,7 @@ class Additives {
 			let data: { [key: string]: any } = {};
 			let fields: { [key: string]: any } = {};
 			let dbSet = [];
-			console.log(bulkDataList,'bulkDataList')
+
 			for (let index in bulkDataList) {
 
 				let validationObj: { [key: string]: any } = {}
@@ -3637,7 +3637,7 @@ class Additives {
 
 				if (commonNameSet !== null) {
 					validationObj.name = "Combination already exist.";
-					fieldSet.push(validationObj.name);
+					fieldSet.push('name');
 				}
 
 				let functionalitityId = await this.functionalities.findOne({
@@ -3663,42 +3663,42 @@ class Additives {
 
 				if (functionalitityId == null) {
 					validationObj.functionalities = "Invalid field functionlity.";
-					fieldSet.push(validationObj.functionalities);
+					fieldSet.push('functionalities');
 				}
 	
 				if (productCategoryId == null) {
 					validationObj.productCategory = "Invalid field productCategory.";
-					fieldSet.push(validationObj.productCategory);
+					fieldSet.push('productCategory');
 				}
 
 				if (foodCategoryId == null) {
 					validationObj.foodCategory = "Invalid field foodCategory";
-					fieldSet.push(validationObj.foodCategory);
+					fieldSet.push('foodCategory');
 				}
 
 				if (Object.keys(validationObj).length) {
 					data[index] = validationObj;
 					fields[index] = fieldSet;
 				}
-
-				if(Object.keys(data).length){
-					return callback(error, {data,fields},"VAL0012",3);
-				}
-
+				
 				let tempSet: { [key: string]: any } = {
 					name: bulkDataList[index].name,
 					status: 1,
 					created_by: userId
 				};
-				
-				bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId.id : null;
-				bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId.id : null;
-				bulkDataList[index].foodCategory ? tempSet.food_category_id =  foodCategoryId.id : null;
+
+				bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId.id ? functionalitityId.id : null : null;
+				bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId.id ? productCategoryId.id :null : null;
+				bulkDataList[index].foodCategory ? tempSet.food_category_id = foodCategoryId.id ? foodCategoryId.id : null : null,
 				bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
 				bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
 
 				dbSet.push(tempSet);
 			};
+
+			if(Object.keys(data).length){
+				return callback(error, {data,fields},"VAL0012",3);
+			}
 
 			let additiveData = await this.additives.bulkCreate(dbSet);
 
