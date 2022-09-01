@@ -3593,125 +3593,125 @@ class Additives {
 	}	
 	
 
-	public async saveAdditiveBulkuploadData(bulkDataList: AddAdditives, userId,callback: Function): Promise<any> {
-		try {
-			let error = true;
+	// public async saveAdditiveBulkuploadData(bulkDataList: AddAdditives, userId,callback: Function): Promise<any> {
+	// 	try {
+	// 		let error = true;
 
-			let data: { [key: string]: any } = {};
-			let fields: { [key: string]: any } = {};
-			let dbSet = [];
+	// 		let data: { [key: string]: any } = {};
+	// 		let fields: { [key: string]: any } = {};
+	// 		let dbSet = [];
 
-			for (let index in bulkDataList) {
+	// 		for (let index in bulkDataList) {
 
-				let validationObj: { [key: string]: any } = {}
-				let fieldSet = [];
+	// 			let validationObj: { [key: string]: any } = {}
+	// 			let fieldSet = [];
 
-				let commonNameSet = await this.additives.findOne({
-					attributes: ['id'],
-					include: [{
-						model: this.functionalities,
-						as: "functionalities",
-						attributes: [],
-						required: true
-					},
-					{
-						model: this.productCategory,
-						as: "productCategory",
-						attributes: [],
-						required: true
-					},
-					{
-						model: this.foodCategory,
-						as: "foodCategory",
-						attributes: [],
-						required: true
-					}],
-					where: {
-						[Op.and]: {
-							'$functionalities.name$': bulkDataList[index].functionality,
-							'$productCategory.name$': bulkDataList[index].productCategory,
-							'$foodCategory.name$': bulkDataList[index].foodCategory,
-						}
-					}
-				});
+	// 			let commonNameSet = await this.additives.findOne({
+	// 				attributes: ['id'],
+	// 				include: [{
+	// 					model: this.functionalities,
+	// 					as: "functionalities",
+	// 					attributes: [],
+	// 					required: true
+	// 				},
+	// 				{
+	// 					model: this.productCategory,
+	// 					as: "productCategory",
+	// 					attributes: [],
+	// 					required: true
+	// 				},
+	// 				{
+	// 					model: this.foodCategory,
+	// 					as: "foodCategory",
+	// 					attributes: [],
+	// 					required: true
+	// 				}],
+	// 				where: {
+	// 					[Op.and]: {
+	// 						'$functionalities.name$': bulkDataList[index].functionality,
+	// 						'$productCategory.name$': bulkDataList[index].productCategory,
+	// 						'$foodCategory.name$': bulkDataList[index].foodCategory,
+	// 					}
+	// 				}
+	// 			});
 
-				if (commonNameSet !== null) {
-					validationObj.name = "Combination already exist.";
-					fieldSet.push('name');
-				}
+	// 			if (commonNameSet !== null) {
+	// 				validationObj.name = "Combination already exist.";
+	// 				fieldSet.push('name');
+	// 			}
 
-				let functionalitityId = await this.functionalities.findOne({
-					attributes:['id'],
-					where: {
-						name: bulkDataList[index].functionality
-					}
-				})
+	// 			let functionalitityId = await this.functionalities.findOne({
+	// 				attributes:['id'],
+	// 				where: {
+	// 					name: bulkDataList[index].functionality
+	// 				}
+	// 			})
 
-				let productCategoryId = await this.productCategory.findOne({
-					attributes: ['id'],
-					where: {
-						name: bulkDataList[index].productCategory
-					}
-				})
+	// 			let productCategoryId = await this.productCategory.findOne({
+	// 				attributes: ['id'],
+	// 				where: {
+	// 					name: bulkDataList[index].productCategory
+	// 				}
+	// 			})
 
-				let foodCategoryId = await this.foodCategory.findOne({
-					attributes: ['id'],
-					where: {
-						name: bulkDataList[index].foodCategory
-					}
-				});
+	// 			let foodCategoryId = await this.foodCategory.findOne({
+	// 				attributes: ['id'],
+	// 				where: {
+	// 					name: bulkDataList[index].foodCategory
+	// 				}
+	// 			});
 
-				if (functionalitityId == null) {
-					validationObj.functionalities = "Invalid field functionlity.";
-					fieldSet.push('functionalities');
-				}
+	// 			if (functionalitityId == null) {
+	// 				validationObj.functionalities = "Invalid field functionlity.";
+	// 				fieldSet.push('functionalities');
+	// 			}
 	
-				if (productCategoryId == null) {
-					validationObj.productCategory = "Invalid field productCategory.";
-					fieldSet.push('productCategory');
-				}
+	// 			if (productCategoryId == null) {
+	// 				validationObj.productCategory = "Invalid field productCategory.";
+	// 				fieldSet.push('productCategory');
+	// 			}
 
-				if (foodCategoryId == null) {
-					validationObj.foodCategory = "Invalid field foodCategory";
-					fieldSet.push('foodCategory');
-				}
+	// 			if (foodCategoryId == null) {
+	// 				validationObj.foodCategory = "Invalid field foodCategory";
+	// 				fieldSet.push('foodCategory');
+	// 			}
 
-				if (Object.keys(validationObj).length) {
-					data[index] = validationObj;
-					fields[index] = fieldSet;
-				}
+	// 			if (Object.keys(validationObj).length) {
+	// 				data[index] = validationObj;
+	// 				fields[index] = fieldSet;
+	// 			}
 				
-				let tempSet: { [key: string]: any } = {
-					name: bulkDataList[index].name,
-					status: 1,
-					created_by: userId
-				};
+	// 			let tempSet: { [key: string]: any } = {
+	// 				name: bulkDataList[index].name,
+	// 				status: 1,
+	// 				created_by: userId
+	// 			};
 
-				bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId.id ? functionalitityId.id : null : null;
-				bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId.id ? productCategoryId.id :null : null;
-				bulkDataList[index].foodCategory ? tempSet.food_category_id = foodCategoryId.id ? foodCategoryId.id : null : null,
-				bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
-				bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
+	// 			bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId.id ? functionalitityId.id : null : null;
+	// 			bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId.id ? productCategoryId.id :null : null;
+	// 			bulkDataList[index].foodCategory ? tempSet.food_category_id = foodCategoryId.id ? foodCategoryId.id : null : null,
+	// 			bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
+	// 			bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
 
-				dbSet.push(tempSet);
-			};
+	// 			dbSet.push(tempSet);
+	// 		};
 
-			if(Object.keys(data).length){
-				return callback(error, {data,fields},"VAL0012",3);
-			}
+	// 		if(Object.keys(data).length){
+	// 			return callback(error, {data,fields},"VAL0012",3);
+	// 		}
 
-			let additiveData = await this.additives.bulkCreate(dbSet);
+	// 		let additiveData = await this.additives.bulkCreate(dbSet);
 
-			error = false;
-			return callback(error, additiveData, "GEN0013", null);
+	// 		error = false;
+	// 		return callback(error, additiveData, "GEN0013", null);
 
 
-		} catch (error) {
-			console.log(error);
+	// 	} catch (error) {
+	// 		console.log(error);
 			
-			return callback(true,null,"GEN0004",null)
-		}
-	}
+	// 		return callback(true,null,"GEN0004",null)
+	// 	}
+	// }
 }
 
 export default new Additives();

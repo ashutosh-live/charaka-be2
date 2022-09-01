@@ -3183,243 +3183,243 @@ class PlantsController {
 
 
      
-    /**
-     * @swagger
-     * /additives/csv-bulkupload:
-     *   post:
-     *     tags:
-     *       - AdditivesController
-     *     description:
-     *       Additives Bulkupload
-     *     consumes:
-     *       - multipart/form-data
-     *     parameters:
-   *       - in: formData
-     *         name: csv
-     *         type: file
-     *         description: Csv uploaded Successfully
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *     responses:
-     *       200:
-     *         description:  Csv uploaded Successfully
-     * 
-     */       
+//     /**
+//      * @swagger
+//      * /additives/csv-bulkupload:
+//      *   post:
+//      *     tags:
+//      *       - AdditivesController
+//      *     description:
+//      *       Additives Bulkupload
+//      *     consumes:
+//      *       - multipart/form-data
+//      *     parameters:
+//    *       - in: formData
+//      *         name: csv
+//      *         type: file
+//      *         description: Csv uploaded Successfully
+//      *       - name: token
+//      *         in: header
+//      *         type: string
+//      *         required: true
+//      *     responses:
+//      *       200:
+//      *         description:  Csv uploaded Successfully
+//      * 
+//      */       
             
-    public csvBulkuploadAdditive(): any {
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    // Extract the validation errors from a request.
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
+//     public csvBulkuploadAdditive(): any {
+//         return [
+//             authenticateJWT,
+//             async (request: Request, response: Response) => {
+//                 try {
+//                     // Extract the validation errors from a request.
+//                     const errors = validationResult(request);
+//                     if (!errors.isEmpty()) {
+//                         // Display sanitized values/errors messages.
+//                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+//                     } else {
 
-                        let subFolderName = randomstring.generate({
-                            length: 6,
-                            charset: 'alphabetic'
-                        });
-                        s3.fileUploadOnLocal('uploadAdditiveBulkDocs', subFolderName, request, response, ['csv'], function (err) {
+//                         let subFolderName = randomstring.generate({
+//                             length: 6,
+//                             charset: 'alphabetic'
+//                         });
+//                         s3.fileUploadOnLocal('uploadAdditiveBulkDocs', subFolderName, request, response, ['csv'], function (err) {
 
-                            if (err) {
-                                return apiResponse.ErrorResponse(response, "GEN0014");
-                            } else {
-                                try {
-                                    if (request.files && request.files[0]) {
-                                        var file = request.files[0];
-                                        var jsonData: { [key: string]: any } = {};
-                                        var bulkDataList = [];
-                                        var wb = xlsx.readFile(file.path, { raw: true });
-                                        let userId = request.headers.userId;
-                                        rimraf(file.destination, function () { }); //delete uploaded file affter reading data
-                                        if (wb && wb.SheetNames && wb.SheetNames[0] && wb.Sheets[wb.SheetNames[0]]) {
-                                            var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
-                                            if (data.length) {
+//                             if (err) {
+//                                 return apiResponse.ErrorResponse(response, "GEN0014");
+//                             } else {
+//                                 try {
+//                                     if (request.files && request.files[0]) {
+//                                         var file = request.files[0];
+//                                         var jsonData: { [key: string]: any } = {};
+//                                         var bulkDataList = [];
+//                                         var wb = xlsx.readFile(file.path, { raw: true });
+//                                         let userId = request.headers.userId;
+//                                         rimraf(file.destination, function () { }); //delete uploaded file affter reading data
+//                                         if (wb && wb.SheetNames && wb.SheetNames[0] && wb.Sheets[wb.SheetNames[0]]) {
+//                                             var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
+//                                             if (data.length) {
 
-                                                bulkUpload.bulkDuplicate(data, function (err, errData) {
-                                                    if (err) {
-                                                        let msg = "";
-                                                        if (errData.matchedCommonName.length) {
-                                                            msg = `Duplicate Records found. Duplicate : ${errData.matchedCommonName.toString()}`;
-                                                        };
-                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
-                                                    } else {
-                                                        var dataList: { [k: string]: any } = bulkUpload.processCsvAdditiveData(data);
+//                                                 bulkUpload.bulkDuplicate(data, function (err, errData) {
+//                                                     if (err) {
+//                                                         let msg = "";
+//                                                         if (errData.matchedCommonName.length) {
+//                                                             msg = `Duplicate Records found. Duplicate : ${errData.matchedCommonName.toString()}`;
+//                                                         };
+//                                                         return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
+//                                                     } else {
+//                                                         var dataList: { [k: string]: any } = bulkUpload.processCsvAdditiveData(data);
 
-                                                        if (dataList.missingFields.length) {
-                                                            let msg = `Field(s) are missing in the file uploaded- ${dataList.missingFields}`;
-                                                            return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, null);
-                                                        }
+//                                                         if (dataList.missingFields.length) {
+//                                                             let msg = `Field(s) are missing in the file uploaded- ${dataList.missingFields}`;
+//                                                             return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, null);
+//                                                         }
 
-                                                        bulkDataList = bulkDataList.concat(dataList.additivetList);
-                                                        jsonData.bulkDataList = bulkDataList;
+//                                                         bulkDataList = bulkDataList.concat(dataList.additivetList);
+//                                                         jsonData.bulkDataList = bulkDataList;
 
-                                                        let validation: { [key: string]: any } = bulkUpload.additivesValidation(dataList.additivetList);
+//                                                         let validation: { [key: string]: any } = bulkUpload.additivesValidation(dataList.additivetList);
 
-                                                        if (validation.data && Object.keys(validation.data).length) {
-                                                            let data = {
-                                                                plantList: dataList.additivetList,
-                                                                data: validation.data,
-                                                                field: validation.fields
-                                                            }
+//                                                         if (validation.data && Object.keys(validation.data).length) {
+//                                                             let data = {
+//                                                                 plantList: dataList.additivetList,
+//                                                                 data: validation.data,
+//                                                                 field: validation.fields
+//                                                             }
                                                             
-                                                            return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
-                                                        }
+//                                                             return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
+//                                                         }
                                                         
-                                                        additivesModel.saveAdditiveBulkuploadData(dataList.additivetList, userId, function (error: boolean, data: any, code: string, stage: number) {
+//                                                         additivesModel.saveAdditiveBulkuploadData(dataList.additivetList, userId, function (error: boolean, data: any, code: string, stage: number) {
 
-                                                            if (error) {
-                                                                let responseData = {
-                                                                    plantList: dataList.additivetList,
-                                                                    data: data ? data.data : null,
-                                                                    field: data ? data.fields : null
-                                                                }
+//                                                             if (error) {
+//                                                                 let responseData = {
+//                                                                     plantList: dataList.additivetList,
+//                                                                     data: data ? data.data : null,
+//                                                                     field: data ? data.fields : null
+//                                                                 }
 
-                                                                return apiResponse.ErrorResponseWithMsgStage(response, code, null, stage, responseData);
-                                                            }
+//                                                                 return apiResponse.ErrorResponseWithMsgStage(response, code, null, stage, responseData);
+//                                                             }
 
-                                                            return apiResponse.successResponseWithData(response, code, data);
-                                                        })
-                                                    }
-                                                });
+//                                                             return apiResponse.successResponseWithData(response, code, data);
+//                                                         })
+//                                                     }
+//                                                 });
 
-                                            } else {
-                                                return apiResponse.ErrorResponse(response, "GEN0016");
-                                            }
-                                        }
-                                    } else {
-                                        return apiResponse.ErrorResponse(response, "GEN0015");
-                                    }
-                                } catch (error) {
-                                    return apiResponse.ErrorResponse(response, "GEN0004");
-                                }
-                            }
-                        })
-                    }
-                } catch (error) {
-                    //throw error in json response with status 500.
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
+//                                             } else {
+//                                                 return apiResponse.ErrorResponse(response, "GEN0016");
+//                                             }
+//                                         }
+//                                     } else {
+//                                         return apiResponse.ErrorResponse(response, "GEN0015");
+//                                     }
+//                                 } catch (error) {
+//                                     return apiResponse.ErrorResponse(response, "GEN0004");
+//                                 }
+//                             }
+//                         })
+//                     }
+//                 } catch (error) {
+//                     //throw error in json response with status 500.
+//                     return apiResponse.ErrorResponse(response, "GEN0004");
+//                 }
+//             }
+//         ]
+//     }
 
 
-     /**
-     * @swagger
-     * /additives/additive-json-bulkupload:
-     *   post:
-     *     tags:
-     *       - AdditivesController
-     *     description:
-     *       Additive json Bulkupload
-     *     produces:
-     *       - application/json
-     *     parameters:
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: true
-     *         schema:
-     *           type: object
-     *           items:
-     *             additiveBulkuploadList:
-     *               type: object
-     *               properties:
-     *                 name:
-     *                   type: string
-     *                 functionality:
-     *                   type: string
-     *                 productCategory:
-     *                   type: string
-     *                 foodCategory:
-     *                   type: string
-     *                 remarks:
-     *                   type: string
-     *                 comments:
-     *                   type: string
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *     responses:
-     *       200:
-     *         description: Additives save Successfully
-     * 
-     */
+//      /**
+//      * @swagger
+//      * /additives/additive-json-bulkupload:
+//      *   post:
+//      *     tags:
+//      *       - AdditivesController
+//      *     description:
+//      *       Additive json Bulkupload
+//      *     produces:
+//      *       - application/json
+//      *     parameters:
+//      *       - name: body
+//      *         description: object
+//      *         in: body
+//      *         required: true
+//      *         schema:
+//      *           type: object
+//      *           items:
+//      *             additiveBulkuploadList:
+//      *               type: object
+//      *               properties:
+//      *                 name:
+//      *                   type: string
+//      *                 functionality:
+//      *                   type: string
+//      *                 productCategory:
+//      *                   type: string
+//      *                 foodCategory:
+//      *                   type: string
+//      *                 remarks:
+//      *                   type: string
+//      *                 comments:
+//      *                   type: string
+//      *       - name: token
+//      *         in: header
+//      *         type: string
+//      *         required: true
+//      *     responses:
+//      *       200:
+//      *         description: Additives save Successfully
+//      * 
+//      */
 
-      public jsonBulkuploadAdditives(): any {
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    // Extract the validation errors from a request.
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    }
-                    else {
-                        try {
-                            let additiveList = request.body.additiveBulkuploadList;
-                            let userId = request.headers.userId || 0;
-                            console.log(additiveList.additiveBulkuploadList,'additiveList.length')
+//       public jsonBulkuploadAdditives(): any {
+//         return [
+//             authenticateJWT,
+//             async (request: Request, response: Response) => {
+//                 try {
+//                     // Extract the validation errors from a request.
+//                     const errors = validationResult(request);
+//                     if (!errors.isEmpty()) {
+//                         // Display sanitized values/errors messages.
+//                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+//                     }
+//                     else {
+//                         try {
+//                             let additiveList = request.body.additiveBulkuploadList;
+//                             let userId = request.headers.userId || 0;
+//                             console.log(additiveList.additiveBulkuploadList,'additiveList.length')
                             
-                                bulkUpload.bulkDuplicateJson(additiveList, function (err, errData) {
+//                                 bulkUpload.bulkDuplicateJson(additiveList, function (err, errData) {
 
-                                    if (err) {
-                                        let msg = "";
-                                        if (errData.matchedCommonName.length) {
-                                            msg = `Duplicate Records found. Duplicate Name : ${errData.matchedCommonName.toString()}`;
-                                        };
-                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
-                                    }
-                                    else {
-                                        let validation: { [key: string]: any } = bulkUpload.plantValidation(additiveList);
+//                                     if (err) {
+//                                         let msg = "";
+//                                         if (errData.matchedCommonName.length) {
+//                                             msg = `Duplicate Records found. Duplicate Name : ${errData.matchedCommonName.toString()}`;
+//                                         };
+//                                         return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
+//                                     }
+//                                     else {
+//                                         let validation: { [key: string]: any } = bulkUpload.plantValidation(additiveList);
 
-                                        if (validation.data && Object.keys(validation.data).length) {
-                                            let data = {
-                                                plantList: additiveList,
-                                                data: validation.data,
-                                                field: validation.fields
-                                            }
+//                                         if (validation.data && Object.keys(validation.data).length) {
+//                                             let data = {
+//                                                 plantList: additiveList,
+//                                                 data: validation.data,
+//                                                 field: validation.fields
+//                                             }
 
-                                            return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
-                                        }
+//                                             return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
+//                                         }
 
-                                        additivesModel.saveAdditiveBulkuploadData(additiveList, userId, function (error: boolean, data: any, code: string, stage: number) {
+//                                         additivesModel.saveAdditiveBulkuploadData(additiveList, userId, function (error: boolean, data: any, code: string, stage: number) {
 
-                                            if (error) {
-                                                let responseData = {
-                                                    plantList: additiveList,
-                                                    data: data ? data.data : null,
-                                                    field: data ? data.fields : null
-                                                }
+//                                             if (error) {
+//                                                 let responseData = {
+//                                                     plantList: additiveList,
+//                                                     data: data ? data.data : null,
+//                                                     field: data ? data.fields : null
+//                                                 }
 
-                                                return apiResponse.ErrorResponseWithMsgStage(response, code, null, 3, responseData);
-                                            }
+//                                                 return apiResponse.ErrorResponseWithMsgStage(response, code, null, 3, responseData);
+//                                             }
 
-                                            return apiResponse.successResponseWithData(response, code, data);
-                                        })
-                                    }
-                                });
+//                                             return apiResponse.successResponseWithData(response, code, data);
+//                                         })
+//                                     }
+//                                 });
                        
-                        } catch (error) {
-                            return apiResponse.ErrorResponse(response, "GEN0004");
-                        }
-                    }
-                } catch (error) {
-                    //throw error in json response with status 500.
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
+//                         } catch (error) {
+//                             return apiResponse.ErrorResponse(response, "GEN0004");
+//                         }
+//                     }
+//                 } catch (error) {
+//                     //throw error in json response with status 500.
+//                     return apiResponse.ErrorResponse(response, "GEN0004");
+//                 }
+//             }
+//         ]
+//     }
 
 }
 
