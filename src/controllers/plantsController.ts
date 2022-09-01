@@ -4453,7 +4453,7 @@ class PlantsController {
         let objData: {[key:string]: any} = {};
 
 
-        plantsModel.getPlantReportDailyDataFromLog(objData, function (error: boolean, data: any) {
+        plantsModel.getPlantReportDailyDataFromLog(objData, function (error: boolean, data: any) {            
             additivesModel.getAdditivesReportDailyDataFromLog(data, function (error: boolean, dataAdd: any) {
                 
                 var dir = './reports';
@@ -4478,7 +4478,7 @@ class PlantsController {
                     for (let index1 in dataAdd[index]) {
                         
                         var rowPlant = index+"\t"+(dataAdd[index][index1].plants.userName)+"\t"+"Plants"+"\t"+(dataAdd[index][index1].plants[4])+"\t"+(dataAdd[index][index1].plants[5])+"\n";
-                        var rowAdditive = index+"\t"+(dataAdd[index][index1].additives.userName)+"\t"+"Additives"+"\t"+(dataAdd[index][index1].plants[4])+"\t"+(dataAdd[index][index1].plants[5])+"\n";
+                        var rowAdditive = index+"\t"+(dataAdd[index][index1].additives.userName)+"\t"+"Additives"+"\t"+(dataAdd[index][index1].additives[4])+"\t"+(dataAdd[index][index1].additives[5])+"\n";
 
                         writeStream.write(rowPlant);
                         writeStream.write(rowAdditive);
