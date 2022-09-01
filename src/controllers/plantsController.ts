@@ -4568,7 +4568,7 @@ class PlantsController {
 
     /**
      * @swagger
-     * /plants/csv-bulkupload:
+     * /plants/plant-csv-bulkupload:
      *   post:
      *     tags:
      *       - PlantsController
@@ -4758,13 +4758,12 @@ class PlantsController {
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        try{
+                    }
+                    else {
+                        try {
                             let plantList = request.body.plantBulkuploadList;
                             let userId = request.headers.userId || 0;
-                            console.log(plantList);
-                            
+
                             bulkUpload.bulkDuplicateJson(plantList, function (err, errData) {
 
                                 if (err) {
@@ -4772,23 +4771,23 @@ class PlantsController {
                                     if (errData.matchedCommonName.length) {
                                         msg = `Duplicate Records found. Duplicate Name : ${errData.matchedCommonName.toString()}`;
                                     };
-                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017",msg,1,null);
-                                } else {
+                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
+                                }
+                                else {
+                                    let validation: { [key: string]: any } = bulkUpload.plantValidation(plantList);
 
-                                    let validation: {[key: string]:any} = bulkUpload.plantValidation(plantList);
-                                    
-                                    if(validation.data && Object.keys(validation.data).length){
+                                    if (validation.data && Object.keys(validation.data).length) {
                                         let data = {
                                             plantList: plantList,
                                             data: validation.data,
                                             field: validation.fields
                                         }
 
-                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019",null,2,data);
+                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
                                     }
 
-                                    plantsModel.savePlantBulkuploadData(plantList,userId,function (error: boolean, data: any, code: string,stage:number) {
-                                        
+                                    plantsModel.savePlantBulkuploadData(plantList, userId, function (error: boolean, data: any, code: string, stage: number) {
+
                                         if (error) {
                                             let responseData = {
                                                 plantList: plantList,
@@ -4796,18 +4795,15 @@ class PlantsController {
                                                 field: data ? data.fields : null
                                             }
 
-                                            return apiResponse.ErrorResponseWithMsgStage(response, code,null,3,responseData);
+                                            return apiResponse.ErrorResponseWithMsgStage(response, code, null, 3, responseData);
                                         }
-            
+
                                         return apiResponse.successResponseWithData(response, code, data);
                                     })
-                                    
-
                                 }
                             });
 
-                                    
-                        }catch(error){
+                        } catch (error) {
                             return apiResponse.ErrorResponse(response, "GEN0004");
                         }
                     }

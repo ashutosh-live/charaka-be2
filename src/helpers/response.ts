@@ -129,6 +129,10 @@ const responseCode = {
         code: 'VAL0011',
         msg: 'Invalid Product Additive Replacement'
     },
+    'VAL0012': {
+        code: 'VAL0012',
+        msg: 'Invalid Field Data'
+    },
 
 
     // auth error code

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveUpdateReplacement, updateAdditivesynonyms, addAdditivesynonyms, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
+import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveUpdateReplacement, updateAdditivesynonyms, addAdditivesynonyms, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions, AddAdditives } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
 import * as moment from 'moment';
 import * as _ from 'lodash';
@@ -3591,6 +3591,127 @@ class Additives {
 			return callback(true, error)
 		}
 	}	
+	
+
+	public async saveAdditiveBulkuploadData(bulkDataList: AddAdditives, userId,callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			let data: { [key: string]: any } = {};
+			let fields: { [key: string]: any } = {};
+			let dbSet = [];
+			console.log(bulkDataList,'bulkDataList')
+			for (let index in bulkDataList) {
+
+				let validationObj: { [key: string]: any } = {}
+				let fieldSet = [];
+
+				let commonNameSet = await this.additives.findOne({
+					attributes: ['id'],
+					include: [{
+						model: this.functionalities,
+						as: "functionalities",
+						attributes: [],
+						required: true
+					},
+					{
+						model: this.productCategory,
+						as: "productCategory",
+						attributes: [],
+						required: true
+					},
+					{
+						model: this.foodCategory,
+						as: "foodCategory",
+						attributes: [],
+						required: true
+					}],
+					where: {
+						[Op.and]: {
+							'$functionalities.name$': bulkDataList[index].functionality,
+							'$productCategory.name$': bulkDataList[index].productCategory,
+							'$foodCategory.name$': bulkDataList[index].foodCategory,
+						}
+					}
+				});
+
+				if (commonNameSet !== null) {
+					validationObj.name = "Combination already exist.";
+					fieldSet.push(validationObj.name);
+				}
+
+				let functionalitityId = await this.functionalities.findOne({
+					attributes:['id'],
+					where: {
+						name: bulkDataList[index].functionality
+					}
+				})
+
+				let productCategoryId = await this.productCategory.findOne({
+					attributes: ['id'],
+					where: {
+						name: bulkDataList[index].productCategory
+					}
+				})
+
+				let foodCategoryId = await this.foodCategory.findOne({
+					attributes: ['id'],
+					where: {
+						name: bulkDataList[index].foodCategory
+					}
+				});
+
+				if (functionalitityId == null) {
+					validationObj.functionalities = "Invalid field functionlity.";
+					fieldSet.push(validationObj.functionalities);
+				}
+	
+				if (productCategoryId == null) {
+					validationObj.productCategory = "Invalid field productCategory.";
+					fieldSet.push(validationObj.productCategory);
+				}
+
+				if (foodCategoryId == null) {
+					validationObj.foodCategory = "Invalid field foodCategory";
+					fieldSet.push(validationObj.foodCategory);
+				}
+
+				if (Object.keys(validationObj).length) {
+					data[index] = validationObj;
+					fields[index] = fieldSet;
+				}
+
+				if(Object.keys(data).length){
+					return callback(error, {data,fields},"VAL0012",3);
+				}
+
+				let tempSet: { [key: string]: any } = {
+					name: bulkDataList[index].name,
+					status: 1,
+					created_by: userId
+				};
+				
+				bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId.id : null;
+				bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId.id : null;
+				bulkDataList[index].foodCategory ? tempSet.food_category_id =  foodCategoryId.id : null;
+				bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
+				bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
+
+				dbSet.push(tempSet);
+			};
+
+			let additiveData = await this.additives.bulkCreate(dbSet);
+
+			error = false;
+			return callback(error, additiveData, "GEN0013", null);
+
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true,null,"GEN0004",null)
+		}
+	}
 }
 
 export default new Additives();

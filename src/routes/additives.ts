@@ -88,6 +88,8 @@ class Additives {
 
         this.router.get("/list-paginate", this.additivesController.getAdditivesListWithPagination());
         this.router.put("/add-status-to-rework/:additiveId",this.additivesController.reworkStatus());
+        this.router.post("/csv-bulkupload",this.additivesController.csvBulkuploadAdditive());
+       // this.router.post("/additive-json-bulkupload",this.additivesController.jsonBulkuploadAdditives());
 
         return this.router;
     }

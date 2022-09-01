@@ -180,6 +180,72 @@ class BulkUpload {
         return {data,fields}
 
     }
+    
+
+    public additivesValidation(bulkDataList){
+        let data: {[key:string]: any} = {};
+        let fields: {[key:string]: any} = {};
+
+        for(let index in bulkDataList) {
+            
+            let validationObj: {[key:string]: any} = {}
+            let fieldSet = [];
+            
+            if(bulkDataList[index].name ===null || bulkDataList[index].name == null || bulkDataList[index].name == ""){
+                validationObj.name = "Additive Name Field should not empty.";
+                fieldSet.push('name');
+            }
+            if(bulkDataList[index].functionality ===null || bulkDataList[index].functionality == null || bulkDataList[index].functionality == ""){
+                validationObj.functionality = "Functionality Name Field should not empty.";
+                fieldSet.push('functionality');
+            }
+            if(bulkDataList[index].productCategory ===null || bulkDataList[index].productCategory == null || bulkDataList[index].productCategory == ""){
+                validationObj.productCategory = "Product category Field should not empty.";
+                fieldSet.push('productCategory');
+            }
+            if(bulkDataList[index].foodCategory ===null || bulkDataList[index].foodCategory == null || bulkDataList[index].foodCategory == ""){
+                validationObj.foodCategory = "Food category Field should not empty.";
+                fieldSet.push('foodCategory');
+            }
+
+
+            if(Object.keys(validationObj).length){
+                data[index] = validationObj;
+                fields[index] = fieldSet;
+            }
+        };
+        return {data,fields}
+    }
+
+    public processCsvAdditiveData(data) {
+        var additivetList: {[key: string]: any} = {};
+        let missingFields = [];
+
+        // console.log(JSON.stringify(data));
+        data.forEach(function(obj, index) {
+            //console.log(JSON.stringify(obj, undefined, 2));
+            
+            var additiveDetail: {[key: string]: any} = {};
+
+            additivetList[Number(index)+1] = additiveDetail; // Assigning the key for objects.
+
+
+
+            /* propertyDetail Object*/
+            additiveDetail.name = (obj['Additive Name'] || obj['Additive Name'] === null) ? obj['Additive Name'] : null;
+            additiveDetail.functionality = (obj['Functionality'] || obj['Functionality'] === null) ? obj['Functionality'] : missingFields.push('Functionality');
+            additiveDetail.productCategory = (obj['Product Category'] || obj['Product Category'] === null) ? obj['Product Category'] : missingFields.push('Product Category');
+            additiveDetail.foodCategory = (obj['Food Category'] || obj['Food Category'] === null) ? obj['Food Category'] : missingFields.push('Food Category');
+           // additiveDetail.publicId = (obj['Public Id'] || obj['Public Id'] === null) ? obj['Public Id'] : null;
+           // additiveDetail.max_level = (obj['Max Level'] || obj['Max Level'] === null) ? obj['Max Level'] : null;
+            additiveDetail.remarks = (obj['Remarks'] || obj['Remarks'] === null) ? obj['Remarks'] : null;
+            additiveDetail.comments = (obj['Comment'] || obj['Comment'] === null) ? obj['Comment'] : null;
+
+        });
+
+        return {additivetList,missingFields};
+    }
+
 }
 
 export default new BulkUpload();
