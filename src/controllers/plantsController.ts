@@ -4661,8 +4661,8 @@ class PlantsController {
                                                             if (error) {
                                                                 let responseData = {
                                                                     plantList: dataList.plantList,
-                                                                    data: data.data,
-                                                                    field: data.fields
+                                                                    data: data ? data.data : null,
+                                                                    field: data ? data.fields :null
                                                                 }
     
                                                                 return apiResponse.ErrorResponseWithMsgStage(response, code,null,stage,responseData);

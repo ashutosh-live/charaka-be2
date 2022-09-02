@@ -5065,7 +5065,7 @@ class Plants {
 			let data: {[key:string]: any} = {};
 			let fields: {[key:string]: any} = {};
 			let dbSet = [];
-			
+
 			for(let index in bulkDataList) {
 
 				let validationObj: {[key:string]: any} = {}
@@ -5096,12 +5096,12 @@ class Plants {
 					}
 				}
 
-				if(Object.keys(validationObj).length){
+				if (Object.keys(validationObj).length) {
 					data[index] = validationObj;
 					fields[index] = fieldSet;
 				}
 
-				let tempSet: {[key:string]: any} = {
+				let tempSet: { [key: string]: any } = {
 					name: bulkDataList[index].name,
 					status: 1,
 					created_by: userId
