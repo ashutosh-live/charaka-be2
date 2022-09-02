@@ -3339,7 +3339,9 @@ class Plants {
 			condition = {
 				attributes: [
 					["id", "plantId"],
-					["name", "name"]
+					["name", "name"],
+					[Sequelize.literal("IF(`name` LIKE '%"+searchKey+"%', 1, 0)"), "commonNameFlag"],
+					[Sequelize.literal("IF(`scientific_name` LIKE '%"+searchKey+"%', 1, 0)"), "scientificNameFlag"]
 				],
 				include: [{
 					model: this.plantsFunctionalities,
@@ -3354,10 +3356,10 @@ class Plants {
 
 			let plantWhereCondition: { [k: string]: any } = {}
 
-			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%" };
+			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%"};
+			plantWhereCondition.scientific_name = { [Op.like]: "%" + searchKey + "%"};
+			plantWhereCondition = {[Op.or]: plantWhereCondition};
 			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
-
 
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
@@ -3366,10 +3368,17 @@ class Plants {
 			let plantsData = await this.plants.findAll(condition);
 
 			plantsData = JSON.parse(JSON.stringify(plantsData));
-
+			let responseSet = [];
 			if (plantsData !== null) {
 				plantsData.forEach(element => {
-					uniqueSet[element.plantId] = element.name;
+					//uniqueSet[element.plantId] = element.name;
+					responseSet.push({
+						value: element.plantId,
+						label: element.name,
+						commonNameFlag: (element.commonNameFlag === 1) ? true : false,
+						scientificNameFlag: (element.scientificNameFlag === 1) ? true : false
+	
+					})
 				});
 			}
 
@@ -3409,13 +3418,17 @@ class Plants {
 			// 	});
 			// }
 
-			let responseSet = [];
-			for (const key in uniqueSet) {
-				responseSet.push({
-					value: key,
-					label: uniqueSet[key]
-				})
-			}
+			// let responseSet = [];
+			// for (const key in uniqueSet) {
+			// 	console.log(uniqueSet);
+			// 	responseSet.push({
+			// 		value: key,
+			// 		label: uniqueSet[key],
+			// 		commonNameFlag: true,
+			// 		scientificNameFlag: false
+
+			// 	})
+			// }
 			return callback(false, responseSet)
 
 		} catch (error) {
