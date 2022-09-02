@@ -230,14 +230,12 @@ class BulkUpload {
             additivetList[Number(index)+1] = additiveDetail; // Assigning the key for objects.
 
 
-
-            /* propertyDetail Object*/
             additiveDetail.name = (obj['Additive Name'] || obj['Additive Name'] === null) ? obj['Additive Name'] : null;
             additiveDetail.functionality = (obj['Functionality'] || obj['Functionality'] === null) ? obj['Functionality'] : missingFields.push('Functionality');
             additiveDetail.productCategory = (obj['Product Category'] || obj['Product Category'] === null) ? obj['Product Category'] : missingFields.push('Product Category');
             additiveDetail.foodCategory = (obj['Food Category'] || obj['Food Category'] === null) ? obj['Food Category'] : missingFields.push('Food Category');
-           // additiveDetail.publicId = (obj['Public Id'] || obj['Public Id'] === null) ? obj['Public Id'] : null;
-           // additiveDetail.max_level = (obj['Max Level'] || obj['Max Level'] === null) ? obj['Max Level'] : null;
+            additiveDetail.eNumber = (obj['Public Id'] || obj['Public Id'] === null) ? obj['Public Id'] : null;
+            additiveDetail.max_level = (obj['E Number'] || obj['E Number'] === null) ? obj['E Number'] : null;
             additiveDetail.remarks = (obj['Remarks'] || obj['Remarks'] === null) ? obj['Remarks'] : null;
             additiveDetail.comments = (obj['Comment'] || obj['Comment'] === null) ? obj['Comment'] : null;
 
