@@ -35,7 +35,7 @@ class CronController {
                     fs.mkdirSync(dir);
                 }
 
-                let fileName = "dailyReport_"+moment(new Date()).format("YYYY-MM-DD")+".xls";
+                let fileName = process.env.REVIEW_METRICS_REPORT;
                 let path = dir+"/"+fileName;
 
                 var writeStream = fs.createWriteStream(path);
