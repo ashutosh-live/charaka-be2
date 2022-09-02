@@ -4884,39 +4884,13 @@ class Plants {
 	public async getPlantReportDailyDataFromLog(objData,callback: Function): Promise<any> {
 		try{
 
-			let userList = await this.users.findAll({
-				attributes:[
-					"id",
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "userName"]
-				],
-				where:{
-					status:1,
-					id: [process.env.REPORTING_USERID_LIST]
-				}
-			});
-			userList = JSON.parse(JSON.stringify(userList));
-
-			let tempObjData = {};
-			userList.forEach(element => {
-				tempObjData[element.id] = {
-					"plants":{
-						4: 0,
-						5: 0,
-						userName:element.userName,	
-					},
-					"additives":{
-						4: 0,
-						5: 0,
-						userName:element.userName,	
-					}
-				}
-			});
-
 			let plantData = await this.plantsActivityLog.findAll({
 				attributes: [
+					[Sequelize.fn('count', 'id'),"count"],
 					["created_at", "reportingDate"],
 					[Sequelize.col("users.id"), "userId"],
-					[Sequelize.literal("activity_log->>'$.newStatus'"), "status"]
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "userName"],
+					[Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), "status"]
 				],
 				include: [{
 					model: this.users,
@@ -4930,20 +4904,49 @@ class Plants {
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
 					],
 					'$users.id$':{
-						[Op.in]:[process.env.REPORTING_USERID_LIST]
-					}
-				}
+						[Op.in]:process.env.REPORTING_USERID_LIST.split(',')
+					},
+					'created_at':{
+						[Op.gte] : moment().subtract(1, "month").format("YYYY-MM-DD HH:mm:ss")
+					  }
+				},
+				group:[
+					Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'),
+					"user_id",
+					Sequelize.fn('date_format', Sequelize. col('plants_activity_logs.created_at'), '%Y-%m-%d')
+				]
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
 			// console.log("plantData",plantData);
 
 			plantData.forEach(element => {
-				
+
 				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
-					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = tempObjData;
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = {};
 				}
-				(objData[moment(element.reportingDate).format("DD-MM-YYYY")] && objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId] && objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']) ?  objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants'][element.status]++ : null;
+				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId] = {};
+				}
+				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants'] = {
+						userName:element.userName,
+						reviewed:0,
+						reviewApproved:0
+					};
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'] = {
+						userName:element.userName,
+						reviewed:0,
+						reviewApproved:0
+					};
+
+				}
+				if(element.status == 4){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] = element.count;
+				}
+				if(element.status == 5){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewApproved"] = element.count;
+				}
 			});			
 			
 			return callback(false, objData);

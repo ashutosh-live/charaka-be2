@@ -1049,7 +1049,7 @@ class Additives {
 		this.additivesSynonymsLanguages.hasOne(this.languages, { as: 'languages', foreignKey: 'id', sourceKey: "language_id" });
 		this.languages.belongsTo(this.additivesSynonymsLanguages, {as: 'additivesSynonymsLanguages', foreignKey: 'language_id', targetKey: "language_id"});
 
-		this.additivesActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id' });
+		this.additivesActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id', sourceKey: "user_id" });
 		this.users.belongsTo(this.additivesActivityLog, { foreignKey: 'user_id' });
 
 		this.additivesActivityLog.hasOne(this.additives, { as: 'additives', foreignKey: 'id', sourceKey: "additive_id"  });
@@ -3418,40 +3418,14 @@ class Additives {
 
 	public async getAdditivesReportDailyDataFromLog(objData,callback: Function): Promise<any> {
 		try{
-			
-			let userList = await this.users.findAll({
-				attributes:[
-					"id",
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "userName"]
-				],
-				where:{
-					status:1,
-					id: [process.env.REPORTING_USERID_LIST]
-				}
-			});
-			userList = JSON.parse(JSON.stringify(userList));
-
-			let tempObjData = {};
-			userList.forEach(element => {
-				tempObjData[element.id] = {
-					"plants":{
-						4: 0,
-						5: 0,
-						userName:element.userName,	
-					},
-					"additives":{
-						4: 0,
-						5: 0,
-						userName:element.userName,	
-					}
-				}
-			});
 
 			let additivesData = await this.additivesActivityLog.findAll({
 				attributes: [
+					[Sequelize.fn('count', 'id'),"count"],
 					["created_at", "reportingDate"],
 					[Sequelize.col("users.id"), "userId"],
-					[Sequelize.literal("activity_log->>'$.newStatus'"), "status"]
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "userName"],
+					[Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), "status"]
 				],
 				include: [{
 					model: this.users,
@@ -3465,9 +3439,17 @@ class Additives {
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
 					],
 					'$users.id$':{
-						[Op.in]:[process.env.REPORTING_USERID_LIST]
+						[Op.in]:process.env.REPORTING_USERID_LIST.split(',')
+					},
+					'created_at':{
+						[Op.gte] : moment().subtract(1, "month").format("YYYY-MM-DD HH:mm:ss")
 					}
-				}
+				},
+				group:[
+					Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'),
+					"user_id",
+					Sequelize.fn('date_format', Sequelize. col('additives_activity_logs.created_at'), '%Y-%m-%d')
+				]
 			});
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
@@ -3475,9 +3457,31 @@ class Additives {
 
 			additivesData.forEach(element => {				
 				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
-					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = tempObjData;
-				}				
-				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId] && objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'] ? objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'][element.status]++ : null;
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = {};
+				}
+				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId] = {};
+				}
+				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants'] = {
+						userName:element.userName,
+						reviewed:0,
+						reviewApproved:0
+					};
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'] = {
+						userName:element.userName,
+						reviewed:0,
+						reviewApproved:0
+					};
+				}
+
+				if(element.status == 4){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewed"] = element.count;
+				}
+				if(element.status == 5){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewApproved"] = element.count;
+				}
+
 			});				
 			
 			return callback(false, objData);
