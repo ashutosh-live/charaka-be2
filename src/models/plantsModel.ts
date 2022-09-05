@@ -3340,9 +3340,9 @@ class Plants {
 
 			condition = {
 				attributes: [
-					["id", "plantId"],
+					//["id", "plantId"],
 					["name", "name"],
-					[Sequelize.literal("IF(`name` LIKE '%"+searchKey+"%', 1, 0)"), "commonNameFlag"],
+					[Sequelize.literal("DISTINCT(id)"), "plantId"],
 				],
 				include: [{
 					model: this.plantsFunctionalities,
@@ -3367,7 +3367,7 @@ class Plants {
 			conditionScientificName = {
 				attributes: [
 					["id", "plantId"],
-					["scientific_name", "scienficName"],
+					["scientific_name", "scientificName"],
 					[Sequelize.literal("IF(`scientific_name` LIKE '%"+searchKey+"%', 1, 0)"), "scientificNameFlag"]
 				],
 				include: [{
@@ -3397,84 +3397,40 @@ class Plants {
 			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
 
 
-			let allData = plantsData.map((item, i) => {
-				if (item.id === plantScientificNameData[i].id) {
-					return Object.assign({}, item, plantScientificNameData[i])
-				}
-			})
+			// let allData = plantsData.map((item, i) => {
+			// 	if (item.id === plantScientificNameData[i].id) {
+			// 		return Object.assign({}, item, plantScientificNameData[i])
+			// 	}
+			// })
 
 			let responseSet = [];
 
-			if (allData !== null) {
-				allData.forEach(element => {
-					//uniqueSet[element.plantId] = element.name;
+			if (plantsData !== null) {
+				plantsData.forEach((element, i) => {
+					
 					responseSet.push({
 						value: element.plantId,
 						label: element.name,
-						scientificName: element.scienficName ? element.scienficName : null,
+						commonNameFlag: true,
+						scientificNameFlag: false
+						
 					})
+				
 				});
 			}
-			// if (plantsData !== null) {
-			// 	plantsData.forEach(element => {
-			// 		//uniqueSet[element.plantId] = element.name;
-			// 		responseSet.push({
-			// 			value: element.plantId,
-			// 			label: element.name,
-			// 			commonNameFlag: (element.commonNameFlag === 1) ? true : false,
-			// 			scientificNameFlag: (element.scientificNameFlag === 1) ? true : false
-	
-			// 		})
-			// 	});
-			// }
-
-
-			// let functionalitiesWhereCondition: { [k: string]: any } = {}
-			// functionalitiesWhereCondition["$functionalities.name$"] = { [Op.like]: "%" + searchKey + "%" };
-			// functionalitiesWhereCondition["$functionality_id$"] = functionalitiesId;
-
-			// let plantsFunctionalities = await this.plantsFunctionalities.findAll({
-			// 	attributes: [
-			// 		["plant_id", "plantId"],
-			// 		[Sequelize.col("plants1.name"), "plantName"],
-			// 		[Sequelize.col("functionalities.name"), "plantFunctionalitiesName"],
-			// 	],
-			// 	include: [{
-			// 		model: this.functionalities,
-			// 		as: "functionalities",
-			// 		attributes: [],
-			// 		required: false
-			// 	}, {
-			// 		model: this.plants,
-			// 		as: "plants1",
-			// 		attributes: [],
-			// 		required: false
-			// 	}],
-			// 	where: functionalitiesWhereCondition,
-			// 	order: [
-			// 		["id", "DESC"]
-			// 	]
-			// });
-
-			// plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
-
-			// if (plantsFunctionalities !== null) {
-			// 	plantsFunctionalities.forEach(element => {
-			// 		uniqueSet[element.plantId] = element.plantName;
-			// 	});
-			// }
-
-			// let responseSet = [];
-			// for (const key in uniqueSet) {
-			// 	console.log(uniqueSet);
-			// 	responseSet.push({
-			// 		value: key,
-			// 		label: uniqueSet[key],
-			// 		commonNameFlag: true,
-			// 		scientificNameFlag: false
-
-			// 	})
-			// }
+			if (plantScientificNameData !== null) {
+				plantScientificNameData.forEach((element, i) => {
+					
+					responseSet.push({
+						value: element.plantId,
+						label: element.scientificName,
+						commonNameFlag: false,
+						scientificNameFlag: true
+						
+					})
+				
+				});
+			}
 			return callback(false, responseSet)
 
 		} catch (error) {
