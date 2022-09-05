@@ -3336,18 +3336,20 @@ class Plants {
 			let condition: { [k: string]: any } = {};
 			let uniqueSet: { [k: string]: any } = {};
 			let searchKey = searchObject.searchKey ? searchObject.searchKey : "";
+			let conditionScientificName : { [k: string]: any } = {};
+
 			condition = {
 				attributes: [
 					["id", "plantId"],
 					["name", "name"],
-					[Sequelize.literal("IF(`name` LIKE '%"+searchKey+"%', 1, 0)"), "commonNameFlag"],
-					[Sequelize.literal("IF(`scientific_name` LIKE '%"+searchKey+"%', 1, 0)"), "scientificNameFlag"]
+					//[Sequelize.literal("IF(`name` LIKE '%"+searchKey+"%', 1, 0)"), "commonNameFlag"],
+					//[Sequelize.literal("IF(`scientific_name` LIKE '%"+searchKey+"%', 1, 0)"), "scientificNameFlag"]
 				],
 				include: [{
 					model: this.plantsFunctionalities,
 					as: "plantsFunctionalities",
 					attributes: [],
-					required: false
+					required: false,
 				}],
 				order: [
 					[Sequelize.literal("plants.id"), "DESC"]
@@ -3356,31 +3358,76 @@ class Plants {
 
 			let plantWhereCondition: { [k: string]: any } = {}
 
-			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%"};
-			plantWhereCondition.scientific_name = { [Op.like]: "%" + searchKey + "%"};
-			plantWhereCondition = {[Op.or]: plantWhereCondition};
+			plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
 			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
 
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
 			}
 
+			conditionScientificName = {
+				attributes: [
+					["id", "plantId"],
+					["scientific_name", "scienficName"],
+					//[Sequelize.literal("IF(`scientific_name` LIKE '%"+searchKey+"%', 1, 0)"), "scientificNameFlag"]
+				],
+				include: [{
+					model: this.plantsFunctionalities,
+					as: "plantsFunctionalities",
+					attributes: [],
+					required: false,
+				}],
+				order: [
+					[Sequelize.literal("plants.id"), "DESC"]
+				]
+			};
+			let plantScientificNameWhereCondition: { [k: string]: any } = {}
+			plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
+			plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+
+			if (!_.isEmpty(plantScientificNameWhereCondition)) {
+				conditionScientificName.where = plantWhereCondition;
+			}
+
+
 			let plantsData = await this.plants.findAll(condition);
+			let plantScientificNameData = await this.plants.findAll(conditionScientificName);
+
 
 			plantsData = JSON.parse(JSON.stringify(plantsData));
+			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
+
+
+			let allData = plantsData.map((item, i) => {
+				if (item.id === plantScientificNameData[i].id) {
+					return Object.assign({}, item, plantScientificNameData[i])
+				}
+			})
+
 			let responseSet = [];
-			if (plantsData !== null) {
-				plantsData.forEach(element => {
+
+			if (allData !== null) {
+				allData.forEach(element => {
 					//uniqueSet[element.plantId] = element.name;
 					responseSet.push({
 						value: element.plantId,
 						label: element.name,
-						commonNameFlag: (element.commonNameFlag === 1) ? true : false,
-						scientificNameFlag: (element.scientificNameFlag === 1) ? true : false
-	
+						scientificName: element.scienficName ? element.scienficName : null,
 					})
 				});
 			}
+			// if (plantsData !== null) {
+			// 	plantsData.forEach(element => {
+			// 		//uniqueSet[element.plantId] = element.name;
+			// 		responseSet.push({
+			// 			value: element.plantId,
+			// 			label: element.name,
+			// 			commonNameFlag: (element.commonNameFlag === 1) ? true : false,
+			// 			scientificNameFlag: (element.scientificNameFlag === 1) ? true : false
+	
+			// 		})
+			// 	});
+			// }
 
 
 			// let functionalitiesWhereCondition: { [k: string]: any } = {}
