@@ -3645,6 +3645,7 @@ class Additives {
 					fieldSet.push('foodCategory');
 				}
 
+				
 				if (Object.keys(validationObj).length == 0) {
 
 					let additiveIndex = await this.additives.findOne({
@@ -3659,11 +3660,31 @@ class Additives {
 					});
 
 					if (additiveIndex !== null) {
-						validationObj.name = "Combination of functionality, product category, food category already exist.";
-						fieldSet.push('functionality', 'product category', 'food category');
+						validationObj.functionalitiesId = validationObj.productCategoryId = validationObj.foodCategoryId = "Combination of functionality, product category, food category already exist.";
+						fieldSet.push('functionality', 'productCategory', 'foodCategory');
 						data[index] = validationObj;
 						fields[index] = fieldSet;
-						lookup = { 'functionalitity': functionalitityId, 'productCategory': productCategoryId, 'foodCategory': foodCategoryId }
+
+						let functionalitityLookup = functionalitityId.map((obj) => {
+							return {
+								value: obj['name'],
+								label: obj['name'],
+							};
+						});
+						let productCategoryIdLookup = productCategoryId.map((obj) => {
+							return {
+								value: obj['name'],
+								label: obj['name'],
+							};
+						});
+						let foodCategoryIdLookup = foodCategoryId.map((obj) => {
+							return {
+								value: obj['name'],
+								label: obj['name'],
+							};
+						});
+
+						lookup = { 'functionalitity': functionalitityLookup, 'productCategory': productCategoryIdLookup, 'foodCategory': foodCategoryIdLookup }
 					}
 
 					let tempSet: { [key: string]: any } = {
