@@ -3343,6 +3343,10 @@ class PlantsController {
      *                   type: string
      *                 comments:
      *                   type: string
+     *                 eNumber:
+     *                   type: string
+     *                 maxLevel:
+     *                   type: string
      *       - name: token
      *         in: header
      *         type: string
