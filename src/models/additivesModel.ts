@@ -3600,7 +3600,7 @@ class Additives {
 			let data: { [key: string]: any } = {};
 			let fields: { [key: string]: any } = {};
 			let dbSet = [];
-			let lookup = []
+			let lookup : { [key: string]: any } = {};
 
 			let functionalitityId = await this.functionalities.findAll({
 				attributes: ['id', 'name'],
@@ -3663,8 +3663,7 @@ class Additives {
 						fieldSet.push('functionality', 'product category', 'food category');
 						data[index] = validationObj;
 						fields[index] = fieldSet;
-						lookup  = [{ 'functionalitity': functionalitityId }, { 'productCategory': productCategoryId }, { 'foodCategory': foodCategoryId }]
-
+						lookup = { 'functionalitity': functionalitityId, 'productCategory': productCategoryId, 'foodCategory': foodCategoryId }
 					}
 
 					let tempSet: { [key: string]: any } = {
