@@ -3277,7 +3277,8 @@ class PlantsController {
                                                                 let responseData = {
                                                                     dataList: dataList.additivetList,
                                                                     data: data ? data.data : null,
-                                                                    field: data ? data.fields : null
+                                                                    field: data ? data.fields : null,
+                                                                    lookup: data ? data.lookup : null
                                                                 }
 
                                                                 return apiResponse.ErrorResponseWithMsgStage(response, code, null, stage, responseData);
