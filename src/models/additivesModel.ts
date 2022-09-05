@@ -3659,7 +3659,7 @@ class Additives {
 
 					if (additiveIndex !== null) {
 						validationObj.name = "Combination of functionality, product category, food category already exist.";
-						fieldSet.push('functionality, product category, food category');
+						fieldSet.push('functionality', 'product category', 'food category');
 						data[index] = validationObj;
 						fields[index] = fieldSet;
 					}
