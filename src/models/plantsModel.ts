@@ -3342,8 +3342,7 @@ class Plants {
 				attributes: [
 					["id", "plantId"],
 					["name", "name"],
-					//[Sequelize.literal("IF(`name` LIKE '%"+searchKey+"%', 1, 0)"), "commonNameFlag"],
-					//[Sequelize.literal("IF(`scientific_name` LIKE '%"+searchKey+"%', 1, 0)"), "scientificNameFlag"]
+					[Sequelize.literal("IF(`name` LIKE '%"+searchKey+"%', 1, 0)"), "commonNameFlag"],
 				],
 				include: [{
 					model: this.plantsFunctionalities,
@@ -3369,7 +3368,7 @@ class Plants {
 				attributes: [
 					["id", "plantId"],
 					["scientific_name", "scienficName"],
-					//[Sequelize.literal("IF(`scientific_name` LIKE '%"+searchKey+"%', 1, 0)"), "scientificNameFlag"]
+					[Sequelize.literal("IF(`scientific_name` LIKE '%"+searchKey+"%', 1, 0)"), "scientificNameFlag"]
 				],
 				include: [{
 					model: this.plantsFunctionalities,
