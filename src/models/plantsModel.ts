@@ -3336,85 +3336,93 @@ class Plants {
 			let condition: { [k: string]: any } = {};
 			let uniqueSet: { [k: string]: any } = {};
 			let searchKey = searchObject.searchKey ? searchObject.searchKey : "";
+			let conditionScientificName : { [k: string]: any } = {};
+
 			condition = {
 				attributes: [
-					["id", "plantId"],
+					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
 					["name", "name"]
 				],
 				include: [{
 					model: this.plantsFunctionalities,
 					as: "plantsFunctionalities",
 					attributes: [],
-					required: false
+					required: false,
 				}],
 				order: [
 					[Sequelize.literal("plants.id"), "DESC"]
-				]
+				],
+				raw: true
 			};
 
 			let plantWhereCondition: { [k: string]: any } = {}
 
-			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%" };
+			plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
 			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
-
 
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
 			}
 
-			let plantsData = await this.plants.findAll(condition);
+			conditionScientificName = {
+				attributes: [
+					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
+					["scientific_name", "scientificName"],
+				],
+				include: [{
+					model: this.plantsFunctionalities,
+					as: "plantsFunctionalities",
+					attributes: [],
+					required: false,
+				}],
+				order: [
+					[Sequelize.literal("plants.id"), "DESC"]
+				],
+				raw: true
+			};
+			let plantScientificNameWhereCondition: { [k: string]: any } = {}
+			plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
+			plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
 
-			plantsData = JSON.parse(JSON.stringify(plantsData));
-
-			if (plantsData !== null) {
-				plantsData.forEach(element => {
-					uniqueSet[element.plantId] = element.name;
-				});
+			if (!_.isEmpty(plantScientificNameWhereCondition)) {
+				conditionScientificName.where = plantWhereCondition;
 			}
 
 
-			// let functionalitiesWhereCondition: { [k: string]: any } = {}
-			// functionalitiesWhereCondition["$functionalities.name$"] = { [Op.like]: "%" + searchKey + "%" };
-			// functionalitiesWhereCondition["$functionality_id$"] = functionalitiesId;
+			let plantsData = await this.plants.findAll(condition);
+			let plantScientificNameData = await this.plants.findAll(conditionScientificName);
 
-			// let plantsFunctionalities = await this.plantsFunctionalities.findAll({
-			// 	attributes: [
-			// 		["plant_id", "plantId"],
-			// 		[Sequelize.col("plants1.name"), "plantName"],
-			// 		[Sequelize.col("functionalities.name"), "plantFunctionalitiesName"],
-			// 	],
-			// 	include: [{
-			// 		model: this.functionalities,
-			// 		as: "functionalities",
-			// 		attributes: [],
-			// 		required: false
-			// 	}, {
-			// 		model: this.plants,
-			// 		as: "plants1",
-			// 		attributes: [],
-			// 		required: false
-			// 	}],
-			// 	where: functionalitiesWhereCondition,
-			// 	order: [
-			// 		["id", "DESC"]
-			// 	]
-			// });
 
-			// plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
-
-			// if (plantsFunctionalities !== null) {
-			// 	plantsFunctionalities.forEach(element => {
-			// 		uniqueSet[element.plantId] = element.plantName;
-			// 	});
-			// }
+			plantsData = JSON.parse(JSON.stringify(plantsData));
+			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
 
 			let responseSet = [];
-			for (const key in uniqueSet) {
-				responseSet.push({
-					value: key,
-					label: uniqueSet[key]
-				})
+
+			if (plantsData !== null) {
+				plantsData.forEach((element, i) => {
+					
+					responseSet.push({
+						value: element.plantId,
+						label: element.name,
+						commonNameFlag: true,
+						scientificNameFlag: false
+						
+					})
+				
+				});
+			}
+			if (plantScientificNameData !== null) {
+				plantScientificNameData.forEach((element, i) => {
+					
+					responseSet.push({
+						value: element.plantId,
+						label: element.scientificName,
+						commonNameFlag: false,
+						scientificNameFlag: true
+						
+					})
+				
+				});
 			}
 			return callback(false, responseSet)
 
