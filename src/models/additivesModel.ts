@@ -3684,7 +3684,7 @@ class Additives {
 							};
 						});
 
-						lookup = { 'functionalitity': functionalitityLookup, 'productCategory': productCategoryIdLookup, 'foodCategory': foodCategoryIdLookup }
+						lookup = { 'functionality': functionalitityLookup, 'productCategory': productCategoryIdLookup, 'foodCategory': foodCategoryIdLookup }
 					}
 
 					let tempSet: { [key: string]: any } = {
