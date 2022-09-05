@@ -3263,7 +3263,7 @@ class PlantsController {
 
                                                         if (validation.data && Object.keys(validation.data).length) {
                                                             let data = {
-                                                                plantList: dataList.additivetList,
+                                                                dataList: dataList.additivetList,
                                                                 data: validation.data,
                                                                 field: validation.fields
                                                             }
@@ -3388,7 +3388,7 @@ class PlantsController {
 
                                         if (validation.data && Object.keys(validation.data).length) {
                                             let data = {
-                                                plantList: additiveList,
+                                                dataList: additiveList,
                                                 data: validation.data,
                                                 field: validation.fields
                                             }
@@ -3402,7 +3402,8 @@ class PlantsController {
                                                 let responseData = {
                                                     dataList: additiveList,
                                                     data: data ? data.data : null,
-                                                    field: data ? data.fields : null
+                                                    field: data ? data.fields : null,
+                                                    lookup: data ? data.lookup : null
                                                 }
 
                                                 return apiResponse.ErrorResponseWithMsgStage(response, code, null, 3, responseData);

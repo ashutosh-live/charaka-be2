@@ -4660,7 +4660,7 @@ class PlantsController {
                                                             
                                                             if (error) {
                                                                 let responseData = {
-                                                                    plantList: dataList.plantList,
+                                                                    dataList: dataList.plantList,
                                                                     data: data ? data.data : null,
                                                                     field: data ? data.fields :null
                                                                 }
@@ -4778,7 +4778,7 @@ class PlantsController {
 
                                     if (validation.data && Object.keys(validation.data).length) {
                                         let data = {
-                                            plantList: plantList,
+                                            dataList: plantList,
                                             data: validation.data,
                                             field: validation.fields
                                         }
