@@ -3340,9 +3340,8 @@ class Plants {
 
 			condition = {
 				attributes: [
-					//["id", "plantId"],
-					["name", "name"],
-					[Sequelize.literal("DISTINCT(id)"), "plantId"],
+					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
+					["name", "name"]
 				],
 				include: [{
 					model: this.plantsFunctionalities,
@@ -3352,7 +3351,8 @@ class Plants {
 				}],
 				order: [
 					[Sequelize.literal("plants.id"), "DESC"]
-				]
+				],
+				raw: true
 			};
 
 			let plantWhereCondition: { [k: string]: any } = {}
@@ -3366,9 +3366,8 @@ class Plants {
 
 			conditionScientificName = {
 				attributes: [
-					["id", "plantId"],
+					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
 					["scientific_name", "scientificName"],
-					[Sequelize.literal("IF(`scientific_name` LIKE '%"+searchKey+"%', 1, 0)"), "scientificNameFlag"]
 				],
 				include: [{
 					model: this.plantsFunctionalities,
@@ -3378,7 +3377,8 @@ class Plants {
 				}],
 				order: [
 					[Sequelize.literal("plants.id"), "DESC"]
-				]
+				],
+				raw: true
 			};
 			let plantScientificNameWhereCondition: { [k: string]: any } = {}
 			plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
@@ -3395,13 +3395,6 @@ class Plants {
 
 			plantsData = JSON.parse(JSON.stringify(plantsData));
 			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
-
-
-			// let allData = plantsData.map((item, i) => {
-			// 	if (item.id === plantScientificNameData[i].id) {
-			// 		return Object.assign({}, item, plantScientificNameData[i])
-			// 	}
-			// })
 
 			let responseSet = [];
 
