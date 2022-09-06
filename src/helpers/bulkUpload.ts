@@ -104,20 +104,21 @@ class BulkUpload {
 
         });
         commonNameArray = undefined;
-       // commonCombinationCheckArray = undefined;
+        // commonCombinationCheckArray = undefined;
 
         matchedCommonName = _.uniq(matchedCommonName);
         if (matchedCommonName.length) {
             callback(true, {
                 'matchedCommonName': matchedCommonName,
-            });
+            }, bulkData);
         }
         // if (combinationCheck.length) {
         //     callback(true, {
         //         'matchedCombination': combinationCheck,
         //     });}
+
          else {
-            callback(false, null);
+            callback(false, null, null);
         }
     }
 
@@ -135,9 +136,9 @@ class BulkUpload {
         if (matchedCommonName.length) {
             callback(true, {
                 'matchedCommonName': matchedCommonName,
-            });
+            }, bulkData);
         } else {
-            callback(false, null);
+            callback(false, null, null);
         }
     }
 

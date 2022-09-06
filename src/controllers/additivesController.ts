@@ -3239,23 +3239,24 @@ class PlantsController {
                                         rimraf(file.destination, function () { }); //delete uploaded file affter reading data
                                         if (wb && wb.SheetNames && wb.SheetNames[0] && wb.Sheets[wb.SheetNames[0]]) {
                                             var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
-                                            if (data.length) {
 
-                                                bulkUpload.bulkDuplicate(data, function (err, errData) {
+                                            if (data.length) {
+                                                var dataList: { [k: string]: any } = bulkUpload.processCsvAdditiveData(data);
+
+                                                if (dataList.missingFields.length) {
+                                                    let msg = `Field(s) are missing in the file uploaded- ${dataList.missingFields}`;
+                                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, null);
+                                                }
+
+                                                bulkUpload.bulkDuplicate(data, function (err, errData, additiveData) {
                                                     if (err) {
                                                         let msg = "";
                                                         if (errData.matchedCommonName.length) {
                                                             msg = `Duplicate Records found. Duplicate : ${errData.matchedCommonName.toString()}`;
                                                         };
-                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
+                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, additiveData);
                                                     } else {
-                                                        var dataList: { [k: string]: any } = bulkUpload.processCsvAdditiveData(data);
-
-                                                        if (dataList.missingFields.length) {
-                                                            let msg = `Field(s) are missing in the file uploaded- ${dataList.missingFields}`;
-                                                            return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, null);
-                                                        }
-
+                                                        
                                                         bulkDataList = bulkDataList.concat(dataList.additivetList);
                                                         jsonData.bulkDataList = bulkDataList;
 
@@ -3267,10 +3268,10 @@ class PlantsController {
                                                                 data: validation.data,
                                                                 field: validation.fields
                                                             }
-                                                            
+
                                                             return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
                                                         }
-                                                        
+
                                                         additivesModel.saveAdditiveBulkuploadData(dataList.additivetList, userId, function (error: boolean, data: any, code: string, stage: number) {
 
                                                             if (error) {
@@ -3373,48 +3374,47 @@ class PlantsController {
                         try {
                             let additiveList = request.body.additiveBulkuploadList;
                             let userId = request.headers.userId || 0;
-                            console.log(additiveList.additiveBulkuploadList,'additiveList.length')
-                            
-                                bulkUpload.bulkDuplicateJson(additiveList, function (err, errData) {
 
-                                    if (err) {
-                                        let msg = "";
-                                        if (errData.matchedCommonName.length) {
-                                            msg = `Duplicate Records found. Duplicate Name : ${errData.matchedCommonName.toString()}`;
-                                        };
-                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
-                                    }
-                                    else {
-                                        let validation: { [key: string]: any } = bulkUpload.plantValidation(additiveList);
+                            bulkUpload.bulkDuplicateJson(additiveList, function (err, errData, additiveData) {
 
-                                        if (validation.data && Object.keys(validation.data).length) {
-                                            let data = {
-                                                dataList: additiveList,
-                                                data: validation.data,
-                                                field: validation.fields
-                                            }
+                                if (err) {
+                                    let msg = "";
+                                    if (errData.matchedCommonName.length) {
+                                        msg = `Duplicate Records found. Duplicate Name : ${errData.matchedCommonName.toString()}`;
+                                    };
+                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, additiveData);
+                                }
+                                else {
+                                    let validation: { [key: string]: any } = bulkUpload.plantValidation(additiveList);
 
-                                            return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
+                                    if (validation.data && Object.keys(validation.data).length) {
+                                        let data = {
+                                            dataList: additiveList,
+                                            data: validation.data,
+                                            field: validation.fields
                                         }
 
-                                        additivesModel.saveAdditiveBulkuploadData(additiveList, userId, function (error: boolean, data: any, code: string, stage: number) {
+                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
+                                    }
 
-                                            if (error) {
-                                                let responseData = {
-                                                    dataList: additiveList,
-                                                    data: data ? data.data : null,
-                                                    field: data ? data.fields : null,
-                                                    lookup: data ? data.lookup : null
-                                                }
+                                    additivesModel.saveAdditiveBulkuploadData(additiveList, userId, function (error: boolean, data: any, code: string, stage: number) {
 
-                                                return apiResponse.ErrorResponseWithMsgStage(response, code, null, 3, responseData);
+                                        if (error) {
+                                            let responseData = {
+                                                dataList: additiveList,
+                                                data: data ? data.data : null,
+                                                field: data ? data.fields : null,
+                                                lookup: data ? data.lookup : null
                                             }
 
-                                            return apiResponse.successResponseWithData(response, code, data);
-                                        })
-                                    }
-                                });
-                       
+                                            return apiResponse.ErrorResponseWithMsgStage(response, code, null, 3, responseData);
+                                        }
+
+                                        return apiResponse.successResponseWithData(response, code, data);
+                                    })
+                                }
+                            });
+
                         } catch (error) {
                             return apiResponse.ErrorResponse(response, "GEN0004");
                         }
