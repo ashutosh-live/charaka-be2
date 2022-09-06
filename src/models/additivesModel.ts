@@ -3711,10 +3711,8 @@ class Additives {
 				}
 
 			}
-			console.log(dbSet,'dbSet')
 
 			let additiveData = await this.additives.bulkCreate(dbSet);
-			console.log(additiveData,'additiveData')
 			error = false;
 			return callback(error, additiveData, "GEN0013", null);
 
