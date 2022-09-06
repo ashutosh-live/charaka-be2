@@ -3688,7 +3688,7 @@ class Additives {
 					}
 
 					let tempSet: { [key: string]: any } = {
-						name: bulkDataList[index].name,
+						name: bulkDataList[index].name.trim(),
 						status: 1,
 						created_by: userId
 					};
@@ -3696,10 +3696,10 @@ class Additives {
 					bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId ? functionalitiesIndex.id : null : null;
 					bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId ? productCategoryIndex.id : null : null;
 					bulkDataList[index].foodCategory ? tempSet.food_category_id = foodCategoryId ? foodCategoryIndex.id : null : null,
-					bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments.trim() : null;
-					bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks.trim() : null;
-					bulkDataList[index].eNumber ? tempSet.eNumber = bulkDataList[index].eNumber : null;
-					bulkDataList[index].maxLevel ? tempSet.maxLevel = bulkDataList[index].maxLevel : null;
+					bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
+					bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
+					bulkDataList[index].eNumber ? tempSet.enumber = bulkDataList[index].eNumber : null;
+					bulkDataList[index].maxLevel ? tempSet.max_level = bulkDataList[index].maxLevel : null;
 
 					dbSet.push(tempSet);
 

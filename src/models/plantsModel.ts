@@ -5073,7 +5073,7 @@ class Plants {
 				
 				let commonNameSet = await this.plants.findOne({
 					attributes:['id'],
-					where: {name: bulkDataList[index].name}
+					where: {name: bulkDataList[index].name.trim()}
 				});
 
 
@@ -5102,13 +5102,13 @@ class Plants {
 				}
 
 				let tempSet: { [key: string]: any } = {
-					name: bulkDataList[index].name,
+					name: bulkDataList[index].name.trim(),
 					status: 1,
 					created_by: userId
 				};
 
 
-				bulkDataList[index].scientific_name ? tempSet.scientific_name = bulkDataList[index].scientific_name : null;
+				bulkDataList[index].scientific_name ? tempSet.scientific_name = bulkDataList[index].scientific_name.trim() : null;
 				bulkDataList[index].family ? tempSet.family = bulkDataList[index].family : null;
 				bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
 				bulkDataList[index].comment ? tempSet.comment = bulkDataList[index].comment : null;
