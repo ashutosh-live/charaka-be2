@@ -3331,7 +3331,7 @@ class Plants {
 		}
 	}
 
-	public async seachPlantsReplacement(functionalitiesId: number, searchObject, callback: Function): Promise<any> {
+	public async seachPlantsReplacement(functionalitiesId: number, searchObject, plantReplacement, callback: Function): Promise<any> {
 		try {
 			let condition: { [k: string]: any } = {};
 			let uniqueSet: { [k: string]: any } = {};
@@ -3359,6 +3359,8 @@ class Plants {
 
 			plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
 			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+			console.log(plantReplacement,'plantReplacement----------')
+			if (plantReplacement.length) plantWhereCondition.id = {[Op.notIn]: plantReplacement};
 
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;

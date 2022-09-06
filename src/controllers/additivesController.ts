@@ -7,6 +7,9 @@ import additivesModel from "../models/additivesModel";
 import apiResponse from "../helpers/apiResponse";
 import {authenticateJWT} from "../middlewares/jwt";
 import s3 from "../helpers/S3";
+import plantsModel from "../models/plantsModel";
+
+
 class PlantsController {
     private additivesValidation: AdditivesValidation;
 
@@ -3146,35 +3149,108 @@ class PlantsController {
      * 
      */
 
-              public reworkStatus(): any {
-                return [
-                    authenticateJWT,
-                    async (request: Request, response: Response) => {
-                        try {
-                            // Extract the validation errors from a request.
-                            const errors = validationResult(request);
-                            if (!errors.isEmpty()) {
-                                // Display sanitized values/errors messages.
-                                return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                            } else {
-                                let userId = request.headers.userId || 0;
-                                additivesModel.reworkStatusAdditive(parseInt(request.params.additiveId), userId, request,function (error: boolean, code: any,data: any) {
-        
-                                    if (!error) {
-                                        return apiResponse.successResponseWithData(response,code,data);
-                                    }
-                                    return apiResponse.unauthorizedResponse(response, "GEN0007");
-                                })
-        
-        
+    public reworkStatus(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let userId = request.headers.userId || 0;
+                        additivesModel.reworkStatusAdditive(parseInt(request.params.additiveId), userId, request, function (error: boolean, code: any, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
                             }
-                        } catch (error) {
-                            //throw error in json response with status 500.
-                            return apiResponse.ErrorResponse(response, "GEN0004");
-                        }
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+
                     }
-                ]
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
             }
+        ]
+    }
+
+
+ /**
+     * @swagger
+     * /additives/get-suggestions-list/{additiveId}:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives suggestions list by additive ID
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives suggestions list by additive Id.
+     *     responses:
+     *       200:
+     *         description: Additives suggestions list display Successfully
+     * 
+     */
+
+    public getAdditiveSuggestions(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getAdditiveReplacement(parseInt(request.params.additiveId), request, function (error: boolean, data: any) {
+                            let plantReplacement = [];
+                            if (!error) {
+                                data.rowList.forEach(plant => {
+                                    plantReplacement.push(plant.data.plantName.value)
+                                })
+                                console.log(plantReplacement,'plantReplacement')
+                                plantsModel.seachPlantsReplacement(parseInt(request.params.functionalitiesId), request.query, plantReplacement, function (err: boolean, data: any) {
+                                 
+                                    return apiResponse.successResponseWithData(response, "ADTIVE0045",data);
+
+                                })
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 export default PlantsController;

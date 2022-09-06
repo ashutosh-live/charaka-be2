@@ -2006,7 +2006,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.seachPlantsReplacement(parseInt(request.params.functionalitiesId),request.query, function (error: boolean, data: any) {
+                        plantsModel.seachPlantsReplacement(parseInt(request.params.functionalitiesId), request.query, null, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0013", data);
