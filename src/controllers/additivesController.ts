@@ -3245,7 +3245,7 @@ class PlantsController {
 
                                                 if (dataList.missingFields.length) {
                                                     let msg = `Field(s) are missing in the file uploaded- ${dataList.missingFields}`;
-                                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, null);
+                                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
                                                 }
 
                                                 bulkUpload.bulkDuplicate(data, function (err, errData, additiveData) {
@@ -3254,7 +3254,7 @@ class PlantsController {
                                                         if (errData.matchedCommonName.length) {
                                                             msg = `Duplicate Records found. Duplicate : ${errData.matchedCommonName.toString()}`;
                                                         };
-                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, additiveData);
+                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, additiveData);
                                                     } else {
                                                         
                                                         bulkDataList = bulkDataList.concat(dataList.additivetList);

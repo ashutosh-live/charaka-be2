@@ -3709,10 +3709,9 @@ class Additives {
 					});
 
 					lookup = { 'functionality': functionalitityLookup, 'productCategory': productCategoryIdLookup, 'foodCategory': foodCategoryIdLookup }
-
+					return callback(error, { data, fields, lookup }, "VAL0012", 3);
 				}
 
-				return callback(error, { data, fields, lookup }, "VAL0012", 3);
 			}
 
 
