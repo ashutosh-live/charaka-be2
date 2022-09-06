@@ -3647,7 +3647,6 @@ class Additives {
 
 				
 				if (Object.keys(validationObj).length == 0) {
-
 					let additiveIndex = await this.additives.findOne({
 						attributes: ['id'],
 						where: {
@@ -3658,7 +3657,7 @@ class Additives {
 							]
 						}
 					});
-
+					console.log(validationObj,'validationObj')
 					if (additiveIndex !== null) {
 						validationObj.functionality = validationObj.productCategory = validationObj.foodCategory = "Combination of functionality, product category, food category already exist.";
 						fieldSet.push('functionality', 'productCategory', 'foodCategory');
@@ -3681,14 +3680,14 @@ class Additives {
 
 						dbSet.push(tempSet);
 
-					} else {
-						data[index] = validationObj;
-						fields[index] = fieldSet;
 					}
-				};
+				}
+				else {
+					data[index] = validationObj;
+					fields[index] = fieldSet;
+				}
 
 				if (Object.keys(data).length) {
-
 					let functionalitityLookup = functionalitityId.map((obj) => {
 						return {
 							value: obj['name'],
