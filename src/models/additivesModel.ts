@@ -3631,8 +3631,8 @@ class Additives {
 
 
 				if (functionalitiesIndex == null) {
-					validationObj.functionalities = "Invalid field functionlity.";
-					fieldSet.push('functionalities');
+					validationObj.functionality = "Invalid field functionlity.";
+					fieldSet.push('functionality');
 				}
 	
 				if (productCategoryIndex == null) {
