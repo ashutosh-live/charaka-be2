@@ -8,6 +8,8 @@ import * as moment from 'moment';
 import * as _ from 'lodash';
 import { log } from 'util';
 import { any } from 'async';
+import plantsModel from './plantsModel';
+
 
 class Plants {
 
@@ -5089,6 +5091,10 @@ class Plants {
 
 			condition = {
 				attributes: [
+					"functionality_id",
+					"id",
+					"name",
+
 					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
 					["name", "name"]
 				],
@@ -5105,6 +5111,7 @@ class Plants {
 				raw: true
 			};
 
+
 			if(offset > 0) condition.limit = offset;
 
 			let plantWhereCondition: { [k: string]: any } = {}
@@ -5115,26 +5122,28 @@ class Plants {
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
 			}
-
-			let plantScientificNameData;
-
 		
 			let plantsData = await this.plants.findAll(condition);
+			console.log(plantsData,'plantData')
 
 
 			plantsData = JSON.parse(JSON.stringify(plantsData));
-			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
-
 			let responseSet = [];
+			for (const key in plantsData) {
+				let replacementData = await plantsModel.getReplacementDataFromPlant(plantsData[key].plantId);
+			replacementData = JSON.parse(JSON.stringify(replacementData));
+
+			let functionalityData = await plantsModel.getReplacementfunctionalityData(plantsModel[key].plantId);
+			functionalityData = JSON.parse(JSON.stringify(functionalityData));
+			}
+			
 
 			if (plantsData !== null) {
-				plantsData.forEach((element, i) => {
-					
+				plantsData.forEach((element) => {				
 					responseSet.push({
 						value: element.plantId,
 						label: element.name
-					})
-				
+					})		
 				});
 			}
 			return callback(false, responseSet)

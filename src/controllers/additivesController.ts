@@ -3232,14 +3232,14 @@ class PlantsController {
                                 data.rowList.forEach(plant => {
                                     plantReplacement.push(plant.data.plantName.value)
                                 })
-                                console.log(plantReplacement,'plantReplacement')
-                                plantsModel.searchAdditiveSmartReplacement(parseInt(request.params.functionalitiesId), request.query, function (err: boolean, data: any) {
-                                 
-                                    return apiResponse.successResponseWithData(response, "ADTIVE0045",data);
 
+                                return plantsModel.searchAdditiveSmartReplacement(parseInt(request.params.functionalitiesId), request.query, function (err: boolean, data: any) {
+                                    if (!err) {
+                                        return apiResponse.successResponseWithData(response, "ADTIVE0045", data);
+                                    }
+                                    return apiResponse.unauthorizedResponse(response, "GEN0007");
                                 })
                             }
-
                             return apiResponse.unauthorizedResponse(response, "GEN0007");
                         })
 
