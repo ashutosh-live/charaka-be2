@@ -4637,11 +4637,16 @@ class PlantsController {
                                                 bulkUpload.bulkDuplicate(data, function (err, errData, plantData) {
 
                                                     if (err) {
-                                                        let msg = "";
+                                                        let msg = "Duplicate Records found";
+                                                        let responseData : { [key: string]: any } = {};
                                                         if (errData.matchedCommonName.length) {
-                                                            msg = `Duplicate Records found. Duplicate Common Name : ${errData.matchedCommonName.toString()}`;
+                                                            responseData = {
+                                                                data : `Duplicate Records found. Duplicate Common Name : ${errData.matchedCommonName.toString()}`,
+                                                                dataList: plantData,
+                                                                field: `${errData.matchedCommonName.toString()}`,
+                                                            }
                                                         };
-                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, plantData);
+                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, responseData);
                                                     } else {
 
                                                         let validation: { [key: string]: any } = bulkUpload.plantValidation(dataList.plantList);
@@ -4760,11 +4765,16 @@ class PlantsController {
                             bulkUpload.bulkDuplicateJson(plantList, function (err, errData, plantData) {
 
                                 if (err) {
-                                    let msg = "";
+                                    let msg = "Duplicate Records found.";
+                                    let responseData: { [key: string]: any } = {};
                                     if (errData.matchedCommonName.length) {
-                                        msg = `Duplicate Records found. Duplicate Name : ${errData.matchedCommonName.toString()}`;
+                                        responseData = {
+                                            data: errData.errorFields,
+                                            dataList: plantData,
+                                            field: errData.fields
+                                        }
                                     };
-                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, plantData);
+                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, responseData);
                                 }
                                 else {
                                     let validation: { [key: string]: any } = bulkUpload.plantValidation(plantList);

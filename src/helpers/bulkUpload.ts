@@ -105,7 +105,7 @@ class BulkUpload {
         });
         commonNameArray = undefined;
         // commonCombinationCheckArray = undefined;
-
+   
         matchedCommonName = _.uniq(matchedCommonName);
         if (matchedCommonName.length) {
             callback(true, {
@@ -125,17 +125,24 @@ class BulkUpload {
     public bulkDuplicateJson(bulkData, callback) {
         var commonNameArray = [];
         var matchedCommonName = [];
-        for(let index in bulkData) {
+        let errorFields : { [key: string]: any } = {};
+        let fields: { [key: string]: any } = {};
+        for (let index in bulkData) {
             if (!(commonNameArray.indexOf(bulkData[index].name) == -1)) {
-                (bulkData[index].name) ? matchedCommonName.push(bulkData[index].name): null;
+                (bulkData[index].name) ? matchedCommonName.push({ [index]: bulkData[index].name }) : null;
+                errorFields[index] = { name: "common name already exists" }
+                fields[index] = "name"
             }
             commonNameArray.push(bulkData[index].name);
         }
         commonNameArray = undefined;
         matchedCommonName = _.uniq(matchedCommonName);
+
         if (matchedCommonName.length) {
             callback(true, {
                 'matchedCommonName': matchedCommonName,
+                'errorFields': errorFields,
+                'fields': fields
             }, bulkData);
         } else {
             callback(false, null, null);
