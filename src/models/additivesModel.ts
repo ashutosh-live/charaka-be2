@@ -3657,30 +3657,29 @@ class Additives {
 							]
 						}
 					});
-					console.log(validationObj,'validationObj')
+
 					if (additiveIndex !== null) {
 						validationObj.functionality = validationObj.productCategory = validationObj.foodCategory = "Combination of functionality, product category, food category already exist.";
 						fieldSet.push('functionality', 'productCategory', 'foodCategory');
 						data[index] = validationObj;
 						fields[index] = fieldSet;
-
+					}
 					let tempSet: { [key: string]: any } = {
 						name: bulkDataList[index].name.trim(),
 						status: 1,
 						created_by: userId
-						};
+					};
 
-						bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId ? functionalitiesIndex.id : null : null;
-						bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId ? productCategoryIndex.id : null : null;
-						bulkDataList[index].foodCategory ? tempSet.food_category_id = foodCategoryId ? foodCategoryIndex.id : null : null,
-						bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
-						bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
-						bulkDataList[index].eNumber ? tempSet.enumber = bulkDataList[index].eNumber : null;
-						bulkDataList[index].maxLevel ? tempSet.max_level = bulkDataList[index].maxLevel : null;
+					bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId ? functionalitiesIndex.id : null : null;
+					bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId ? productCategoryIndex.id : null : null;
+					bulkDataList[index].foodCategory ? tempSet.food_category_id = foodCategoryId ? foodCategoryIndex.id : null : null,
+					bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
+					bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
+					bulkDataList[index].eNumber ? tempSet.enumber = bulkDataList[index].eNumber : null;
+					bulkDataList[index].maxLevel ? tempSet.max_level = bulkDataList[index].maxLevel : null;
 
-						dbSet.push(tempSet);
+					dbSet.push(tempSet);
 
-					}
 				}
 				else {
 					data[index] = validationObj;
@@ -3712,10 +3711,10 @@ class Additives {
 				}
 
 			}
-
+			console.log(dbSet,'dbSet')
 
 			let additiveData = await this.additives.bulkCreate(dbSet);
-
+			console.log(additiveData,'additiveData')
 			error = false;
 			return callback(error, additiveData, "GEN0013", null);
 
