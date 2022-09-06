@@ -3665,53 +3665,57 @@ class Additives {
 						data[index] = validationObj;
 						fields[index] = fieldSet;
 
-						let functionalitityLookup = functionalitityId.map((obj) => {
-							return {
-								value: obj['name'],
-								label: obj['name'],
-							};
-						});
-						let productCategoryIdLookup = productCategoryId.map((obj) => {
-							return {
-								value: obj['name'],
-								label: obj['name'],
-							};
-						});
-						let foodCategoryIdLookup = foodCategoryId.map((obj) => {
-							return {
-								value: obj['name'],
-								label: obj['name'],
-							};
-						});
-
-						lookup = { 'functionality': functionalitityLookup, 'productCategory': productCategoryIdLookup, 'foodCategory': foodCategoryIdLookup }
-					}
-
 					let tempSet: { [key: string]: any } = {
 						name: bulkDataList[index].name.trim(),
 						status: 1,
 						created_by: userId
-					};
+						};
 
-					bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId ? functionalitiesIndex.id : null : null;
-					bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId ? productCategoryIndex.id : null : null;
-					bulkDataList[index].foodCategory ? tempSet.food_category_id = foodCategoryId ? foodCategoryIndex.id : null : null,
-					bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
-					bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
-					bulkDataList[index].eNumber ? tempSet.enumber = bulkDataList[index].eNumber : null;
-					bulkDataList[index].maxLevel ? tempSet.max_level = bulkDataList[index].maxLevel : null;
+						bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId ? functionalitiesIndex.id : null : null;
+						bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId ? productCategoryIndex.id : null : null;
+						bulkDataList[index].foodCategory ? tempSet.food_category_id = foodCategoryId ? foodCategoryIndex.id : null : null,
+						bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
+						bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
+						bulkDataList[index].eNumber ? tempSet.enumber = bulkDataList[index].eNumber : null;
+						bulkDataList[index].maxLevel ? tempSet.max_level = bulkDataList[index].maxLevel : null;
 
-					dbSet.push(tempSet);
+						dbSet.push(tempSet);
 
-				} else {
-					data[index] = validationObj;
-					fields[index] = fieldSet;
+					} else {
+						data[index] = validationObj;
+						fields[index] = fieldSet;
+					}
+				};
+
+				if (Object.keys(data).length) {
+
+					let functionalitityLookup = functionalitityId.map((obj) => {
+						return {
+							value: obj['name'],
+							label: obj['name'],
+						};
+					});
+					let productCategoryIdLookup = productCategoryId.map((obj) => {
+						return {
+							value: obj['name'],
+							label: obj['name'],
+						};
+					});
+					let foodCategoryIdLookup = foodCategoryId.map((obj) => {
+						return {
+							value: obj['name'],
+							label: obj['name'],
+						};
+					});
+
+					lookup = { 'functionality': functionalitityLookup, 'productCategory': productCategoryIdLookup, 'foodCategory': foodCategoryIdLookup }
+
 				}
-			};
 
-			if (Object.keys(data).length) {
-				return callback(error, {data, fields, lookup}, "VAL0012", 3);
+				return callback(error, { data, fields, lookup }, "VAL0012", 3);
 			}
+
+
 			let additiveData = await this.additives.bulkCreate(dbSet);
 
 			error = false;
@@ -3720,8 +3724,8 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			
-			return callback(true,null,"GEN0004",null)
+
+			return callback(true, null, "GEN0004", null)
 		}
 	}
 }
