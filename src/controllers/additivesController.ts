@@ -3182,7 +3182,7 @@ class PlantsController {
 
  /**
      * @swagger
-     * /additives/get-suggestions-list/{additiveId}:
+     * /additives/get-suggestions-list/{additiveId}/{functionalitiesId}:
      *   post:
      *     tags:
      *       - AdditivesController

@@ -7,6 +7,7 @@ import foodCategoryModel from './foodCategoryModel';
 import * as moment from 'moment';
 import * as _ from 'lodash';
 import { log } from 'util';
+import { any } from 'async';
 
 class Plants {
 
@@ -3337,6 +3338,7 @@ class Plants {
 			let uniqueSet: { [k: string]: any } = {};
 			let searchKey = searchObject.searchKey ? searchObject.searchKey : "";
 			let conditionScientificName : { [k: string]: any } = {};
+			let offset =  plantReplacement.length > 0 ? 3 : null;
 
 			condition = {
 				attributes: [
@@ -3355,44 +3357,53 @@ class Plants {
 				raw: true
 			};
 
+			if(offset > 0) condition.limit = offset;
+
 			let plantWhereCondition: { [k: string]: any } = {}
 
-			plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
+			if (searchObject !== null) plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
 			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-			console.log(plantReplacement,'plantReplacement----------')
-			if (plantReplacement.length) plantWhereCondition.id = {[Op.notIn]: plantReplacement};
+			if (plantReplacement.length > 0) plantWhereCondition.id = {[Op.notIn]: plantReplacement};
 
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
 			}
 
-			conditionScientificName = {
-				attributes: [
-					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
-					["scientific_name", "scientificName"],
-				],
-				include: [{
-					model: this.plantsFunctionalities,
-					as: "plantsFunctionalities",
-					attributes: [],
-					required: false,
-				}],
-				order: [
-					[Sequelize.literal("plants.id"), "DESC"]
-				],
-				raw: true
-			};
-			let plantScientificNameWhereCondition: { [k: string]: any } = {}
-			plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-			plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+			let plantScientificNameData;
 
-			if (!_.isEmpty(plantScientificNameWhereCondition)) {
-				conditionScientificName.where = plantWhereCondition;
+			if (searchObject !== null) {
+				conditionScientificName = {
+					attributes: [
+						[Sequelize.literal("DISTINCT plants.id"), "plantId"],
+						["scientific_name", "scientificName"],
+					],
+					include: [{
+						model: this.plantsFunctionalities,
+						as: "plantsFunctionalities",
+						attributes: [],
+						required: false,
+					}],
+					order: [
+						[Sequelize.literal("plants.id"), "DESC"]
+					],
+					raw: true
+				};
+				let plantScientificNameWhereCondition: { [k: string]: any } = {}
+
+				plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
+				plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+
+
+
+				if (!_.isEmpty(plantScientificNameWhereCondition)) {
+					conditionScientificName.where = plantWhereCondition;
+				}
+
+				plantScientificNameData = await this.plants.findAll(conditionScientificName);
 			}
 
 
 			let plantsData = await this.plants.findAll(condition);
-			let plantScientificNameData = await this.plants.findAll(conditionScientificName);
 
 
 			plantsData = JSON.parse(JSON.stringify(plantsData));

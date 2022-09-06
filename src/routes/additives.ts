@@ -88,7 +88,7 @@ class Additives {
 
         this.router.get("/list-paginate", this.additivesController.getAdditivesListWithPagination());
         this.router.put("/add-status-to-rework/:additiveId",this.additivesController.reworkStatus());
-        this.router.post("/get-suggestions-list/:additiveId",this.additivesController.getAdditiveSuggestions());
+        this.router.post("/get-suggestions-list/:additiveId/:functionalitiesId",this.additivesController.getAdditiveSuggestions());
 
         return this.router;
     }
