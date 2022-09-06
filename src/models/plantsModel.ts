@@ -3332,14 +3332,13 @@ class Plants {
 		}
 	}
 
-	public async seachPlantsReplacement(functionalitiesId: number, searchObject, plantReplacement, callback: Function): Promise<any> {
+	public async seachPlantsReplacement(functionalitiesId: number, searchObject, callback: Function): Promise<any> {
 		try {
 			let condition: { [k: string]: any } = {};
 			let uniqueSet: { [k: string]: any } = {};
 			let searchKey = searchObject.searchKey ? searchObject.searchKey : "";
 			let conditionScientificName : { [k: string]: any } = {};
-			let offset =  plantReplacement.length > 0 ? 3 : null;
-
+		
 			condition = {
 				attributes: [
 					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
@@ -3357,21 +3356,18 @@ class Plants {
 				raw: true
 			};
 
-			if(offset > 0) condition.limit = offset;
-
 			let plantWhereCondition: { [k: string]: any } = {}
 
 			if (searchObject !== null) plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
 			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-			if (plantReplacement.length > 0) plantWhereCondition.id = {[Op.notIn]: plantReplacement};
-
+		
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
 			}
 
 			let plantScientificNameData;
 
-			if (searchObject !== null) {
+		
 				conditionScientificName = {
 					attributes: [
 						[Sequelize.literal("DISTINCT plants.id"), "plantId"],
@@ -3400,7 +3396,7 @@ class Plants {
 				}
 
 				plantScientificNameData = await this.plants.findAll(conditionScientificName);
-			}
+			
 
 
 			let plantsData = await this.plants.findAll(condition);
@@ -5085,6 +5081,70 @@ class Plants {
 			return callback(true, error, null)
 		}
 	}	
+	public async searchAdditiveSmartReplacement(functionalitiesId: number, plantReplacement, callback: Function): Promise<any> {
+		try {
+			let condition: { [k: string]: any } = {};
+			let uniqueSet: { [k: string]: any } = {};
+			let offset =  3;
+
+			condition = {
+				attributes: [
+					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
+					["name", "name"]
+				],
+				include: [{
+					model: this.plantsFunctionalities,
+					as: "plantsFunctionalities",
+					attributes: [],
+					required: false,
+				}],
+				order: [
+					[Sequelize.literal("plants.id"), "DESC"]
+				],
+				limit: 3,
+				raw: true
+			};
+
+			if(offset > 0) condition.limit = offset;
+
+			let plantWhereCondition: { [k: string]: any } = {}
+
+			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+			plantWhereCondition.id = {[Op.notIn]: plantReplacement};
+
+			if (!_.isEmpty(plantWhereCondition)) {
+				condition.where = plantWhereCondition;
+			}
+
+			let plantScientificNameData;
+
+		
+			let plantsData = await this.plants.findAll(condition);
+
+
+			plantsData = JSON.parse(JSON.stringify(plantsData));
+			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
+
+			let responseSet = [];
+
+			if (plantsData !== null) {
+				plantsData.forEach((element, i) => {
+					
+					responseSet.push({
+						value: element.plantId,
+						label: element.name
+					})
+				
+				});
+			}
+			return callback(false, responseSet)
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
 
 }
 
