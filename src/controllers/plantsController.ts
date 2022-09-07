@@ -4761,7 +4761,7 @@ class PlantsController {
                             let plantList = request.body.plantBulkuploadList;
                             let userId = request.headers.userId || 0;
 
-                            bulkUpload.bulkDuplicateJson(plantList, function (err, errData, plantData) {
+                            bulkUpload.bulkDuplicateJson(plantList, 'plant', function (err, errData, plantData) {
                                 if (err) {
                                     let responseData: { [key: string]: any } = {};
 

@@ -3384,7 +3384,7 @@ class PlantsController {
                             let additiveList = request.body.additiveBulkuploadList;
                             let userId = request.headers.userId || 0;
 
-                            bulkUpload.bulkDuplicateJson(additiveList, function (err, errData, additiveData) {
+                            bulkUpload.bulkDuplicateJson(additiveList, 'additive', function (err, errData, additiveData) {
                                 if (err) {
                                     let msg = "";
                              

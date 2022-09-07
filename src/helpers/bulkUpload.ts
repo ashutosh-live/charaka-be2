@@ -152,7 +152,7 @@ class BulkUpload {
         }
     }
 
-    public bulkDuplicateJson(bulkData, callback) {
+    public bulkDuplicateJson(bulkData, uploadType, callback) {
         var commonNameArray = [];
         var matchedCommonName = [];
         let errorFields : { [key: string]: any } = {};
@@ -162,27 +162,32 @@ class BulkUpload {
         var isDataValidType :{ [key: string]: any } = {};
 
         for (let index in bulkData) {
-            if (!(commonNameArray.indexOf(bulkData[index].name) == -1)) {
-                (bulkData[index].name) ? matchedCommonName.push({ [index]: bulkData[index].name }) : null;
-                errorFields[index] = { name: "common name already exists" }
-                fields[index] = ["name"]
-            }
 
-            if ((commonCombinationCheckArray.includes(JSON.stringify([bulkData[index].commonName, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality])))) {
-                let msg = "Combination of name,functionality, product category, food category already exist."
-                combinationCheck[index ] = {
-                    "name": msg,
-                    "foodCategory": msg,
-                    "productCategory": msg,
-                    "functionality": msg,
+            if (uploadType == 'plant') {
+                if (!(commonNameArray.indexOf(bulkData[index].name) == -1)) {
+                    (bulkData[index].name) ? matchedCommonName.push({ [index]: bulkData[index].name }) : null;
+                    errorFields[index] = { name: "common name already exists" }
+                    fields[index] = ["name"]
+                }
+            }
+          
+            if (uploadType == 'additive') {
+                if ((commonCombinationCheckArray.includes(JSON.stringify([bulkData[index].name, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality])))) {
+                    let msg = "Combination of name,functionality, product category, food category already exist."
+                    combinationCheck[index] = {
+                        "name": msg,
+                        "foodCategory": msg,
+                        "productCategory": msg,
+                        "functionality": msg,
+                    }
                 }
             }
 
             if ( !isNaN(bulkData[index].foodCategory) || !isNaN(bulkData[index].productCategory) || !isNaN(bulkData[index].functionality) ) {
                 isDataValidType[index] = "Please enter a valid name for functionality or product category or food category"
             }
-            if (bulkData[index].commonName && bulkData[index].foodCategory && bulkData[index].productCategory && bulkData[index].functionality) {
-                commonCombinationCheckArray.push(JSON.stringify([bulkData[index].commonName, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality]))
+            if (bulkData[index].name && bulkData[index].foodCategory && bulkData[index].productCategory && bulkData[index].functionality) {
+                commonCombinationCheckArray.push(JSON.stringify([bulkData[index].name, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality]))
             }
 
             commonNameArray.push(bulkData[index].name);
@@ -285,7 +290,7 @@ class BulkUpload {
             let validationObj: {[key:string]: any} = {}
             let fieldSet = [];
             
-            if(bulkDataList[index].name ===null || bulkDataList[index].commonName == null || bulkDataList[index].name == ""){
+            if(bulkDataList[index].name ===null || bulkDataList[index].name == null || bulkDataList[index].name == ""){
                 validationObj.name = "Additive Name Field should not empty.";
                 fieldSet.push('name');
             }
@@ -330,7 +335,7 @@ class BulkUpload {
                     return accum;
                 }, {});
 
-            additiveDetail.commonName = (newObj['Additive Name'] || newObj['Additive Name'] === null) ? newObj['Additive Name'] : null;
+            additiveDetail.name = (newObj['Additive Name'] || newObj['Additive Name'] === null) ? newObj['Additive Name'] : null;
             additiveDetail.functionality = (newObj['Functionality'] || newObj['Functionality'] === null) ? newObj['Functionality'] : missingFields.push('Functionality');
             additiveDetail.productCategory = (newObj['Product Category'] || newObj['Product Category'] === null) ? newObj['Product Category'] : missingFields.push('Product Category');
             additiveDetail.foodCategory = (newObj['Food Category'] || newObj['Food Category'] === null) ? newObj['Food Category'] : missingFields.push('Food Category');

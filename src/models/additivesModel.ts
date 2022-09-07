@@ -3650,7 +3650,7 @@ class Additives {
 						attributes: ['id'],
 						where: {
 							[Op.and]: [
-								{ name: bulkDataList[index].commonName.trim()},
+								{ name: bulkDataList[index].name.trim()},
 								{ functionality_id: functionalitiesIndex.id },
 								{ product_category_id: productCategoryIndex.id },
 								{ food_category_id: foodCategoryIndex.id }
@@ -3659,13 +3659,13 @@ class Additives {
 					});
 
 					if (additiveIndex !== null) {
-						validationObj.functionality = validationObj.productCategory = validationObj.foodCategory = "Combination of commonName, functionality, product category, food category already exist.";
-						fieldSet.push('commonName, functionality', 'productCategory', 'foodCategory');
+						validationObj.functionality = validationObj.productCategory = validationObj.foodCategory = "Combination of name, functionality, product category, food category already exist.";
+						fieldSet.push('name, functionality', 'productCategory', 'foodCategory');
 						data[index] = validationObj;
 						fields[index] = fieldSet;
 					}
 					let tempSet: { [key: string]: any } = {
-						name: bulkDataList[index].commonName.trim(),
+						name: bulkDataList[index].name.trim(),
 						status: 1,
 						created_by: userId
 					};
