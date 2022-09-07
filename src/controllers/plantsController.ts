@@ -4635,8 +4635,7 @@ class PlantsController {
                                                 bulkDataList = bulkDataList.concat(dataList.plantList);
                                                 jsonData.bulkDataList = bulkDataList;
 
-                                                bulkUpload.bulkDuplicate(data, function (err, errData, plantData) {
-                                                    
+                                                bulkUpload.bulkDuplicate(data, 'plant', function (err, errData) {
                                                     if (err) {
                                                         let msg = `Duplicate Records found ${errData.matchedCommonName}`;
                                                         let responseData: { [key: string]: any } = {};
@@ -4650,7 +4649,6 @@ class PlantsController {
                                                         };
                                                         return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, responseData);
                                                     } else {
-
                                                         let validation: { [key: string]: any } = bulkUpload.plantValidation(dataList.plantList);
 
                                                         if (validation.data && Object.keys(validation.data).length) {
@@ -4662,7 +4660,6 @@ class PlantsController {
 
                                                             return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
                                                         }
-
                                                         plantsModel.savePlantBulkuploadData(dataList.plantList, userId, function (error: boolean, data: any, code: string, stage: number) {
 
                                                             if (error) {

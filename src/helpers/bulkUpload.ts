@@ -85,7 +85,7 @@ class BulkUpload {
         return headers;
     }
 
-    public bulkDuplicate(bulkData, callback) {
+    public bulkDuplicate(bulkData, uploadType, callback) {
         var commonNameArray = [];
         var matchedCommonName = [];
         let errorFields : { [key: string]: any } = {};
@@ -94,23 +94,29 @@ class BulkUpload {
         var commonCombinationCheckArray = [];
         var isDataValidType :{ [key: string]: any } = {};
 
-
         bulkData.forEach(function (obj, index) {
-            if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
-                (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]) : null;
-                errorFields[index] = { name: "common name already exists" }
-                fields[index] = ["name"]
-            }
 
-            if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
-                let msg = "Combination of name,functionality, product category, food category already exist."
-                combinationCheck[index ] = {
-                    "name": msg,
-                    "foodCategory": msg,
-                    "productCategory": msg,
-                    "functionality": msg,
+            if (uploadType == 'plant') {
+                if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
+                    (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]) : null;
+                    errorFields[index] = { name: "common name already exists" }
+                    fields[index] = ["name"]
                 }
             }
+
+
+            if (uploadType == 'additive') {
+                if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
+                    let msg = "Combination of name,functionality, product category, food category already exist."
+                    combinationCheck[index] = {
+                        "name": msg,
+                        "foodCategory": msg,
+                        "productCategory": msg,
+                        "functionality": msg,
+                    }
+                }
+            }
+           
 
             if ( !isNaN(bulkData[index].foodCategory) || !isNaN(bulkData[index].productCategory) || !isNaN(bulkData[index].functionality) ) {
                 isDataValidType[index] = "Please enter a valid name for functionality or product category or food category"
@@ -131,18 +137,17 @@ class BulkUpload {
                 'matchedCommonName': matchedCommonName,
                 'errorFields': errorFields,
                 'fields' : fields
-            }, bulkData);
+            });
         }
 
-        if (Object.keys(combinationCheck).length || Object.keys(isDataValidType).length) {
+        if (Object.keys(combinationCheck).length ) {
             return callback(true, {
                 'combinationCheck': combinationCheck,
                 'errorFields': errorFields ? errorFields : null,
-                'fields' : fields ? fields : null,
+                'fields': fields ? fields : null,
                 'isDataValidType': isDataValidType
-            }, bulkData );}
-
-         else {
+            });
+        } else {
             return callback(false, null, null);
         }
     }

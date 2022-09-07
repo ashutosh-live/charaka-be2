@@ -3248,7 +3248,7 @@ class PlantsController {
                                                     return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
                                                 }
 
-                                                bulkUpload.bulkDuplicate(data, function (err, errData, additiveData) {
+                                                bulkUpload.bulkDuplicate(data, 'additive', function (err, errData, additiveData) {
                                                     if (err) {
                                                         let msg = "";
                                                         if (Object.keys(errData.combinationCheck).length) {
