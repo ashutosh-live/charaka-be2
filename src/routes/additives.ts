@@ -34,6 +34,8 @@ class Additives {
         this.router.get("/status-list",this.additivesController.getStatusList());
         this.router.get("/last-updated-by-list",this.additivesController.getLastUpdatedBy());
         this.router.get("/assigned-to-list",this.additivesController.getAssignedToList());
+        this.router.get("/additive-fields-lookup",this.additivesController.additiveFieldsLookup());
+
 
         this.router.get("/filters-list",this.additivesController.getFiltersList());
 

@@ -673,6 +673,10 @@ const responseCode = {
         code: 'ADTIVE0049',
         msg: 'Additive status is already reassigned.'
     },
+    'ADTIVE0050': {
+        code: 'ADTIVE0050',
+        msg: 'Additive lookup list display Successfully'
+    },
 
 
     'REGION0001': {

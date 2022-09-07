@@ -3600,7 +3600,6 @@ class Additives {
 			let data: { [key: string]: any } = {};
 			let fields: { [key: string]: any } = {};
 			let dbSet = [];
-			let lookup : { [key: string]: any } = {};
 
 			let functionalitityId = await this.functionalities.findAll({
 				attributes: ['id', 'name'],
@@ -3651,6 +3650,7 @@ class Additives {
 						attributes: ['id'],
 						where: {
 							[Op.and]: [
+								{ name: bulkDataList[index].commonName.trim()},
 								{ functionality_id: functionalitiesIndex.id },
 								{ product_category_id: productCategoryIndex.id },
 								{ food_category_id: foodCategoryIndex.id }
@@ -3659,13 +3659,13 @@ class Additives {
 					});
 
 					if (additiveIndex !== null) {
-						validationObj.functionality = validationObj.productCategory = validationObj.foodCategory = "Combination of functionality, product category, food category already exist.";
-						fieldSet.push('functionality', 'productCategory', 'foodCategory');
+						validationObj.functionality = validationObj.productCategory = validationObj.foodCategory = "Combination of commonName, functionality, product category, food category already exist.";
+						fieldSet.push('commonName, functionality', 'productCategory', 'foodCategory');
 						data[index] = validationObj;
 						fields[index] = fieldSet;
 					}
 					let tempSet: { [key: string]: any } = {
-						name: bulkDataList[index].name.trim(),
+						name: bulkDataList[index].commonName.trim(),
 						status: 1,
 						created_by: userId
 					};
@@ -3688,27 +3688,7 @@ class Additives {
 			}
 
 			if (Object.keys(data).length) {
-				let functionalitityLookup = functionalitityId.map((obj) => {
-					return {
-						value: obj['name'],
-						label: obj['name'],
-					};
-				});
-				let productCategoryIdLookup = productCategoryId.map((obj) => {
-					return {
-						value: obj['name'],
-						label: obj['name'],
-					};
-				});
-				let foodCategoryIdLookup = foodCategoryId.map((obj) => {
-					return {
-						value: obj['name'],
-						label: obj['name'],
-					};
-				});
-
-				lookup = { 'functionality': functionalitityLookup, 'productCategory': productCategoryIdLookup, 'foodCategory': foodCategoryIdLookup }
-				return callback(error, { data, fields, lookup }, "VAL0012", 3);
+				return callback(error, { data, fields }, "VAL0012", 3);
 			}
 
 			let additiveData = await this.additives.bulkCreate(dbSet);
@@ -3722,6 +3702,56 @@ class Additives {
 			return callback(true, null, "GEN0004", null)
 		}
 	}
+
+
+	public async additiveFieldsLookup(callback: Function): Promise<any> {
+		try {
+			let check = false;
+
+			let functionalitityId = await this.functionalities.findAll({
+				attributes: ['id', 'name'],
+			})
+
+			let productCategoryId = await this.productCategory.findAll({
+				attributes: ['id', 'name']
+			})
+
+			let foodCategoryId = await this.foodCategory.findAll({
+				attributes: ['id', 'name']
+			});
+
+
+			let functionalitityLookup = functionalitityId.map((obj) => {
+				return {
+					value: obj['name'],
+					label: obj['name'],
+				};
+			});
+			let productCategoryIdLookup = productCategoryId.map((obj) => {
+				return {
+					value: obj['name'],
+					label: obj['name'],
+				};
+			});
+			let foodCategoryIdLookup = foodCategoryId.map((obj) => {
+				return {
+					value: obj['name'],
+					label: obj['name'],
+				};
+			});
+			let lookup: { [key: string]: any } = {};
+
+			lookup = { 'functionality': functionalitityLookup, 'productCategory': productCategoryIdLookup, 'foodCategory': foodCategoryIdLookup }
+
+			return callback(check, lookup, "ADTIVE0050")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "GEN0007")
+		}
+	}
+
 }
 
 export default new Additives();

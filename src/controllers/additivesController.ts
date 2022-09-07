@@ -3251,10 +3251,18 @@ class PlantsController {
                                                 bulkUpload.bulkDuplicate(data, function (err, errData, additiveData) {
                                                     if (err) {
                                                         let msg = "";
-                                                        if (errData.matchedCommonName.length) {
-                                                            msg = `Duplicate Records found. Duplicate : ${errData.matchedCommonName.toString()}`;
-                                                        };
-                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, additiveData);
+                                                        if (Object.keys(errData.combinationCheck).length) {
+                                                            console.log(errData,'errDataa')
+                                                            let errorIndex = Object.keys(errData.combinationCheck).toString();
+                                                            msg = `Duplicate Records found. Duplicate at row ${errorIndex}`;
+                                                            let responseData: { [key: string]: any } = {};
+                                                                responseData = {
+                                                                    data: errData.combinationCheck,
+                                                                    dataList: additiveData,
+                                                                    field: Object.keys(errData.combinationCheck),
+                                                                }
+                                                                return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, responseData);       
+                                                        }
                                                     } else {
                                                         
                                                         bulkDataList = bulkDataList.concat(dataList.additivetList);
@@ -3376,22 +3384,32 @@ class PlantsController {
                             let userId = request.headers.userId || 0;
 
                             bulkUpload.bulkDuplicateJson(additiveList, function (err, errData, additiveData) {
-
                                 if (err) {
                                     let msg = "";
-                                    if (errData.matchedCommonName.length) {
-                                        msg = `Duplicate Records found. Duplicate Name : ${errData.matchedCommonName.toString()}`;
-                                    };
-                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, additiveData);
+                             
+                                    if (Object.keys(errData.combinationCheck).length) {
+
+                                        let errorIndex = Object.keys(errData.combinationCheck).toString();
+                                        msg = `Duplicate Records found. Duplicate at row ${errorIndex}`;
+                                        let responseData: { [key: string]: any } = {};
+                                        
+                                        responseData = {
+                                            data: errData.combinationCheck ? errData.combinationCheck : null,
+                                            dataList: additiveData ? additiveData : null,
+                                            field: Object.keys(errData.combinationCheck) ? Object.keys(errData.combinationCheck) : null,
+                                            isDataValidType: errData.isDataValidType ? errData.isDataValidType : null
+                                        }
+                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, responseData);
+                                    }
                                 }
                                 else {
-                                    let validation: { [key: string]: any } = bulkUpload.plantValidation(additiveList);
+                                    let validation: { [key: string]: any } = bulkUpload.additivesValidation(additiveList);
 
                                     if (validation.data && Object.keys(validation.data).length) {
                                         let data = {
                                             dataList: additiveList,
                                             data: validation.data,
-                                            field: validation.fields
+                                            field: validation.fields,
                                         }
 
                                         return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
@@ -3421,6 +3439,52 @@ class PlantsController {
                     }
                 } catch (error) {
                     //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /additives/additive-fields-lookup:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get additve lookup fields list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get additve lookup fields list
+     *     responses:
+     *       200:
+     *         description: Additve lookup fields list displayed Successfully.
+     * 
+     */
+    public additiveFieldsLookup(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        additivesModel.additiveFieldsLookup( function (error, data,code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

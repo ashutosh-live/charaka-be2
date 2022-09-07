@@ -88,34 +88,51 @@ class BulkUpload {
     public bulkDuplicate(bulkData, callback) {
         var commonNameArray = [];
         var matchedCommonName = [];
-        // var combinationCheck = []
-        // var commonCombinationCheckArray = []
+        let errorFields : { [key: string]: any } = {};
+        let fields: { [key: string]: any } = {};
+        var combinationCheck :{ [key: string]: any } = {};
+        var commonCombinationCheckArray = []
+
         bulkData.forEach(function (obj, index) {
             if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
                 (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]) : null;
+                errorFields[index] = { name: "common name already exists" }
+                fields[index] = "common name"
             }
 
-            // if (!(commonCombinationCheckArray.includes([obj['Functionality'], obj['Product Category'], obj['Food Category']]))) {
-            //     combinationCheck.push({ "Functionality,Product Category,Food Category combination can't be same at": index + 1 })
-            // }
+            if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
+                combinationCheck[index + 1] = { 
+                    "name": "Combination of functionality, product category, food category already exist.",
+                    "foodCategory": "Combination of functionality, product category, food category already exist.",
+                    "productCategory": "Combination of functionality, product category, food category already exist.",
+                    "functionality": "Combination of functionality, product category, food category already exist."
+                }
+            }
 
             commonNameArray.push(obj["Common Name"]);
-           // commonCombinationCheckArray.push([obj['Functionality'], obj['Product Category'], obj['Food Category']])
+            commonCombinationCheckArray.push(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']]))
 
         });
+
         commonNameArray = undefined;
-        // commonCombinationCheckArray = undefined;
+        commonCombinationCheckArray = undefined;
    
         matchedCommonName = _.uniq(matchedCommonName);
+
         if (matchedCommonName.length) {
             callback(true, {
                 'matchedCommonName': matchedCommonName,
+                'errorFields': errorFields,
+                'fields' : fields
             }, bulkData);
         }
-        // if (combinationCheck.length) {
-        //     callback(true, {
-        //         'matchedCombination': combinationCheck,
-        //     });}
+
+        if (Object.keys(combinationCheck).length) {
+            callback(true, {
+                'combinationCheck': combinationCheck,
+                'errorFields': errorFields ? errorFields : null,
+                'fields' : fields ? fields : null
+            }, bulkData );}
 
          else {
             callback(false, null, null);
@@ -127,13 +144,32 @@ class BulkUpload {
         var matchedCommonName = [];
         let errorFields : { [key: string]: any } = {};
         let fields: { [key: string]: any } = {};
+        var combinationCheck :{ [key: string]: any } = {};
+        var commonCombinationCheckArray = []
+        var isDataValidType :{ [key: string]: any } = {};
+
         for (let index in bulkData) {
             if (!(commonNameArray.indexOf(bulkData[index].name) == -1)) {
                 (bulkData[index].name) ? matchedCommonName.push({ [index]: bulkData[index].name }) : null;
                 errorFields[index] = { name: "common name already exists" }
-                fields[index] = "name"
+                fields[index] = "common name"
             }
+
+            if ((commonCombinationCheckArray.includes(JSON.stringify([bulkData[index].commonName, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality])))) {
+                combinationCheck[index ] = {
+                    "name": "Combination of name,functionality, product category, food category already exist.",
+                    "foodCategory": "Combination of name, functionality, product category, food category already exist.",
+                    "productCategory": "Combination of name, functionality, product category, food category already exist.",
+                    "functionality": "Combination of name, functionality, product category, food category already exist."
+                }
+            }
+
+            // if ( !isNaN(bulkData[index].foodCategory) || !isNaN(bulkData[index].productCategory) || !isNaN(bulkData[index].functionality) ) {
+            //     isDataValidType[index] = "Please enter a valid name for functionality or product category or food category"
+            // }
             commonNameArray.push(bulkData[index].name);
+            commonCombinationCheckArray.push(JSON.stringify([bulkData[index].commonName, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality]))
+
         }
         commonNameArray = undefined;
         matchedCommonName = _.uniq(matchedCommonName);
@@ -144,7 +180,17 @@ class BulkUpload {
                 'errorFields': errorFields,
                 'fields': fields
             }, bulkData);
-        } else {
+        }
+
+        if (Object.keys(combinationCheck).length > 0 || Object.keys(isDataValidType).length > 0) {
+            callback(true, {
+                'combinationCheck': combinationCheck ? combinationCheck : null ,
+                'errorFields': errorFields ? errorFields : null,
+                'fields': fields ? fields : null,
+                'isDataValidType': isDataValidType
+            }, bulkData);
+        }
+        else {
             callback(false, null, null);
         }
     }
@@ -219,7 +265,7 @@ class BulkUpload {
             let validationObj: {[key:string]: any} = {}
             let fieldSet = [];
             
-            if(bulkDataList[index].name ===null || bulkDataList[index].name == null || bulkDataList[index].name == ""){
+            if(bulkDataList[index].name ===null || bulkDataList[index].commonName == null || bulkDataList[index].name == ""){
                 validationObj.name = "Additive Name Field should not empty.";
                 fieldSet.push('name');
             }
@@ -264,7 +310,7 @@ class BulkUpload {
                     return accum;
                 }, {});
 
-            additiveDetail.name = (newObj['Additive Name'] || newObj['Additive Name'] === null) ? newObj['Additive Name'] : null;
+            additiveDetail.commonName = (newObj['Additive Name'] || newObj['Additive Name'] === null) ? newObj['Additive Name'] : null;
             additiveDetail.functionality = (newObj['Functionality'] || newObj['Functionality'] === null) ? newObj['Functionality'] : missingFields.push('Functionality');
             additiveDetail.productCategory = (newObj['Product Category'] || newObj['Product Category'] === null) ? newObj['Product Category'] : missingFields.push('Product Category');
             additiveDetail.foodCategory = (newObj['Food Category'] || newObj['Food Category'] === null) ? newObj['Food Category'] : missingFields.push('Food Category');
@@ -274,6 +320,7 @@ class BulkUpload {
             additiveDetail.comments = (newObj['Comment'] || newObj['Comment'] === null) ? newObj['Comment'] : null;
 
         });
+        missingFields = _.uniq(missingFields);
 
         return {additivetList,missingFields};
     }
