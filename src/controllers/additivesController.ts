@@ -3386,6 +3386,7 @@ class PlantsController {
 
                             bulkUpload.bulkDuplicateJson(additiveList, 'additive', function (err, errData, additiveData) {
                                 if (err) {
+
                                     let msg = "";
                              
                                     if (Object.keys(errData.combinationCheck).length) {
