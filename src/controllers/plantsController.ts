@@ -4766,24 +4766,20 @@ class PlantsController {
 
                             bulkUpload.bulkDuplicateJson(plantList, function (err, errData, plantData) {
                                 if (err) {
-                                    let msg = "Duplicate Records found.";
                                     let responseData: { [key: string]: any } = {};
 
                                     // let errorIndex = Object.keys(errData.combinationCheck).toString();
-                                    //let msg = `Duplicate Records found. Duplicate at row ${errorIndex}`;
-
+                                    let msg = 'Duplicate Records found';
                                     responseData = {
                                         data: errData.matchedCommonName ? errData.matchedCommonName : null,
                                         dataList: plantData ? plantData : null,
                                         field: errData.fields ? errData.fields : null,
-                                        //isDataValidType: errData.isDataValidType ? errData.isDataValidType : null
                                     }
                                     
                                     return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, responseData);
 
                                 }
                                 else {
-                                    console.log('33333')
                                     let validation: { [key: string]: any } = bulkUpload.plantValidation(plantList);
 
                                     if (validation.data && Object.keys(validation.data).length) {
@@ -4814,12 +4810,10 @@ class PlantsController {
                             });
 
                         } catch (error) {
-                            console.log(error,'error22222')
                             return apiResponse.ErrorResponse(response, "GEN0004");
                         }
                     }
                 } catch (error) {
-                    console.log(error,'error')
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }

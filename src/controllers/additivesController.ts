@@ -3260,6 +3260,7 @@ class PlantsController {
                                                                     data: errData.combinationCheck,
                                                                     dataList: additiveData,
                                                                     field: Object.keys(errData.combinationCheck),
+                                                                    isDataValidType: errData.isDataValidType ? errData.isDataValidType : null
                                                                 }
                                                                 return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, responseData);       
                                                         }

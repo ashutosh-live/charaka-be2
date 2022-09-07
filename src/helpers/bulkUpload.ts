@@ -91,22 +91,29 @@ class BulkUpload {
         let errorFields : { [key: string]: any } = {};
         let fields: { [key: string]: any } = {};
         var combinationCheck :{ [key: string]: any } = {};
-        var commonCombinationCheckArray = []
+        var commonCombinationCheckArray = [];
+        var isDataValidType :{ [key: string]: any } = {};
+
 
         bulkData.forEach(function (obj, index) {
             if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
                 (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]) : null;
                 errorFields[index] = { name: "common name already exists" }
-                fields[index] = "common name"
+                fields[index] = ["name"]
             }
 
             if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
-                combinationCheck[index + 1] = { 
-                    "name": "Combination of functionality, product category, food category already exist.",
-                    "foodCategory": "Combination of functionality, product category, food category already exist.",
-                    "productCategory": "Combination of functionality, product category, food category already exist.",
-                    "functionality": "Combination of functionality, product category, food category already exist."
+                let msg = "Combination of name,functionality, product category, food category already exist."
+                combinationCheck[index ] = {
+                    "name": msg,
+                    "foodCategory": msg,
+                    "productCategory": msg,
+                    "functionality": msg,
                 }
+            }
+
+            if ( !isNaN(bulkData[index].foodCategory) || !isNaN(bulkData[index].productCategory) || !isNaN(bulkData[index].functionality) ) {
+                isDataValidType[index] = "Please enter a valid name for functionality or product category or food category"
             }
 
             commonNameArray.push(obj["Common Name"]);
@@ -120,22 +127,23 @@ class BulkUpload {
         matchedCommonName = _.uniq(matchedCommonName);
 
         if (matchedCommonName.length) {
-            callback(true, {
+            return callback(true, {
                 'matchedCommonName': matchedCommonName,
                 'errorFields': errorFields,
                 'fields' : fields
             }, bulkData);
         }
 
-        if (Object.keys(combinationCheck).length) {
-            callback(true, {
+        if (Object.keys(combinationCheck).length || Object.keys(isDataValidType).length) {
+            return callback(true, {
                 'combinationCheck': combinationCheck,
                 'errorFields': errorFields ? errorFields : null,
-                'fields' : fields ? fields : null
+                'fields' : fields ? fields : null,
+                'isDataValidType': isDataValidType
             }, bulkData );}
 
          else {
-            callback(false, null, null);
+            return callback(false, null, null);
         }
     }
 
@@ -152,30 +160,36 @@ class BulkUpload {
             if (!(commonNameArray.indexOf(bulkData[index].name) == -1)) {
                 (bulkData[index].name) ? matchedCommonName.push({ [index]: bulkData[index].name }) : null;
                 errorFields[index] = { name: "common name already exists" }
-                fields[index] = "common name"
+                fields[index] = ["name"]
             }
 
             if ((commonCombinationCheckArray.includes(JSON.stringify([bulkData[index].commonName, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality])))) {
+                let msg = "Combination of name,functionality, product category, food category already exist."
                 combinationCheck[index ] = {
-                    "name": "Combination of name,functionality, product category, food category already exist.",
-                    "foodCategory": "Combination of name, functionality, product category, food category already exist.",
-                    "productCategory": "Combination of name, functionality, product category, food category already exist.",
-                    "functionality": "Combination of name, functionality, product category, food category already exist."
+                    "name": msg,
+                    "foodCategory": msg,
+                    "productCategory": msg,
+                    "functionality": msg,
                 }
             }
 
-            // if ( !isNaN(bulkData[index].foodCategory) || !isNaN(bulkData[index].productCategory) || !isNaN(bulkData[index].functionality) ) {
-            //     isDataValidType[index] = "Please enter a valid name for functionality or product category or food category"
-            // }
+            if ( !isNaN(bulkData[index].foodCategory) || !isNaN(bulkData[index].productCategory) || !isNaN(bulkData[index].functionality) ) {
+                isDataValidType[index] = "Please enter a valid name for functionality or product category or food category"
+            }
+            if (bulkData[index].commonName && bulkData[index].foodCategory && bulkData[index].productCategory && bulkData[index].functionality) {
+                commonCombinationCheckArray.push(JSON.stringify([bulkData[index].commonName, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality]))
+            }
+
             commonNameArray.push(bulkData[index].name);
-            commonCombinationCheckArray.push(JSON.stringify([bulkData[index].commonName, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality]))
 
         }
+
         commonNameArray = undefined;
         matchedCommonName = _.uniq(matchedCommonName);
 
-        if (matchedCommonName.length) {
-            callback(true, {
+
+        if (matchedCommonName.length > 0) {
+            return callback(true, {
                 'matchedCommonName': matchedCommonName,
                 'errorFields': errorFields,
                 'fields': fields
@@ -183,15 +197,16 @@ class BulkUpload {
         }
 
         if (Object.keys(combinationCheck).length > 0 || Object.keys(isDataValidType).length > 0) {
-            callback(true, {
+           return callback(true, {
                 'combinationCheck': combinationCheck ? combinationCheck : null ,
                 'errorFields': errorFields ? errorFields : null,
                 'fields': fields ? fields : null,
                 'isDataValidType': isDataValidType
             }, bulkData);
         }
+
         else {
-            callback(false, null, null);
+           return callback(false, null, null);
         }
     }
 
