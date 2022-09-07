@@ -3233,7 +3233,7 @@ class PlantsController {
                                     plantReplacement.push(plant.data.plantName.value)
                                 })
 
-                                return plantsModel.searchAdditiveSmartReplacement(parseInt(request.params.functionalitiesId), request.query, function (err: boolean, data: any) {
+                                return plantsModel.searchAdditiveSmartReplacement(parseInt(request.params.functionalitiesId), plantReplacement, function (err: boolean, data: any) {
                                     if (!err) {
                                         return apiResponse.successResponseWithData(response, "ADTIVE0045", data);
                                     }
