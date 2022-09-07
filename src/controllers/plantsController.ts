@@ -4636,14 +4636,14 @@ class PlantsController {
                                                 jsonData.bulkDataList = bulkDataList;
 
                                                 bulkUpload.bulkDuplicate(data, function (err, errData, plantData) {
-
+                                                    
                                                     if (err) {
                                                         let msg = `Duplicate Records found ${errData.matchedCommonName}`;
                                                         let responseData: { [key: string]: any } = {};
                                                         if (errData.matchedCommonName.length) {
                                                             responseData = {
                                                                 data: errData.errorFields,
-                                                                dataList: plantData,
+                                                                dataList: dataList.plantList,
                                                                 field: errData.fields,
                                                             }
 
