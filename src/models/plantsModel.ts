@@ -3336,85 +3336,93 @@ class Plants {
 			let condition: { [k: string]: any } = {};
 			let uniqueSet: { [k: string]: any } = {};
 			let searchKey = searchObject.searchKey ? searchObject.searchKey : "";
+			let conditionScientificName : { [k: string]: any } = {};
+
 			condition = {
 				attributes: [
-					["id", "plantId"],
+					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
 					["name", "name"]
 				],
 				include: [{
 					model: this.plantsFunctionalities,
 					as: "plantsFunctionalities",
 					attributes: [],
-					required: false
+					required: false,
 				}],
 				order: [
 					[Sequelize.literal("plants.id"), "DESC"]
-				]
+				],
+				raw: true
 			};
 
 			let plantWhereCondition: { [k: string]: any } = {}
 
-			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%" };
+			plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
 			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
-
 
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
 			}
 
-			let plantsData = await this.plants.findAll(condition);
+			conditionScientificName = {
+				attributes: [
+					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
+					["scientific_name", "scientificName"],
+				],
+				include: [{
+					model: this.plantsFunctionalities,
+					as: "plantsFunctionalities",
+					attributes: [],
+					required: false,
+				}],
+				order: [
+					[Sequelize.literal("plants.id"), "DESC"]
+				],
+				raw: true
+			};
+			let plantScientificNameWhereCondition: { [k: string]: any } = {}
+			plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
+			plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
 
-			plantsData = JSON.parse(JSON.stringify(plantsData));
-
-			if (plantsData !== null) {
-				plantsData.forEach(element => {
-					uniqueSet[element.plantId] = element.name;
-				});
+			if (!_.isEmpty(plantScientificNameWhereCondition)) {
+				conditionScientificName.where = plantWhereCondition;
 			}
 
 
-			// let functionalitiesWhereCondition: { [k: string]: any } = {}
-			// functionalitiesWhereCondition["$functionalities.name$"] = { [Op.like]: "%" + searchKey + "%" };
-			// functionalitiesWhereCondition["$functionality_id$"] = functionalitiesId;
+			let plantsData = await this.plants.findAll(condition);
+			let plantScientificNameData = await this.plants.findAll(conditionScientificName);
 
-			// let plantsFunctionalities = await this.plantsFunctionalities.findAll({
-			// 	attributes: [
-			// 		["plant_id", "plantId"],
-			// 		[Sequelize.col("plants1.name"), "plantName"],
-			// 		[Sequelize.col("functionalities.name"), "plantFunctionalitiesName"],
-			// 	],
-			// 	include: [{
-			// 		model: this.functionalities,
-			// 		as: "functionalities",
-			// 		attributes: [],
-			// 		required: false
-			// 	}, {
-			// 		model: this.plants,
-			// 		as: "plants1",
-			// 		attributes: [],
-			// 		required: false
-			// 	}],
-			// 	where: functionalitiesWhereCondition,
-			// 	order: [
-			// 		["id", "DESC"]
-			// 	]
-			// });
 
-			// plantsFunctionalities = JSON.parse(JSON.stringify(plantsFunctionalities));
-
-			// if (plantsFunctionalities !== null) {
-			// 	plantsFunctionalities.forEach(element => {
-			// 		uniqueSet[element.plantId] = element.plantName;
-			// 	});
-			// }
+			plantsData = JSON.parse(JSON.stringify(plantsData));
+			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
 
 			let responseSet = [];
-			for (const key in uniqueSet) {
-				responseSet.push({
-					value: key,
-					label: uniqueSet[key]
-				})
+
+			if (plantsData !== null) {
+				plantsData.forEach((element, i) => {
+					
+					responseSet.push({
+						value: element.plantId,
+						label: element.name,
+						commonNameFlag: true,
+						scientificNameFlag: false
+						
+					})
+				
+				});
+			}
+			if (plantScientificNameData !== null) {
+				plantScientificNameData.forEach((element, i) => {
+					
+					responseSet.push({
+						value: element.plantId,
+						label: element.scientificName,
+						commonNameFlag: false,
+						scientificNameFlag: true
+						
+					})
+				
+				});
 			}
 			return callback(false, responseSet)
 
@@ -4884,38 +4892,13 @@ class Plants {
 	public async getPlantReportDailyDataFromLog(objData,callback: Function): Promise<any> {
 		try{
 
-			let userList = await this.users.findAll({
-				attributes:[
-					"id",
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "userName"]
-				],
-				where:{
-					status:1
-				}
-			});
-			userList = JSON.parse(JSON.stringify(userList));
-
-			let tempObjData = {};
-			userList.forEach(element => {
-				tempObjData[element.id] = {
-					"plants":{
-						4: 0,
-						5: 0,
-						userName:element.userName,	
-					},
-					"additives":{
-						4: 0,
-						5: 0,
-						userName:element.userName,	
-					}
-				}
-			});
-
 			let plantData = await this.plantsActivityLog.findAll({
 				attributes: [
+					[Sequelize.fn('count', 'id'),"count"],
 					["created_at", "reportingDate"],
 					[Sequelize.col("users.id"), "userId"],
-					[Sequelize.literal("activity_log->>'$.newStatus'"), "status"]
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "userName"],
+					[Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), "status"]
 				],
 				include: [{
 					model: this.users,
@@ -4927,19 +4910,51 @@ class Plants {
 					[Op.or]:[
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
-					]
-				}
+					],
+					'$users.id$':{
+						[Op.in]:process.env.REPORTING_USERID_LIST.split(',')
+					},
+					'created_at':{
+						[Op.gte] : moment().subtract(1, "month").format("YYYY-MM-DD HH:mm:ss")
+					  }
+				},
+				group:[
+					Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'),
+					"user_id",
+					Sequelize.fn('date_format', Sequelize. col('plants_activity_logs.created_at'), '%Y-%m-%d')
+				]
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
 			// console.log("plantData",plantData);
 
 			plantData.forEach(element => {
-				
+
 				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
-					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = tempObjData;
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = {};
 				}
-				(objData[moment(element.reportingDate).format("DD-MM-YYYY")] && objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId] && objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']) ?  objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants'][element.status]++ : null;
+				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId] = {};
+				}
+				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants'] = {
+						userName:element.userName,
+						reviewed:0,
+						reviewApproved:0
+					};
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'] = {
+						userName:element.userName,
+						reviewed:0,
+						reviewApproved:0
+					};
+
+				}
+				if(element.status == 4){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] = element.count;
+				}
+				if(element.status == 5){
+					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewApproved"] = element.count;
+				}
 			});			
 			
 			return callback(false, objData);

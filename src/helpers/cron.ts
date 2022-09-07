@@ -1,13 +1,13 @@
 import * as cron from "node-cron";
-import PlantsController from "../controllers/plantsController";
+import CronController from "../controllers/cronController";
 
-let plantsController = new PlantsController();
+let cronController = new CronController();
 
 const dailyReportCron = () => {
   //if(process.env.APP_ENV == "prod"){
-  cron.schedule("0 0 23 * * *", () => {
+  cron.schedule("59 59 23 * * *", () => {
     console.log("daily report cron start");
-    plantsController.emailReportCron();
+    cronController.emailReportCron();
     console.log("daily report cron complete");
   });
   //}

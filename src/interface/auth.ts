@@ -46,6 +46,7 @@ interface UpdateProfile{
     address?: string | unknown,
     status?: number | unknown,
     roles?: any,
+    email?: string,
     updatedBy:any,
     updatedAt?: string | unknown
 

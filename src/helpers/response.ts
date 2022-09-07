@@ -87,7 +87,7 @@ const responseCode = {
     // validation error code
     'VAL0001': {
         code: 'VAL0001',
-        msg: 'Email already in use'
+        msg: 'Email already exist'
     },
     'VAL0002': {
         code: 'VAL0002',
