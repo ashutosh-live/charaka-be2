@@ -1491,7 +1491,7 @@ class Plants {
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 
 			if (currentStatus === null) {
-				return callback(error, "PLANT0007", {currentStatus: currentStatus.status};
+				return callback(error, "PLANT0007", {currentStatus: currentStatus.status});
 			}
 
 			if (currentStatus.status && currentStatus.status <= 1) {
