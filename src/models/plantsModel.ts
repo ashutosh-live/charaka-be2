@@ -5088,7 +5088,6 @@ class Plants {
 			let condition: { [k: string]: any } = {};
 			let offset =  3;
 
-			console.log('11111')
 			condition = {
 				attributes: [
 					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
@@ -5193,6 +5192,8 @@ class Plants {
 
 	public async getPlantALLData(plantId: number): Promise<any> {
 
+		let responseData: { [k: string]: any } = {}
+
 		let plantsFunctionalities = await this.plantsFunctionalities.findAll({
 			attributes: [
 				"plant_id",
@@ -5219,19 +5220,8 @@ class Plants {
 			]
 		});
 
-		// let plantData = await this.plants.findAll({
-		// 	attributes: [
-		// 		["id", "plantId"],
-		// 		["name"],
-		// 		["scientific_name", "scientificName"],
-		// 	],
-		// 	where: { 'plant_id': plantId },
-
-		// })
-
-		// console.log(plantData,'--------------------->>')
-
-
+		responseData.plantsFunctionalities = plantsFunctionalities;
+	
 		let plantExtractionData = await this.plantsExtraction.findAll({
 			attributes: [
 				['plant_id', "plantId"],
@@ -5254,11 +5244,10 @@ class Plants {
 				}],
 			where: { 'plant_id': plantId },
 		});
-		let responseData: { [k: string]: any } = {}
-		responseData = {
-			'plantsFunctionalities': plantsFunctionalities,
-			'plantExtractionData':plantExtractionData
-		};
+		
+		responseData.plantExtractionData = plantExtractionData;
+
+	
 		return responseData
 	}
 
