@@ -56,7 +56,7 @@ const responseCode = {
     },
     'GEN0013': {
         code: 'GEN0013',
-        msg: 'Csv uploaded Successfully.'
+        msg: 'File uploaded Successfully.'
     },
     'GEN0014': {
         code: 'GEN0014',
@@ -80,7 +80,11 @@ const responseCode = {
     },
     'GEN0019': {
         code: 'GEN0019',
-        msg: 'Invalid csv data.'
+        msg: 'Invalid file data.'
+    },
+    'GEN0020': {
+        code: 'GEN0020',
+        msg: 'Duplicate record found.'
     },
 
 

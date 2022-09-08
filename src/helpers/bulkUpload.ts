@@ -14,49 +14,54 @@ class BulkUpload {
         //convert array data into json
         var headers = [];
         var sheet = uploadedFile;
-        var range = xlsx.utils.decode_range(sheet['!ref']);
-        var C, R = range.s.r;
-        /* start in the first row */
-        /* walk every column in the range */
-        const configDateFields = ['End Time', 'Start Time', 'Listing Start Date', 'Listing End Date', 'Service Transfer Date', 'Redemption Expired Date', 'Redeemed Date', 'Postponed Date', 'Conveyed To HUD Date', 'DDLPI', 'Last Sold', 'Unavailable Date', 'Auction Date', 'File Received', 'Foreclosure Atty Referral', 'Judgement Entered', 'First Legal Action Completed', 'Valuation Date', 'Foreclosure Sale Held Date', 'Foreclosure Resume Date', 'Attorney Referral date']
-        
-        for (C = range.s.c; C <= range.e.c; ++C) {
-            var cell = sheet[xlsx.utils.encode_cell({
-                c: C,
-                r: R
-            })];
-            /* find the cell in the first row */
 
-            var hdr = C; // replaced header with coulumn name
-            if (cell && cell.t) {
-                hdr = xlsx.utils.format_cell(cell);
+        if (sheet['!ref']) {
+
+            var range = xlsx.utils.decode_range(sheet['!ref']);
+
+            var C, R = range.s.r;
+            /* start in the first row */
+            /* walk every column in the range */
+            const configDateFields = ['End Time', 'Start Time', 'Listing Start Date', 'Listing End Date', 'Service Transfer Date', 'Redemption Expired Date', 'Redeemed Date', 'Postponed Date', 'Conveyed To HUD Date', 'DDLPI', 'Last Sold', 'Unavailable Date', 'Auction Date', 'File Received', 'Foreclosure Atty Referral', 'Judgement Entered', 'First Legal Action Completed', 'Valuation Date', 'Foreclosure Sale Held Date', 'Foreclosure Resume Date', 'Attorney Referral date']
+
+            for (C = range.s.c; C <= range.e.c; ++C) {
+                var cell = sheet[xlsx.utils.encode_cell({
+                    c: C,
+                    r: R
+                })];
+                /* find the cell in the first row */
+
+                var hdr = C; // replaced header with coulumn name
+                if (cell && cell.t) {
+                    hdr = xlsx.utils.format_cell(cell);
+                }
+                headers.push(hdr);
             }
-            headers.push(hdr);
-        }
-        // For each sheets, convert to json.
-        var data = xlsx.utils.sheet_to_json(uploadedFile);
-        if (data.length > 0) {
-            data.forEach(function(row) {
-                // Set empty cell to blank string ' '.
-                headers.forEach(function(hd) {
-                    if (configDateFields.includes(hd) && row[hd]) {
-                        // Handle Day Light Saving Time Dilation By UTC Time Standard
-                        var date = new Date(row[hd]);
-                        if (date instanceof Date && !isNaN(date.valueOf())) { // Check If Date is Valid
-                            let isoDate = new Date(row[hd]).toISOString();
-                            if (moment(isoDate).isDST()) { // Check if Date is Under Day Light Saving Time
-                                let haltTime = moment(isoDate).utcOffset();
-                                row[hd] = moment(isoDate).utcOffset(-1 * (haltTime)).format('MM/DD/YYYY');
+            // For each sheets, convert to json.
+            var data = xlsx.utils.sheet_to_json(uploadedFile);
+            if (data.length > 0) {
+                data.forEach(function (row) {
+                    // Set empty cell to blank string ' '.
+                    headers.forEach(function (hd) {
+                        if (configDateFields.includes(hd) && row[hd]) {
+                            // Handle Day Light Saving Time Dilation By UTC Time Standard
+                            var date = new Date(row[hd]);
+                            if (date instanceof Date && !isNaN(date.valueOf())) { // Check If Date is Valid
+                                let isoDate = new Date(row[hd]).toISOString();
+                                if (moment(isoDate).isDST()) { // Check if Date is Under Day Light Saving Time
+                                    let haltTime = moment(isoDate).utcOffset();
+                                    row[hd] = moment(isoDate).utcOffset(-1 * (haltTime)).format('MM/DD/YYYY');
+                                }
                             }
                         }
-                    }
-                    if (row[hd] === undefined) {
-                        row[hd] = null;
-                    }
+                        if (row[hd] === undefined) {
+                            row[hd] = null;
+                        }
+                    });
                 });
-            });
+            }
+            return data;
         }
-        return data;
     }
 
     public readBulkFileColName(uploadedFile) {
@@ -152,7 +157,7 @@ class BulkUpload {
 
     public bulkDuplicateJson(bulkData, uploadType, callback) {
         var commonNameArray = [];
-        var matchedCommonName = [];
+        var matchedCommonName : { [key: string]: any } = {};
         let errorFields : { [key: string]: any } = {};
         let fields: { [key: string]: any } = {};
         var combinationCheck :{ [key: string]: any } = {};
@@ -163,7 +168,7 @@ class BulkUpload {
 
             if (uploadType == 'plant') {
                 if (!(commonNameArray.indexOf(bulkData[index].name) == -1)) {
-                    (bulkData[index].name) ? matchedCommonName.push({ [index]: bulkData[index].name }) : null;
+                    (bulkData[index].name) ? matchedCommonName[index] = bulkData[index].name : null;
                     errorFields[index] = { name: "common name already exists" }
                     fields[index] = ["name"]
                 }
@@ -191,10 +196,10 @@ class BulkUpload {
         }
 
         commonNameArray = undefined;
-        matchedCommonName = _.uniq(matchedCommonName);
+       // matchedCommonName = _.uniq(matchedCommonName);
 
 
-        if (matchedCommonName.length > 0) {
+        if (Object.keys(matchedCommonName).length > 0) {
             return callback(true, {
                 'matchedCommonName': matchedCommonName,
                 'errorFields': errorFields,

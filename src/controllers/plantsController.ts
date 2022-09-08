@@ -4581,14 +4581,14 @@ class PlantsController {
      *       - in: formData
      *         name: csv
      *         type: file
-     *         description: Csv uploaded Successfully
+     *         description: File uploaded Successfully
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
      *     responses:
      *       200:
-     *         description: Csv uploaded Successfully
+     *         description: File uploaded Successfully
      * 
      */
 
@@ -4614,17 +4614,19 @@ class PlantsController {
                                 return apiResponse.ErrorResponse(response, "GEN0014");
                             } else {
                                  try {
+
                                     if (request.files && request.files[0]) {
                                         var file = request.files[0];
                                         var jsonData: { [key: string]: any } = {};
                                         var bulkDataList = [];
                                         var wb = xlsx.readFile(file.path, { raw: true });
+
                                         let userId = request.headers.userId;
                                         rimraf(file.destination, function () { }); //delete uploaded file affter reading data
                                         if (wb && wb.SheetNames && wb.SheetNames[0] && wb.Sheets[wb.SheetNames[0]]) {
-                                            var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
-                                            if (data.length) {
 
+                                            var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
+                                            if (data && data.length) {
                                                 var dataList: { [k: string]: any } = bulkUpload.processCsvPlantData(data);
 
                                                 if (dataList.missingFields.length) {
@@ -4648,7 +4650,7 @@ class PlantsController {
                                                             }
 
                                                         };
-                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, responseData);
+                                                        return apiResponse.ErrorResponseWithMsgStage(response, "GEN0020", msg, 2, responseData);
                                                     } else {
                                                         let validation: { [key: string]: any } = bulkUpload.plantValidation(dataList.plantList);
 
@@ -4679,7 +4681,7 @@ class PlantsController {
                                                 });
 
                                             } else {
-                                                return apiResponse.ErrorResponse(response, "GEN0016");
+                                                return apiResponse.ErrorResponse(response, "GEN0017");
                                             }
                                         }
                                     } else {
@@ -4774,7 +4776,7 @@ class PlantsController {
                                         field: errData.fields ? errData.fields : null,
                                     }
                                     
-                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, responseData);
+                                    return apiResponse.ErrorResponseWithMsgStage(response, "GEN0020", msg, 2, responseData);
 
                                 }
                                 else {
