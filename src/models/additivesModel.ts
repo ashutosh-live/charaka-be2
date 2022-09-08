@@ -3638,17 +3638,17 @@ class Additives {
 
 
 				if (functionalitiesIndex === null) {
-					validationObj.functionality = "Invalid field functionlity.";
+					validationObj.functionality = "Invalid Functionlity.";
 					fieldSet.push('functionality');
 				}
 	
 				if (productCategoryIndex === null) {
-					validationObj.productCategory = "Invalid field productCategory.";
+					validationObj.productCategory = "Invalid ProductCategory.";
 					fieldSet.push('productCategory');
 				}
 
 				if (foodCategoryIndex === null) {
-					validationObj.foodCategory = "Invalid field foodCategory";
+					validationObj.foodCategory = "Invalid FoodCategory";
 					fieldSet.push('foodCategory');
 				}
 
