@@ -3658,7 +3658,7 @@ class Additives {
 						attributes: ['id'],
 						where: {
 							[Op.and]: [
-								{ name: bulkDataList[index].name.trim()},
+								{ name: bulkDataList[index].name.toString().trim()},
 								{ functionality_id: functionalitiesIndex.id },
 								{ product_category_id: productCategoryIndex.id },
 								{ food_category_id: foodCategoryIndex.id }
