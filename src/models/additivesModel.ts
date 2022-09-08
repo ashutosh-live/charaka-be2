@@ -3668,8 +3668,8 @@ class Additives {
 					});
 
 					if (additiveIndex !== null) {
-						validationObj.functionality = validationObj.productCategory = validationObj.foodCategory = "Combination of name, functionality, product category, food category already exist.";
-						fieldSet.push('name, functionality', 'productCategory', 'foodCategory');
+						validationObj.name = validationObj.functionality = validationObj.productCategory = validationObj.foodCategory = "Combination of name, functionality, product category, food category already exist.";
+						fieldSet.push('name' , 'functionality', 'productCategory', 'foodCategory');
 						data[index] = validationObj;
 						fields[index] = fieldSet;
 					}

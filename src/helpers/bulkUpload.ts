@@ -105,7 +105,7 @@ class BulkUpload {
             if (uploadType == 'plant') {
                 if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
                     (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]) : null;
-                    errorFields[index] = { name: "common name already exists" }
+                    errorFields[index] = { name: "Common Name already exists" }
                     fields[index] = ["name"]
                 }
                 commonNameArray.push(obj["Common Name"]);
@@ -114,7 +114,7 @@ class BulkUpload {
 
             if (uploadType == 'additive') {
                 if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
-                    let msg = "Combination of name,functionality, product category, food category already exist."
+                    let msg = "Combination of Additive Name,Functionality, Product Category & Food Category already exist."
                     combinationCheck[index] = {
                         "name": msg,
                         "foodCategory": msg,
@@ -164,7 +164,7 @@ class BulkUpload {
             if (uploadType == 'plant') {
                 if (!(commonNameArray.indexOf(bulkData[index].name) == -1)) {
                     (bulkData[index].name) ? matchedCommonName[index] = bulkData[index].name : null;
-                    errorFields[index] = { name: "common name already exists" }
+                    errorFields[index] = { name: "Common Name already exists" }
                     fields[index] = ["name"]
                 }
 
@@ -174,7 +174,7 @@ class BulkUpload {
           
             if (uploadType == 'additive') {
                 if ((commonCombinationCheckArray.includes(JSON.stringify([bulkData[index].name, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality])))) {
-                    let msg = "Combination of name,functionality, product category, food category already exist."
+                    let msg = "Combination of Additive Name,Functionality, Product Category & Food Category already exist."
                     combinationCheck[index] = {
                         "name": msg,
                         "foodCategory": msg,
@@ -236,18 +236,17 @@ class BulkUpload {
                 }, {});   
 
             /* propertyDetail Object*/
-            plantDetail.name = (newObj['Common Name'] || newObj['Common Name'] !== null) ? newObj['Common Name'] : missingFields.push('Common Name');
+            plantDetail.name = (newObj['Common Name'] && newObj['Common Name'] !== null) ? newObj['Common Name'] : missingFields.push('Common Name');
             plantDetail.scientific_name = (newObj['Scientific Name'] || newObj['Scientific Name'] !== null) ? newObj['Scientific Name'] : null;
-            plantDetail.family = (newObj['Family'] || newObj['Family'] !== null) ? newObj['Family'] : null;
-            plantDetail.remarks = (newObj['Remarks'] || newObj['Remarks'] !== null) ? newObj['Remarks'] : null;
-            plantDetail.comment = (newObj['Comment'] || newObj['Comment'] !== null) ? newObj['Comment'] : null;
-            plantDetail.edible_parts = (newObj['Edible Parts'] || newObj['Edible Parts'] !== null) ? newObj['Edible Parts'] : null;
-            plantDetail.edible_use = (newObj['Edible Uses'] || newObj['Edible Uses'] !== null) ? newObj['Edible Uses'] : null;
-            plantDetail.source_database = (newObj['Source'] || newObj['Source'] !== null) ? newObj['Source'] : null;
+            plantDetail.family = (newObj['Family'] && newObj['Family'] !== null) ? newObj['Family'] : null;
+            plantDetail.remarks = (newObj['Remarks'] && newObj['Remarks'] !== null) ? newObj['Remarks'] : null;
+            plantDetail.comment = (newObj['Comment'] && newObj['Comment'] !== null) ? newObj['Comment'] : null;
+            plantDetail.edible_parts = (newObj['Edible Parts'] && newObj['Edible Parts'] !== null) ? newObj['Edible Parts'] : null;
+            plantDetail.edible_use = (newObj['Edible Uses'] && newObj['Edible Uses'] !== null) ? newObj['Edible Uses'] : null;
+            plantDetail.source_database = (newObj['Source'] && newObj['Source'] !== null) ? newObj['Source'] : null;
 
         });
         missingFields = _.uniq(missingFields);
-        
         return {plantList,missingFields};
     }
 
@@ -261,7 +260,7 @@ class BulkUpload {
             let fieldSet = [];
             
             if(bulkDataList[index].name ===null || bulkDataList[index].name == null || bulkDataList[index].name == ""){
-                validationObj.name = "Name Field should not empty.";
+                validationObj.name = "Common Name should not empty.";
                 fieldSet.push('name');
             }
             
@@ -288,19 +287,19 @@ class BulkUpload {
             let fieldSet = [];
             
             if(bulkDataList[index].name ===null || bulkDataList[index].name == null || bulkDataList[index].name == ""){
-                validationObj.name = "Additive Name Field should not empty.";
+                validationObj.name = "Additive Name should not empty.";
                 fieldSet.push('name');
             }
             if(bulkDataList[index].functionality ===null || bulkDataList[index].functionality == null || bulkDataList[index].functionality == ""){
-                validationObj.functionality = "Functionality Name Field should not empty.";
+                validationObj.functionality = "Functionality should not empty.";
                 fieldSet.push('functionality');
             }
             if(bulkDataList[index].productCategory ===null || bulkDataList[index].productCategory == null || bulkDataList[index].productCategory == ""){
-                validationObj.productCategory = "Product category Field should not empty.";
+                validationObj.productCategory = "Product Category should not empty.";
                 fieldSet.push('productCategory');
             }
             if(bulkDataList[index].foodCategory ===null || bulkDataList[index].foodCategory == null || bulkDataList[index].foodCategory == ""){
-                validationObj.foodCategory = "Food category Field should not empty.";
+                validationObj.foodCategory = "Food Category should not empty.";
                 fieldSet.push('foodCategory');
             }
 
@@ -331,15 +330,15 @@ class BulkUpload {
                     accum[k as string] = v;
                     return accum;
                 }, {});
-
-            additiveDetail.name = (newObj['Additive Name'] || newObj['Additive Name'] !== null) ? newObj['Additive Name'] : missingFields.push('Additive Name');
-            additiveDetail.functionality = (newObj['Functionality'] || newObj['Functionality'] !== null) ? newObj['Functionality'] : missingFields.push('Functionality');
-            additiveDetail.productCategory = (newObj['Product Category'] || newObj['Product Category'] !== null) ? newObj['Product Category'] : missingFields.push('Product Category');
-            additiveDetail.foodCategory = (newObj['Food Category'] || newObj['Food Category'] !== null) ? newObj['Food Category'] : missingFields.push('Food Category');
-            additiveDetail.maxLevel = (newObj['Max Level'] || newObj['Max Level'] !== null) ? newObj['Max Level'] : null;
-            additiveDetail.eNumber = (newObj['E Number'] || newObj['E Number'] !== null) ? newObj['E Number'] : null;
-            additiveDetail.remarks = (newObj['Remarks'] || newObj['Remarks'] !== null) ? newObj['Remarks'] : null;
-            additiveDetail.comments = (newObj['Comment'] || newObj['Comment'] !== null) ? newObj['Comment'] : null;
+             
+            additiveDetail.name = (newObj['Additive Name'] && newObj['Additive Name'] !== null) ? newObj['Additive Name'] : missingFields.push('Additive Name');
+            additiveDetail.functionality = (newObj['Functionality'] && newObj['Functionality'] !== null) ? newObj['Functionality'] : missingFields.push('Functionality');
+            additiveDetail.productCategory = (newObj['Product Category'] && newObj['Product Category'] !== null) ? newObj['Product Category'] : missingFields.push('Product Category');
+            additiveDetail.foodCategory = (newObj['Food Category'] && newObj['Food Category'] !== null) ? newObj['Food Category'] : missingFields.push('Food Category');
+            additiveDetail.maxLevel = (newObj['Max Level'] && newObj['Max Level'] !== null) ? newObj['Max Level'] : null;
+            additiveDetail.eNumber = (newObj['E Number'] && newObj['E Number'] !== null) ? newObj['E Number'] : null;
+            additiveDetail.remarks = (newObj['Remarks'] && newObj['Remarks'] !== null) ? newObj['Remarks'] : null;
+            additiveDetail.comments = (newObj['Comment'] && newObj['Comment'] !== null) ? newObj['Comment'] : null;
 
         });
         missingFields = _.uniq(missingFields);
