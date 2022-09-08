@@ -3260,7 +3260,7 @@ class PlantsController {
                                                                     data: errData.combinationCheck,
                                                                     dataList: additiveData,
                                                                     field: Object.keys(errData.combinationCheck),
-                                                                    isDataValidType: errData.isDataValidType ? errData.isDataValidType : null
+                                                                    //isDataValidType: errData.isDataValidType ? errData.isDataValidType : null
                                                                 }
                                                                 return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, responseData);       
                                                         }
@@ -3399,7 +3399,7 @@ class PlantsController {
                                             data: errData.combinationCheck ? errData.combinationCheck : null,
                                             dataList: additiveData ? additiveData : null,
                                             field: Object.keys(errData.combinationCheck) ? Object.keys(errData.combinationCheck) : null,
-                                            isDataValidType: errData.isDataValidType ? errData.isDataValidType : null
+                                            //isDataValidType: errData.isDataValidType ? errData.isDataValidType : null
                                         }
                                         return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 2, responseData);
                                     }

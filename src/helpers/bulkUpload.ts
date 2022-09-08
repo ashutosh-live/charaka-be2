@@ -117,17 +117,12 @@ class BulkUpload {
                     }
                 }
 
-                if (!isNaN(bulkData[index].foodCategory) || !isNaN(bulkData[index].productCategory) || !isNaN(bulkData[index].functionality)) {
-                    isDataValidType[index] = "Please enter a valid name for functionality or product category or food category"
-                }
+                // if (!isNaN(bulkData[index].foodCategory) || !isNaN(bulkData[index].productCategory) || !isNaN(bulkData[index].functionality)) {
+                //     isDataValidType[index] = "Please enter a valid name for functionality or product category or food category"
+                // }
                 
                 commonCombinationCheckArray.push(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']]))
             }
-
-
-           
-
-
         });
 
         commonNameArray = undefined;
@@ -148,7 +143,7 @@ class BulkUpload {
                 'combinationCheck': combinationCheck,
                 'errorFields': errorFields ? errorFields : null,
                 'fields': fields ? fields : null,
-                'isDataValidType': isDataValidType
+                //'isDataValidType': isDataValidType
             });
         } else {
             return callback(false, null, null);
@@ -212,7 +207,7 @@ class BulkUpload {
                 'combinationCheck': combinationCheck ? combinationCheck : null ,
                 'errorFields': errorFields ? errorFields : null,
                 'fields': fields ? fields : null,
-                'isDataValidType': isDataValidType
+                //'isDataValidType': isDataValidType
             }, bulkData);
         }
 
