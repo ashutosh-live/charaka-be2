@@ -3628,37 +3628,37 @@ class Additives {
 				let fieldSet = [];
 
 				let functionalitiesIndex =  functionalitityId.find(
-					(functionalitity) => functionalitity.name.trim().toLowerCase() == bulkDataList[index].functionality.trim().toLowerCase());
+					(functionalitity) => functionalitity.name.trim().toLowerCase() == bulkDataList[index].functionality.toString().trim().toLowerCase());
 
 				let productCategoryIndex = productCategoryId.find(
-					(productCategory) => productCategory.name.trim().toLowerCase() == bulkDataList[index].productCategory.trim().toLowerCase());
+					(productCategory) => productCategory.name.trim().toLowerCase() == bulkDataList[index].productCategory.toString().trim().toLowerCase());
 
 				let foodCategoryIndex = foodCategoryId.find(
-					(foodCategory) => foodCategory.name.trim().toLowerCase() == bulkDataList[index].foodCategory.trim().toLowerCase());
+					(foodCategory) => foodCategory.name.trim().toLowerCase() == bulkDataList[index].foodCategory.toString().trim().toLowerCase());
 
 
-				if (functionalitiesIndex == null) {
+				if (functionalitiesIndex === null) {
 					validationObj.functionality = "Invalid field functionlity.";
 					fieldSet.push('functionality');
 				}
 	
-				if (productCategoryIndex == null) {
+				if (productCategoryIndex === null) {
 					validationObj.productCategory = "Invalid field productCategory.";
 					fieldSet.push('productCategory');
 				}
 
-				if (foodCategoryIndex == null) {
+				if (foodCategoryIndex === null) {
 					validationObj.foodCategory = "Invalid field foodCategory";
 					fieldSet.push('foodCategory');
 				}
 
 				
-				if (Object.keys(validationObj).length == 0) {
+				if (Object.keys(validationObj).length === 0) {
 					let additiveIndex = await this.additives.findOne({
 						attributes: ['id'],
 						where: {
 							[Op.and]: [
-								{ name: bulkDataList[index].name.trim()},
+								{ name: bulkDataList[index].name.toString().trim()},
 								{ functionality_id: functionalitiesIndex.id },
 								{ product_category_id: productCategoryIndex.id },
 								{ food_category_id: foodCategoryIndex.id }

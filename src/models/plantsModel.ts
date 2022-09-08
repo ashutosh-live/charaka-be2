@@ -5088,7 +5088,7 @@ class Plants {
 				
 				let commonNameSet = await this.plants.findOne({
 					attributes:['id'],
-					where: {name: bulkDataList[index].name.trim()}
+					where: {name: bulkDataList[index].name.toString().trim()}
 				});
 
 
@@ -5096,7 +5096,7 @@ class Plants {
 					validationObj.name = "Comman name already exist.";
 					fieldSet.push('name');
 				}					
-				if (bulkDataList[index].source_database !==null) {
+				if (bulkDataList[index].source_database !== null) {
 					let sourceName = await this.source.findOne({
 						where: { name: bulkDataList[index].source_database },
 						attributes: ['name']
@@ -5117,7 +5117,7 @@ class Plants {
 				}
 
 				let tempSet: { [key: string]: any } = {
-					name: (typeof bulkDataList[index].name == 'string') ? bulkDataList[index].name.trim() : bulkDataList[index].name,
+					name: (typeof bulkDataList[index].name === 'string') ? bulkDataList[index].name.trim() : bulkDataList[index].name,
 					status: 1,
 					created_by: userId
 				};
