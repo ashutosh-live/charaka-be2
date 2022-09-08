@@ -1491,15 +1491,15 @@ class Plants {
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 
 			if (currentStatus === null) {
-				return callback(error, "PLANT0007");
+				return callback(error, "PLANT0007", {currentStatus: currentStatus.status});
 			}
 
 			if (currentStatus.status && currentStatus.status <= 1) {
-				return callback(error, "PLANT0053");
+				return callback(error, "PLANT0053", {currentStatus: currentStatus.status});
 			}
 
 			if (currentStatus.status && currentStatus.status >= 8) {
-				return callback(error, "PLANT0054");
+				return callback(error, "PLANT0054", {currentStatus: currentStatus.status});
 			}
 
 			let oldStatus = currentStatus.status;
