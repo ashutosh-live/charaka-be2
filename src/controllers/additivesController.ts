@@ -3255,13 +3255,13 @@ class PlantsController {
                                                         if (Object.keys(errData.combinationCheck).length || Object.keys(errData.isDataValidType).length) {
                                                           
                                                             let errorIndex = Object.keys(errData.combinationCheck).toString();
-                                                            msg = `Duplicate Records found`;
+                                                            msg = errData.isDataValidType[0] || `Duplicate Records found`;
                                                             let responseData: { [key: string]: any } = {};
                                                                 responseData = {
                                                                     data: errData.combinationCheck ? errData.combinationCheck : null,
                                                                     dataList: dataList.additiveList,
                                                                     field: Object.keys(errData.combinationCheck) ? Object.keys(errData.combinationCheck) : null,
-                                                                    isDataValidType: errData.isDataValidType ? msg = errData.isDataValidType : null
+                                                                    isDataValidType: Object.keys(errData.isDataValidType).length ? errData.isDataValidType : null
                                                                 }
                                                                 return apiResponse.ErrorResponseWithMsgStage(response, "GEN0020", msg, 2, responseData);       
                                                         }

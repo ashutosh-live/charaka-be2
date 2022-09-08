@@ -4640,15 +4640,15 @@ class PlantsController {
 
                                                 bulkUpload.bulkDuplicate(data, 'plant', function (err, errData) {
                                                     if (err) {
-                                                        let msg = `Duplicate Records found ${errData.matchedCommonName}`;
                                                         let responseData: { [key: string]: any } = {};
+                                                        let msg;
                                                         if (errData.matchedCommonName.length || Object.keys(errData.isDataValidType).length) {
-
+                                                            msg = errData.isDataValidType[0] || `Duplicate Records found`;
                                                             responseData = {
                                                                 data: errData.errorFields ? errData.errorFields : null,
                                                                 dataList: dataList.plantList ? dataList.plantList : null,
                                                                 field: errData.fields ? errData.fields : null,
-                                                                isDataValidType: errData.isDataValidType ? msg = errData.isDataValidType : null
+                                                                isDataValidType: Object.keys(errData.isDataValidType).length ? errData.isDataValidType : null
 
                                                             }
 
