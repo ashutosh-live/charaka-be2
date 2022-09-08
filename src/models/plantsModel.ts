@@ -5117,7 +5117,7 @@ class Plants {
 				}
 
 				let tempSet: { [key: string]: any } = {
-					name: (typeof bulkDataList[index].name == 'string') ? bulkDataList[index].name.trim() : bulkDataList[index].name,
+					name: (typeof bulkDataList[index].name === 'string') ? bulkDataList[index].name.trim() : bulkDataList[index].name,
 					status: 1,
 					created_by: userId
 				};
