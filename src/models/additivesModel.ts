@@ -3628,13 +3628,13 @@ class Additives {
 				let fieldSet = [];
 
 				let functionalitiesIndex =  functionalitityId.find(
-					(functionalitity) => functionalitity.name.trim().toLowerCase() == bulkDataList[index].functionality.trim().toLowerCase());
+					(functionalitity) => functionalitity.name.trim().toLowerCase() == bulkDataList[index].functionality.toString().trim().toLowerCase());
 
 				let productCategoryIndex = productCategoryId.find(
-					(productCategory) => productCategory.name.trim().toLowerCase() == bulkDataList[index].productCategory.trim().toLowerCase());
+					(productCategory) => productCategory.name.trim().toLowerCase() == bulkDataList[index].productCategory.toString().trim().toLowerCase());
 
 				let foodCategoryIndex = foodCategoryId.find(
-					(foodCategory) => foodCategory.name.trim().toLowerCase() == bulkDataList[index].foodCategory.trim().toLowerCase());
+					(foodCategory) => foodCategory.name.trim().toLowerCase() == bulkDataList[index].foodCategory.toString().trim().toLowerCase());
 
 
 				if (functionalitiesIndex == null) {
@@ -3673,7 +3673,7 @@ class Additives {
 						fields[index] = fieldSet;
 					}
 					let tempSet: { [key: string]: any } = {
-						name: bulkDataList[index].name.trim(),
+						name: bulkDataList[index].name.toString().trim(),
 						status: 1,
 						created_by: userId
 					};
