@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveUpdateReplacement, updateAdditivesynonyms, addAdditivesynonyms, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions } from '../interface/additives';
+import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveUpdateReplacement, updateAdditivesynonyms, addAdditivesynonyms, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions, AddAdditives } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
 import * as moment from 'moment';
 import * as _ from 'lodash';
@@ -3599,6 +3599,168 @@ class Additives {
 			return callback(true, error)
 		}
 	}	
+	
+
+	public async saveAdditiveBulkuploadData(bulkDataList: AddAdditives, userId,callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			let data: { [key: string]: any } = {};
+			let fields: { [key: string]: any } = {};
+			let dbSet = [];
+
+			let functionalitityId = await this.functionalities.findAll({
+				attributes: ['id', 'name'],
+			})
+
+			let productCategoryId = await this.productCategory.findAll({
+				attributes: ['id', 'name']
+			})
+
+			let foodCategoryId = await this.foodCategory.findAll({
+				attributes: ['id', 'name']
+			});
+
+
+			for (let index in bulkDataList) {
+
+				let validationObj: { [key: string]: any } = {}
+				let fieldSet = [];
+
+				let functionalitiesIndex =  functionalitityId.find(
+					(functionalitity) => functionalitity.name.trim().toLowerCase() == bulkDataList[index].functionality.toString().trim().toLowerCase());
+
+				let productCategoryIndex = productCategoryId.find(
+					(productCategory) => productCategory.name.trim().toLowerCase() == bulkDataList[index].productCategory.toString().trim().toLowerCase());
+
+				let foodCategoryIndex = foodCategoryId.find(
+					(foodCategory) => foodCategory.name.trim().toLowerCase() == bulkDataList[index].foodCategory.toString().trim().toLowerCase());
+
+
+				if (!functionalitiesIndex) {
+					validationObj.functionality = "Invalid Functionlity.";
+					fieldSet.push('functionality');
+				}
+				
+				
+				if (!productCategoryIndex) {
+					validationObj.productCategory = "Invalid ProductCategory.";
+					fieldSet.push('productCategory');
+				}
+
+				if (!foodCategoryIndex) {
+					validationObj.foodCategory = "Invalid FoodCategory";
+					fieldSet.push('foodCategory');
+				}
+
+				
+				if (Object.keys(validationObj).length === 0) {
+					let additiveIndex = await this.additives.findOne({
+						attributes: ['id'],
+						where: {
+							[Op.and]: [
+								{ name: bulkDataList[index].name.toString().trim()},
+								{ functionality_id: functionalitiesIndex.id },
+								{ product_category_id: productCategoryIndex.id },
+								{ food_category_id: foodCategoryIndex.id }
+							]
+						}
+					});
+
+					if (additiveIndex !== null) {
+						validationObj.name = validationObj.functionality = validationObj.productCategory = validationObj.foodCategory = "Combination of name, functionality, product category, food category already exist.";
+						fieldSet.push('name' , 'functionality', 'productCategory', 'foodCategory');
+						data[index] = validationObj;
+						fields[index] = fieldSet;
+					}
+					let tempSet: { [key: string]: any } = {
+						name: bulkDataList[index].name.toString().trim(),
+						status: 1,
+						created_by: userId
+					};
+
+					bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId ? functionalitiesIndex.id : null : null;
+					bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId ? productCategoryIndex.id : null : null;
+					bulkDataList[index].foodCategory ? tempSet.food_category_id = foodCategoryId ? foodCategoryIndex.id : null : null,
+					bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
+					bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
+					bulkDataList[index].eNumber ? tempSet.enumber = bulkDataList[index].eNumber : null;
+					bulkDataList[index].maxLevel ? tempSet.max_level = bulkDataList[index].maxLevel : null;
+
+					dbSet.push(tempSet);
+
+				}
+				else {
+					data[index] = validationObj;
+					fields[index] = fieldSet;
+				}
+			}
+
+			if (Object.keys(data).length) {
+				return callback(error, { data, fields }, "VAL0012", 3);
+			}
+
+			let additiveData = await this.additives.bulkCreate(dbSet);
+			error = false;
+			return callback(error, additiveData, "GEN0013", null);
+
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "GEN0004", null)
+		}
+	}
+
+
+	public async additiveFieldsLookup(callback: Function): Promise<any> {
+		try {
+			let check = false;
+
+			let functionalitityId = await this.functionalities.findAll({
+				attributes: ['id', 'name'],
+			})
+
+			let productCategoryId = await this.productCategory.findAll({
+				attributes: ['id', 'name']
+			})
+
+			let foodCategoryId = await this.foodCategory.findAll({
+				attributes: ['id', 'name']
+			});
+
+
+			let functionalitityLookup = functionalitityId.map((obj) => {
+				return {
+					value: obj['name'],
+					label: obj['name'],
+				};
+			});
+			let productCategoryIdLookup = productCategoryId.map((obj) => {
+				return {
+					value: obj['name'],
+					label: obj['name'],
+				};
+			});
+			let foodCategoryIdLookup = foodCategoryId.map((obj) => {
+				return {
+					value: obj['name'],
+					label: obj['name'],
+				};
+			});
+			let lookup: { [key: string]: any } = {};
+
+			lookup = { 'functionality': functionalitityLookup, 'productCategory': productCategoryIdLookup, 'foodCategory': foodCategoryIdLookup }
+
+			return callback(check, lookup, "ADTIVE0050")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "GEN0007")
+		}
+	}
+
 }
 
 export default new Additives();

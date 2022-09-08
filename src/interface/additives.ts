@@ -70,9 +70,14 @@ interface UpdateFunctionalities{
 
 interface AddAdditives{
     name: string,
+    functionality: number,
+    productCategory: number,
     number: string,
-    foodCategoryId?:number,
+    publicId: number,
+    foodCategory?:number,
     maxLevel?: number,
+    remarks?: string|any,
+    comments: string|any,
     status: number,
     createdBy: number|any,
     createdAt: string
