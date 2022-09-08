@@ -259,7 +259,7 @@ class BulkUpload {
             let validationObj: {[key:string]: any} = {}
             let fieldSet = [];
             
-            if(bulkDataList[index].name ===null || bulkDataList[index].name == null || bulkDataList[index].name == ""){
+            if(bulkDataList[index].name == null || bulkDataList[index].name == ""){
                 validationObj.name = "Common Name should not empty.";
                 fieldSet.push('name');
             }
@@ -285,20 +285,20 @@ class BulkUpload {
             
             let validationObj: {[key:string]: any} = {}
             let fieldSet = [];
-            
-            if(bulkDataList[index].name == null || bulkDataList[index].name == null || bulkDataList[index].name == ""){
+             
+            if(bulkDataList[index].name == null || bulkDataList[index].name == ""){
                 validationObj.name = "Additive Name should not empty.";
                 fieldSet.push('name');
             }
-            if(bulkDataList[index].functionality == null || bulkDataList[index].functionality == null || bulkDataList[index].functionality == ""){
+            if(bulkDataList[index].functionality == null || bulkDataList[index].functionality == ""){
                 validationObj.functionality = "Functionality should not empty.";
                 fieldSet.push('functionality');
             }
-            if(bulkDataList[index].productCategory ==  null || bulkDataList[index].productCategory == null || bulkDataList[index].productCategory == ""){
+            if(bulkDataList[index].productCategory ==  null || bulkDataList[index].productCategory == ""){
                 validationObj.productCategory = "Product Category should not empty.";
                 fieldSet.push('productCategory');
             }
-            if(bulkDataList[index].foodCategory == null || bulkDataList[index].foodCategory == null || bulkDataList[index].foodCategory == ""){
+            if(bulkDataList[index].foodCategory == null || bulkDataList[index].foodCategory == ""){
                 validationObj.foodCategory = "Food Category should not empty.";
                 fieldSet.push('foodCategory');
             }
