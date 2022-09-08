@@ -5117,13 +5117,13 @@ class Plants {
 				}
 
 				let tempSet: { [key: string]: any } = {
-					name: bulkDataList[index].name.trim(),
+					name: (typeof bulkDataList[index].name == 'string') ? bulkDataList[index].name.trim() : bulkDataList[index].name,
 					status: 1,
 					created_by: userId
 				};
 
 
-				bulkDataList[index].scientific_name ? tempSet.scientific_name = bulkDataList[index].scientific_name.trim() : null;
+				bulkDataList[index].scientific_name ? tempSet.scientific_name = bulkDataList[index].scientific_name : null;
 				bulkDataList[index].family ? tempSet.family = bulkDataList[index].family : null;
 				bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
 				bulkDataList[index].comment ? tempSet.comment = bulkDataList[index].comment : null;

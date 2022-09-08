@@ -103,36 +103,26 @@ class BulkUpload {
         bulkData.forEach(function (obj, index) {
 
             if (uploadType == 'plant') {
-                if (!isNumeric(obj['Common Name'])) {
-                    if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
-                        (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]) : null;
-                        errorFields[index] = { name: "common name already exists" }
-                        fields[index] = ["name"]
-                    }
-                    commonNameArray.push(obj["Common Name"]);
-                } else {
-                    isDataValidType[index] = 'Only character or combination of number and characters allowed in Name'
+                if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
+                    (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]) : null;
+                    errorFields[index] = { name: "common name already exists" }
+                    fields[index] = ["name"]
                 }
-
+                commonNameArray.push(obj["Common Name"]);
             } 
 
 
-            if (uploadType == 'additive') {               
-
-                if ( !isNumeric(obj['Additive Name']) && !isNumeric(obj['Functionality']) && !isNumeric(obj['Product Category']) &&  !isNumeric(obj['Food Category']) ) {
-                    if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
-                        let msg = "Combination of name,functionality, product category, food category already exist."
-                        combinationCheck[index] = {
-                            "name": msg,
-                            "foodCategory": msg,
-                            "productCategory": msg,
-                            "functionality": msg,
-                        }
-                    } 
-                    commonCombinationCheckArray.push(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']]))
-                } else {
-                    isDataValidType[index] = 'Only character allowed in Additive Name, Functionality, Product Category, Food Category'
-                }    
+            if (uploadType == 'additive') {
+                if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
+                    let msg = "Combination of name,functionality, product category, food category already exist."
+                    combinationCheck[index] = {
+                        "name": msg,
+                        "foodCategory": msg,
+                        "productCategory": msg,
+                        "functionality": msg,
+                    }
+                }
+                commonCombinationCheckArray.push(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']]))
             }
         });
 
@@ -141,21 +131,19 @@ class BulkUpload {
    
         matchedCommonName = _.uniq(matchedCommonName);
 
-        if (matchedCommonName.length || Object.keys(isDataValidType).length && uploadType == 'plant') {
+        if (matchedCommonName.length && uploadType == 'plant') {
             return callback(true, {
                 'matchedCommonName': matchedCommonName,
                 'errorFields': errorFields,
                 'fields' : fields,
-                'isDataValidType': isDataValidType
             });
         }  
 
-        if (Object.keys(combinationCheck).length || Object.keys(isDataValidType).length && uploadType == 'additive') {
+        if (Object.keys(combinationCheck).length && uploadType == 'additive') {
             return callback(true, {
                 'combinationCheck': combinationCheck,
                 'errorFields': errorFields ? errorFields : null,
                 'fields': fields ? fields : null,
-                'isDataValidType': isDataValidType
             });
         } else {
             return callback(false, null, null);
