@@ -3248,32 +3248,33 @@ class PlantsController {
                                                     return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
                                                 }
 
-                                                bulkUpload.bulkDuplicate(data, 'additive', function (err, errData, additiveData) {
+                                                bulkUpload.bulkDuplicate(data, 'additive', function (err, errData) {
                                                     if (err) {
                                                         let msg = "";
-                                                        if (Object.keys(errData.combinationCheck).length) {
-                                                            console.log(errData,'errDataa')
+
+                                                        if (Object.keys(errData.combinationCheck).length || Object.keys(errData.isDataValidType).length) {
+                                                          
                                                             let errorIndex = Object.keys(errData.combinationCheck).toString();
-                                                            msg = `Duplicate Records found. Duplicate at row ${errorIndex}`;
+                                                            msg = `Duplicate Records found`;
                                                             let responseData: { [key: string]: any } = {};
                                                                 responseData = {
-                                                                    data: errData.combinationCheck,
-                                                                    dataList: additiveData,
-                                                                    field: Object.keys(errData.combinationCheck),
-                                                                    //isDataValidType: errData.isDataValidType ? errData.isDataValidType : null
+                                                                    data: errData.combinationCheck ? errData.combinationCheck : null,
+                                                                    dataList: dataList.additiveList,
+                                                                    field: Object.keys(errData.combinationCheck) ? Object.keys(errData.combinationCheck) : null,
+                                                                    isDataValidType: errData.isDataValidType ? msg = errData.isDataValidType : null
                                                                 }
                                                                 return apiResponse.ErrorResponseWithMsgStage(response, "GEN0020", msg, 2, responseData);       
                                                         }
                                                     } else {
                                                         
-                                                        bulkDataList = bulkDataList.concat(dataList.additivetList);
+                                                        bulkDataList = bulkDataList.concat(dataList.additiveList);
                                                         jsonData.bulkDataList = bulkDataList;
 
-                                                        let validation: { [key: string]: any } = bulkUpload.additivesValidation(dataList.additivetList);
+                                                        let validation: { [key: string]: any } = bulkUpload.additivesValidation(dataList.additiveList);
 
                                                         if (validation.data && Object.keys(validation.data).length) {
                                                             let data = {
-                                                                dataList: dataList.additivetList,
+                                                                dataList: dataList.additiveList,
                                                                 data: validation.data,
                                                                 field: validation.fields
                                                             }
@@ -3281,11 +3282,11 @@ class PlantsController {
                                                             return apiResponse.ErrorResponseWithMsgStage(response, "GEN0019", null, 2, data);
                                                         }
 
-                                                        additivesModel.saveAdditiveBulkuploadData(dataList.additivetList, userId, function (error: boolean, data: any, code: string, stage: number) {
+                                                        additivesModel.saveAdditiveBulkuploadData(dataList.additiveList, userId, function (error: boolean, data: any, code: string, stage: number) {
 
                                                             if (error) {
                                                                 let responseData = {
-                                                                    dataList: dataList.additivetList,
+                                                                    dataList: dataList.additiveList,
                                                                     data: data ? data.data : null,
                                                                     field: data ? data.fields : null,
                                                                     lookup: data ? data.lookup : null

@@ -98,35 +98,41 @@ class BulkUpload {
         var combinationCheck :{ [key: string]: any } = {};
         var commonCombinationCheckArray = [];
         var isDataValidType :{ [key: string]: any } = {};
+        let isNumeric = str => parseFloat(str) === parseFloat(str)
 
         bulkData.forEach(function (obj, index) {
 
             if (uploadType == 'plant') {
-                if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
-                    (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]) : null;
-                    errorFields[index] = { name: "common name already exists" }
-                    fields[index] = ["name"]
-                }
-                commonNameArray.push(obj["Common Name"]);
-            }
-
-
-            if (uploadType == 'additive') {
-                if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
-                    let msg = "Combination of name,functionality, product category, food category already exist."
-                    combinationCheck[index] = {
-                        "name": msg,
-                        "foodCategory": msg,
-                        "productCategory": msg,
-                        "functionality": msg,
+                if (!isNumeric(obj['Common Name'])) {
+                    if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
+                        (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]) : null;
+                        errorFields[index] = { name: "common name already exists" }
+                        fields[index] = ["name"]
                     }
+                    commonNameArray.push(obj["Common Name"]);
+                } else {
+                    isDataValidType[index] = 'Only character or combination of number and characters allowed in Name'
                 }
 
-                // if (!isNaN(bulkData[index].foodCategory) || !isNaN(bulkData[index].productCategory) || !isNaN(bulkData[index].functionality)) {
-                //     isDataValidType[index] = "Please enter a valid name for functionality or product category or food category"
-                // }
-                
-                commonCombinationCheckArray.push(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']]))
+            } 
+
+
+            if (uploadType == 'additive') {               
+
+                if ( !isNumeric(obj['Additive Name']) && !isNumeric(obj['Functionality']) && !isNumeric(obj['Product Category']) &&  !isNumeric(obj['Food Category']) ) {
+                    if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
+                        let msg = "Combination of name,functionality, product category, food category already exist."
+                        combinationCheck[index] = {
+                            "name": msg,
+                            "foodCategory": msg,
+                            "productCategory": msg,
+                            "functionality": msg,
+                        }
+                    } 
+                    commonCombinationCheckArray.push(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']]))
+                } else {
+                    isDataValidType[index] = 'Only character allowed in Additive Name, Functionality, Product Category, Food Category'
+                }    
             }
         });
 
@@ -135,20 +141,21 @@ class BulkUpload {
    
         matchedCommonName = _.uniq(matchedCommonName);
 
-        if (matchedCommonName.length) {
+        if (matchedCommonName.length || Object.keys(isDataValidType).length && uploadType == 'plant') {
             return callback(true, {
                 'matchedCommonName': matchedCommonName,
                 'errorFields': errorFields,
-                'fields' : fields
+                'fields' : fields,
+                'isDataValidType': isDataValidType
             });
-        }
+        }  
 
-        if (Object.keys(combinationCheck).length ) {
+        if (Object.keys(combinationCheck).length || Object.keys(isDataValidType).length && uploadType == 'additive') {
             return callback(true, {
                 'combinationCheck': combinationCheck,
                 'errorFields': errorFields ? errorFields : null,
                 'fields': fields ? fields : null,
-                //'isDataValidType': isDataValidType
+                'isDataValidType': isDataValidType
             });
         } else {
             return callback(false, null, null);
@@ -241,14 +248,14 @@ class BulkUpload {
                 }, {});   
 
             /* propertyDetail Object*/
-            plantDetail.name = (newObj['Common Name'] || newObj['Common Name'] === null) ? newObj['Common Name'] : missingFields.push('Common Name');
-            plantDetail.scientific_name = (newObj['Scientific Name'] || newObj['Scientific Name'] === null) ? newObj['Scientific Name'] : null;
-            plantDetail.family = (newObj['Family'] || newObj['Family'] === null) ? newObj['Family'] : null;
-            plantDetail.remarks = (newObj['Remarks'] || newObj['Remarks'] === null) ? newObj['Remarks'] : null;
-            plantDetail.comment = (newObj['Comment'] || newObj['Comment'] === null) ? newObj['Comment'] : null;
-            plantDetail.edible_parts = (newObj['Edible Parts'] || newObj['Edible Parts'] === null) ? newObj['Edible Parts'] : null;
-            plantDetail.edible_use = (newObj['Edible Uses'] || newObj['Edible Uses'] === null) ? newObj['Edible Uses'] : null;
-            plantDetail.source_database = (newObj['Source'] || newObj['Source'] === null) ? newObj['Source'] : null;
+            plantDetail.name = (newObj['Common Name'] || newObj['Common Name'] !== null) ? newObj['Common Name'] : missingFields.push('Common Name');
+            plantDetail.scientific_name = (newObj['Scientific Name'] || newObj['Scientific Name'] !== null) ? newObj['Scientific Name'] : null;
+            plantDetail.family = (newObj['Family'] || newObj['Family'] !== null) ? newObj['Family'] : null;
+            plantDetail.remarks = (newObj['Remarks'] || newObj['Remarks'] !== null) ? newObj['Remarks'] : null;
+            plantDetail.comment = (newObj['Comment'] || newObj['Comment'] !== null) ? newObj['Comment'] : null;
+            plantDetail.edible_parts = (newObj['Edible Parts'] || newObj['Edible Parts'] !== null) ? newObj['Edible Parts'] : null;
+            plantDetail.edible_use = (newObj['Edible Uses'] || newObj['Edible Uses'] !== null) ? newObj['Edible Uses'] : null;
+            plantDetail.source_database = (newObj['Source'] || newObj['Source'] !== null) ? newObj['Source'] : null;
 
         });
         missingFields = _.uniq(missingFields);
@@ -319,7 +326,7 @@ class BulkUpload {
     }
 
     public processCsvAdditiveData(data) {
-        var additivetList: {[key: string]: any} = {};
+        var additiveList: {[key: string]: any} = {};
         let missingFields = [];
 
         // console.log(JSON.stringify(data));
@@ -328,28 +335,28 @@ class BulkUpload {
             
             var additiveDetail: {[key: string]: any} = {};
 
-            additivetList[Number(index)+1] = additiveDetail; // Assigning the key for objects.
+            additiveList[Number(index)+1] = additiveDetail; // Assigning the key for objects.
  
-            const newObj = Object.entries(obj)
+            let newObj = Object.entries(obj)
                 .map((obj) => [obj[0].trim(), obj[1]])
                 .reduce((accum, [k, v]) => {
                     accum[k as string] = v;
                     return accum;
                 }, {});
 
-            additiveDetail.name = (newObj['Additive Name'] || newObj['Additive Name'] === null) ? newObj['Additive Name'] : null;
-            additiveDetail.functionality = (newObj['Functionality'] || newObj['Functionality'] === null) ? newObj['Functionality'] : missingFields.push('Functionality');
-            additiveDetail.productCategory = (newObj['Product Category'] || newObj['Product Category'] === null) ? newObj['Product Category'] : missingFields.push('Product Category');
-            additiveDetail.foodCategory = (newObj['Food Category'] || newObj['Food Category'] === null) ? newObj['Food Category'] : missingFields.push('Food Category');
-            additiveDetail.maxLevel = (newObj['Max Level'] || newObj['Max Level'] === null) ? newObj['Max Level'] : null;
-            additiveDetail.eNumber = (newObj['E Number'] || newObj['E Number'] === null) ? newObj['E Number'] : null;
-            additiveDetail.remarks = (newObj['Remarks'] || newObj['Remarks'] === null) ? newObj['Remarks'] : null;
-            additiveDetail.comments = (newObj['Comment'] || newObj['Comment'] === null) ? newObj['Comment'] : null;
+            additiveDetail.name = (newObj['Additive Name'] || newObj['Additive Name'] !== null) ? newObj['Additive Name'] : missingFields.push('Additive Name');
+            additiveDetail.functionality = (newObj['Functionality'] || newObj['Functionality'] !== null) ? newObj['Functionality'] : missingFields.push('Functionality');
+            additiveDetail.productCategory = (newObj['Product Category'] || newObj['Product Category'] !== null) ? newObj['Product Category'] : missingFields.push('Product Category');
+            additiveDetail.foodCategory = (newObj['Food Category'] || newObj['Food Category'] !== null) ? newObj['Food Category'] : missingFields.push('Food Category');
+            additiveDetail.maxLevel = (newObj['Max Level'] || newObj['Max Level'] !== null) ? newObj['Max Level'] : null;
+            additiveDetail.eNumber = (newObj['E Number'] || newObj['E Number'] !== null) ? newObj['E Number'] : null;
+            additiveDetail.remarks = (newObj['Remarks'] || newObj['Remarks'] !== null) ? newObj['Remarks'] : null;
+            additiveDetail.comments = (newObj['Comment'] || newObj['Comment'] !== null) ? newObj['Comment'] : null;
 
         });
         missingFields = _.uniq(missingFields);
 
-        return {additivetList,missingFields};
+        return {additiveList,missingFields};
     }
 
 }

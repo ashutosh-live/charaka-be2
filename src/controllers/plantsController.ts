@@ -4630,7 +4630,7 @@ class PlantsController {
                                                 var dataList: { [k: string]: any } = bulkUpload.processCsvPlantData(data);
 
                                                 if (dataList.missingFields.length) {
-                                                    let msg = `Field(s) are missing in the file uploaded- ${dataList.missingFields}`;
+                                                    let msg = `Field(s) are missing in the file uploaded`;
                                                     
                                                     return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
                                                 }
@@ -4642,11 +4642,14 @@ class PlantsController {
                                                     if (err) {
                                                         let msg = `Duplicate Records found ${errData.matchedCommonName}`;
                                                         let responseData: { [key: string]: any } = {};
-                                                        if (errData.matchedCommonName.length) {
+                                                        if (errData.matchedCommonName.length || Object.keys(errData.isDataValidType).length) {
+
                                                             responseData = {
-                                                                data: errData.errorFields,
-                                                                dataList: dataList.plantList,
-                                                                field: errData.fields,
+                                                                data: errData.errorFields ? errData.errorFields : null,
+                                                                dataList: dataList.plantList ? dataList.plantList : null,
+                                                                field: errData.fields ? errData.fields : null,
+                                                                isDataValidType: errData.isDataValidType ? msg = errData.isDataValidType : null
+
                                                             }
 
                                                         };
