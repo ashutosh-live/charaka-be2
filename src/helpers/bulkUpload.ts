@@ -97,8 +97,8 @@ class BulkUpload {
         let fields: { [key: string]: any } = {};
         var combinationCheck :{ [key: string]: any } = {};
         var commonCombinationCheckArray = [];
-        var isDataValidType :{ [key: string]: any } = {};
-        let isNumeric = str => parseFloat(str) === parseFloat(str)
+        // var isDataValidType :{ [key: string]: any } = {};
+        // let isNumeric = str => parseFloat(str) === parseFloat(str)
 
         bulkData.forEach(function (obj, index) {
 

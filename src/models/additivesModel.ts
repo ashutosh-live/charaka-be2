@@ -3673,7 +3673,7 @@ class Additives {
 						fields[index] = fieldSet;
 					}
 					let tempSet: { [key: string]: any } = {
-						name: bulkDataList[index].name.trim(),
+						name: bulkDataList[index].name.toString().trim(),
 						status: 1,
 						created_by: userId
 					};
