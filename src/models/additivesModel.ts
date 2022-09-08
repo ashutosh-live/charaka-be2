@@ -3637,17 +3637,18 @@ class Additives {
 					(foodCategory) => foodCategory.name.trim().toLowerCase() == bulkDataList[index].foodCategory.toString().trim().toLowerCase());
 
 
-				if (functionalitiesIndex === null) {
+				if (!functionalitiesIndex) {
 					validationObj.functionality = "Invalid Functionlity.";
 					fieldSet.push('functionality');
 				}
-	
-				if (productCategoryIndex === null) {
+				
+				
+				if (!productCategoryIndex) {
 					validationObj.productCategory = "Invalid ProductCategory.";
 					fieldSet.push('productCategory');
 				}
 
-				if (foodCategoryIndex === null) {
+				if (!foodCategoryIndex) {
 					validationObj.foodCategory = "Invalid FoodCategory";
 					fieldSet.push('foodCategory');
 				}
