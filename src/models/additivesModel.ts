@@ -3645,12 +3645,12 @@ class Additives {
 				
 				
 				if (productCategoryIndex == null) {
-					validationObj.productCategory = "Invalid ProductCategory.";
+					validationObj.productCategory = "Invalid Product Category.";
 					fieldSet.push('productCategory');
 				}
 
 				if (foodCategoryIndex == null) {
-					validationObj.foodCategory = "Invalid FoodCategory";
+					validationObj.foodCategory = "Invalid Food Category";
 					fieldSet.push('foodCategory');
 				}
 
@@ -3698,9 +3698,8 @@ class Additives {
 					fields[index] = fieldSet;
 				}
 			}
-	
 			if (Object.keys(data).length) {
-				return callback(error, { data, fields }, errorType ? "VAL0012" :"VAL0013", 3);
+				return callback(error, { data, fields }, errorType ? "VAL0013" : "VAL0012", 3);
 			}
 
 			let additiveData = await this.additives.bulkCreate(dbSet);
