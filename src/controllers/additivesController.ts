@@ -3239,10 +3239,9 @@ class PlantsController {
                                         rimraf(file.destination, function () { }); //delete uploaded file affter reading data
                                         if (wb && wb.SheetNames && wb.SheetNames[0] && wb.Sheets[wb.SheetNames[0]]) {
                                             var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
-                                            console.log(data, 'ewewqe')
+
                                             if (data && data.length) {
                                                 var dataList: { [k: string]: any } = bulkUpload.processCsvAdditiveData(data);
-                                                console.log(dataList, 'testet2')
                                                 if (dataList.missingFields.length) {
                                                     let msg = `Field(s) are missing - ${dataList.missingFields}`;
                                                     return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
