@@ -3339,21 +3339,25 @@ class Plants {
 			let conditionScientificName : { [k: string]: any } = {};
 
 			condition = {
-				attributes: [
-					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
-					[Sequelize.literal("IF(scientific_name is not null, CONCAT(name, '- (', scientific_name,')' ), name) "), "name"],
-				],
-				include: [{
-					model: this.plantsFunctionalities,
-					as: "plantsFunctionalities",
-					attributes: [],
-					required: false,
-				}],
-				order: [
-					[Sequelize.literal("plants.id"), "DESC"]
-				],
-				raw: true
-			};
+        attributes: [
+          [Sequelize.literal("DISTINCT plants.id"), "plantId"],
+          [
+            Sequelize.literal(
+              "CASE WHEN (name != '' AND scientific_name != '') THEN CONCAT(name, '- (', scientific_name,')' ) WHEN (name = '' AND scientific_name != '') THEN scientific_name ELSE name END "
+            ), "name"
+          ],
+        ],
+        include: [
+          {
+            model: this.plantsFunctionalities,
+            as: "plantsFunctionalities",
+            attributes: [],
+            required: false,
+          },
+        ],
+        order: [[Sequelize.literal("plants.id"), "DESC"]],
+        raw: true,
+      };
 
 			let plantWhereCondition: { [k: string]: any } = {}
 
