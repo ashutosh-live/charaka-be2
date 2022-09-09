@@ -681,7 +681,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("preparation").isLength({ min: 1, max: 250 }).withMessage("Preparation is required Field.")
+			body("preparation").isLength({ min: 1 }).withMessage("Preparation is required Field.")
 
 		];
 	}
