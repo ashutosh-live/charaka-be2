@@ -4628,11 +4628,10 @@ class PlantsController {
                                             var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
                                             
                                             if (data && data.length) {
-                                                console.log(data, 'test')
                                                 var dataList: { [k: string]: any } = bulkUpload.processCsvPlantData(data);
 
                                                 if (dataList.missingFields.length) {
-                                                    let msg = `Field(s) are missing in the file uploaded`;
+                                                    let msg = `Field(s) are missing - ${dataList.missingFields}`;
                                                     
                                                     return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
                                                 }

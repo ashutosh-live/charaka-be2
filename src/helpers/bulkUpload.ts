@@ -114,7 +114,7 @@ class BulkUpload {
 
             if (uploadType == 'additive') {
                 if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
-                    let msg = "Combination of Additive Name,Functionality, Product Category & Food Category already exist."
+                    let msg = "Combination of Additive Name, Functionality, Product Category & Food Category already exist."
                     combinationCheck[index] = {
                         "name": msg,
                         "foodCategory": msg,
@@ -174,7 +174,7 @@ class BulkUpload {
           
             if (uploadType == 'additive') {
                 if ((commonCombinationCheckArray.includes(JSON.stringify([bulkData[index].name, bulkData[index].foodCategory, bulkData[index].productCategory, bulkData[index].functionality])))) {
-                    let msg = "Combination of Additive Name,Functionality, Product Category & Food Category already exist."
+                    let msg = "Combination of Additive Name, Functionality, Product Category & Food Category already exist."
                     combinationCheck[index] = {
                         "name": msg,
                         "foodCategory": msg,
