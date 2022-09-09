@@ -471,12 +471,12 @@ class AddPlants {
 					});
 				});
 			}),
-			body("socialConcerns").optional().isBoolean().withMessage("socialConcerns should be 0 or 1."),
+			body("socialConcerns").optional().isBoolean().withMessage("socialConcerns should be Yes or No."),
+			body("landConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("landConsumption less than 250 char."),
+			body("waterConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("waterConsumption less than 250 char."),
+			body("energyConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("energyConsumption less than 250 char."),
+			body("timeConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("timeConsumption less than 250 char."),
 			// body("zoneAvailability").optional().isLength({ min: 1 }).withMessage("zoneAvailability less than 250 char."),
-			// body("landConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("landConsumption less than 250 char."),
-			// body("waterConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("waterConsumption less than 250 char."),
-			// body("energyConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("energyConsumption less than 250 char."),
-			// body("timeConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("timeConsumption less than 250 char."),
 			// body("carbonFootprint").optional().isLength({ min: 1, max: 250 }).withMessage("carbonFootprint less than 250 char."),
 			//body("socialConcernsExplanation").optional().isLength({ min: 1, max: 250 }).withMessage("elasticity less than 250 char."),
 			//body("sourcesOfInfo").optional().isLength({ min: 1, max: 250 }).withMessage("sourcesOfInfo less than 250 char.")
@@ -508,16 +508,9 @@ class AddPlants {
 					});
 				});
 			}),
-			body("rasa").optional().isLength({ min: 1, max: 250 }).withMessage("rasa less than 250 char."),
-			body("guna").optional().isLength({ min: 1, max: 250 }).withMessage("guna less than 250 char."),
-			body("socialConcerns").optional().isBoolean().withMessage("socialConcerns should be 0 or 1."),
+			body("temperature").optional().isLength({ min: 1, max: 250 }).withMessage("Temperature will be numeric."),
+			//body("guna").optional().isLength({ min: 1, max: 250 }).withMessage("guna less than 250 char."),
 			
-			// body("waterConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("waterConsumption less than 250 char."),
-			// body("energyConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("energyConsumption less than 250 char."),
-			// body("timeConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("timeConsumption less than 250 char."),
-			// body("carbonFootprint").optional().isLength({ min: 1, max: 250 }).withMessage("carbonFootprint less than 250 char."),
-			//body("socialConcernsExplanation").optional().isLength({ min: 1, max: 250 }).withMessage("elasticity less than 250 char."),
-			//body("sourcesOfInfo").optional().isLength({ min: 1, max: 250 }).withMessage("sourcesOfInfo less than 250 char.")
 		]
 	}
 
