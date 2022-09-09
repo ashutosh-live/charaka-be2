@@ -4773,7 +4773,7 @@ class PlantsController {
                                     // let errorIndex = Object.keys(errData.combinationCheck).toString();
                                     let msg = 'Duplicate Records found';
                                     responseData = {
-                                        data: errData.matchedCommonName ? errData.matchedCommonName : null,
+                                        data: Object.keys(errData.errorFields) ? errData.errorFields : null,
                                         dataList: plantData ? plantData : null,
                                         field: errData.fields ? errData.fields : null,
                                     }

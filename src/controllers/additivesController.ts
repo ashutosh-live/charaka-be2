@@ -3391,7 +3391,7 @@ class PlantsController {
                                     if (Object.keys(errData.combinationCheck).length) {
 
                                         let errorIndex = Object.keys(errData.combinationCheck).toString();
-                                        msg = `Duplicate Records found. Duplicate`;
+                                        msg = `Duplicate Records found`;
                                         let responseData: { [key: string]: any } = {};
                                         
                                         responseData = {

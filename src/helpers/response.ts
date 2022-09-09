@@ -84,7 +84,7 @@ const responseCode = {
     },
     'GEN0020': {
         code: 'GEN0020',
-        msg: 'Duplicate record found.'
+        msg: 'Records already exists.'
     },
 
 
@@ -139,7 +139,7 @@ const responseCode = {
     },
     'VAL0013': {
         code: 'VAL0013',
-        msg: 'Duplicate record found'
+        msg: 'Records Already exists'
     },
 
 
