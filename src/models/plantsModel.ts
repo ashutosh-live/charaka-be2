@@ -5048,7 +5048,11 @@ class Plants {
 				
 				let commonNameSet = await this.plants.findOne({
 					attributes:['id'],
-					where: {name: bulkDataList[index].name.toString().trim()}
+          where: Sequelize.where(
+            Sequelize.fn('lower', Sequelize.col('name')), 
+            Sequelize.fn('lower', bulkDataList[index].name.toString().trim())
+          )
+					//where: {name: bulkDataList[index].name.toString().trim()}
 				});
 
 
