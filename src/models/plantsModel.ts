@@ -4929,7 +4929,6 @@ class Plants {
 		try {
 
 			let error = false;
-
 			let currentStatus = await this.plants.findOne({
 				attributes: [
 					"comment",
@@ -4949,14 +4948,14 @@ class Plants {
 			});
 
 			if (currentStatus === null) {
-				return callback(error, "PLANT0007", null);
+				return callback(error, "PLANT0007", { currentStatus :currentStatus.status });
 			}
 
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 			let oldStatus = currentStatus.status;
 
 			if (currentStatus.status == 9) {
-				return callback(error, "PLANT0058", null);
+				return callback(error, "PLANT0058", { currentStatus :currentStatus.status });
 			}
 			
 			currentStatus.status = 9;
@@ -4971,8 +4970,6 @@ class Plants {
 					plant_id: plantId
 				}
 			});
-
-
 			let plantActivity = await this.plantsActivityLog.findOne({
 				attributes: [
 					[Sequelize.literal("activity_log->>'$.taskAssignedTo'"), "userId"]
@@ -4990,11 +4987,11 @@ class Plants {
 				],
 				limit: 1
 			})
-
 			plantActivity = JSON.parse(JSON.stringify(plantActivity));
-
+			
 			await this.plantsTasks.update({
-				assigned_to: plantActivity.userId, updated_by: userId
+				assigned_to: (plantActivity && plantActivity.userId) ? plantActivity.userId : "", 
+				updated_by: userId
 			},
 				{ where: { plant_id: plantId, status:1 } },
 			);
@@ -5004,7 +5001,7 @@ class Plants {
 			let activityLog: { [key: string]: any } = {
 				apiCall: "Plant Detail Page",
 				taskAssigner: currentStatus.assigner ? currentStatus.assigner : "",
-				taskAssignedTo: plantActivity.userId ? plantActivity.userId : "",
+				taskAssignedTo: (plantActivity && plantActivity.userId) ? plantActivity.userId : "",
 				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
 				oldStatus: oldStatus ? oldStatus : "",
 				newStatus: currentStatus.status ? currentStatus.status : "",
