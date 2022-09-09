@@ -4624,7 +4624,6 @@ class PlantsController {
                                         let userId = request.headers.userId;
                                         rimraf(file.destination, function () { }); //delete uploaded file affter reading data
                                         if (wb && wb.SheetNames && wb.SheetNames[0] && wb.Sheets[wb.SheetNames[0]]) {
-
                                             var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
                                             
                                             if (data && data.length) {
@@ -4643,14 +4642,13 @@ class PlantsController {
                                                     if (err) {
                                                         let responseData: { [key: string]: any } = {};
                                                         let msg;
-                                                        if (errData.matchedCommonName.length || Object.keys(errData.isDataValidType).length) {
-                                                            msg = errData.isDataValidType[0] || `Duplicate Records found`;
+                                                        if (errData.matchedCommonName.length) {
+                                                            msg = `Duplicate Records found`;
                                                             responseData = {
                                                                 data: errData.errorFields ? errData.errorFields : null,
                                                                 dataList: dataList.plantList ? dataList.plantList : null,
                                                                 field: errData.fields ? errData.fields : null,
-                                                                isDataValidType: Object.keys(errData.isDataValidType).length ? errData.isDataValidType : null
-
+                                                                //isDataValidType: Object.keys(errData.isDataValidType).length ? errData.isDataValidType : null
                                                             }
 
                                                         };
