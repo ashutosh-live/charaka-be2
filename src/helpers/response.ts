@@ -133,12 +133,12 @@ const responseCode = {
         code: 'VAL0011',
         msg: 'Invalid Product Additive Replacement'
     },
-    'VAL0013': {
+    'VAL0012': {
         code: 'VAL0012',
         msg: 'Invalid Field Data'
     },
-    'VAL0014': {
-        code: 'VAL0014',
+    'VAL0013': {
+        code: 'VAL0013',
         msg: 'Duplicate record found'
     },
 
