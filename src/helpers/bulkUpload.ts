@@ -105,8 +105,8 @@ class BulkUpload {
             if (uploadType == 'plant') {
                 if (!(commonNameArray.indexOf(obj["Common Name"]) == -1)) {
                     (obj["Common Name"]) ? matchedCommonName.push(obj["Common Name"]) : null;
-                    errorFields[index] = { name: "Common Name already exists" }
-                    fields[index] = ["name"]
+                    errorFields[index + 1] = { name: "Common Name already exists" }
+                    fields[index + 1] = ["name"]
                 }
                 commonNameArray.push(obj["Common Name"]);
             } 
@@ -115,7 +115,7 @@ class BulkUpload {
             if (uploadType == 'additive') {
                 if ((commonCombinationCheckArray.includes(JSON.stringify([obj['Additive Name'], obj['Functionality'], obj['Product Category'], obj['Food Category']])))) {
                     let msg = "Combination of Additive Name, Functionality, Product Category & Food Category already exist."
-                    combinationCheck[index] = {
+                    combinationCheck[index + 1] = {
                         "name": msg,
                         "foodCategory": msg,
                         "productCategory": msg,
