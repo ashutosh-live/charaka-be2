@@ -137,6 +137,10 @@ const responseCode = {
         code: 'VAL0012',
         msg: 'Invalid Field Data'
     },
+    'VAL0013': {
+        code: 'VAL0013',
+        msg: 'Duplicate record found'
+    },
 
 
     // auth error code
