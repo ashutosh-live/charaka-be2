@@ -36,7 +36,18 @@ class ApiResponse {
 		var data = {
 			status: false,
 			code: responseCode[code].code,
-			message: responseCode[code].msg
+			message: msg
+		};
+		return res.status(500).json(data);
+	};
+
+	public ErrorResponseWithMsgStage (res, code, msg, stage, resData): Promise<Response> {
+		var data = {
+			status: false,
+			stage: stage || 1,
+			code: responseCode[code].code,
+			message: msg ? msg : responseCode[code].msg,
+			data: resData
 		};
 		return res.status(500).json(data);
 	};

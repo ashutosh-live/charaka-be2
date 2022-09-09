@@ -28,7 +28,7 @@ class S3 {
             docs: ['doc', 'docx', 'odt', 'pdf', 'rtf', 'tex', 'txt', 'wks', 'wps', 'wpd', 'xlsm', 'xlsx', 'xlt'],
             pdf: ['pdf'],
             file: ['png', 'jpg', 'jpeg', 'tif', 'doc', 'docx', 'odt', 'pdf', 'rtf', 'tex', 'txt', 'wks', 'wps', 'wpd', 'xlsm', 'csv', 'xls', 'xlsx', 'xlt'],
-            csv: ['csv', 'xls', 'bin', 'xlsx'],
+            csv: ['csv', 'xls', 'xlsx'],
             bulkImgDocs: ['zip', 'rar'],
             bulkDocs: ['zip', 'pdf'],
             imgDoc: ['png', 'jpg', 'jpeg', 'tif', 'doc', 'docx', 'odt', 'pdf', 'rtf', 'tex', 'txt'],

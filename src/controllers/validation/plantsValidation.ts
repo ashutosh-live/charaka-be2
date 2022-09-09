@@ -44,7 +44,7 @@ class AddPlants {
 			body("genus").isLength({ min: 1, max: 50 }).trim().withMessage("Genus has not empty."),
 			body("family").isLength({ min: 1, max: 50 }).trim().withMessage("Family has not empty."),
 			body("edibleRating").isLength({ min: 1, max: 100 }).withMessage("Edible Rating has not empty."),
-			body("remarks").isLength({ min: 1, max: 500 }).withMessage("Remarks has not empty."),
+			body("remarks").isLength({ min: 1 }).withMessage("Remarks has not empty."),
 			body("edibleParts").isLength({ min: 1, max: 250 }).withMessage("Edible parts has not empty."),
 
 		]
@@ -440,9 +440,9 @@ class AddPlants {
 					});
 				});
 			}),
-			body("toxicity").optional().isBoolean().withMessage("toxicity should be 0 or 1."),
-			body("healthRelatedConcern").optional().isLength({ min: 1, max: 500 }).withMessage("healthRelatedConcern should less than 500 char."),
-			body("explanation").optional().isLength({ min: 1, max: 500 }).withMessage("explanation less than 500 char.")
+			body("toxicity").optional().isBoolean().withMessage("toxicity should be Yes or No."),
+		    //body("healthRelatedConcern").optional().isLength({ min: 1, max: 500 }).withMessage("healthRelatedConcern should less than 500 char."),
+			//body("explanation").optional().isLength({ min: 1, max: 500 }).withMessage("explanation less than 500 char.")
 		]
 	}
 
@@ -471,15 +471,15 @@ class AddPlants {
 					});
 				});
 			}),
-			body("zoneAvailability").optional().isLength({ min: 1, max: 250 }).withMessage("zoneAvailability less than 250 char."),
+			body("socialConcerns").optional().isBoolean().withMessage("socialConcerns should be Yes or No."),
 			body("landConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("landConsumption less than 250 char."),
 			body("waterConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("waterConsumption less than 250 char."),
 			body("energyConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("energyConsumption less than 250 char."),
 			body("timeConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("timeConsumption less than 250 char."),
-			body("carbonFootprint").optional().isLength({ min: 1, max: 250 }).withMessage("carbonFootprint less than 250 char."),
-			body("socialConcerns").optional().isBoolean().withMessage("socialConcerns should be 0 or 1."),
-			body("socialConcernsExplanation").optional().isLength({ min: 1, max: 250 }).withMessage("elasticity less than 250 char."),
-			body("sourcesOfInfo").optional().isLength({ min: 1, max: 250 }).withMessage("sourcesOfInfo less than 250 char.")
+			// body("zoneAvailability").optional().isLength({ min: 1 }).withMessage("zoneAvailability less than 250 char."),
+			// body("carbonFootprint").optional().isLength({ min: 1, max: 250 }).withMessage("carbonFootprint less than 250 char."),
+			//body("socialConcernsExplanation").optional().isLength({ min: 1, max: 250 }).withMessage("elasticity less than 250 char."),
+			//body("sourcesOfInfo").optional().isLength({ min: 1, max: 250 }).withMessage("sourcesOfInfo less than 250 char.")
 		]
 	}
 
@@ -508,15 +508,9 @@ class AddPlants {
 					});
 				});
 			}),
-			body("rasa").optional().isLength({ min: 1, max: 250 }).withMessage("rasa less than 250 char."),
-			body("guna").optional().isLength({ min: 1, max: 250 }).withMessage("guna less than 250 char."),
-			body("waterConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("waterConsumption less than 250 char."),
-			body("energyConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("energyConsumption less than 250 char."),
-			body("timeConsumption").optional().isLength({ min: 1, max: 250 }).withMessage("timeConsumption less than 250 char."),
-			body("carbonFootprint").optional().isLength({ min: 1, max: 250 }).withMessage("carbonFootprint less than 250 char."),
-			body("socialConcerns").optional().isBoolean().withMessage("socialConcerns should be 0 or 1."),
-			body("socialConcernsExplanation").optional().isLength({ min: 1, max: 250 }).withMessage("elasticity less than 250 char."),
-			body("sourcesOfInfo").optional().isLength({ min: 1, max: 250 }).withMessage("sourcesOfInfo less than 250 char.")
+			body("temperature").optional().isLength({ min: 1, max: 250 }).withMessage("Temperature will be numeric."),
+			//body("guna").optional().isLength({ min: 1, max: 250 }).withMessage("guna less than 250 char."),
+			
 		]
 	}
 
@@ -681,7 +675,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("preparation").isLength({ min: 1, max: 250 }).withMessage("Preparation is required Field.")
+			body("preparation").isLength({ min: 1 }).withMessage("Preparation is required Field.")
 
 		];
 	}
