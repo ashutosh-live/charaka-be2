@@ -169,7 +169,7 @@ class BulkUpload {
 
             if (uploadType == 'plant') {
                 if (!(commonNameArray.indexOf(bulkData[index].name) == -1)) {
-                    (bulkData[index].name) ? matchedCommonName[index] = bulkData[index].name : null;
+                    (bulkData[index].name.toString().toLowerCase()) ? matchedCommonName[index] = bulkData[index].name.toString().toLowerCase() : null;
                     errorFields[index] = { name: "Common Name already exists" }
                     fields[index] = ["name"]
                 }

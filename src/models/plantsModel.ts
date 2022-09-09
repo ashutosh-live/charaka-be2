@@ -3339,91 +3339,50 @@ class Plants {
 			let conditionScientificName : { [k: string]: any } = {};
 
 			condition = {
-				attributes: [
-					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
-					["name", "name"]
-				],
-				include: [{
-					model: this.plantsFunctionalities,
-					as: "plantsFunctionalities",
-					attributes: [],
-					required: false,
-				}],
-				order: [
-					[Sequelize.literal("plants.id"), "DESC"]
-				],
-				raw: true
-			};
+        attributes: [
+          [Sequelize.literal("DISTINCT plants.id"), "plantId"],
+          [
+            Sequelize.literal(
+              "CASE WHEN (name != '' AND scientific_name != '') THEN CONCAT(name, '- (', scientific_name,')' ) WHEN (name = '' AND scientific_name != '') THEN scientific_name ELSE name END "
+            ), "name"
+          ],
+        ],
+        include: [
+          {
+            model: this.plantsFunctionalities,
+            as: "plantsFunctionalities",
+            attributes: [],
+            required: false,
+          },
+        ],
+        order: [[Sequelize.literal("plants.id"), "DESC"]],
+        raw: true,
+      };
 
 			let plantWhereCondition: { [k: string]: any } = {}
 
-			plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%"};
+			plantWhereCondition.scientific_name = { [Op.like]: "%" + searchKey + "%"};
+			plantWhereCondition = {[Op.or]: plantWhereCondition};
+    	plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
 
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
 			}
 
-			conditionScientificName = {
-				attributes: [
-					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
-					["scientific_name", "scientificName"],
-				],
-				include: [{
-					model: this.plantsFunctionalities,
-					as: "plantsFunctionalities",
-					attributes: [],
-					required: false,
-				}],
-				order: [
-					[Sequelize.literal("plants.id"), "DESC"]
-				],
-				raw: true
-			};
-			let plantScientificNameWhereCondition: { [k: string]: any } = {}
-			plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-			plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+      let plantsData = await this.plants.findAll(condition);
+ 
+      plantsData = JSON.parse(JSON.stringify(plantsData));
 
-			if (!_.isEmpty(plantScientificNameWhereCondition)) {
-				conditionScientificName.where = plantWhereCondition;
-			}
-
-
-			let plantsData = await this.plants.findAll(condition);
-			let plantScientificNameData = await this.plants.findAll(conditionScientificName);
-
-
-			plantsData = JSON.parse(JSON.stringify(plantsData));
-			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
-
-			let responseSet = [];
-
-			if (plantsData !== null) {
-				plantsData.forEach((element, i) => {
-					
+   		let responseSet = [];
+      if (plantsData !== null) {
+        plantsData.forEach(element => {
 					responseSet.push({
 						value: element.plantId,
 						label: element.name,
-						commonNameFlag: true,
-						scientificNameFlag: false
-						
 					})
-				
-				});
-			}
-			if (plantScientificNameData !== null) {
-				plantScientificNameData.forEach((element, i) => {
-					
-					responseSet.push({
-						value: element.plantId,
-						label: element.scientificName,
-						commonNameFlag: false,
-						scientificNameFlag: true
-						
-					})
-				
-				});
-			}
+        });
+      }
 			return callback(false, responseSet)
 
 		} catch (error) {
@@ -3432,6 +3391,7 @@ class Plants {
 			return callback(true, error)
 		}
 	}
+	
 
 	public async saveFileData(files, callback: Function): Promise<any> {
 		try {
@@ -5088,7 +5048,11 @@ class Plants {
 				
 				let commonNameSet = await this.plants.findOne({
 					attributes:['id'],
-					where: {name: bulkDataList[index].name.toString().trim()}
+          where: Sequelize.where(
+            Sequelize.fn('lower', Sequelize.col('name')), 
+            Sequelize.fn('lower', bulkDataList[index].name.toString().trim())
+          )
+					//where: {name: bulkDataList[index].name.toString().trim()}
 				});
 
 
