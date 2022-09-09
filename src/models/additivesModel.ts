@@ -3608,6 +3608,7 @@ class Additives {
 			let data: { [key: string]: any } = {};
 			let fields: { [key: string]: any } = {};
 			let dbSet = [];
+			let errorType = false;
 
 			let functionalitityId = await this.functionalities.findAll({
 				attributes: ['id', 'name'],
@@ -3672,6 +3673,8 @@ class Additives {
 						fieldSet.push('name' , 'functionality', 'productCategory', 'foodCategory');
 						data[index] = validationObj;
 						fields[index] = fieldSet;
+						errorType = true;
+
 					}
 					let tempSet: { [key: string]: any } = {
 						name: bulkDataList[index].name.toString().trim(),
@@ -3697,7 +3700,7 @@ class Additives {
 			}
 
 			if (Object.keys(data).length) {
-				return callback(error, { data, fields }, "VAL0012", 3);
+				return callback(error, { data, fields }, errorType ? "VAL0014" :"VAL0012", 3);
 			}
 
 			let additiveData = await this.additives.bulkCreate(dbSet);
