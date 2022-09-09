@@ -5040,6 +5040,8 @@ class Plants {
 			let data: {[key:string]: any} = {};
 			let fields: {[key:string]: any} = {};
 			let dbSet = [];
+ 			let errroType = false;
+
 
 			for(let index in bulkDataList) {
 
@@ -5059,6 +5061,7 @@ class Plants {
 				if(commonNameSet != null){
 					validationObj.name = "Comman name already exist.";
 					fieldSet.push('name');
+					errroType = true
 				}					
 				if (bulkDataList[index].source_database !== null) {
 					let sourceName = await this.source.findOne({
@@ -5098,7 +5101,7 @@ class Plants {
 				dbSet.push(tempSet);
 			};
 			if(Object.keys(data).length){
-				return callback(error, {data,fields},"GEN0019",3);
+				return callback(error, {data,fields}, errroType ? "GEN0020" : "GEN0019",3);
 			}
 
 			let plantData = await this.plants.bulkCreate(dbSet);
