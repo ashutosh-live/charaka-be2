@@ -3698,9 +3698,9 @@ class Additives {
 					fields[index] = fieldSet;
 				}
 			}
-
+	
 			if (Object.keys(data).length) {
-				return callback(error, { data, fields }, errorType ? "VAL0014" :"VAL0012", 3);
+				return callback(error, { data, fields }, errorType ? "VAL0012" :"VAL0013", 3);
 			}
 
 			let additiveData = await this.additives.bulkCreate(dbSet);
