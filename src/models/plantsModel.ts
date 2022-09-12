@@ -4912,7 +4912,7 @@ class Plants {
 					};
 
 				}
-				let reviewCount = (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] ) ? (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"]) : 0;
+				let reviewCount = (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"]) ? (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"]) : 0;
 					
 				// if(element.status == 4){
 				// 	objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] = reviewCount + element.count;
