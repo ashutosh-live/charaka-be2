@@ -4868,8 +4868,11 @@ class Plants {
 				}],
 				where: {
 					[Op.or]:[
-						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
-						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 9)
+					],
+					[Op.and]:[
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.oldStatus\')'), 4)
 					],
 					'$users.id$':{
 						[Op.in]:process.env.REPORTING_USERID_LIST.split(',')
@@ -4909,9 +4912,13 @@ class Plants {
 					};
 
 				}
-				if(element.status == 4){
-					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] = element.count;
-				}
+				let reviewCount = (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] ) ? (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"]) : 0;
+					
+				// if(element.status == 4){
+				// 	objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] = reviewCount + element.count;
+				// }
+				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] = reviewCount + element.count;
+				
 				if(element.status == 5){
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewApproved"] = element.count;
 				}
