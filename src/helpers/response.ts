@@ -876,6 +876,14 @@ const responseCode = {
     'PRODUCT0044': {
         code: 'PRODUCT0044',
         msg: 'Replacement log tags list display successfully.'
+    },
+
+
+
+    // for chat response code
+    'CHAT0001': {
+        code: 'CHAT0001',
+        msg: 'User list displayed succesfully.'
     }
 }
 

@@ -354,19 +354,21 @@ class Chat {
 		}
 	}
 
-	public async updateChatRoomUserStatus(chatRoomUserStatus, socket, body,callback: Function): Promise<any> {
+	public async userList(callback: Function): Promise<any> {
 		try {
 			let error = true;
 
-			if (true) {
-				let error = false;
-				return callback(error, null, null);				
-			} 
+			let userList = this.chatRoomUsers.findAll();
+
+			if (userList.length > 0) {
+				error = false;
+				return callback(error, userList);
+			}
 		} catch (error) {
 
-			return callback(true, error,null)
+			return callback(true, null)
 		}
-	}
+	}x
 
 	public async updateChatRoomUnreadCount(socket, data, callback: Function): Promise<any> {
 		try {

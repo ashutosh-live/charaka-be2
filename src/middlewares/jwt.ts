@@ -1,6 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import * as jwt from "jsonwebtoken";
 import apiResponse from "../helpers/apiResponse";
+import responseCode from '../helpers/response';
+
 
 const getToken = (request: Request, response: Response, next: NextFunction) => {
 
@@ -27,4 +29,29 @@ const authenticateJWT = (request: Request, response: Response, next: NextFunctio
     }
 }
 
-export {authenticateJWT};
+
+const authenticateJWTSocket = (socket) => {
+    let authHeader: string | any =  socket.headers.token || null;
+  //  console.log("Get cookie on server ==>>>",request.cookies.token); // remove this line after resolving cookie issue
+
+    if (authHeader) {
+
+        jwt.verify(authHeader, process.env.JWT_SECRET, (err, user) => {
+            if (err) {
+                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0005'].msg, code: responseCode['GEN0005'].code })
+            }
+
+            socket.headers.userId = user.id;
+            //next();
+
+            return false;
+        });
+
+    } else {
+        socket.emit('errorHandler', {error: true, data: null, msg: responseCode['GEN0005'].msg, code: responseCode['GEN0005'].code} )
+    }
+}
+
+
+
+export {authenticateJWT, authenticateJWTSocket};

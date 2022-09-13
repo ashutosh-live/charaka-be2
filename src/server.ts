@@ -23,7 +23,7 @@ app.set('port', port);
  */
 
 var server = http.createServer(app);
-var io = new Server(server)
+var io = new Server(server);
 
 new Chat().connection(io);
 

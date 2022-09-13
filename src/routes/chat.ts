@@ -2,6 +2,8 @@
 /* GET home page. */
 
 import ChatController from '../controllers/chatController';
+import { authenticateJWTSocket } from "../middlewares/jwt";
+
 
 class Chat{
 
@@ -19,7 +21,12 @@ class Chat{
             // });
             console.log('socket server started');
 
-            socket.on('userList', this.chatController.userList(socket) );
+
+            socket.on("userList", function(data) {
+                authenticateJWTSocket(socket),
+
+                this.chatController.userList(socket, data);
+            });
 
             socket.on('disconnect', function (username) {
                 //io.emit('is_online', '🔴 <i>' + socket.username + ' left the chat..</i>');
