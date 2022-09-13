@@ -3,10 +3,11 @@ dotenv.config();
 import * as debug from 'debug';
 import * as http from 'http';
 import * as path from 'path';
-
+import {Server} from 'socket.io';
 global.path = path.dirname(require.main.filename);
 
 import app from './app';
+import Chat from './routes/chat';
 
 /**
  * Get port from environment and store in Express.
@@ -22,6 +23,10 @@ app.set('port', port);
  */
 
 var server = http.createServer(app);
+var io = new Server(server)
+
+new Chat().connection(io);
+
 
 /**
  * Listen on provided port, on all network interfaces.
