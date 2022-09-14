@@ -180,19 +180,24 @@ class Chat {
 
 	public async updateUserChatStatus(userId, callback: Function): Promise<any> {
 		try {
+			let error = true;
 
-			//let error = true;
-			await this.users.update({
-				isUserOnline: 1
-			},
-				{
-					where: {
-						id: userId
+			if (userId) {
+				await this.users.update({
+					isUserOnline: 1
+				},
+					{
+						where: {
+							id: userId
+						}
 					}
-				}
-			);
+				);
+				error = false;
+				return callback(error, 'User online status updated');
+			}
+			return callback(error, 'user is not online');
 
-			return callback(false, 'User online status updated');
+
 		} catch (error) {
 			console.log(error)
 			return callback(true, null)
@@ -205,7 +210,7 @@ class Chat {
 
 			let error = true;
 			let userList = await this.users.findAll({
-				where: { isUserOnline: 1 }
+				order: { isUserOnline: 1 }
 			});
 
 			userList = JSON.stringify(userList);
@@ -214,6 +219,27 @@ class Chat {
 				error = false;
 			}
 			return callback(error, userList);
+
+		} catch (error) {
+			console.log(error)
+			return callback(true, null)
+		}
+	}
+
+	public async sendMessage(userId, id, callback: Function): Promise<any> {
+		try {
+
+			// let error = true;
+			// let userList = await this.chatRooms.findOne({
+			// 	order: { isUserOnline: 1 }
+			// });
+
+			// userList = JSON.stringify(userList);
+
+			// if (userList.length > 0) {
+			// 	error = false;
+			// }
+			// return callback(error, userList);
 
 		} catch (error) {
 			console.log(error)

@@ -14,20 +14,24 @@ class Chat{
     }
 
         public connection(io): any {
-        io.sockets.on('connection', function (socket) {
+            io.on('connection', (socket) => { 
             let chatController = new ChatController();
 
-            let userId = (socket.headers) ? socket.headers.userId : null;
+           console.log( socket.handshake.query.token,'socket.query')
+
+            let userId = ( socket.handshake.query) ? socket.handshake.query.token : null;
+            authenticateJWTSocket(socket);
+
+            console.log('socket server started');
 
             if(userId) {
                 chatController.updateUserChatStatus(socket, userId);
             }
             
-            // socket.on('username', function (username) {
-            //     socket.username = username;
-            //     io.emit('is_online', '🔵 <i>' + socket.username + ' join the chat..</i>');
-            // });
-            console.log('socket server started');
+            socket.on('message', function (id) {
+                chatController.sendMessage(socket, userId, id)
+                io.emit('is_online', '🔵 <i>' + socket.username + ' join the chat..</i>');
+            });
 
             socket.on("userList", function(data) {
                 authenticateJWTSocket(socket),
