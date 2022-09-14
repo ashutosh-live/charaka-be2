@@ -1,31 +1,37 @@
 //import * as express from 'express';
 /* GET home page. */
 
-import ChatController from '../controllers/chatController';
+//import ChatController from '../controllers/chatController';
+import ChatController from '../controllers/chatController'
 import { authenticateJWTSocket } from "../middlewares/jwt";
 
 
 class Chat{
 
-    private chatController;
 
-	constructor(){
-		this.chatController = new ChatController();
-	}
+
+    constructor() {
+    }
 
         public connection(io): any {
         io.sockets.on('connection', function (socket) {
+            let chatController = new ChatController();
+
+            let userId = (socket.headers) ? socket.headers.userId : null;
+
+            if(userId) {
+                chatController.updateUserChatStatus(socket, userId);
+            }
+            
             // socket.on('username', function (username) {
             //     socket.username = username;
             //     io.emit('is_online', '🔵 <i>' + socket.username + ' join the chat..</i>');
             // });
             console.log('socket server started');
 
-
             socket.on("userList", function(data) {
                 authenticateJWTSocket(socket),
-
-                this.chatController.userList(socket, data);
+                chatController.userList(socket, data);
             });
 
             socket.on('disconnect', function (username) {

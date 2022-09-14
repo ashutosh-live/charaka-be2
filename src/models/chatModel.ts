@@ -153,22 +153,76 @@ class Chat {
 
 	public async userList(callback: Function): Promise<any> {
 		try {
+
 			let error = true;
+			let userList = await this.users.findAll({
+				attributes: [
+					'first_name',
+					'last_name',
+					'isUserOnline'
+				],
+				where: {
+					status: 1
+				}
+			});
 
-			let userList = this.users.findAll();
-
+			userList = JSON.stringify(userList);
 			if (userList.length > 0) {
 				error = false;
-				return callback(error, userList);
 			}
-		} catch (error) {
 
+			return callback(error, userList);
+		} catch (error) {
+			console.log(error)
 			return callback(true, null)
 		}
 	}
 
-}
+	public async updateUserChatStatus(userId, callback: Function): Promise<any> {
+		try {
 
+			//let error = true;
+			await this.users.update({
+				isUserOnline: 1
+			},
+				{
+					where: {
+						id: userId
+					}
+				}
+			);
+
+			return callback(false, 'User online status updated');
+		} catch (error) {
+			console.log(error)
+			return callback(true, null)
+		}
+	}
+
+
+	public async activeUsersList(userId, callback: Function): Promise<any> {
+		try {
+
+			let error = true;
+			let userList = await this.users.findAll({
+				where: { isUserOnline: 1 }
+			});
+
+			userList = JSON.stringify(userList);
+
+			if (userList.length > 0) {
+				error = false;
+			}
+			return callback(error, userList);
+
+		} catch (error) {
+			console.log(error)
+			return callback(true, null)
+		}
+	}
+
+
+}
 
 
 export default new Chat();

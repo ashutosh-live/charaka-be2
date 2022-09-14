@@ -31,7 +31,7 @@ const authenticateJWT = (request: Request, response: Response, next: NextFunctio
 
 
 const authenticateJWTSocket = (socket) => {
-    let authHeader: string | any =  socket.headers.token || null;
+    let authHeader: string | any =  socket.headers ? socket.headers.token : null;
   //  console.log("Get cookie on server ==>>>",request.cookies.token); // remove this line after resolving cookie issue
 
     if (authHeader) {
@@ -42,7 +42,6 @@ const authenticateJWTSocket = (socket) => {
             }
 
             socket.headers.userId = user.id;
-            //next();
 
             return false;
         });

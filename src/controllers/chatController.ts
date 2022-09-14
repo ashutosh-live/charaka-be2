@@ -11,11 +11,46 @@ class ChatController {
 
     }
 
-    public async userList(socket, data): Promise<any> {
+    public userList(socket, data) {
         try {
             // Extract the validation errors from a request.
-
             chatModel.userList(function (error: boolean, data: any) {
+                if (!error) {
+                    socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                }
+
+                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+            })
+
+        } catch (error) {
+            //throw error in json response with status 500.
+            socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+        }
+
+    }
+
+    public updateUserChatStatus(socket, userId) {
+        try {
+            // Extract the validation errors from a request.
+            chatModel.updateUserChatStatus(userId, function (error: boolean, data: any) {
+                if (!error) {
+                    socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                }
+
+                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+            })
+
+        } catch (error) {
+            //throw error in json response with status 500.
+            socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+        }
+
+    }
+
+    public activeUsersList(socket, userId) {
+        try {
+            // Extract the validation errors from a request.
+            chatModel.activeUsersList(userId, function (error: boolean, data: any) {
                 if (!error) {
                     socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
