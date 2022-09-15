@@ -26,7 +26,7 @@ class Chat{
             if(socket.handshake.query.userId ) {
                 chatController.updateUserChatStatus(socket, userId, 1);
                 //chatController.getChatRoom(socket, userId);
-                 chatController.activeUsersList(socket);
+                 chatController.usersList(socket);
 
                 socket.emit('connected', { "error": false, "msg": "connected" });
             }
@@ -39,7 +39,7 @@ class Chat{
 
             socket.on('disconnect', function (username) {
                 chatController.updateUserChatStatus(socket, userId, 0);
-                chatController.activeUsersList(socket);
+                chatController.usersList(socket);
 
                 console.log('socket server disconnect')
 

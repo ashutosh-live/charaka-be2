@@ -11,23 +11,23 @@ class ChatController {
 
     }
 
-    public userList(socket, data) {
-        try {
-            // Extract the validation errors from a request.
-            chatModel.userList(function (error: boolean, data: any) {
-                if (!error) {
-                    socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
-                }
+    // public userList(socket, data) {
+    //     try {
+    //         // Extract the validation errors from a request.
+    //         chatModel.userList(function (error: boolean, data: any) {
+    //             if (!error) {
+    //                 socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+    //             }
 
-                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
-            })
+    //             socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+    //         })
 
-        } catch (error) {
-            //throw error in json response with status 500.
-            socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
-        }
+    //     } catch (error) {
+    //         //throw error in json response with status 500.
+    //         socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+    //     }
 
-    }
+    // }
 
     public updateUserChatStatus(socket, userId, status) {
         try {
@@ -47,13 +47,12 @@ class ChatController {
 
     }
 
-    public activeUsersList(socket) {
+    public usersList(socket) {
         try {
             // Extract the validation errors from a request.
-            chatModel.activeUsersList(function (error: boolean, data: any) {
+            chatModel.usersList(function (error: boolean, data: any) {
                 if (!error) {
-                    console.log(data,'data')
-                    socket.emit('activeUsersList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                    socket.emit('usersList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
 
                 socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })

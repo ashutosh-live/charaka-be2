@@ -205,12 +205,13 @@ class Chat {
 	}
 
 
-	public async activeUsersList(callback: Function): Promise<any> {
+	public async usersList(callback: Function): Promise<any> {
 		try {
 
 			let error = true;
 			let userList = await this.users.findAll({
-				order: {isUserOnline: 'desc'}			
+				order: [
+					['isUserOnline','DESC']]	
 			});
 
 			userList = JSON.stringify(userList);
