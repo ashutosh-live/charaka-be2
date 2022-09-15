@@ -11,23 +11,6 @@ class ChatController {
 
     }
 
-    // public userList(socket, data) {
-    //     try {
-    //         // Extract the validation errors from a request.
-    //         chatModel.userList(function (error: boolean, data: any) {
-    //             if (!error) {
-    //                 socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
-    //             }
-
-    //             socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
-    //         })
-
-    //     } catch (error) {
-    //         //throw error in json response with status 500.
-    //         socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
-    //     }
-
-    // }
 
     public updateUserChatStatus(socket, userId, status) {
         try {
@@ -36,9 +19,10 @@ class ChatController {
                 if (!error) {
                     socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
-
-                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
-            })
+                else {
+                    socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+                }
+})
 
         } catch (error) {
             //throw error in json response with status 500.
@@ -54,8 +38,9 @@ class ChatController {
                 if (!error) {
                     socket.emit('usersList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
-
-                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+                else{
+                    socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+                }
             })
 
         } catch (error) {
@@ -89,6 +74,42 @@ class ChatController {
             chatModel.sendMessage(data, userId, function (error: boolean, data: any) {
                 if (!error) {
                     socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                }
+
+                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+            })
+
+        } catch (error) {
+            //throw error in json response with status 500.
+            socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+        }
+
+    }
+
+    public createChatRoom(socket, data, userId) {
+        try {
+            // Extract the validation errors from a request.
+            chatModel.createChatRoom(data, userId, function (error: boolean, data: any) {
+                if (!error) {
+                    socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                }
+
+                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+            })
+
+        } catch (error) {
+            //throw error in json response with status 500.
+            socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+        }
+
+    }
+
+    public sendMessageToChatRoom(socket, data, userId) {
+        try {
+            // Extract the validation errors from a request.
+            chatModel.sendMessageToChatRoom(data, userId, function (error: boolean, data: any) {
+                if (!error) {
+                    socket.emit('sendMessageToChatRoom', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
 
                 socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })

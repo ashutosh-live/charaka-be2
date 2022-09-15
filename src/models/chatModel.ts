@@ -11,6 +11,7 @@ class Chat {
 	private chatRooms;
 	private chatRoomUsers;
 	private users;
+	private usersProfiles;
 
 	constructor() {
 
@@ -67,7 +68,7 @@ class Chat {
 		}),
 
 			this.chatRoomUsers = db.define("chatRoomUsers", {
-				crId: {
+				cruId: {
 					type: DataTypes.INTEGER,
 					allowNull: false,
 					autoIncrement: true,
@@ -141,44 +142,70 @@ class Chat {
 				updated_by: {
 					type: DataTypes.INTEGER,
 				},
+				isUserOnline: {
+					type: DataTypes.INTEGER,
+					defaultValue: 0
+				}
+			}, {
+				timestamps: false
+			});
+
+			this.usersProfiles = db.define("users_profiles", {
+				id: {
+					type: DataTypes.INTEGER,
+					allowNull: false,
+					autoIncrement: true,
+					primaryKey: true
+				},
+				user_id: {
+					type: DataTypes.INTEGER,
+					allowNull: false
+				},
+				profile_image: {
+					type: DataTypes.STRING
+				},
+				avatar: {
+					type: DataTypes.STRING
+				},
+				country_code: {
+					type: DataTypes.INTEGER
+				},
+				phone: {
+					type: DataTypes.INTEGER,
+				},
+				address: {
+					type: DataTypes.STRING
+				},
+				created_at: {
+					type: DataTypes.DATE,
+					allowNull: false,
+					defaultValue: DataTypes.NOW
+				},
+				created_by: {
+					type: DataTypes.INTEGER,
+					allowNull: false,
+				},
+				updated_at: {
+					type: DataTypes.DATE
+				},
+				updated_by: {
+					type: DataTypes.INTEGER,
+				},
 			}, {
 					timestamps: false
 			});
-	
-		
-		this.chatRoomUsers.hasOne(this.chatRooms, { as: 'chat_rooms', foreignKey: 'chatRoomId' })
-		this.chatRooms.hasMany(this.chatRoomUsers, { as: 'chat_room_user', foreignKey: 'crId' })
-		}
 
 
-	public async userList(callback: Function): Promise<any> {
-		try {
+		this.chatRoomUsers.hasOne(this.chatRooms, { as: 'chat_rooms', foreignKey: 'crId', sourceKey: 'chatRoomId' })
+		this.users.hasOne(this.chatRoomUsers, { as: 'chatRoomUsers', foreignKey: 'userId', sourceKey: 'id' })
 
-			let error = true;
-			let userList = await this.users.findAll({
-				attributes: [
-					'first_name',
-					'last_name',
-					'isUserOnline'
-				],
-				where: {
-					status: 1
-				}
-			});
+		//this.chatRooms.belongsTo(this.chatRoomUsers, { as: 'chat_room_user', foreignKey: 'chatRoomId', targetKey: 'crId' });
+		this.users.hasOne(this.usersProfiles,{as:'usersProfiles',foreignKey: 'user_id'});
 
-			userList = JSON.stringify(userList);
-			if (userList.length > 0) {
-				error = false;
-			}
-
-			return callback(error, userList);
-		} catch (error) {
-			console.log(error)
-			return callback(true, null)
-		}
 	}
 
-	public async updateUserChatStatus(userId, status, callback: Function): Promise<any> {
+
+		public async updateUserChatStatus(userId, status, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
@@ -231,36 +258,55 @@ class Chat {
 	public async getChatRoom(userId, callback: Function): Promise<any> {
 		try {
 
-			let error = true;
-			let chatRoomList = await this.chatRooms.findAll({
-				attributes: [
-					'crId',
-					'chatRoomName',
-					'chatRoomStatus',
-					'chatRoomType',
-					'chatRoomPic',
-					'latestMessage',
-					'lastUsedDate',
-					[Sequelize.col('chat_room_user.cruId'), 'cruId'],
-					[Sequelize.col('chat_room_user.userid'), 'userId']
-				],
-				include: [{
-					model: this.chatRoomUsers,
-					as: 'chat_room_user',
-					attributes: [],
-					required: false
-				}],
+
+			let [ chatRoomList, metaData]  = await db.query("Select * from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != 16 and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = 16)");
+			
+			let chatRoomUsers: any = chatRoomList
+			let userIds = [0];
+
+			chatRoomUsers.forEach(room => {
+				userIds.push(room.userId)
+			})
+
+			this.usersList(function(data) {
+				console.log(data,'pp')
+			})
+			
+			// let userDetail = await this.users.findAll({ 
+			// 	attributes: [
+			// 		'id',
+			// 		'first_name',
+			// 		[Sequelize.fn('CONCAT', 'first_name', 'last_name'), 'name']
+			// 		[Sequelize.col('usersProfiles.profile_image'), 'profile_image'],
+			// 		[Sequelize.literal("lastestMessage"), ""]
+			// 	],
+			// 	// include: [
+			// 	// 	{
+			// 	// 		model: this.usersProfiles,
+			// 	// 		as: "usersProfiles",
+			// 	// 		attributes: [],
+			// 	// 		required: false
+			// 	// 	},
+			// 	// ],
+			// 	where: {
+			// 		[Op.notIn]: userIds
+			// 	}
+			// });
+
+			let userList = await this.users.findAll({
 				where: {
-					"$chat_room_user.userId$": userId
-				}
+					[Op.notIn]: userIds
+				},
+				order: [
+					['isUserOnline', 'DESC']]
 			});
 
-			chatRoomList = JSON.stringify(chatRoomList);
 
-			if (chatRoomList.length > 0) {
-				error = false;
-			}
-			return callback(error, chatRoomList	);
+			console.log(userList,'userDetails')
+			// if (chatRoomList.length > 0) {
+			// 	error = false;
+			// }
+			return callback(false, chatRoomList	);
 
 		} catch (error) {
 			console.log(error)
@@ -299,6 +345,34 @@ class Chat {
 			// 	error = false;
 			// }
 			// return callback(error, userList);
+
+		} catch (error) {
+			console.log(error)
+			return callback(true, null)
+		}
+	}
+
+	public async createChatRoom(data, userId, callback: Function): Promise<any> {
+		try {
+
+			let error = true;
+			
+
+		} catch (error) {
+			console.log(error)
+			return callback(true, null)
+		}
+	}
+
+
+	public async sendMessageToChatRoom(data, userId, callback: Function): Promise<any> {
+		try {
+			if (data.body && data.body.chatRoomId) {
+				data.body.createdBy = data.body.createdBy || userId;
+
+			}
+			let error = true;
+			
 
 		} catch (error) {
 			console.log(error)

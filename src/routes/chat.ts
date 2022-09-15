@@ -25,12 +25,19 @@ class Chat{
 
             if(socket.handshake.query.userId ) {
                 chatController.updateUserChatStatus(socket, userId, 1);
-                //chatController.getChatRoom(socket, userId);
-                 chatController.usersList(socket);
+                chatController.getChatRoom(socket, userId);
+                //chatController.usersList(socket);
 
                 socket.emit('connected', { "error": false, "msg": "connected" });
             }
             
+            // socket.on('sendMessageToChatRoom', function (data) {
+            //     chatController.sendMessageToChatRoom(socket, data, userId)
+            // });
+
+            // socket.on('createChatRoom', function (data) {
+            //     chatController.createChatRoom(socket, data, userId)
+            // });
             socket.on('message', function (data) {
                 chatController.sendMessage(socket, data, userId)
                 io.emit('is_online', '🔵 <i>' + socket.username + ' join the chat..</i>');
