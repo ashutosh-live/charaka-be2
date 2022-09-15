@@ -29,10 +29,10 @@ class ChatController {
 
     }
 
-    public updateUserChatStatus(socket, userId) {
+    public updateUserChatStatus(socket, userId, status) {
         try {
             // Extract the validation errors from a request.
-            chatModel.updateUserChatStatus(userId, function (error: boolean, data: any) {
+            chatModel.updateUserChatStatus(userId, status, function (error: boolean, data: any) {
                 if (!error) {
                     socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
@@ -47,10 +47,29 @@ class ChatController {
 
     }
 
-    public activeUsersList(socket, userId) {
+    public activeUsersList(socket) {
         try {
             // Extract the validation errors from a request.
-            chatModel.activeUsersList(userId, function (error: boolean, data: any) {
+            chatModel.activeUsersList(function (error: boolean, data: any) {
+                if (!error) {
+                    console.log(data,'data')
+                    socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                }
+
+                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+            })
+
+        } catch (error) {
+            //throw error in json response with status 500.
+            socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+        }
+
+    }
+    
+    public getChatRoom(socket, userId) {
+        try {
+            // Extract the validation errors from a request.
+            chatModel.getChatRoom(userId, function (error: boolean, data: any) {
                 if (!error) {
                     socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
@@ -65,10 +84,10 @@ class ChatController {
 
     }
 
-    public sendMessage(socket, userId, id) {
+    public sendMessage(socket, data, userId) {
         try {
             // Extract the validation errors from a request.
-            chatModel.sendMessage(userId, id, function (error: boolean, data: any) {
+            chatModel.sendMessage(data, userId, function (error: boolean, data: any) {
                 if (!error) {
                     socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }

@@ -17,29 +17,30 @@ class Chat{
             io.on('connection', (socket) => { 
             let chatController = new ChatController();
 
-           console.log( socket.handshake.query.token,'socket.query')
-
-            let userId = ( socket.handshake.query) ? socket.handshake.query.token : null;
             authenticateJWTSocket(socket);
+            
+            let userId = socket.handshake.query.userId ;
 
-            console.log('socket server started');
+            //console.log('socket server started');
 
-            if(userId) {
-                chatController.updateUserChatStatus(socket, userId);
+            if(socket.handshake.query.userId ) {
+                chatController.updateUserChatStatus(socket, userId, 1);
+                //chatController.getChatRoom(socket, userId);
+               // chatController.activeUsersList(socket);
+
+                socket.emit('connected', { "error": false, "msg": "connected" });
             }
             
-            socket.on('message', function (id) {
-                chatController.sendMessage(socket, userId, id)
+            socket.on('message', function (data) {
+                chatController.sendMessage(socket, data, userId)
                 io.emit('is_online', '🔵 <i>' + socket.username + ' join the chat..</i>');
             });
 
-            socket.on("userList", function(data) {
-                authenticateJWTSocket(socket),
-                chatController.userList(socket, data);
-            });
 
             socket.on('disconnect', function (username) {
-                //io.emit('is_online', '🔴 <i>' + socket.username + ' left the chat..</i>');
+                chatController.updateUserChatStatus(socket, userId, 0);
+                chatController.activeUsersList(socket);
+
                 console.log('socket server disconnect')
 
             })

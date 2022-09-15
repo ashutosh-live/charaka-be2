@@ -31,17 +31,17 @@ const authenticateJWT = (request: Request, response: Response, next: NextFunctio
 
 
 const authenticateJWTSocket = (socket) => {
-    let authHeader: string | any =  socket.headers ? socket.headers.token : null;
+    let authHeader: string | any = socket.handshake.query ? socket.handshake.query.token : null;
   //  console.log("Get cookie on server ==>>>",request.cookies.token); // remove this line after resolving cookie issue
-
-    if (authHeader) {
+    
+  if (authHeader) {
 
         jwt.verify(authHeader, process.env.JWT_SECRET, (err, user) => {
             if (err) {
                 socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0005'].msg, code: responseCode['GEN0005'].code })
             }
 
-            socket.headers.userId = user.id;
+            socket.handshake.query.userId = user.id;
 
             return false;
         });

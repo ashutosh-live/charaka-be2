@@ -178,13 +178,13 @@ class Chat {
 		}
 	}
 
-	public async updateUserChatStatus(userId, callback: Function): Promise<any> {
+	public async updateUserChatStatus(userId, status, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
 			if (userId) {
 				await this.users.update({
-					isUserOnline: 1
+					isUserOnline: status
 				},
 					{
 						where: {
@@ -193,7 +193,7 @@ class Chat {
 					}
 				);
 				error = false;
-				return callback(error, 'User online status updated');
+				return callback(error, 'User status updated');
 			}
 			return callback(error, 'user is not online');
 
@@ -205,12 +205,13 @@ class Chat {
 	}
 
 
-	public async activeUsersList(userId, callback: Function): Promise<any> {
+	public async activeUsersList(callback: Function): Promise<any> {
 		try {
 
 			let error = true;
 			let userList = await this.users.findAll({
-				order: { isUserOnline: 1 }
+				where:{ isUserOnline: 1 },
+				order: { isUserOnline: 'desc' }
 			});
 
 			userList = JSON.stringify(userList);
@@ -226,13 +227,71 @@ class Chat {
 		}
 	}
 
-	public async sendMessage(userId, id, callback: Function): Promise<any> {
+
+	public async getChatRoom(userId, callback: Function): Promise<any> {
 		try {
 
-			// let error = true;
-			// let userList = await this.chatRooms.findOne({
-			// 	order: { isUserOnline: 1 }
-			// });
+			let error = true;
+			let chatRoomList = await this.chatRooms.findAll({
+				attributes: [
+					'crId',
+					'chatRoomName',
+					'chatRoomStatus',
+					'chatRoomType',
+					'chatRoomPic',
+					'latestMessage',
+					'lastUsedDate',
+					[Sequelize.col('chat_room_user.cruId'), 'cruId'],
+					[Sequelize.col('chat_room_user.userid'), 'userId']
+				],
+				include: [{
+					model: this.chatRoomUsers,
+					as: 'chat_room_user',
+					attributes: [],
+					required: false
+				}],
+				where: {
+					"$chat_room_user.userId$": userId
+				}
+			});
+
+			chatRoomList = JSON.stringify(chatRoomList);
+
+			if (chatRoomList.length > 0) {
+				error = false;
+			}
+			return callback(error, chatRoomList	);
+
+		} catch (error) {
+			console.log(error)
+			return callback(true, null)
+		}
+	}
+
+	public async sendMessage(data, userId, callback: Function): Promise<any> {
+		try {
+
+			let error = true;
+			let chatRoom = await this.chatRooms.findOne({
+				where: { userId: userId }
+			});
+			chatRoom = JSON.stringify(chatRoom);
+
+			let chatRoom1 = await this.chatRooms.findOne({
+				where: {
+					[Op.and]: {
+						userId: data.senderId,
+						chatRoomId: data.chatRoomId
+					}
+
+				}
+			});
+			chatRoom1 = JSON.stringify(chatRoom1);
+
+
+			if(chatRoom1 || chatRoom) {
+
+			}
 
 			// userList = JSON.stringify(userList);
 
