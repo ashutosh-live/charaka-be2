@@ -210,8 +210,7 @@ class Chat {
 
 			let error = true;
 			let userList = await this.users.findAll({
-				where:{ isUserOnline: 1 },
-				order: { isUserOnline: 'desc' }
+				order: {isUserOnline: 'desc'}			
 			});
 
 			userList = JSON.stringify(userList);

@@ -53,7 +53,7 @@ class ChatController {
             chatModel.activeUsersList(function (error: boolean, data: any) {
                 if (!error) {
                     console.log(data,'data')
-                    socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                    socket.emit('activeUsersList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
 
                 socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
