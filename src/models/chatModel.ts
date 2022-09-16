@@ -302,26 +302,24 @@ class Chat {
 
 			if (Object.keys(chatRoomUsers).length) {
 				chatRoomUsers.forEach((data) => {
+					data['lastUsedDate'] = moment(data['lastUsedDate']).format("DD/MM/YYYY[T]HH:mm:ss")
 					chatRoomList.push(data);
 				});
 			}
-
+			//moment(new Date(+request.body.lastUpdatedPeriod[0])).format("YYYY-MM-DD") + " 00:00:00"
 			if (Object.keys(userList).length) {
 				userList.forEach((data) => {
 					let userIndex = chatRoomList.findIndex((item) => item.userId === data.userId);
-					//console.log(userIndex);
 					if (userIndex > -1) {
 						chatRoomList[userIndex].firstName = data.firstName
 						chatRoomList[userIndex].lastName = data.lastName
 						chatRoomList[userIndex].profilePic = data.profilePic
-						//console.log(chatRoomList[userIndex])
 					} else {
 						chatRoomList.push(data);
 					}
 
 				});
 			}
-			console.log(chatRoomList);
 			return callback(false, chatRoomList);
 
 		} catch (error) {
