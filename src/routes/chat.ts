@@ -32,6 +32,7 @@ class Chat{
             }
             
             socket.on('sendMessageToChatRoom', function (data) {
+                console.log('11111111111')
                 chatController.sendMessageToChatRoom(socket, data, userId)
             });
 
@@ -39,6 +40,8 @@ class Chat{
             //     chatController.createChatRoom(socket, data, userId)
             // });
             socket.on('message', function (data) {
+                console.log('2222222222')
+
                 chatController.sendMessage(socket, data, userId)
                 io.emit('is_online', '🔵 <i>' + socket.username + ' join the chat..</i>');
             });
