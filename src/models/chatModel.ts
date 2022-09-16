@@ -306,7 +306,7 @@ class Chat {
 					chatRoomList.push(data);
 				});
 			}
-			//moment(new Date(+request.body.lastUpdatedPeriod[0])).format("YYYY-MM-DD") + " 00:00:00"
+			
 			if (Object.keys(userList).length) {
 				userList.forEach((data) => {
 					let userIndex = chatRoomList.findIndex((item) => item.userId === data.userId);
