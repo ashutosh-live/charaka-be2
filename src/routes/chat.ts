@@ -31,9 +31,9 @@ class Chat{
                 socket.emit('connected', { "error": false, "msg": "connected" });
             }
             
-            // socket.on('sendMessageToChatRoom', function (data) {
-            //     chatController.sendMessageToChatRoom(socket, data, userId)
-            // });
+            socket.on('sendMessageToChatRoom', function (data) {
+                chatController.sendMessageToChatRoom(socket, data, userId)
+            });
 
             // socket.on('createChatRoom', function (data) {
             //     chatController.createChatRoom(socket, data, userId)

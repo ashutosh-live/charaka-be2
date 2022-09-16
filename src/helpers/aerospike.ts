@@ -5,12 +5,11 @@
  */
 
 import * as aerospike from 'aerospike';
-const fs = require('fs');
-var randomstring = require("randomstring");
+import * as fs from 'fs';
+import * as randomstring from 'randomstring';
 const aerospikeConfig = {
     hosts: [{ addr: process.env.AEROSPIKE_CLUSTER_IP, port: Number(process.env.AEROSPIKE_CLUSTER_PORT) }]
 }
-var client = aerospike.client(aerospikeConfig);
 import * as _ from 'lodash';
 
 
@@ -18,38 +17,28 @@ import * as _ from 'lodash';
 class Aerospike {
 
     private client;
-    private aerospike;
 
     constructor() {
 
         this.client = aerospike.client(aerospikeConfig);
+        this.client.connect((error, client) => {
+            if (error) {
+                console.error('Failed to connect to cluster: %s', error.message)
+            } else {
+                console.error("Connected to aerospike successfully");
+                client.on('disconnected', () => {
+                    console.warn('Client got disconnected from cluster');
+                })
+            }
+        })
 
     }
 
-    public connection() {
-        try {
-
-            this.client.connect((error, client) => {
-                if (error) {
-                    console.error('Failed to connect to cluster: %s', error.message)
-                } else {
-                    console.error("Connected to aerospike successfully");
-                    client.on('disconnected', () => {
-                        console.warn('Client got disconnected from cluster');
-                    })
-                }
-            })
-
-        } catch (error) {
-            console.log(error)
-           
-        }
-    }
 
     public async writeRecord(k, b, callback: Function): Promise<any> {
         try {
-
-            client.put(k, b, function (error) {
+                   
+            this.client.put(k, b, function (error) {
                 if (error) {
                     callback(error, null);
                 } else {
@@ -78,12 +67,12 @@ class Aerospike {
         try {
             if (chatKeyArr && chatKeyArr.length) {
                 const ops = [
-                    this.aerospike.operations.write('readStatus', 1),
+                    aerospike.operations.write('readStatus', 1),
                 ]
-                let chatKey = "";
+                let chatKey : any;
 
                 chatKeyArr.forEach((key) => {
-                    chatKey = new this.aerospike.Key(process.env.AEROSPIKE_DEFAULT_NAMESPACE, process.env.AEROSPIKE_CHAT_SET, key)
+                    chatKey = new aerospike.Key(process.env.AEROSPIKE_DEFAULT_NAMESPACE, process.env.AEROSPIKE_CHAT_SET, key)
                     this.client.operate(chatKey, ops)
                 })
             }
@@ -100,7 +89,7 @@ class Aerospike {
 
             var data = [];
             var error = false;
-            var query = client.query(ns, set);
+            var query = this.client.query(ns, set);
             query.where(filter);
             var stream = query.foreach();
             // stream.on('error', (err) => {
@@ -130,8 +119,8 @@ class Aerospike {
     public async readRecordbyBohIndex(id, ns, callback: Function): Promise<any> {
         try {
 
-            let key = new this.aerospike.Key(process.env.AEROSPIKE_BOH_INDEX, ns, id)
-            client.get(key, function (error, record) {
+            let key = new aerospike.Key(process.env.AEROSPIKE_BOH_INDEX, ns, id)
+            this.client.get(key, function (error, record) {
                 if (error) {
                     callback(true, 'Record not exist');
                 } else {
@@ -155,7 +144,7 @@ class Aerospike {
                 set: process.env.AEROSPIKE_CHAT_SET,
                 bin: 'chatRoomId',
                 index: 'idx_'+process.env.AEROSPIKE_DEFAULT_NAMESPACE+'_'+process.env.AEROSPIKE_CHAT_SET+'_chatRoomId',
-                datatype: this.aerospike.indexDataType.NUMERIC
+                datatype: 'NUMERIC'
             }
 
             this.client.createIndex(options, function (error, job) {
@@ -189,7 +178,7 @@ class Aerospike {
 
     public async deleteIndex(request, response) {
 
-        client.indexRemove('chat', 'idx_' + process.env.AEROSPIKE_DEFAULT_NAMESPACE + '_' + process.env.AEROSPIKE_CHAT_SET + '_chatRoomId', function (error) {
+        this.client.indexRemove('chat', 'idx_' + process.env.AEROSPIKE_DEFAULT_NAMESPACE + '_' + process.env.AEROSPIKE_CHAT_SET + '_chatRoomId', function (error) {
             let res = {
                 "error": true,
                 "msg": 'Index deleted successfully',
@@ -204,15 +193,16 @@ class Aerospike {
     public async saveChatInAerospike(data, cb) {
 
         let k = Date.now() + randomstring.generate({ length: 4, charset: 'alphabetic' });
-        let chatKey = new this.aerospike.Key(process.env.AEROSPIKE_DEFAULT_NAMESPACE, process.env.AEROSPIKE_CHAT_SET, k);
+        let chatKey = new aerospike.Key(process.env.AEROSPIKE_DEFAULT_NAMESPACE, process.env.AEROSPIKE_CHAT_SET, k);
         let chatBins = {
             mId: k,
-            message: data.body.message,
-            mType: data.body.mType || 1,
-            chatRoomId: data.body.chatRoomId,
-            createdBy: data.body.createdBy,
+            message: data.message,
+            mType: data.mType || 1,
+            chatRoomId: data.chatRoomId,
+            createdBy: data.createdBy,
             readStatus: 0
         };
+
         this.writeRecord(chatKey, chatBins, function (err, output) {
             if (err) {
                 cb(err, null);
@@ -222,7 +212,7 @@ class Aerospike {
                     error: false,
                     data: chatBins
                 };
-                result.data.profile_pic = data.body.profilePic;
+                //result.data.profile_pic = data.body.profilePic;
                 cb(null, result);
             }
         });
@@ -231,7 +221,7 @@ class Aerospike {
 
     public async getChatMessagesByChatRoomId(data, cb) {
 
-        let equalFilter = this.aerospike.filter.equal('chatRoomId', data.chatRoomId);
+        let equalFilter = aerospike.filter.equal('chatRoomId', data.chatRoomId);
         this.readRecordByQuery(process.env.AEROSPIKE_DEFAULT_NAMESPACE, process.env.AEROSPIKE_CHAT_SET, equalFilter, data.userId, data.chatUsers, function(err, output) {
             if (err) {
                 cb(err, null);

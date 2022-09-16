@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op, Sequelize, where } from 'sequelize';
 import db from '../helpers/databaseConfig';
+import Aerospike from '../helpers/aerospike';
+import responseCode from '../helpers/response';
 
 import * as moment from 'moment';
 import * as _ from 'lodash';
@@ -12,8 +14,10 @@ class Chat {
 	private chatRoomUsers;
 	private users;
 	private usersProfiles;
-
+	private aerospike;
+	
 	constructor() {
+		this.aerospike = new Aerospike(),
 
 		this.chatRooms = db.define("chatRooms", {
 			crId: {
@@ -379,14 +383,60 @@ class Chat {
 	}
 
 
-	public async sendMessageToChatRoom(data, userId, callback: Function): Promise<any> {
+	public async sendMessageToChatRoom(socket, data, userId, callback: Function): Promise<any> {
 		try {
-			if (data.body && data.body.chatRoomId) {
-				data.body.createdBy = data.body.createdBy || userId;
+			let error = true
+			if (data && data.chatRoomId) {
+				data.createdBy = data.createdBy ? data.createdBy : userId;
+			//	data.createdBy ? data.createdBy : userId;
 
-			}
-			let error = true;
 			
+				
+			 }
+			//else {
+			// 	//if !roomid, create room and insert room user and
+			// 	this.chatRoomUsers.bulkCreate({
+
+			// 	});
+			// }
+			 console.log(data,'----')
+			this.aerospike.saveChatInAerospike(data, async function(err, result) {
+				if (err) {
+					console.log(err,'erorrrrrrrrrrrr')
+					console.log('1111')
+					return callback(error, 'CHAT0002', null)
+				} else {
+					console.log('22222')
+					result.msg = responseCode['CHAT0003']['msg'];
+					result.code = responseCode['CHAT0003']['code'];
+					socket.in(result.data.chatRoomId).emit('sendMessageToChatRoom', result);
+					console.log( result.data.message,'result')
+
+					// await this.chatRooms.update({
+					// 	latestMessage: result.data.message,
+					// 	lastUsedDate: new Date()
+					// },
+					// 	{
+					// 		where: {
+					// 			crId: result.data.chatRoomId
+					// 		}
+					// 	}
+					// )
+
+					await this.chatRooms.update({
+						latestMessage: result.data.message,
+						lastUsedDate: new Date(),
+					}, {
+						where: { 'crId': result.data.chatRoomId }
+					});
+
+				}
+				console.log('33333')
+
+				error = false;
+				return callback(false, result)
+			})
+
 
 		} catch (error) {
 			console.log(error)

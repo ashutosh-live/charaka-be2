@@ -884,7 +884,17 @@ const responseCode = {
     'CHAT0001': {
         code: 'CHAT0001',
         msg: 'User list displayed succesfully.'
-    }
+    },
+    'CHAT0002': {
+        code: 'CHAT0002',
+        msg: `Server error, please try again later!`
+    },
+    'CHAT0003': {
+        code: 'CHAT0003',
+        msg: `Message saved successfully`
+    },
+    
+    
 }
 
 // add below code for maintain response message formatting

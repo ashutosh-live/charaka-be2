@@ -55,10 +55,11 @@ class ChatController {
             // Extract the validation errors from a request.
             chatModel.getChatRoomList(userId, function (error: boolean, data: any) {
                 if (!error) {
-                    socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                    socket.emit('getChatRoomList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
-
-                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+                else {
+                    socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+                }
             })
 
         } catch (error) {
@@ -73,10 +74,11 @@ class ChatController {
             // Extract the validation errors from a request.
             chatModel.sendMessage(data, userId, function (error: boolean, data: any) {
                 if (!error) {
-                    socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                    socket.emit('sendMessage', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
-
-                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+                else {
+                    socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
+                }
             })
 
         } catch (error) {
@@ -91,10 +93,11 @@ class ChatController {
             // Extract the validation errors from a request.
             chatModel.createChatRoom(data, userId, function (error: boolean, data: any) {
                 if (!error) {
-                    socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                    socket.emit('createChatRoom', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                } 
+                else {
+                    socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
                 }
-
-                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
             })
 
         } catch (error) {
@@ -107,12 +110,10 @@ class ChatController {
     public sendMessageToChatRoom(socket, data, userId) {
         try {
             // Extract the validation errors from a request.
-            chatModel.sendMessageToChatRoom(data, userId, function (error: boolean, data: any) {
-                if (!error) {
-                    socket.emit('sendMessageToChatRoom', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+            chatModel.sendMessageToChatRoom(socket, data, userId, function (error: boolean, msg: any, data: any) {
+                if (error) {
+                    socket.emit('errorHandler', { error: true, data: null, msg: msg ? responseCode[msg].msg : responseCode['GEN0004'].msg, code: msg ? responseCode[msg].code : responseCode['GEN0004'].code })
                 }
-
-                socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
             })
 
         } catch (error) {
