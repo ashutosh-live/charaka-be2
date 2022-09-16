@@ -50,10 +50,10 @@ class ChatController {
 
     }
     
-    public getChatRoom(socket, userId) {
+    public getChatRoomList(socket, userId) {
         try {
             // Extract the validation errors from a request.
-            chatModel.getChatRoom(userId, function (error: boolean, data: any) {
+            chatModel.getChatRoomList(userId, function (error: boolean, data: any) {
                 if (!error) {
                     socket.emit('userList', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }

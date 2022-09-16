@@ -25,7 +25,7 @@ class Chat{
 
             if(socket.handshake.query.userId ) {
                 chatController.updateUserChatStatus(socket, userId, 1);
-                chatController.getChatRoom(socket, userId);
+                chatController.getChatRoomList(socket, userId);
                 //chatController.usersList(socket);
 
                 socket.emit('connected', { "error": false, "msg": "connected" });

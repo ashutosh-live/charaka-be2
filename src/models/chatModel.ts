@@ -255,58 +255,74 @@ class Chat {
 	}
 
 
-	public async getChatRoom(userId, callback: Function): Promise<any> {
+	public async getChatRoomList(userId, callback: Function): Promise<any> {
 		try {
-
-
-			let [ chatRoomList, metaData]  = await db.query("Select * from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != 16 and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = 16)");
-			
-			let chatRoomUsers: any = chatRoomList
-			let userIds = [0];
-
-			chatRoomUsers.forEach(room => {
-				userIds.push(room.userId)
-			})
-
-			this.usersList(function(data) {
-				console.log(data,'pp')
-			})
-			
-			// let userDetail = await this.users.findAll({ 
-			// 	attributes: [
-			// 		'id',
-			// 		'first_name',
-			// 		[Sequelize.fn('CONCAT', 'first_name', 'last_name'), 'name']
-			// 		[Sequelize.col('usersProfiles.profile_image'), 'profile_image'],
-			// 		[Sequelize.literal("lastestMessage"), ""]
-			// 	],
-			// 	// include: [
-			// 	// 	{
-			// 	// 		model: this.usersProfiles,
-			// 	// 		as: "usersProfiles",
-			// 	// 		attributes: [],
-			// 	// 		required: false
-			// 	// 	},
-			// 	// ],
-			// 	where: {
-			// 		[Op.notIn]: userIds
-			// 	}
-			// });
+			let [chatRoomUsers, metaData] = await db.query(
+				"Select userId, crId as chatRoomId, latestMessage, lastUsedDate, unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic, 0 AS isUserOnline from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
+				userId +
+				" and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
+				userId +
+				")"
+			);
+			chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
 
 			let userList = await this.users.findAll({
+				attributes: [
+					["id", "userId"],
+					["first_name", "firstName"],
+					["last_name", "lastName"],
+					["isUserOnline", "isUserOnline"],
+					[Sequelize.col("usersProfiles.profile_image"), "profilePic"],
+					[Sequelize.literal("''"), "chatRoomId"],
+					[Sequelize.literal("''"), "latestMessage"],
+					[Sequelize.literal("''"), "lastUsedDate"],
+					[Sequelize.literal("''"), "unreadCount"],
+				],
+				include: [
+					{
+						model: this.usersProfiles,
+						as: "usersProfiles",
+						attributes: [[Sequelize.col("profile_image"), "profilePic"]],
+						required: false,
+					},
+				],
 				where: {
-					[Op.notIn]: userIds
+					[Op.and]: {
+						status: { [Op.eq]: 1 },
+						id: { [Op.ne]: userId }
+					}
+
 				},
-				order: [
-					['isUserOnline', 'DESC']]
+				order: [["isUserOnline", "DESC"]],
 			});
 
+			userList = JSON.parse(JSON.stringify(userList));
 
-			console.log(userList,'userDetails')
-			// if (chatRoomList.length > 0) {
-			// 	error = false;
-			// }
-			return callback(false, chatRoomList	);
+			let chatRoomList = [];
+
+			if (Object.keys(chatRoomUsers).length) {
+				chatRoomUsers.forEach((data) => {
+					chatRoomList.push(data);
+				});
+			}
+
+			if (Object.keys(userList).length) {
+				userList.forEach((data) => {
+					let userIndex = chatRoomList.findIndex((item) => item.userId === data.userId);
+					//console.log(userIndex);
+					if (userIndex > -1) {
+						chatRoomList[userIndex].firstName = data.firstName
+						chatRoomList[userIndex].lastName = data.lastName
+						chatRoomList[userIndex].profilePic = data.profilePic
+						//console.log(chatRoomList[userIndex])
+					} else {
+						chatRoomList.push(data);
+					}
+
+				});
+			}
+			console.log(chatRoomList);
+			return callback(false, chatRoomList);
 
 		} catch (error) {
 			console.log(error)
