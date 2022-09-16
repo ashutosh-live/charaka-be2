@@ -32,7 +32,6 @@ class Chat{
             }
             
             socket.on('sendMessageToChatRoom', function (data) {
-                console.log('11111111111')
                 chatController.sendMessageToChatRoom(socket, data, userId)
             });
 

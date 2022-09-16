@@ -28,7 +28,7 @@ class Chat {
 			},
 			chatRoomName: {
 				type: DataTypes.STRING,
-				allowNull: false,
+				allowNull: false,    			
 			},
 			chatRoomDescription: {
 				type: DataTypes.STRING,
@@ -39,6 +39,7 @@ class Chat {
 			},
 			chatRoomType: {
 				type: DataTypes.INTEGER,
+				defaultValue: 0
 			},
 			chatRoomPic: {
 				type: DataTypes.STRING,
@@ -69,6 +70,9 @@ class Chat {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			}
+		},
+		{
+			timestamps: false
 		}),
 
 			this.chatRoomUsers = db.define("chatRoomUsers", {
@@ -83,12 +87,12 @@ class Chat {
 					allowNull: false,
 				},
 				userId: {
-					type: DataTypes.INTEGER,
+					type: DataTypes.INTEGER,                    					
 					allowNull: false,
 				},
 				chatRoomUserStatus: {
 					type: DataTypes.INTEGER,
-					allowNull: false,
+					allowNull: false,						
 				},
 				createdDate: {
 					type: DataTypes.DATE,
@@ -102,6 +106,8 @@ class Chat {
 					type: DataTypes.INTEGER,
 					defaultValue: null
 				}
+			},{
+				timestamps: false
 			})
 
 			this.users = db.define("users", {
@@ -317,7 +323,8 @@ class Chat {
 					if (userIndex > -1) {
 						chatRoomList[userIndex].firstName = data.firstName
 						chatRoomList[userIndex].lastName = data.lastName
-						chatRoomList[userIndex].profilePic = data.profilePic
+						chatRoomList[userIndex].profilePic = data.profilePics
+						chatRoomList[userIndex].isUserOnline = data.isUserOnline
 					} else {
 						chatRoomList.push(data);
 					}
@@ -386,57 +393,73 @@ class Chat {
 	public async sendMessageToChatRoom(socket, data, userId, callback: Function): Promise<any> {
 		try {
 			let error = true
-			if (data && data.chatRoomId) {
-				data.createdBy = data.createdBy ? data.createdBy : userId;
-			//	data.createdBy ? data.createdBy : userId;
+			let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
+			data.createdBy = data.createdBy ? data.createdBy : userId;
 
+
+			if (data && !data.chatRoomId) {
+
+
+				let chatRoomName = "Room_Name" + userId + data.recieverId
+
+				let newChatRoom =  await this.chatRooms.create({
+					chatRoomName: chatRoomName,
+					createdBy: userId,
+					updatedBy: userId,
+					lastUsedDate: lastUsedDate
+				});
+
+				newChatRoom = JSON.parse(JSON.stringify(newChatRoom))
+
+				let userChatRoom = [];
+
+				let loggedInUser: { [k: string]: any } = {
+					chatRoomId: newChatRoom.crId,
+					userId: userId,
+					chatRoomUserStatus: 1
+				}
+
+				let recieverUser: { [k: string]: any } = {
+					chatRoomId: newChatRoom.crId,
+					userId: data.recieverId,
+					chatRoomUserStatus: 1
+				}
+
+				userChatRoom.push(loggedInUser, recieverUser);
+
+				await this.chatRoomUsers.bulkCreate(userChatRoom);
+	
+				data.chatRoomId = newChatRoom.crId;
+				data.chatRoomId = userId;
 			
-				
 			 }
-			//else {
-			// 	//if !roomid, create room and insert room user and
-			// 	this.chatRoomUsers.bulkCreate({
+		
+			await this.chatRooms.update({
+				lastUsedDate: lastUsedDate,
+				latestMessage: data.message
+			}, {
+				where: {
+					crId: data.chatRoomId
+				}
+			})
 
-			// 	});
-			// }
-			 console.log(data,'----')
-			this.aerospike.saveChatInAerospike(data, async function(err, result) {
+
+			await this.aerospike.saveChatInAerospike(data, async function(err, result) {
 				if (err) {
-					console.log(err,'erorrrrrrrrrrrr')
-					console.log('1111')
+
 					return callback(error, 'CHAT0002', null)
 				} else {
-					console.log('22222')
+					error = false
 					result.msg = responseCode['CHAT0003']['msg'];
 					result.code = responseCode['CHAT0003']['code'];
 					socket.in(result.data.chatRoomId).emit('sendMessageToChatRoom', result);
-					console.log( result.data.message,'result')
-
-					// await this.chatRooms.update({
-					// 	latestMessage: result.data.message,
-					// 	lastUsedDate: new Date()
-					// },
-					// 	{
-					// 		where: {
-					// 			crId: result.data.chatRoomId
-					// 		}
-					// 	}
-					// )
-
-					await this.chatRooms.update({
-						latestMessage: result.data.message,
-						lastUsedDate: new Date(),
-					}, {
-						where: { 'crId': result.data.chatRoomId }
-					});
-
+					return callback(false, result)
 				}
-				console.log('33333')
-
-				error = false;
-				return callback(false, result)
 			})
 
+			await this.aerospike.readRecordByQuery(process.env.AEROSPIKE_DEFAULT_NAMESPACE, process.env.AEROSPIKE_CHAT_SET, null, userId ,function(data){
+				console.log(data,'iiiiiiiiiiiiiiiii')
+			})
 
 		} catch (error) {
 			console.log(error)
