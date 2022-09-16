@@ -12,7 +12,7 @@ import apiResponse from './helpers/apiResponse';
 import db from './helpers/databaseConfig';
 import cron from './helpers/cron';
 import { log } from 'util';
-//import Aerospike from './helpers/aerospike';
+import Aerospike from '../src/helpers/aerospike';
 
 class App {
 
@@ -22,6 +22,7 @@ class App {
 	private indexRoute: IndexRouter = new IndexRouter();
 	private apiRouter: ApiRouter = new ApiRouter();
 	//private aerospike: Aerospike = new Aerospike();
+	private aerospike: Aerospike = new Aerospike();
 
 
 	constructor() {
@@ -52,7 +53,7 @@ class App {
 			}
 		});
 
-		//this.aerospike.connection();
+		this.aerospike.connection();
 
 		if (process.env.NODE_ENV !== "test") {
 			this.app.use(logger("dev"));
