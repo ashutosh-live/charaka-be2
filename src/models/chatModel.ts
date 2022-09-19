@@ -334,8 +334,6 @@ class Chat {
 				});
 			}
 
-			this.redis.saveDataInCache();
-
 			return callback(false, chatRoomList);
 
 		} catch (error) {

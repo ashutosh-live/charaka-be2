@@ -8,28 +8,28 @@ class Redis {
     private client;
 
     constructor() {
-        try {
-            let redis_config: { [k: string]: any } = {
-                socket: {
-                    host: process.env.RADIS_IP,
-                    port: process.env.RADIS_PORT
-                },
-                password: process.env.RADIS_PASSWORD
+      //   try {
+      //       let redis_config: { [k: string]: any } = {
+      //           socket: {
+      //               host: process.env.RADIS_IP,
+      //               port: process.env.RADIS_PORT
+      //           },
+      //           password: process.env.RADIS_PASSWORD
 
-            };
+      //       };
 
+            
+      //       this.client = redis.createClient(redis_config);
 
-            this.client = redis.createClient(redis_config);
-
-            this.client.on("error", (err) => console.log("Redis Client Error", err));
-            this.client.connect();
-            console.log('hureeyyyyy connected')
-            this.client.exists("keys", function (err, data) {
-                return data === 1 ? console.log(data) : console.log("no");
-            });
-        } catch (error) {
-          console.log(error);
-      }
+      //       this.client.on("error", (err) => console.log("Redis Client Error", err));
+      //       this.client.connect();
+      //       console.log('hureeyyyyy connected')
+      //       this.client.exists("keys", function (err, data) {
+      //           return data === 1 ? console.log(data) : console.log("no");
+      //       });
+      //   } catch (error) {
+      //     console.log(error);
+      // }
   }
   // public async saveDataInCache(users) {
   //   try {
@@ -61,7 +61,7 @@ class Redis {
   //   }
   // }
   public async saveDataInCache() {
-    var index = redisIndex.createIndex("LiveGreen_Chat", "user_room_id");
+    var index = redisIndex.createIndex("charaka_Chat", "user_room_id");
     let k =
       Date.now() + randomstring.generate({ length: 4, charset: "alphabetic" });
     let chatBins = {
@@ -136,7 +136,7 @@ class Redis {
     this.getChatFromCache(1);
   }
   public async getChatFromCache(chatRoomId) {
-    var index = redisIndex.createIndex("LiveGreen_Chat", "user_room_id");
+    var index = redisIndex.createIndex("charaka_Chat", "user_room_id");
     // setTimeout(function () {
     //   index
     //     .search({ message: "Message" })
