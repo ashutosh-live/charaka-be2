@@ -22,18 +22,22 @@ class Chat{
             
             let userId = socket.handshake.query.userId ;
 
-            //console.log('socket server started');
+            console.log('------' , userId);
 
             if(socket.handshake.query.userId ) {
                 chatController.updateUserChatStatus(socket, userId, 1);
                 chatController.getChatRoomList(socket, userId);
                 //chatController.usersList(socket);
-
                 socket.emit('connected', { "error": false, "msg": "connected" });
             }
             
             socket.on('sendMessageToChatRoom', function (data) {
+                console.log(userId, '******');
                 chatController.sendMessageToChatRoom(socket, data, userId)
+            });
+
+            socket.on('getMessageByChatRoomId', function (data) {
+                chatController.getMessageByChatRoomId(socket, data)
             });
 
             // socket.on('createChatRoom', function (data) {

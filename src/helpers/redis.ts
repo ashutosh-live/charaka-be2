@@ -4,18 +4,19 @@ import * as randomstring from "randomstring";
 import * as redisIndex from "redis-index";
 import { now } from "lodash";
 
-var index = redisIndex.createIndex(process.env.REDIS_NAMESPACE, "chat_pk");
+var index = redisIndex.createIndex("charaka_app_chat", "chat_pk");
 
 class Redis {
+  constructor() {}
 
-  constructor() {
-
-  }
-
-
-  public async saveDataInCache(userId, message, chatRoomId) {
-
-    let k = Date.now() + randomstring.generate({ length: 4, charset: "alphabetic" });
+  public async saveDataInCache(
+    userId,
+    message,
+    chatRoomId,
+    callback
+  ): Promise<any> {
+    let k =
+      Date.now() + randomstring.generate({ length: 4, charset: "alphabetic" });
 
     let chatBins = {
       chat_pk: k,
@@ -25,18 +26,21 @@ class Redis {
       createdBy: Date.now(),
       readStatus: 0,
     };
+    console.log(chatBins);
 
-    index.add(chatBins);
-  }
+    index.add(chatBins, (err, result) => {
 
-
-  public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {
-
-    index.search({ chatRoomId: chatRoomId }).exec(function (err, result) {
-      if (err) return callback(true, null)
+      if (err) return callback(true, err);
 
       return callback(false, result);
+    });
+  }
 
+  public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {
+    console.log(chatRoomId, '******* In cache')
+    index.search({ chatRoomId: chatRoomId }).sort('createdBy','desc').exec(function (err, result) {
+      if (err) return callback(true, null);
+      return callback(false, result);
     });
   }
 }

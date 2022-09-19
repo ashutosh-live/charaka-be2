@@ -74,7 +74,7 @@ class ChatController {
             // Extract the validation errors from a request.
             chatModel.getMessageByChatRoomId(data.chatRoomId, function (error: boolean, data: any) {
                 if (!error) {
-                    socket.emit('getMessageByChatRoomId', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
+                    socket.emit('getMessageByChatRoomIdSuccess', { error: false, data: data, msg: responseCode['CHAT0001'].msg, code: responseCode['CHAT0001'].code })
                 }
                 else {
                     socket.emit('errorHandler', { error: true, data: null, msg: responseCode['GEN0004'].msg, code: responseCode['GEN0004'].code })
@@ -94,9 +94,14 @@ class ChatController {
         try {
             // Extract the validation errors from a request.
             chatModel.sendMessageToChatRoom(socket, data, userId, function (error: boolean, msg: any, data: any) {
-                if (error) {
+                if (!error) {
+                    socket.emit('sendMessageToChatRoomSuccess', { error: false, data: data, msg: responseCode['GEN0001'].msg, code: responseCode['GEN0001'].code })
+                } else {
                     socket.emit('errorHandler', { error: true, data: null, msg: msg ? responseCode[msg].msg : responseCode['GEN0004'].msg, code: msg ? responseCode[msg].code : responseCode['GEN0004'].code })
+              
                 }
+                console.log('data ---->', data)
+                console.log('msg ---->', msg)
             })
 
         } catch (error) {
