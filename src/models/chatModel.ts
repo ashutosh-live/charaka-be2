@@ -428,12 +428,12 @@ class Chat {
 				userChatRoom.push(loggedInUser, recieverUser);
 
 				await this.chatRoomUsers.bulkCreate(userChatRoom);
-	
+
 				data.chatRoomId = newChatRoom.crId;
 				data.chatRoomId = userId;
-			
-			 }
-		
+
+			}
+
 			await this.chatRooms.update({
 				lastUsedDate: lastUsedDate,
 				latestMessage: data.message
@@ -444,7 +444,7 @@ class Chat {
 			})
 
 
-			await this.aerospike.saveChatInAerospike(data, async function(err, result) {
+			await this.aerospike.saveChatInAerospike(data, async function (err, result) {
 				if (err) {
 
 					return callback(error, 'CHAT0002', null)
@@ -455,10 +455,6 @@ class Chat {
 					socket.in(result.data.chatRoomId).emit('sendMessageToChatRoom', result);
 					return callback(false, result)
 				}
-			})
-
-			await this.aerospike.readRecordByQuery(process.env.AEROSPIKE_DEFAULT_NAMESPACE, process.env.AEROSPIKE_CHAT_SET, null, userId ,function(data){
-				console.log(data,'iiiiiiiiiiiiiiiii')
 			})
 
 		} catch (error) {
