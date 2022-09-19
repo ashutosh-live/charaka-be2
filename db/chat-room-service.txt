@@ -1,0 +1,1289 @@
+package com.biddinghouse.service.impl;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.biddinghouse.config.BiddingHouseConfig;
+import com.biddinghouse.dao.AuctionPropertyRepository;
+import com.biddinghouse.dao.ChatRoomRepository;
+import com.biddinghouse.dao.ChatRoomUsersRepository;
+import com.biddinghouse.dao.EmailDistributionRepository;
+import com.biddinghouse.dao.LookUpStatusRepository;
+import com.biddinghouse.dao.LookupChatRoomTypesRepository;
+import com.biddinghouse.dao.UserAddressRepository;
+import com.biddinghouse.dao.UserConnectionRepository;
+import com.biddinghouse.dao.UserMessagesRepository;
+import com.biddinghouse.dao.UserRepository;
+import com.biddinghouse.dto.ChatRoomDTO;
+import com.biddinghouse.dto.ChatRoomListingRequest;
+import com.biddinghouse.dto.ChatRoomNotificationRequest;
+import com.biddinghouse.dto.ChatRoomRequest;
+import com.biddinghouse.dto.ChatRoomUserDTO;
+import com.biddinghouse.dto.ChatRoomUsersDTO;
+import com.biddinghouse.dto.ChatRoomUsersRequest;
+import com.biddinghouse.dto.EmailDistributionDTO;
+import com.biddinghouse.dto.GenericResponse;
+import com.biddinghouse.dto.UpdateChatRoomRequest;
+import com.biddinghouse.dto.UpdateChatRoomUsersRequest;
+import com.biddinghouse.dto.UserEmailDistributionDeatilsRequest;
+import com.biddinghouse.dto.UserInfoDTO;
+import com.biddinghouse.enums.AccountTypeEnum;
+import com.biddinghouse.enums.AddressTypeEnum;
+import com.biddinghouse.enums.ChatRoomTypeEnum;
+import com.biddinghouse.enums.EmailDistributionEnum;
+import com.biddinghouse.enums.EmailRecipientTypeEnum;
+import com.biddinghouse.enums.EmailTemplateEnum;
+import com.biddinghouse.enums.StatusEnum;
+import com.biddinghouse.enums.UserRolesEnum;
+import com.biddinghouse.enums.UserTypeEnum;
+import com.biddinghouse.model.AuctionPropertyModel;
+import com.biddinghouse.model.ChatRoomUsersModel;
+import com.biddinghouse.model.ChatRoomsModel;
+import com.biddinghouse.model.ClientPropertyModel;
+import com.biddinghouse.model.EmailDistributionModel;
+import com.biddinghouse.model.EmailTemplateModel;
+import com.biddinghouse.model.USCitiesModel;
+import com.biddinghouse.model.UserAddressModel;
+import com.biddinghouse.model.UserModel;
+import com.biddinghouse.pojo.ResponseErrorCode;
+import com.biddinghouse.security.AuthUser;
+import com.biddinghouse.service.ChatRoomService;
+import com.biddinghouse.service.UserService;
+import com.biddinghouse.utils.EmailTemplateUtil;
+import com.biddinghouse.utils.NotificationUtil;
+import com.biddinghouse.utils.NumberUtils;
+import com.biddinghouse.utils.ResponseUtil;
+import com.biddinghouse.utils.SendEmailUtil;
+import com.biddinghouse.utils.TimeUtil;
+import com.biddinghouse.utils.TwilioMessagesUtil;
+
+@Service("ChatRoomService")
+public class ChatRoomServiceImpl implements ChatRoomService {
+
+	@Autowired
+	private ChatRoomRepository chatRoomRepository;
+
+	@Autowired
+	private LookUpStatusRepository lookUpStatusRepository;
+
+	@Autowired
+	private LookupChatRoomTypesRepository lookUpChatRoomTypesRepository;
+
+	@Autowired
+	private UserRepository userRepository;
+
+	@Autowired
+	private ChatRoomUsersRepository chatRoomUsersRepository;
+
+	@PersistenceContext(unitName = "defaultDB")
+	private EntityManager entityManager;
+
+	@Autowired
+	private BiddingHouseConfig biddingHouseConfig;
+
+	@Autowired
+	private UserConnectionRepository userConnectionRepository;
+
+	@Autowired
+	private UserAddressRepository userAddressRepository;
+
+	@Autowired
+	private EmailDistributionRepository emailDistributionRepository;
+
+	@Autowired
+	private UserService userService;
+
+	@Autowired
+	private AuctionPropertyRepository auctionPropertyRepository;
+
+	@Autowired
+	private EmailTemplateUtil emailTemplateUtil;
+
+	@Autowired
+	private NumberUtils numberUtils;
+
+	@Autowired
+	private UserMessagesRepository messagesRepository;
+
+	private static final Logger LOG = Logger.getLogger(ChatRoomServiceImpl.class);
+
+	@Override
+	@Transactional(readOnly = false)
+	public GenericResponse saveChatRoomDetails(ChatRoomRequest chatRoomRequest) {
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		Long userId = AuthUser.getAuthUserId();
+
+		// TODO
+		// save twilio unique number in chatroom while creating chat room
+
+		List<Long> userIdList = chatRoomRequest.getChatUserId();
+		Map<String, Object> resultMap = new HashMap<>();
+		if (userIdList != null && !userIdList.isEmpty()) {
+			if (!userIdList.contains(userId)) {
+				userIdList.add(userId);
+			}
+		} else {
+			userIdList = new ArrayList<>();
+			if (!userIdList.contains(userId)) {
+				userIdList.add(userId);
+			}
+		}
+		Object[] chatRoomUserDetail = checkUniqueChatRooms(userIdList, chatRoomRequest.getAuctionId());
+
+		if (chatRoomUserDetail != null) {
+			resultMap.put("newChatRoom", false);
+			resultMap.put("chatRoomId", Integer.parseInt(chatRoomUserDetail[0].toString()));
+			resultMap.put("chatRoomName", chatRoomUserDetail[3].toString());
+			resultMap.put("chatRoomTypeId", Integer.parseInt(chatRoomUserDetail[4].toString()));
+			resultMap.put("chatRoomTypeName",
+					ChatRoomTypeEnum.getText(Integer.parseInt(chatRoomUserDetail[4].toString())));
+			resultMap.put("auctionId", chatRoomRequest.getAuctionId());
+
+			return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, resultMap);
+		}
+		ChatRoomsModel chatRoomsModel = null;
+		chatRoomsModel = new ChatRoomsModel();
+		chatRoomsModel.setCreatedDate(new Date());
+		chatRoomsModel.setCreatedBy(userId);
+
+		if (chatRoomRequest.getAuctionId() != null) {
+			chatRoomsModel.setAuctionId(chatRoomRequest.getAuctionId());
+		}
+
+		// TODO change dynamic
+		chatRoomsModel.setTwilioNumber(biddingHouseConfig.SEND_MOBILE_FROM);
+
+		convertChatRoomRequest(chatRoomRequest, chatRoomsModel, userId);
+		chatRoomsModel = chatRoomRepository.saveAndFlush(chatRoomsModel);
+		saveChatRoomUsers(chatRoomsModel.getCrId(), userIdList);
+		resultMap.put("newChatRoom", true);
+		resultMap.put("chatRoomId", chatRoomsModel.getCrId());
+		resultMap.put("chatRoomName", chatRoomsModel.getChatRoomName());
+		resultMap.put("chatRoomTypeId", chatRoomsModel.getChatRoomType().getLcrtId());
+		resultMap.put("chatRoomTypeName", chatRoomsModel.getChatRoomType().getChatRoomType());
+		resultMap.put("auctionId", chatRoomRequest.getAuctionId());
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, resultMap);
+	}
+
+	private void saveChatRoomUsers(Integer chatRoomId, List<Long> userIdList) {
+		Date todayDate = new Date();
+		userIdList.forEach(chatRoomUser -> {
+			ChatRoomUsersModel chatRoomUsersModel = null;
+			chatRoomUsersModel = new ChatRoomUsersModel();
+			chatRoomUsersModel.setChatRoomId(chatRoomId);
+			chatRoomUsersModel.setUserId(chatRoomUser);
+			chatRoomUsersModel.setUnreadCount(0);
+			chatRoomUsersModel
+					.setChatRoomUserStatus(lookUpStatusRepository.findOne(StatusEnum.STATUS_ACTIVE.getStatusId()));
+			chatRoomUsersModel.setCreatedDate(todayDate);
+			chatRoomUsersModel.setUpdatedDate(todayDate);
+			chatRoomUsersRepository.saveAndFlush(chatRoomUsersModel);
+		});
+	}
+
+	private Object[] checkUniqueChatRooms(List<Long> userIdList, Long auctionId) {
+
+		List<Object[]> chatRoomUsersCountList = null;
+
+		if (auctionId != null) {
+			chatRoomUsersCountList = chatRoomUsersRepository.getChatRoomUsersWithAuction(userIdList.size(), auctionId);
+		} else {
+			chatRoomUsersCountList = chatRoomUsersRepository.getChatRoomUsers(userIdList.size());
+		}
+
+		Object[] chatRoomUserDetail = null;
+		for (Object[] chatRoomUser : chatRoomUsersCountList) {
+			String chatRoomUsers = chatRoomUser[1].toString();
+			List<Long> chatRoomUsersList = Arrays.asList(chatRoomUsers.split(",")).stream().map(String::trim)
+					.map(Long::parseLong).collect(Collectors.toList());
+			Integer userCounter = 0;
+			for (Long userId : userIdList) {
+				if (chatRoomUsersList.contains(userId)) {
+					userCounter++;
+				}
+			}
+			if (userCounter == userIdList.size()) {
+				return chatRoomUser;
+			}
+		}
+		return chatRoomUserDetail;
+	}
+
+	private void convertChatRoomRequest(ChatRoomRequest chatRoomRequest, ChatRoomsModel chatRoomsModel, Long userId) {
+		Date todayDate = new Date();
+		chatRoomsModel.setChatRoomName(chatRoomRequest.getChatRoomName());
+		chatRoomsModel.setChatRoomDescription(chatRoomRequest.getChatRoomDescription());
+		if (chatRoomRequest.getChatRoomStatus() == null) {
+			chatRoomsModel.setChatRoomStatus(lookUpStatusRepository.findOne(StatusEnum.STATUS_ACTIVE.getStatusId()));
+		} else {
+			chatRoomsModel.setChatRoomStatus(lookUpStatusRepository.findOne(chatRoomRequest.getChatRoomStatus()));
+		}
+		if (chatRoomRequest.getChatRoomType() == null) {
+			chatRoomsModel
+					.setChatRoomType(lookUpChatRoomTypesRepository.findOne(ChatRoomTypeEnum.INDIVIDUAL.getValue()));
+		} else {
+			chatRoomsModel.setChatRoomType(lookUpChatRoomTypesRepository.findOne(chatRoomRequest.getChatRoomType()));
+		}
+		chatRoomsModel.setChatRoomPic(chatRoomRequest.getChatRoomPic());
+		chatRoomsModel.setUpdatedDate(todayDate);
+		chatRoomsModel.setUpdatedBy(userId);
+		Object userTimeZone = userRepository.getTimeZoneByUserId(userId);
+		chatRoomsModel.setLastUsedDate(TimeUtil.getDateTimeFormateAccordingTimeZoneToEpoch(todayDate.getTime(),
+				userTimeZone, "yyyy-MM-dd HH:mm:ss"));
+	}
+
+	@Override
+	@Transactional(readOnly = false)
+	public GenericResponse updateChatRoomStatus(Integer chatRoomId, Integer chatRoomStatus) {
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		Long userId = AuthUser.getAuthUserId();
+		Date todayDate = new Date();
+		Object userTimeZone = userRepository.getTimeZoneByUserId(userId);
+		Long lastUsedDate = TimeUtil.getDateTimeFormateAccordingTimeZoneToEpoch(todayDate.getTime(), userTimeZone,
+				"yyyy-MM-dd HH:mm:ss");
+		chatRoomRepository.updateChatRoomStatus(chatRoomId, chatRoomStatus, lastUsedDate, todayDate, userId);
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, chatRoomId);
+	}
+
+	@Override
+	public GenericResponse getChatRoomDetail(Integer chatRoomId) {
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		Object[] chatRoomDetail = chatRoomRepository.getChatRoomDetail(chatRoomId);
+		chatRoomDetail = (Object[]) chatRoomDetail[0];
+
+		List<Object[]> chatRoomUserDetails = chatRoomUsersRepository.getChatRoomUsersDetail(chatRoomId,
+				StatusEnum.STATUS_ACTIVE.getStatusId());
+
+		ChatRoomDTO chatRoomDTO = setChatRoomDetails(chatRoomDetail);
+		setChatRoomUserDetails(chatRoomUserDetails, chatRoomDTO);
+
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, chatRoomDTO);
+	}
+
+	private ChatRoomDTO setChatRoomDetails(Object[] chatRoomDetail) {
+
+		ChatRoomDTO chatRoomDTO = null;
+		chatRoomDTO = new ChatRoomDTO();
+		chatRoomDTO.setChatRoomId(Integer.parseInt(chatRoomDetail[0].toString()));
+		chatRoomDTO.setChatRoomName(chatRoomDetail[1].toString());
+		chatRoomDTO.setChatRoomDescription(chatRoomDetail[2] != null ? chatRoomDetail[2].toString() : null);
+		chatRoomDTO.setChatRoomPic(chatRoomDetail[3] != null ? chatRoomDetail[3].toString() : null);
+		chatRoomDTO.setChatRoomStatusId(Integer.parseInt(chatRoomDetail[4].toString()));
+		chatRoomDTO.setChatRoomStatusName(chatRoomDetail[5].toString());
+		chatRoomDTO.setChatRoomTypeId(Integer.parseInt(chatRoomDetail[6].toString()));
+		chatRoomDTO.setChatRoomTypeName(chatRoomDetail[7].toString());
+		chatRoomDTO.setChatLastUsedDate(Long.parseLong(chatRoomDetail[8].toString()));
+		Object userTimeZone = userRepository.getTimeZoneByUserId(AuthUser.getAuthUserId());
+		String textCreatedDate = chatRoomDetail[9] != null ? chatRoomDetail[9].toString() : null;
+		if (textCreatedDate != null) {
+			Date createdDate = null;
+			try {
+				createdDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(textCreatedDate);
+				chatRoomDTO.setChatCreatedDate(TimeUtil.getDateTimeFormateAccordingTimeZoneToEpoch(
+						createdDate.getTime(), userTimeZone, "yyyy-MM-dd HH:mm:ss"));
+			} catch (ParseException parseException) {
+				LOG.error("exception occured !!! ", parseException);
+			}
+		}
+		String textUpdatedDate = chatRoomDetail[10] != null ? chatRoomDetail[10].toString() : null;
+		if (textUpdatedDate != null) {
+			Date updatedDate = null;
+			try {
+				updatedDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(textUpdatedDate);
+				chatRoomDTO.setChatUpdatedDate(TimeUtil.getDateTimeFormateAccordingTimeZoneToEpoch(
+						updatedDate.getTime(), userTimeZone, "yyyy-MM-dd HH:mm:ss"));
+			} catch (ParseException parseException) {
+				LOG.error("exception occured !!! ", parseException);
+			}
+		}
+		UserInfoDTO createdUserInfoDTO = new UserInfoDTO();
+		createdUserInfoDTO.setUserId(Long.parseLong(chatRoomDetail[11].toString()));
+		createdUserInfoDTO.setFirstName(chatRoomDetail[12].toString());
+		createdUserInfoDTO.setLastName(chatRoomDetail[13] != null ? chatRoomDetail[13].toString() : null);
+		createdUserInfoDTO.setProfilePic(chatRoomDetail[14] != null ? chatRoomDetail[14].toString() : null);
+		createdUserInfoDTO
+				.setContact(chatRoomDetail[15] != null ? Long.parseLong(chatRoomDetail[15].toString()) : null);
+		createdUserInfoDTO.setEmail(chatRoomDetail[16].toString());
+		chatRoomDTO.setCreatedChatRoomUser(createdUserInfoDTO);
+
+		UserInfoDTO updatedUserInfoDTO = new UserInfoDTO();
+		updatedUserInfoDTO.setUserId(Long.parseLong(chatRoomDetail[17].toString()));
+		updatedUserInfoDTO.setFirstName(chatRoomDetail[18].toString());
+		updatedUserInfoDTO.setLastName(chatRoomDetail[19] != null ? chatRoomDetail[19].toString() : null);
+		updatedUserInfoDTO.setProfilePic(chatRoomDetail[20] != null ? chatRoomDetail[20].toString() : null);
+		updatedUserInfoDTO
+				.setContact(chatRoomDetail[21] != null ? Long.parseLong(chatRoomDetail[21].toString()) : null);
+		updatedUserInfoDTO.setEmail(chatRoomDetail[22].toString());
+		chatRoomDTO.setUpdatedChatRoomUser(updatedUserInfoDTO);
+
+		List<Object[]> chatRoomUserDetails = chatRoomUsersRepository.getChatRoomUsersDetail(chatRoomDTO.getChatRoomId(),
+				StatusEnum.STATUS_ACTIVE.getStatusId());
+
+		chatRoomDTO = setChatRoomUserDetails(chatRoomUserDetails, chatRoomDTO);
+		chatRoomDTO.setChatRoomLastMessage(chatRoomDetail[23] != null ? chatRoomDetail[23].toString() : null);
+
+		chatRoomDTO.setAuctionId(chatRoomDetail[24] != null ? Long.parseLong(chatRoomDetail[24].toString()) : null);
+		return chatRoomDTO;
+	}
+
+	private ChatRoomDTO setChatRoomUserDetails(List<Object[]> chatRoomUserDetails, ChatRoomDTO chatRoomDTO) {
+		List<ChatRoomUserDTO> chatRoomUsersDetailsList = new ArrayList<>();
+
+		chatRoomUserDetails.forEach(chatRoomUser -> {
+			ChatRoomUserDTO chatRoomUserDto = new ChatRoomUserDTO();
+			chatRoomUserDto.setUserId(Long.parseLong(chatRoomUser[0].toString()));
+			chatRoomUserDto.setFirstName(chatRoomUser[1].toString());
+			chatRoomUserDto.setLastName(chatRoomUser[2] != null ? chatRoomUser[2].toString() : null);
+			chatRoomUserDto.setProfilePic(chatRoomUser[3] != null ? chatRoomUser[3].toString() : null);
+			chatRoomUserDto.setContact(chatRoomUser[4] != null ? Long.parseLong(chatRoomUser[4].toString()) : null);
+			chatRoomUserDto.setEmail(chatRoomUser[5].toString());
+			chatRoomUserDto.setCompanyName(chatRoomUser[6] != null ? chatRoomUser[6].toString() : null);
+			chatRoomUserDto
+					.setIsUserOnline(chatRoomUser[7] != null ? Integer.parseInt(chatRoomUser[7].toString()) : null);
+
+			chatRoomUserDto
+					.setUnreadCount(chatRoomUser[8] != null ? Integer.parseInt(chatRoomUser[8].toString()) : null);
+
+			chatRoomUsersDetailsList.add(chatRoomUserDto);
+
+			if (chatRoomDTO.getChatRoomTypeId().equals(ChatRoomTypeEnum.INDIVIDUAL.getValue())
+					&& chatRoomUserDto.getUserId().longValue() != AuthUser.getAuthUserId().longValue()) {
+				chatRoomDTO.setOtherUser(chatRoomUserDto); // other u
+			}
+
+		});
+		chatRoomDTO.setChatRoomUsers(chatRoomUsersDetailsList);
+		return chatRoomDTO;
+	}
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public GenericResponse getChatRoomList(ChatRoomListingRequest chatRoomListingRequest) {
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		Integer totalRecords = 0;
+		List<Object[]> chatRoomList = null;
+
+		StringBuilder chatRoomListQuery = null;
+		chatRoomListQuery = new StringBuilder(
+				"SELECT DISTINCT(cr.crId),cr.chatRoomName,cr.chatRoomDescription,cr.chatRoomPic,ls.lsId,"
+						+ " ls.status,lcrt.lcrtId,lcrt.chatRoomType,cr.lastUsedDate,cr.createdDate,cr.updatedDate, createdUser.userId as createdUserId,"
+						+ " createdUser.firstName as createdFirstName,createdUser.lastName as createdLastName,createdUser.profilePic as "
+						+ " createdProfilePic,createdUser.contact as createdContact,createdUser.email as createdEmail,updatedUser.userId as "
+						+ " updatedUserId,updatedUser.firstName as updatedFirstName,updatedUser.lastName as updatedLastName,updatedUser.profilePic "
+						+ " as updatedProfilePic,updatedUser.contact as updatedContact,updatedUser.email as updatedEmail, cr.latestMessage, cr.auctionId from "
+						+ " chatRooms cr LEFT JOIN lookupStatus ls ON cr.chatRoomStatus=ls.lsId LEFT JOIN lookupChatRoomTypes lcrt ON "
+						+ " cr.chatRoomType=lcrt.lcrtId LEFT JOIN users createdUser ON cr.createdBy=createdUser.userId LEFT JOIN users updatedUser "
+						+ " ON cr.createdBy=updatedUser.userId LEFT JOIN chatRoomUsers cru ON cr.crId=cru.chatRoomId WHERE 1 ");
+
+		Map<String, Object> params = null;
+		params = new HashMap<>();
+
+		if (chatRoomListingRequest.getLoggedInUserChatRooms()) {
+			chatRoomListQuery.append(" AND cru.userId = :userId ");
+			params.put("userId", AuthUser.getAuthUserId());
+		}
+
+		if (chatRoomListingRequest.getChatRoomsActive()) {
+			chatRoomListQuery.append(" AND cr.chatRoomStatus = :status ");
+			params.put("status", StatusEnum.STATUS_ACTIVE.getStatusId());
+		}
+
+		if (chatRoomListingRequest.getChatRoomType() != null) {
+			chatRoomListQuery.append(" AND cr.chatRoomType = :chatRoomType ");
+			params.put("chatRoomType", chatRoomListingRequest.getChatRoomType());
+		}
+
+		if (chatRoomListingRequest.getAuctionId() != null) {
+			chatRoomListQuery.append(" AND cr.auctionId = :auctionId ");
+			params.put("auctionId", chatRoomListingRequest.getAuctionId());
+		} else {
+			chatRoomListQuery.append(" AND cr.auctionId IS NULL ");
+		}
+
+		chatRoomListQuery.append(getSort(chatRoomListingRequest).toString());
+
+		Query jpaQuery = null;
+
+		if (!chatRoomListingRequest.getPagination()) { // no pagination required
+
+			jpaQuery = entityManager.createNativeQuery(chatRoomListQuery.toString());
+
+			for (Entry<String, Object> key : params.entrySet()) {
+				jpaQuery.setParameter(key.getKey(), key.getValue());
+			}
+
+			chatRoomList = jpaQuery.getResultList();
+
+		} else {
+
+			if (chatRoomListingRequest.getPageNumber() == null || chatRoomListingRequest.getPageNumber() <= 0) {
+				chatRoomListingRequest.setPageNumber(1);
+			}
+
+			if (chatRoomListingRequest.getLimit() == null || chatRoomListingRequest.getLimit() <= 0) {
+				chatRoomListingRequest.setLimit(10); // no of records per page
+			}
+
+			// Find Total records
+			jpaQuery = entityManager.createNativeQuery(chatRoomListQuery.toString());
+
+			for (Entry<String, Object> key : params.entrySet()) {
+				jpaQuery.setParameter(key.getKey(), key.getValue());
+			}
+
+			chatRoomList = jpaQuery.getResultList();
+			totalRecords = chatRoomList.size();
+
+			Long fromLimit = (long) (1l * (chatRoomListingRequest.getPageNumber() - 1)
+					* chatRoomListingRequest.getLimit());
+			Integer toLimit = chatRoomListingRequest.getLimit();
+
+			// Query set limit for pagination
+			chatRoomListQuery.append(" LIMIT " + fromLimit + "," + toLimit);
+			jpaQuery = entityManager.createNativeQuery(chatRoomListQuery.toString());
+
+			for (Entry<String, Object> key : params.entrySet()) {
+				jpaQuery.setParameter(key.getKey(), key.getValue());
+			}
+
+			chatRoomList = jpaQuery.getResultList();
+
+			genericResponse.setPagination(getPagination(totalRecords, chatRoomListingRequest));
+
+		}
+
+		if (chatRoomList != null && !chatRoomList.isEmpty()) {
+			List<ChatRoomDTO> chatRoomDTOList = new ArrayList<>();
+			chatRoomList.forEach(chatRoom -> {
+				chatRoomDTOList.add(setChatRoomDetails(chatRoom));
+			});
+			return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, chatRoomDTOList);
+		}
+		return ResponseUtil.createErrorResponse(genericResponse, ResponseErrorCode.DATA_NOT_FOUND);
+	}
+
+	private StringBuilder getSort(ChatRoomListingRequest chatRoomListingRequest) {
+		StringBuilder sorting = new StringBuilder();
+		Set<String> sortedParams = new HashSet<>(Arrays.asList("lastUsedDate", "createdDate"));
+		Set<String> sortedOrder = new HashSet<>(Arrays.asList("asc", "desc"));
+		String sortByColumn = sortedParams.contains(chatRoomListingRequest.getOrderBy())
+				? chatRoomListingRequest.getOrderBy()
+				: "cr.lastUsedDate ";
+		String sortByOrder = sortedOrder.contains(chatRoomListingRequest.getSort()) ? chatRoomListingRequest.getSort()
+				: " desc";
+
+		if (sortByColumn.equals("lastUsedDate")) {
+			sortByColumn = "cr.lastUsedDate ";
+		} else if (sortByColumn.equals("createdDate")) {
+			sortByColumn = "cr.createdDate ";
+		}
+		sorting.append(" ORDER BY " + sortByColumn + sortByOrder);
+		return sorting;
+	}
+
+	private Object getPagination(Integer totalRecords, ChatRoomListingRequest chatRoomListingRequest) {
+		Map<String, Object> pagination = new HashMap<>();
+		int totalPages = 1;
+		Boolean isFirstPage = false;
+		Boolean isLastPage = false;
+
+		if (totalRecords != 0) {
+			if (totalRecords % chatRoomListingRequest.getLimit() != 0) {
+				totalPages = totalRecords / chatRoomListingRequest.getLimit() + 1;
+			} else {
+				totalPages = totalRecords / chatRoomListingRequest.getLimit();
+			}
+		}
+
+		if (chatRoomListingRequest.getPageNumber() == 1) {
+			isFirstPage = true;
+		}
+
+		if (totalPages == chatRoomListingRequest.getPageNumber()) {
+			isLastPage = true;
+		}
+
+		pagination.put("totalRecords", totalRecords);
+		pagination.put("currentPage", chatRoomListingRequest.getPageNumber());
+		pagination.put("totalPages", totalPages);
+		pagination.put("limit", chatRoomListingRequest.getLimit());
+		pagination.put("isFirstPage", isFirstPage);
+		pagination.put("isLastPage", isLastPage);
+		return pagination;
+	}
+
+	@Override
+	public GenericResponse saveChatRoomUsersDetails(ChatRoomUsersRequest chatRoomUsersRequest) {
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		List<Long> chatRoomUserNewList = chatRoomUsersRequest.getChatRoomUsers();
+		Object[] chatRoomUsersObject = chatRoomUsersRepository
+				.getChatRoomUsersByChatId(chatRoomUsersRequest.getChatRoomId());
+		if (chatRoomUsersObject != null) {
+			chatRoomUsersObject = (Object[]) chatRoomUsersObject[0];
+			String chatRoomUsers = chatRoomUsersObject[1].toString();
+			List<Long> chatRoomUsersList = Arrays.asList(chatRoomUsers.split(",")).stream().map(String::trim)
+					.map(Long::parseLong).collect(Collectors.toList());
+			Iterator<Long> userIdIterator = chatRoomUserNewList.iterator();
+			while (userIdIterator.hasNext()) {
+				Long userId = userIdIterator.next();
+				if (chatRoomUsersList.contains(userId)) {
+					userIdIterator.remove();
+				}
+			}
+		}
+		if (!chatRoomUserNewList.isEmpty()) {
+			saveChatRoomUsers(chatRoomUsersRequest.getChatRoomId(), chatRoomUserNewList);
+		} else {
+			return ResponseUtil.createErrorResponse(genericResponse,
+					ResponseErrorCode.ALL_USERS_ARE_ALREADY_IN_CHAT_ROOM);
+		}
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, chatRoomUserNewList);
+	}
+
+	@Override
+	@Transactional(readOnly = false)
+	public GenericResponse updateChatRoomUserStatus(ChatRoomUsersRequest chatRoomUsersRequest,
+			Integer chatRoomUserStatus) {
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		Date todayDate = new Date();
+		chatRoomUsersRepository.updateChatRoomUserStatus(chatRoomUsersRequest.getChatRoomId(), chatRoomUserStatus,
+				chatRoomUsersRequest.getChatRoomUsers(), todayDate);
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS,
+				chatRoomUsersRequest.getChatRoomId());
+	}
+
+	@Override
+	public GenericResponse getChatRooms(List<Long> userIdList) {
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		List<Object[]> chatRoomUsers = chatRoomUsersRepository.getChatRoomsOfUsers(userIdList);
+		if (chatRoomUsers != null && !chatRoomUsers.isEmpty()) {
+			Map<Long, List<Integer>> chatRoomUsersMap = new HashMap<>();
+			chatRoomUsers.forEach(chatRoomUser -> {
+				String chatRoomIds = chatRoomUser[0].toString();
+				Long userId = Long.parseLong(chatRoomUser[1].toString());
+				List<Integer> chatRoomIdsList = Arrays.asList(chatRoomIds.split(",")).stream().map(String::trim)
+						.map(Integer::parseInt).collect(Collectors.toList());
+				chatRoomUsersMap.put(userId, chatRoomIdsList);
+			});
+			return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, chatRoomUsersMap);
+		}
+		return ResponseUtil.createErrorResponse(genericResponse, ResponseErrorCode.DATA_NOT_FOUND);
+	}
+
+	@Override
+	@Transactional(readOnly = false)
+	public GenericResponse updateChatRoomPic(Integer chatRoomId, String chatRoomPic) {
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		Map<String, Object> resultMap = new HashMap<>();
+		Long userId = AuthUser.getAuthUserId();
+		Date todayDate = new Date();
+		Object userTimeZone = userRepository.getTimeZoneByUserId(userId);
+		Long lastUsedDate = TimeUtil.getDateTimeFormateAccordingTimeZoneToEpoch(todayDate.getTime(), userTimeZone,
+				"yyyy-MM-dd HH:mm:ss");
+		ChatRoomsModel chatRoomsModel = chatRoomRepository.findOne(chatRoomId);
+		if (chatRoomsModel != null) {
+			resultMap.put("chatRoomId", chatRoomId);
+			resultMap.put("chatRoomPic", chatRoomsModel.getChatRoomPic());
+			chatRoomsModel.setChatRoomPic(chatRoomPic);
+			chatRoomsModel.setLastUsedDate(lastUsedDate);
+			chatRoomsModel.setUpdatedDate(todayDate);
+			chatRoomsModel.setUpdatedBy(userId);
+		}
+		chatRoomRepository.save(chatRoomsModel);
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, resultMap);
+	}
+
+	@Override
+	@Transactional(readOnly = false)
+	public GenericResponse updateChatRoomDetails(Integer chatRoomId, UpdateChatRoomRequest updateChatRoomRequest) {
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		Long userId = AuthUser.getAuthUserId();
+		Date todayDate = new Date();
+		Object userTimeZone = userRepository.getTimeZoneByUserId(userId);
+		Long lastUsedDate = TimeUtil.getDateTimeFormateAccordingTimeZoneToEpoch(todayDate.getTime(), userTimeZone,
+				"yyyy-MM-dd HH:mm:ss");
+		ChatRoomsModel chatRoomsModel = chatRoomRepository.findOne(chatRoomId);
+		if (updateChatRoomRequest.getChatRoomName() != null
+				&& !updateChatRoomRequest.getChatRoomName().trim().isEmpty()) {
+			chatRoomsModel.setChatRoomName(updateChatRoomRequest.getChatRoomName());
+		}
+		if (updateChatRoomRequest.getChatRoomDescription() != null
+				&& !updateChatRoomRequest.getChatRoomDescription().trim().isEmpty()) {
+			chatRoomsModel.setChatRoomDescription(updateChatRoomRequest.getChatRoomDescription());
+		}
+		if (updateChatRoomRequest.getChatRoomType() != null && updateChatRoomRequest.getChatRoomType() != 0) {
+			chatRoomsModel
+					.setChatRoomType(lookUpChatRoomTypesRepository.findOne(updateChatRoomRequest.getChatRoomType()));
+		}
+		chatRoomsModel.setLastUsedDate(lastUsedDate);
+		chatRoomsModel.setUpdatedDate(todayDate);
+		chatRoomsModel.setUpdatedBy(userId);
+		chatRoomRepository.saveAndFlush(chatRoomsModel);
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, chatRoomId);
+	}
+
+	@Override
+	@Transactional(readOnly = false)
+	public GenericResponse updateUserChatStatus(Long userId, Integer userOnlineStatus) {
+
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		userRepository.updateUserChatStatus(userOnlineStatus, new Date(), userId, userId);
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, userId);
+
+	}
+
+	@Override
+	public GenericResponse getUserChatStatus(Long userId) {
+
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+
+		UserModel userModel = userRepository.findOne(userId);
+		Integer onlineStatus = userModel.getIsUserOnline();
+		Map<String, Object> resultMap = new HashMap<>();
+		resultMap.put("userId", userId);
+		if (onlineStatus == null || onlineStatus == 0) {
+			resultMap.put("userChatStatus", "Offline");
+		} else {
+			resultMap.put("userChatStatus", "Online");
+		}
+
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, resultMap);
+	}
+
+	@Override
+	@Transactional(readOnly = false)
+	public GenericResponse sendChatNotification(ChatRoomNotificationRequest request) {
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+
+		List<Object[]> userInfo = null;
+
+		if (request.getChatRoomId() != null) {
+			userInfo = chatRoomRepository.getUserInfoFromChat(request.getChatRoomId());
+
+			if (userInfo == null) {
+				return ResponseUtil.createErrorResponse(genericResponse, ResponseErrorCode.INVALID_CHAT_ROOM_ID);
+			}
+
+			if (request.getLastUsedDate() == null || request.getLastUsedDate() == 0) {
+				return ResponseUtil.createErrorResponse(genericResponse, ResponseErrorCode.INVALID_LAST_USED_DATE);
+			}
+
+			Long userId = AuthUser.getAuthUserId();
+			Date todayDate = new Date();
+			Object userTimeZone = userRepository.getTimeZoneByUserId(userId);
+			Long lastUsedDate = TimeUtil.getDateTimeFormateAccordingTimeZoneToEpoch(todayDate.getTime(), userTimeZone,
+					"yyyy-MM-dd HH:mm:ss");
+			chatRoomRepository.updateChatRoomMessage(request.getChatRoomId().intValue(), lastUsedDate, todayDate,
+					userId, request.getMessage());
+
+			// unread count ... +1 for users in same chat room ....
+			chatRoomRepository.increaseUnreadCount(request.getChatRoomId().intValue(), userId);
+
+			if (request.getAuctionId() != null) {
+				sendTextByEmailDistributionList(request.getMessage(), request.getAuctionId(), AuthUser.getAuthUserId());
+			}
+
+		} else {
+
+			if (request.getUserIds() == null || request.getUserIds().isEmpty()) {
+				return ResponseUtil.createErrorResponse(genericResponse, ResponseErrorCode.INVALID_USER_ID);
+			}
+
+			userRepository.getUserInfoForChat(request.getUserIds());
+		}
+
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, null);
+	}
+
+	/**
+	 * this method is used for start the thread which is send the notification to
+	 * chat text
+	 * 
+	 * @param message
+	 * @param auctionId
+	 * @param authUserId
+	 */
+	private void sendTextByEmailDistributionList(String message, Long auctionId, Long authUserId) {
+
+		new Thread(new Runnable() {
+
+			private Long auctionId;
+			private String message;
+			private Long authUserId;
+
+			public Runnable init(Long auctionId, String message, Long authUserId) {
+				this.auctionId = auctionId;
+				this.message = message;
+				this.authUserId = authUserId;
+				return this;
+			}
+
+			@Override
+			public void run() {
+
+				try {
+					SendEmailUtil sendEmailUtil = null;
+					EmailTemplateModel template = null;
+					TwilioMessagesUtil twilioMessagesUtil = null;
+
+					EmailDistributionModel distributionModel = emailDistributionRepository
+							.findOne(EmailDistributionEnum.CHAT_TEXT.getValue());
+
+					AuctionPropertyModel auctionPropertyModel = auctionPropertyRepository.findOne(auctionId);
+
+					if (distributionModel != null && auctionPropertyModel != null) {
+
+						EmailDistributionDTO emailDistributionDTO = userService
+								.convertEmailDistributionModelToDTO(distributionModel);
+
+						sendEmailUtil = new SendEmailUtil();
+						twilioMessagesUtil = new TwilioMessagesUtil();
+
+						template = emailTemplateUtil.getAMCTemplate(null, auctionId, null,
+								EmailTemplateEnum.CHAT_TEXT.getValue(), null);
+
+						List<InternetAddress> toRecivedEmail = null;
+						toRecivedEmail = new ArrayList<>();
+
+						List<InternetAddress> ccRecivedEmail = null;
+						ccRecivedEmail = new ArrayList<>();
+
+						List<InternetAddress> bccRecivedEmail = null;
+						bccRecivedEmail = new ArrayList<>();
+
+						for (UserEmailDistributionDeatilsRequest request : emailDistributionDTO
+								.getUserEmailDistributionDeatilsRequest()) {
+
+							if (request.getEmailRecipientType().intValue() == EmailRecipientTypeEnum.TO.getValue()) {
+
+								toRecivedEmail.add(new InternetAddress(request.getEmail()));
+
+							} else if (request.getEmailRecipientType().intValue() == EmailRecipientTypeEnum.CC
+									.getValue()) {
+
+								ccRecivedEmail.add(new InternetAddress(request.getEmail()));
+							} else if (request.getEmailRecipientType().intValue() == EmailRecipientTypeEnum.BCC
+									.getValue()) {
+
+								bccRecivedEmail.add(new InternetAddress(request.getEmail()));
+							}
+						}
+
+						ClientPropertyModel clientProperty = auctionPropertyModel.getClientProperty();
+						USCitiesModel usCity = clientProperty.getUsCity();
+						String address = clientProperty.getAddress() != null ? clientProperty.getAddress() : "";
+						String city = usCity != null ? usCity.getCity() : "";
+						String stateCode = usCity != null ? usCity.getStateCode() : "";
+						String zipCode = usCity != null ? usCity.getZipCodes() : "";
+						String listingAgentInfo = null;
+						String sendInfo = null;
+
+						UserModel agentInfoModel = userRepository
+								.findOne(auctionPropertyModel.getListingAgentId() != null
+										? auctionPropertyModel.getListingAgentId()
+										: 0l);
+						if (agentInfoModel != null) {
+
+							listingAgentInfo = agentInfoModel.getFirstName() + " "
+									+ (agentInfoModel.getLastName() != null ? agentInfoModel.getLastName() : "") + ", "
+									+ agentInfoModel.getEmail() + ", "
+									+ NotificationUtil.usPhoneNumberFormat(agentInfoModel.getContact());
+						}
+
+						UserModel senderInfo = userRepository.findOne(authUserId);
+						if (senderInfo != null) {
+
+							sendInfo = senderInfo.getFirstName() + " "
+									+ (senderInfo.getLastName() != null ? senderInfo.getLastName() : "") + ", "
+									+ senderInfo.getEmail() + ", "
+									+ NotificationUtil.usPhoneNumberFormat(senderInfo.getContact());
+
+						}
+
+						String propertyAddress = NotificationUtil.propertyAddress(address, city, stateCode, zipCode,
+								clientProperty.getUnitNumber());
+						String emailSubjcet = template.getSubject() + " - " + address;
+
+						String emailBody = template.getMessage().replace("{SENDER_INFO}", sendInfo)
+								.replace("{MESSAGE}", message).replace("{AGENT_INFO}", listingAgentInfo)
+								.replace("{ADDRESS}", propertyAddress);
+
+						if (template.getAmcId() != null) {
+
+							emailBody = emailTemplateUtil.replaceEmailAMCDetails(template.getAmcId(), emailBody);
+
+						}
+						Long propertyId = null;
+						Integer amcId = null;
+						if (auctionPropertyModel != null) {
+							propertyId = auctionPropertyModel.getClientProperty() != null
+									? auctionPropertyModel.getClientProperty().getClientPropertyId()
+									: null;
+							amcId = auctionPropertyModel.getAmcId();
+						}
+
+						// userId not found
+						LOG.info("User Id not found for userMessage");
+						sendEmailUtil.sendEmailToMultipleRecipientAddress(biddingHouseConfig,
+								toRecivedEmail.stream().toArray(InternetAddress[]::new),
+								ccRecivedEmail.stream().toArray(InternetAddress[]::new),
+								bccRecivedEmail.stream().toArray(InternetAddress[]::new), emailSubjcet, emailBody,
+								messagesRepository, auctionId, propertyId, amcId, null);
+
+						StringBuilder agentMobileMessage = null;
+						agentMobileMessage = new StringBuilder();
+						String buyerMobileMessage = null;
+
+						if (agentInfoModel != null && senderInfo != null) {
+
+							agentMobileMessage.append(agentInfoModel.getFirstName()).append(" ")
+									.append((agentInfoModel.getLastName() != null ? agentInfoModel.getLastName() : ""))
+									.append(", You have a new lead from BidOnHomes ").append("\n").append(address)
+									.append("\n").append(senderInfo.getFirstName()).append(" ")
+									.append((senderInfo.getLastName() != null ? senderInfo.getLastName() : ""))
+									.append("\n").append(NotificationUtil.usPhoneNumberFormat(senderInfo.getContact()))
+									.append("\n").append(senderInfo.getEmail()).append("\n")
+									.append("Message from buyer: ").append(message).append("\n\n")
+									.append("Please call or text the buyer directly.");
+
+							buyerMobileMessage = senderInfo.getFirstName() + " "
+									+ (senderInfo.getLastName() != null ? senderInfo.getLastName() : "")
+									+ ", you are interested on BidOnHomes property " + address + "\n"
+									+ agentInfoModel.getFirstName() + " "
+									+ (agentInfoModel.getLastName() != null ? agentInfoModel.getLastName() : "") + "\n"
+									+ NotificationUtil.usPhoneNumberFormat(agentInfoModel.getContact()) + "\n"
+									+ agentInfoModel.getEmail() + "\n" + "Message sent: " + message;
+
+							twilioMessagesUtil.sendChatRoomMessage(agentInfoModel.getContact().toString(),
+									agentMobileMessage.toString(), biddingHouseConfig, amcId);
+
+							twilioMessagesUtil.sendChatRoomMessage(senderInfo.getContact().toString(),
+									buyerMobileMessage, biddingHouseConfig, amcId);
+
+						}
+
+					}
+				} catch (AddressException e) {
+					LOG.error("exception occured !!! ", e);
+				}
+
+			}
+		}.init(auctionId, message, authUserId)).start();
+	}
+
+	@Override
+	public GenericResponse getLoggedInChatRoomMembers(Long loggedInUserId, Long auctionId) {
+
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+		UserModel userModel = null;
+
+		if (loggedInUserId != null && loggedInUserId != 0) {
+			userModel = userRepository.findOne(loggedInUserId);
+		}
+
+		if (loggedInUserId == null || loggedInUserId == 0 || userModel == null) {
+			return ResponseUtil.createErrorResponse(genericResponse, ResponseErrorCode.INVALID_USER_ID_FOR_SELLER);
+		}
+
+		loggedInUserId = userModel.getUserId();
+
+		Integer loggedUserType = userModel.getUserType().getUserTypeId();
+
+		List<Integer> loggedUserRole = numberUtils.getUserRoleList(loggedInUserId);
+		if (loggedUserRole.isEmpty()) {
+
+			return ResponseUtil.createErrorResponse(genericResponse, ResponseErrorCode.INVALID_ROLE_ID);
+		}
+
+		List<Object[]> userInfoList = new ArrayList<>();
+
+		// BOH User logged IN
+		if (loggedUserType.equals(UserTypeEnum.BOH_USER.getValue())
+				&& loggedUserRole.contains(UserRolesEnum.BOH_USER.getValue())) {
+			userInfoList = userRepository.getClientAndVendorDetails();
+
+		} else if (loggedUserType.equals(UserTypeEnum.BOH_USER.getValue())) {
+
+			// userInfoList = new ArrayList<>();
+
+			// asset manager ...
+
+		} else if (loggedUserRole.contains(UserRolesEnum.BUYER_SELLER.getValue())) {
+			userInfoList = new ArrayList<>();
+
+			if (auctionId == null) {
+				userInfoList = userConnectionRepository.getBuyerConnectedUsers(loggedInUserId);
+			}
+
+			if (auctionId != null) {
+				List<Object[]> auctionUsersInfoList = userConnectionRepository.getAssetManagerDetails(auctionId);
+
+				if (auctionUsersInfoList != null && !auctionUsersInfoList.isEmpty()) {
+					userInfoList.addAll(auctionUsersInfoList);
+				}
+
+			}
+
+		} else if (loggedUserRole.contains(UserRolesEnum.AGENT.getValue())
+				|| loggedUserRole.contains(UserRolesEnum.MLS_AGENT.getValue())
+				|| loggedUserRole.contains(UserRolesEnum.REO_AGENT.getValue())
+				|| loggedUserRole.contains(UserRolesEnum.BPO_AGENT.getValue())
+
+		) {
+			userInfoList = new ArrayList<>();
+
+			if (auctionId == null) {
+				userInfoList = userConnectionRepository.getAgentConnectedUsers(loggedInUserId);
+			}
+
+			if (auctionId != null) {
+				List<Object[]> auctionUsersInfoList = userConnectionRepository.getAssetManagerDetails(auctionId);
+
+				if (auctionUsersInfoList != null && !auctionUsersInfoList.isEmpty()) {
+					userInfoList.addAll(auctionUsersInfoList);
+				}
+
+			}
+
+		} else {
+			Object accountType = userRepository.getUserAccountType(loggedInUserId);
+			if (accountType != null) {
+				if (AccountTypeEnum.CLIENT.getValue() == Integer.parseInt(accountType.toString())) {
+					userInfoList = userRepository.getAllBOHUser();
+					userInfoList.addAll(userRepository.getSellerTeam(loggedInUserId));
+				} else {
+					userInfoList = userRepository.getAllBOHUser();
+				}
+			}
+		}
+
+		if (userInfoList != null) {
+			return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS,
+					convertUserInfoToDTO(userInfoList, loggedInUserId, auctionId));
+		}
+
+		return ResponseUtil.createErrorResponse(genericResponse, ResponseErrorCode.DATA_NOT_FOUND);
+
+	}
+
+	private List<ChatRoomUsersDTO> convertUserInfoToDTO(List<Object[]> userInfoList, Long loggedInUserId,
+			Long auctionId) {
+
+		List<ChatRoomUsersDTO> chatRoomUsersDTOList = new ArrayList<>();
+
+		Map<Long, Object[]> remainingChatUsersMap = new HashMap<>();
+
+		List<Object[]> chatRoomUsers = null;
+
+		if (auctionId != null) {
+			chatRoomUsers = chatRoomUsersRepository.getIndividualChatRoomWithAuctionId(2, auctionId);
+		} else {
+			chatRoomUsers = chatRoomUsersRepository.getIndividualChatRoom(2);
+		}
+
+		Iterator<Object[]> userInfoIterator = userInfoList.iterator();
+
+		while (userInfoIterator.hasNext()) {
+
+			Object[] userInfo = (Object[]) userInfoIterator.next();
+
+			ChatRoomUsersDTO chatRoomUsersDTO = null;
+			chatRoomUsersDTO = new ChatRoomUsersDTO();
+			Long userId = userInfo[0] != null ? Long.parseLong(userInfo[0].toString()) : null;
+
+			Boolean chatRoomFound = checkExistingChatRoom(userId, chatRoomUsersDTO, chatRoomUsers, loggedInUserId);
+
+			if (chatRoomFound) {
+
+				setChatRoomUserInfo(userInfo, chatRoomUsersDTO);
+				chatRoomUsersDTOList.add(chatRoomUsersDTO);
+
+				userInfoIterator.remove();
+			}
+
+		}
+
+		getRemainingChatRoomUsers(chatRoomUsers, remainingChatUsersMap, loggedInUserId);
+
+		if (remainingChatUsersMap != null && remainingChatUsersMap.size() > 0) {
+
+			List<Long> remainingChatUsers = new ArrayList<>(remainingChatUsersMap.keySet());
+
+			List<Object[]> remainingChatUsersList = userRepository.getPastChatUserDetail(remainingChatUsers);
+
+			setPastChatUsers(remainingChatUsersList, chatRoomUsersDTOList, remainingChatUsersMap);
+		}
+
+		// BIDOH-496
+		Collections.sort(chatRoomUsersDTOList, (chatRoom1, chatRoom2) -> chatRoom2.getChatRoomLastUsedDate()
+				.compareTo(chatRoom1.getChatRoomLastUsedDate()));
+
+		for (Object[] userInfo : userInfoList) {
+
+			ChatRoomUsersDTO chatRoomUsersDTO = null;
+			chatRoomUsersDTO = new ChatRoomUsersDTO();
+			setChatRoomUserInfo(userInfo, chatRoomUsersDTO);
+			chatRoomUsersDTOList.add(chatRoomUsersDTO);
+
+		}
+
+		return chatRoomUsersDTOList;
+
+	}
+
+	private void getRemainingChatRoomUsers(List<Object[]> chatRoomUsers, Map<Long, Object[]> remainingChatUsersMap,
+			Long loggedInUserId) {
+
+		for (Object[] chatRoom : chatRoomUsers) {
+
+			String chatRoomUser = chatRoom[1].toString();
+			List<Long> chatRoomUsersList = Arrays.asList(chatRoomUser.split(",")).stream().map(String::trim)
+					.map(Long::parseLong).collect(Collectors.toList());
+
+			if (chatRoomUsersList.contains(loggedInUserId)) {
+				chatRoomUsersList.remove(loggedInUserId);
+				remainingChatUsersMap.put(chatRoomUsersList.get(0), chatRoom);
+			}
+
+		}
+
+	}
+
+	private void setChatRoomUserInfo(Object[] userInfo, ChatRoomUsersDTO chatRoomUsersDTO) {
+
+		Long userId = userInfo[0] != null ? Long.parseLong(userInfo[0].toString()) : null;
+
+		chatRoomUsersDTO.setUserId(userId);
+		if (userInfo[1] != null && userInfo[2] != null) {
+			chatRoomUsersDTO.setUserName(userInfo[3] != null ? userInfo[3].toString() : null);
+		} else {
+			chatRoomUsersDTO.setUserName(userInfo[1] != null ? userInfo[1].toString() : null);
+		}
+		chatRoomUsersDTO.setEmail(userInfo[4] != null ? userInfo[4].toString() : null);
+		chatRoomUsersDTO.setContact(userInfo[5] != null ? Long.parseLong(userInfo[5].toString()) : null);
+		chatRoomUsersDTO.setProfilePic(userInfo[6] != null ? userInfo[6].toString() : null);
+		if (userInfo[7] != null) {
+			Integer isUserOnline = Integer.parseInt(userInfo[7].toString());
+			if (isUserOnline == 0) {
+				chatRoomUsersDTO.setIsUserOnline(false);
+			} else {
+				chatRoomUsersDTO.setIsUserOnline(true);
+			}
+		} else {
+			chatRoomUsersDTO.setIsUserOnline(false);
+		}
+		if (userInfo[8] != null) {
+
+			chatRoomUsersDTO.setRoleId(userInfo[8] != null ? Integer.parseInt(userInfo[8].toString()) : null);
+			chatRoomUsersDTO.setRoleName(userInfo[9] != null ? userInfo[9].toString() : null);
+		}
+
+		UserAddressModel userAddressModel = userAddressRepository.getUserAddressByAddressType(userId,
+				AddressTypeEnum.MAILING_ADDRESS.getValue());
+
+		if (userAddressModel != null) {
+			chatRoomUsersDTO.setCompanyName(userAddressModel.getAddressName());
+		}
+
+	}
+
+	private void setPastChatUsers(List<Object[]> remainingChatUsersList, List<ChatRoomUsersDTO> chatRoomUsersDTOList,
+			Map<Long, Object[]> remainingChatUsersMap) {
+
+		for (Object[] userInfo : remainingChatUsersList) {
+
+			ChatRoomUsersDTO chatRoomUsersDTO = null;
+			chatRoomUsersDTO = new ChatRoomUsersDTO();
+			Long userId = userInfo[0] != null ? Long.parseLong(userInfo[0].toString()) : null;
+			chatRoomUsersDTO.setUserId(userId);
+			if (userInfo[1] != null && userInfo[2] != null) {
+				chatRoomUsersDTO.setUserName(userInfo[3] != null ? userInfo[3].toString() : null);
+			} else {
+				chatRoomUsersDTO.setUserName(userInfo[1] != null ? userInfo[1].toString() : null);
+			}
+			chatRoomUsersDTO.setEmail(userInfo[4] != null ? userInfo[4].toString() : null);
+			chatRoomUsersDTO.setContact(userInfo[5] != null ? Long.parseLong(userInfo[5].toString()) : null);
+			chatRoomUsersDTO.setProfilePic(userInfo[6] != null ? userInfo[6].toString() : null);
+			if (userInfo[7] != null) {
+				Integer isUserOnline = Integer.parseInt(userInfo[7].toString());
+				if (isUserOnline == 0) {
+					chatRoomUsersDTO.setIsUserOnline(false);
+				} else {
+					chatRoomUsersDTO.setIsUserOnline(true);
+				}
+			} else {
+				chatRoomUsersDTO.setIsUserOnline(false);
+			}
+
+			if (userInfo[8] != null) {
+				chatRoomUsersDTO.setRoleId(userInfo[8] != null ? Integer.parseInt(userInfo[8].toString()) : null);
+				chatRoomUsersDTO.setRoleName(userInfo[9] != null ? userInfo[9].toString() : null);
+			}
+
+			UserAddressModel userAddressModel = userAddressRepository.getUserAddressByAddressType(userId,
+					AddressTypeEnum.MAILING_ADDRESS.getValue());
+
+			if (userAddressModel != null) {
+				chatRoomUsersDTO.setCompanyName(userAddressModel.getAddressName());
+			}
+
+			Object[] chatRoomDetails = remainingChatUsersMap.get(userId);
+			chatRoomUsersDTO
+					.setChatRoomId(chatRoomDetails[0] != null ? Integer.parseInt(chatRoomDetails[0].toString()) : null);
+			chatRoomUsersDTO.setChatRoomLastUsedDate(
+					chatRoomDetails[2] != null ? Long.parseLong(chatRoomDetails[2].toString()) : null);
+			chatRoomUsersDTO
+					.setChatRoomLatestMessage(chatRoomDetails[3] != null ? chatRoomDetails[3].toString() : null);
+
+//			LOG.info("Chat Room Id -" + chatRoomUsersDTO.getChatRoomId());
+//			LOG.info("Chat Room UserId -" + chatRoomUsersDTO.getUserId());
+
+			Integer unreadCount = chatRoomUsersRepository.getUnreadMessageCount(chatRoomUsersDTO.getChatRoomId(),
+					chatRoomUsersDTO.getUserId());
+			chatRoomUsersDTO.setUnreadCount(unreadCount);
+
+			chatRoomUsersDTOList.add(chatRoomUsersDTO);
+
+		}
+
+	}
+
+	private Boolean checkExistingChatRoom(Long userId, ChatRoomUsersDTO chatRoomUsersDTO, List<Object[]> chatRoomUsers,
+			Long loggedInUserId) {
+
+		Boolean chatRoomFound = false;
+
+		List<Long> userIdList = new ArrayList<>();
+		userIdList.add(userId);
+		userIdList.add(loggedInUserId);
+
+		Iterator<Object[]> chatRoomIterator = chatRoomUsers.iterator();
+
+		while (chatRoomIterator.hasNext()) {
+
+			Object[] chatRoom = (Object[]) chatRoomIterator.next();
+
+			String chatRoomUser = chatRoom[1].toString();
+			List<Long> chatRoomUsersList = Arrays.asList(chatRoomUser.split(",")).stream().map(String::trim)
+					.map(Long::parseLong).collect(Collectors.toList());
+
+			Integer userCounter = 0;
+			for (Long user : userIdList) {
+				if (chatRoomUsersList.contains(user)) {
+					userCounter++;
+				}
+			}
+			if (userCounter == userIdList.size()) {
+
+				chatRoomUsersDTO.setChatRoomId(chatRoom[0] != null ? Integer.parseInt(chatRoom[0].toString()) : null);
+				chatRoomUsersDTO
+						.setChatRoomLastUsedDate(chatRoom[2] != null ? Long.parseLong(chatRoom[2].toString()) : null);
+				chatRoomUsersDTO.setChatRoomLatestMessage(chatRoom[3] != null ? chatRoom[3].toString() : null);
+
+				Integer unreadCount = chatRoomUsersRepository.getUnreadMessageCount(chatRoomUsersDTO.getChatRoomId(),
+						userId);
+				chatRoomUsersDTO.setUnreadCount(unreadCount);
+
+				chatRoomIterator.remove();
+				chatRoomFound = true;
+
+			}
+
+		}
+
+		return chatRoomFound;
+
+	}
+
+	@Override
+	@Transactional(readOnly = false)
+	public GenericResponse docusignAPIHit() {
+
+		GenericResponse response = null;
+		response = new GenericResponse();
+
+		Date todayDate = null;
+		todayDate = new Date();
+
+		String randomUUID = null;
+		randomUUID = java.util.UUID.randomUUID().toString();
+
+		chatRoomUsersRepository.insertDocusign(randomUUID, todayDate);
+
+		return ResponseUtil.createErrorResponse(response, ResponseErrorCode.SUCCESS);
+	}
+
+	/**
+	 * @description This function is used to reply the message.
+	 * @param fromNumber
+	 */
+	@Override
+	public void replyMessage(String fromNumber) {
+
+		TwilioMessagesUtil twilioMessagesUtil = null;
+		twilioMessagesUtil = new TwilioMessagesUtil();
+
+		StringBuilder mobileMessage = null;
+		mobileMessage = new StringBuilder();
+
+		mobileMessage.append("MESSAGE NOT SENT").append("\n\n").append("YOU MUST CALL OR TEXT THE BUYER DIRECTLY");
+		// amcId not found
+		twilioMessagesUtil.sendChatMessagesonMobile(fromNumber, mobileMessage.toString(), biddingHouseConfig, null,
+				null, null, null, null, null);
+
+	}
+
+	@Override
+	@Transactional(readOnly = false)
+	public GenericResponse updateChatRoomUnreadCount(UpdateChatRoomUsersRequest request) {
+
+		GenericResponse genericResponse = null;
+		genericResponse = new GenericResponse();
+
+		Long userId = AuthUser.getAuthUserId();
+
+		// updating count for other user in same chatroom ...
+		if (request.getUnreadCount() != null) {
+			chatRoomUsersRepository.updateUnreadCount(request.getChatRoomId(), request.getUnreadCount(), userId);
+		}
+
+		return ResponseUtil.createSuccessResponse(genericResponse, ResponseErrorCode.SUCCESS, null);
+	}
+
+}

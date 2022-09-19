@@ -1,8 +1,9 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op, Sequelize, where } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import Aerospike from '../helpers/aerospike';
+//import Aerospike from '../helpers/aerospike';
 import responseCode from '../helpers/response';
+import Redis from '../helpers/redis';
 
 import * as moment from 'moment';
 import * as _ from 'lodash';
@@ -15,9 +16,10 @@ class Chat {
 	private users;
 	private usersProfiles;
 	private aerospike;
-	
+	private redis;
 	constructor() {
-		this.aerospike = new Aerospike(),
+		//this.aerospike = new Aerospike(),
+		this.redis = new Redis(),
 
 		this.chatRooms = db.define("chatRooms", {
 			crId: {
@@ -331,6 +333,9 @@ class Chat {
 
 				});
 			}
+
+			this.redis.saveDataInCache();
+
 			return callback(false, chatRoomList);
 
 		} catch (error) {
@@ -444,18 +449,20 @@ class Chat {
 			})
 
 
-			await this.aerospike.saveChatInAerospike(data, async function (err, result) {
-				if (err) {
+			//this.redis.saveDataInCache(userId, message, chatRoomId, ())
 
-					return callback(error, 'CHAT0002', null)
-				} else {
-					error = false
-					result.msg = responseCode['CHAT0003']['msg'];
-					result.code = responseCode['CHAT0003']['code'];
-					socket.in(result.data.chatRoomId).emit('sendMessageToChatRoom', result);
-					return callback(false, result)
-				}
-			})
+			// await this.aerospike.saveChatInAerospike(data, async function (err, result) {
+			// 	if (err) {
+
+			// 		return callback(error, 'CHAT0002', null)
+			// 	} else {
+			// 		error = false
+			// 		result.msg = responseCode['CHAT0003']['msg'];
+			// 		result.code = responseCode['CHAT0003']['code'];
+			// 		socket.in(result.data.chatRoomId).emit('sendMessageToChatRoom', result);
+			// 		return callback(false, result)
+			// 	}
+			// })
 
 		} catch (error) {
 			console.log(error)
