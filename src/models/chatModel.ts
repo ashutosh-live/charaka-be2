@@ -342,49 +342,15 @@ class Chat {
 		}
 	}
 
-	public async sendMessage(data, userId, callback: Function): Promise<any> {
+	public async getMessageByChatRoomId(chatRoomId, callback: Function): Promise<any> {
 		try {
 
-			let error = true;
-			let chatRoom = await this.chatRooms.findOne({
-				where: { userId: userId }
+			await this.redis.getChatRoomFromCache(chatRoomId, function (err, data) {
+				if (err) return callback(true, null);
+
+				return callback(false, JSON.parse(JSON.stringify(data)));
+
 			});
-			chatRoom = JSON.stringify(chatRoom);
-
-			let chatRoom1 = await this.chatRooms.findOne({
-				where: {
-					[Op.and]: {
-						userId: data.senderId,
-						chatRoomId: data.chatRoomId
-					}
-
-				}
-			});
-			chatRoom1 = JSON.stringify(chatRoom1);
-
-
-			if(chatRoom1 || chatRoom) {
-
-			}
-
-			// userList = JSON.stringify(userList);
-
-			// if (userList.length > 0) {
-			// 	error = false;
-			// }
-			// return callback(error, userList);
-
-		} catch (error) {
-			console.log(error)
-			return callback(true, null)
-		}
-	}
-
-	public async createChatRoom(data, userId, callback: Function): Promise<any> {
-		try {
-
-			let error = true;
-			
 
 		} catch (error) {
 			console.log(error)
@@ -446,21 +412,15 @@ class Chat {
 				}
 			})
 
+			this.redis.saveDataInCache(userId, data.message, data.chatRoomId, function (err, result) {
+				if (err) return callback(error, 'CHAT0002', null)
+				error = false
+				result.msg = responseCode['CHAT0003']['msg'];
+				result.code = responseCode['CHAT0003']['code'];
+				socket.in(result.data.chatRoomId).emit('sendMessageToChatRoom', result);
+				return callback(false, result)
+			})
 
-			//this.redis.saveDataInCache(userId, message, chatRoomId, ())
-
-			// await this.aerospike.saveChatInAerospike(data, async function (err, result) {
-			// 	if (err) {
-
-			// 		return callback(error, 'CHAT0002', null)
-			// 	} else {
-			// 		error = false
-			// 		result.msg = responseCode['CHAT0003']['msg'];
-			// 		result.code = responseCode['CHAT0003']['code'];
-			// 		socket.in(result.data.chatRoomId).emit('sendMessageToChatRoom', result);
-			// 		return callback(false, result)
-			// 	}
-			// })
 
 		} catch (error) {
 			console.log(error)
