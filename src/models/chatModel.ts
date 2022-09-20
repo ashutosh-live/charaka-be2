@@ -290,7 +290,7 @@ class Chat {
           " and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
           userId +
           ")" +
-          " order by chatRoomUsers.updatedDate desc"
+          " order by chatRooms.lastUsedDate desc"
       );
       chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
 
@@ -320,7 +320,8 @@ class Chat {
             id: { [Op.ne]: userId },
           },
         },
-        order: [["isUserOnline", "DESC"]],
+        order: [
+			["isUserOnline", "DESC"]],
       });
 
       userList = JSON.parse(JSON.stringify(userList));
@@ -330,7 +331,7 @@ class Chat {
       if (Object.keys(chatRoomUsers).length) {
         chatRoomUsers.forEach((data) => {
           data["lastUsedDate"] = moment(data["lastUsedDate"]).format(
-            "DD/MM/YYYY[T]HH:mm:ss"
+            "DD/MM/YYYY HH:mm:ss"
           );
           chatRoomList.push(data);
         });
@@ -469,16 +470,9 @@ class Chat {
         lastUsedDate,
         function (err, result) {
           if (err) return callback(error, "CHAT0002", null);
+		  return callback(false, JSON.parse(JSON.stringify(result)));
         }
       );
-      await this.redis.getChatRoomFromCache(data.chatRoomId, (err, data) => {
-        if (err) return callback(true, "CHAT0002", null);
-		var result: any = {}
-		result.data = data
-		result.error = false
-		result.msg = 'Successful'
-	   return callback(false, "Successful", result);
-      });
 
     } catch (error) {
       return callback(true, null);

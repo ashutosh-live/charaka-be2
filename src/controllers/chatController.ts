@@ -145,7 +145,7 @@ class ChatController {
         socket,
         data,
         userId,
-        function (error: boolean, msg: any, data: any) {
+        function (error: boolean, data: any, msg: any) {
           if (!error) {
             socket.emit("sendMessageToChatRoomSuccess", {
               error: false,

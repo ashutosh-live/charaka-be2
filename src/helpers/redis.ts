@@ -39,17 +39,14 @@ class Redis {
       createdAt: Date.now(),
       readStatus: 0,
     };
-    console.log(chatBins);
     index.add(chatBins, (err, result) => {
-      console.log(result);
       if (err) return callback(true, null);
-      return callback(true, result);
+       return callback(false, chatBins);
     });
-    return callback(false, null);
+    return callback(true, null);
   }
 
   public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {
-    console.log("I am in getChatRoom")
     var redisIndexOverride = redisIndex;
     redisIndexOverride.obtainClient(this.client);
     module.exports = redisIndexOverride;
@@ -58,10 +55,10 @@ class Redis {
       .search({ chatRoomId: chatRoomId })
       .sort("createdAt", "desc")
       .exec(function (err, result) {
-        console.log(result);
-        if (err) return callback(true, null);
+         if (err) return callback(true, null);
         return callback(false, result);
       });
+      return callback(true, null);
   }
 }
 export default Redis;
