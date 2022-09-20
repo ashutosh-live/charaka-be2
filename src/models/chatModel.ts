@@ -384,7 +384,7 @@ class Chat {
       let error = true;
       let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
       data.createdBy = data.createdBy ? data.createdBy : userId;
-		
+	   console.log(data);
       if (data && !data.chatRoomId) {
 		console.log(data, 'I am in sendMessageModal');
         let chatRoomName = "Room_Name" + userId + data.recieverId;
@@ -430,7 +430,7 @@ class Chat {
           },
         }
       );
-      //console.log(data);
+      
       this.redis.saveDataInCache(
         userId,
         data.message,

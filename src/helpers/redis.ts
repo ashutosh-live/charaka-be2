@@ -4,7 +4,7 @@ import * as randomstring from "randomstring";
 import * as redisIndex from "redis-index";
 import { now } from "lodash";
 
-var index = redisIndex.createIndex("charaka_app_chat", "chat_pk");
+var index = redisIndex.createIndex("charaka_app_chat_test", "chat_pk");
 
 class Redis {
   constructor() {}
