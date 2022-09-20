@@ -11,9 +11,10 @@ class Redis {
   private client;
 
   constructor() {
-    this.client = redis.createClient({
-      url: "redis://asdf1234@127.0.0.1:6379"
-    });
+    // this.client = redis.createClient({
+    //   url: "redis://asdf1234@127.0.0.1:6379"
+    // });
+    this.client = redis.createClient();
   }
 
   public async saveDataInCache(
