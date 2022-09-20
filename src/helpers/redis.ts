@@ -15,6 +15,13 @@ class Redis {
     //   url: "redis://asdf1234@127.0.0.1:6379"
     // });
     this.client = redis.createClient();
+    this.client.on("connect", function () {
+      console.log("Connected to Redis");
+    });
+
+    this.client.on("error", function (err) {
+      console.log("Redis error: " + err);
+    });
   }
 
   public async saveDataInCache(
@@ -42,7 +49,7 @@ class Redis {
     };
     index.add(chatBins, (err, result) => {
       if (err) return callback(true, null);
-       return callback(false, chatBins);
+      return callback(false, chatBins);
     });
     return callback(true, null);
   }
@@ -56,10 +63,10 @@ class Redis {
       .search({ chatRoomId: chatRoomId })
       .sort("createdAt", "desc")
       .exec(function (err, result) {
-         if (err) return callback(true, null);
+        if (err) return callback(true, null);
         return callback(false, result);
       });
-      return callback(true, null);
+    return callback(true, null);
   }
 }
 export default Redis;
