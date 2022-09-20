@@ -453,7 +453,7 @@ class Chat {
 				}
 			);
 
-			this.redis.saveDataInCache(userId, data.message, data.chatRoomId, function (err, result) {
+			this.redis.saveDataInCache(userId, data.message, data.chatRoomId, lastUsedDate, function (err, result) {
 
 				if (err) return callback(error, "CHAT0002", null);
 

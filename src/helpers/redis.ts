@@ -15,7 +15,7 @@ class Redis {
 
   }
 
-  public async saveDataInCache( userId, message, chatRoomId, callback ): Promise<any> {
+  public async saveDataInCache( userId, message, chatRoomId, lastUsedDate, callback ): Promise<any> {
     var redisIndexOverride = redisIndex;
     redisIndexOverride.obtainClient(this.client);
     module.exports = redisIndexOverride;
@@ -30,7 +30,7 @@ class Redis {
       chatRoomId: chatRoomId,
       userId: userId,
       message: message,
-      createdAt: new Date().toJSON(),
+      createdAt: lastUsedDate,
       readStatus: 0,
     };
     console.log(chatBins);
@@ -47,10 +47,9 @@ class Redis {
     redisIndexOverride.obtainClient(this.client);
     module.exports = redisIndexOverride
     var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
-    console.log(chatRoomId, "******* In cache");
     index
       .search({ chatRoomId: chatRoomId })
-      .sort("createdBy", "desc")
+      .sort("createdAt", "desc")
       .exec(function (err, result) {
         if (err) return callback(true, null);
         return callback(false, result);
