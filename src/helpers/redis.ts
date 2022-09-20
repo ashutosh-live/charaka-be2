@@ -4,27 +4,30 @@ import * as randomstring from "randomstring";
 import * as redisIndex from "redis-index";
 import { now } from "lodash";
 
-var clientNamespace = 'charaka_app_chat_local_url';
+var clientNamespace = "charaka_app_chat_local_url";
 var primaryKey = "chat_pk";
-
+//var index = redisIndex.createIndex();
 class Redis {
   private client;
 
   constructor() {
-   this.client = redis.createClient({ url: "redis://asdf1234@92.204.242.38:6379" });
+    this.client = redis.createClient({
+      url: "redis://asdf1234@92.204.242.38:6379",
+    });
   }
 
   public async saveDataInCache(
     userId,
     message,
     chatRoomId,
+    lastUsedDate,
     callback
   ): Promise<any> {
     var redisIndexOverride = redisIndex;
     redisIndexOverride.obtainClient(this.client);
     module.exports = redisIndexOverride;
     var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
-    
+
     let k =
       Date.now() + randomstring.generate({ length: 4, charset: "alphabetic" });
 
@@ -37,24 +40,25 @@ class Redis {
       readStatus: 0,
     };
     console.log(chatBins);
-
     index.add(chatBins, (err, result) => {
-      if (err) return callback(true, err);
-
-      return callback(false, result);
+      console.log(result);
+      if (err) return callback(true, null);
+      return callback(true, result);
     });
+    return callback(false, null);
   }
 
   public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {
+    console.log("I am in getChatRoom")
     var redisIndexOverride = redisIndex;
     redisIndexOverride.obtainClient(this.client);
-    module.exports = redisIndexOverride
+    module.exports = redisIndexOverride;
     var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
-    console.log(chatRoomId, "******* In cache");
     index
       .search({ chatRoomId: chatRoomId })
       .sort("createdAt", "desc")
       .exec(function (err, result) {
+        console.log(result);
         if (err) return callback(true, null);
         return callback(false, result);
       });
