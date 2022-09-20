@@ -290,7 +290,7 @@ class Chat {
 				" and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
 				userId  +
 				")"
-				+ " order by chatRoomUsers.updatedDate desc");
+				);
 			chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
 
 			let userList = await this.users.findAll({
