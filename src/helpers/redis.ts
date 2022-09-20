@@ -6,7 +6,7 @@ import { now } from "lodash";
 
 var clientNamespace = "charaka_app_chat_local_url";
 var primaryKey = "chat_pk";
-var index = redisIndex.createIndex("charaka_app_chat_local_url", "chat_pk");
+
 class Redis {
   constructor() {}
 
@@ -21,7 +21,7 @@ class Redis {
     // redisIndexOverride.obtainClient(this.client);
     // module.exports = redisIndexOverride;
     // var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
-
+    var index = redisIndex.createIndex("charaka_app_chat_local_url", "chat_pk");
     let k =
       Date.now() + randomstring.generate({ length: 4, charset: "alphabetic" });
 
@@ -50,6 +50,7 @@ class Redis {
     // redisIndexOverride.obtainClient(this.client);
     // module.exports = redisIndexOverride;
     // var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
+    var index = redisIndex.createIndex("charaka_app_chat_local_url", "chat_pk");
     index
       .search({ chatRoomId: chatRoomId })
       .sort("createdAt", "desc")
