@@ -11,7 +11,8 @@ class Redis {
   private client;
 
   constructor() {
-   this.client = redis.createClient({ url: "redis://asdf1234@92.204.242.38:6379" });
+   //this.client = redis.createClient({ url: "redis://asdf1234@92.204.242.38:6379" });
+   this.client = redis.createClient();
 
   }
 
