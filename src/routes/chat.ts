@@ -22,9 +22,9 @@ class Chat{
 
             let userId = socket.handshake.query.userId;
 
-            if (socket.handshake.query.isUserOnline == 0) {
+          //  if (socket.handshake.query.isUserOnline == 0) {
                 chatController.updateUserChatStatus(socket, userId, 1);
-            }
+          //  }
 
             if (socket.handshake.query.userId) {
 
@@ -43,10 +43,9 @@ class Chat{
             });
 
 
-            socket.on('disconnect', function (username) {
+            socket.on('disconnect', function () {
                 chatController.updateUserChatStatus(socket, userId, 0);
                 chatController.usersList(socket);
-
                 console.log('socket server disconnect')
 
             })
