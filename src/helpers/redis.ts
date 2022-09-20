@@ -1,4 +1,4 @@
-import * as redis from "redis";
+//import * as redis from "redis";
 import * as fs from "fs";
 import * as randomstring from "randomstring";
 import * as redisIndex from "redis-index";
