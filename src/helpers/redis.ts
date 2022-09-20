@@ -12,17 +12,14 @@ class Redis {
 
   constructor() {
    this.client = redis.createClient({ url: "redis://asdf1234@92.204.242.38:6379" });
+
   }
 
-  public async saveDataInCache(
-    userId,
-    message,
-    chatRoomId,
-    callback
-  ): Promise<any> {
+  public async saveDataInCache( userId, message, chatRoomId, callback ): Promise<any> {
     var redisIndexOverride = redisIndex;
     redisIndexOverride.obtainClient(this.client);
     module.exports = redisIndexOverride;
+
     var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
     
     let k =
@@ -33,7 +30,7 @@ class Redis {
       chatRoomId: chatRoomId,
       userId: userId,
       message: message,
-      createdBy: Date.now(),
+      createdAt: new Date().toJSON(),
       readStatus: 0,
     };
     console.log(chatBins);

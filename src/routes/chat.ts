@@ -14,25 +14,27 @@ class Chat{
     }
 
 
-        public connection(io): any {
-            io.on('connection', (socket) => { 
+    public connection(io): any {
+        io.on('connection', (socket) => {
             let chatController = new ChatController();
 
             authenticateJWTSocket(socket);
-            
-            let userId = socket.handshake.query.userId ;
 
-            console.log('------' , userId);
+            let userId = socket.handshake.query.userId;
 
-            if(socket.handshake.query.userId ) {
+            if (socket.handshake.query.isUserOnline == 0) {
                 chatController.updateUserChatStatus(socket, userId, 1);
+            }
+
+            if (socket.handshake.query.userId) {
+
                 chatController.getChatRoomList(socket, userId);
                 //chatController.usersList(socket);
                 socket.emit('connected', { "error": false, "msg": "connected" });
             }
-            
+
             socket.on('sendMessageToChatRoom', function (data) {
-                console.log(userId, '******');
+
                 chatController.sendMessageToChatRoom(socket, data, userId)
             });
 
@@ -40,10 +42,6 @@ class Chat{
                 chatController.getMessageByChatRoomId(socket, data)
             });
 
-            // socket.on('createChatRoom', function (data) {
-            //     chatController.createChatRoom(socket, data, userId)
-            // });
-    
 
             socket.on('disconnect', function (username) {
                 chatController.updateUserChatStatus(socket, userId, 0);
@@ -52,10 +50,6 @@ class Chat{
                 console.log('socket server disconnect')
 
             })
-
-            // socket.on('chat_message', function (message) {
-            //     io.emit('chat_message', '<strong>' + socket.username + '</strong>: ' + message);
-            // });
 
         });
     }
