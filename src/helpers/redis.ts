@@ -6,22 +6,24 @@ import { now } from "lodash";
 
 var clientNamespace = 'charaka_app_chat_local_url';
 var primaryKey = "chat_pk";
-var index = redisIndex.createIndex(clientNamespace, primaryKey);
+
 class Redis {
-  //private client;
+  private client;
 
   constructor() {
-   //this.client = redis.createClient({ url: "redis://asdf1234@92.204.242.38:6379" });
-   //this.client = redis.createClient();
-
+   this.client = redis.createClient({ url: "redis://asdf1234@92.204.242.38:6379" });
   }
 
-  public async saveDataInCache( userId, message, chatRoomId, lastUsedDate, callback ): Promise<any> {
-    // var redisIndexOverride = redisIndex;
-    // redisIndexOverride.obtainClient(this.client);
-    // module.exports = redisIndexOverride;
-
-    // var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
+  public async saveDataInCache(
+    userId,
+    message,
+    chatRoomId,
+    callback
+  ): Promise<any> {
+    var redisIndexOverride = redisIndex;
+    redisIndexOverride.obtainClient(this.client);
+    module.exports = redisIndexOverride;
+    var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
     
     let k =
       Date.now() + randomstring.generate({ length: 4, charset: "alphabetic" });
@@ -31,7 +33,7 @@ class Redis {
       chatRoomId: chatRoomId,
       userId: userId,
       message: message,
-      createdAt: lastUsedDate,
+      createdAt: Date.now(),
       readStatus: 0,
     };
     console.log(chatBins);
@@ -44,10 +46,11 @@ class Redis {
   }
 
   public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {
-    // var redisIndexOverride = redisIndex;
-    // redisIndexOverride.obtainClient(this.client);
-    // module.exports = redisIndexOverride
-    //var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
+    var redisIndexOverride = redisIndex;
+    redisIndexOverride.obtainClient(this.client);
+    module.exports = redisIndexOverride
+    var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
+    console.log(chatRoomId, "******* In cache");
     index
       .search({ chatRoomId: chatRoomId })
       .sort("createdAt", "desc")
