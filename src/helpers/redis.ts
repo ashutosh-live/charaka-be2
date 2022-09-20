@@ -1,13 +1,18 @@
-//import * as redis from "redis";
+import * as redis from "redis";
 import * as fs from "fs";
 import * as randomstring from "randomstring";
 import * as redisIndex from "redis-index";
 import { now } from "lodash";
 
-var index = redisIndex.createIndex("charaka_app_chat_test", "chat_pk");
+var clientNamespace = 'charaka_app_chat_local_url';
+var primaryKey = "chat_pk";
 
 class Redis {
-  constructor() {}
+  private client;
+
+  constructor() {
+   this.client = redis.createClient({ url: "redis://asdf1234@92.204.242.38:6379" });
+  }
 
   public async saveDataInCache(
     userId,
@@ -15,6 +20,11 @@ class Redis {
     chatRoomId,
     callback
   ): Promise<any> {
+    var redisIndexOverride = redisIndex;
+    redisIndexOverride.obtainClient(this.client);
+    module.exports = redisIndexOverride;
+    var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
+    
     let k =
       Date.now() + randomstring.generate({ length: 4, charset: "alphabetic" });
 
@@ -29,7 +39,6 @@ class Redis {
     console.log(chatBins);
 
     index.add(chatBins, (err, result) => {
-
       if (err) return callback(true, err);
 
       return callback(false, result);
@@ -37,11 +46,18 @@ class Redis {
   }
 
   public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {
-    console.log(chatRoomId, '******* In cache')
-    index.search({ chatRoomId: chatRoomId }).sort('createdBy','desc').exec(function (err, result) {
-      if (err) return callback(true, null);
-      return callback(false, result);
-    });
+    var redisIndexOverride = redisIndex;
+    redisIndexOverride.obtainClient(this.client);
+    module.exports = redisIndexOverride
+    var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
+    console.log(chatRoomId, "******* In cache");
+    index
+      .search({ chatRoomId: chatRoomId })
+      .sort("createdBy", "desc")
+      .exec(function (err, result) {
+        if (err) return callback(true, null);
+        return callback(false, result);
+      });
   }
 }
 export default Redis;
