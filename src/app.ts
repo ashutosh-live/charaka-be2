@@ -11,7 +11,7 @@ import ApiRouter from './routes/api';
 import apiResponse from './helpers/apiResponse';
 import db from './helpers/databaseConfig';
 import cron from './helpers/cron';
-//import Redis from './helpers/redis';
+import Redis from './helpers/redis';
 import { log } from 'util';
 
 class App {
@@ -21,7 +21,7 @@ class App {
 	private db: any;
 	private indexRoute: IndexRouter = new IndexRouter();
 	private apiRouter: ApiRouter = new ApiRouter();
-	//private redis: Redis = new Redis();
+	private redis: Redis = new Redis();
 
 
 	constructor() {
