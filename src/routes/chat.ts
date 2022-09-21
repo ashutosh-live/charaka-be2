@@ -5,7 +5,7 @@
 import ChatController from "../controllers/chatController";
 import { authenticateJWTSocket } from "../middlewares/jwt";
 
-let onlineUsers: { [k: string]: any } = {};
+let onlineUsersSocketArray: { [k: number]: any } = {};
 let onlineUserArray = [];
 
 class Chat {
@@ -18,8 +18,8 @@ class Chat {
       authenticateJWTSocket(socket);
 
       let userId = socket.handshake.query.userId;
-      if (!onlineUsers[userId]) {
-        onlineUsers[userId] = socket;
+      if (!onlineUsersSocketArray[userId]) {
+        onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
         onlineUserArray.push(userId);
       }
 
@@ -39,12 +39,17 @@ class Chat {
       });
 
       socket.on("joinRoom", function (data) {
-        var socketId = onlineUsers[userId];
+        var socketId = (onlineUsersSocketArray[userId]) && onlineUsersSocketArray[userId].socket;
         socketId.join(data.chatRoomId);
       });
 
       socket.on("sendMessageToChatRoom", function (data) {
-        chatController.sendMessageToChatRoom(socket, data, userId, onlineUserArray);
+        chatController.sendMessageToChatRoom(
+          socket,
+          data,
+          userId,
+          onlineUsersSocketArray
+        );
       });
 
       socket.on("getMessageByChatRoomId", function (data) {
@@ -80,7 +85,10 @@ class Chat {
 
       socket.on("disconnect", function () {
         //  chatController.updateUserChatStatus(socket, userId, 0);
-        chatController.usersList(socket, onlineUsers);
+        delete onlineUsersSocketArray[userId];
+
+        const index = onlineUserArray.indexOf(userId);
+        if (index !== -1) return onlineUserArray.splice(index, 1)[0];
         console.log("socket server disconnect");
       });
     });

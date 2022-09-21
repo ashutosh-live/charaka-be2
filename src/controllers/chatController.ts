@@ -75,7 +75,7 @@ class ChatController {
     }
   }
 
-  public getChatRoomList(socket, userId, onlineUserArray) {
+  public getChatRoomList(socket, userId, onlineUsers) {
     try {
       // Extract the validation errors from a request.
       chatModel.getChatRoomList(
@@ -87,7 +87,7 @@ class ChatController {
               data: data,
               msg: responseCode[code].msg,
               code: responseCode[code].code,
-              onlineUserArray: onlineUserArray,
+              onlineUsers: onlineUsers,
             });
           } else {
             socket.emit("errorHandler", {
@@ -144,7 +144,7 @@ class ChatController {
     }
   }
 
-  public sendMessageToChatRoom(socket, messageData, userId, onlineUserArray) {
+  public sendMessageToChatRoom(socket, messageData, userId, onlineUsersSocketArray) {
     try {
       // Extract the validation errors from a request.
       chatModel.sendMessageToChatRoom(
@@ -153,7 +153,7 @@ class ChatController {
         userId,
         function (error: boolean, data: any, msg: any) {
           if (!error) {
-            (messageData.recieverId != '' &&  onlineUserArray[messageData.recieverId]) && onlineUserArray[messageData.recieverId].join(data.chatRoomId);
+            (messageData.recieverId != '' &&  onlineUsersSocketArray[messageData.recieverId]) && onlineUsersSocketArray[messageData.recieverId].socket.join(data.chatRoomId);
             socket.broadcast.to(data.chatRoomId).emit(data.message);
             socket.emit("sendMessageToChatRoomSuccess", {
               error: false,
