@@ -12,7 +12,7 @@ class Redis {
 
   constructor() {
     this.client = redis.createClient({
-      url: "redis://asdf1234@92.204.242.38:6379",
+      url: "redis://asdf1234@92.204.242.38:6379"
     });
   }
 
@@ -38,13 +38,12 @@ class Redis {
       createdAt: Date.now(),
       readStatus: 0,
     };
-    console.log(chatBins);
     index.add(chatBins, (err, result) => {
 
       if (err) return callback(true, null);
-      return callback(true, result);
+       return callback(false, chatBins);
     });
-    return callback(false, null);
+    return callback(true, null);
   }
 
   public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {

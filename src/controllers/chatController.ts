@@ -136,40 +136,44 @@ class ChatController {
     }
   }
 
-    public sendMessageToChatRoom(socket, data, userId) {
-        try {
-            // Extract the validation errors from a request.
-            chatModel.sendMessageToChatRoom(socket, data, userId, function (error: boolean, code: any, data: any) {
-                if (!error) {
-                    socket.emit("sendMessageToChatRoomSuccess",
-                        {
-                            error: false,
-                            data: data,
-                            msg: responseCode[code].msg,
-                            code: responseCode[code].code,
-                        });
-                } else {
-                    socket.emit("errorHandler",
-                        {
-                            error: true,
-                            data: null,
-                            msg: code ? responseCode[code].msg : responseCode["GEN0004"].msg,
-                            code: code ? responseCode[code].code : responseCode["GEN0004"].code,
-                        });
-                }
-            }
-            );
-        } catch (error) {
-            //throw error in json response with status 500.
-            socket.emit("errorHandler",
-                {
-                    error: true,
-                    data: null,
-                    msg: responseCode["GEN0004"].msg,
-                    code: responseCode["GEN0004"].code,
-                });
-        }
+
+  public sendMessageToChatRoom(socket, data, userId) {
+    try {
+      // Extract the validation errors from a request.
+      chatModel.sendMessageToChatRoom(
+        socket,
+        data,
+        userId,
+        function (error: boolean, data: any, msg: any) {
+          if (!error) {
+            socket.emit("sendMessageToChatRoomSuccess", {
+              error: false,
+              data: data,
+              msg: responseCode["GEN0001"].msg,
+              code: responseCode["GEN0001"].code,
+            });
+          } else {
+            socket.emit("errorHandler", {
+              error: true,
+              data: null,
+              msg: msg ? responseCode[msg].msg : responseCode["GEN0004"].msg,
+              code: msg ? responseCode[msg].code : responseCode["GEN0004"].code,
+            });
+          }
+
+        })
     }
+    catch (error) {
+      //throw error in json response with status 500.
+      socket.emit("errorHandler",
+        {
+          error: true,
+          data: null,
+          msg: responseCode["GEN0004"].msg,
+          code: responseCode["GEN0004"].code,
+        });
+        }
+      }
 
 
     public async searchUserToChat(socket, search) {
