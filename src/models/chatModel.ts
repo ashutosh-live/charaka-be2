@@ -487,13 +487,14 @@ class Chat {
         function (err, result) {
           if (err) return callback(error, "CHAT0002", null);
           //socket.to(data.chatRoomId).emit('', data.message);
+          return callback(false, 'CHAT0004', result);
         });
 
-      await this.redis.getChatRoomFromCache(data.chatRoomId, (err, data) => {
-        if (err) return callback(true, "CHAT0002", null);
+      // await this.redis.getChatRoomFromCache(data.chatRoomId, (err, data) => {
+      //   if (err) return callback(true, "CHAT0002", null);
 
-        return callback(false, 'CHAT0004', data);
-      });
+      //   return callback(false, 'CHAT0004', data);
+      // });
 
     } catch (error) {
       return callback(true, 'GEN0004', null);

@@ -144,15 +144,16 @@ class ChatController {
     }
   }
 
-  public sendMessageToChatRoom(socket, data, userId) {
+  public sendMessageToChatRoom(socket, messageData, userId, onlineUserArray) {
     try {
       // Extract the validation errors from a request.
       chatModel.sendMessageToChatRoom(
         socket,
-        data,
+        messageData,
         userId,
         function (error: boolean, data: any, msg: any) {
           if (!error) {
+            (messageData.recieverId != '' &&  onlineUserArray[messageData.recieverId]) && onlineUserArray[messageData.recieverId].join(data.chatRoomId);
             socket.broadcast.to(data.chatRoomId).emit(data.message);
             socket.emit("sendMessageToChatRoomSuccess", {
               error: false,

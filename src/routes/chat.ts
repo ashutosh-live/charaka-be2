@@ -19,7 +19,7 @@ class Chat {
 
       let userId = socket.handshake.query.userId;
       if (!onlineUsers[userId]) {
-        onlineUsers[userId] = socket.id;
+        onlineUsers[userId] = socket;
         onlineUserArray.push(userId);
       }
 
@@ -39,11 +39,12 @@ class Chat {
       });
 
       socket.on("joinRoom", function (data) {
-        socket.join(data.chatRoomId);
+        var socketId = onlineUsers[userId];
+        socketId.join(data.chatRoomId);
       });
 
       socket.on("sendMessageToChatRoom", function (data) {
-        chatController.sendMessageToChatRoom(socket, data, userId);
+        chatController.sendMessageToChatRoom(socket, data, userId, onlineUserArray);
       });
 
       socket.on("getMessageByChatRoomId", function (data) {
