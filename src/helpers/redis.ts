@@ -56,17 +56,10 @@ class Redis {
       .search({ chatRoomId: chatRoomId })
       .sort("createdAt", "desc")
       .exec(function (err, result) {
-<<<<<<< HEAD
         if (err) return callback(true, null);
         return callback(false, result);
       });
     return callback(true, null);
-=======
-
-        if (err) return callback(true, null);
-        return callback(false, result);
-      });
->>>>>>> 092bcf6a0b42e0de164549b170eb15c0c53086d9
   }
 }
 export default Redis;
