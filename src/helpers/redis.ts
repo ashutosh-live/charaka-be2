@@ -60,7 +60,7 @@ class Redis {
 
     index
       .search({ chatRoomId: chatRoomId })
-      .sort("createdAt", "desc")
+      .sort("createdAt", "asc")
       .exec(function (err, result) {
         if (err) return callback(true, null);
         return callback(false, result);
