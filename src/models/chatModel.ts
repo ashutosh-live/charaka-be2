@@ -259,18 +259,44 @@ class Chat {
     }
   }
 
-  public async usersList(callback: Function): Promise<any> {
+  public async usersList(onlineUsers, callback: Function): Promise<any> {
     try {
+
       let error = true;
       let userList = await this.users.findAll({
         order: [["isUserOnline", "DESC"]],
       });
 
-      userList = JSON.stringify(userList);
+      userList = JSON.parse(JSON.stringify(userList));     
+  
+      let onlineUserList = [];
 
       if (userList.length > 0) {
         error = false;
+
+        for (var [key, value] of Object.entries(onlineUsers)) {
+          if (Object.keys(userList).length) {
+            userList.forEach(user => {
+
+              if (user.id == value) {
+                onlineUserList.push(value);
+              }
+            })
+          }
+        }
+        onlineUserList = _.uniq(onlineUserList);
+
+        if (onlineUserList.length > 0) {
+          await this.users.update({ isUserOnline: 1 },
+            {
+              where: {
+                id: { [Op.in]: onlineUserList }
+              }
+            }
+          )
+        }
       }
+
       return callback(error, userList);
 
     } catch (error) {
@@ -287,7 +313,7 @@ class Chat {
           " and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
           userId +
           ")" +
-          " order by chatRoomUsers.updatedDate desc"
+          " order by chatRooms.lastUsedDate desc"
       );
       chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
 
@@ -457,12 +483,10 @@ class Chat {
 				}
 			);
 
-      await this.redis.saveDataInCache(
-        userId,
-        data.message,
-        data.chatRoomId,
+      await this.redis.saveDataInCache(userId, data.message, data.chatRoomId,
         function (err, result) {
           if (err) return callback(error, "CHAT0002", null);
+          //socket.to(data.chatRoomId).emit('', data.message);
         });
 
       await this.redis.getChatRoomFromCache(data.chatRoomId, (err, data) => {
@@ -503,6 +527,22 @@ class Chat {
       return callback(true, 'GEN0004', null);
     }
   }
+
+
+  // public async saveImageToRedis(files, userId, roomId, callback: Function): Promise<any> {
+  //   try {
+
+  //     await this.redis.saveDataInCache(userId, files, roomId,
+  //       function (err, result) {
+  //         if (err) return callback(error, "CHAT0002", null);
+  //       });
+      
+
+  //   } catch (error) {
+
+  //     return callback(true, 'GEN0004', null);
+  //   }
+  // }
 }
 
 export default new Chat();

@@ -1,12 +1,18 @@
-import * as redis from "redis";
 import * as fs from "fs";
 import * as randomstring from "randomstring";
 import * as redisIndex from "redis-index";
 import { now } from "lodash";
 
-var clientNamespace = "charaka_app_chat_local_url";
 var primaryKey = "chat_pk";
 //var index = redisIndex.createIndex();
+
+var redisIndexOverride = () =>
+  redisIndex.obtainClient({
+    url: "redis://" + process.env.REDIS_PASSWORD + "@" + process.env.REDIS_IP + ":" + process.env.REDIS_PORT,
+    key: process.env.REDIS_CLIENTNAMESPACE,
+    index: primaryKey,
+  });
+
 class Redis {
   private client;
 
@@ -18,15 +24,10 @@ class Redis {
     chatRoomId,
     callback
   ): Promise<any> {
-    var redisIndexOverride = () =>
-      redisIndex.obtainClient({
-        url: "redis://asdf1234@92.204.242.38:6379",
-        key: clientNamespace,
-        index: primaryKey,
-      });
+ 
      var index = redisIndex.createIndex({
       obtainClient: redisIndexOverride,
-      key: clientNamespace,
+      key: process.env.REDIS_CLIENTNAMESPACE ,
       index: primaryKey,
     });
 
@@ -50,15 +51,10 @@ class Redis {
   }
 
   public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {
-    var redisIndexOverride = () =>
-      redisIndex.obtainClient({
-        url: "redis://asdf1234@92.204.242.38:6379",
-        key: clientNamespace,
-        index: primaryKey,
-      });
+    
      var index = redisIndex.createIndex({
       obtainClient: redisIndexOverride,
-      key: clientNamespace,
+      key: process.env.REDIS_CLIENTNAMESPACE ,
       index: primaryKey,
     });
 
