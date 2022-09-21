@@ -18,12 +18,17 @@ class Redis {
     chatRoomId,
     callback
   ): Promise<any> {
-    var redisIndexOverride = redisIndex;
-    redisIndexOverride.obtainClient({
-      url: "redis://asdf1234@92.204.242.38:6379",
+    var redisIndexOverride = () =>
+      redisIndex.obtainClient({
+        url: "redis://asdf1234@92.204.242.38:6379",
+        key: clientNamespace,
+        index: primaryKey,
+      });
+     var index = redisIndex.createIndex({
+      obtainClient: redisIndexOverride,
+      key: clientNamespace,
+      index: primaryKey,
     });
-    module.exports = redisIndexOverride;
-    var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
 
     let k =
       Date.now() + randomstring.generate({ length: 4, charset: "alphabetic" });
@@ -37,7 +42,7 @@ class Redis {
       readStatus: 0,
     };
     index.add(chatBins, (err, result) => {
-
+       console.log("result", result);
       if (err) return callback(true, null);
       return callback(false, chatBins);
     });
@@ -45,13 +50,18 @@ class Redis {
   }
 
   public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {
-
-    var redisIndexOverride = redisIndex;
-    redisIndexOverride.obtainClient({
-      url: "redis://asdf1234@92.204.242.38:6379",
+    var redisIndexOverride = () =>
+      redisIndex.obtainClient({
+        url: "redis://asdf1234@92.204.242.38:6379",
+        key: clientNamespace,
+        index: primaryKey,
+      });
+     var index = redisIndex.createIndex({
+      obtainClient: redisIndexOverride,
+      key: clientNamespace,
+      index: primaryKey,
     });
-    module.exports = redisIndexOverride;
-    var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
+
     index
       .search({ chatRoomId: chatRoomId })
       .sort("createdAt", "desc")
