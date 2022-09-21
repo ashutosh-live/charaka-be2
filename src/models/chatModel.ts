@@ -352,7 +352,7 @@ class Chat {
 
       if (Object.keys(chatRoomUsers).length) {
         chatRoomUsers.forEach((data) => {
-          data["lastUsedDate"] = moment(data["lastUsedDate"]).format("DD/MM/YYYY[T]HH:mm:ss");
+          data["lastUsedDate"] = moment(data["lastUsedDate"]).format("DD/MM/YYYY HH:mm:ss");
           chatRoomList.push(data);
         });
       }

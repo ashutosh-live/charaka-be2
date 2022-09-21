@@ -87,10 +87,12 @@ class Chat {
         //  chatController.updateUserChatStatus(socket, userId, 0);
         delete onlineUsersSocketArray[userId];
 
-        const index = onlineUserArray.indexOf(userId);
+        const index = onlineUserArray.indexOf(userId)
         if (index !== -1) return onlineUserArray.splice(index, 1)[0];
+
         console.log("socket server disconnect");
       });
+      
     });
   }
 }
