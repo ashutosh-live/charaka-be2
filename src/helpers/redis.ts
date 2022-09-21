@@ -10,11 +10,7 @@ var primaryKey = "chat_pk";
 class Redis {
   private client;
 
-  constructor() {
-    this.client = redis.createClient({
-      url: "redis://asdf1234@92.204.242.38:6379"
-    });
-  }
+  constructor() {}
 
   public async saveDataInCache(
     userId,
@@ -24,7 +20,9 @@ class Redis {
     callback
   ): Promise<any> {
     var redisIndexOverride = redisIndex;
-    redisIndexOverride.obtainClient(this.client);
+    redisIndexOverride.obtainClient({
+      url: "redis://asdf1234@92.204.242.38:6379",
+    });
     module.exports = redisIndexOverride;
     var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
 
@@ -41,24 +39,26 @@ class Redis {
     };
     index.add(chatBins, (err, result) => {
       if (err) return callback(true, null);
-       return callback(false, chatBins);
+      return callback(false, chatBins);
     });
     return callback(true, null);
   }
 
   public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {
     var redisIndexOverride = redisIndex;
-    redisIndexOverride.obtainClient(this.client);
+    redisIndexOverride.obtainClient({
+      url: "redis://asdf1234@92.204.242.38:6379",
+    });
     module.exports = redisIndexOverride;
     var index = redisIndexOverride.createIndex(clientNamespace, primaryKey);
     index
       .search({ chatRoomId: chatRoomId })
       .sort("createdAt", "desc")
       .exec(function (err, result) {
-         if (err) return callback(true, null);
+        if (err) return callback(true, null);
         return callback(false, result);
       });
-      return callback(true, null);
+    return callback(true, null);
   }
 }
 export default Redis;
