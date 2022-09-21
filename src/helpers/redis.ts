@@ -16,7 +16,6 @@ class Redis {
     userId,
     message,
     chatRoomId,
-    lastUsedDate,
     callback
   ): Promise<any> {
     var redisIndexOverride = redisIndex;
@@ -38,6 +37,7 @@ class Redis {
       readStatus: 0,
     };
     index.add(chatBins, (err, result) => {
+
       if (err) return callback(true, null);
       return callback(false, chatBins);
     });
@@ -45,6 +45,7 @@ class Redis {
   }
 
   public async getChatRoomFromCache(chatRoomId, callback): Promise<any> {
+
     var redisIndexOverride = redisIndex;
     redisIndexOverride.obtainClient({
       url: "redis://asdf1234@92.204.242.38:6379",
@@ -55,10 +56,17 @@ class Redis {
       .search({ chatRoomId: chatRoomId })
       .sort("createdAt", "desc")
       .exec(function (err, result) {
+<<<<<<< HEAD
         if (err) return callback(true, null);
         return callback(false, result);
       });
     return callback(true, null);
+=======
+
+        if (err) return callback(true, null);
+        return callback(false, result);
+      });
+>>>>>>> 092bcf6a0b42e0de164549b170eb15c0c53086d9
   }
 }
 export default Redis;

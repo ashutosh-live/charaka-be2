@@ -893,6 +893,26 @@ const responseCode = {
         code: 'CHAT0003',
         msg: `Message saved successfully`
     },
+    'CHAT0004': {
+        code: 'CHAT0004',
+        msg: `Message successfully loaded`
+    },
+    'CHAT0005': {
+        code: 'CHAT0005',
+        msg: `Unable to fetch messages`
+    },
+    'CHAT0006': {
+        code: 'CHAT0006',
+        msg: `Chat room list displayed successfully`
+    },
+    'CHAT0007': {
+        code: 'CHAT0007',
+        msg: `User status updated successfully`
+    },
+    'CHAT0008': {
+        code: 'CHAT0008',
+        msg: `Invalid chat roomId`
+    },
     
     
 }

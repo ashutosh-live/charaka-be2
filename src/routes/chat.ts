@@ -42,6 +42,9 @@ class Chat{
                 chatController.getMessageByChatRoomId(socket, data)
             });
 
+            socket.on('searchUserToChat', function (data) {
+                chatController.searchUserToChat(socket, data.search)
+            });
 
             socket.on('disconnect', function () {
                 chatController.updateUserChatStatus(socket, userId, 0);
