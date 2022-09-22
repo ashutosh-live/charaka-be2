@@ -110,15 +110,16 @@ class ChatController {
     }
   }
 
-  public getMessageByChatRoomId(socket, data, userId) {
+  public getMessageByChatRoomId(socket, messageData, userId) {
     try {
       // Extract the validation errors from a request.
-      chatModel.getMessageByChatRoomId(data.chatRoomId,
+      chatModel.getMessageByChatRoomId(messageData.chatRoomId,
         function (error: boolean, code: any, data: any) {
           if (!error) {
 
-            chatModel.updateUnreadCount(data.chatRoomId, userId, function (err, code, data) {
+            chatModel.updateUnreadCount(messageData.chatRoomId, userId, function (err, code, data) {
               if (err) {
+                console.log('update errorrrr')
                 socket.emit("errorHandler", {
                   error: true,
                   data: null,
@@ -292,7 +293,7 @@ class ChatController {
 
   //                       });
   //                       return //apiResponse.successResponseWithData(response, "PLANT0016", responseData);
-  //                     }
+  //                   }
 
   //                     return //apiResponse.unauthorizedResponse(response, "PLANT0002");
   //                   })
