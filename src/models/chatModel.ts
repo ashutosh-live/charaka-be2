@@ -232,6 +232,7 @@ class Chat {
     });
   }
 
+
   public async getChatRoomList(userId, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(

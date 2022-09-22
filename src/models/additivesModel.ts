@@ -3435,8 +3435,11 @@ class Additives {
 				}],
 				where: {
 					[Op.or]:[
-						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
-						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 9)
+					],
+					[Op.and]:[
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.oldStatus\')'), 4)
 					],
 					'$users.id$':{
 						[Op.in]:process.env.REPORTING_USERID_LIST.split(',')
@@ -3474,10 +3477,13 @@ class Additives {
 						reviewApproved:0
 					};
 				}
+				let reviewCount = (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewed"]) ? (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewed"]) : 0;
+				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewed"] = reviewCount + element.count;
+				
 
-				if(element.status == 4){
-					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewed"] = element.count;
-				}
+				// if(element.status == 4){
+				// 	objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewed"] = element.count;
+				// }
 				if(element.status == 5){
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewApproved"] = element.count;
 				}
@@ -3608,6 +3614,7 @@ class Additives {
 			let data: { [key: string]: any } = {};
 			let fields: { [key: string]: any } = {};
 			let dbSet = [];
+			let errorType = false;
 
 			let functionalitityId = await this.functionalities.findAll({
 				attributes: ['id', 'name'],
@@ -3637,19 +3644,19 @@ class Additives {
 					(foodCategory) => foodCategory.name.trim().toLowerCase() == bulkDataList[index].foodCategory.toString().trim().toLowerCase());
 
 
-				if (!functionalitiesIndex) {
+				if (functionalitiesIndex == null) {
 					validationObj.functionality = "Invalid Functionlity.";
 					fieldSet.push('functionality');
 				}
 				
 				
-				if (!productCategoryIndex) {
-					validationObj.productCategory = "Invalid ProductCategory.";
+				if (productCategoryIndex == null) {
+					validationObj.productCategory = "Invalid Product Category.";
 					fieldSet.push('productCategory');
 				}
 
-				if (!foodCategoryIndex) {
-					validationObj.foodCategory = "Invalid FoodCategory";
+				if (foodCategoryIndex == null) {
+					validationObj.foodCategory = "Invalid Food Category";
 					fieldSet.push('foodCategory');
 				}
 
@@ -3672,6 +3679,8 @@ class Additives {
 						fieldSet.push('name' , 'functionality', 'productCategory', 'foodCategory');
 						data[index] = validationObj;
 						fields[index] = fieldSet;
+						errorType = true;
+
 					}
 					let tempSet: { [key: string]: any } = {
 						name: bulkDataList[index].name.toString().trim(),
@@ -3695,9 +3704,8 @@ class Additives {
 					fields[index] = fieldSet;
 				}
 			}
-
 			if (Object.keys(data).length) {
-				return callback(error, { data, fields }, "VAL0012", 3);
+				return callback(error, { data, fields }, errorType ? "VAL0013" : "VAL0012", 3);
 			}
 
 			let additiveData = await this.additives.bulkCreate(dbSet);
