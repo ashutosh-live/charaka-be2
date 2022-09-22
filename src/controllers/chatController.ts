@@ -102,7 +102,7 @@ class ChatController {
         socket,
         messageData,
         userId,
-        function (error: boolean, data: any, msg: any) {
+        function (error: boolean, msg: any, data: any) {
           if (!error) {
             messageData.recieverId != "" &&
               onlineUsersSocketArray[messageData.recieverId] &&
