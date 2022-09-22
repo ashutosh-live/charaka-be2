@@ -259,11 +259,10 @@ class UserModel {
 				let roleIds = []
 				let userRoleList = [];
 				roleModel.findRoleNameId(userDetail.id, async function (roleSet) {
-					console.log("roleSet",roleSet);
 					
-					if (roleSet.rolesArr.includes(parseInt(process.env.DEFAULT_ROLE_ID))) {
-						return callback(true, 'AUTH0003', null);
-					}
+					// if (roleSet.rolesArr.includes(parseInt(process.env.DEFAULT_ROLE_ID))) {
+					// 	return callback(true, 'AUTH0003', null);
+					// }
 					
 					roleIds = roleSet.rolesArr;
 					userRoleList = roleSet.rolesNameArr;
