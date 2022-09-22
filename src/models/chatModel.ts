@@ -406,7 +406,7 @@ class Chat {
         function (err, result) {
           if (err) return callback(error, "CHAT0002", null);
           //socket.to(data.chatRoomId).emit('', data.message);
-          return callback(false, "CHAT0004", result);
+          return callback(false, "CHAT0003", result);
         }
       );
 
@@ -451,30 +451,15 @@ class Chat {
     }
   }
 
-  public async saveImageToRedis(files, fileName, userId, chatRoomId, callback: Function): Promise<any> {
+  public async saveChatRoomImageToS3(files, fileName, chatRoomId, callback: Function): Promise<any> {
     try {
       let error = true;
 
-      console.log('in model')
-      //let upload = any
-     await s3.uploadImageToChat(files, fileName, chatRoomId, function(err, code, data)  {
-      if(err) console.log(err, 'error')
-
-      console.log(data,'dataaaa')
-     })
-
-
-    //  await this.redis.saveDataInCache(
-    //   userId,
-    //   null,
-    //   chatRoomId,
-    //   null,
-    //   function (err, result) {
-    //     if (err) return callback(error, "CHAT0002", null);
-    //     //socket.to(data.chatRoomId).emit('', data.message);
-    //     return callback(false, "CHAT0004", result);
-    //   }
-    // );
+      await s3.uploadImageToChat(files, fileName, chatRoomId, function (err, data) {
+        if (err) return callback(true, 'GEN0010', data);
+       
+        return callback(false, 'GEN0013', data);
+      })
 
 
     } catch (error) {
@@ -504,6 +489,48 @@ class Chat {
   }
 
   
+  public async saveChatImageToRedis(userId, chatRoomId, data, fileName, callback: Function): Promise<any> {
+    try {
+      let error = true;
+
+      let fileNameExt = [];
+      let originalDFilename = [];
+      let fileDataAray = [];
+
+
+      for (var [key, value] of Object.entries(fileName)) {
+
+        let ext = fileName[key].split('.').pop();
+        fileNameExt.push(ext);
+        originalDFilename.push(fileName[key]);
+      }
+
+      data.forEach((file, index) => {
+        let fileData: { [k: string]: any } = {
+          fileExtention: fileNameExt[index],
+          originalName: originalDFilename[index],
+          fileName: file
+        }
+        fileDataAray.push(fileData)
+      })
+
+      fileDataAray.forEach(async (data) => {
+        await this.redis.saveDataInCache(userId, null, chatRoomId, data,
+          function (err, result) {
+            if (err) return callback(error, "CHAT0002", null);
+
+            return callback(false, "CHAT0004", result);
+          }
+        );
+      })
+
+
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
+
+
 }
 
 export default new Chat();

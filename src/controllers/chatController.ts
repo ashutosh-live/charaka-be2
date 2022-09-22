@@ -102,7 +102,7 @@ class ChatController {
         socket,
         messageData,
         userId,
-        function (error: boolean, data: any, msg: any) {
+        function (error: boolean, code: any, data: any) {
           if (!error) {
             messageData.recieverId != "" &&
               onlineUsersSocketArray[messageData.recieverId] &&
@@ -113,15 +113,15 @@ class ChatController {
             socket.emit("sendMessageToChatRoomSuccess", {
               error: false,
               data: data,
-              msg: responseCode["GEN0001"].msg,
-              code: responseCode["GEN0001"].code,
+              msg: responseCode[code].msg,
+              code: responseCode[code].code,
             });
           } else {
             socket.emit("errorHandler", {
               error: true,
               data: null,
-              msg: msg ? responseCode[msg].msg : responseCode["GEN0004"].msg,
-              code: msg ? responseCode[msg].code : responseCode["GEN0004"].code,
+              msg: code ? responseCode[code].msg : responseCode["GEN0004"].msg,
+              code: code ? responseCode[code].code : responseCode["GEN0004"].code,
             });
           }
         }
@@ -170,24 +170,48 @@ class ChatController {
       });
     }
   }
+
+
   public leaveChatRoom(socket, data, userId, onlineUsersSocketArray): any {
     let userSocketId =
       onlineUsersSocketArray[userId] && onlineUsersSocketArray[userId].socket;
     socket.in(userSocketId).socketsLeave(data.chatRoomId);
   }
 
+
   public sendFilesInChatRoom(socket, file, fileName, userId, chatRoomId): any {
 
     try {
-      console.log('11111111111')
-      chatModel.saveImageToRedis(file, fileName, userId, chatRoomId, function (error: boolean, data) {
+
+      chatModel.saveChatRoomImageToS3(file, fileName, chatRoomId, function (error: boolean, code:any, data) {
 
         if (!error) {
-          console.log('hureeeyyyy')
-          return //apiResponse.successResponseWithData(response, "PLANT0016", responseData);
-        }
+          chatModel.saveChatImageToRedis(userId, chatRoomId, data, fileName, function (err, code, response) {
+            if (!err) {
+              socket.emit('sendFilesInChatRoomSuccess', {
+                error: false,
+                data: response,
+                msg: responseCode[code].msg,
+                code: responseCode[code].code,
+              })
+            }
+          })
 
-        return //apiResponse.unauthorizedResponse(response, "PLANT0002");
+          socket.emit('saveChatRoomImageToS3Success', {
+            error: false,
+            data: data,
+            msg: responseCode["GEN0001"].msg,
+            code: responseCode["GEN0001"].code,
+          })
+        }
+        else {
+          socket.emit("errorHandler", {
+            error: true,
+            data: null,
+            msg: responseCode["GEN0004"].msg,
+            code: responseCode["GEN0004"].code,
+          });
+        }
       })
 
 

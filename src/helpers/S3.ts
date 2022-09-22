@@ -298,19 +298,32 @@ class S3 {
 
         var s3 = new aws.S3();
 
-        let key = './uploads/' + 'uploadChatRoomDocs' + chatRoomId + fileName
+        let params = [];
 
-        let params: any = {
-            Bucket: mainThis.bucket,
-            Key: key, // File name you want to save as in S3
-            Body: fileData
-        };
+        for (const [key, value] of Object.entries(fileData.files)) {
 
-        s3.putObject(params, function (err, data) {
-            if (err) return callback(true, 'GEN0010', null)
+            params.push({
+                Bucket: mainThis.bucket,
+                Key: './uploads/' + 'uploadChatRoomDocs/' + chatRoomId + randomstring.generate({ length: 4, charset: 'alphabetic' }) + '/' + fileName[key], // File name you want to save as in S3
+                Body: value
+            });
+        }
 
-            return callback(false, 'GEN0013', data)
-        })
+
+        let imageKey = [];
+        await Promise.all(params.map(
+            param => {
+                s3.putObject(param).promise()
+                imageKey.push(param.Key);   
+            }
+        ))
+
+        if (imageKey.length > 0) {
+            return callback(false, imageKey)
+        } else {
+            return callback(true, null)
+        }
+
     }
 
 }
