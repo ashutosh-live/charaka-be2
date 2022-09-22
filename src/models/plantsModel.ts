@@ -5063,7 +5063,7 @@ class Plants {
 
 
 				if(commonNameSet != null){
-					validationObj.name = "Comman name already exist.";
+					validationObj.name = "Common name already exist.";
 					fieldSet.push('name');
 					errroType = true
 				}					

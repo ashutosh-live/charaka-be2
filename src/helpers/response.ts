@@ -880,7 +880,53 @@ const responseCode = {
     'PRODUCT0044': {
         code: 'PRODUCT0044',
         msg: 'Replacement log tags list display successfully.'
-    }
+    },
+
+
+
+    // for chat response code
+    'CHAT0001': {
+        code: 'CHAT0001',
+        msg: 'User list displayed succesfully.'
+    },
+    'CHAT0002': {
+        code: 'CHAT0002',
+        msg: `Server error, please try again later!`
+    },
+    'CHAT0003': {
+        code: 'CHAT0003',
+        msg: `Message saved successfully`
+    },
+    'CHAT0004': {
+        code: 'CHAT0004',
+        msg: `Message successfully loaded`
+    },
+    'CHAT0005': {
+        code: 'CHAT0005',
+        msg: `Unable to fetch messages`
+    },
+    'CHAT0006': {
+        code: 'CHAT0006',
+        msg: `Chat room list displayed successfully`
+    },
+    'CHAT0007': {
+        code: 'CHAT0007',
+        msg: `User status updated successfully`
+    },
+    'CHAT0008': {
+        code: 'CHAT0008',
+        msg: `Invalid chat roomId`
+    },
+    'CHAT0009': {
+        code: 'CHAT0009',
+        msg: `Unable to change unread count for user.`
+    },
+    'CHAT0010': {
+        code: 'CHAT0010',
+        msg: `Unread count changed for the user.`
+    },
+    
+    
 }
 
 // add below code for maintain response message formatting
