@@ -23,12 +23,7 @@ class Chat {
         onlineUserArray.push(userId);
       }
 
-      //  if (socket.handshake.query.isUserOnline == 0) {
-      //chatController.updateUserChatStatus(socket, userId, 1);
-      //  }
-
       if (socket.handshake.query.userId) {
-        //chatController.usersList(socket, onlineUsers);
         chatController.getChatRoomList(socket, userId, onlineUserArray);
 
         socket.emit("connected", { error: false, msg: "connected" });
@@ -95,7 +90,6 @@ class Chat {
       })
 
       socket.on("disconnect", function () {
-        //  chatController.updateUserChatStatus(socket, userId, 0);
         delete onlineUsersSocketArray[userId];
 
         const index = onlineUserArray.indexOf(userId);

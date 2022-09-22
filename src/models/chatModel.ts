@@ -159,10 +159,6 @@ class Chat {
         updated_by: {
           type: DataTypes.INTEGER,
         },
-        isUserOnline: {
-          type: DataTypes.INTEGER,
-          defaultValue: 0,
-        },
       },
       {
         timestamps: false,
@@ -236,81 +232,10 @@ class Chat {
     });
   }
 
-  public async updateUserChatStatus(
-    userId,
-    status,
-    callback: Function
-  ): Promise<any> {
-    try {
-      let error = true;
-
-      if (userId) {
-        await this.users.update(
-          {
-            isUserOnline: status,
-          },
-          {
-            where: {
-              id: userId,
-            },
-          }
-        );
-        error = false;
-        return callback(error, "CHAT0007", "User status updated");
-      }
-    } catch (error) {
-      console.log(error);
-      return callback(true, "GEN0004", null);
-    }
-  }
-
-  public async usersList(onlineUsers, callback: Function): Promise<any> {
-    try {
-      let error = true;
-      let userList = await this.users.findAll({
-        order: [["isUserOnline", "DESC"]],
-      });
-
-      userList = JSON.parse(JSON.stringify(userList));
-
-      let onlineUserList = [];
-
-      if (userList.length > 0) {
-        error = false;
-
-        for (var [key, value] of Object.entries(onlineUsers)) {
-          if (Object.keys(userList).length) {
-            userList.forEach((user) => {
-              if (user.id == value) {
-                onlineUserList.push(value);
-              }
-            });
-          }
-        }
-        onlineUserList = _.uniq(onlineUserList);
-
-        if (onlineUserList.length > 0) {
-          await this.users.update(
-            { isUserOnline: 1 },
-            {
-              where: {
-                id: { [Op.in]: onlineUserList },
-              },
-            }
-          );
-        }
-      }
-
-      return callback(error, userList);
-    } catch (error) {
-      return callback(true, null);
-    }
-  }
-
   public async getChatRoomList(userId, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, DATE_FORMAT(lastUsedDate,'%c/%e/%Y %h:%i %p'), NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic, 0 AS isUserOnline from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
+        "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, DATE_FORMAT(lastUsedDate,'%c/%e/%Y %h:%i %p'), NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
           userId +
           " and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
           userId +
@@ -324,7 +249,6 @@ class Chat {
           ["id", "userId"],
           ["first_name", "firstName"],
           ["last_name", "lastName"],
-          ["isUserOnline", "isUserOnline"],
           [Sequelize.col("usersProfiles.profile_image"), "profilePic"],
           [Sequelize.literal("''"), "chatRoomId"],
           [Sequelize.literal("''"), "latestMessage"],
@@ -345,7 +269,7 @@ class Chat {
             id: { [Op.ne]: userId },
           },
         },
-        order: [["isUserOnline", "DESC"]],
+        order: [["first_name", "DESC"]],
       });
 
       userList = JSON.parse(JSON.stringify(userList));
@@ -368,7 +292,6 @@ class Chat {
             chatRoomList[userIndex].firstName = data.firstName;
             chatRoomList[userIndex].lastName = data.lastName;
             chatRoomList[userIndex].profilePic = data.profilePics;
-            chatRoomList[userIndex].isUserOnline = data.isUserOnline;
           } else {
             chatRoomList.push(data);
           }
