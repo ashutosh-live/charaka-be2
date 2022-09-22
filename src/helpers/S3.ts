@@ -12,6 +12,7 @@ gm.subClass({ imageMagick: true });
 class S3 {
 
     private bucket: string;
+   // public upload;
 
     constructor(){
         this.bucket= process.env.S3_BUCKET;
@@ -291,7 +292,15 @@ class S3 {
             callback(error, null);
         }
     }
-    
+
+    // public uploadImageToChat(fileData, callback: Function) {
+
+    //     this.upload.upload(fileData, function (err, data) {
+    //         if (err) return callback(true, 'cant upload', null)
+    //         return callback(false, 'uploaded', data)
+    //     })
+    // }
+
 }
 
 export default new S3();
