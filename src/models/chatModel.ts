@@ -384,11 +384,13 @@ class Chat {
 
   public async getMessageByChatRoomId(chatRoomId, userId, callback: Function): Promise<any> {
     try {
-      let chatRoomMessage =  await this.redis.getChatRoomFromCache(chatRoomId, function (err, data) {
+      let chatRoomMessage :any
+      await this.redis.getChatRoomFromCache(chatRoomId, function (err, data) {
+
         if (err) return callback(true, 'CHAT0005', null);
-
+        chatRoomMessage = data
       });
-
+      
       await this.chatRoomUsers.update({ unreadCount: 0 },
         {
           where: {
@@ -399,7 +401,6 @@ class Chat {
           }
         }
       )
-
       return callback(false, 'CHAT0004', JSON.parse(JSON.stringify(chatRoomMessage)));
 
     } catch (error) {
