@@ -110,11 +110,10 @@ class ChatController {
     }
   }
 
-  public getMessageByChatRoomId(socket, data) {
+  public getMessageByChatRoomId(socket, data, userId) {
     try {
       // Extract the validation errors from a request.
-      chatModel.getMessageByChatRoomId(
-        data.chatRoomId,
+      chatModel.getMessageByChatRoomId(data.chatRoomId, userId,
         function (error: boolean, code: any, data: any) {
           if (!error) {
             socket.emit("getMessageByChatRoomIdSuccess", {
@@ -260,17 +259,17 @@ class ChatController {
   //                     });
   //                   });
   //                   console.log(files,'filessssssss')
-  //                   // chatModel.saveImageToRedis(files, userId roomId, function (error: boolean, data) {
+  //                   chatModel.saveImageToRedis(files, userId roomId, function (error: boolean, data) {
 
-  //                   //   if (!error) {
-  //                   //     data.forEach(element => {
+  //                     if (!error) {
+  //                       data.forEach(element => {
 
-  //                   //     });
-  //                   //     return //apiResponse.successResponseWithData(response, "PLANT0016", responseData);
-  //                   //   }
+  //                       });
+  //                       return //apiResponse.successResponseWithData(response, "PLANT0016", responseData);
+  //                     }
 
-  //                   //   return //apiResponse.unauthorizedResponse(response, "PLANT0002");
-  //                   // })
+  //                     return //apiResponse.unauthorizedResponse(response, "PLANT0002");
+  //                   })
   //                 }
   //               });
   //             }

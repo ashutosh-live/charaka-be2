@@ -53,7 +53,7 @@ class Chat {
       });
 
       socket.on("getMessageByChatRoomId", function (data) {
-        chatController.getMessageByChatRoomId(socket, data);
+        chatController.getMessageByChatRoomId(socket, data, userId);
       });
 
       socket.on("searchUserToChat", function (data) {

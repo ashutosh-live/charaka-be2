@@ -3,6 +3,8 @@ import { DataTypes, Op, Sequelize, where } from "sequelize";
 import db from "../helpers/databaseConfig";
 import responseCode from "../helpers/response";
 import Redis from "../helpers/redis";
+import * as fs from 'fs';
+import s3 from "../helpers/S3";
 
 import * as moment from "moment";
 import * as _ from "lodash";
@@ -380,16 +382,26 @@ class Chat {
     }
   }
 
-  public async getMessageByChatRoomId(
-    chatRoomId,
-    callback: Function
-  ): Promise<any> {
+  public async getMessageByChatRoomId(chatRoomId, userId, callback: Function): Promise<any> {
     try {
-      await this.redis.getChatRoomFromCache(chatRoomId, function (err, data) {
-        if (err) return callback(true, "CHAT0005", null);
+      let chatRoomMessage =  await this.redis.getChatRoomFromCache(chatRoomId, function (err, data) {
+        if (err) return callback(true, 'CHAT0005', null);
 
-        return callback(false, "CHAT0004", JSON.parse(JSON.stringify(data)));
       });
+
+      await this.chatRoomUsers.update({ unreadCount: 0 },
+        {
+          where: {
+            [Op.and]: {
+              chatRoomId: chatRoomId,
+              userId: userId
+            }
+          }
+        }
+      )
+
+      return callback(false, 'CHAT0004', JSON.parse(JSON.stringify(chatRoomMessage)));
+
     } catch (error) {
       return callback(true, "GEN0004", null);
     }
@@ -447,20 +459,6 @@ class Chat {
         data.chatRoomId = newChatRoom.crId;
       }
 
-      await this.chatRoomUsers.update(
-        {
-          unreadCount: 0,
-        },
-        {
-          //Updating unread count for sender
-          where: {
-            [Op.and]: {
-              chatRoomId: { [Op.eq]: data.chatRoomId },
-              userId: { [Op.eq]: userId },
-            },
-          },
-        }
-      );
 
       await this.chatRoomUsers.update(
         {
@@ -470,10 +468,10 @@ class Chat {
           where: {
             [Op.and]: {
               //Updating unread count for reciever
-              chatRoomId: { [Op.eq]: data.chatRoomId },
-              userId: { [Op.eq]: data.recieverId },
+              chatRoomId: data.chatRoomId,
+              userId: data.recieverId
             },
-          },
+          }
         }
       );
 
@@ -540,6 +538,31 @@ class Chat {
       return callback(true, "GEN0004", null);
     }
   }
+
+  // public async saveImageToRedis(files, callback: Function): Promise<any> {
+  //   try {
+  //     let error = true;
+
+  //     let uploadFile = () => {
+  //       fs.readFile(files, (err, data) => {
+  //          if (err) throw err;
+  //          const params = {
+  //              Bucket: 'uploadChatRoomDoc', // pass your bucket name
+  //              Key: 'contacts.csv', // file will be saved as testBucket/contacts.csv
+  //              Body: JSON.stringify(data, null, 2)
+  //          };
+  //          s3.uploadImageToChat(params, function(s3Err, data) {
+  //              if (s3Err) throw s3Err
+  //              console.log(`File uploaded successfully at ${data.Location}`)
+  //          });
+  //       });
+  //     };
+      
+  //     uploadFile();
+  //   } catch (error) {
+  //     return callback(true, "GEN0004", null);
+  //   }
+  // }
 }
 
 export default new Chat();
