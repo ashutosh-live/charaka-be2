@@ -479,6 +479,7 @@ class Chat {
         userId,
         data.message,
         data.chatRoomId,
+        null,
         function (err, result) {
           if (err) return callback(error, "CHAT0002", null);
           //socket.to(data.chatRoomId).emit('', data.message);
@@ -527,30 +528,36 @@ class Chat {
     }
   }
 
-  // public async saveImageToRedis(files, callback: Function): Promise<any> {
-  //   try {
-  //     let error = true;
+  public async saveImageToRedis(files, fileName, userId, chatRoomId, callback: Function): Promise<any> {
+    try {
+      let error = true;
 
-  //     let uploadFile = () => {
-  //       fs.readFile(files, (err, data) => {
-  //          if (err) throw err;
-  //          const params = {
-  //              Bucket: 'uploadChatRoomDoc', // pass your bucket name
-  //              Key: 'contacts.csv', // file will be saved as testBucket/contacts.csv
-  //              Body: JSON.stringify(data, null, 2)
-  //          };
-  //          s3.uploadImageToChat(params, function(s3Err, data) {
-  //              if (s3Err) throw s3Err
-  //              console.log(`File uploaded successfully at ${data.Location}`)
-  //          });
-  //       });
-  //     };
-      
-  //     uploadFile();
-  //   } catch (error) {
-  //     return callback(true, "GEN0004", null);
-  //   }
-  // }
+      console.log('in model')
+      //let upload = any
+     await s3.uploadImageToChat(files, fileName, chatRoomId, function(err, code, data)  {
+      if(err) console.log(err, 'error')
+
+      console.log(data,'dataaaa')
+     })
+
+
+    //  await this.redis.saveDataInCache(
+    //   userId,
+    //   null,
+    //   chatRoomId,
+    //   null,
+    //   function (err, result) {
+    //     if (err) return callback(error, "CHAT0002", null);
+    //     //socket.to(data.chatRoomId).emit('', data.message);
+    //     return callback(false, "CHAT0004", result);
+    //   }
+    // );
+
+
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
 
    public async updateUnreadCount(chatRoomId, userId, callback: Function): Promise<any> {
     try {
