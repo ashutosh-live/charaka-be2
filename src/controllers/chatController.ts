@@ -143,7 +143,12 @@ class ChatController {
     }
   }
 
-  public sendMessageToChatRoom(socket, messageData, userId, onlineUsersSocketArray) {
+  public sendMessageToChatRoom(
+    socket,
+    messageData,
+    userId,
+    onlineUsersSocketArray
+  ) {
     try {
       // Extract the validation errors from a request.
       chatModel.sendMessageToChatRoom(
@@ -152,7 +157,11 @@ class ChatController {
         userId,
         function (error: boolean, data: any, msg: any) {
           if (!error) {
-            (messageData.recieverId != '' &&  onlineUsersSocketArray[messageData.recieverId]) && onlineUsersSocketArray[messageData.recieverId].socket.join(data.chatRoomId);
+            messageData.recieverId != "" &&
+              onlineUsersSocketArray[messageData.recieverId] &&
+              onlineUsersSocketArray[messageData.recieverId].socket.join(
+                data.chatRoomId
+              );
             socket.broadcast.to(data.chatRoomId).emit(data.message);
             socket.emit("sendMessageToChatRoomSuccess", {
               error: false,
@@ -213,6 +222,11 @@ class ChatController {
         code: responseCode["GEN0004"].code,
       });
     }
+  }
+  public leaveChatRoom(socket, data, userId, onlineUsersSocketArray): any {
+    let userSocketId =
+      onlineUsersSocketArray[userId] && onlineUsersSocketArray[userId].socket;
+    socket.in(userSocketId).socketsLeave(data.chatRoomId);
   }
 
   // public sendFilesInChatRoom(socket, file, userId, roomId): any {

@@ -39,7 +39,9 @@ class Chat {
       });
 
       socket.on("joinRoom", function (data) {
-        var socketId = (onlineUsersSocketArray[userId]) && onlineUsersSocketArray[userId].socket;
+        var socketId =
+          onlineUsersSocketArray[userId] &&
+          onlineUsersSocketArray[userId].socket;
         socketId.join(data.chatRoomId);
       });
 
@@ -58,6 +60,15 @@ class Chat {
 
       socket.on("searchUserToChat", function (data) {
         chatController.searchUserToChat(socket, data.search);
+      });
+
+      socket.on("leaveRoom", function (data) {
+        chatController.leaveChatRoom(
+          socket,
+          data,
+          userId,
+          onlineUsersSocketArray
+        );
       });
 
       // socket.on('upload', function (files) {
@@ -87,12 +98,11 @@ class Chat {
         //  chatController.updateUserChatStatus(socket, userId, 0);
         delete onlineUsersSocketArray[userId];
 
-        const index = onlineUserArray.indexOf(userId)
+        const index = onlineUserArray.indexOf(userId);
         if (index !== -1) return onlineUserArray.splice(index, 1)[0];
 
         console.log("socket server disconnect");
       });
-      
     });
   }
 }
