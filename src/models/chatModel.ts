@@ -382,26 +382,13 @@ class Chat {
     }
   }
 
-  public async getMessageByChatRoomId(chatRoomId, userId, callback: Function): Promise<any> {
+  public async getMessageByChatRoomId(chatRoomId, callback: Function): Promise<any> {
     try {
-      let chatRoomMessage :any
-      await this.redis.getChatRoomFromCache(chatRoomId, function (err, data) {
 
+      await this.redis.getChatRoomFromCache(chatRoomId, function (err, data) {
         if (err) return callback(true, 'CHAT0005', null);
-        chatRoomMessage = data
+        return callback(false, 'CHAT0004', JSON.parse(JSON.stringify(data)));
       });
-      
-      await this.chatRoomUsers.update({ unreadCount: 0 },
-        {
-          where: {
-            [Op.and]: {
-              chatRoomId: chatRoomId,
-              userId: userId
-            }
-          }
-        }
-      )
-      return callback(false, 'CHAT0004', JSON.parse(JSON.stringify(chatRoomMessage)));
 
     } catch (error) {
       return callback(true, "GEN0004", null);
@@ -564,6 +551,29 @@ class Chat {
   //     return callback(true, "GEN0004", null);
   //   }
   // }
+
+   public async updateUnreadCount(chatRoomId, userId, callback: Function): Promise<any> {
+    try {
+      
+      await this.chatRoomUsers.update({ unreadCount: 0 },
+        {
+          where: {
+            [Op.and]: {
+              chatRoomId: chatRoomId,
+              userId: userId
+            }
+          }
+        }
+      )
+      return callback(false,'CHAT0010', 'Success');
+
+
+    } catch (error) {
+      return callback(true, "CHAT0009", null);
+    }
+  }
+
+  
 }
 
 export default new Chat();

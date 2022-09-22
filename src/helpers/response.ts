@@ -913,6 +913,14 @@ const responseCode = {
         code: 'CHAT0008',
         msg: `Invalid chat roomId`
     },
+    'CHAT0009': {
+        code: 'CHAT0009',
+        msg: `Unable to change unread count for user.`
+    },
+    'CHAT0010': {
+        code: 'CHAT0010',
+        msg: `Unread count changed for the user.`
+    },
     
     
 }

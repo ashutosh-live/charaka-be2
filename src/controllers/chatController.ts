@@ -113,9 +113,21 @@ class ChatController {
   public getMessageByChatRoomId(socket, data, userId) {
     try {
       // Extract the validation errors from a request.
-      chatModel.getMessageByChatRoomId(data.chatRoomId, userId,
+      chatModel.getMessageByChatRoomId(data.chatRoomId,
         function (error: boolean, code: any, data: any) {
           if (!error) {
+
+            chatModel.updateUnreadCount(data.chatRoomId, userId, function (err, code, data) {
+              if (err) {
+                socket.emit("errorHandler", {
+                  error: true,
+                  data: null,
+                  msg: responseCode[code].msg,
+                  code: responseCode[code].code,
+                });
+              }
+            })
+
             socket.emit("getMessageByChatRoomIdSuccess", {
               error: false,
               data: data,
