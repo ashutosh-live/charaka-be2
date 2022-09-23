@@ -35,9 +35,11 @@ class Chat {
 
       socket.on("joinRoom", function (data) {
         var socketId =
+          data.chatRoomId &&
+          data.chatRoomId != "" &&
           onlineUsersSocketArray[userId] &&
-          onlineUsersSocketArray[userId].socket;
-        socketId.join(data.chatRoomId);
+          onlineUsersSocketArray[userId].socket
+        socketId && socketId.join(data.chatRoomId);
       });
 
       socket.on("sendMessageToChatRoom", function (data) {
