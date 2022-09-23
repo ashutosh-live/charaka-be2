@@ -22,6 +22,7 @@ class Redis {
     userId,
     message,
     chatRoomId,
+    file,
     callback
   ): Promise<any> {
  
@@ -41,9 +42,10 @@ class Redis {
       message: message,
       createdAt: Date.now(),
       readStatus: 0,
+      file: file
     };
     index.add(chatBins, (err, result) => {
-       console.log("result", result);
+
       if (err) return callback(true, null);
       return callback(false, chatBins);
     });

@@ -53,7 +53,6 @@ class ChatController {
 
             chatModel.updateUnreadCount(messageData.chatRoomId, userId, function (err, code, data) {
               if (err) {
-                console.log('update errorrrr')
                 socket.emit("errorHandler", {
                   error: true,
                   data: null,
@@ -102,7 +101,7 @@ class ChatController {
         socket,
         messageData,
         userId,
-        function (error: boolean, msg: any, data: any) {
+        function (error: boolean, code: any, data: any) {
           if (!error) {
             messageData.recieverId != "" &&
               onlineUsersSocketArray[messageData.recieverId] &&
@@ -113,15 +112,15 @@ class ChatController {
             socket.emit("sendMessageToChatRoomSuccess", {
               error: false,
               data: data,
-              msg: responseCode["GEN0001"].msg,
-              code: responseCode["GEN0001"].code,
+              msg: responseCode[code].msg,
+              code: responseCode[code].code,
             });
           } else {
             socket.emit("errorHandler", {
               error: true,
               data: null,
-              msg: msg ? responseCode[msg].msg : responseCode["GEN0004"].msg,
-              code: msg ? responseCode[msg].code : responseCode["GEN0004"].code,
+              msg: code ? responseCode[code].msg : responseCode["GEN0004"].msg,
+              code: code ? responseCode[code].code : responseCode["GEN0004"].code,
             });
           }
         }
@@ -170,80 +169,70 @@ class ChatController {
       });
     }
   }
+
+
   public leaveChatRoom(socket, data, userId, onlineUsersSocketArray): any {
     let userSocketId =
       onlineUsersSocketArray[userId] && onlineUsersSocketArray[userId].socket;
     socket.in(userSocketId).socketsLeave(data.chatRoomId);
   }
 
-  // public sendFilesInChatRoom(socket, file, userId, roomId): any {
 
-  //   try {
+  public sendFilesInChatRoom(socket, files, userId, onlineUsersSocketArray): any {
 
-  //       console.log('1111111111')
-  //       let subFolderName = randomstring.generate({
-  //         length: 6,
-  //         charset: 'alphabetic'
-  //       });
+    try {
 
-  //       s3.fileUploadOnLocal('uploadChatRoomDoc', subFolderName, file, 'response'  , ['images'], function (err) {
-  //         if (err) {
-  //           console.log(err, '222222222')
+      chatModel.saveChatRoomFilesToS3(files, userId, function (error: boolean, code:any, data) {
 
-  //           return socket.emit("errorHandler", {
-  //             error: true,
-  //             data: null,
-  //             msg: responseCode["GEN0004"].msg,
-  //             code: responseCode["GEN0004"].code,
-  //           });
-  //         } else {
-  //           s3.resizeImage('uploadChatRoomDoc', subFolderName, 4, 3, function (err) {
-  //             console.log('3333333333333')
-  //             if (err) {
-  //               return ;
-  //             } else {
-  //               s3.uploadFilesS3('chat/images', 'uploadChatRoomDoc/resize', subFolderName, roomId, function (err, docName) {
-  //                 if (err) {
-  //                   return
-  //                 } else {
-  //                   console.log('4444444444444')
-  //                   let files = [];
-  //                   let responseData = [];
-  //                   docName.forEach(function (name, index) {
-  //                     files.push({
-  //                       "crId": roomId,
-  //                       //"file_name": request.files[index] && request.files[index].originalname ? request.files[index].originalname : '',
-  //                       "file_path": name,
-  //                       "status": 1,
-  //                     //  "default": (request.files[index].originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1) ? 1 : 0,
-  //                       "created_by": userId || 0,
-  //                     });
-  //                   });
-  //                   console.log(files,'filessssssss')
-  //                   chatModel.saveImageToRedis(files, userId roomId, function (error: boolean, data) {
+        if (!error) {
 
-  //                     if (!error) {
-  //                       data.forEach(element => {
+          files.recieverId != "" &&
+            onlineUsersSocketArray[files.recieverId] &&
+            onlineUsersSocketArray[files.recieverId].socket.join(
+              data.chatRoomId
+            );
+          socket.broadcast.to(data.chatRoomId).emit('success');
 
-  //                       });
-  //                       return //apiResponse.successResponseWithData(response, "PLANT0016", responseData);
-  //                   }
+          socket.emit('saveChatRoomFilesToS3Success', {
+            error: false,
+            data: data.data,
+            msg: responseCode["GEN0001"].msg,
+            code: responseCode["GEN0001"].code,
+          })
 
-  //                     return //apiResponse.unauthorizedResponse(response, "PLANT0002");
-  //                   })
-  //                 }
-  //               });
-  //             }
-  //           });
-  //         }
+          chatModel.saveChatFilesToRedis(userId, files, data.data, function (err, code, response) {
+            if (!err) {
+              socket.emit('saveChatFilesToRedisSuccess', {
+                error: false,
+                data: response,
+                msg: responseCode[code].msg,
+                code: responseCode[code].code,
+              })
+            }
+          })
 
-  //       })
+        }
+        else {
+          socket.emit("errorHandler", {
+            error: true,
+            data: null,
+            msg: responseCode["GEN0004"].msg,
+            code: responseCode["GEN0004"].code,
+          });
+        }
+      })
 
-  //   } catch (err) {
-  //     return
-  //   }
 
-  // }
+    } catch (err) {
+      return socket.emit("errorHandler", {
+        error: true,
+        data: null,
+        msg: responseCode["GEN0004"].msg,
+        code: responseCode["GEN0004"].code,
+      });
+    }
+
+  }
 }
 
 export default ChatController;
