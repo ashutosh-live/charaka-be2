@@ -410,7 +410,7 @@ class Chat {
       
       await s3.uploadImageToChat(files.chatRoomFiles, chatRoomId, function (err, data) {
         if(err) return callback(true, 'GEN0010', data);
-        return callback(false, 'GEN0013', data);
+        return callback(false, 'GEN0013', {data, chatRoomId});
       })
 
 

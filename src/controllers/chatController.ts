@@ -178,21 +178,29 @@ class ChatController {
   }
 
 
-  public sendFilesInChatRoom(socket, files, userId): any {
+  public sendFilesInChatRoom(socket, files, userId, onlineUsersSocketArray): any {
 
     try {
 
       chatModel.saveChatRoomFilesToS3(files, userId, function (error: boolean, code:any, data) {
 
         if (!error) {
+
+          files.recieverId != "" &&
+            onlineUsersSocketArray[files.recieverId] &&
+            onlineUsersSocketArray[files.recieverId].socket.join(
+              data.chatRoomId
+            );
+          socket.broadcast.to(data.chatRoomId).emit('success');
+
           socket.emit('saveChatRoomFilesToS3Success', {
             error: false,
-            data: data,
+            data: data.data,
             msg: responseCode["GEN0001"].msg,
             code: responseCode["GEN0001"].code,
           })
 
-          chatModel.saveChatFilesToRedis(userId, files, data, function (err, code, response) {
+          chatModel.saveChatFilesToRedis(userId, files, data.data, function (err, code, response) {
             if (!err) {
               socket.emit('saveChatFilesToRedisSuccess', {
                 error: false,
