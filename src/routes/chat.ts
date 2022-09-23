@@ -68,28 +68,10 @@ class Chat {
         );
       });
 
-      // socket.on('upload', function (files) {
-      //     console.log(files.files,'-----------')
-      //     chatController.sendFilesInChatRoom(socket, files.files, userId, files.roomId)
-      //     // io.socket.request({
-      //     //     method: 'get',
-      //     //     url: '/chatRoom/',
-      //     //     data: {
-      //     //         limit: files
-      //     //     },
-      //     //     headers: {
-      //     //         'x-csrf-token': 'ji4brixbiub3'
-      //     //     }
-      //     // }, function (resData, jwres) {
-      //     //     if (jwres.error) {
-      //     //         console.log(jwres.statusCode); // => e.g. 403
-      //     //         return;
-      //     //     }
+      socket.on('upload', function (files) {
+          chatController.sendFilesInChatRoom(socket, files, userId, onlineUsersSocketArray)
 
-      //     //     console.log(jwres.statusCode); // => e.g. 200
-
-      //     // });
-      // })
+      })
 
       socket.on("disconnect", function () {
         delete onlineUsersSocketArray[userId];

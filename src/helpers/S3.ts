@@ -12,7 +12,6 @@ gm.subClass({ imageMagick: true });
 class S3 {
 
     private bucket: string;
-   // public upload;
 
     constructor(){
         this.bucket= process.env.S3_BUCKET;
@@ -123,6 +122,7 @@ class S3 {
     public uploadFilesS3(folderPath, localFolderName, subFolderName, id, callback) {
 
         let mainThis = this;
+        
         let localFolderPath = './uploads/' + localFolderName + '/' + subFolderName + '/';
         try {
             if (fs.existsSync(localFolderPath)) {
@@ -132,7 +132,7 @@ class S3 {
 
                 async.forEachSeries(fs.readdirSync(localFolderPath), function (file, callback2) {
                     let key = (id) ? folderPath + "/" + id + "/" + file : folderPath + "/" + file;
-                    
+
                     const fileContent = fs.readFileSync(localFolderPath + file);
                     // Setting up S3 upload parameters
                     let params: any = {
@@ -293,13 +293,38 @@ class S3 {
         }
     }
 
-    // public uploadImageToChat(fileData, callback: Function) {
+    public async uploadImageToChat(fileData, chatRoomId, callback: Function) {
+        let mainThis = this;
 
-    //     this.upload.upload(fileData, function (err, data) {
-    //         if (err) return callback(true, 'cant upload', null)
-    //         return callback(false, 'uploaded', data)
-    //     })
-    // }
+        var s3 = new aws.S3();
+
+        let params = [];
+        
+        fileData.forEach((file) => {
+            params.push({
+                Bucket: mainThis.bucket,
+                Key: 'chats/rooms/' + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + file.name.replaceAll(' ', '') , // File name you want to save as in S3
+                Body: file.file
+            });
+        
+        }) 
+
+        let imageKey = [];
+        await Promise.all(params.map(
+            param => {
+                s3.putObject(param).promise()
+                imageKey.push(param.Key);   
+            }
+        ))
+
+        
+        if (imageKey.length > 0) {
+            return callback(false, imageKey)
+        } else {
+            return callback(true, null)
+        }
+
+    }
 
 }
 
