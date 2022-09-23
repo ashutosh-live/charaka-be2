@@ -53,7 +53,6 @@ class ChatController {
 
             chatModel.updateUnreadCount(messageData.chatRoomId, userId, function (err, code, data) {
               if (err) {
-                console.log('update errorrrr')
                 socket.emit("errorHandler", {
                   error: true,
                   data: null,
@@ -179,14 +178,14 @@ class ChatController {
   }
 
 
-  public sendFilesInChatRoom(socket, file, fileName, userId, chatRoomId): any {
+  public sendFilesInChatRoom(socket, files, userId): any {
 
     try {
 
-      chatModel.saveChatRoomImageToS3(file, fileName, chatRoomId, function (error: boolean, code:any, data) {
+      chatModel.saveChatRoomImageToS3(files, userId, function (error: boolean, code:any, data) {
 
         if (!error) {
-          chatModel.saveChatImageToRedis(userId, chatRoomId, data, fileName, function (err, code, response) {
+          chatModel.saveChatImageToRedis(userId, files, data, function (err, code, response) {
             if (!err) {
               socket.emit('sendFilesInChatRoomSuccess', {
                 error: false,

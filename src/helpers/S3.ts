@@ -293,22 +293,21 @@ class S3 {
         }
     }
 
-    public async uploadImageToChat(fileData, fileName, chatRoomId, callback: Function) {
+    public async uploadImageToChat(fileData, chatRoomId, callback: Function) {
         let mainThis = this;
 
         var s3 = new aws.S3();
 
         let params = [];
-
-        for (const [key, value] of Object.entries(fileData.files)) {
-
+        
+        fileData.forEach((file) => {
             params.push({
                 Bucket: mainThis.bucket,
-                Key: './uploads/' + 'uploadChatRoomDocs/' + chatRoomId + randomstring.generate({ length: 4, charset: 'alphabetic' }) + '/' + fileName[key], // File name you want to save as in S3
-                Body: value
+                Key: 'chats/rooms/' + chatRoomId + '/' + file.name.replaceAll(' ', '') , // File name you want to save as in S3
+                Body: file.file
             });
-        }
-
+        
+        }) 
 
         let imageKey = [];
         await Promise.all(params.map(
@@ -318,6 +317,7 @@ class S3 {
             }
         ))
 
+        
         if (imageKey.length > 0) {
             return callback(false, imageKey)
         } else {

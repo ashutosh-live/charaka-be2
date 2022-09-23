@@ -45,7 +45,7 @@ class Redis {
       file: file
     };
     index.add(chatBins, (err, result) => {
-       console.log("result", result);
+
       if (err) return callback(true, null);
       return callback(false, chatBins);
     });

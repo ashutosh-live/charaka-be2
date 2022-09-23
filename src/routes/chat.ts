@@ -67,8 +67,7 @@ class Chat {
       });
 
       socket.on('upload', function (files) {
-
-          chatController.sendFilesInChatRoom(socket, files, files.name, userId, files.chatRoomId)
+          chatController.sendFilesInChatRoom(socket, files, userId)
 
       })
 
