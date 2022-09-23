@@ -398,7 +398,7 @@ class Chat {
     }
   }
 
-  public async saveChatRoomImageToS3(files, userId, callback: Function): Promise<any> {
+  public async saveChatRoomFilesToS3(files, userId, callback: Function): Promise<any> {
     try {
       let chatRoomId = files.chatRoomId;
 
@@ -441,7 +441,7 @@ class Chat {
   }
 
   
-  public async saveChatImageToRedis(userId, files, data, callback: Function): Promise<any> {
+  public async saveChatFilesToRedis(userId, files, data, callback: Function): Promise<any> {
     try {
       let error = true;
 

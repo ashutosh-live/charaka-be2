@@ -182,12 +182,19 @@ class ChatController {
 
     try {
 
-      chatModel.saveChatRoomImageToS3(files, userId, function (error: boolean, code:any, data) {
+      chatModel.saveChatRoomFilesToS3(files, userId, function (error: boolean, code:any, data) {
 
         if (!error) {
-          chatModel.saveChatImageToRedis(userId, files, data, function (err, code, response) {
+          socket.emit('saveChatRoomFilesToS3Success', {
+            error: false,
+            data: data,
+            msg: responseCode["GEN0001"].msg,
+            code: responseCode["GEN0001"].code,
+          })
+
+          chatModel.saveChatFilesToRedis(userId, files, data, function (err, code, response) {
             if (!err) {
-              socket.emit('sendFilesInChatRoomSuccess', {
+              socket.emit('saveChatFilesToRedisSuccess', {
                 error: false,
                 data: response,
                 msg: responseCode[code].msg,
@@ -196,12 +203,6 @@ class ChatController {
             }
           })
 
-          socket.emit('saveChatRoomImageToS3Success', {
-            error: false,
-            data: data,
-            msg: responseCode["GEN0001"].msg,
-            code: responseCode["GEN0001"].code,
-          })
         }
         else {
           socket.emit("errorHandler", {
@@ -215,7 +216,12 @@ class ChatController {
 
 
     } catch (err) {
-      return
+      return socket.emit("errorHandler", {
+        error: true,
+        data: null,
+        msg: responseCode["GEN0004"].msg,
+        code: responseCode["GEN0004"].code,
+      });
     }
 
   }

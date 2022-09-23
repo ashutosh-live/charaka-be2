@@ -303,7 +303,7 @@ class S3 {
         fileData.forEach((file) => {
             params.push({
                 Bucket: mainThis.bucket,
-                Key: 'chats/rooms/' + chatRoomId + '/' + file.name.replaceAll(' ', '') , // File name you want to save as in S3
+                Key: 'chats/rooms/' + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + file.name.replaceAll(' ', '') , // File name you want to save as in S3
                 Body: file.file
             });
         
