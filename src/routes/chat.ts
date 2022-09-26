@@ -18,20 +18,26 @@ class Chat {
       authenticateJWTSocket(socket);
 
       let userId = socket.handshake.query.userId;
-      if (!onlineUsersSocketArray[userId]) {
-        onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
-        onlineUserArray.push(userId);
-      }
+      // if (!onlineUsersSocketArray[userId]) {
+      //   onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
+      //   onlineUserArray.push(userId);
+      // }
 
       if (socket.handshake.query.userId) {
-        chatController.getChatRoomList(socket, userId, onlineUserArray);
+        if (!onlineUsersSocketArray[userId]) {
+          onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
+          onlineUserArray.push(userId);
+          chatController.getChatRoomList(io, socket, userId, onlineUserArray);
+
+        }
+        //chatController.getChatRoomList(io, socket, userId, onlineUserArray);
 
         socket.emit("connected", { error: false, msg: "connected" });
       }
 
-      socket.on("getChatRoomList", function (data) {
-        chatController.getChatRoomList(socket, userId, onlineUserArray);
-      });
+      // socket.on("getChatRoomList", function (data) {
+      //   chatController.getChatRoomList(io, socket, userId, onlineUserArray);
+      // });
 
       socket.on("joinRoom", function (data) {
         var socketId =
@@ -76,6 +82,8 @@ class Chat {
 
         const index = onlineUserArray.indexOf(userId);
         if (index !== -1) return onlineUserArray.splice(index, 1)[0];
+
+        chatController.getChatRoomList(io, socket, userId, onlineUserArray);
 
         console.log("socket server disconnect");
       });
