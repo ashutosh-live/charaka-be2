@@ -881,6 +881,10 @@ const responseCode = {
         code: 'PRODUCT0044',
         msg: 'Replacement log tags list display successfully.'
     },
+    'PRODUCT0045': {
+        code: 'PRODUCT0045',
+        msg: 'Product replacement created successfully.'
+    },
 
 
 

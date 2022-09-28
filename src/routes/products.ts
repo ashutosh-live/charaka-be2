@@ -39,6 +39,8 @@ class Products {
         this.router.get("/:productId/replacement-details/:additivePlantReplacementId", this.productsController.getProductRelacementDetail());
         this.router.post('/:productId/save-comment', this.productsController.saveComment());
         this.router.get('/:productId/replacement-log-tags', this.productsController.getUniqueReplacementLogTags());
+        this.router.get('/:productId/create-replacement-group', this.productsController.createReplacementGroup());
+
         return this.router;
     }
 }

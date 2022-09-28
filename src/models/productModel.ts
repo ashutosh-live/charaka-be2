@@ -1,3 +1,5 @@
+import { replace } from 'lodash';
+import _ = require('lodash');
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import emailTemplate from "../helpers/template";
@@ -28,6 +30,8 @@ class productModel {
     private functionalities;
     private foodCategory;
     private comment;
+    private additiveReplacementGroup;
+    private replacementGroupDetails;
 
     constructor() {
         this.product = db.define("user_product", {
@@ -1153,7 +1157,66 @@ class productModel {
             timestamps: false
         });
 
+        this.replacementGroupDetails = db.define("replacement_group_details", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            plant_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            group_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            percentage: {
+                type: DataTypes.JSON,
+                allowNull: false
+            },
+            product_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
 
+        }, {
+            timestamps: false
+        });
+
+        this.additiveReplacementGroup = db.define("additive_replacement_groups", {
+
+            group_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            group_name: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            product_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+        }, {
+            timestamps: false
+        });
+
+
+        this.product.hasMany(this.additiveReplacementGroup, { foreignKey: 'product_id', as: 'additive_replacement_groups' });
+        this.additiveReplacementGroup.belongsTo(this.product, { foreignKey: 'id' });
+
+
+        this.additiveReplacementGroup.hasMany(this.replacementGroupDetails, { foreignKey: 'group_id', as: 'replacement_group_details' });
+        this.replacementGroupDetails.belongsTo(this.additiveReplacementGroup, { foreignKey: 'group_id' , as: 'additive_replacement_groups' });
+
+
+        this.plants.hasMany(this.replacementGroupDetails, { foreignKey: 'plant_id', source: 'id' ,  as: 'replacement_group_details'});
+        this.replacementGroupDetails.belongsTo(this.plants, { foreignKey: 'plant_id' , targetKey: 'id',  as: 'plant'});
+    
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
 
@@ -1582,9 +1645,67 @@ class productModel {
                 ],
                 order: [['product_photos', 'default_image', 'DESC'], ["product_additives", "id", "DESC"]]
             });
+
+            
+            let replacementGroupList = await this.replacementGroupDetails.findAll({
+                attributes: [                 
+                       'percentage',
+                       'group_id',
+                       [Sequelize.col("additive_replacement_groups.group_name"), "groupName"],
+                       [Sequelize.col("plant.name"), "name"]
+                   ],
+                   include: [
+                       {
+                           model: this.additiveReplacementGroup,
+                           as: 'additive_replacement_groups',
+                           attributes: [],
+                           required: false,
+                       },
+                       {
+                        model: this.plants,
+                        as: 'plant',
+                        attributes: [],
+                        required: false,
+                    },
+   
+                   ],
+                   where: {
+                       product_id: productId,
+                   }
+               })
+
+            replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList))
+
+            replacementGroupList = _.groupBy(replacementGroupList, 'group_id')
+
+            let replacementGroupListOutput = [];
+
+            for (let [key, value] of Object.keys(replacementGroupList)) {
+        
+                let replacementData: { [k: string]: any } = {};
+
+                let replacement = ''
+                let groupName;
+                let groupId;
+                replacementGroupList[key].forEach(data => {
+                    groupName = data.groupName;
+                    groupId = data.group_id;
+                    replacement += (`${data.name}` +  ` ${data.percentage}`+'%' + ', ')
+
+                })
+                replacementData.groupName = groupName;
+                replacementData.groupId = groupId;
+                replacementData.replacement = replacement;
+                
+                replacementGroupListOutput.push(replacementData)
+            }
+
+            
             check = !productData;
             productData = JSON.parse(JSON.stringify(productData));
             productData['replacementData'] = replacementData;
+            productData['replacementGroupList'] = replacementGroupListOutput;
+
             return callback(check, productData, !check ? "PRODUCT0020" : "PRODUCT0007");
         } catch (error) {
             return callback(true, null, "GEN0004")
@@ -2830,5 +2951,37 @@ class productModel {
             return callback(true, null, "GEN0004");
         }
     }
+
+
+
+    public async createReplacementGroup(data, callback: Function): Promise<any> {
+        try {
+            let error = true;
+
+            let additiveReplacementGroup = this.additiveReplacementGroup.create({
+                product_id: data.productId,
+                group_name: data.groupName
+            })
+
+            data.replacement.forEach(async (replacement) => {
+                await this.replacementGroupDetails.create({
+                    group_id: additiveReplacementGroup.group_id,
+                    plant_id: Object.keys(replacement),
+                    percentage: Object.values(replacement)
+                });
+            })
+
+            if (additiveReplacementGroup.length > 0) {
+                error = false;
+                return callback(error, 'PRODUCT0045', null);
+            }
+
+            return callback(error, 'GEN0004', null);
+        } catch (error) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+
 }
 export default new productModel();

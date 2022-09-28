@@ -1946,6 +1946,36 @@ class ProductsController {
     }
 
 
+        public createReplacementGroup(): any {
+            return [
+                authenticateJWT,
+                this.productsValidation.addProductReplacementToListValidation(),
+                async (request: Request, response: Response) => {
+                    try {
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            const productId = +request.params.productId;
+                            productModel.createReplacementGroup(productId, function (error: boolean, code: string, data: any) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }
+    
+                    } catch (err) {
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
+    
+
+
 }
 
 
