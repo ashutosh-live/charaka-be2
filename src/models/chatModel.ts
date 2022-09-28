@@ -324,22 +324,51 @@ class Chat {
   public async sendMessageToChatRoom(socket, data, userId, callback: Function ): Promise<any> {
     try {
       let error = true;
+      let fileDataArray = [];
 
       let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
       data.createdBy = data.createdBy ? data.createdBy : userId;
+      if(data && data.message == undefined)  data.message = '';
 
-     await this.createOrValidateChatRoom(data.chatRoomId, userId, data.recieverId, function (err, code, res) {
+
+      await this.createOrValidateChatRoom(data.chatRoomId, userId, data.recieverId, function (err, code, res) {
         if (!err) {
           data.chatRoomId = res;
-        } else{
+        } else {
           callback(true, 'CHAT0008', null)
         }
       })
+
+      if (data && data.chatRoomFiles && data.chatRoomFiles.length > 0) {
+
+        let s3Data: any;
+
+
+        await this.saveChatRoomFilesToS3(data, userId, function (err, code, data) {
+
+          if (err) return callback(true, code, null);
+
+          s3Data = data;
+        })
       
+          data.chatRoomFiles.forEach((file, index) => {
+            let fileData: { [k: string]: any } = {
+              fileExtention: file.type.split('/').pop(),
+              originalName: file.name,
+              fileType: file.type.split('/')[0],
+              fileName: s3Data.data[index],
+              fileSize: file.size
+            }
+    
+            fileDataArray.push(fileData)
+          })   
+        
+      }
+
       await this.chatRoomUsers.update({ unreadCount: Sequelize.literal("unreadCount + 1") },
         {
           where: {
-            [Op.and]: {                                                                    //Updating unread count for reciever
+            [Op.and]: {                                                //Updating unread count for reciever
               chatRoomId: data.chatRoomId,
               userId: userId
             },
@@ -349,7 +378,7 @@ class Chat {
 
       await this.chatRooms.update({
         lastUsedDate: lastUsedDate,
-        latestMessage: data.message,
+        latestMessage: data.message ? data.message : fileDataArray[fileDataArray.length - 1].fileType
       },
         {
           where: {
@@ -358,12 +387,9 @@ class Chat {
         }
       );
 
-      await this.redis.saveDataInCache(
-        userId,
-        data.message,
-        data.chatRoomId,
-        null,
-        function (err, result) {
+
+
+      await this.redis.saveDataInCache(userId, data.message, data.chatRoomId, JSON.stringify(fileDataArray), function (err, result) {
           if (err) return callback(error, "CHAT0002", null);
 
           return callback(false, "CHAT0003", result);
@@ -374,6 +400,7 @@ class Chat {
       return callback(true, "GEN0004", null);
     }
   }
+
 
   public async searchUserToChat(searchKey, callback: Function): Promise<any> {
     try {
@@ -402,12 +429,7 @@ class Chat {
     try {
       let chatRoomId = files.chatRoomId;
 
-      this.createOrValidateChatRoom(chatRoomId, userId, files.recieverId, function (err, code, data) {
-        if (!err) {
-          chatRoomId = data.chatRoomId;
-        }
-      })
-      
+
       await s3.uploadImageToChat(files.chatRoomFiles, chatRoomId, function (err, data) {
         if(err) return callback(true, 'GEN0010', data);
         return callback(false, 'GEN0013', {data, chatRoomId});
@@ -484,7 +506,6 @@ class Chat {
 
       let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
 
-      console.log(chatRoomId,'chatRoomId')
       if (chatRoomId) {
         let chatRoom = await this.chatRooms.findOne({
           where: {
