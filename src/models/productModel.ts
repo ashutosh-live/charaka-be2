@@ -1651,6 +1651,7 @@ class productModel {
                 attributes: [                 
                        'percentage',
                        'group_id',
+                       ['plant_id', 'plantId'],
                        [Sequelize.col("additive_replacement_groups.group_name"), "groupName"],
                        [Sequelize.col("plant.name"), "name"]
                    ],
@@ -1683,20 +1684,31 @@ class productModel {
             for (let [key, value] of Object.keys(replacementGroupList)) {
         
                 let replacementData: { [k: string]: any } = {};
+                let replacementAllData: { [k: string]: any } = {};
 
                 let replacement = ''
                 let groupName;
                 let groupId;
+  
                 replacementGroupList[key].forEach(data => {
                     groupName = data.groupName;
                     groupId = data.group_id;
+
+                    replacementAllData.plantId = data.plantId;
+                    replacementAllData.plantName = data.name;
+                    replacementAllData.percentage = data.percentage;
+                    replacementAllData.groupName = data.groupName;
+                    replacementAllData.group_id = data.group_id;
+
                     replacement += (`${data.name}` +  ` ${data.percentage}`+'%' + ', ')
 
                 })
+
                 replacementData.groupName = groupName;
                 replacementData.groupId = groupId;
                 replacementData.replacement = replacement;
-                
+                replacementData.replacementAllData = replacementAllData;
+
                 replacementGroupListOutput.push(replacementData)
             }
 
@@ -2954,19 +2966,19 @@ class productModel {
 
 
 
-    public async createReplacementGroup(data, callback: Function): Promise<any> {
+    public async createReplacementGroup(productId, data, callback: Function): Promise<any> {
         try {
             let error = true;
 
             let additiveReplacementGroup = this.additiveReplacementGroup.create({
-                product_id: data.productId,
+                product_id: productId,
                 group_name: data.groupName
             })
 
             data.replacement.forEach(async (replacement) => {
                 await this.replacementGroupDetails.create({
                     group_id: additiveReplacementGroup.group_id,
-                    plant_id: Object.keys(replacement),
+                    plant_id: Object.keys(replacement).map(id => parseInt(id)),
                     percentage: Object.values(replacement)
                 });
             })

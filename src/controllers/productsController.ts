@@ -1946,6 +1946,31 @@ class ProductsController {
     }
 
 
+        /**
+    * @swagger
+    * /products/{productId}/create-replacement-group:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Create new replacement group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product replacement created successfully..
+    */
+
+    
         public createReplacementGroup(): any {
             return [
                 authenticateJWT,
@@ -1958,7 +1983,8 @@ class ProductsController {
                             return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                         } else {
                             const productId = +request.params.productId;
-                            productModel.createReplacementGroup(productId, function (error: boolean, code: string, data: any) {
+                            let data = request.body.data
+                            productModel.createReplacementGroup(productId, data, function (error: boolean, code: string, data: any) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
