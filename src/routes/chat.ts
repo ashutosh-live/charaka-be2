@@ -28,7 +28,6 @@ class Chat {
           onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
           onlineUserArray.push(userId);
           chatController.getChatRoomList(io, socket, userId, onlineUserArray);
-
         }
         //chatController.getChatRoomList(io, socket, userId, onlineUserArray);
 
@@ -40,10 +39,7 @@ class Chat {
       });
 
       socket.on("joinRoom", function (data) {
-        var socketId =
-          onlineUsersSocketArray[userId] &&
-          onlineUsersSocketArray[userId].socket;
-        socketId.join(data.chatRoomId);
+        data.chatRoomId && socket.join(data.chatRoomId);
       });
 
       socket.on("sendMessageToChatRoom", function (data) {
@@ -73,10 +69,14 @@ class Chat {
         );
       });
 
-      socket.on('upload', function (files) {
-          chatController.sendFilesInChatRoom(socket, files, userId, onlineUsersSocketArray)
-
-      })
+      socket.on("upload", function (files) {
+        chatController.sendFilesInChatRoom(
+          socket,
+          files,
+          userId,
+          onlineUsersSocketArray
+        );
+      });
 
       socket.on("disconnect", function () {
         delete onlineUsersSocketArray[userId];
