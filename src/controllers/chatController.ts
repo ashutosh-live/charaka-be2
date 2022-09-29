@@ -107,7 +107,7 @@ class ChatController {
               onlineUsersSocketArray[messageData.recieverId].socket.join(
                 data.chatRoomId
               );
-            socket.broadcast.to(data.chatRoomId).emit("sendMessageToChatRoomSuccess", {
+            socket.emit("sendMessageToChatRoomSuccess", {
               error: false,
               data: data,
               msg: responseCode[code].msg,

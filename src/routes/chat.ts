@@ -35,9 +35,9 @@ class Chat {
         socket.emit("connected", { error: false, msg: "connected" });
       }
 
-      // socket.on("getChatRoomList", function (data) {
-      //   chatController.getChatRoomList(io, socket, userId, onlineUserArray);
-      // });
+      socket.on("getChatRoomList", function (data) {
+        chatController.getChatRoomList(io, socket, userId, onlineUserArray);
+      });
 
       socket.on("joinRoom", function (data) {
         var socketId =
