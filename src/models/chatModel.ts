@@ -324,8 +324,7 @@ class Chat {
   public async sendMessageToChatRoom(socket, data, userId, callback: Function ): Promise<any> {
     try {
       let error = true;
-      let fileDataArrayOutput :  { [k: string]: any } ;
-      let fileDataArray = [];
+      let fileDataArrayOutput :  { [k: string]: any }  = {};
 
       let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
       data.createdBy = data.createdBy ? data.createdBy : userId;
@@ -372,12 +371,9 @@ class Chat {
             }
           })
 
-        fileDataArrayOutput = {
-          images: images,
-          files: files
-        }
-
-
+        fileDataArrayOutput.images = images;
+        fileDataArrayOutput.files = files;
+    
       }
 
       await this.chatRoomUsers.update({ unreadCount: Sequelize.literal("unreadCount + 1") },
