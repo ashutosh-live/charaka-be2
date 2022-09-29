@@ -350,17 +350,23 @@ class Chat {
 
           s3Data = data;
         })
-      
+
+          let count = 0
           data.chatRoomFiles.forEach((file, index) => {
             let fileData: { [k: string]: any } = {
               fileExtention: file.type.split('/').pop(),
               originalName: file.name,
-              fileType: file.type.split('/')[0],
+              fileType: file.type.split('/')[0].toLowerCase(),
               fileName: s3Data.data[index],
               fileSize: file.size
             }
-    
-            fileDataArray.push(fileData)
+
+            if (fileData.fileExtention == 'jpeg' || fileData.fileExtention == 'png' || fileData.fileExtention == 'jpg' || fileData.fileExtention == 'gif') {
+              fileDataArray.splice(count, 0, fileData)
+              count = count + 1
+            } else {
+              fileDataArray.push(fileData)
+            }
           })   
         
       }
