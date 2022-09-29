@@ -324,6 +324,7 @@ class Chat {
   public async sendMessageToChatRoom(socket, data, userId, callback: Function ): Promise<any> {
     try {
       let error = true;
+      let fileDataArrayOutput :  { [k: string]: any } ;
       let fileDataArray = [];
 
       let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
@@ -339,6 +340,7 @@ class Chat {
         }
       })
 
+
       if (data && data.chatRoomFiles && data.chatRoomFiles.length > 0) {
 
         let s3Data: any;
@@ -351,7 +353,8 @@ class Chat {
           s3Data = data;
         })
 
-          let count = 0
+        let images = [];
+        let files = [];
           data.chatRoomFiles.forEach((file, index) => {
             let fileData: { [k: string]: any } = {
               fileExtention: file.type.split('/').pop(),
@@ -362,13 +365,19 @@ class Chat {
             }
 
             if (fileData.fileExtention == 'jpeg' || fileData.fileExtention == 'png' || fileData.fileExtention == 'jpg' || fileData.fileExtention == 'gif') {
-              fileDataArray.splice(count, 0, fileData)
-              count = count + 1
+
+              images.push(fileData)
             } else {
-              fileDataArray.push(fileData)
+              files.push(fileData)
             }
-          })   
-        
+          })
+
+        fileDataArrayOutput = {
+          images: images,
+          files: files
+        }
+
+
       }
 
       await this.chatRoomUsers.update({ unreadCount: Sequelize.literal("unreadCount + 1") },
@@ -384,7 +393,7 @@ class Chat {
 
       await this.chatRooms.update({
         lastUsedDate: lastUsedDate,
-        latestMessage: data.message ? data.message : fileDataArray[fileDataArray.length - 1].fileType
+        latestMessage: data.message
       },
         {
           where: {
@@ -394,10 +403,8 @@ class Chat {
       );
 
 
-
-      await this.redis.saveDataInCache(userId, data.message, data.chatRoomId, JSON.stringify(fileDataArray), function (err, result) {
+      await this.redis.saveDataInCache(userId, data.message, data.chatRoomId, JSON.stringify(fileDataArrayOutput), function (err, result) {
           if (err) return callback(error, "CHAT0002", null);
-
           return callback(false, "CHAT0003", result);
         }
       );
