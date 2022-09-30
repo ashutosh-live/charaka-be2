@@ -11,6 +11,8 @@ let onlineUserArray = [];
 class Chat {
   constructor() {}
 
+  
+
   public connection(io): any {
     io.on("connection", (socket) => {
       let chatController = new ChatController();
@@ -34,16 +36,16 @@ class Chat {
 
       socket.on("getChatRoomList", function (data) {
         console.log('userId', userId)
-        chatController.getChatRoomList(io, socket, userId, onlineUserArray);
+        chatController.getChatRoomList(socket, userId, onlineUserArray);
       });
 
-      socket.on(" getOnlineUsersLatestChat", function (data) {
-        chatController.getOnlineUsersLatestChat(
-          socket,
-          userId,
-          onlineUserArray
-        );
-      });
+      // socket.on("getOnlineUsersLatestChat", function (data) {
+      //   chatController.getOnlineUsersLatestChat(
+      //     socket,
+      //     userId,
+      //     onlineUserArray
+      //   );
+      // });
 
       socket.on("joinRoom", function (data) {
         data.chatRoomId && socket.join(data.chatRoomId);
@@ -91,9 +93,6 @@ class Chat {
 
         const index = onlineUserArray.indexOf(userId);
         if (index !== -1) return onlineUserArray.splice(index, 1)[0];
-
-        chatController.getChatRoomList(io, socket, userId, onlineUserArray);
-
         console.log("socket server disconnect");
       });
     });
