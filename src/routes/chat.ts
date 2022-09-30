@@ -23,7 +23,7 @@ class Chat {
       //   onlineUserArray.push(userId);
       // }
 
-      if (socket.handshake.query.userId) {
+      if (userId) {
         if (!onlineUsersSocketArray[userId]) {
           onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
           onlineUserArray.push(userId);

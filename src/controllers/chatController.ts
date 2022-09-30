@@ -123,24 +123,6 @@ class ChatController {
           }
         }
       );
-      chatModel.getChatRoomList(userId, function (error: boolean, code: any, data: any) {
-        if (!error) {
-          socket.emit("getChatRoomList", {
-            error: false,
-            data: data,
-            msg: responseCode[code].msg,
-            code: responseCode[code].code,
-            onlineUsers: onlineUserArray,
-          });
-        } else {
-          socket.emit("errorHandler", {
-            error: true,
-            data: null,
-            msg: responseCode["GEN0004"].msg,
-            code: responseCode["GEN0004"].code,
-          });
-        }
-      })
     } catch (error) {
       //throw error in json response with status 500.
       socket.emit("errorHandler", {
