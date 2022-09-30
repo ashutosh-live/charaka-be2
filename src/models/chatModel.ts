@@ -276,26 +276,27 @@ class Chat {
 
       userList = JSON.parse(JSON.stringify(userList));
 
-      let chatRoomList = [];
+      let chatRoomList: { [k: number]: any } = {};
 
       if (Object.keys(chatRoomUsers).length) {
-        chatRoomUsers.forEach((data) => {
+        chatRoomUsers.forEach((data:any) => { 
           //data["lastUsedDate"] = moment(data["lastUsedDate"]).format("DD/MM/YYYY HH:mm:ss");
-          chatRoomList.push(data);
+          chatRoomList[data.userId]= data;
         });
       }
 
       if (Object.keys(userList).length) {
         userList.forEach((data) => {
-          let userIndex = chatRoomList.findIndex(
-            (item) => item.userId === data.userId
-          );
-          if (userIndex > -1) {
-            chatRoomList[userIndex].firstName = data.firstName;
-            chatRoomList[userIndex].lastName = data.lastName;
-            chatRoomList[userIndex].profilePic = data.profilePics;
+          // let userIndex = chatRoomList.findIndex(
+          //   (item) => item.userId === data.userId
+          // );
+          if (chatRoomList[data.userId]) {
+            chatRoomList[data.userId].firstName = data.firstName;
+            chatRoomList[data.userId].lastName = data.lastName;
+            chatRoomList[data.userId].profilePic = data.profilePics;
           } else {
-            chatRoomList.push(data);
+            
+            chatRoomList[data.userId]= data;
           }
         });
       }

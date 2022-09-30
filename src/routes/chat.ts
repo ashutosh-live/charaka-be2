@@ -31,10 +31,15 @@ class Chat {
         }
         //chatController.getChatRoomList(io, socket, userId, onlineUserArray);
 
+
         socket.emit("connected", { error: false, msg: "connected" });
       }
 
-      socket.on("getChatRoomList", function (data) {
+      socket.on("onlineUsersList", function (data) {
+        chatController.onlineUsersList(io, socket, onlineUserArray);
+      });
+
+      socket.on(" getChatRoomList", function (data) {
         chatController.getChatRoomList(io, socket, userId, onlineUserArray);
       });
 

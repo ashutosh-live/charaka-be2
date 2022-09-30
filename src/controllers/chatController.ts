@@ -14,7 +14,7 @@ class ChatController {
       // Extract the validation errors from a request.
       chatModel.getChatRoomList(userId, function (error: boolean, code: any, data: any) {
         if (!error) {
-          socket.emit("getChatRoomList", {
+          socket.broadcast("getChatRoomList", {
             error: false,
             data: data,
             msg: responseCode[code].msg,
@@ -231,6 +231,40 @@ class ChatController {
     }
 
   }
+
+
+  public onlineUsersList(io, socket, onlineUsers) {
+    try {
+      // Extract the validation errors from a request.
+        
+          socket.broadcast("onlineUsersList", {
+            error: false,
+            data: onlineUsers,
+            msg: responseCode['CHAT0011'].msg,
+            code: responseCode['CHAT0011'].code,
+            onlineUsers: onlineUsers,
+          });
+        //  else {
+        //     socket.emit("errorHandler", {
+        //       error: true,
+        //       data: null,
+        //       msg: responseCode["GEN0004"].msg,
+        //       code: responseCode["GEN0004"].code,
+        //     });
+        //   }
+        
+    
+    } catch (error) {
+      //throw error in json response with status 500.
+      socket.emit("errorHandler", {
+        error: true,
+        data: null,
+        msg: responseCode["GEN0004"].msg,
+        code: responseCode["GEN0004"].code,
+      });
+    }
+  }
+
 }
 
 export default ChatController;
