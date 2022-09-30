@@ -20,8 +20,7 @@ class Redis {
 
   public async saveDataInCache(
     userId,
-    message,
-    chatRoomId,
+    data,
     file,
     callback
   ): Promise<any> {
@@ -37,13 +36,15 @@ class Redis {
 
     let chatBins = {
       chat_pk: k,
-      chatRoomId: chatRoomId,
+      chatRoomId: data.chatRoomId,
       userId: userId,
-      message: message,
+      recieverId: data.recieverId,
+      message: data.message,
       createdAt: Date.now(),
       readStatus: 0,
       file: file
     };
+    console.log(chatBins);
     index.add(chatBins, (err, result) => {
       console.log(result);
       if (err) return callback(true, null);

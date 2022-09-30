@@ -276,30 +276,54 @@ class Chat {
 
       userList = JSON.parse(JSON.stringify(userList));
 
-      let chatRoomList: { [k: number]: any } = {};
+      let chatRoomList = [];
 
       if (Object.keys(chatRoomUsers).length) {
-        chatRoomUsers.forEach((data:any) => { 
+        chatRoomUsers.forEach((data) => {
           //data["lastUsedDate"] = moment(data["lastUsedDate"]).format("DD/MM/YYYY HH:mm:ss");
-          chatRoomList[data.userId]= data;
+          chatRoomList.push(data);
         });
       }
 
       if (Object.keys(userList).length) {
         userList.forEach((data) => {
-          // let userIndex = chatRoomList.findIndex(
-          //   (item) => item.userId === data.userId
-          // );
-          if (chatRoomList[data.userId]) {
-            chatRoomList[data.userId].firstName = data.firstName;
-            chatRoomList[data.userId].lastName = data.lastName;
-            chatRoomList[data.userId].profilePic = data.profilePics;
+          let userIndex = chatRoomList.findIndex(
+            (item) => item.userId === data.userId
+          );
+          if (userIndex > -1) {
+            chatRoomList[userIndex].firstName = data.firstName;
+            chatRoomList[userIndex].lastName = data.lastName;
+            chatRoomList[userIndex].profilePic = data.profilePics;
           } else {
-            
-            chatRoomList[data.userId]= data;
+            chatRoomList.push(data);
           }
         });
       }
+
+      return callback(false, "CHAT0006", chatRoomList);
+    } catch (error) {
+      console.log(error);
+      return callback(true, "GEN0004", null);
+    }
+  }
+
+  public async getOnlineUsersLatestChat(onlineUsers, callback: Function): Promise<any> {
+    try {
+      let [chatRoomUsers, metaData] = await db.query(
+        "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, DATE_FORMAT(lastUsedDate,'%c/%e/%Y %h:%i %p'), NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId IN ( " +
+        onlineUsers +
+          ") order by chatRooms.lastUsedDate desc"
+      );
+      chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
+
+      let chatRoomList = [];
+
+      if (Object.keys(chatRoomUsers).length) {
+        chatRoomUsers.forEach((data) => {
+          chatRoomList.push(data);
+        });
+      }
+
 
       return callback(false, "CHAT0006", chatRoomList);
     } catch (error) {
@@ -400,7 +424,7 @@ class Chat {
       );
 
 
-      await this.redis.saveDataInCache(userId, data.message, data.chatRoomId, JSON.stringify(fileDataArrayOutput), function (err, result) {
+      await this.redis.saveDataInCache(userId, data, JSON.stringify(fileDataArrayOutput), function (err, result) {
           if (err) return callback(error, "CHAT0002", null);
           return callback(false, "CHAT0003", result);
         }

@@ -18,42 +18,45 @@ class Chat {
       authenticateJWTSocket(socket);
 
       let userId = socket.handshake.query.userId;
-      // if (!onlineUsersSocketArray[userId]) {
-      //   onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
-      //   onlineUserArray.push(userId);
-      // }
 
       if (userId) {
         if (!onlineUsersSocketArray[userId]) {
           onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
           onlineUserArray.push(userId);
-          chatController.getChatRoomList(io, socket, userId, onlineUserArray);
         }
-        //chatController.getChatRoomList(io, socket, userId, onlineUserArray);
-
-
         socket.emit("connected", { error: false, msg: "connected" });
       }
 
-      socket.on("onlineUsersList", function (data) {
-        chatController.onlineUsersList(io, socket, onlineUserArray);
+      socket.emit("onlineUsersList", {
+        error: false,
+        data: onlineUserArray,
       });
 
-      socket.on(" getChatRoomList", function (data) {
+      socket.on("getChatRoomList", function (data) {
+        console.log('userId', userId)
         chatController.getChatRoomList(io, socket, userId, onlineUserArray);
+      });
+
+      socket.on(" getOnlineUsersLatestChat", function (data) {
+        chatController.getOnlineUsersLatestChat(
+          socket,
+          userId,
+          onlineUserArray
+        );
       });
 
       socket.on("joinRoom", function (data) {
         data.chatRoomId && socket.join(data.chatRoomId);
+        console.log('I have joined')
       });
 
       socket.on("sendMessageToChatRoom", function (data) {
         chatController.sendMessageToChatRoom(
+          io,
           socket,
           data,
           userId,
-          onlineUsersSocketArray,
-          onlineUserArray
+          onlineUsersSocketArray
         );
       });
 
