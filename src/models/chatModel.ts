@@ -414,7 +414,7 @@ class Chat {
 
       await this.chatRooms.update({
         lastUsedDate: lastUsedDate,
-        latestMessage: data.message
+        latestMessage: data.message ? data.message : fileDataArrayOutput.images[fileDataArrayOutput.images.length -1] ? fileDataArrayOutput.images[fileDataArrayOutput.images.length -1].originalName : fileDataArrayOutput.files[fileDataArrayOutput.files.length -1] && fileDataArrayOutput.files[fileDataArrayOutput.files.length -1].originalName
       },
         {
           where: {
