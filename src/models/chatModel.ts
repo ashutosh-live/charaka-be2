@@ -269,7 +269,7 @@ class Chat {
           }
         });
       }
-
+      console.log(chatRoomList);
       return callback(false, "CHAT0006", chatRoomList);
     } catch (error) {
       console.log(error);
