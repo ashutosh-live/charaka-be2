@@ -20,8 +20,6 @@ class Chat {
 
       let userId = socket.handshake.query.userId;
 
-     
-
       if (userId) {
         if (!onlineUsersSocketArray[userId]) {
           onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
@@ -40,10 +38,14 @@ class Chat {
         error: false,
         data: onlineUserArray,
       });
-      //---------------------------------------------------------------------------------------------------------
+
+      socket.on("updateUnreadCount", function (data) {
+        console.log('test');
+        chatController.updateUnreadCount(socket, data);
+      });
 
       socket.on("getChatRoomList", function (data) {
-        chatController.getChatRoomList(io, socket, userId, allDbUsers);
+        chatController.getChatRoomList(socket, userId, allDbUsers);
       });
 
       socket.on("joinRoom", function (data) {

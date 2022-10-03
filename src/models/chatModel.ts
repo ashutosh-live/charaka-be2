@@ -255,7 +255,7 @@ class Chat {
         });
       }
 
-      if (Object.keys(userList).length) {
+      if (userList && Object.keys(userList).length) {
         userList.forEach((data) => {
           let userIndex = chatRoomList.findIndex(
             (item) => item.userId === data.userId
@@ -269,7 +269,7 @@ class Chat {
           }
         });
       }
-      console.log(chatRoomList);
+      //console.log(chatRoomList);
       return callback(false, "CHAT0006", chatRoomList);
     } catch (error) {
       console.log(error);

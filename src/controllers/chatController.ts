@@ -7,9 +7,9 @@ import * as randomstring from "randomstring";
 import s3 from "../helpers/S3";
 
 class ChatController {
-  constructor() { }
+  constructor() {}
 
-  public getChatRoomList(io, socket, userId, allDbUsers) {
+  public getChatRoomList(socket, userId, allDbUsers) {
     try {
       console.log("I am conttoller");
       // Extract the validation errors from a request.
@@ -18,7 +18,7 @@ class ChatController {
         allDbUsers,
         function (error: boolean, code: any, data: any) {
           if (!error) {
-            io.sockets.emit("getChatRoomList", {
+            socket.emit("getChatRoomList", {
               error: false,
               data: data,
               msg: responseCode[code].msg,
@@ -78,6 +78,25 @@ class ChatController {
         code: responseCode["GEN0004"].code,
       });
     }
+  }
+
+  public updateUnreadCount(socket, data) {
+    let chatRoomId = data.chatRoomId;
+    let userId = data.userId;
+
+    chatModel.updateUnreadCount(chatRoomId, userId, function (err, code, data) {
+      if (err) {
+        socket.emit("errorHandler", {
+          error: true,
+          data: null,
+        });
+      } else {
+        socket.emit("updateUnreadCount", {
+          error: false,
+          data: data,
+        });
+      }
+    });
   }
 
   public getMessageByChatRoomId(socket, messageData, userId) {
@@ -151,16 +170,16 @@ class ChatController {
               onlineUsersSocketArray[messageData.recieverId].socket.join(
                 data.chatRoomId
               );
-              console.log(onlineUsersSocketArray[messageData.recieverId]);
+            console.log(onlineUsersSocketArray[messageData.recieverId]);
             const rooms = io.of("/").adapter.rooms;
-            console.log('Room Id ---> ', data.chatRoomId)
+            console.log("Room Id ---> ", data.chatRoomId);
             console.log(rooms);
-              // socket.to(data.chatRoomId).emit({
-              //   error: false,
-              //   data: data,
-              //   msg: responseCode[code].msg,
-              //   code: responseCode[code].code,
-              // });
+            // socket.to(data.chatRoomId).emit({
+            //   error: false,
+            //   data: data,
+            //   msg: responseCode[code].msg,
+            //   code: responseCode[code].code,
+            // });
             socket.to(data.chatRoomId).emit("sendMessageToChatRoom", {
               error: false,
               data: data,
@@ -327,17 +346,14 @@ class ChatController {
     }
   }
 
-
   public async allDbUsers(callback: Function): Promise<any> {
     try {
-
       chatModel.allDbUsers(function (err, code, data) {
-        if (!err) return callback(false, code, data)
-        return callback(true, code, null)
-      })
-
+        if (!err) return callback(false, code, data);
+        return callback(true, code, null);
+      });
     } catch (error) {
-      callback(true, 'GEN0004', null)
+      callback(true, "GEN0004", null);
     }
   }
 }
