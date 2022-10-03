@@ -84,7 +84,7 @@ class ChatController {
     let chatRoomId = data.chatRoomId;
     let userId = data.userId;
 
-    chatModel.updateUnreadCount(chatRoomId, userId, function (err, code, data) {
+    chatModel.updateUnreadCount(chatRoomId, function (err, code, data) {
       if (err) {
         socket.emit("errorHandler", {
           error: true,
@@ -106,24 +106,26 @@ class ChatController {
         messageData.chatRoomId,
         function (error: boolean, code: any, data: any) {
           if (!error) {
-            chatModel.updateUnreadCount(
-              messageData.chatRoomId,
-              userId,
-              function (err, code, data) {
-                if (err) {
-                  socket.emit("errorHandler", {
-                    error: true,
-                    data: null,
-                    msg: responseCode[code].msg,
-                    code: responseCode[code].code,
-                  });
-                }
-              }
-            );
-
+            console.log("I am in getMessageByChatRoomId");
+            // chatModel.updateUnreadCount(
+            //   messageData.chatRoomId,
+            //   userId,
+            //   function (err, code, data) {
+            //     if (err) {
+            //       socket.emit("errorHandler", {
+            //         error: true,
+            //         data: null,
+            //         msg: responseCode[code].msg,
+            //         code: responseCode[code].code,
+            //       });
+            //     }
+            //   }
+            // );
+            console.log(messageData);
             socket.emit("getMessageByChatRoomIdSuccess", {
               error: false,
               data: data,
+              messageData: messageData,
               msg: responseCode[code].msg,
               code: responseCode[code].code,
             });
