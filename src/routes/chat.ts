@@ -19,28 +19,37 @@ class Chat {
 
       let userId = socket.handshake.query.userId;
 
+      let allDbUsers: any;
+      
       if (userId) {
         if (!onlineUsersSocketArray[userId]) {
           onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
           onlineUserArray.push(userId);
-          io.sockets.on("getChatRoomListOneTime", function (data) {
-            console.log("userId", userId);
-            chatController.getChatRoomList(io, socket, userId, onlineUserArray);
+          // io.sockets.on("getChatRoomListOneTime", function (data) {
+
+          chatController.allDbUsers(function (error, code, data) {
+            if (!error) allDbUsers = data;
           });
+         // });
         }
+
         socket.emit("connected", { error: false, msg: "connected" });
       }
+
 
       io.sockets.emit("onlineUsersList", {
         error: false,
         data: onlineUserArray,
       });
 
+      //---------------------------------------------------------------------------------------------------------
+
       socket.on("getChatRoomList", function (data) {
-        console.log("userId", userId);
-        chatController.getChatRoomList(io, socket, userId, onlineUserArray);
+        console.log("allDbUsers", allDbUsers);
+        chatController.getChatRoomList(io, socket, userId, allDbUsers);
       });
 
+      
       // io.sockets.emit("getOnlineUsersLatestChat", function (data) {
       //   chatController.getOnlineUsersLatestChat(
       //     socket,

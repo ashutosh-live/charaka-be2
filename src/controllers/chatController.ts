@@ -7,14 +7,15 @@ import * as randomstring from "randomstring";
 import s3 from "../helpers/S3";
 
 class ChatController {
-  constructor() {}
+  constructor() { }
 
-  public getChatRoomList(io, socket, userId, onlineUsers) {
+  public getChatRoomList(io, socket, userId, allDbUsers) {
     try {
       console.log("I am conttoller");
       // Extract the validation errors from a request.
       chatModel.getChatRoomList(
         userId,
+        allDbUsers,
         function (error: boolean, code: any, data: any) {
           if (!error) {
             io.sockets.emit("getChatRoomList", {
@@ -22,7 +23,6 @@ class ChatController {
               data: data,
               msg: responseCode[code].msg,
               code: responseCode[code].code,
-              onlineUsers: onlineUsers,
             });
           } else {
             socket.emit("errorHandler", {
@@ -324,6 +324,20 @@ class ChatController {
         msg: responseCode["GEN0004"].msg,
         code: responseCode["GEN0004"].code,
       });
+    }
+  }
+
+
+  public async allDbUsers(callback: Function): Promise<any> {
+    try {
+
+      chatModel.allDbUsers(function (err, code, data) {
+        if (!err) return callback(false, code, data)
+        return callback(true, code, null)
+      })
+
+    } catch (error) {
+      callback(true, 'GEN0004', null)
     }
   }
 }

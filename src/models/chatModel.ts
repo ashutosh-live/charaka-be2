@@ -234,7 +234,7 @@ class Chat {
   }
 
 
-  public async getChatRoomList(userId, callback: Function): Promise<any> {
+  public async getChatRoomList(userId, userList, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
         "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, DATE_FORMAT(lastUsedDate,'%c/%e/%Y %h:%i %p'), NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
@@ -245,36 +245,6 @@ class Chat {
           " order by chatRooms.lastUsedDate desc"
       );
       chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
-
-      let userList = await this.users.findAll({
-        attributes: [
-          ["id", "userId"],
-          ["first_name", "firstName"],
-          ["last_name", "lastName"],
-          [Sequelize.col("usersProfiles.profile_image"), "profilePic"],
-          [Sequelize.literal("''"), "chatRoomId"],
-          [Sequelize.literal("''"), "latestMessage"],
-          [Sequelize.literal("''"), "lastUsedDate"],
-          [Sequelize.literal("''"), "unreadCount"],
-        ],
-        include: [
-          {
-            model: this.usersProfiles,
-            as: "usersProfiles",
-            attributes: [[Sequelize.col("profile_image"), "profilePic"]],
-            required: false,
-          },
-        ],
-        where: {
-          [Op.and]: {
-            status: { [Op.eq]: 1 },
-            id: { [Op.ne]: userId },
-          },
-        },
-        order: [["first_name", "DESC"]],
-      });
-
-      userList = JSON.parse(JSON.stringify(userList));
      
       let chatRoomList = [];
 
@@ -312,7 +282,7 @@ class Chat {
       let [chatRoomUsers, metaData] = await db.query(
         "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, DATE_FORMAT(lastUsedDate,'%c/%e/%Y %h:%i %p'), NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId IN ( " +
         onlineUsers +
-          ") order by chatRooms.lastUsedDate desc"
+        ") order by chatRooms.lastUsedDate desc"
       );
       chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
 
@@ -592,9 +562,51 @@ class Chat {
     }
   }
 
+  public async allDbUsers(callback: Function): Promise<any> {
+    try {
+      let error = true;
 
-  
+      let userList = await this.users.findAll({
+        attributes: [
+          ["id", "userId"],
+          ["first_name", "firstName"],
+          ["last_name", "lastName"],
+          [Sequelize.col("usersProfiles.profile_image"), "profilePic"],
+          [Sequelize.literal("''"), "chatRoomId"],
+          [Sequelize.literal("''"), "latestMessage"],
+          [Sequelize.literal("''"), "lastUsedDate"],
+          [Sequelize.literal("''"), "unreadCount"],
+        ],
+        include: [
+          {
+            model: this.usersProfiles,
+            as: "usersProfiles",
+            attributes: [[Sequelize.col("profile_image"), "profilePic"]],
+            required: false,
+          },
+        ],
+        where: {
+          [Op.and]: {
+            status: { [Op.eq]: 1 },
+          },
+        },
+        order: [["first_name", "DESC"]],
+      });
 
+      userList = JSON.parse(JSON.stringify(userList));
+
+      if (userList.length > 0) {
+        let error = false;
+
+        return callback(error, 'CHAT0011', userList);
+      }
+      return callback(error, 'CHAT0012', null);
+
+
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
 
 }
 
