@@ -453,7 +453,7 @@ class Chat {
           where: {
             [Op.and]: {
               chatRoomId: chatRoomId,
-              userId: {[Op.ne] :userId}
+              userId: {[Op.eq] :userId}
             }
           }
         }
