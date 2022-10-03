@@ -23,6 +23,10 @@ class Plants {
         this.router.put("/update-status/:plantId",this.plantsController.updatePlantStatus());
         // this.router.delete("/delete/:plantId",this.plantsController.deletePlant());
 
+        this.router.post("/plant-csv-bulkupload",this.plantsController.csvBulkuploadPlants());
+        this.router.post("/json-bulkupload",this.plantsController.jsonBulkuploadPlants());
+
+
         this.router.get("/source-list",this.plantsController.getSourceList());
         this.router.get("/form-list",this.plantsController.getFormList());
         this.router.get("/status-list",this.plantsController.getStatusList());

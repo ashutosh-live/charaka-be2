@@ -34,6 +34,8 @@ class Additives {
         this.router.get("/status-list",this.additivesController.getStatusList());
         this.router.get("/last-updated-by-list",this.additivesController.getLastUpdatedBy());
         this.router.get("/assigned-to-list",this.additivesController.getAssignedToList());
+        this.router.get("/additive-fields-lookup",this.additivesController.additiveFieldsLookup());
+
 
         this.router.get("/filters-list",this.additivesController.getFiltersList());
 
@@ -88,7 +90,8 @@ class Additives {
 
         this.router.get("/list-paginate", this.additivesController.getAdditivesListWithPagination());
         this.router.put("/add-status-to-rework/:additiveId",this.additivesController.reworkStatus());
-        this.router.post("/get-suggestions-list/:additiveId/:functionalitiesId",this.additivesController.getAdditiveSuggestions());
+       this.router.post("/csv-bulkupload",this.additivesController.csvBulkuploadAdditive());
+       this.router.post("/json-bulkupload",this.additivesController.jsonBulkuploadAdditives());
 
         return this.router;
     }

@@ -56,7 +56,35 @@ const responseCode = {
     },
     'GEN0013': {
         code: 'GEN0013',
-        msg: 'Daily Report sent Successfully.'
+        msg: 'File uploaded Successfully.'
+    },
+    'GEN0014': {
+        code: 'GEN0014',
+        msg: 'Error Occurred While Uploading file'
+    },
+    'GEN0015': {
+        code: 'GEN0015',
+        msg: 'Attached file not found, please try again'
+    },
+    'GEN0016': {
+        code: 'GEN0016',
+        msg: 'You Are Trying To Upload Empty File. Please try again later'
+    },
+    'GEN0017': {
+        code: 'GEN0017',
+        msg: 'Field(s) are missing in the file uploaded'
+    },
+    'GEN0018': {
+        code: 'GEN0018',
+        msg: 'Incorrect data format for value'
+    },
+    'GEN0019': {
+        code: 'GEN0019',
+        msg: 'Invalid file data.'
+    },
+    'GEN0020': {
+        code: 'GEN0020',
+        msg: 'Records already exists.'
     },
 
 
@@ -104,6 +132,14 @@ const responseCode = {
     'VAL0011': {
         code: 'VAL0011',
         msg: 'Invalid Product Additive Replacement'
+    },
+    'VAL0012': {
+        code: 'VAL0012',
+        msg: 'Invalid Field Data'
+    },
+    'VAL0013': {
+        code: 'VAL0013',
+        msg: 'Records Already exists'
     },
 
 
@@ -645,6 +681,10 @@ const responseCode = {
         code: 'ADTIVE0049',
         msg: 'Additive status is already reassigned.'
     },
+    'ADTIVE0050': {
+        code: 'ADTIVE0050',
+        msg: 'Additive lookup list display Successfully'
+    },
 
 
     'REGION0001': {
@@ -840,7 +880,53 @@ const responseCode = {
     'PRODUCT0044': {
         code: 'PRODUCT0044',
         msg: 'Replacement log tags list display successfully.'
-    }
+    },
+
+
+
+    // for chat response code
+    'CHAT0001': {
+        code: 'CHAT0001',
+        msg: 'User list displayed succesfully.'
+    },
+    'CHAT0002': {
+        code: 'CHAT0002',
+        msg: `Server error, please try again later!`
+    },
+    'CHAT0003': {
+        code: 'CHAT0003',
+        msg: `Message saved successfully`
+    },
+    'CHAT0004': {
+        code: 'CHAT0004',
+        msg: `Message successfully loaded`
+    },
+    'CHAT0005': {
+        code: 'CHAT0005',
+        msg: `Unable to fetch messages`
+    },
+    'CHAT0006': {
+        code: 'CHAT0006',
+        msg: `Chat room list displayed successfully`
+    },
+    'CHAT0007': {
+        code: 'CHAT0007',
+        msg: `User status updated successfully`
+    },
+    'CHAT0008': {
+        code: 'CHAT0008',
+        msg: `Invalid chat roomId`
+    },
+    'CHAT0009': {
+        code: 'CHAT0009',
+        msg: `Unable to change unread count for user.`
+    },
+    'CHAT0010': {
+        code: 'CHAT0010',
+        msg: `Unread count changed for the user.`
+    },
+    
+    
 }
 
 // add below code for maintain response message formatting

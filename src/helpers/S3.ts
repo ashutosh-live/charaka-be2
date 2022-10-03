@@ -28,7 +28,7 @@ class S3 {
             docs: ['doc', 'docx', 'odt', 'pdf', 'rtf', 'tex', 'txt', 'wks', 'wps', 'wpd', 'xlsm', 'xlsx', 'xlt'],
             pdf: ['pdf'],
             file: ['png', 'jpg', 'jpeg', 'tif', 'doc', 'docx', 'odt', 'pdf', 'rtf', 'tex', 'txt', 'wks', 'wps', 'wpd', 'xlsm', 'csv', 'xls', 'xlsx', 'xlt'],
-            csv: ['csv', 'xls', 'bin', 'xlsx'],
+            csv: ['csv', 'xls', 'xlsx'],
             bulkImgDocs: ['zip', 'rar'],
             bulkDocs: ['zip', 'pdf'],
             imgDoc: ['png', 'jpg', 'jpeg', 'tif', 'doc', 'docx', 'odt', 'pdf', 'rtf', 'tex', 'txt'],
@@ -122,6 +122,7 @@ class S3 {
     public uploadFilesS3(folderPath, localFolderName, subFolderName, id, callback) {
 
         let mainThis = this;
+        
         let localFolderPath = './uploads/' + localFolderName + '/' + subFolderName + '/';
         try {
             if (fs.existsSync(localFolderPath)) {
@@ -131,7 +132,7 @@ class S3 {
 
                 async.forEachSeries(fs.readdirSync(localFolderPath), function (file, callback2) {
                     let key = (id) ? folderPath + "/" + id + "/" + file : folderPath + "/" + file;
-                    
+
                     const fileContent = fs.readFileSync(localFolderPath + file);
                     // Setting up S3 upload parameters
                     let params: any = {
@@ -291,7 +292,40 @@ class S3 {
             callback(error, null);
         }
     }
-    
+
+    public async uploadImageToChat(fileData, chatRoomId, callback: Function) {
+        let mainThis = this;
+
+        var s3 = new aws.S3();
+
+        let params = [];
+        
+        fileData.forEach((file) => {
+            params.push({
+                Bucket: mainThis.bucket,
+                Key: 'chats/rooms/' + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + file.name.replaceAll(' ', '') , // File name you want to save as in S3
+                Body: file.file
+            });
+        
+        }) 
+
+        let imageKey = [];
+        await Promise.all(params.map(
+            param => {
+                s3.putObject(param).promise()
+                imageKey.push(param.Key);   
+            }
+        ))
+
+        
+        if (imageKey.length > 0) {
+            return callback(false, imageKey)
+        } else {
+            return callback(true, null)
+        }
+
+    }
+
 }
 
 export default new S3();

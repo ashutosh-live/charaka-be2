@@ -1494,15 +1494,15 @@ class Plants {
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 
 			if (currentStatus === null) {
-				return callback(error, "PLANT0007");
+				return callback(error, "PLANT0007", {currentStatus: currentStatus.status});
 			}
 
 			if (currentStatus.status && currentStatus.status <= 1) {
-				return callback(error, "PLANT0053");
+				return callback(error, "PLANT0053", {currentStatus: currentStatus.status});
 			}
 
 			if (currentStatus.status && currentStatus.status >= 8) {
-				return callback(error, "PLANT0054");
+				return callback(error, "PLANT0054", {currentStatus: currentStatus.status});
 			}
 
 			let oldStatus = currentStatus.status;
@@ -3339,12 +3339,50 @@ class Plants {
 			let condition: { [k: string]: any } = {};
 			let uniqueSet: { [k: string]: any } = {};
 			let searchKey = searchObject.searchKey ? searchObject.searchKey : "";
-			let conditionScientificName : { [k: string]: any } = {};
-		
+			let conditionScientificName: { [k: string]: any } = {};
+
 			condition = {
 				attributes: [
 					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
-					["name", "name"]
+					[
+						Sequelize.literal(
+							"CASE WHEN (name != '' AND scientific_name != '') THEN CONCAT(name, '- (', scientific_name,')' ) WHEN (name = '' AND scientific_name != '') THEN scientific_name ELSE name END "
+						), "name"
+					],
+				],
+				include: [
+					{
+						model: this.plantsFunctionalities,
+						as: "plantsFunctionalities",
+						attributes: [],
+						required: false,
+					},
+				],
+				order: [[Sequelize.literal("plants.id"), "DESC"]],
+				raw: true,
+			};
+
+			let plantWhereCondition: { [k: string]: any } = {}
+
+			if (searchObject !== null) plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
+			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+
+			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%" };
+			plantWhereCondition.scientific_name = { [Op.like]: "%" + searchKey + "%" };
+			plantWhereCondition = { [Op.or]: plantWhereCondition };
+			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+
+			if (!_.isEmpty(plantWhereCondition)) {
+				condition.where = plantWhereCondition;
+			}
+
+			let plantScientificNameData;
+
+
+			conditionScientificName = {
+				attributes: [
+					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
+					["scientific_name", "scientificName"],
 				],
 				include: [{
 					model: this.plantsFunctionalities,
@@ -3357,48 +3395,19 @@ class Plants {
 				],
 				raw: true
 			};
+			let plantScientificNameWhereCondition: { [k: string]: any } = {}
 
-			let plantWhereCondition: { [k: string]: any } = {}
+			plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
+			plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
 
-			if (searchObject !== null) plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-		
-			if (!_.isEmpty(plantWhereCondition)) {
-				condition.where = plantWhereCondition;
+
+
+			if (!_.isEmpty(plantScientificNameWhereCondition)) {
+				conditionScientificName.where = plantWhereCondition;
 			}
 
-			let plantScientificNameData;
+			plantScientificNameData = await this.plants.findAll(conditionScientificName);
 
-		
-				conditionScientificName = {
-					attributes: [
-						[Sequelize.literal("DISTINCT plants.id"), "plantId"],
-						["scientific_name", "scientificName"],
-					],
-					include: [{
-						model: this.plantsFunctionalities,
-						as: "plantsFunctionalities",
-						attributes: [],
-						required: false,
-					}],
-					order: [
-						[Sequelize.literal("plants.id"), "DESC"]
-					],
-					raw: true
-				};
-				let plantScientificNameWhereCondition: { [k: string]: any } = {}
-
-				plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-				plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
-
-
-				if (!_.isEmpty(plantScientificNameWhereCondition)) {
-					conditionScientificName.where = plantWhereCondition;
-				}
-
-				plantScientificNameData = await this.plants.findAll(conditionScientificName);
-			
 
 
 			let plantsData = await this.plants.findAll(condition);
@@ -3411,28 +3420,11 @@ class Plants {
 
 			if (plantsData !== null) {
 				plantsData.forEach((element, i) => {
-					
+
 					responseSet.push({
 						value: element.plantId,
 						label: element.name,
-						commonNameFlag: true,
-						scientificNameFlag: false
-						
 					})
-				
-				});
-			}
-			if (plantScientificNameData !== null) {
-				plantScientificNameData.forEach((element, i) => {
-					
-					responseSet.push({
-						value: element.plantId,
-						label: element.scientificName,
-						commonNameFlag: false,
-						scientificNameFlag: true
-						
-					})
-				
 				});
 			}
 			return callback(false, responseSet)
@@ -3443,6 +3435,7 @@ class Plants {
 			return callback(true, error)
 		}
 	}
+
 
 	public async saveFileData(files, callback: Function): Promise<any> {
 		try {
@@ -4919,8 +4912,11 @@ class Plants {
 				}],
 				where: {
 					[Op.or]:[
-						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 4),
-						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5)
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5),
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 9)
+					],
+					[Op.and]:[
+						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.oldStatus\')'), 4)
 					],
 					'$users.id$':{
 						[Op.in]:process.env.REPORTING_USERID_LIST.split(',')
@@ -4960,9 +4956,13 @@ class Plants {
 					};
 
 				}
-				if(element.status == 4){
-					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] = element.count;
-				}
+				let reviewCount = (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"]) ? (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"]) : 0;
+					
+				// if(element.status == 4){
+				// 	objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] = reviewCount + element.count;
+				// }
+				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewed"] = reviewCount + element.count;
+				
 				if(element.status == 5){
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants']["reviewApproved"] = element.count;
 				}
@@ -4980,7 +4980,6 @@ class Plants {
 		try {
 
 			let error = false;
-
 			let currentStatus = await this.plants.findOne({
 				attributes: [
 					"comment",
@@ -5000,14 +4999,14 @@ class Plants {
 			});
 
 			if (currentStatus === null) {
-				return callback(error, "PLANT0007", null);
+				return callback(error, "PLANT0007", { currentStatus :currentStatus.status });
 			}
 
 			currentStatus = JSON.parse(JSON.stringify(currentStatus));
 			let oldStatus = currentStatus.status;
 
 			if (currentStatus.status == 9) {
-				return callback(error, "PLANT0058", null);
+				return callback(error, "PLANT0058", { currentStatus :currentStatus.status });
 			}
 			
 			currentStatus.status = 9;
@@ -5022,8 +5021,6 @@ class Plants {
 					plant_id: plantId
 				}
 			});
-
-
 			let plantActivity = await this.plantsActivityLog.findOne({
 				attributes: [
 					[Sequelize.literal("activity_log->>'$.taskAssignedTo'"), "userId"]
@@ -5041,11 +5038,11 @@ class Plants {
 				],
 				limit: 1
 			})
-
 			plantActivity = JSON.parse(JSON.stringify(plantActivity));
-
+			
 			await this.plantsTasks.update({
-				assigned_to: plantActivity.userId, updated_by: userId
+				assigned_to: (plantActivity && plantActivity.userId) ? plantActivity.userId : "", 
+				updated_by: userId
 			},
 				{ where: { plant_id: plantId, status:1 } },
 			);
@@ -5055,7 +5052,7 @@ class Plants {
 			let activityLog: { [key: string]: any } = {
 				apiCall: "Plant Detail Page",
 				taskAssigner: currentStatus.assigner ? currentStatus.assigner : "",
-				taskAssignedTo: plantActivity.userId ? plantActivity.userId : "",
+				taskAssignedTo: (plantActivity && plantActivity.userId) ? plantActivity.userId : "",
 				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
 				oldStatus: oldStatus ? oldStatus : "",
 				newStatus: currentStatus.status ? currentStatus.status : "",
@@ -5251,6 +5248,89 @@ class Plants {
 		return responseData
 	}
 
+	public async savePlantBulkuploadData(bulkDataList: AddPlant, userId,callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			let data: {[key:string]: any} = {};
+			let fields: {[key:string]: any} = {};
+			let dbSet = [];
+ 			let errroType = false;
+
+
+			for(let index in bulkDataList) {
+
+				let validationObj: {[key:string]: any} = {}
+				let fieldSet = [];
+				
+				let commonNameSet = await this.plants.findOne({
+					attributes:['id'],
+          where: Sequelize.where(
+            Sequelize.fn('lower', Sequelize.col('name')), 
+            Sequelize.fn('lower', bulkDataList[index].name.toString().trim())
+          )
+					//where: {name: bulkDataList[index].name.toString().trim()}
+				});
+
+
+				if(commonNameSet != null){
+					validationObj.name = "Common name already exist.";
+					fieldSet.push('name');
+					errroType = true
+				}					
+				if (bulkDataList[index].source_database !== null) {
+					let sourceName = await this.source.findOne({
+						where: { name: bulkDataList[index].source_database },
+						attributes: ['name']
+					});
+
+					if (sourceName === null) {
+						await this.source.create({
+							name: bulkDataList[index].source_database,
+							status: 1,
+							created_by: userId
+						})
+					}
+				}
+
+				if (Object.keys(validationObj).length) {
+					data[index] = validationObj;
+					fields[index] = fieldSet;
+				}
+
+				let tempSet: { [key: string]: any } = {
+					name: (typeof bulkDataList[index].name === 'string') ? bulkDataList[index].name.trim() : bulkDataList[index].name,
+					status: 1,
+					created_by: userId
+				};
+
+
+				bulkDataList[index].scientific_name ? tempSet.scientific_name = bulkDataList[index].scientific_name : null;
+				bulkDataList[index].family ? tempSet.family = bulkDataList[index].family : null;
+				bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
+				bulkDataList[index].comment ? tempSet.comment = bulkDataList[index].comment : null;
+				bulkDataList[index].edible_parts ? tempSet.edible_parts = bulkDataList[index].edible_parts : null;
+				bulkDataList[index].edible_use ? tempSet.edible_use = bulkDataList[index].edible_use : null;
+				bulkDataList[index].source_database ? tempSet.source_database = bulkDataList[index].source_database : null;
+
+				dbSet.push(tempSet);
+			};
+			if(Object.keys(data).length){
+				return callback(error, {data,fields}, errroType ? "GEN0020" : "GEN0019",3);
+			}
+
+			let plantData = await this.plants.bulkCreate(dbSet);
+
+			error = false;
+			return callback(error, plantData, "GEN0013", null);
+
+
+		} catch (error) {
+			console.log(error);
+			
+			return callback(true,null,"GEN0004",null)
+		}
+	}
 }
 
 export default new Plants();
