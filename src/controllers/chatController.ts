@@ -9,7 +9,7 @@ import s3 from "../helpers/S3";
 class ChatController {
   constructor() {}
 
-  public getChatRoomList(socket, userId, onlineUsers) {
+  public getChatRoomList(io, socket, userId, onlineUsers) {
     try {
       console.log("I am conttoller");
       // Extract the validation errors from a request.
@@ -17,7 +17,7 @@ class ChatController {
         userId,
         function (error: boolean, code: any, data: any) {
           if (!error) {
-            socket.emit("getChatRoomList", {
+            io.sockets.emit("getChatRoomList", {
               error: false,
               data: data,
               msg: responseCode[code].msg,

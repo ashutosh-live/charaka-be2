@@ -275,7 +275,7 @@ class Chat {
       });
 
       userList = JSON.parse(JSON.stringify(userList));
-
+     
       let chatRoomList = [];
 
       if (Object.keys(chatRoomUsers).length) {

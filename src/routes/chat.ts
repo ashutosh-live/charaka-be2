@@ -11,8 +11,6 @@ let onlineUserArray = [];
 class Chat {
   constructor() {}
 
-  
-
   public connection(io): any {
     io.on("connection", (socket) => {
       let chatController = new ChatController();
@@ -25,21 +23,25 @@ class Chat {
         if (!onlineUsersSocketArray[userId]) {
           onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
           onlineUserArray.push(userId);
+          io.sockets.on("getChatRoomListOneTime", function (data) {
+            console.log("userId", userId);
+            chatController.getChatRoomList(io, socket, userId, onlineUserArray);
+          });
         }
         socket.emit("connected", { error: false, msg: "connected" });
       }
 
-      socket.emit("onlineUsersList", {
+      io.sockets.emit("onlineUsersList", {
         error: false,
         data: onlineUserArray,
       });
 
       socket.on("getChatRoomList", function (data) {
-        console.log('userId', userId)
-        chatController.getChatRoomList(socket, userId, onlineUserArray);
+        console.log("userId", userId);
+        chatController.getChatRoomList(io, socket, userId, onlineUserArray);
       });
 
-      // socket.on("getOnlineUsersLatestChat", function (data) {
+      // io.sockets.emit("getOnlineUsersLatestChat", function (data) {
       //   chatController.getOnlineUsersLatestChat(
       //     socket,
       //     userId,
@@ -49,7 +51,7 @@ class Chat {
 
       socket.on("joinRoom", function (data) {
         data.chatRoomId && socket.join(data.chatRoomId);
-        console.log('I have joined')
+        console.log("I have joined");
       });
 
       socket.on("sendMessageToChatRoom", function (data) {
