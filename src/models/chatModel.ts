@@ -512,7 +512,7 @@ class Chat {
   public async createOrValidateChatRoom(chatRoomId, userId, recieverId, callback: Function): Promise<any> {
     try {
 
-      let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
+      let lastUsedDate = moment().toDate().getTime();
 
       if (chatRoomId) {
         let chatRoom = await this.chatRooms.findOne({
