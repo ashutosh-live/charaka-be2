@@ -2026,6 +2026,65 @@ class PlantsController {
         ]
     }
 
+   /**
+     * @swagger
+     * /plants/search-suggestions-replacement/{functionalitiesId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants list detail by suggestion
+     *     parameters:
+     *       - in: path
+     *         name: functionalitiesId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: path
+     *         name: searchKey
+     *         schema:
+     *           type: string
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants list detail by suggestion
+     *     responses:
+     *       200:
+     *         description: Plant list display Successfully.
+     * 
+     */
+
+
+    public searchPlantsReplacementSuggestions(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.seachPlantsReplacement(parseInt(request.params.functionalitiesId), '', function (error: boolean, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0013", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
     /**
      * @swagger

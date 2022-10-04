@@ -3344,6 +3344,9 @@ class Plants {
 			condition = {
 				attributes: [
 					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
+					[Sequelize.col("plants.name"), "plantName"],
+					[Sequelize.col("plants.scientific_name"), "scientificName"],
+					[Sequelize.literal("bio_active_compounds"), "bioActiveCompounds"],
 					[
 						Sequelize.literal(
 							"CASE WHEN (name != '' AND scientific_name != '') THEN CONCAT(name, '- (', scientific_name,')' ) WHEN (name = '' AND scientific_name != '') THEN scientific_name ELSE name END "
@@ -3356,7 +3359,7 @@ class Plants {
 						as: "plantsFunctionalities",
 						attributes: [],
 						required: false,
-					},
+					}
 				],
 				order: [[Sequelize.literal("plants.id"), "DESC"]],
 				raw: true,
@@ -3417,17 +3420,29 @@ class Plants {
 			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
 
 			let responseSet = [];
+			
+				
+			
+
+
+			let tempData: { [k: string]: any } = {};
 
 			if (plantsData !== null) {
 				plantsData.forEach((element, i) => {
-
+						
 					responseSet.push({
 						value: element.plantId,
 						label: element.name,
 					})
+					
+					
 				});
 			}
-			return callback(false, responseSet)
+			
+				return callback(false, responseSet)
+			
+			
+			
 
 		} catch (error) {
 			console.log(error);
@@ -3436,6 +3451,86 @@ class Plants {
 		}
 	}
 
+
+	public async searchPlantsReplacementSuggestions(functionalitiesId: number, callback: Function): Promise<any> {
+		try {
+			let condition: { [k: string]: any } = {};
+
+			condition = {
+				attributes: [
+					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
+					[Sequelize.col("plants.name"), "plantName"],
+					[Sequelize.col("plants.scientific_name"), "scientificName"],
+					[Sequelize.literal("bio_active_compounds"), "bioActiveCompounds"],
+					[
+						Sequelize.literal(
+							"CASE WHEN (name != '' AND scientific_name != '') THEN CONCAT(name, '- (', scientific_name,')' ) WHEN (name = '' AND scientific_name != '') THEN scientific_name ELSE name END "
+						), "name"
+					],
+				],
+				include: [
+					{
+						model: this.plantsFunctionalities,
+						as: "plantsFunctionalities",
+						attributes: [],
+						required: false,
+					}
+				],
+				order: [[Sequelize.literal("plants.id"), "DESC"]],
+				raw: true,
+			};
+
+			let plantWhereCondition: { [k: string]: any } = {}
+
+			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
+
+			if (!_.isEmpty(plantWhereCondition)) {
+				condition.where = plantWhereCondition;
+			}
+
+
+			let plantsData = await this.plants.findAll(condition);
+
+
+			plantsData = JSON.parse(JSON.stringify(plantsData));
+
+			let tempData: { [k: string]: any } = {};
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = 0;
+			dataSet.totalResultCount = 3;
+			dataSet.rowList = [];
+
+			if (plantsData !== null) {
+				plantsData.forEach((element, i) => {
+					tempData.plantId = {
+						value: element.plantId,
+						label: element.plantId
+					}
+					tempData.plantName = {
+						value: element.plantId,
+						label: element.plantName
+					}	
+				
+					console.log(tempData);
+					dataSet.rowList.push({
+						id: element.plantId,
+						data: tempData
+					});
+					
+				});
+			}
+			
+				return callback(false, dataSet)
+			
+			
+			
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
 
 	public async saveFileData(files, callback: Function): Promise<any> {
 		try {
