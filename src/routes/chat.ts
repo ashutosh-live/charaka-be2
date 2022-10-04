@@ -25,7 +25,7 @@ class Chat {
           onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
           onlineUserArray.push(userId);
           // io.sockets.on("getChatRoomListOneTime", function (data) {
-          chatController.allDbUsers(userId, function (error, code, data) {
+          chatController.allDbUsers(function (error, code, data) {
             if (!error) allDbUsers = data;
           });
           // });
