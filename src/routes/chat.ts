@@ -7,6 +7,7 @@ import { authenticateJWTSocket } from "../middlewares/jwt";
 
 let onlineUsersSocketArray: { [k: number]: any } = {};
 let onlineUserArray = [];
+let allDbUsers: any[];
 
 class Chat {
   constructor() {}
@@ -18,32 +19,42 @@ class Chat {
       authenticateJWTSocket(socket);
 
       let userId = socket.handshake.query.userId;
-      if (!onlineUsersSocketArray[userId]) {
-        onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
-        onlineUserArray.push(userId);
-      }
 
-      if (socket.handshake.query.userId) {
-        chatController.getChatRoomList(socket, userId, onlineUserArray);
+      if (userId) {
+        if (!onlineUsersSocketArray[userId]) {
+          onlineUsersSocketArray[userId] = { userId: userId, socket: socket };
+          onlineUserArray.push(userId);
+          // io.sockets.on("getChatRoomListOneTime", function (data) {
+          chatController.allDbUsers(function (error, code, data) {
+            if (!error) allDbUsers = data;
+          });
+          // });
+        }
 
         socket.emit("connected", { error: false, msg: "connected" });
       }
 
+      io.sockets.emit("onlineUsersList", {
+        error: false,
+        data: onlineUserArray,
+      });
+
+      socket.on("updateUnreadCount", function (data) {
+        chatController.updateUnreadCount(socket, data, userId);
+      });
+
       socket.on("getChatRoomList", function (data) {
-        chatController.getChatRoomList(socket, userId, onlineUserArray);
+        chatController.getChatRoomList(socket, userId, allDbUsers);
       });
 
       socket.on("joinRoom", function (data) {
-        var socketId =
-          data.chatRoomId &&
-          data.chatRoomId != "" &&
-          onlineUsersSocketArray[userId] &&
-          onlineUsersSocketArray[userId].socket
-        socketId && socketId.join(data.chatRoomId);
+        data.chatRoomId && socket.join(data.chatRoomId);
+        console.log("I have joined");
       });
 
       socket.on("sendMessageToChatRoom", function (data) {
         chatController.sendMessageToChatRoom(
+          io,
           socket,
           data,
           userId,
@@ -68,17 +79,20 @@ class Chat {
         );
       });
 
-      socket.on('upload', function (files) {
-          chatController.sendFilesInChatRoom(socket, files, userId, onlineUsersSocketArray)
-
-      })
+      socket.on("upload", function (files) {
+        chatController.sendFilesInChatRoom(
+          socket,
+          files,
+          userId,
+          onlineUsersSocketArray
+        );
+      });
 
       socket.on("disconnect", function () {
         delete onlineUsersSocketArray[userId];
 
         const index = onlineUserArray.indexOf(userId);
         if (index !== -1) return onlineUserArray.splice(index, 1)[0];
-
         console.log("socket server disconnect");
       });
     });

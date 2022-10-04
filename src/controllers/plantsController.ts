@@ -2008,10 +2008,64 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.seachPlantsReplacement(parseInt(request.params.functionalitiesId),request.query, function (error: boolean, data: any) {
+                        plantsModel.seachPlantsReplacement(parseInt(request.params.functionalitiesId), request.query, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0013", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+   /**
+     * @swagger
+     * /plants/search-plant-replacement-suggestion/{functionalitiesId}:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants replacement suggestion
+     *     parameters:
+     *       - in: path
+     *         name: functionalitiesId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants list suggestion for replacement.
+     *     responses:
+     *       200:
+     *         description: Plant suggestion list display Successfully.
+     * 
+     */
+
+
+    public searchPlantsReplacementSuggestions(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.functionalitiesId), function (error: boolean, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0059", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
