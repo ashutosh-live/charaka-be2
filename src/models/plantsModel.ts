@@ -3420,29 +3420,29 @@ class Plants {
 			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
 
 			let responseSet = [];
-			
-				
-			
+
+
+
 
 
 			let tempData: { [k: string]: any } = {};
 
 			if (plantsData !== null) {
 				plantsData.forEach((element, i) => {
-						
+
 					responseSet.push({
 						value: element.plantId,
 						label: element.name,
 					})
-					
-					
+
+
 				});
 			}
-			
-				return callback(false, responseSet)
-			
-			
-			
+
+			return callback(false, responseSet)
+
+
+
 
 		} catch (error) {
 			console.log(error);
@@ -3454,76 +3454,49 @@ class Plants {
 
 	public async searchPlantsReplacementSuggestions(functionalitiesId: number, callback: Function): Promise<any> {
 		try {
-			let condition: { [k: string]: any } = {};
 
-			condition = {
-				attributes: [
-					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
-					[Sequelize.col("plants.name"), "plantName"],
-					[Sequelize.col("plants.scientific_name"), "scientificName"],
-					[Sequelize.literal("bio_active_compounds"), "bioActiveCompounds"],
-					[
-						Sequelize.literal(
-							"CASE WHEN (name != '' AND scientific_name != '') THEN CONCAT(name, '- (', scientific_name,')' ) WHEN (name = '' AND scientific_name != '') THEN scientific_name ELSE name END "
-						), "name"
-					],
-				],
-				include: [
-					{
-						model: this.plantsFunctionalities,
-						as: "plantsFunctionalities",
-						attributes: [],
-						required: false,
-					}
-				],
-				order: [[Sequelize.literal("plants.id"), "DESC"]],
-				raw: true,
-			};
+			let [plantData, metaData] = await db.query(
+				"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, pe.name as plantPartName from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at limit 5"
+			);
 
-			let plantWhereCondition: { [k: string]: any } = {}
-
-			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
-			if (!_.isEmpty(plantWhereCondition)) {
-				condition.where = plantWhereCondition;
-			}
-
-
-			let plantsData = await this.plants.findAll(condition);
-
-
-			plantsData = JSON.parse(JSON.stringify(plantsData));
+			plantData = JSON.parse(JSON.stringify(plantData));
 
 			let tempData: { [k: string]: any } = {};
 			let dataSet: { [k: string]: any } = {};
 			dataSet.page = 0;
-			dataSet.totalResultCount = 3;
+			dataSet.totalResultCount = plantData.length;
 			dataSet.rowList = [];
 
-			if (plantsData !== null) {
-				plantsData.forEach((element, i) => {
+			if (plantData.length > 0 && plantData !== null) {
+				plantData.forEach((element: any) => {
+
 					tempData.plantId = {
 						value: element.plantId,
 						label: element.plantId
+
 					}
 					tempData.plantName = {
 						value: element.plantId,
 						label: element.plantName
-					}	
-				
-					console.log(tempData);
+					}
+					tempData.functionalityName = {
+						value: element.plantId,
+						label: element.functionalityName
+					}
+					tempData.plantPartName = {
+						value: element.plantId,
+						label: element.plantPartName
+					}
+
 					dataSet.rowList.push({
 						id: element.plantId,
 						data: tempData
 					});
-					
+
 				});
 			}
-			
-				return callback(false, dataSet)
-			
-			
-			
+
+			return callback(false, dataSet)
 
 		} catch (error) {
 			console.log(error);
@@ -3531,6 +3504,7 @@ class Plants {
 			return callback(true, error)
 		}
 	}
+
 
 	public async saveFileData(files, callback: Function): Promise<any> {
 		try {

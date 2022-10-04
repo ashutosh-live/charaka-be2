@@ -2028,30 +2028,25 @@ class PlantsController {
 
    /**
      * @swagger
-     * /plants/search-suggestions-replacement/{functionalitiesId}:
+     * /plants/search-plant-replacement-suggestion/{functionalitiesId}:
      *   get:
      *     tags:
      *       - PlantsController
-     *     summary: Get a plants list detail by suggestion
+     *     summary: Get a plants replacement suggestion
      *     parameters:
      *       - in: path
      *         name: functionalitiesId
      *         schema:
      *           type: integer
      *         required: true
-     *       - in: path
-     *         name: searchKey
-     *         schema:
-     *           type: string
-     *         required: true
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
-     *         description: Get a plants list detail by suggestion
+     *         description: Get a plants list suggestion for replacement.
      *     responses:
      *       200:
-     *         description: Plant list display Successfully.
+     *         description: Plant suggestion list display Successfully.
      * 
      */
 
@@ -2067,10 +2062,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.seachPlantsReplacement(parseInt(request.params.functionalitiesId), '', function (error: boolean, data: any) {
+                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.functionalitiesId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0013", data);
+                                return apiResponse.successResponseWithData(response, "PLANT0059", data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
