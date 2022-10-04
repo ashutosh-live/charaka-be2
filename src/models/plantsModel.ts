@@ -3472,7 +3472,7 @@ class Plants {
 
 					tempData.plantId = {
 						value: element.plantId,
-						label: element.plantId
+						label: element.plantId.toString()
 
 					}
 					tempData.plantName = {
