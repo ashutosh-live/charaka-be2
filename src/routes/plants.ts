@@ -121,6 +121,7 @@ class Plants {
         // this.router.post("/activity-logs",this.plantsController.addActivityLogs());
         this.router.get("/list-paginate", this.plantsController.plantListWithPagination());
         this.router.put("/add-status-to-rework/:plantId",this.plantsController.reworkStatus());
+        this.router.get("/search-plant-replacement-suggestion/:functionalitiesId", this.plantsController.searchPlantsReplacementSuggestions());
 
         return this.router;
     }

@@ -50,7 +50,7 @@ class Chat {
             type: DataTypes.STRING,
           },
           lastUsedDate: {
-            type: DataTypes.DATE,
+            type: DataTypes.INTEGER,
             allowNull: false,
             //defaultValue: DataTypes.NOW
           },
@@ -234,10 +234,10 @@ class Chat {
   }
 
 
-  public async getChatRoomList(userId, callback: Function): Promise<any> {
+  public async getChatRoomList(userId, userList, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, DATE_FORMAT(lastUsedDate,'%c/%e/%Y %h:%i %p'), NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
+        "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
           userId +
           " and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
           userId +
@@ -245,37 +245,7 @@ class Chat {
           " order by chatRooms.lastUsedDate desc"
       );
       chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
-
-      let userList = await this.users.findAll({
-        attributes: [
-          ["id", "userId"],
-          ["first_name", "firstName"],
-          ["last_name", "lastName"],
-          [Sequelize.col("usersProfiles.profile_image"), "profilePic"],
-          [Sequelize.literal("''"), "chatRoomId"],
-          [Sequelize.literal("''"), "latestMessage"],
-          [Sequelize.literal("''"), "lastUsedDate"],
-          [Sequelize.literal("''"), "unreadCount"],
-        ],
-        include: [
-          {
-            model: this.usersProfiles,
-            as: "usersProfiles",
-            attributes: [[Sequelize.col("profile_image"), "profilePic"]],
-            required: false,
-          },
-        ],
-        where: {
-          [Op.and]: {
-            status: { [Op.eq]: 1 },
-            id: { [Op.ne]: userId },
-          },
-        },
-        order: [["first_name", "DESC"]],
-      });
-
-      userList = JSON.parse(JSON.stringify(userList));
-
+     
       let chatRoomList = [];
 
       if (Object.keys(chatRoomUsers).length) {
@@ -285,20 +255,46 @@ class Chat {
         });
       }
 
-      if (Object.keys(userList).length) {
+      if (userList && Object.keys(userList).length) {
         userList.forEach((data) => {
           let userIndex = chatRoomList.findIndex(
             (item) => item.userId === data.userId
           );
+       
           if (userIndex > -1) {
             chatRoomList[userIndex].firstName = data.firstName;
             chatRoomList[userIndex].lastName = data.lastName;
-            chatRoomList[userIndex].profilePic = data.profilePics;
+            chatRoomList[userIndex].profilePic = data.profilePic;
           } else {
             chatRoomList.push(data);
           }
         });
       }
+      //console.log(chatRoomList);
+      return callback(false, "CHAT0006", chatRoomList);
+    } catch (error) {
+      console.log(error);
+      return callback(true, "GEN0004", null);
+    }
+  }
+
+  public async getOnlineUsersLatestChat(onlineUsers, callback: Function): Promise<any> {
+    try {
+      let [chatRoomUsers, metaData] = await db.query(
+        "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, DATE_FORMAT(lastUsedDate,'%c/%e/%Y %h:%i %p'), NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId IN ( " +
+        onlineUsers +
+        ") order by chatRooms.lastUsedDate desc"
+      );
+      chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
+
+      let chatRoomList = [];
+
+      if (Object.keys(chatRoomUsers).length) {
+        chatRoomUsers.forEach((data) => {
+          chatRoomList.push(data);
+        });
+      }
+
 
       return callback(false, "CHAT0006", chatRoomList);
     } catch (error) {
@@ -324,22 +320,66 @@ class Chat {
   public async sendMessageToChatRoom(socket, data, userId, callback: Function ): Promise<any> {
     try {
       let error = true;
+      let fileDataArrayOutput :  { [k: string]: any }  = {};
 
-      let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
+      //let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss").getTime();
+
+      let lastUsedDate = moment().toDate().getTime();
+      data.createdAt = lastUsedDate
+
       data.createdBy = data.createdBy ? data.createdBy : userId;
+      if(data && data.message == undefined)  data.message = '';
 
-     await this.createOrValidateChatRoom(data.chatRoomId, userId, data.recieverId, function (err, code, res) {
+
+      await this.createOrValidateChatRoom(data.chatRoomId, userId, data.recieverId, function (err, code, res) {
         if (!err) {
           data.chatRoomId = res;
-        } else{
+        } else {
           callback(true, 'CHAT0008', null)
         }
       })
-      
+
+
+      if (data && data.chatRoomFiles && data.chatRoomFiles.length > 0) {
+
+        let s3Data: any;
+
+
+        await this.saveChatRoomFilesToS3(data, userId, function (err, code, data) {
+
+          if (err) return callback(true, code, null);
+
+          s3Data = data;
+        })
+
+        let images = [];
+        let files = [];
+          data.chatRoomFiles.forEach((file, index) => {
+            let fileData: { [k: string]: any } = {
+              fileExtention: file.type.split('/').pop(),
+              originalName: file.name,
+              fileType: file.type.split('/')[0].toLowerCase(),
+              fileName: s3Data.data[index],
+              fileSize: file.size
+            }
+
+            if (fileData.fileExtention == 'jpeg' || fileData.fileExtention == 'png' || fileData.fileExtention == 'jpg' || fileData.fileExtention == 'gif') {
+
+              images.push(fileData)
+            } else {
+              files.push(fileData)
+            }
+          })
+
+        fileDataArrayOutput.images = images;
+        fileDataArrayOutput.files = files;
+    
+      }
+
       await this.chatRoomUsers.update({ unreadCount: Sequelize.literal("unreadCount + 1") },
         {
           where: {
-            [Op.and]: {                                                                    //Updating unread count for reciever
+            [Op.and]: {                                                //Updating unread count for reciever
               chatRoomId: data.chatRoomId,
               userId: userId
             },
@@ -349,7 +389,7 @@ class Chat {
 
       await this.chatRooms.update({
         lastUsedDate: lastUsedDate,
-        latestMessage: data.message,
+        latestMessage: data.message ? data.message : fileDataArrayOutput.images[fileDataArrayOutput.images.length -1] ? fileDataArrayOutput.images[fileDataArrayOutput.images.length -1].originalName : fileDataArrayOutput.files[fileDataArrayOutput.files.length -1] && fileDataArrayOutput.files[fileDataArrayOutput.files.length -1].originalName
       },
         {
           where: {
@@ -358,14 +398,9 @@ class Chat {
         }
       );
 
-      await this.redis.saveDataInCache(
-        userId,
-        data.message,
-        data.chatRoomId,
-        null,
-        function (err, result) {
+      console.log('-->', data);
+      await this.redis.saveDataInCache(userId, data, JSON.stringify(fileDataArrayOutput), function (err, result) {
           if (err) return callback(error, "CHAT0002", null);
-
           return callback(false, "CHAT0003", result);
         }
       );
@@ -374,6 +409,7 @@ class Chat {
       return callback(true, "GEN0004", null);
     }
   }
+
 
   public async searchUserToChat(searchKey, callback: Function): Promise<any> {
     try {
@@ -402,12 +438,7 @@ class Chat {
     try {
       let chatRoomId = files.chatRoomId;
 
-      this.createOrValidateChatRoom(chatRoomId, userId, files.recieverId, function (err, code, data) {
-        if (!err) {
-          chatRoomId = data.chatRoomId;
-        }
-      })
-      
+
       await s3.uploadImageToChat(files.chatRoomFiles, chatRoomId, function (err, data) {
         if(err) return callback(true, 'GEN0010', data);
         return callback(false, 'GEN0013', {data, chatRoomId});
@@ -421,13 +452,13 @@ class Chat {
 
    public async updateUnreadCount(chatRoomId, userId, callback: Function): Promise<any> {
     try {
-
+      console.log('updateUnreadCount --->', userId);
       await this.chatRoomUsers.update({ unreadCount: 0 },
         {
           where: {
             [Op.and]: {
               chatRoomId: chatRoomId,
-              userId: {[Op.ne] :userId}
+              userId: { [Op.ne]: userId }
             }
           }
         }
@@ -482,9 +513,8 @@ class Chat {
   public async createOrValidateChatRoom(chatRoomId, userId, recieverId, callback: Function): Promise<any> {
     try {
 
-      let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
+      let lastUsedDate = moment().toDate().getTime();
 
-      console.log(chatRoomId,'chatRoomId')
       if (chatRoomId) {
         let chatRoom = await this.chatRooms.findOne({
           where: {
@@ -537,9 +567,50 @@ class Chat {
     }
   }
 
+  public async allDbUsers(callback: Function): Promise<any> {
+    try {
+      let error = true;
 
-  
+      let userList = await this.users.findAll({
+        attributes: [
+          ["id", "userId"],
+          ["first_name", "firstName"],
+          ["last_name", "lastName"],
+          [Sequelize.col("usersProfiles.profile_image"), "profilePic"],
+          [Sequelize.literal("''"), "chatRoomId"],
+          [Sequelize.literal("''"), "latestMessage"],
+          [Sequelize.literal("''"), "lastUsedDate"],
+          [Sequelize.literal("''"), "unreadCount"],
+        ],
+        include: [
+          {
+            model: this.usersProfiles,
+            as: "usersProfiles",
+            attributes: [],
+            required: false,
+          },
+        ],
+        where: {
+          [Op.and]: {
+            status: { [Op.eq]: 1 }
+          },
+        },
+        order: [["first_name", "DESC"]],
+      });
 
+      userList = JSON.parse(JSON.stringify(userList));
+    
+      if (userList.length > 0) {
+        let error = false;
+        return callback(error, 'CHAT0011', userList);
+      }
+      return callback(error, 'CHAT0012', null);
+
+
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
 
 }
 
