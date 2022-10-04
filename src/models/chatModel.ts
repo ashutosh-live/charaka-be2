@@ -562,7 +562,7 @@ class Chat {
     }
   }
 
-  public async allDbUsers(callback: Function): Promise<any> {
+  public async allDbUsers(userId, callback: Function): Promise<any> {
     try {
       let error = true;
 
@@ -588,6 +588,7 @@ class Chat {
         where: {
           [Op.and]: {
             status: { [Op.eq]: 1 },
+            id: { [Op.ne]: userId }
           },
         },
         order: [["first_name", "DESC"]],
