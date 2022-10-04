@@ -3421,12 +3421,6 @@ class Plants {
 
 			let responseSet = [];
 
-
-
-
-
-			let tempData: { [k: string]: any } = {};
-
 			if (plantsData !== null) {
 				plantsData.forEach((element, i) => {
 
@@ -3456,7 +3450,7 @@ class Plants {
 		try {
 
 			let [plantData, metaData] = await db.query(
-				"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, pe.name as plantPartName from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at limit 3"
+				"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
 			);
 
 			plantData = JSON.parse(JSON.stringify(plantData));
@@ -3469,7 +3463,7 @@ class Plants {
 
 			if (plantData.length > 0 && plantData !== null) {
 				plantData.forEach((element: any) => {
-
+					let tempData: { [k: string]: any } = {};
 					tempData.plantId = {
 						value: element.plantId,
 						label: element.plantId.toString()
@@ -3479,11 +3473,11 @@ class Plants {
 						label: element.plantName
 					}
 					tempData.functionalityName = {
-						value: element.plantId,
+						value: element.functionalityId,
 						label: element.functionalityName
 					}
 					tempData.plantPartName = {
-						value: element.plantId,
+						value: element.plantPartId,
 						label: element.plantPartName
 					}
 
@@ -3494,7 +3488,7 @@ class Plants {
 
 				});
 			}
-
+			console.log(dataSet);
 			return callback(false, dataSet)
 
 		} catch (error) {
