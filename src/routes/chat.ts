@@ -40,8 +40,7 @@ class Chat {
       });
 
       socket.on("updateUnreadCount", function (data) {
-        console.log('test');
-        chatController.updateUnreadCount(socket, data);
+        chatController.updateUnreadCount(socket, data, userId);
       });
 
       socket.on("getChatRoomList", function (data) {

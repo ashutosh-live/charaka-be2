@@ -80,11 +80,10 @@ class ChatController {
     }
   }
 
-  public updateUnreadCount(socket, data) {
+  public updateUnreadCount(socket, data, userId) {
     let chatRoomId = data.chatRoomId;
-    let userId = data.userId;
 
-    chatModel.updateUnreadCount(chatRoomId, function (err, code, data) {
+    chatModel.updateUnreadCount(chatRoomId, userId, function (err, code, data) {
       if (err) {
         socket.emit("errorHandler", {
           error: true,
