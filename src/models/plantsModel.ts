@@ -3456,7 +3456,7 @@ class Plants {
 		try {
 
 			let [plantData, metaData] = await db.query(
-				"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, pe.name as plantPartName from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at limit 5"
+				"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, pe.name as plantPartName from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at limit 3"
 			);
 
 			plantData = JSON.parse(JSON.stringify(plantData));
@@ -3473,7 +3473,6 @@ class Plants {
 					tempData.plantId = {
 						value: element.plantId,
 						label: element.plantId.toString()
-
 					}
 					tempData.plantName = {
 						value: element.plantId,
