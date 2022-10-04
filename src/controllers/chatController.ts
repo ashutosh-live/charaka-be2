@@ -346,9 +346,9 @@ class ChatController {
     }
   }
 
-  public async allDbUsers(callback: Function): Promise<any> {
+  public async allDbUsers(userId, callback: Function): Promise<any> {
     try {
-      chatModel.allDbUsers(function (err, code, data) {
+      chatModel.allDbUsers(userId, function (err, code, data) {
         if (!err) return callback(false, code, data);
         return callback(true, code, null);
       });
