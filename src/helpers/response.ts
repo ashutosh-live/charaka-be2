@@ -930,6 +930,15 @@ const responseCode = {
         code: 'CHAT0010',
         msg: `Unread count changed for the user.`
     },
+    'CHAT0011': {
+        code: 'CHAT0011',
+        msg: `All user displayed successfully.`
+    },
+    'CHAT0012': {
+        code: 'CHAT0012',
+        msg: `Unable to fetch users.`
+    },
+    
     
     
 }
