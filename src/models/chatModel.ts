@@ -260,10 +260,11 @@ class Chat {
           let userIndex = chatRoomList.findIndex(
             (item) => item.userId === data.userId
           );
+       
           if (userIndex > -1) {
             chatRoomList[userIndex].firstName = data.firstName;
             chatRoomList[userIndex].lastName = data.lastName;
-            chatRoomList[userIndex].profilePic = data.profilePics;
+            chatRoomList[userIndex].profilePic = data.profilePic;
           } else {
             chatRoomList.push(data);
           }
@@ -393,7 +394,7 @@ class Chat {
         }
       );
 
-
+      console.log('-->', data);
       await this.redis.saveDataInCache(userId, data, JSON.stringify(fileDataArrayOutput), function (err, result) {
           if (err) return callback(error, "CHAT0002", null);
           return callback(false, "CHAT0003", result);
@@ -580,7 +581,7 @@ class Chat {
           {
             model: this.usersProfiles,
             as: "usersProfiles",
-            attributes: [[Sequelize.col("profile_image"), "profilePic"]],
+            attributes: [],
             required: false,
           },
         ],
@@ -593,10 +594,9 @@ class Chat {
       });
 
       userList = JSON.parse(JSON.stringify(userList));
-
+    
       if (userList.length > 0) {
         let error = false;
-
         return callback(error, 'CHAT0011', userList);
       }
       return callback(error, 'CHAT0012', null);

@@ -40,6 +40,7 @@ class Redis {
       userId: userId,
       recieverId: data.recieverId,
       message: data.message,
+      profilePic: data.profilePic,
       createdAt: Date.now(),
       readStatus: 0,
       file: file
