@@ -40,7 +40,7 @@ class Redis {
       userId: userId,
       recieverId: data.recieverId,
       message: data.message,
-      createdAt: Date.now(),
+      createdAt: data.createdAt,
       readStatus: 0,
       file: file
     };

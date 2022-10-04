@@ -50,7 +50,7 @@ class Chat {
             type: DataTypes.STRING,
           },
           lastUsedDate: {
-            type: DataTypes.DATE,
+            type: DataTypes.INTEGER,
             allowNull: false,
             //defaultValue: DataTypes.NOW
           },
@@ -237,7 +237,7 @@ class Chat {
   public async getChatRoomList(userId, userList, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, DATE_FORMAT(lastUsedDate,'%c/%e/%Y %h:%i %p'), NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
+        "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
           userId +
           " and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
           userId +
@@ -321,7 +321,11 @@ class Chat {
       let error = true;
       let fileDataArrayOutput :  { [k: string]: any }  = {};
 
-      let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
+      //let lastUsedDate = moment(new Date()).format("YYYY-MM-DD HH:mm:ss").getTime();
+
+      let lastUsedDate = moment().toDate().getTime();
+      data.createdAt = lastUsedDate
+
       data.createdBy = data.createdBy ? data.createdBy : userId;
       if(data && data.message == undefined)  data.message = '';
 
