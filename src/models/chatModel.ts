@@ -450,14 +450,15 @@ class Chat {
     }
   }
 
-   public async updateUnreadCount(chatRoomId, callback: Function): Promise<any> {
+   public async updateUnreadCount(chatRoomId, userId, callback: Function): Promise<any> {
     try {
-
+      console.log('updateUnreadCount --->', userId);
       await this.chatRoomUsers.update({ unreadCount: 0 },
         {
           where: {
             [Op.and]: {
-              chatRoomId: chatRoomId
+              chatRoomId: chatRoomId,
+              userId: { [Op.ne]: userId }
             }
           }
         }
