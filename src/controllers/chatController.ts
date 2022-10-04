@@ -9,14 +9,50 @@ import s3 from "../helpers/S3";
 class ChatController {
   constructor() {}
 
-  public getChatRoomList(socket, userId, onlineUsers) {
+  public getChatRoomList(socket, userId, allDbUsers) {
     try {
+      console.log("I am conttoller");
       // Extract the validation errors from a request.
       chatModel.getChatRoomList(
         userId,
+        allDbUsers,
         function (error: boolean, code: any, data: any) {
           if (!error) {
             socket.emit("getChatRoomList", {
+              error: false,
+              data: data,
+              msg: responseCode[code].msg,
+              code: responseCode[code].code,
+            });
+          } else {
+            socket.emit("errorHandler", {
+              error: true,
+              data: null,
+              msg: responseCode["GEN0004"].msg,
+              code: responseCode["GEN0004"].code,
+            });
+          }
+        }
+      );
+    } catch (error) {
+      //throw error in json response with status 500.
+      socket.emit("errorHandler", {
+        error: true,
+        data: null,
+        msg: responseCode["GEN0004"].msg,
+        code: responseCode["GEN0004"].code,
+      });
+    }
+  }
+  public getOnlineUsersLatestChat(socket, userId, onlineUsers) {
+    try {
+      console.log("I am conttoller 2");
+      // Extract the validation errors from a request.
+      chatModel.getOnlineUsersLatestChat(
+        onlineUsers,
+        function (error: boolean, code: any, data: any) {
+          if (!error) {
+            socket.emit("getOnlineUsersLatestChat", {
               error: false,
               data: data,
               msg: responseCode[code].msg,
@@ -44,27 +80,52 @@ class ChatController {
     }
   }
 
+  public updateUnreadCount(socket, data) {
+    let chatRoomId = data.chatRoomId;
+    let userId = data.userId;
+
+    chatModel.updateUnreadCount(chatRoomId, function (err, code, data) {
+      if (err) {
+        socket.emit("errorHandler", {
+          error: true,
+          data: null,
+        });
+      } else {
+        socket.emit("updateUnreadCount", {
+          error: false,
+          data: data,
+        });
+      }
+    });
+  }
+
   public getMessageByChatRoomId(socket, messageData, userId) {
     try {
       // Extract the validation errors from a request.
-      chatModel.getMessageByChatRoomId(messageData.chatRoomId,
+      chatModel.getMessageByChatRoomId(
+        messageData.chatRoomId,
         function (error: boolean, code: any, data: any) {
           if (!error) {
-
-            chatModel.updateUnreadCount(messageData.chatRoomId, userId, function (err, code, data) {
-              if (err) {
-                socket.emit("errorHandler", {
-                  error: true,
-                  data: null,
-                  msg: responseCode[code].msg,
-                  code: responseCode[code].code,
-                });
-              }
-            })
-
+            console.log("I am in getMessageByChatRoomId");
+            // chatModel.updateUnreadCount(
+            //   messageData.chatRoomId,
+            //   userId,
+            //   function (err, code, data) {
+            //     if (err) {
+            //       socket.emit("errorHandler", {
+            //         error: true,
+            //         data: null,
+            //         msg: responseCode[code].msg,
+            //         code: responseCode[code].code,
+            //       });
+            //     }
+            //   }
+            // );
+            console.log(messageData);
             socket.emit("getMessageByChatRoomIdSuccess", {
               error: false,
               data: data,
+              messageData: messageData,
               msg: responseCode[code].msg,
               code: responseCode[code].code,
             });
@@ -90,6 +151,7 @@ class ChatController {
   }
 
   public sendMessageToChatRoom(
+    io,
     socket,
     messageData,
     userId,
@@ -103,13 +165,30 @@ class ChatController {
         userId,
         function (error: boolean, code: any, data: any) {
           if (!error) {
+            socket.join(data.chatRoomId);
+            console.log(socket.id);
             messageData.recieverId != "" &&
               onlineUsersSocketArray[messageData.recieverId] &&
               onlineUsersSocketArray[messageData.recieverId].socket.join(
                 data.chatRoomId
               );
-            socket.broadcast.to(data.chatRoomId).emit(data.message);
-            socket.emit("sendMessageToChatRoomSuccess", {
+            console.log(onlineUsersSocketArray[messageData.recieverId]);
+            const rooms = io.of("/").adapter.rooms;
+            console.log("Room Id ---> ", data.chatRoomId);
+            console.log(rooms);
+            // socket.to(data.chatRoomId).emit({
+            //   error: false,
+            //   data: data,
+            //   msg: responseCode[code].msg,
+            //   code: responseCode[code].code,
+            // });
+            socket.to(data.chatRoomId).emit("sendMessageToChatRoom", {
+              error: false,
+              data: data,
+              msg: responseCode[code].msg,
+              code: responseCode[code].code,
+            });
+            socket.emit("sendMessageToSender", {
               error: false,
               data: data,
               msg: responseCode[code].msg,
@@ -120,7 +199,9 @@ class ChatController {
               error: true,
               data: null,
               msg: code ? responseCode[code].msg : responseCode["GEN0004"].msg,
-              code: code ? responseCode[code].code : responseCode["GEN0004"].code,
+              code: code
+                ? responseCode[code].code
+                : responseCode["GEN0004"].code,
             });
           }
         }
@@ -170,59 +251,63 @@ class ChatController {
     }
   }
 
-
   public leaveChatRoom(socket, data, userId, onlineUsersSocketArray): any {
     let userSocketId =
       onlineUsersSocketArray[userId] && onlineUsersSocketArray[userId].socket;
     socket.in(userSocketId).socketsLeave(data.chatRoomId);
   }
 
-
-  public sendFilesInChatRoom(socket, files, userId, onlineUsersSocketArray): any {
-
+  public sendFilesInChatRoom(
+    socket,
+    files,
+    userId,
+    onlineUsersSocketArray
+  ): any {
     try {
+      chatModel.saveChatRoomFilesToS3(
+        files,
+        userId,
+        function (error: boolean, code: any, data) {
+          if (!error) {
+            files.recieverId != "" &&
+              onlineUsersSocketArray[files.recieverId] &&
+              onlineUsersSocketArray[files.recieverId].socket.join(
+                data.chatRoomId
+              );
+            socket.broadcast.to(data.chatRoomId).emit("success");
 
-      chatModel.saveChatRoomFilesToS3(files, userId, function (error: boolean, code:any, data) {
+            socket.emit("saveChatRoomFilesToS3Success", {
+              error: false,
+              data: data.data,
+              msg: responseCode["GEN0001"].msg,
+              code: responseCode["GEN0001"].code,
+            });
 
-        if (!error) {
-
-          files.recieverId != "" &&
-            onlineUsersSocketArray[files.recieverId] &&
-            onlineUsersSocketArray[files.recieverId].socket.join(
-              data.chatRoomId
+            chatModel.saveChatFilesToRedis(
+              userId,
+              files,
+              data.data,
+              function (err, code, response) {
+                if (!err) {
+                  socket.emit("saveChatFilesToRedisSuccess", {
+                    error: false,
+                    data: response,
+                    msg: responseCode[code].msg,
+                    code: responseCode[code].code,
+                  });
+                }
+              }
             );
-          socket.broadcast.to(data.chatRoomId).emit('success');
-
-          socket.emit('saveChatRoomFilesToS3Success', {
-            error: false,
-            data: data.data,
-            msg: responseCode["GEN0001"].msg,
-            code: responseCode["GEN0001"].code,
-          })
-
-          chatModel.saveChatFilesToRedis(userId, files, data.data, function (err, code, response) {
-            if (!err) {
-              socket.emit('saveChatFilesToRedisSuccess', {
-                error: false,
-                data: response,
-                msg: responseCode[code].msg,
-                code: responseCode[code].code,
-              })
-            }
-          })
-
+          } else {
+            socket.emit("errorHandler", {
+              error: true,
+              data: null,
+              msg: responseCode["GEN0004"].msg,
+              code: responseCode["GEN0004"].code,
+            });
+          }
         }
-        else {
-          socket.emit("errorHandler", {
-            error: true,
-            data: null,
-            msg: responseCode["GEN0004"].msg,
-            code: responseCode["GEN0004"].code,
-          });
-        }
-      })
-
-
+      );
     } catch (err) {
       return socket.emit("errorHandler", {
         error: true,
@@ -231,7 +316,47 @@ class ChatController {
         code: responseCode["GEN0004"].code,
       });
     }
+  }
 
+  public onlineUsersList(io, socket, onlineUsers) {
+    try {
+      // Extract the validation errors from a request.
+
+      socket.broadcast("onlineUsersList", {
+        error: false,
+        data: onlineUsers,
+        msg: responseCode["CHAT0011"].msg,
+        code: responseCode["CHAT0011"].code,
+        onlineUsers: onlineUsers,
+      });
+      //  else {
+      //     socket.emit("errorHandler", {
+      //       error: true,
+      //       data: null,
+      //       msg: responseCode["GEN0004"].msg,
+      //       code: responseCode["GEN0004"].code,
+      //     });
+      //   }
+    } catch (error) {
+      //throw error in json response with status 500.
+      socket.emit("errorHandler", {
+        error: true,
+        data: null,
+        msg: responseCode["GEN0004"].msg,
+        code: responseCode["GEN0004"].code,
+      });
+    }
+  }
+
+  public async allDbUsers(userId, callback: Function): Promise<any> {
+    try {
+      chatModel.allDbUsers(userId, function (err, code, data) {
+        if (!err) return callback(false, code, data);
+        return callback(true, code, null);
+      });
+    } catch (error) {
+      callback(true, "GEN0004", null);
+    }
   }
 }
 

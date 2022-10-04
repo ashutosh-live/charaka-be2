@@ -484,6 +484,11 @@ const responseCode = {
         code: 'PLANT0058',
         msg: 'Plant status is already reassigned'
     },
+    'PLANT0059': {
+        code: 'PLANT0059',
+        msg: 'Plant replacement suggestion list displayed successfully'
+    },
+
 
     'ADTIVE0001': {
         code: 'ADTIVE0001',
@@ -929,6 +934,15 @@ const responseCode = {
         code: 'CHAT0010',
         msg: `Unread count changed for the user.`
     },
+    'CHAT0011': {
+        code: 'CHAT0011',
+        msg: `All user displayed successfully.`
+    },
+    'CHAT0012': {
+        code: 'CHAT0012',
+        msg: `Unable to fetch users.`
+    },
+    
     
     
 }
