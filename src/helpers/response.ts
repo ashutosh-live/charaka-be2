@@ -890,6 +890,19 @@ const responseCode = {
         code: 'PRODUCT0045',
         msg: 'Product replacement created successfully.'
     },
+    'PRODUCT0046': {
+        code: 'PRODUCT0046',
+        msg: 'Replacement Group already exists.'
+    },
+    'PRODUCT0047': {
+        code: 'PRODUCT0047',
+        msg: 'Error while creating replacement group.'
+    },
+    'PRODUCT0048': {
+        code: 'PRODUCT0048',
+        msg: 'Combination already exists.'
+    },
+
 
 
 

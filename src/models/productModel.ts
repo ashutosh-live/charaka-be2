@@ -1258,6 +1258,51 @@ class productModel {
       }
     );
 
+    this.replacementGroupDetails = db.define("additives_plant_replacements_groups_details", {
+      id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true
+      },
+      additives_plant_replacement_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false
+      },
+      group_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false
+      },
+      percentage: {
+          type: DataTypes.JSON,
+          allowNull: false
+      },
+
+  }, {
+      timestamps: false
+  });
+
+  this.additiveReplacementGroup = db.define("additives_plant_replacements_groups", {
+
+      group_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true
+      },
+      group_name: {
+          type: DataTypes.STRING,
+          allowNull: false
+      },
+      product_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false
+      },
+  }, {
+      timestamps: false
+  });
+
+
     this.product.hasMany(this.productPhoto, {
       foreignKey: "user_product_id",
       as: "product_photos",
@@ -3990,13 +4035,17 @@ class productModel {
     }
   }
 
-  public async createReplacementGroup(
-    productId,
-    data,
-    callback: Function
-  ): Promise<any> {
+  public async createReplacementGroup(productId, data, callback: Function): Promise<any> {
     try {
       let error = true;
+
+      let groupNameValidate = await this.additiveReplacementGroup.findAll({
+        where: {
+          group_name: data.groupName,
+        }
+      })
+
+      if (groupNameValidate.length > 0) return callback(true, 'PRODUCT0046', null);
 
       let additiveReplacementGroup = await this.additiveReplacementGroup.create(
         {
@@ -4004,45 +4053,37 @@ class productModel {
           group_name: data.groupName,
         }
       );
-        
-        
-      console.log('****');
-      console.log(additiveReplacementGroup);
-      console.log('****');
 
+      if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, 'PRODUCT0047', null);
+
+
+      let replacementGroupDetails;
       data.groupData.forEach(async (replacement) => {
-        console.log(
-          Object.keys(replacement).map((id) => parseInt(id)),
-          "replacementt"
-        );
-        // if (Object.values(replacement).map((data: any) => data.checked))
 
-        let newObj: { [k: string]: any } = {};
+        let additivePlantReplacementId;
+        let percentage;
+        Object.keys(replacement).map(id => { additivePlantReplacementId = parseInt(id) })
+        Object.values(replacement).map((data: any) => { percentage = parseInt(data.percent) })
 
-        let repid = Object.keys(replacement).map((id) => parseInt(id));
-        let percentage = Object.values(replacement).map((data: any) =>
-          parseInt(data.percent)
-        );
+        let isCombinationExists =  await this.replacementGroupDetails.findAll({
+          where: {
+            [Op.and]: {
+              additives_plant_replacement_id: additivePlantReplacementId,
+              percentage: percentage
+            }
+          }
+        });
 
-        newObj = {
+        if (isCombinationExists.length > 0) return callback(true, 'PRODUCT0047', null);
+
+        replacementGroupDetails = await this.replacementGroupDetails.create({
           group_id: additiveReplacementGroup.group_id,
-          additives_plant_replacement_id: repid,
-          percentage: percentage,
-        };
-
-        console.log(newObj, "newObjjj");
-        await this.replacementGroupDetails.create({
-          group_id: additiveReplacementGroup.group_id,
-          additives_plant_replacement_id: Object.keys(replacement).map((id) =>
-            parseInt(id)
-          ),
-          percentage: Object.values(replacement).map((data: any) =>
-            parseInt(data.percent)
-          ),
+          additives_plant_replacement_id: additivePlantReplacementId,
+          percentage: percentage
         });
       });
 
-      if (additiveReplacementGroup.length > 0) {
+      if (replacementGroupDetails.length > 0) {
         error = false;
         return callback(error, "PRODUCT0045", null);
       }
