@@ -1978,6 +1978,7 @@ class ProductsController {
               //  this.productsValidation.addProductReplacementToListValidation(),
                 async (request: Request, response: Response) => {
                     try {
+                        console.log(request);
                         const errors = validationResult(request);
                         if (!errors.isEmpty()) {
                             // Display sanitized values/errors messages.
