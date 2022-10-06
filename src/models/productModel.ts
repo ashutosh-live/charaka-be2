@@ -4039,6 +4039,8 @@ class productModel {
     try {
       let error = true;
 
+      if (!data.groupName) return callback(true, 'PRODUCT0049', null) 
+      
       let groupNameValidate = await this.additiveReplacementGroup.findAll({
         where: {
           group_name: data.groupName,
@@ -4057,38 +4059,33 @@ class productModel {
       if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, 'PRODUCT0047', null);
 
 
-      let replacementGroupDetails;
-      data.groupData.forEach(async (replacement) => {
+      let replacementGroupArray = [];
+      let replacementGroupDetailsData;
 
-        let additivePlantReplacementId;
-        let percentage;
-        Object.keys(replacement).map(id => { additivePlantReplacementId = parseInt(id) })
-        Object.values(replacement).map((data: any) => { percentage = parseInt(data.percent) })
+      if (data.groupData && typeof data.groupData === "object") {
 
-        let isCombinationExists =  await this.replacementGroupDetails.findAll({
-          where: {
-            [Op.and]: {
-              additives_plant_replacement_id: additivePlantReplacementId,
-              percentage: percentage
+        Object.entries(data.groupData).forEach(
+          ([key, value]: any) => {
+            let obj: { [k: string]: any } = {};
+            obj = {
+              group_id: additiveReplacementGroup.group_id,
+              additives_plant_replacement_id: key,
+              percentage: value.percent
             }
+
+            replacementGroupArray.push(obj)
           }
-        });
+        );
 
-        if (isCombinationExists.length > 0) return callback(true, 'PRODUCT0047', null);
-
-        replacementGroupDetails = await this.replacementGroupDetails.create({
-          group_id: additiveReplacementGroup.group_id,
-          additives_plant_replacement_id: additivePlantReplacementId,
-          percentage: percentage
-        });
-      });
-
-      if (replacementGroupDetails.length > 0) {
-        error = false;
-        return callback(error, "PRODUCT0045", null);
+        replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray)
+      } else {
+        return callback(true, 'PRODUCT0050', null)
       }
 
+      if (replacementGroupDetailsData.length > 0) return callback(false, 'PRODUCT0045', replacementGroupDetailsData)
+
       return callback(error, "GEN0004", null);
+
     } catch (error) {
       return callback(true, null, "GEN0004");
     }

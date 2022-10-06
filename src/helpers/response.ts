@@ -902,6 +902,14 @@ const responseCode = {
         code: 'PRODUCT0048',
         msg: 'Combination already exists.'
     },
+    'PRODUCT0049': {
+        code: 'PRODUCT0049',
+        msg: 'Group name not provided.'
+    },
+    'PRODUCT0050': {
+        code: 'PRODUCT0050',
+        msg: 'Incorrect data provided for replacement group.'
+    },
 
 
 
