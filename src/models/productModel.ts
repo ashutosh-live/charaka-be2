@@ -4000,10 +4000,15 @@ class productModel {
 
       let additiveReplacementGroup = await this.additiveReplacementGroup.create(
         {
-          product_id: data.productId,
+          product_id: productId,
           group_name: data.groupName,
         }
       );
+        
+        
+      console.log('****');
+      console.log(additiveReplacementGroup);
+      console.log('****');
 
       data.groupData.forEach(async (replacement) => {
         console.log(
