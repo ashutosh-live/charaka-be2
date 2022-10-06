@@ -492,6 +492,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    console.log(err);
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
