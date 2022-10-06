@@ -1,3 +1,4 @@
+import { json } from 'body-parser';
 import { replace } from 'lodash';
 import _ = require('lodash');
 import { DataTypes, Op, Sequelize } from 'sequelize';
@@ -1157,16 +1158,16 @@ class productModel {
             timestamps: false
         });
 
-        this.replacementGroupDetails = db.define("replacement_group_details", {
+        this.replacementGroupDetails = db.define("additives_plant_replacements_groups_details", {
             id: {
                 type: DataTypes.INTEGER,
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true
             },
-            plant_id: {
+            additives_plant_replacement_ids: {
                 type: DataTypes.INTEGER,
-                allowNull: false
+                allowNull: true
             },
             group_id: {
                 type: DataTypes.INTEGER,
@@ -1176,16 +1177,12 @@ class productModel {
                 type: DataTypes.JSON,
                 allowNull: false
             },
-            product_id: {
-                type: DataTypes.INTEGER,
-                allowNull: false
-            },
 
         }, {
             timestamps: false
         });
 
-        this.additiveReplacementGroup = db.define("additive_replacement_groups", {
+        this.additiveReplacementGroup = db.define("additives_plant_replacements_groups", {
 
             group_id: {
                 type: DataTypes.INTEGER,
@@ -1206,16 +1203,16 @@ class productModel {
         });
 
 
-        this.product.hasMany(this.additiveReplacementGroup, { foreignKey: 'product_id', as: 'additive_replacement_groups' });
+        this.product.hasMany(this.additiveReplacementGroup, { foreignKey: 'product_id', as: 'additives_plant_replacements_groups' });
         this.additiveReplacementGroup.belongsTo(this.product, { foreignKey: 'id' });
 
 
-        this.additiveReplacementGroup.hasMany(this.replacementGroupDetails, { foreignKey: 'group_id', as: 'replacement_group_details' });
-        this.replacementGroupDetails.belongsTo(this.additiveReplacementGroup, { foreignKey: 'group_id' , as: 'additive_replacement_groups' });
+        this.additiveReplacementGroup.hasMany(this.replacementGroupDetails, { foreignKey: 'group_id', as: 'additives_plant_replacements_groups_details' });
+        this.replacementGroupDetails.belongsTo(this.additiveReplacementGroup, { foreignKey: 'group_id' , as: 'additives_plant_replacements_groups' });
 
 
-        this.plants.hasMany(this.replacementGroupDetails, { foreignKey: 'plant_id', source: 'id' ,  as: 'replacement_group_details'});
-        this.replacementGroupDetails.belongsTo(this.plants, { foreignKey: 'plant_id' , targetKey: 'id',  as: 'plant'});
+        // this.plants.hasMany(this.replacementGroupDetails, { foreignKey: 'plant_id', source: 'id' ,  as: 'additives_plant_replacements_groups_details'});
+        // this.replacementGroupDetails.belongsTo(this.plants, { foreignKey: 'plant_id' , targetKey: 'id',  as: 'plant'});
     
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
@@ -1651,14 +1648,14 @@ class productModel {
                 attributes: [                 
                        'percentage',
                        'group_id',
-                       ['plant_id', 'plantId'],
-                       [Sequelize.col("additive_replacement_groups.group_name"), "groupName"],
+                       ['additives_plant_replacement_id', 'additivesPlantReplacementId'],
+                       [Sequelize.col("additives_plant_replacements_groups.group_name"), "groupName"],
                        [Sequelize.col("plant.name"), "name"]
                    ],
                    include: [
                        {
                            model: this.additiveReplacementGroup,
-                           as: 'additive_replacement_groups',
+                           as: 'additives_plant_replacements_groups',
                            attributes: [],
                            required: false,
                        },
@@ -2970,16 +2967,31 @@ class productModel {
         try {
             let error = true;
 
-            let additiveReplacementGroup = this.additiveReplacementGroup.create({
-                product_id: productId,
+            let additiveReplacementGroup = await this.additiveReplacementGroup.create({
+                product_id: data.productId,
                 group_name: data.groupName
             })
 
-            data.replacement.forEach(async (replacement) => {
+            data.groupData.forEach(async (replacement) => {
+                console.log( Object.keys(replacement).map(id => parseInt(id)), 'replacementt')
+                // if (Object.values(replacement).map((data: any) => data.checked))
+
+                let newObj : { [k: string]: any } = {};
+
+                let repid = Object.keys(replacement).map(id => parseInt(id))
+                let percentage = Object.values(replacement).map((data: any) => parseInt(data.percent))
+
+                newObj = {
+                    group_id: additiveReplacementGroup.group_id,
+                    additives_plant_replacement_id:repid,
+                    percentage: percentage
+                }
+
+                console.log(newObj,'newObjjj')
                 await this.replacementGroupDetails.create({
                     group_id: additiveReplacementGroup.group_id,
-                    plant_id: Object.keys(replacement).map(id => parseInt(id)),
-                    percentage: Object.values(replacement)
+                    additives_plant_replacement_id: Object.keys(replacement).map(id => parseInt(id)),
+                    percentage: Object.values(replacement).map((data: any) => parseInt(data.percent))
                 });
             })
 

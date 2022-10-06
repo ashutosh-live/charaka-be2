@@ -1974,7 +1974,7 @@ class ProductsController {
         public createReplacementGroup(): any {
             return [
                 authenticateJWT,
-                this.productsValidation.addProductReplacementToListValidation(),
+              //  this.productsValidation.addProductReplacementToListValidation(),
                 async (request: Request, response: Response) => {
                     try {
                         const errors = validationResult(request);
@@ -1983,7 +1983,7 @@ class ProductsController {
                             return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                         } else {
                             const productId = +request.params.productId;
-                            let data = request.body.data
+                            let data = request.body
                             productModel.createReplacementGroup(productId, data, function (error: boolean, code: string, data: any) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
