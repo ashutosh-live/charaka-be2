@@ -3449,9 +3449,50 @@ class Plants {
 	public async searchPlantsReplacementSuggestions(functionalitiesId: number, callback: Function): Promise<any> {
 		try {
 
-			let [plantData, metaData] = await db.query(
-				"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
-			);
+			// let [plantData, metaData] = await db.query(
+			// 	"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
+			// );
+
+			let plantData = await this.plantsFunctionalities.findAll({
+				attributes: [
+					[Sequelize.col("plants.id"), "plantId"],
+					[Sequelize.col("plants.name"), "plantName"],
+					[Sequelize.col("functionalities.name"), "functionalityName"],
+					[Sequelize.col("functionalities.id"), "functionalityId"],
+					[Sequelize.col("plantsParts.name"), "plantPartName"],
+					[Sequelize.col("plantsParts.id"), "plantPartId"],
+
+				],
+				include: [
+					{
+						model: this.plantsParts,
+						as: "plantsParts",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.functionalities,
+						as: "functionalities",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plants,
+						as: "plants",
+						attributes: [],
+						required: false,
+					},
+
+				],
+				order: [
+					[Sequelize.literal("plantsParts.created_at"), "DESC"],
+					[Sequelize.literal("plants.id"), "DESC"]
+				],
+				limit: 3,
+				where: {
+					functionality_id: functionalitiesId
+				}
+			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
 
@@ -3488,7 +3529,7 @@ class Plants {
 
 				});
 			}
-			console.log(dataSet);
+
 			return callback(false, dataSet)
 
 		} catch (error) {
