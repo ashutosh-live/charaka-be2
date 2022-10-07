@@ -90,12 +90,12 @@ class AddProduct {
             body("comment").notEmpty().isString().withMessage("Comment must be a non empty string")
         ]
     }
-    // public plantAdditiveReplacementValidation() {
-    //     return [
-    //         check('productId').isNumeric().trim().notEmpty().withMessage("Product Id Should be numeric and can not be null."),
-    //         check('additivePlantReplacementId').isNumeric().trim().withMessage("Additive Plant ReplacementId Id Should be numeric.")
-    //     ]
-    // }
+    public plantAdditiveReplacementValidation() {
+        return [
+            check('groupId').isNumeric().trim().notEmpty().withMessage("Group Id Should be numeric and can not be null."),
+            check('productId').optional().isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+        ]
+    }
 }
 
 

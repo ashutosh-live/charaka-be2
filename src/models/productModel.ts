@@ -4080,31 +4080,28 @@ class productModel {
 
       if (!groupId) return callback(true, 'PRODUCT0005', null);
 
-      let additiveReplacementGroupQuery = await this.additiveReplacementGroup.findAll({
+      await this.additiveReplacementGroup.findAll({
         where: {
           product_id: data.productId
         }
-      });
-
-      if (!additiveReplacementGroupQuery) return callback(true, 'PRODUCT0005', null);
+      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0005', null) });
 
 
-      let additiveReplacementGroupUpdateQuery = await this.additiveReplacementGroup.update({ group_name: data.groupName },
+      await this.replacementGroupDetails.findAll({
+        where: {
+          group_id: groupId
+        }
+      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0053', null) });
+
+
+      await this.additiveReplacementGroup.update({ group_name: data.groupName },
         {
           where: {
             product_id: data.productId
           }
-        });
+        }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0052', null) });
 
-      if (!additiveReplacementGroupUpdateQuery) return callback(true, 'PRODUCT0052', null);
 
-      let additiveReplacementGroupDetailQuery = await this.replacementGroupDetails.findAll({
-        where: {
-          group_id: groupId
-        }
-      });
-
-      if (!additiveReplacementGroupDetailQuery) return callback(true, 'PRODUCT0053', null);
 
       await this.replacementGroupDetails.destroy({
         where: {
@@ -4114,7 +4111,6 @@ class productModel {
 
 
       let replacementGroupArray = [];
-      let replacementGroupDetailsData;
 
       if (data.groupData && typeof data.groupData === "object") {
         Object.entries(data.groupData).forEach(([key, value]: any) => {
@@ -4128,14 +4124,14 @@ class productModel {
           replacementGroupArray.push(obj);
         });
 
-        replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
+        await this.replacementGroupDetails.bulkCreate(replacementGroupArray).then((result:any) => {
+          if (!result) return callback(true, 'PRODUCT0052', null);
+          return callback(false, 'PRODUCT0051', result);
+
+        })
       } else {
         return callback(true, "PRODUCT0050", null);
       }
-
-      if (!replacementGroupDetailsData) return callback(true, 'PRODUCT0052', null);
-
-      return callback(false, 'PRODUCT0051', replacementGroupDetailsData);
 
     } catch (error) {
       return callback(true, null, "GEN0004");
@@ -4162,7 +4158,10 @@ class productModel {
         where: {
           group_id: groupId
         }
-      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0053', null) });
+      })
+        .then((result: any) => {
+          if (!result) return callback(true, 'PRODUCT0053', null)
+        });
 
       await this.replacementGroupDetails.destroy({
         where: {
