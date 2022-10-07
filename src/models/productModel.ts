@@ -4012,11 +4012,7 @@ class productModel {
     }
   }
 
-  public async createReplacementGroup(
-    productId,
-    data,
-    callback: Function
-  ): Promise<any> {
+  public async createReplacementGroup(productId, data, callback: Function): Promise<any> {
     try {
       let error = true;
 
@@ -4028,8 +4024,9 @@ class productModel {
         },
       });
 
-      if (groupNameValidate.length > 0)
-        return callback(true, "PRODUCT0046", null);
+      if (groupNameValidate.length > 0) return callback(true, "PRODUCT0046", null);
+
+      if (!productId) return callback(true, 'PRODUCT0005', null);
 
       let additiveReplacementGroup = await this.additiveReplacementGroup.create(
         {
@@ -4070,5 +4067,123 @@ class productModel {
       return callback(true, null, "GEN0004");
     }
   }
+
+
+  public async updateReplacementGroup(groupId, data, callback: Function): Promise<any> {
+    try {
+
+      if (!data.productId) return callback(true, 'PRODUCT0005', null);
+
+      if (!groupId) return callback(true, 'PRODUCT0005', null);
+
+      let additiveReplacementGroupQuery = await this.additiveReplacementGroup.findAll({
+        where: {
+          product_id: data.productId
+        }
+      });
+
+      if (!additiveReplacementGroupQuery) return callback(true, 'PRODUCT0005', null);
+
+
+      let additiveReplacementGroupUpdateQuery = await this.additiveReplacementGroup.update({ group_name: data.groupName },
+        {
+          where: {
+            product_id: data.productId
+          }
+        });
+
+      if (!additiveReplacementGroupUpdateQuery) return callback(true, 'PRODUCT0052', null);
+
+      let additiveReplacementGroupDetailQuery = await this.replacementGroupDetails.findAll({
+        where: {
+          group_id: groupId
+        }
+      });
+
+      if (!additiveReplacementGroupDetailQuery) return callback(true, 'PRODUCT0053', null);
+
+      await this.replacementGroupDetails.destroy({
+        where: {
+          group_id: groupId
+        }
+      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0052', null) });
+
+
+      let replacementGroupArray = [];
+      let replacementGroupDetailsData;
+
+      if (data.groupData && typeof data.groupData === "object") {
+        Object.entries(data.groupData).forEach(([key, value]: any) => {
+          let obj: { [k: string]: any } = {};
+          obj = {
+            group_id: groupId,
+            additives_plant_replacement_id: key,
+            percentage: value.percent,
+          };
+
+          replacementGroupArray.push(obj);
+        });
+
+        replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
+      } else {
+        return callback(true, "PRODUCT0050", null);
+      }
+
+      if (!replacementGroupDetailsData) return callback(true, 'PRODUCT0052', null);
+
+      return callback(false, 'PRODUCT0051', replacementGroupDetailsData);
+
+    } catch (error) {
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async deletePlantAdditiveReplacementGroup(groupId, productId, callback: Function): Promise<any> {
+    try {
+      
+      if (!productId) return callback(true, 'PRODUCT0005', null);
+
+      if (!groupId) return callback(true, 'PRODUCT0005', null);
+
+      await this.additiveReplacementGroup.findAll({
+        where: {
+          [Op.and]: {
+            group_id: groupId,
+            product_id: productId
+          }
+        }
+      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0053', null) });
+
+      await this.replacementGroupDetails.findAll({
+        where: {
+          group_id: groupId
+        }
+      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0053', null) });
+
+      await this.replacementGroupDetails.destroy({
+        where: {
+          group_id: groupId
+        }
+      }).then((result:any) => { if (!result) return callback(true, 'PRODUCT0055', null) });
+
+      
+      await this.additiveReplacementGroup.destroy({
+        where: {
+          [Op.and]: {
+            group_id: groupId,
+            product_id: productId
+          }
+        }
+      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0055', null) });
+
+
+      return callback(false, 'PRODUCT0054', 'Successfull');
+
+
+    } catch (error) {
+      return callback(true, 'GEN0004', "null");
+    }
+  }
+
 }
 export default new productModel();

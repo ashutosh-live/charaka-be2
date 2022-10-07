@@ -1971,36 +1971,92 @@ class ProductsController {
     *         description: Product replacement created successfully..
     */
 
-    
-        public createReplacementGroup(): any {
-            return [
-                authenticateJWT,
-              //  this.productsValidation.addProductReplacementToListValidation(),
-                async (request: Request, response: Response) => {
-                    try {
-                        const errors = validationResult(request);
-                        if (!errors.isEmpty()) {
-                            // Display sanitized values/errors messages.
-                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                        } else {
-                            const productId = +request.params.productId;
-                            let data = request.body
-                            productModel.createReplacementGroup(productId, data, function (error: boolean, code: string, data: any) {
-                                if (error) {
-                                    return apiResponse.ErrorResponse(response, code);
-                                } else {
-                                    return apiResponse.successResponseWithData(response, code, data);
-                                }
-                            })
-                        }
-    
-                    } catch (err) {
-                        return apiResponse.ErrorResponse(response, "GEN0004");
+
+    public createReplacementGroup(): any {
+        return [
+            authenticateJWT,
+            //  this.productsValidation.addProductReplacementToListValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const productId = +request.params.productId;
+                        let data = request.body
+                        productModel.createReplacementGroup(productId, data, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
                     }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
                 }
-            ]
-        }
-    
+            }]
+    }
+
+
+    public updateReplacementGroup(): any {
+        return [
+            authenticateJWT,
+             // this.productsValidation.addProductReplacementToListValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const groupId = +request.params.groupId;
+                        let data = request.body
+                        productModel.updateReplacementGroup(groupId, data, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+
+    public deletePlantAdditiveReplacementGroup(): any {
+        return [
+            authenticateJWT,
+              //this.productsValidation.addProductReplacementToListValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const groupId = +request.params.groupId;
+                        const productId = +request.params.productId;
+                        productModel.deletePlantAdditiveReplacementGroup(groupId, productId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
 
 
 }

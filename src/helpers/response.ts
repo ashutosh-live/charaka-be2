@@ -910,6 +910,27 @@ const responseCode = {
         code: 'PRODUCT0050',
         msg: 'Incorrect data provided for replacement group.'
     },
+    'PRODUCT0051': {
+        code: 'PRODUCT0051',
+        msg: 'Additive plant replacement updated successfully.'
+    },
+    'PRODUCT0052': {
+        code: 'PRODUCT0052',
+        msg: 'Error while updating additive plant replacement.'
+    },
+    'PRODUCT0053': {
+        code: 'PRODUCT0053',
+        msg: 'Replacement group does not exists.'
+    },
+    'PRODUCT0054': {
+        code: 'PRODUCT0054',
+        msg: 'plant additive replacement group deleted successfully.'
+    },
+    'PRODUCT0055': {
+        code: 'PRODUCT0055',
+        msg: 'Error occured while deleting plant addiitve replacement.'
+    },
+
 
 
 
