@@ -2059,6 +2059,35 @@ class ProductsController {
     }
 
 
+    public getReplacementGroupForProduct(): any {
+        return [
+            authenticateJWT,
+             // this.productsValidation.plantAdditiveReplacementValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const groupId = +request.params.groupId;
+                        const productId = +request.params.productId;
+                        productModel.getReplacementGroupForProduct(productId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+
 }
 
 

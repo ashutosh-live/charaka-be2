@@ -930,6 +930,10 @@ const responseCode = {
         code: 'PRODUCT0055',
         msg: 'Error occured while deleting plant addiitve replacement.'
     },
+    'PRODUCT0056': {
+        code: 'PRODUCT0056',
+        msg: 'No product replacement found.'
+    },
 
 
 
