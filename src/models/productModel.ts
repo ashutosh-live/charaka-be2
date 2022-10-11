@@ -4101,7 +4101,7 @@ class productModel {
       }
 
     } catch (error) {
-      return callback(true, null, "GEN0004");
+      return callback(true, 'GEN0004', null);
     }
   }
 
