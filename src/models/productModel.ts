@@ -1916,43 +1916,13 @@ class productModel {
         ],
       });
 
-      let [replacementGroupList, metaData] = await db.query(
-        "Select rg.group_id, rg.group_name, p.name, rgd.percentage from additives_plant_replacements_groups as rg join  additives_plant_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
-        productId
-      );
 
-      replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
+      let replacementGroupListOutput:any;
 
-      let replacementGroupListOutput = [];
-
-      if (replacementGroupList.length > 0) {
-        replacementGroupList.forEach((data: any) => {
-
-          let index = replacementGroupListOutput.length > 0 && replacementGroupListOutput.findIndex(object => {
-            return object.groupId == data.group_id;
-          })
-
-          if (Number.isInteger(index) && index !== -1) {
-            replacementGroupListOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
-            replacementGroupListOutput[index].groupData.push(data);
-
-          }
-          else {
-            let obj: { [k: string]: any } = {};
-            let groupData = [data];
-
-            obj = {
-              groupName: data.group_name,
-              groupId: data.group_id,
-              replacement: `${data.name} ` + `${data.percentage} ` + "%",
-              groupData: groupData
-            }
-
-            replacementGroupListOutput.push(obj);
-          }
-
-        })
-      }
+      await this.getReplacementGroupsForProduct(productId, function (error, code, result) {
+        if (error) return callback(true, null, code); 
+        replacementGroupListOutput = result;
+      })
 
 
       check = !productData;
