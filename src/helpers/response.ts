@@ -886,6 +886,56 @@ const responseCode = {
         code: 'PRODUCT0044',
         msg: 'Replacement log tags list display successfully.'
     },
+    'PRODUCT0045': {
+        code: 'PRODUCT0045',
+        msg: 'Product replacement created successfully.'
+    },
+    'PRODUCT0046': {
+        code: 'PRODUCT0046',
+        msg: 'Replacement Group already exists.'
+    },
+    'PRODUCT0047': {
+        code: 'PRODUCT0047',
+        msg: 'Error while creating replacement group.'
+    },
+    'PRODUCT0048': {
+        code: 'PRODUCT0048',
+        msg: 'Combination already exists.'
+    },
+    'PRODUCT0049': {
+        code: 'PRODUCT0049',
+        msg: 'Group name not provided.'
+    },
+    'PRODUCT0050': {
+        code: 'PRODUCT0050',
+        msg: 'Incorrect data provided for replacement group.'
+    },
+    'PRODUCT0051': {
+        code: 'PRODUCT0051',
+        msg: 'Additive plant replacement updated successfully.'
+    },
+    'PRODUCT0052': {
+        code: 'PRODUCT0052',
+        msg: 'Error while updating additive plant replacement.'
+    },
+    'PRODUCT0053': {
+        code: 'PRODUCT0053',
+        msg: 'Replacement group does not exists.'
+    },
+    'PRODUCT0054': {
+        code: 'PRODUCT0054',
+        msg: 'plant additive replacement group deleted successfully.'
+    },
+    'PRODUCT0055': {
+        code: 'PRODUCT0055',
+        msg: 'Error occured while deleting plant addiitve replacement.'
+    },
+    'PRODUCT0056': {
+        code: 'PRODUCT0056',
+        msg: 'No product replacement found.'
+    },
+
+
 
 
 
