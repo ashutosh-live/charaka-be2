@@ -1924,7 +1924,6 @@ class productModel {
       replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
 
       let replacementGroupListOutput = [];
-      let replacementGroupListAllData = [];
       let allGroupData: { [k: string]: any } = {};
 
 
@@ -1937,24 +1936,26 @@ class productModel {
 
           if (Number.isInteger(index) && index !== -1) {
             replacementGroupListOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
+            replacementGroupListOutput[index].groupData.push(data);
 
-            replacementGroupListAllData.push(data);
           }
           else {
             let obj: { [k: string]: any } = {};
+            let groupData = [data];
+
             obj = {
               groupName: data.group_name,
               groupId: data.group_id,
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
+              groupData: groupData
             }
+
             replacementGroupListOutput.push(obj);
-            replacementGroupListAllData.push(data);
           }
 
         })
       }
-     
-      allGroupData.groupdata = replacementGroupListAllData
+
       replacementGroupListOutput.push(allGroupData);
 
 

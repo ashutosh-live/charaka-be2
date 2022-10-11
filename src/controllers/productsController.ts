@@ -2004,7 +2004,7 @@ class ProductsController {
     public updateReplacementGroup(): any {
         return [
             authenticateJWT,
-            this.productsValidation.plantAdditiveReplacementValidation(),
+            //this.productsValidation.plantAdditiveReplacementValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2033,7 +2033,7 @@ class ProductsController {
     public deletePlantAdditiveReplacementGroup(): any {
         return [
             authenticateJWT,
-              this.productsValidation.plantAdditiveReplacementValidation(),
+             // this.productsValidation.plantAdditiveReplacementValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
