@@ -4207,7 +4207,6 @@ class productModel {
             obj = {
               groupName: data.groupName,
               groupId: data.groupId,
-              additivesPlantReplacementId: data.additivesPlantReplacementId,
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
               groupData: groupData
             }
