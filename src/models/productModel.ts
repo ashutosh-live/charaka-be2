@@ -4167,11 +4167,12 @@ class productModel {
 
       let replacementGroupListOutput = [];
 
+
       if (replacementGroupList.length > 0) {
         replacementGroupList.forEach((data: any) => {
 
           let index = replacementGroupListOutput.length > 0 && replacementGroupListOutput.findIndex(object => {
-            return object.groupId == data.group_id;
+            return object.groupId == data.groupId;
           })
 
           if (Number.isInteger(index) && index !== -1) {
