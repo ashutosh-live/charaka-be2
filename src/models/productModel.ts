@@ -4185,7 +4185,7 @@ class productModel {
     }
   }
 
-  public async getReplacementGroupForProduct(productId, callback: Function): Promise<any> {
+  public async getReplacementGroupsForProduct(productId, callback: Function): Promise<any> {
     try {
 
       let [replacementGroupList, metaData] = await db.query(

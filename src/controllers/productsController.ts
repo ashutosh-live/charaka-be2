@@ -2059,7 +2059,7 @@ class ProductsController {
     }
 
 
-    public getReplacementGroupForProduct(): any {
+    public getReplacementGroupsForProduct(): any {
         return [
             authenticateJWT,
              // this.productsValidation.plantAdditiveReplacementValidation(),
@@ -2072,7 +2072,7 @@ class ProductsController {
                     } else {
                         const groupId = +request.params.groupId;
                         const productId = +request.params.productId;
-                        productModel.getReplacementGroupForProduct(productId, function (error: boolean, code: string, data: any) {
+                        productModel.getReplacementGroupsForProduct(productId, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

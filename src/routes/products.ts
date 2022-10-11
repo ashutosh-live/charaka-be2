@@ -42,7 +42,7 @@ class Products {
         this.router.post("/:productId/create-replacement-group", this.productsController.createReplacementGroup());
         this.router.put("/:groupId/update-replacement-group", this.productsController.updateReplacementGroup());
         this.router.delete("/:productId/delete-group/:groupId", this.productsController.deletePlantAdditiveReplacementGroup());
-        this.router.get('/:productId/get-replacement-group', this.productsController.getReplacementGroupForProduct());
+        this.router.get('/:productId/get-replacement-groups', this.productsController.getReplacementGroupsForProduct());
 
 
         return this.router;
