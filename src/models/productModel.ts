@@ -4035,7 +4035,7 @@ class productModel {
 
       return callback(error, "GEN0004", null);
     } catch (error) {
-      return callback(true, null, "GEN0004");
+      return callback(true, "GEN0004", "null");
     }
   }
 
@@ -4167,7 +4167,6 @@ class productModel {
 
       let replacementGroupListOutput = [];
 
-
       if (replacementGroupList.length > 0) {
         replacementGroupList.forEach((data: any) => {
 
@@ -4196,16 +4195,12 @@ class productModel {
           }
 
         })
-      } else {
-        return callback(true, 'PRODUCT0056', null);
       }
 
-      if (replacementGroupListOutput.length > 0) {
-        return callback(false, 'PRODUCT0041', replacementGroupListOutput);
-      }
+      return callback(false, 'PRODUCT0041', replacementGroupListOutput);
 
     } catch (error) {
-      return callback(true, null, "GEN0004");
+      return callback(true, 'GEN0004', null);
     }
   }
 
