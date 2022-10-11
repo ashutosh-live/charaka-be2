@@ -40,8 +40,8 @@ class Products {
         this.router.post('/:productId/save-comment', this.productsController.saveComment());
         this.router.get('/:productId/replacement-log-tags', this.productsController.getUniqueReplacementLogTags());
         this.router.post("/:productId/create-replacement-group", this.productsController.createReplacementGroup());
-        this.router.put("/:groupId/update-replacement-group", this.productsController.updateReplacementGroup());
-        this.router.delete("/:productId/delete-group/:groupId", this.productsController.deletePlantAdditiveReplacementGroup());
+        this.router.put("/:productId/:groupId/update-replacement-group", this.productsController.updateReplacementGroup());
+        this.router.delete("/:productId/:groupId/delete-group", this.productsController.deletePlantAdditiveReplacementGroup());
         this.router.get('/:productId/get-replacement-groups', this.productsController.getReplacementGroupsForProduct());
 
 

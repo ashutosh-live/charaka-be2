@@ -4070,16 +4070,16 @@ class productModel {
   }
 
 
-  public async updateReplacementGroup(groupId, data, callback: Function): Promise<any> {
+  public async updateReplacementGroup(groupId, productId,  data, callback: Function): Promise<any> {
     try {
 
-      if (!data.productId) return callback(true, 'PRODUCT0005', null);
+      if (!productId) return callback(true, 'PRODUCT0005', null);
 
       if (!groupId) return callback(true, 'PRODUCT0005', null);
 
       await this.additiveReplacementGroup.findAll({
         where: {
-          product_id: data.productId
+          product_id: productId
         }
       }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0005', null) });
 
@@ -4094,7 +4094,7 @@ class productModel {
       await this.additiveReplacementGroup.update({ group_name: data.groupName },
         {
           where: {
-            product_id: data.productId
+            product_id: productId
           }
         }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0052', null) });
 
