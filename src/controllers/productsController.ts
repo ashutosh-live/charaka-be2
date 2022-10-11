@@ -2089,7 +2089,7 @@ class ProductsController {
 
      /**
     * @swagger
-    * /products/{productId}/{groupId}/delete-group:
+    * /products/{productId}/delete-replacement-group/{groupId}:
     *   delete:
     *     tags:
     *       - ProductsController
