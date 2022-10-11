@@ -892,7 +892,7 @@ const responseCode = {
     },
     'PRODUCT0046': {
         code: 'PRODUCT0046',
-        msg: 'Replacement Group already exists.'
+        msg: 'Replacement Group name already exists.'
     },
     'PRODUCT0047': {
         code: 'PRODUCT0047',
