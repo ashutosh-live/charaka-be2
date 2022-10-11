@@ -20,7 +20,7 @@ class ApiResponse {
 			message: responseCode[code].msg,
 			data: data
 		};
-		console.log(resData,'resData')
+
 		return res.status(200).json(resData);
 	};
 	

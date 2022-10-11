@@ -492,6 +492,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    console.log(err);
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1960,6 +1961,18 @@ class ProductsController {
     *           type: integer
     *         required: true
     *         description: product Id
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - groupData
+    *             - groupName
+    *           properties:
+    *             groupData:
+    *               type: object
+    *             groupName:
+    *               type: string
     *       - name: token
     *         in: header
     *         type: string
@@ -1967,39 +1980,223 @@ class ProductsController {
     *         description: token
     *     responses:
     *       200:
-    *         description: Product replacement created successfully..
+    *         description: Replacement group created successfully..
     */
 
-    
-        public createReplacementGroup(): any {
-            return [
-                authenticateJWT,
-                this.productsValidation.addProductReplacementToListValidation(),
-                async (request: Request, response: Response) => {
-                    try {
-                        const errors = validationResult(request);
-                        if (!errors.isEmpty()) {
-                            // Display sanitized values/errors messages.
-                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                        } else {
-                            const productId = +request.params.productId;
-                            let data = request.body.data
-                            productModel.createReplacementGroup(productId, data, function (error: boolean, code: string, data: any) {
-                                if (error) {
-                                    return apiResponse.ErrorResponse(response, code);
-                                } else {
-                                    return apiResponse.successResponseWithData(response, code, data);
-                                }
-                            })
-                        }
-    
-                    } catch (err) {
-                        return apiResponse.ErrorResponse(response, "GEN0004");
+
+    public createReplacementGroup(): any {
+        return [
+            authenticateJWT,
+            //this.productsValidation.plantAdditiveReplacementValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const productId = +request.params.productId;
+                        let data = request.body
+                        productModel.createReplacementGroup(productId, data, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
                     }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
                 }
-            ]
-        }
-    
+            }]
+    }
+
+
+    /**
+    * @swagger
+    * /products/{productId}/{groupId}/update-replacement-group:
+    *   put:
+    *     tags:
+    *       - ProductsController
+    *     summary: Update replacement group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product Id
+    *       - in: path
+    *         name: groupId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Group Id
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - groupData
+    *             - groupName
+    *           properties:
+    *             groupData:
+    *               type: object
+    *             groupName:
+    *               type: string
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Replacement group updated successfully..
+    */
+
+
+
+    public updateReplacementGroup(): any {
+        return [
+            authenticateJWT,
+            //this.productsValidation.plantAdditiveReplacementValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const groupId = +request.params.groupId;
+                        const productId = +request.params.productId;
+
+                        let data = request.body
+                        productModel.updateReplacementGroup(groupId, productId, data, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+     /**
+    * @swagger
+    * /products/{productId}/delete-replacement-group/{groupId}:
+    *   delete:
+    *     tags:
+    *       - ProductsController
+    *     summary: Delete replacement group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product Id
+    *       - in: path
+    *         name: groupId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Group Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Replacement group deleted successfully.
+    */
+
+
+    public deletePlantAdditiveReplacementGroup(): any {
+        return [
+            authenticateJWT,
+             // this.productsValidation.plantAdditiveReplacementValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const groupId = +request.params.groupId;
+                        const productId = +request.params.productId;
+                        productModel.deletePlantAdditiveReplacementGroup(groupId, productId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+     /**
+    * @swagger
+    * /products/{productId}/get-replacement-groups:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get product replacement groups
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Replacement groups fetched successfully.
+    */
+
+    public getReplacementGroupsForProduct(): any {
+        return [
+            authenticateJWT,
+             // this.productsValidation.plantAdditiveReplacementValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const groupId = +request.params.groupId;
+                        const productId = +request.params.productId;
+                        productModel.getReplacementGroupsForProduct(productId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
 
 
 }
