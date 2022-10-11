@@ -4189,7 +4189,7 @@ class productModel {
     try {
 
       let [replacementGroupList, metaData] = await db.query(
-        "Select rg.group_id, rg.group_name, p.name, rgd.percentage from additives_plant_replacements_groups as rg join  additives_plant_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
+        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from additives_plant_replacements_groups as rg join  additives_plant_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
         productId
       );
 
@@ -4214,8 +4214,9 @@ class productModel {
             let groupData = [data];
 
             obj = {
-              groupName: data.group_name,
-              groupId: data.group_id,
+              groupName: data.groupName,
+              groupId: data.groupId,
+              additivesPlantReplacementId: data.additivesPlantReplacementId,
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
               groupData: groupData
             }
