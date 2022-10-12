@@ -715,7 +715,7 @@ class Chat {
         createdBy: userId,
         updatedBy: userId,
         lastUsedDate: lastUsedDate,
-        chatRoomType: 1,
+        chatRoomType: 1
       });
 
       if (!createNewChatRoom) return callback(true, "CHAT0016", null);
