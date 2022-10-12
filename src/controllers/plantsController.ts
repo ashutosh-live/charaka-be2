@@ -2054,6 +2054,8 @@ class PlantsController {
     public searchPlantsReplacementSuggestions(): any {
         return [
             authenticateJWT,
+            //this.plantsValidation.plantReplacementSuggestion(),
+
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2062,7 +2064,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.functionalitiesId), function (error: boolean, data: any) {
+                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.functionalitiesId), request, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0059", data);

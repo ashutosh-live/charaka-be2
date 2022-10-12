@@ -1320,6 +1320,26 @@ class Plants {
 		this.plants.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities1', foreignKey: 'plant_id', targetKey: 'plant_id' });
 
 
+		//--------------------------------------------------------------------------------
+		this.plantsFunctionalities.hasOne(this.plantsPhysico, { as: 'plants_physicochemical_properties', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsPhysico.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		this.plantsFunctionalities.hasOne(this.plantsOrganoleptic, { as: 'plants_organoleptic_sensory_properties', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsOrganoleptic.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		this.plantsFunctionalities.hasOne(this.plantsNutrional, { as: 'plants_nutrional_properties', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsNutrional.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		this.plantsFunctionalities.hasOne(this.plantsSustainability, { as: 'plants_sustainabilities', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsSustainability.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		this.plantsFunctionalities.hasOne(this.plantsAyurveda, { as: 'plants_ayurvedas', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsAyurveda.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		this.plantsFunctionalities.hasOne(this.plantsToxicity, { as: 'plants_toxicologies', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsToxicity.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		//-----------------------------------------------------------------------------------------------
 		this.plantsFunctionalities.hasOne(this.functionalities, { as: 'functionalities', foreignKey: 'id', sourceKey: 'functionality_id' });
 		this.functionalities.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities2', foreignKey: 'functionality_id', targetKey: 'functionality_id' });
 
@@ -2260,6 +2280,30 @@ class Plants {
 			return callback(true, error)
 		}
 	}
+
+	public async functionalityIdIsExist(id: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { functionality_id: id, [Op.not]: { status: 0 } };
+
+
+			let categoryData = await this.plantsFunctionalities.findOne({
+				attributes: [
+					"id"
+				],
+				where: queryObject
+			})
+
+			if (categoryData !== null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
 
 	public async plantExtractionIsExist(id: number, callback: Function): Promise<any> {
 		try {
@@ -3446,21 +3490,32 @@ class Plants {
 	}
 
 
-	public async searchPlantsReplacementSuggestions(functionalitiesId: number, callback: Function): Promise<any> {
+	public async searchPlantsReplacementSuggestions(functionalitiesId: number,request: Request, callback: Function): Promise<any> {
 		try {
 
 			// let [plantData, metaData] = await db.query(
 			// 	"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
 			// );
 
+			if (!functionalitiesId) return callback(true, null);
+
+			let suggestionWhereCondition : {[k:string]: any} = {};
+
+			suggestionWhereCondition['functionality_id'] = functionalitiesId;
+
+			request.body.length > 0 && request.body.forEach(data => {
+				suggestionWhereCondition[`$${data.propertyType.toLowerCase()}.${data.property}$`] = Math.abs(data.propertValue) == NaN ? { [Op.like]: `%${data.propertValue}%` } : { [Op.like]: `%${Math.abs(data.propertValue)}%` }
+			})
+
 			let plantData = await this.plantsFunctionalities.findAll({
 				attributes: [
-					[Sequelize.col("plants.id"), "plantId"],
-					[Sequelize.col("plants.name"), "plantName"],
+					["plant_id" ,"plantId"],
+					[Sequelize.col("plants1.name"), "plantName"],
 					[Sequelize.col("functionalities.name"), "functionalityName"],
 					[Sequelize.col("functionalities.id"), "functionalityId"],
 					[Sequelize.col("plantsParts.name"), "plantPartName"],
 					[Sequelize.col("plantsParts.id"), "plantPartId"],
+					[Sequelize.col("plants_physicochemical_properties.boiling_point"), "bp"],
 
 				],
 				include: [
@@ -3478,7 +3533,43 @@ class Plants {
 					},
 					{
 						model: this.plants,
-						as: "plants",
+						as: "plants1",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsPhysico,
+						as: "plants_physicochemical_properties",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsOrganoleptic,
+						as: "plants_organoleptic_sensory_properties",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsNutrional,
+						as: "plants_nutrional_properties",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsSustainability,
+						as: "plants_sustainabilities",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsAyurveda,
+						as: "plants_ayurvedas",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsToxicity,
+						as: "plants_toxicologies",
 						attributes: [],
 						required: false,
 					},
@@ -3486,17 +3577,14 @@ class Plants {
 				],
 				order: [
 					[Sequelize.literal("plantsParts.created_at"), "DESC"],
-					[Sequelize.literal("plants.id"), "DESC"]
+					[Sequelize.literal("plants1.id"), "DESC"]
 				],
 				limit: 3,
-				where: {
-					functionality_id: functionalitiesId
-				}
+				where: suggestionWhereCondition
 			});
 
 			plantData = JSON.parse(JSON.stringify(plantData));
 
-			let tempData: { [k: string]: any } = {};
 			let dataSet: { [k: string]: any } = {};
 			dataSet.page = 0;
 			dataSet.totalResultCount = plantData.length;
