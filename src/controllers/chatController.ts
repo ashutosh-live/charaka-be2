@@ -358,7 +358,6 @@ class ChatController {
     }
   }
 
-
   public createNewGroup(socket, userId, data) {
     try {
       // Extract the validation errors from a request.
@@ -379,9 +378,7 @@ class ChatController {
             code: responseCode[code].code,
           });
         }
-      })
-
-
+      });
     } catch (error) {
       //throw error in json response with status 500.
       socket.emit("errorHandler", {
@@ -392,7 +389,6 @@ class ChatController {
       });
     }
   }
-
 }
 
 export default ChatController;
