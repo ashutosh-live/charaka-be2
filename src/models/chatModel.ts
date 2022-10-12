@@ -656,6 +656,7 @@ class Chat {
         createdBy: userId,
         updatedBy: userId,
         lastUsedDate: lastUsedDate,
+        chatRoomStatus: 1,
         chatRoomType: 1
       });
 
