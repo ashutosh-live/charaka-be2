@@ -253,39 +253,50 @@ class Chat {
 
       if (Object.keys(chatRoomUsers).length) {
         chatRoomUsers.forEach((data: any) => {
-          let userIndex = chatRoomList.findIndex(
-            (item) =>
-              item.chatRoomId === data.chatRoomId && item.chatRoomType == 1
-          );
-          if (userIndex == -1) {
-            chatRoomList.push(data);
-          }
+          chatRoomList.push(data);
         });
       }
 
       if (userList && Object.keys(userList).length) {
         userList.forEach((data) => {
           let userIndex = chatRoomList.findIndex(
-            (item) => item.userId === data.userId && item.chatRoomType == 0
-          );
-          let groupUserIndex = chatRoomList.findIndex(
-            (item) => item.userId === data.userId && item.chatRoomType == 1
+            (item) => item.userId === data.userId && item.chatRoomId == 0
           );
 
           if (userIndex > -1) {
             chatRoomList[userIndex].firstName = data.firstName;
             chatRoomList[userIndex].lastName = data.lastName;
             chatRoomList[userIndex].profilePic = data.profilePic;
-            chatRoomList[userIndex].currentUserId = userId;
-          } else if (groupUserIndex > -1) {
-            
           } else {
             chatRoomList.push(data);
           }
         });
       }
-      console.log(chatRoomList);
-      return callback(false, "CHAT0006", chatRoomList);
+      const chatRoomList1 = [];
+      chatRoomList.forEach((data) => {
+
+        if (data.chatRoomType != 1 ) {
+          chatRoomList1.push(data)
+        }
+
+        if (data.chatRoomType == 1) {
+       
+          let chatRoomIndex = chatRoomList1.findIndex((item) => item.chatRoomId === data.chatRoomId);
+          let userIndex = userList.findIndex((item) => item.userId === data.userId); 
+        
+          if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != '' ) {
+            chatRoomList1[chatRoomIndex].firstName =  chatRoomList1[chatRoomIndex].firstName + ', ' + userList[userIndex].firstName;
+          } else if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName == '' ) {
+            chatRoomList1[chatRoomIndex].firstName =  userList[userIndex].firstName;
+          } else {
+            data.firstName = userList[userIndex].firstName;
+            chatRoomList1.push(data)
+          }
+        }
+      });
+
+      console.log(chatRoomList1);
+      return callback(false, "CHAT0006", chatRoomList1);
     } catch (error) {
       console.log(error);
       return callback(true, "GEN0004", null);
@@ -715,7 +726,7 @@ class Chat {
         createdBy: userId,
         updatedBy: userId,
         lastUsedDate: lastUsedDate,
-        chatRoomType: 1
+        chatRoomType: 1,
       });
 
       if (!createNewChatRoom) return callback(true, "CHAT0016", null);
