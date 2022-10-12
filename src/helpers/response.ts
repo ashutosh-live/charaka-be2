@@ -988,6 +988,18 @@ const responseCode = {
         code: 'CHAT0012',
         msg: `Unable to fetch users.`
     },
+    'CHAT0013': {
+        code: 'CHAT0013',
+        msg: `Group created successfully.`
+    },
+    'CHAT0014': {
+        code: 'CHAT0014',
+        msg: `User added to group successfully.`
+    },
+    'CHAT0015': {
+        code: 'CHAT0015',
+        msg: `Unable to add users to group.`
+    },
     
     
     

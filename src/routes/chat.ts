@@ -70,6 +70,11 @@ class Chat {
         chatController.searchUserToChat(socket, data.search);
       });
 
+      socket.on("createNewGroup", function (data) {
+        chatController.createNewGroup(socket, userId, data.chatRoomId, data.chatRoomGroupName, data.recieverId);
+      });
+
+
       socket.on("leaveRoom", function (data) {
         chatController.leaveChatRoom(
           socket,

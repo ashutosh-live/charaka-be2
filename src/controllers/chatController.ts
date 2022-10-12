@@ -165,7 +165,7 @@ class ChatController {
         function (error: boolean, code: any, data: any) {
           if (!error) {
             socket.join(data.chatRoomId);
-            console.log(socket.id);
+
             messageData.recieverId != "" &&
               onlineUsersSocketArray[messageData.recieverId] &&
               onlineUsersSocketArray[messageData.recieverId].socket.join(
@@ -357,6 +357,42 @@ class ChatController {
       callback(true, "GEN0004", null);
     }
   }
+
+
+  public createNewGroup(socket, userId, chatRoomId, chatRoomGroupName, recieverId) {
+    try {
+      // Extract the validation errors from a request.
+
+      chatModel.createNewGroup(userId, chatRoomId, chatRoomGroupName, recieverId, function (error, code, data) {
+        if (!error) {
+          socket.emit("createNewGroupSuccess", {
+            error: false,
+            data: data,
+            msg: responseCode[code].msg,
+            code: responseCode[code].code,
+          });
+        } else {
+          socket.emit("errorHandler", {
+            error: true,
+            data: null,
+            msg: responseCode[code].msg,
+            code: responseCode[code].code,
+          });
+        }
+      })
+
+
+    } catch (error) {
+      //throw error in json response with status 500.
+      socket.emit("errorHandler", {
+        error: true,
+        data: null,
+        msg: responseCode["GEN0004"].msg,
+        code: responseCode["GEN0004"].code,
+      });
+    }
+  }
+
 }
 
 export default ChatController;
