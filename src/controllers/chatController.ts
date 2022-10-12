@@ -11,7 +11,6 @@ class ChatController {
 
   public getChatRoomList(socket, userId, allDbUsers) {
     try {
-      console.log("I am conttoller");
       // Extract the validation errors from a request.
       chatModel.getChatRoomList(
         userId,
@@ -165,22 +164,21 @@ class ChatController {
         function (error: boolean, code: any, data: any) {
           if (!error) {
             socket.join(data.chatRoomId);
+     
+            let recieverIds:number[] = isNaN(messageData.recieverId) ? messageData.recieverId.split(",") : messageData.recieverId
+            console.log(messageData.recieverId)
 
-            messageData.recieverId != "" &&
-              onlineUsersSocketArray[messageData.recieverId] &&
-              onlineUsersSocketArray[messageData.recieverId].socket.join(
-                data.chatRoomId
-              );
-            console.log(onlineUsersSocketArray[messageData.recieverId]);
-            const rooms = io.of("/").adapter.rooms;
-            console.log("Room Id ---> ", data.chatRoomId);
-            console.log(rooms);
-            // socket.to(data.chatRoomId).emit({
-            //   error: false,
-            //   data: data,
-            //   msg: responseCode[code].msg,
-            //   code: responseCode[code].code,
-            // });
+            if(recieverIds.length > 0) {
+              recieverIds.forEach((recieverId) => {
+                recieverId > 0 &&
+                onlineUsersSocketArray[recieverId] &&
+                onlineUsersSocketArray[recieverId].socket.join(
+                  data.chatRoomId
+                );
+              });
+            }
+           
+           
             socket.to(data.chatRoomId).emit("sendMessageToChatRoom", {
               error: false,
               data: data,

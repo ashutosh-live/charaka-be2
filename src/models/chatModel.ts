@@ -240,7 +240,7 @@ class Chat {
   ): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
+        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
           userId +
           " and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
           userId +
@@ -260,12 +260,11 @@ class Chat {
       if (userList && Object.keys(userList).length) {
         userList.forEach((data) => {
           let userIndex = chatRoomList.findIndex(
-            (item) => item.userId === data.userId && item.chatRoomId == 0
+            (item) => item.userId === data.userId && item.chatRoomType != 1
           );
-
+            console.log(userIndex);
           if (userIndex > -1) {
             chatRoomList[userIndex].firstName = data.firstName;
-            chatRoomList[userIndex].lastName = data.lastName;
             chatRoomList[userIndex].profilePic = data.profilePic;
           } else {
             chatRoomList.push(data);
@@ -286,8 +285,10 @@ class Chat {
         
           if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != '' ) {
             chatRoomList1[chatRoomIndex].firstName =  chatRoomList1[chatRoomIndex].firstName + ', ' + userList[userIndex].firstName;
+            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ', ' + userList[userIndex].userId;
           } else if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName == '' ) {
             chatRoomList1[chatRoomIndex].firstName =  userList[userIndex].firstName;
+            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ', ' + userList[userIndex].userId;
           } else {
             data.firstName = userList[userIndex].firstName;
             chatRoomList1.push(data)
@@ -645,8 +646,7 @@ class Chat {
       let userList = await this.users.findAll({
         attributes: [
           ["id", "userId"],
-          ["first_name", "firstName"],
-          ["last_name", "lastName"],
+          [Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "firstName"],
           [Sequelize.col("usersProfiles.profile_image"), "profilePic"],
           [Sequelize.literal("''"), "chatRoomId"],
           [Sequelize.literal("''"), "latestMessage"],
