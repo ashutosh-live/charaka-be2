@@ -892,7 +892,7 @@ const responseCode = {
     },
     'PRODUCT0046': {
         code: 'PRODUCT0046',
-        msg: 'Replacement Group already exists.'
+        msg: 'Replacement Group name already exists.'
     },
     'PRODUCT0047': {
         code: 'PRODUCT0047',
@@ -999,6 +999,10 @@ const responseCode = {
     'CHAT0015': {
         code: 'CHAT0015',
         msg: `Unable to add users to group.`
+    },
+    'CHAT0016': {
+        code: 'CHAT0016',
+        msg: `Error occured while creating chat room.`
     },
     
     

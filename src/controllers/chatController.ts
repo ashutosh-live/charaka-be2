@@ -359,11 +359,11 @@ class ChatController {
   }
 
 
-  public createNewGroup(socket, userId, chatRoomId, chatRoomGroupName, recieverId) {
+  public createNewGroup(socket, userId, data) {
     try {
       // Extract the validation errors from a request.
 
-      chatModel.createNewGroup(userId, chatRoomId, chatRoomGroupName, recieverId, function (error, code, data) {
+      chatModel.createNewGroup(userId, data, function (error, code, data) {
         if (!error) {
           socket.emit("createNewGroupSuccess", {
             error: false,
