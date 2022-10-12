@@ -614,95 +614,21 @@ class Chat {
   }
 
 
-
-  public async createNewGroup(userId, chatRoomId, chatRoomGroupName, recieverId, callback: Function): Promise<any> {
-    try {
-
-      let userChatRoom = [];
-      
-      let lastUsedDate = moment().toDate().getTime();
-
-      if (chatRoomId) {
-        let chatRoom = await this.chatRooms.findOne({
-          where: {
-            crId: chatRoomId,
-          },
-        });
-
-        if (!chatRoom) return callback(true, "CHAT0008", null);
-      }
-
-      if (chatRoomId) {
-        this.addPeopleInRoom(recieverId, chatRoomId, function (error, data) {
-          if (!error) userChatRoom.push(data)
-        })
-
-        let chatRoomUsers = await this.chatRoomUsers.bulkCreate(userChatRoom);
-        if (chatRoomUsers.length > 0) return callback(false, 'CHAT0014', chatRoomUsers)
-
-      }
-      else {
-        let chatRoomName = chatRoomGroupName ? chatRoomGroupName : "Room_Name" + userId + recieverId;
-
-        let newChatRoom = await this.chatRooms.create({
-          chatRoomName: chatRoomName,
-          createdBy: userId,
-          updatedBy: userId,
-          lastUsedDate: lastUsedDate,
-        });
-
-        newChatRoom = JSON.parse(JSON.stringify(newChatRoom));
-
-
-        let loggedInUser: { [k: string]: any } = {
-          chatRoomId: newChatRoom.crId,
-          userId: userId,
-          chatRoomUserStatus: 1,
-        };
-
-        userChatRoom.push(loggedInUser);
-
-        this.addPeopleInRoom(recieverId, newChatRoom.crId, function (error, data) {
-          if (!error) userChatRoom.push(data)
-        })
-
-       let chatRoomUsers = await this.chatRoomUsers.bulkCreate(userChatRoom);
-
-       if (chatRoomUsers.length > 0) return callback(false, 'CHAT0013', chatRoomUsers)
-
-      }
-
-      return callback(true, 'CHAT0015', null);
-
-    } catch (error) {
-      return callback(true, "GEN0004", null);
-    }
-  }
-
-
-  public async addPeopleInRoom(recieverId, chatRoomId, callback: Function): Promise<any> {
+  public async addPeopleInRoom(usersToAdd, chatRoomId, callback: Function): Promise<any> {
     try {
       let error = true;
       let newUser: { [k: string]: any } = {};
 
-      if (recieverId && Array.isArray(recieverId) && recieverId.length) {
-        recieverId.forEach(id => {
+      if (usersToAdd && Array.isArray(usersToAdd) && usersToAdd.length) {
+        usersToAdd.forEach(user => {
           newUser = {
             chatRoomId: chatRoomId,
-            userId: id,
+            userId: user.userId,
             chatRoomUserStatus: 1,
           };
-          callback(false, newUser)
+          callback(false, newUser);
 
-        })
-      } else {
-        newUser = {
-          chatRoomId: chatRoomId,
-          userId: recieverId,
-          chatRoomUserStatus: 1,
-        };
-   
-        callback(false, newUser)
+        });
       }
 
     } catch (error) {
@@ -710,6 +636,60 @@ class Chat {
     }
   }
 
+
+  public async createNewGroup(userId, data, callback: Function): Promise<any> {
+    try {
+      let error = true;
+      let userChatRoom = [];
+      let chatRoomUsers: any;
+
+      let lastUsedDate = moment().toDate().getTime();
+
+      let chatRoomName = data.chatRoomGroupName ? data.chatRoomGroupName : "Room_Name" + userId;
+
+      data.forEach((user: any) => {
+        chatRoomName += user.userId;
+      });
+
+      let createNewChatRoom = await this.chatRooms.create({
+        chatRoomName: chatRoomName,
+        createdBy: userId,
+        updatedBy: userId,
+        lastUsedDate: lastUsedDate,
+        chatRoomType: 1
+      });
+
+      if (!createNewChatRoom) return callback(true, 'CHAT0016', null);
+
+      createNewChatRoom = JSON.parse(JSON.stringify(createNewChatRoom));
+
+      let loggedInUser: { [k: string]: any } = {
+        chatRoomId: createNewChatRoom.crId,
+        userId: userId,
+        chatRoomUserStatus: 1,
+      };
+
+      userChatRoom.push(loggedInUser);
+
+      this.addPeopleInRoom(data, createNewChatRoom.crId, function (error, data) {
+        if (!error) userChatRoom.push(data);
+      });
+
+
+      if (userChatRoom.length > 0) {
+        chatRoomUsers = await this.chatRoomUsers.bulkCreate(userChatRoom);
+      }
+
+      if (chatRoomUsers.length > 0) {
+        return callback(false, 'CHAT0013', chatRoomUsers);
+      }
+
+      return callback(error, 'CHAT0015', null);
+
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
 }
 
 export default new Chat();

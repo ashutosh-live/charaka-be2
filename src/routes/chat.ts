@@ -71,7 +71,7 @@ class Chat {
       });
 
       socket.on("createNewGroup", function (data) {
-        chatController.createNewGroup(socket, userId, data.chatRoomId, data.chatRoomGroupName, data.recieverId);
+        chatController.createNewGroup(socket, userId, data);
       });
 
 

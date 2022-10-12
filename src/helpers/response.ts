@@ -1000,6 +1000,10 @@ const responseCode = {
         code: 'CHAT0015',
         msg: `Unable to add users to group.`
     },
+    'CHAT0016': {
+        code: 'CHAT0016',
+        msg: `Error occured while creating chat room.`
+    },
     
     
     
