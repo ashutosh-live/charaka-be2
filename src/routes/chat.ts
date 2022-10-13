@@ -75,6 +75,7 @@ class Chat {
       });
 
       socket.on("addUserInChatGroup", function (data) {
+        console.log(data);
         chatController.addUserInChatGroup(socket, userId, data);
       });
 
