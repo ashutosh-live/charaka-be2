@@ -233,11 +233,7 @@ class Chat {
     });
   }
 
-  public async getChatRoomList(
-    userId,
-    userList,
-    callback: Function
-  ): Promise<any> {
+  public async getChatRoomList(userId, userList, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
         "Select userId, crId as chatRoomId, chatRoomType, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
@@ -295,7 +291,6 @@ class Chat {
         }
       });
 
-      console.log(chatRoomList1);
       return callback(false, "CHAT0006", chatRoomList1);
     } catch (error) {
       console.log(error);
@@ -330,10 +325,7 @@ class Chat {
     }
   }
 
-  public async getMessageByChatRoomId(
-    chatRoomId,
-    callback: Function
-  ): Promise<any> {
+  public async getMessageByChatRoomId(chatRoomId, callback: Function): Promise<any> {
     try {
       await this.redis.getChatRoomFromCache(chatRoomId, function (err, data) {
         if (err) return callback(true, "CHAT0005", null);
@@ -344,12 +336,7 @@ class Chat {
     }
   }
 
-  public async sendMessageToChatRoom(
-    socket,
-    data,
-    userId,
-    callback: Function
-  ): Promise<any> {
+  public async sendMessageToChatRoom(data, userId, allDbUsers, callback: Function): Promise<any> {
     try {
       let error = true;
       let fileDataArrayOutput: { [k: string]: any } = {};
@@ -447,13 +434,12 @@ class Chat {
         }
       );
 
-      console.log("-->", data);
-      await this.redis.saveDataInCache(
-        userId,
-        data,
-        JSON.stringify(fileDataArrayOutput),
-        function (err, result) {
-          if (err) return callback(error, "CHAT0002", null);
+      await this.redis.saveDataInCache(userId, data, JSON.stringify(fileDataArrayOutput),function (err, result) {
+          if (err) return callback(error, "CHAT0002", null);     
+          allDbUsers.find(user => {
+            if (user.userId == userId) result.profilePic = user.profilePic ? user.profilePic : null;
+          })
+
           return callback(false, "CHAT0003", result);
         }
       );
@@ -520,7 +506,6 @@ class Chat {
     callback: Function
   ): Promise<any> {
     try {
-      console.log("updateUnreadCount --->", userId);
       await this.chatRoomUsers.update(
         { unreadCount: 0 },
         {
@@ -743,7 +728,6 @@ class Chat {
       }
 
       if (chatRoomUsers.length > 0) {
-        console.log(chatRoomUsers);
         const groupChat = {chatRoomType: 1, chatRoomId: '', firstName: '', lastUsedDate: lastUsedDate, latestMessage: '', profilePic: '', unreadCount: '', userId: ''};
         groupChat.chatRoomId = createNewChatRoom.crId
         data.length > 0 && data.forEach((obj) => {

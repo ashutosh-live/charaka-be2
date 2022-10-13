@@ -153,15 +153,12 @@ class ChatController {
     socket,
     messageData,
     userId,
-    onlineUsersSocketArray
+    onlineUsersSocketArray,
+    allDbUsers
   ) {
     try {
       // Extract the validation errors from a request.
-      chatModel.sendMessageToChatRoom(
-        socket,
-        messageData,
-        userId,
-        function (error: boolean, code: any, data: any) {
+      chatModel.sendMessageToChatRoom(messageData, userId, allDbUsers, function (error: boolean, code: any, data: any) {
           if (!error) {
             socket.join(data.chatRoomId);
 

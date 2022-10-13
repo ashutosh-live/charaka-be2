@@ -58,7 +58,8 @@ class Chat {
           socket,
           data,
           userId,
-          onlineUsersSocketArray
+          onlineUsersSocketArray,
+          allDbUsers
         );
       });
 
