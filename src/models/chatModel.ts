@@ -660,7 +660,7 @@ class Chat {
             status: { [Op.eq]: 1 },
           },
         },
-        order: [["first_name", "DESC"]],
+        order: [["first_name", "ASC"]],
       });
 
       userList = JSON.parse(JSON.stringify(userList));
