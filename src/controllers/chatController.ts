@@ -391,10 +391,9 @@ class ChatController {
   public addUserInChatGroup(socket, userId, data) {
     try {
       // Extract the validation errors from a request.
-      console.log(data);
-      chatModel.addPeopleInRoom(data.data, data.chatRoomId, function (error, code, data) {
+      chatModel.addUsersInGroupChat(data.data, data.chatRoomId, userId, function (error, code, data) {
         if (!error) {
-          socket.emit("createNewGroup", {
+          socket.emit("addUserInChatGroup", {
             error: false,
             data: data,
             msg: responseCode[code].msg,

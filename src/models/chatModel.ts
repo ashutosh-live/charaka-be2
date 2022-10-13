@@ -580,12 +580,7 @@ class Chat {
     }
   }
 
-  public async createOrValidateChatRoom(
-    chatRoomId,
-    userId,
-    recieverId,
-    callback: Function
-  ): Promise<any> {
+  public async createOrValidateChatRoom(chatRoomId, userId, recieverId, callback: Function): Promise<any> {
     try {
       let lastUsedDate = moment().toDate().getTime();
 
@@ -680,11 +675,7 @@ class Chat {
     }
   }
 
-  public async addPeopleInRoom(
-    usersToAdd,
-    chatRoomId,
-    callback: Function
-  ): Promise<any> {
+  public async addPeopleInRoom(usersToAdd, chatRoomId, callback: Function): Promise<any> {
     try {
       let error = true;
       let newUser: { [k: string]: any } = {};
@@ -696,8 +687,10 @@ class Chat {
             userId: user.userId,
             chatRoomUserStatus: 1,
           };
-          callback(false, newUser);
+          callback(false, 'CHAT0014', newUser);
         });
+      } else {
+        return callback(true, 'VAL0004',null)
       }
     } catch (error) {
       return callback(true, "GEN0004", null);
@@ -740,10 +733,7 @@ class Chat {
 
       userChatRoom.push(loggedInUser);
 
-      this.addPeopleInRoom(
-        data,
-        createNewChatRoom.crId,
-        function (error, data) {
+      this.addPeopleInRoom(data, createNewChatRoom.crId, function (error,code, data) {
           if (!error) userChatRoom.push(data);
         }
       );
@@ -768,6 +758,37 @@ class Chat {
       return callback(true, "GEN0004", null);
     }
   }
+
+  public async addUsersInGroupChat(usersToAdd, chatRoomId, userId, callback: Function): Promise<any> {
+    try {
+      let error = true;
+      let chatRoomValidated = false;
+      let chatRoomUsers = [];
+
+      if (!chatRoomId) return callback(error, 'CHAT0008', null);
+
+      await this.createOrValidateChatRoom(chatRoomId, userId, null, function (error, data) {
+        if (error) return callback(error, 'CHAT0008', null);
+         chatRoomValidated = true;
+      })
+      
+      if (chatRoomValidated) {
+        this.addPeopleInRoom(usersToAdd, chatRoomId, function (error, code, data) {
+          if (error) return callback(error, code, null);
+          chatRoomUsers.push(data);
+        });
+      };
+
+      let Addedusers = await this.chatRoomUsers.bulkCreate(chatRoomUsers);
+
+      if (Addedusers) return callback(false, 'CHAT0014', Addedusers);
+      return callback(error, 'CHAT0015', null);
+
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
+
 }
 
 export default new Chat();
