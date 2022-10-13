@@ -645,7 +645,7 @@ class Chat {
             status: { [Op.eq]: 1 },
           },
         },
-        order: [["first_name", "DESC"]],
+        order: [["first_name", "ASC"]],
       });
 
       userList = JSON.parse(JSON.stringify(userList));
@@ -755,8 +755,9 @@ class Chat {
         if (error) return callback(error, 'CHAT0008', null);
          chatRoomValidated = true;
       })
-      
+      console.log(chatRoomValidated, '---');
       if (chatRoomValidated) {
+        console.log(usersToAdd, '---', chatRoomId);
         this.addPeopleInRoom(usersToAdd, chatRoomId, function (error, code, data) {
           if (error) return callback(error, code, null);
           chatRoomUsers.push(data);
