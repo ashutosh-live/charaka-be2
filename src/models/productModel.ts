@@ -3999,15 +3999,15 @@ class productModel {
 
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
+      if (!data.groupData || typeof data.groupData !== "object" || Object.keys(data.groupData).length == 0) return callback(true, 'PRODUCT0057', null); 
+      
       let additiveReplacementGroup = await this.additiveReplacementGroup.create(
         {
           product_id: productId,
           group_name: data.groupName,
         }
       );
-
-      if (!additiveReplacementGroup || additiveReplacementGroup == undefined)
-        return callback(true, "PRODUCT0047", null);
+      if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, "PRODUCT0047", null);
 
       let replacementGroupArray = [];
       let replacementGroupDetailsData;
@@ -4026,9 +4026,7 @@ class productModel {
 
         replacementGroupDetailsData =
           await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
-      } else {
-        return callback(true, "PRODUCT0050", null);
-      }
+      };
 
       if (replacementGroupDetailsData.length > 0)
         return callback(false, "PRODUCT0045", replacementGroupDetailsData);
