@@ -74,6 +74,10 @@ class Chat {
         chatController.createNewGroup(socket, userId, data);
       });
 
+      socket.on("addUserInChatGroup", function (data) {
+        chatController.addUserInChatGroup(socket, userId, data);
+      });
+
 
       socket.on("leaveRoom", function (data) {
         chatController.leaveChatRoom(

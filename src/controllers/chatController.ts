@@ -362,7 +362,7 @@ class ChatController {
 
       chatModel.createNewGroup(userId, data, function (error, code, data) {
         if (!error) {
-          socket.emit("createNewGroupSuccess", {
+          socket.emit("createNewGroup", {
             error: false,
             data: data,
             msg: responseCode[code].msg,
@@ -387,6 +387,40 @@ class ChatController {
       });
     }
   }
+
+  public addUserInChatGroup(socket, userId, data) {
+    try {
+      // Extract the validation errors from a request.
+      console.log(data);
+      chatModel.addPeopleInRoom(data.data, data.chatRoomId, function (error, code, data) {
+        if (!error) {
+          socket.emit("createNewGroup", {
+            error: false,
+            data: data,
+            msg: responseCode[code].msg,
+            code: responseCode[code].code,
+          });
+        } else {
+          socket.emit("errorHandler", {
+            error: true,
+            data: null,
+            msg: responseCode[code].msg,
+            code: responseCode[code].code,
+          });
+        }
+      });
+    } catch (error) {
+      //throw error in json response with status 500.
+      socket.emit("errorHandler", {
+        error: true,
+        data: null,
+        msg: responseCode["GEN0004"].msg,
+        code: responseCode["GEN0004"].code,
+      });
+    }
+  }
+  
 }
+
 
 export default ChatController;

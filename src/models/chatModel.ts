@@ -262,7 +262,6 @@ class Chat {
           let userIndex = chatRoomList.findIndex(
             (item) => item.userId === data.userId && item.chatRoomType != 1
           );
-            console.log(userIndex);
           if (userIndex > -1) {
             chatRoomList[userIndex].firstName = data.firstName;
             chatRoomList[userIndex].profilePic = data.profilePic;
@@ -284,11 +283,11 @@ class Chat {
           let userIndex = userList.findIndex((item) => item.userId === data.userId); 
         
           if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != '' ) {
-            chatRoomList1[chatRoomIndex].firstName =  chatRoomList1[chatRoomIndex].firstName + ', ' + userList[userIndex].firstName;
-            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ', ' + userList[userIndex].userId;
+            chatRoomList1[chatRoomIndex].firstName =  chatRoomList1[chatRoomIndex].firstName + ',' + userList[userIndex].firstName;
+            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ',' + userList[userIndex].userId;
           } else if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName == '' ) {
             chatRoomList1[chatRoomIndex].firstName =  userList[userIndex].firstName;
-            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ', ' + userList[userIndex].userId;
+            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ',' + userList[userIndex].userId;
           } else {
             data.firstName = userList[userIndex].firstName;
             chatRoomList1.push(data)
@@ -754,7 +753,14 @@ class Chat {
       }
 
       if (chatRoomUsers.length > 0) {
-        return callback(false, "CHAT0013", chatRoomUsers);
+        console.log(chatRoomUsers);
+        const groupChat = {chatRoomType: 1, chatRoomId: '', firstName: '', lastUsedDate: lastUsedDate, latestMessage: '', profilePic: '', unreadCount: '', userId: ''};
+        groupChat.chatRoomId = createNewChatRoom.crId
+        data.length > 0 && data.forEach((obj) => {
+          groupChat.firstName = groupChat.firstName == '' ? obj.firstName : groupChat.firstName + ',' + obj.firstName;
+          groupChat.userId = groupChat.userId == '' ? obj.userId : groupChat.userId + ',' + obj.userId;
+        });
+        return callback(false, "CHAT0013", groupChat);
       }
 
       return callback(error, "CHAT0015", null);
