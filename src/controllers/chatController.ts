@@ -164,21 +164,27 @@ class ChatController {
         function (error: boolean, code: any, data: any) {
           if (!error) {
             socket.join(data.chatRoomId);
-     
-            let recieverIds:number[] = isNaN(messageData.recieverId) ? messageData.recieverId.split(",") : messageData.recieverId
-            console.log(messageData.recieverId)
 
-            if(recieverIds.length > 0) {
+            let recieverIds: number[] = isNaN(messageData.recieverId)
+              ? messageData.recieverId.split(",")
+              : messageData.recieverId;
+
+            if (recieverIds.length > 0) {
               recieverIds.forEach((recieverId) => {
                 recieverId > 0 &&
-                onlineUsersSocketArray[recieverId] &&
-                onlineUsersSocketArray[recieverId].socket.join(
-                  data.chatRoomId
-                );
+                  onlineUsersSocketArray[recieverId] &&
+                  onlineUsersSocketArray[recieverId].socket.join(
+                    data.chatRoomId
+                  );
+                  console.log(onlineUsersSocketArray[recieverId]);
               });
             }
-           
-           
+            console.log('*******')
+            console.log(recieverIds);
+            console.log(data.chatRoomId);
+            console.log(data);
+            console.log('*******')
+            
             socket.to(data.chatRoomId).emit("sendMessageToChatRoom", {
               error: false,
               data: data,
@@ -392,23 +398,27 @@ class ChatController {
     try {
       // Extract the validation errors from a request.
       console.log(data);
-      chatModel.addPeopleInRoom(data.data, data.chatRoomId, function (error, code, data) {
-        if (!error) {
-          socket.emit("createNewGroup", {
-            error: false,
-            data: data,
-            msg: responseCode[code].msg,
-            code: responseCode[code].code,
-          });
-        } else {
-          socket.emit("errorHandler", {
-            error: true,
-            data: null,
-            msg: responseCode[code].msg,
-            code: responseCode[code].code,
-          });
+      chatModel.addPeopleInRoom(
+        data.data,
+        data.chatRoomId,
+        function (error, code, data) {
+          if (!error) {
+            socket.emit("createNewGroup", {
+              error: false,
+              data: data,
+              msg: responseCode[code].msg,
+              code: responseCode[code].code,
+            });
+          } else {
+            socket.emit("errorHandler", {
+              error: true,
+              data: null,
+              msg: responseCode[code].msg,
+              code: responseCode[code].code,
+            });
+          }
         }
-      });
+      );
     } catch (error) {
       //throw error in json response with status 500.
       socket.emit("errorHandler", {
@@ -419,8 +429,6 @@ class ChatController {
       });
     }
   }
-  
 }
-
 
 export default ChatController;
