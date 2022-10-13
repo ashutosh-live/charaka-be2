@@ -413,7 +413,7 @@ class ChatController {
             code: responseCode[code].code,
           });
         }
-      );
+      });
     } catch (error) {
       //throw error in json response with status 500.
       socket.emit("errorHandler", {
