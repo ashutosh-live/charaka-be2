@@ -281,8 +281,8 @@ class Chat {
 
         if (data.chatRoomType == 1) {
        
-          let chatRoomIndex = chatRoomList1.findIndex((item) => item.chatRoomId === data.chatRoomId);
-          let userIndex = userList.findIndex((item) => item.userId === data.userId); 
+          let chatRoomIndex = chatRoomList1 && chatRoomList1.findIndex((item) => item.chatRoomId === data.chatRoomId);
+          let userIndex = userList && userList.findIndex((item) => item.userId === data.userId); 
         
           if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != '' ) {
             chatRoomList1[chatRoomIndex].firstName =  chatRoomList1[chatRoomIndex].firstName + ',' + userList[userIndex].firstName;
@@ -301,7 +301,7 @@ class Chat {
     }});
 
       loggedInUser.forEach((data) => {
-        const index = chatRoomList1.findIndex(
+        const index = chatRoomList1 && chatRoomList1.findIndex(
           (item) => item.chatRoomId === data.chatRoomId
         );
         if (index > -1) {
