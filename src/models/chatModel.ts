@@ -268,6 +268,7 @@ class Chat {
       }
       const chatRoomList1 = [];
       chatRoomList.forEach((data) => {
+        data.chatGroupUser = [];
 
         if (data.chatRoomType != 1 ) {
           chatRoomList1.push(data)
@@ -280,12 +281,15 @@ class Chat {
         
           if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != '' ) {
             chatRoomList1[chatRoomIndex].firstName =  chatRoomList1[chatRoomIndex].firstName + ',' + userList[userIndex].firstName;
-            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ',' + userList[userIndex].userId;
+            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ',' + userList[userIndex].userId;   
+            chatRoomList1[chatRoomIndex].chatGroupUser.push(userList[userIndex]);
+
           } else if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName == '' ) {
             chatRoomList1[chatRoomIndex].firstName =  userList[userIndex].firstName;
             chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ',' + userList[userIndex].userId;
           } else {
             data.firstName = userList[userIndex].firstName;
+            data.chatGroupUser.push(userList[userIndex]);
             chatRoomList1.push(data)
           }
         }
@@ -755,9 +759,8 @@ class Chat {
         if (error) return callback(error, 'CHAT0008', null);
          chatRoomValidated = true;
       })
-      console.log(chatRoomValidated, '---');
+
       if (chatRoomValidated) {
-        console.log(usersToAdd, '---', chatRoomId);
         this.addPeopleInRoom(usersToAdd, chatRoomId, function (error, code, data) {
           if (error) return callback(error, code, null);
           chatRoomUsers.push(data);
@@ -774,6 +777,37 @@ class Chat {
     }
   }
 
+
+  public async removeUserFromChatGroup(chatRoomId, userToRemove, callback: Function): Promise<any> {
+    try {
+
+      if (!chatRoomId && !userToRemove) return callback(true, 'CHAT0017', null);
+      let validateChatRoom = false;
+
+      await this.createOrValidateChatRoom(chatRoomId, null, null, function (error, data) {
+        if (error) return callback(true, 'CHAT0008', null);
+        validateChatRoom = true;
+      })
+
+
+      if (validateChatRoom) {
+        let removeUser = await this.chatRoomUsers.destroy({
+          where: {
+            chatRoomId: chatRoomId,
+            userId: userToRemove
+          }
+        });
+
+        if (!removeUser) return callback(true, 'CHAT0018', null);
+        return callback(false, 'CHAT0019', 'success');
+      }
+
+      return callback(true, 'CHAT0008', null);
+
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
 }
 
 export default new Chat();

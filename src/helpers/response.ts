@@ -970,7 +970,7 @@ const responseCode = {
     },
     'CHAT0008': {
         code: 'CHAT0008',
-        msg: `Invalid chat roomId`
+        msg: `Invalid chat room`
     },
     'CHAT0009': {
         code: 'CHAT0009',
@@ -1004,8 +1004,19 @@ const responseCode = {
         code: 'CHAT0016',
         msg: `Error occured while creating chat room.`
     },
-    
-    
+    'CHAT0017': {
+        code: 'CHAT0017',
+        msg: `Please select user to remove.`
+    },
+    'CHAT0018': {
+        code: 'CHAT0018',
+        msg: `Failed to remove user.`
+    },
+    'CHAT0019': {
+        code: 'CHAT0019',
+        msg: `User removed.`
+    },
+     
     
 }
 
