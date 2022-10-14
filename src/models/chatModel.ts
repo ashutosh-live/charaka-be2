@@ -236,9 +236,8 @@ class Chat {
   public async getChatRoomList(userId, userList, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId != " +
-          userId +
-          " and chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
+        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
+          "chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
           userId +
           ")" +
           " order by chatRooms.lastUsedDate desc"
@@ -267,12 +266,18 @@ class Chat {
         });
       }
       const chatRoomList1 = [];
-      chatRoomList.forEach((data) => {
-        data.chatGroupUser = [];
+      let loggedInUser = [];
 
-        if (data.chatRoomType != 1 ) {
-          chatRoomList1.push(data)
+      chatRoomList.forEach((data) => {
+          data.chatGroupUser = [];
+
+        if (data.userId === userId) {
+          loggedInUser.push(data);
         }
+        else {
+          if (data.chatRoomType != 1) {
+            chatRoomList1.push(data)
+          }
 
         if (data.chatRoomType == 1) {
        
@@ -292,6 +297,15 @@ class Chat {
             data.chatGroupUser.push(userList[userIndex]);
             chatRoomList1.push(data)
           }
+        }
+    }});
+
+      loggedInUser.forEach((data) => {
+        const index = chatRoomList1.findIndex(
+          (item) => item.chatRoomId === data.chatRoomId
+        );
+        if (index > -1) {
+          chatRoomList1[index].unreadCount = data.unreadCount;
         }
       });
 
@@ -406,15 +420,17 @@ class Chat {
         fileDataArrayOutput.files = files;
       }
 
+      let recieverIds: number[] = isNaN(data.recieverId)
+        ? data.recieverId.split(",")
+        : data.recieverId;
+
       await this.chatRoomUsers.update(
         { unreadCount: Sequelize.literal("unreadCount + 1") },
         {
           where: {
-            [Op.and]: {
               //Updating unread count for reciever
               chatRoomId: data.chatRoomId,
-              userId: userId,
-            },
+              userId:  recieverIds ,    
           },
         }
       );
@@ -514,10 +530,8 @@ class Chat {
         { unreadCount: 0 },
         {
           where: {
-            [Op.and]: {
-              chatRoomId: chatRoomId,
-              userId: { [Op.ne]: userId },
-            },
+            chatRoomId: chatRoomId,
+            userId: userId
           },
         }
       );
