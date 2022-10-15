@@ -236,7 +236,7 @@ class Chat {
   public async getChatRoomList(userId, userList, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
+        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
           "chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
           userId +
           ")" +
@@ -270,8 +270,11 @@ class Chat {
 
       chatRoomList.forEach((data) => {
           data.chatGroupUser = [];
-
+          let userIndex = userList && userList.findIndex((item) => item.userId === data.userId); 
+        
         if (data.userId === userId) {
+          data.firstName = userList[userIndex] ? userList[userIndex].firstName : ''
+          data.profilePic = userList[userIndex] ? userList[userIndex].profilePic : ''
           loggedInUser.push(data);
         }
         else {
@@ -282,7 +285,6 @@ class Chat {
         if (data.chatRoomType == 1) {
        
           let chatRoomIndex = chatRoomList1 && chatRoomList1.findIndex((item) => item.chatRoomId === data.chatRoomId);
-          let userIndex = userList && userList.findIndex((item) => item.userId === data.userId); 
         
           if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != '' ) {
             chatRoomList1[chatRoomIndex].firstName =  chatRoomList1[chatRoomIndex].firstName + ',' + userList[userIndex].firstName;
@@ -306,6 +308,7 @@ class Chat {
         );
         if (index > -1) {
           chatRoomList1[index].unreadCount = data.unreadCount;
+          chatRoomList1[index].chatGroupUser.push(data);
         }
       });
 
@@ -682,7 +685,7 @@ class Chat {
     try {
       let error = true;
       let newUser: { [k: string]: any } = {};
-
+      console.log(usersToAdd);
       if (usersToAdd && Array.isArray(usersToAdd) && usersToAdd.length) {
         usersToAdd.forEach((user) => {
           newUser = {
@@ -690,6 +693,7 @@ class Chat {
             userId: user.userId,
             chatRoomUserStatus: 1,
           };
+          console.log('888888888', chatRoomId);
           callback(false, 'CHAT0014', newUser);
         });
       } else {
