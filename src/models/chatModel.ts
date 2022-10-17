@@ -236,10 +236,10 @@ class Chat {
   public async getChatRoomList(userId, userList, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
-          "chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
-          userId +
-          ")" +
+        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
+        "chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
+        userId +
+        ")" +
           " order by chatRooms.lastUsedDate desc"
       );
       chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
@@ -290,12 +290,14 @@ class Chat {
             chatRoomList1[chatRoomIndex].firstName =  chatRoomList1[chatRoomIndex].firstName + ',' + userList[userIndex].firstName;
             chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ',' + userList[userIndex].userId;   
             chatRoomList1[chatRoomIndex].chatGroupUser.push(userList[userIndex]);
+            chatRoomList1[chatRoomIndex].createdBy = data.createdBy ? data.createdBy : null;
+            chatRoomList1[chatRoomIndex].chatRoomUserStatus = data.chatRoomUserStatus ? data.chatRoomUserStatus : null;
 
           } else if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName == '' ) {
             chatRoomList1[chatRoomIndex].firstName =  userList[userIndex].firstName;
             chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ',' + userList[userIndex].userId;
           } else {
-            data.firstName = userList[userIndex].firstName;
+            //data.firstName = userList[userIndex].firstName;
             data.chatGroupUser.push(userList[userIndex]);
             chatRoomList1.push(data)
           }
@@ -312,6 +314,7 @@ class Chat {
         }
       });
 
+      console.log(chatRoomList1,'chatRoomList1')
       return callback(false, "CHAT0006", chatRoomList1);
     } catch (error) {
       console.log(error);
@@ -785,9 +788,15 @@ class Chat {
         });
       };
 
-      let Addedusers = await this.chatRoomUsers.bulkCreate(chatRoomUsers);
+      let addedUsers = await this.chatRoomUsers.bulkCreate(chatRoomUsers);
 
-      if (Addedusers) return callback(false, 'CHAT0014', Addedusers);
+      usersToAdd.map(user => {
+        let addedUserIndex = addedUsers.findIndex(addedUser => addedUser.userId == user.userId);
+
+        user.chatRoomId = addedUsers[addedUserIndex].chatRoomId
+      });
+
+      if (addedUsers) return callback(false, 'CHAT0014', usersToAdd);
       return callback(error, 'CHAT0015', null);
 
     } catch (error) {
@@ -796,10 +805,10 @@ class Chat {
   }
 
 
-  public async removeUserFromChatGroup(chatRoomId, userToRemove, callback: Function): Promise<any> {
+  public async removeUserFromChatGroup(chatRoomId, userId, callback: Function): Promise<any> {
     try {
 
-      if (!chatRoomId && !userToRemove) return callback(true, 'CHAT0017', null);
+      if (!chatRoomId || !userId) return callback(true, 'CHAT0017', null);
       let validateChatRoom = false;
 
       await this.createOrValidateChatRoom(chatRoomId, null, null, function (error, data) {
@@ -809,12 +818,13 @@ class Chat {
 
 
       if (validateChatRoom) {
-        let removeUser = await this.chatRoomUsers.destroy({
-          where: {
-            chatRoomId: chatRoomId,
-            userId: userToRemove
-          }
-        });
+        let removeUser = await this.chatRoomUsers.update({ chatRoomUserStatus: 0 },
+          {
+            where: {
+              chatRoomId: chatRoomId,
+              userId: userId
+            }
+          });
 
         if (!removeUser) return callback(true, 'CHAT0018', null);
         return callback(false, 'CHAT0019', 'success');

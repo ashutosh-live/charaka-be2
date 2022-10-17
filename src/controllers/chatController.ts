@@ -425,7 +425,7 @@ class ChatController {
   public removeUserFromChatGroup(socket, data, onlineUsersSocketArray) {
     try {
       // Extract the validation errors from a request.
-      chatModel.removeUserFromChatGroup(data.chatRoomId, data.removeUser, function (error, code, data) {
+      chatModel.removeUserFromChatGroup(data.chatRoomId, data.userId, function (error, code, data) {
         if (!error) {
           let userSocketId = onlineUsersSocketArray[data.removeUser] && onlineUsersSocketArray[data.removeUser].socket;
           socket.in(userSocketId).socketsLeave(data.chatRoomId);
