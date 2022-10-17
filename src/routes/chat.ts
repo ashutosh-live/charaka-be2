@@ -83,6 +83,11 @@ class Chat {
         chatController.removeUserFromChatGroup(socket, data, onlineUsersSocketArray);
       });
 
+      socket.on("changeChatGroupName", function (data) {
+        chatController.changeChatGroupName(socket, data);
+      });
+
+
 
       socket.on("leaveRoom", function (data) {
         chatController.leaveChatRoom(

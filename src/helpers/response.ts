@@ -1016,6 +1016,14 @@ const responseCode = {
         code: 'CHAT0019',
         msg: `User removed.`
     },
+    'CHAT0020': {
+        code: 'CHAT0020',
+        msg: `Unable to change group name.`
+    },
+    'CHAT0021': {
+        code: 'CHAT0021',
+        msg: `Group name changed successfully.`
+    },
      
     
 }

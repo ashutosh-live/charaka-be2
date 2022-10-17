@@ -826,6 +826,31 @@ class Chat {
       return callback(true, "GEN0004", null);
     }
   }
+
+
+  public async changeChatGroupName(chatRoomId, chatRoomName, callback: Function): Promise<any> {
+    try {
+
+      if (!chatRoomId) return callback(true, 'CHAT0008', null);
+
+      let updateGroupName = await this.chatRooms.update({
+        chatRoomName: chatRoomName
+      },
+        {
+          where: {
+            crId: chatRoomId
+          }
+        });
+
+      if (!updateGroupName) return callback(true, 'CHAT0020', null);
+
+      return callback(false, 'CHAT0021', 'Sucessfull')
+
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
+
 }
 
 export default new Chat();
