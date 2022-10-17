@@ -10,6 +10,7 @@ import * as moment from "moment";
 import * as _ from "lodash";
 import { log } from "util";
 import { result } from "lodash";
+import { ChatRoomList } from "src/interface/chat";
 
 class Chat {
   private chatRooms;
@@ -233,7 +234,11 @@ class Chat {
     });
   }
 
-  public async getChatRoomList(userId, userList, callback: Function): Promise<any> {
+  public async getChatRoomList(
+    userId,
+    userList,
+    callback: Function
+  ): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
         "Select userId, crId as chatRoomId, chatRoomType, latestMessage, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
@@ -269,43 +274,67 @@ class Chat {
       let loggedInUser = [];
 
       chatRoomList.forEach((data) => {
-          data.chatGroupUser = [];
-          let userIndex = userList && userList.findIndex((item) => item.userId === data.userId); 
-        
-        if (data.userId === userId) {
-          data.firstName = userList[userIndex] ? userList[userIndex].firstName : ''
-          data.profilePic = userList[userIndex] ? userList[userIndex].profilePic : ''
-          loggedInUser.push(data);
-        }
-        else {
+        let userIndex =
+          userList && userList.findIndex((item) => item.userId === data.userId);
+
           if (data.chatRoomType != 1) {
-            chatRoomList1.push(data)
-          }
+            chatRoomList1.push(data);
+          } else if (data.userId === userId && data.chatRoomType == 1) {
+            data.firstName = userList[userIndex] && userList[userIndex].firstName ? userList[userIndex].firstName : "";
+            data.profilePic = userList[userIndex] && userList[userIndex].profilePic ? userList[userIndex].profilePic : "";
+            loggedInUser.push(data);
+        } else {
+            let chatRoomIndex =
+              chatRoomList1 &&
+              chatRoomList1.findIndex(
+                (item) => item.chatRoomId === data.chatRoomId
+              );
 
-        if (data.chatRoomType == 1) {
-       
-          let chatRoomIndex = chatRoomList1 && chatRoomList1.findIndex((item) => item.chatRoomId === data.chatRoomId);
-        
-          if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != '' ) {
-            chatRoomList1[chatRoomIndex].firstName =  chatRoomList1[chatRoomIndex].firstName + ',' + userList[userIndex].firstName;
-            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ',' + userList[userIndex].userId;   
-            chatRoomList1[chatRoomIndex].chatGroupUser.push(userList[userIndex]);
-
-          } else if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName == '' ) {
-            chatRoomList1[chatRoomIndex].firstName =  userList[userIndex].firstName;
-            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ',' + userList[userIndex].userId;
-          } else {
-            data.firstName = userList[userIndex].firstName;
-            data.chatGroupUser.push(userList[userIndex]);
-            chatRoomList1.push(data)
-          }
+            if (
+              chatRoomIndex > -1 &&
+              userIndex > -1 &&
+              chatRoomList1[chatRoomIndex].firstName != ""
+            ) {
+              chatRoomList1[chatRoomIndex].firstName =
+                chatRoomList1[chatRoomIndex].firstName +
+                "," +
+                userList[userIndex].firstName;
+              chatRoomList1[chatRoomIndex].userId =
+                chatRoomList1[chatRoomIndex].userId +
+                "," +
+                userList[userIndex].userId;
+              chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
+            } else if (
+              chatRoomIndex > -1 &&
+              userIndex > -1 &&
+              chatRoomList1[chatRoomIndex].firstName == ""
+            ) {
+              chatRoomList1[chatRoomIndex].firstName =
+                userList[userIndex].firstName;
+              chatRoomList1[chatRoomIndex].userId =
+                chatRoomList1[chatRoomIndex].userId +
+                "," +
+                userList[userIndex].userId;
+            } else {
+              data.firstName = userList[userIndex].firstName;
+              chatRoomList1.push(data);
+              let chatRoomIndex =
+                chatRoomList1 &&
+                chatRoomList1.findIndex(
+                  (item) => item.chatRoomId === data.chatRoomId
+                );
+              chatRoomList1[chatRoomIndex].chatGroupUser = [];
+              chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
+            }
         }
-    }});
-
+      });
       loggedInUser.forEach((data) => {
-        const index = chatRoomList1 && chatRoomList1.findIndex(
-          (item) => item.chatRoomId === data.chatRoomId
-        );
+        const index =
+          chatRoomList1 &&
+          chatRoomList1.findIndex(
+            (item) => item.chatRoomId === data.chatRoomId
+          );
+
         if (index > -1) {
           chatRoomList1[index].unreadCount = data.unreadCount;
           chatRoomList1[index].chatGroupUser.push(data);
@@ -346,7 +375,10 @@ class Chat {
     }
   }
 
-  public async getMessageByChatRoomId(chatRoomId, callback: Function): Promise<any> {
+  public async getMessageByChatRoomId(
+    chatRoomId,
+    callback: Function
+  ): Promise<any> {
     try {
       await this.redis.getChatRoomFromCache(chatRoomId, function (err, data) {
         if (err) return callback(true, "CHAT0005", null);
@@ -357,7 +389,12 @@ class Chat {
     }
   }
 
-  public async sendMessageToChatRoom(data, userId, allDbUsers, callback: Function): Promise<any> {
+  public async sendMessageToChatRoom(
+    data,
+    userId,
+    allDbUsers,
+    callback: Function
+  ): Promise<any> {
     try {
       let error = true;
       let fileDataArrayOutput: { [k: string]: any } = {};
@@ -431,9 +468,9 @@ class Chat {
         { unreadCount: Sequelize.literal("unreadCount + 1") },
         {
           where: {
-              //Updating unread count for reciever
-              chatRoomId: data.chatRoomId,
-              userId:  recieverIds ,    
+            //Updating unread count for reciever
+            chatRoomId: data.chatRoomId,
+            userId: recieverIds,
           },
         }
       );
@@ -457,11 +494,16 @@ class Chat {
         }
       );
 
-      await this.redis.saveDataInCache(userId, data, JSON.stringify(fileDataArrayOutput),function (err, result) {
-          if (err) return callback(error, "CHAT0002", null);     
-          allDbUsers.find(user => {
-            if (user.userId == userId) result.profilePic = user.profilePic ? user.profilePic : null;
-          })
+      await this.redis.saveDataInCache(
+        userId,
+        data,
+        JSON.stringify(fileDataArrayOutput),
+        function (err, result) {
+          if (err) return callback(error, "CHAT0002", null);
+          allDbUsers.find((user) => {
+            if (user.userId == userId)
+              result.profilePic = user.profilePic ? user.profilePic : null;
+          });
 
           return callback(false, "CHAT0003", result);
         }
@@ -534,7 +576,7 @@ class Chat {
         {
           where: {
             chatRoomId: chatRoomId,
-            userId: userId
+            userId: userId,
           },
         }
       );
@@ -586,7 +628,12 @@ class Chat {
     }
   }
 
-  public async createOrValidateChatRoom(chatRoomId, userId, recieverId, callback: Function): Promise<any> {
+  public async createOrValidateChatRoom(
+    chatRoomId,
+    userId,
+    recieverId,
+    callback: Function
+  ): Promise<any> {
     try {
       let lastUsedDate = moment().toDate().getTime();
 
@@ -646,7 +693,15 @@ class Chat {
       let userList = await this.users.findAll({
         attributes: [
           ["id", "userId"],
-          [Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "firstName"],
+          [
+            Sequelize.fn(
+              "CONCAT",
+              Sequelize.fn("COALESCE", Sequelize.col("first_name"), ""),
+              " ",
+              Sequelize.fn("COALESCE", Sequelize.col("last_name"), "")
+            ),
+            "firstName",
+          ],
           [Sequelize.col("usersProfiles.profile_image"), "profilePic"],
           [Sequelize.literal("''"), "chatRoomId"],
           [Sequelize.literal("''"), "latestMessage"],
@@ -681,7 +736,11 @@ class Chat {
     }
   }
 
-  public async addPeopleInRoom(usersToAdd, chatRoomId, callback: Function): Promise<any> {
+  public async addPeopleInRoom(
+    usersToAdd,
+    chatRoomId,
+    callback: Function
+  ): Promise<any> {
     try {
       let error = true;
       let newUser: { [k: string]: any } = {};
@@ -693,11 +752,11 @@ class Chat {
             userId: user.userId,
             chatRoomUserStatus: 1,
           };
-          console.log('888888888', chatRoomId);
-          callback(false, 'CHAT0014', newUser);
+          console.log("888888888", chatRoomId);
+          callback(false, "CHAT0014", newUser);
         });
       } else {
-        return callback(true, 'VAL0004',null)
+        return callback(true, "VAL0004", null);
       }
     } catch (error) {
       return callback(true, "GEN0004", null);
@@ -740,7 +799,10 @@ class Chat {
 
       userChatRoom.push(loggedInUser);
 
-      this.addPeopleInRoom(data, createNewChatRoom.crId, function (error,code, data) {
+      this.addPeopleInRoom(
+        data,
+        createNewChatRoom.crId,
+        function (error, code, data) {
           if (!error) userChatRoom.push(data);
         }
       );
@@ -750,12 +812,28 @@ class Chat {
       }
 
       if (chatRoomUsers.length > 0) {
-        const groupChat = {chatRoomType: 1, chatRoomId: '', firstName: '', lastUsedDate: lastUsedDate, latestMessage: '', profilePic: '', unreadCount: '', userId: ''};
-        groupChat.chatRoomId = createNewChatRoom.crId
-        data.length > 0 && data.forEach((obj) => {
-          groupChat.firstName = groupChat.firstName == '' ? obj.firstName : groupChat.firstName + ',' + obj.firstName;
-          groupChat.userId = groupChat.userId == '' ? obj.userId : groupChat.userId + ',' + obj.userId;
-        });
+        const groupChat = {
+          chatRoomType: 1,
+          chatRoomId: "",
+          firstName: "",
+          lastUsedDate: lastUsedDate,
+          latestMessage: "",
+          profilePic: "",
+          unreadCount: "",
+          userId: "",
+        };
+        groupChat.chatRoomId = createNewChatRoom.crId;
+        data.length > 0 &&
+          data.forEach((obj) => {
+            groupChat.firstName =
+              groupChat.firstName == ""
+                ? obj.firstName
+                : groupChat.firstName + "," + obj.firstName;
+            groupChat.userId =
+              groupChat.userId == ""
+                ? obj.userId
+                : groupChat.userId + "," + obj.userId;
+          });
         return callback(false, "CHAT0013", groupChat);
       }
 
@@ -765,63 +843,81 @@ class Chat {
     }
   }
 
-  public async addUsersInGroupChat(usersToAdd, chatRoomId, userId, callback: Function): Promise<any> {
+  public async addUsersInGroupChat(
+    usersToAdd,
+    chatRoomId,
+    userId,
+    callback: Function
+  ): Promise<any> {
     try {
       let error = true;
       let chatRoomValidated = false;
       let chatRoomUsers = [];
 
-      if (!chatRoomId) return callback(error, 'CHAT0008', null);
+      if (!chatRoomId) return callback(error, "CHAT0008", null);
 
-      await this.createOrValidateChatRoom(chatRoomId, userId, null, function (error, data) {
-        if (error) return callback(error, 'CHAT0008', null);
-         chatRoomValidated = true;
-      })
+      await this.createOrValidateChatRoom(
+        chatRoomId,
+        userId,
+        null,
+        function (error, data) {
+          if (error) return callback(error, "CHAT0008", null);
+          chatRoomValidated = true;
+        }
+      );
 
       if (chatRoomValidated) {
-        this.addPeopleInRoom(usersToAdd, chatRoomId, function (error, code, data) {
-          if (error) return callback(error, code, null);
-          chatRoomUsers.push(data);
-        });
-      };
+        this.addPeopleInRoom(
+          usersToAdd,
+          chatRoomId,
+          function (error, code, data) {
+            if (error) return callback(error, code, null);
+            chatRoomUsers.push(data);
+          }
+        );
+      }
 
       let Addedusers = await this.chatRoomUsers.bulkCreate(chatRoomUsers);
 
-      if (Addedusers) return callback(false, 'CHAT0014', Addedusers);
-      return callback(error, 'CHAT0015', null);
-
+      if (Addedusers) return callback(false, "CHAT0014", Addedusers);
+      return callback(error, "CHAT0015", null);
     } catch (error) {
       return callback(true, "GEN0004", null);
     }
   }
 
-
-  public async removeUserFromChatGroup(chatRoomId, userToRemove, callback: Function): Promise<any> {
+  public async removeUserFromChatGroup(
+    chatRoomId,
+    userToRemove,
+    callback: Function
+  ): Promise<any> {
     try {
-
-      if (!chatRoomId && !userToRemove) return callback(true, 'CHAT0017', null);
+      if (!chatRoomId && !userToRemove) return callback(true, "CHAT0017", null);
       let validateChatRoom = false;
 
-      await this.createOrValidateChatRoom(chatRoomId, null, null, function (error, data) {
-        if (error) return callback(true, 'CHAT0008', null);
-        validateChatRoom = true;
-      })
-
+      await this.createOrValidateChatRoom(
+        chatRoomId,
+        null,
+        null,
+        function (error, data) {
+          if (error) return callback(true, "CHAT0008", null);
+          validateChatRoom = true;
+        }
+      );
 
       if (validateChatRoom) {
         let removeUser = await this.chatRoomUsers.destroy({
           where: {
             chatRoomId: chatRoomId,
-            userId: userToRemove
-          }
+            userId: userToRemove,
+          },
         });
 
-        if (!removeUser) return callback(true, 'CHAT0018', null);
-        return callback(false, 'CHAT0019', 'success');
+        if (!removeUser) return callback(true, "CHAT0018", null);
+        return callback(false, "CHAT0019", "success");
       }
 
-      return callback(true, 'CHAT0008', null);
-
+      return callback(true, "CHAT0008", null);
     } catch (error) {
       return callback(true, "GEN0004", null);
     }
