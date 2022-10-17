@@ -247,6 +247,7 @@ class Chat {
           ")" +
           " order by chatRooms.lastUsedDate desc"
       );
+      console.log('1', JSON.parse(JSON.stringify(chatRoomUsers)));
       chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
 
       let chatRoomList = [];
@@ -270,6 +271,7 @@ class Chat {
           }
         });
       }
+      console.log('1', JSON.parse(JSON.stringify(chatRoomList)));
       const chatRoomList1 = [];
       let loggedInUser = [];
 
@@ -277,55 +279,61 @@ class Chat {
         let userIndex =
           userList && userList.findIndex((item) => item.userId === data.userId);
 
-          if (data.chatRoomType != 1) {
-            chatRoomList1.push(data);
-          } else if (data.userId === userId && data.chatRoomType == 1) {
-            data.firstName = userList[userIndex] && userList[userIndex].firstName ? userList[userIndex].firstName : "";
-            data.profilePic = userList[userIndex] && userList[userIndex].profilePic ? userList[userIndex].profilePic : "";
-            loggedInUser.push(data);
+        if (data.chatRoomType != 1) {
+          chatRoomList1.push(data);
+        } else if (data.userId === userId && data.chatRoomType == 1) {
+          data.firstName =
+            userList[userIndex] && userList[userIndex].firstName
+              ? userList[userIndex].firstName
+              : "";
+          data.profilePic =
+            userList[userIndex] && userList[userIndex].profilePic
+              ? userList[userIndex].profilePic
+              : "";
+          loggedInUser.push(data);
         } else {
+          let chatRoomIndex =
+            chatRoomList1 &&
+            chatRoomList1.findIndex(
+              (item) => item.chatRoomId === data.chatRoomId
+            );
+
+          if (
+            chatRoomIndex > -1 &&
+            userIndex > -1 &&
+            chatRoomList1[chatRoomIndex].firstName != ""
+          ) {
+            chatRoomList1[chatRoomIndex].firstName =
+              chatRoomList1[chatRoomIndex].firstName +
+              "," +
+              userList[userIndex].firstName;
+            chatRoomList1[chatRoomIndex].userId =
+              chatRoomList1[chatRoomIndex].userId +
+              "," +
+              userList[userIndex].userId;
+            chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
+          } else if (
+            chatRoomIndex > -1 &&
+            userIndex > -1 &&
+            chatRoomList1[chatRoomIndex].firstName == ""
+          ) {
+            chatRoomList1[chatRoomIndex].firstName =
+              userList[userIndex].firstName;
+            chatRoomList1[chatRoomIndex].userId =
+              chatRoomList1[chatRoomIndex].userId +
+              "," +
+              userList[userIndex].userId;
+          } else {
+            data.firstName = userList[userIndex].firstName;
+            chatRoomList1.push(data);
             let chatRoomIndex =
               chatRoomList1 &&
               chatRoomList1.findIndex(
                 (item) => item.chatRoomId === data.chatRoomId
               );
-
-            if (
-              chatRoomIndex > -1 &&
-              userIndex > -1 &&
-              chatRoomList1[chatRoomIndex].firstName != ""
-            ) {
-              chatRoomList1[chatRoomIndex].firstName =
-                chatRoomList1[chatRoomIndex].firstName +
-                "," +
-                userList[userIndex].firstName;
-              chatRoomList1[chatRoomIndex].userId =
-                chatRoomList1[chatRoomIndex].userId +
-                "," +
-                userList[userIndex].userId;
-              chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
-            } else if (
-              chatRoomIndex > -1 &&
-              userIndex > -1 &&
-              chatRoomList1[chatRoomIndex].firstName == ""
-            ) {
-              chatRoomList1[chatRoomIndex].firstName =
-                userList[userIndex].firstName;
-              chatRoomList1[chatRoomIndex].userId =
-                chatRoomList1[chatRoomIndex].userId +
-                "," +
-                userList[userIndex].userId;
-            } else {
-              data.firstName = userList[userIndex].firstName;
-              chatRoomList1.push(data);
-              let chatRoomIndex =
-                chatRoomList1 &&
-                chatRoomList1.findIndex(
-                  (item) => item.chatRoomId === data.chatRoomId
-                );
-              chatRoomList1[chatRoomIndex].chatGroupUser = [];
-              chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
-            }
+            chatRoomList1[chatRoomIndex].chatGroupUser = [];
+            chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
+          }
         }
       });
       loggedInUser.forEach((data) => {
@@ -340,10 +348,10 @@ class Chat {
           chatRoomList1[index].chatGroupUser.push(data);
         }
       });
-
-      return callback(false, "CHAT0006", chatRoomList1);
+      console.log('3', JSON.stringify(chatRoomList1));
+      return callback(false, "CHAT0006", JSON.stringify(chatRoomList1))
     } catch (error) {
-      console.log(error);
+      console.log('I am here', error);
       return callback(true, "GEN0004", null);
     }
   }
