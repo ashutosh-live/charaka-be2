@@ -297,7 +297,7 @@ class Chat {
             chatRoomList1[chatRoomIndex].firstName =  userList[userIndex].firstName;
             chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + ',' + userList[userIndex].userId;
           } else {
-            //data.firstName = userList[userIndex].firstName;
+            data.firstName = userList[userIndex].firstName ? userList[userIndex].firstName : '';
             data.chatGroupUser.push(userList[userIndex]);
             chatRoomList1.push(data)
           }
@@ -655,6 +655,8 @@ class Chat {
           [Sequelize.literal("''"), "latestMessage"],
           [Sequelize.literal("''"), "lastUsedDate"],
           [Sequelize.literal("''"), "unreadCount"],
+          [Sequelize.literal("''"), "createdBy"],
+          [Sequelize.literal("''"), "chatRoomUserStatus"],
         ],
         include: [
           {
