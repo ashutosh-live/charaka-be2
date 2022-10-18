@@ -303,11 +303,11 @@ class ChatController {
     }
   }
 
-  public createNewGroup(socket, userId, data) {
+  public createNewGroup(socket, userId, data, allDbUsers) {
     try {
       // Extract the validation errors from a request.
 
-      chatModel.createNewGroup(userId, data, function (error, code, data) {
+      chatModel.createNewGroup(userId, data, allDbUsers, function (error, code, data) {
         if (!error) {
           console.log(data);
           socket.emit("createNewGroup", {

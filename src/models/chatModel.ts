@@ -353,6 +353,7 @@ class Chat {
           chatRoomList1.push(data);
         }
       });
+      console.log(chatRoomList1);
       return callback(false, "CHAT0006", chatRoomList1);
     } catch (error) {
       console.log("I am here", error);
@@ -749,7 +750,8 @@ class Chat {
     }
   }
 
-  public async createNewGroup(userId, data, callback: Function): Promise<any> {
+  public async createNewGroup(userId, data, allDbUsers, callback: Function): Promise<any> {
+    console.log(data);
     try {
       let error = true;
       let userChatRoom = [];
@@ -806,19 +808,20 @@ class Chat {
           profilePic: "",
           unreadCount: "",
           userId: "",
+          chatGroupUser: [],
         };
         groupChat.chatRoomId = createNewChatRoom.crId;
         data.length > 0 &&
           data.forEach((obj) => {
-            groupChat.firstName =
-              groupChat.firstName == ""
-                ? obj.firstName
-                : groupChat.firstName + "," + obj.firstName;
-            groupChat.userId =
-              groupChat.userId == ""
-                ? obj.userId
-                : groupChat.userId + "," + obj.userId;
+            data.chatGroupUser = [];
+            groupChat.firstName = groupChat.firstName == "" ? obj.firstName : groupChat.firstName + "," + obj.firstName;
+            groupChat.userId = groupChat.userId == "" ? obj.userId : groupChat.userId + "," + obj.userId;
+            groupChat.chatGroupUser.push(obj);
           });
+          let sockstUserIndex =  allDbUsers.findIndex(
+            (item) => item.userId === userId
+          );
+          sockstUserIndex > -1 && groupChat.chatGroupUser.push(allDbUsers[sockstUserIndex]);
         return callback(false, "CHAT0013", groupChat);
       }
 
