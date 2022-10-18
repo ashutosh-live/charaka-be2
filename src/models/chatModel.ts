@@ -849,12 +849,15 @@ class Chat {
       );
 
       if (validateChatRoom) {
-        let removeUser = await this.chatRoomUsers.destroy({
-          where: {
-            chatRoomId: data.chatRoomId,
-            userId: data.userId,
-          },
-        });
+        let removeUser = await this.chatRoomUsers.update({
+          chatRoomUserStatus: 0
+        },
+          {
+            where: {
+              chatRoomId: data.chatRoomId,
+              userId: data.userId,
+            },
+          });
 
         if (!removeUser) return callback(true, "CHAT0018", null);
         return callback(false, "CHAT0019", data);
