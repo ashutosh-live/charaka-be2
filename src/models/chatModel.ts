@@ -321,7 +321,7 @@ class Chat {
         }
       });
       
-      console.log(chatRoomList1,'pppp');
+      //console.log(chatRoomList1,'pppp');
       return callback(false, "CHAT0006", chatRoomList1)
     } catch (error) {
       console.log('I am here', error);
