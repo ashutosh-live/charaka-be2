@@ -244,7 +244,7 @@ class Chat {
         "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
         "chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
         userId +
-        ")" +
+        ") and chatRoomUserStatus = 1 " +
           " order by chatRooms.lastUsedDate desc"
       );
 
