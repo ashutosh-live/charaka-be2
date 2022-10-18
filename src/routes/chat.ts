@@ -76,7 +76,7 @@ class Chat {
       });
 
       socket.on("addUserInChatGroup", function (data) {
-        chatController.addUserInChatGroup(socket, userId, data);
+        chatController.addUserInChatGroup(socket, userId, data, allDbUsers);
       });
 
       socket.on("removeUserFromChatGroup", function (data) {

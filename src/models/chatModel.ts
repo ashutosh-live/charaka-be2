@@ -693,7 +693,7 @@ class Chat {
     try {
       let error = true;
       let newUser: { [k: string]: any } = {};
-      console.log(usersToAdd);
+
       if (usersToAdd && Array.isArray(usersToAdd) && usersToAdd.length) {
         usersToAdd.forEach((user) => {
           newUser = {
@@ -792,12 +792,7 @@ class Chat {
     }
   }
 
-  public async addUsersInGroupChat(
-    usersToAdd,
-    chatRoomId,
-    userId,
-    callback: Function
-  ): Promise<any> {
+  public async addUsersInGroupChat(usersToAdd, chatRoomId, userId, allDbUsers, callback: Function): Promise<any> {
     try {
       let error = true;
       let chatRoomValidated = false;
@@ -805,21 +800,14 @@ class Chat {
 
       if (!chatRoomId) return callback(error, "CHAT0008", null);
 
-      await this.createOrValidateChatRoom(
-        chatRoomId,
-        userId,
-        null,
-        function (error, data) {
+      await this.createOrValidateChatRoom(chatRoomId, userId, null, function (error, data) {
           if (error) return callback(error, "CHAT0008", null);
           chatRoomValidated = true;
         }
       );
 
       if (chatRoomValidated) {
-        this.addPeopleInRoom(
-          usersToAdd,
-          chatRoomId,
-          function (error, code, data) {
+        this.addPeopleInRoom(usersToAdd, chatRoomId, function (error, code, data) {
             if (error) return callback(error, code, null);
             chatRoomUsers.push(data);
           }
@@ -828,24 +816,30 @@ class Chat {
 
       let addedUsers = await this.chatRoomUsers.bulkCreate(chatRoomUsers);
 
-      if (addedUsers) return callback(false, "CHAT0014", addedUsers);
+     if (!addedUsers) return callback(error, "CHAT0015", null);
+      let responseData = [];
+
+      usersToAdd.forEach(user => {
+        let userIndex = allDbUsers.findIndex(data => data.userId == user.userId);
+
+        if (userIndex > -1) responseData.push(allDbUsers[userIndex]);
+      });
+
+      if (responseData.length > 0) return callback(false, "CHAT0014", responseData);
       return callback(error, "CHAT0015", null);
     } catch (error) {
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async removeUserFromChatGroup(
-    chatRoomId,
-    userToRemove,
-    callback: Function
+  public async removeUserFromChatGroup(data, callback: Function
   ): Promise<any> {
     try {
-      if (!chatRoomId && !userToRemove) return callback(true, "CHAT0017", null);
+      if (!data.chatRoomId && !data.userId) return callback(true, "CHAT0017", null);
       let validateChatRoom = false;
 
       await this.createOrValidateChatRoom(
-        chatRoomId,
+        data.chatRoomId,
         null,
         null,
         function (error, data) {
@@ -857,13 +851,13 @@ class Chat {
       if (validateChatRoom) {
         let removeUser = await this.chatRoomUsers.destroy({
           where: {
-            chatRoomId: chatRoomId,
-            userId: userToRemove,
+            chatRoomId: data.chatRoomId,
+            userId: data.userId,
           },
         });
 
         if (!removeUser) return callback(true, "CHAT0018", null);
-        return callback(false, "CHAT0019", "success");
+        return callback(false, "CHAT0019", data);
       }
 
       return callback(true, "CHAT0008", null);

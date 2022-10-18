@@ -356,10 +356,10 @@ class ChatController {
     }
   }
 
-  public addUserInChatGroup(socket, userId, data) {
+  public addUserInChatGroup(socket, userId, data, allDbUsers) {
     try {
       // Extract the validation errors from a request.
-      chatModel.addUsersInGroupChat(data.data, data.chatRoomId, userId, function (error, code, data) {
+      chatModel.addUsersInGroupChat(data.data, data.chatRoomId, userId, allDbUsers, function (error, code, data) {
         if (!error) {
           socket.emit("addUserInChatGroup", {
             error: false,
@@ -390,7 +390,7 @@ class ChatController {
   public removeUserFromChatGroup(socket, data, onlineUsersSocketArray) {
     try {
       // Extract the validation errors from a request.
-      chatModel.removeUserFromChatGroup(data.chatRoomId, data.userId, function (error, code, data) {
+      chatModel.removeUserFromChatGroup(data, function (error, code, data) {
         if (!error) {
           let userSocketId = onlineUsersSocketArray[data.userId] && onlineUsersSocketArray[data.userId].socket;
           socket.in(userSocketId).socketsLeave(data.chatRoomId);
