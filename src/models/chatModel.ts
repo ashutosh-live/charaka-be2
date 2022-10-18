@@ -247,90 +247,65 @@ class Chat {
           ")" +
           " order by chatRooms.lastUsedDate desc"
       );
-      console.log('1', JSON.parse(JSON.stringify(chatRoomUsers)));
-      chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
 
-      let chatRoomList :  ChatGroupUser[] = [];
+      let chatRoomList: ChatGroupUser[] = [];
       
       if (Object.keys(chatRoomUsers).length) {
         chatRoomUsers.forEach((data: ChatGroupUser) => {
-          console.log(data.chatGroupUser,'--->>')
-          data.chatGroupUser.push([])
           chatRoomList.push(data);
         });
       }
 
       if (userList && Object.keys(userList).length) {
         userList.forEach((data: ChatGroupUser) => {
-          let userIndex = chatRoomList.findIndex(
+          let chatRoomIndex = chatRoomList.findIndex(
             (item) => item.userId === data.userId && item.chatRoomType != 1
           );
-          if (userIndex > -1) {
-            chatRoomList[userIndex].firstName = data.firstName;
-            chatRoomList[userIndex].profilePic = data.profilePic;
+          if (chatRoomIndex > -1) {
+            chatRoomList[chatRoomIndex].firstName = data.firstName;
+            chatRoomList[chatRoomIndex].profilePic = data.profilePic;
           } else {
+            data.chatGroupUser = [];
             chatRoomList.push(data);
           }
         });
       }
+
       let chatRoomList1: ChatGroupUser[] = [];
+      let loggedInUser: ChatGroupUser[] = [];
 
-      let loggedInUser = [];
-
-      chatRoomList.forEach((data:ChatGroupUser) => {
-        
-        let userIndex =
-          userList && userList.findIndex((item) => item.userId === data.userId);
+      chatRoomList.forEach((data: ChatGroupUser) => {
+        let userIndex = userList && userList.findIndex((item) => item.userId === data.userId);
 
         if (data.chatRoomType != 1) {
-          chatRoomList1.push(data);
-        } else if (data.userId === userId && data.chatRoomType == 1) {
-          data.firstName =
-            userList[userIndex] && userList[userIndex].firstName
-              ? userList[userIndex].firstName
-              : "";
-          data.profilePic =
-            userList[userIndex] && userList[userIndex].profilePic
-              ? userList[userIndex].profilePic
-              : "";
-          loggedInUser.push(data);
-        } else {
-            let chatRoomIndex = chatRoomList1 &&
-              chatRoomList1.findIndex((item) => item.chatRoomId === data.chatRoomId);
+            chatRoomList1.push(data);
 
-            if (
-              chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != ""
-            ) {
+        } else if (data.userId === userId && data.chatRoomType == 1) {
+            data.firstName =  userList[userIndex].firstName && userList[userIndex].firstName  ? userList[userIndex].firstName  : "";
+            data.profilePic = userList[userIndex].profilePic && userList[userIndex].profilePic ? userList[userIndex].profilePic : "";
+            loggedInUser.push(data);
+        } else {
+            let chatRoomIndex = chatRoomList1 && chatRoomList1.findIndex((item) => item.chatRoomId === data.chatRoomId);
+
+            if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != "") {
               chatRoomList1[chatRoomIndex].firstName = chatRoomList1[chatRoomIndex].firstName + "," + userList[userIndex].firstName;
-              chatRoomList1[chatRoomIndex].userId =
-                chatRoomList1[chatRoomIndex].userId +
-                "," +
-                userList[userIndex].userId;
-              //chatRoomList1[chatRoomIndex].chatGroupUser = [];
-              chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
-            } else if (
-              chatRoomIndex > -1 &&
-              userIndex > -1 &&
-              chatRoomList1[chatRoomIndex].firstName == ""
-            ) {
-              chatRoomList1[chatRoomIndex].firstName =
-                userList[userIndex].firstName;
-              chatRoomList1[chatRoomIndex].userId =
-                chatRoomList1[chatRoomIndex].userId +
-                "," +
-                userList[userIndex].userId;
+              chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + "," + userList[userIndex].userId
+              chatRoomList1[chatRoomIndex].chatGroupUser ? chatRoomList1[chatRoomIndex].chatGroupUser.push(userList[userIndex]) : chatRoomList1[chatRoomIndex].chatGroupUser = []
+
+            } else if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName == "") {
+                chatRoomList1[chatRoomIndex].firstName = userList[userIndex].firstName;
+                chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + "," + userList[userIndex].userId
+                chatRoomList1[chatRoomIndex].chatGroupUser ? chatRoomList1[chatRoomIndex].chatGroupUser.push(userList[userIndex]) : chatRoomList1[chatRoomIndex].chatGroupUser = []
+
             } else {
-              data.firstName = userList[userIndex].firstName;
-              chatRoomList1.push(data);
-              let chatRoomIndex = chatRoomList1 && chatRoomList1.findIndex(
-                  (item) => item.chatRoomId === data.chatRoomId
-                );
-              //chatRoomList1[chatRoomIndex].chatGroupUser = [];
-              console.log(chatRoomList1[chatRoomIndex],'data')
-             // chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
+                data.firstName = userList[userIndex].firstName;
+                data.chatGroupUser = [userList[userIndex]];
+                chatRoomList1.push(data);              
             }
         }
       });
+
+      //to add the duplicate user in the user object
       loggedInUser.forEach((data) => {
         const index =
           chatRoomList1 &&
@@ -339,12 +314,15 @@ class Chat {
           );
 
         if (index > -1) {
+          let userIndex = userList && userList.findIndex((item) => item.userId === data.userId);
           chatRoomList1[index].unreadCount = data.unreadCount;
-          chatRoomList1[index].chatGroupUser.push(data);
+          chatRoomList1[index].chatGroupUser ? chatRoomList1[index].chatGroupUser.push(userList[userIndex]) : chatRoomList1[index].chatGroupUser = []
+
         }
       });
-      console.log('3', JSON.stringify(chatRoomList1));
-      return callback(false, "CHAT0006", JSON.stringify(chatRoomList1))
+      
+     // console.log(chatRoomList1);
+      return callback(false, "CHAT0006", chatRoomList1)
     } catch (error) {
       console.log('I am here', error);
       return callback(true, "GEN0004", null);

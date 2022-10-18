@@ -8,7 +8,7 @@ interface ChatGroupUser {
   latestMessage: any;
   lastUsedDate: any;
   unreadCount: any;
-  chatGroupUser: any[];
+  chatGroupUser: Array<any>;
 }
 
 //interface ChatGroupUser extends Array<ChatGroupUser>{}
