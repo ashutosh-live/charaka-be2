@@ -367,6 +367,7 @@ class Chat {
         data.chatRoomId,
         userId,
         data.recieverId,
+        data.chatRoomName,
         function (err, code, res) {
           if (!err) {
             data.chatRoomId = res;
@@ -580,12 +581,7 @@ class Chat {
     }
   }
 
-  public async createOrValidateChatRoom(
-    chatRoomId,
-    userId,
-    recieverId,
-    callback: Function
-  ): Promise<any> {
+  public async createOrValidateChatRoom(chatRoomId, userId, recieverId, chatRoomName,callback: Function): Promise<any> {
     try {
       let lastUsedDate = moment().toDate().getTime();
 
@@ -598,7 +594,7 @@ class Chat {
 
         if (!chatRoom) return callback(true, "CHAT0008", null);
       } else {
-        let chatRoomName = "Room_Name" + userId + recieverId;
+        chatRoomName = chatRoomName ? chatRoomName :  "Room_Name" + userId + recieverId;
 
         let newChatRoom = await this.chatRooms.create({
           chatRoomName: chatRoomName,
@@ -802,7 +798,7 @@ class Chat {
 
       if (!chatRoomId) return callback(error, "CHAT0008", null);
 
-      await this.createOrValidateChatRoom(chatRoomId, userId, null, function (error, data) {
+      await this.createOrValidateChatRoom(chatRoomId, userId, null, null, function (error, data) {
           if (error) return callback(error, "CHAT0008", null);
           chatRoomValidated = true;
         }
@@ -844,6 +840,7 @@ class Chat {
 
       await this.createOrValidateChatRoom(
         data.chatRoomId,
+        null,
         null,
         null,
         function (error, data) {
