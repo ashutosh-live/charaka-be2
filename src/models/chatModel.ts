@@ -31,10 +31,10 @@ class Chat {
           },
           chatRoomName: {
             type: DataTypes.STRING,
-            allowNull: false,
           },
           chatRoomDescription: {
             type: DataTypes.STRING,
+            allowNull: false,
           },
           chatRoomStatus: {
             type: DataTypes.INTEGER,
