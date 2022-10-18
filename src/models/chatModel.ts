@@ -241,7 +241,7 @@ class Chat {
   ): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
+        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, chatRoomName, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
         "chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
         userId +
         ") and chatRoomUserStatus = 1 " +
@@ -321,7 +321,7 @@ class Chat {
         }
       });
       
-     // console.log(chatRoomList1);
+      console.log(chatRoomList1,'pppp');
       return callback(false, "CHAT0006", chatRoomList1)
     } catch (error) {
       console.log('I am here', error);
@@ -794,6 +794,7 @@ class Chat {
 
   public async addUsersInGroupChat(usersToAdd, chatRoomId, userId, allDbUsers, callback: Function): Promise<any> {
     try {
+      console.log(usersToAdd,'usersToAdd')
       let error = true;
       let chatRoomValidated = false;
       let chatRoomUsers = [];
@@ -822,9 +823,11 @@ class Chat {
       usersToAdd.forEach(user => {
         let userIndex = allDbUsers.findIndex(data => data.userId == user.userId);
 
+        console.log(userIndex,"userIndex")
         if (userIndex > -1) responseData.push(allDbUsers[userIndex]);
       });
 
+      console.log(responseData,"responseData")
       if (responseData.length > 0) return callback(false, "CHAT0014", responseData);
       return callback(error, "CHAT0015", null);
     } catch (error) {
