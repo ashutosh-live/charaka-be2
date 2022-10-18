@@ -9,6 +9,7 @@ interface ChatGroupUser {
   lastUsedDate: any;
   unreadCount: any;
   chatGroupUser: Array<any>;
+  chatRoomName: any;
 }
 
 //interface ChatGroupUser extends Array<ChatGroupUser>{}
