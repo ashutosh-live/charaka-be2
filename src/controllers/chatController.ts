@@ -43,42 +43,7 @@ class ChatController {
       });
     }
   }
-  public getOnlineUsersLatestChat(socket, userId, onlineUsers) {
-    try {
-      console.log("I am conttoller 2");
-      // Extract the validation errors from a request.
-      chatModel.getOnlineUsersLatestChat(
-        onlineUsers,
-        function (error: boolean, code: any, data: any) {
-          if (!error) {
-            socket.emit("getOnlineUsersLatestChat", {
-              error: false,
-              data: data,
-              msg: responseCode[code].msg,
-              code: responseCode[code].code,
-              onlineUsers: onlineUsers,
-            });
-          } else {
-            socket.emit("errorHandler", {
-              error: true,
-              data: null,
-              msg: responseCode["GEN0004"].msg,
-              code: responseCode["GEN0004"].code,
-            });
-          }
-        }
-      );
-    } catch (error) {
-      //throw error in json response with status 500.
-      socket.emit("errorHandler", {
-        error: true,
-        data: null,
-        msg: responseCode["GEN0004"].msg,
-        code: responseCode["GEN0004"].code,
-      });
-    }
-  }
-
+ 
   public updateUnreadCount(socket, data, userId) {
     let chatRoomId = data.chatRoomId;
 
@@ -462,6 +427,37 @@ class ChatController {
       chatModel.changeChatGroupName(data.chatRoomId, data.chatRoomName, function (error, code, data) {
         if (!error) {
           socket.emit("changeChatGroupName", {
+            error: false,
+            data: data,
+            msg: responseCode[code].msg,
+            code: responseCode[code].code,
+          });
+        } else {
+          socket.emit("errorHandler", {
+            error: true,
+            data: null,
+            msg: responseCode[code].msg,
+            code: responseCode[code].code,
+          });
+        }
+      });
+    } catch (error) {
+      //throw error in json response with status 500.
+      socket.emit("errorHandler", {
+        error: true,
+        data: null,
+        msg: responseCode["GEN0004"].msg,
+        code: responseCode["GEN0004"].code,
+      });
+    }
+  }
+
+  public getGroupCreatedBy(socket, chatRoomId) {
+    try {
+      // Extract the validation errors from a request.
+      chatModel.getGroupCreatedBy(chatRoomId, function (error, code, data) {
+        if (!error) {
+          socket.emit("getGroupCreatedBy", {
             error: false,
             data: data,
             msg: responseCode[code].msg,

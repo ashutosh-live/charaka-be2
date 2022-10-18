@@ -1024,6 +1024,11 @@ const responseCode = {
         code: 'CHAT0021',
         msg: `Group name changed successfully.`
     },
+    'CHAT0022': {
+        code: 'CHAT0022',
+        msg: `Group creator name displayed successfully.`
+    },
+     
      
     
 }

@@ -87,7 +87,9 @@ class Chat {
         chatController.changeChatGroupName(socket, data);
       });
 
-
+      socket.on("getGroupCreatedBy", function (data) {
+        chatController.getGroupCreatedBy(socket, data.chatRoomId);
+      });
 
       socket.on("leaveRoom", function (data) {
         chatController.leaveChatRoom(

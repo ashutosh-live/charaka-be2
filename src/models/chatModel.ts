@@ -329,32 +329,6 @@ class Chat {
     }
   }
 
-  public async getOnlineUsersLatestChat(
-    onlineUsers,
-    callback: Function
-  ): Promise<any> {
-    try {
-      let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, latestMessage, IF(lastUsedDate IS NOT NULL, DATE_FORMAT(lastUsedDate,'%c/%e/%Y %h:%i %p'), NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS lastName,  '' AS profilePic from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where userId IN ( " +
-          onlineUsers +
-          ") order by chatRooms.lastUsedDate desc"
-      );
-      chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
-
-      let chatRoomList = [];
-
-      if (Object.keys(chatRoomUsers).length) {
-        chatRoomUsers.forEach((data) => {
-          chatRoomList.push(data);
-        });
-      }
-
-      return callback(false, "CHAT0006", chatRoomList);
-    } catch (error) {
-      console.log(error);
-      return callback(true, "GEN0004", null);
-    }
-  }
 
   public async getMessageByChatRoomId(
     chatRoomId,
@@ -525,11 +499,7 @@ class Chat {
     }
   }
 
-  public async saveChatRoomFilesToS3(
-    files,
-    userId,
-    callback: Function
-  ): Promise<any> {
+  public async saveChatRoomFilesToS3(files, userId, callback: Function): Promise<any> {
     try {
       let chatRoomId = files.chatRoomId;
 
@@ -920,6 +890,29 @@ class Chat {
       if (!updateGroupName) return callback(true, 'CHAT0020', null);
 
       return callback(false, 'CHAT0021', 'Sucessfull')
+
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
+
+  public async getGroupCreatedBy(chatRoomId, callback: Function): Promise<any> {
+    try {
+
+      chatRoomId = 5
+      if (!chatRoomId) return callback(true, 'CHAT0008', null);
+
+      let createdBy = await this.chatRooms.findAll({
+        attributes: ['createdBy'],
+        where: {
+          crId: chatRoomId
+        }
+      });
+
+      if (!createdBy) return callback(true, 'CHAT0008', null);
+      createdBy = JSON.stringify(createdBy);
+      
+      return callback(false, 'CHAT0022', createdBy);
 
     } catch (error) {
       return callback(true, "GEN0004", null);
