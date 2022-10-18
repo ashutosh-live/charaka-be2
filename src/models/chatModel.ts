@@ -242,20 +242,20 @@ class Chat {
     try {
       let [chatRoomUsers, metaData] = await db.query(
         "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, chatRoomName, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
-        "chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
-        userId +
-        ") and chatRoomUserStatus = 1 " +
+          "chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
+          userId +
+          ") and chatRoomUserStatus = 1 " +
           " order by chatRooms.lastUsedDate desc"
       );
 
       let chatRoomList: ChatGroupUser[] = [];
-      
+
       if (Object.keys(chatRoomUsers).length) {
         chatRoomUsers.forEach((data: ChatGroupUser) => {
           chatRoomList.push(data);
         });
       }
-
+     
       if (userList && Object.keys(userList).length) {
         userList.forEach((data: ChatGroupUser) => {
           let chatRoomIndex = chatRoomList.findIndex(
@@ -270,41 +270,68 @@ class Chat {
           }
         });
       }
-
+  
       let chatRoomList1: ChatGroupUser[] = [];
       let loggedInUser: ChatGroupUser[] = [];
 
       chatRoomList.forEach((data: ChatGroupUser) => {
         let userIndex = userList && userList.findIndex((item) => item.userId === data.userId);
-
-        if (data.chatRoomType != 1) {
-            chatRoomList1.push(data);
-
-        } else if (data.userId === userId && data.chatRoomType == 1) {
-            data.firstName =  userList[userIndex].firstName && userList[userIndex].firstName  ? userList[userIndex].firstName  : "";
-            data.profilePic = userList[userIndex].profilePic && userList[userIndex].profilePic ? userList[userIndex].profilePic : "";
-            loggedInUser.push(data);
+        if (data.userId === userId) {
+          data.firstName =
+            userList[userIndex].firstName && userList[userIndex].firstName
+              ? userList[userIndex].firstName
+              : "";
+          data.profilePic =
+            userList[userIndex].profilePic && userList[userIndex].profilePic
+              ? userList[userIndex].profilePic
+              : "";
+          loggedInUser.push(data);
+        } else if (data.chatRoomType != 1 && data.userId != userId) {
+          chatRoomList1.push(data);
         } else {
-            let chatRoomIndex = chatRoomList1 && chatRoomList1.findIndex((item) => item.chatRoomId === data.chatRoomId);
+          let chatRoomIndex =
+            chatRoomList1 &&
+            chatRoomList1.findIndex(
+              (item) => item.chatRoomId === data.chatRoomId
+            );
 
-            if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != "") {
-              chatRoomList1[chatRoomIndex].firstName = chatRoomList1[chatRoomIndex].firstName + "," + userList[userIndex].firstName;
-              chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + "," + userList[userIndex].userId
-              chatRoomList1[chatRoomIndex].chatGroupUser ? chatRoomList1[chatRoomIndex].chatGroupUser.push(userList[userIndex]) : chatRoomList1[chatRoomIndex].chatGroupUser = []
-
-            } else if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName == "") {
-                chatRoomList1[chatRoomIndex].firstName = userList[userIndex].firstName;
-                chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId + "," + userList[userIndex].userId
-                chatRoomList1[chatRoomIndex].chatGroupUser ? chatRoomList1[chatRoomIndex].chatGroupUser.push(userList[userIndex]) : chatRoomList1[chatRoomIndex].chatGroupUser = []
-
-            } else {
-                data.firstName = userList[userIndex].firstName;
-                data.chatGroupUser = [userList[userIndex]];
-                chatRoomList1.push(data);              
-            }
+          if (chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != "" ) {
+            chatRoomList1[chatRoomIndex].firstName =
+              chatRoomList1[chatRoomIndex].firstName +
+              "," +
+              userList[userIndex].firstName;
+            chatRoomList1[chatRoomIndex].userId =
+              chatRoomList1[chatRoomIndex].userId +
+              "," +
+              userList[userIndex].userId;
+            chatRoomList1[chatRoomIndex].chatGroupUser
+              ? chatRoomList1[chatRoomIndex].chatGroupUser.push(
+                  userList[userIndex]
+                )
+              : (chatRoomList1[chatRoomIndex].chatGroupUser = []);
+          } else if (
+            chatRoomIndex > -1 &&
+            userIndex > -1 &&
+            chatRoomList1[chatRoomIndex].firstName == ""
+          ) {
+            chatRoomList1[chatRoomIndex].firstName =
+              userList[userIndex].firstName;
+            chatRoomList1[chatRoomIndex].userId =
+              chatRoomList1[chatRoomIndex].userId +
+              "," +
+              userList[userIndex].userId;
+            chatRoomList1[chatRoomIndex].chatGroupUser
+              ? chatRoomList1[chatRoomIndex].chatGroupUser.push(
+                  userList[userIndex]
+                )
+              : (chatRoomList1[chatRoomIndex].chatGroupUser = []);
+          } else {
+            data.firstName = userList[userIndex].firstName;
+            data.chatGroupUser = [userList[userIndex]];
+            chatRoomList1.push(data);
+          }
         }
       });
-
       //to add the duplicate user in the user object
       loggedInUser.forEach((data) => {
         const index =
@@ -312,23 +339,25 @@ class Chat {
           chatRoomList1.findIndex(
             (item) => item.chatRoomId === data.chatRoomId
           );
-
         if (index > -1) {
-          let userIndex = userList && userList.findIndex((item) => item.userId === data.userId);
+          let userIndex =
+            userList &&
+            userList.findIndex((item) => item.userId === data.userId);
           chatRoomList1[index].unreadCount = data.unreadCount;
-          chatRoomList1[index].chatGroupUser ? chatRoomList1[index].chatGroupUser.push(userList[userIndex]) : chatRoomList1[index].chatGroupUser = []
-
+          chatRoomList1[index].chatGroupUser
+            ? chatRoomList1[index].chatGroupUser.push(userList[userIndex])
+            : (chatRoomList1[index].chatGroupUser = []);
+        } else {
+          data.chatGroupUser = [];
+          chatRoomList1.push(data);
         }
       });
-      
-      //console.log(chatRoomList1,'pppp');
-      return callback(false, "CHAT0006", chatRoomList1)
+      return callback(false, "CHAT0006", chatRoomList1);
     } catch (error) {
-      console.log('I am here', error);
+      console.log("I am here", error);
       return callback(true, "GEN0004", null);
     }
   }
-
 
   public async getMessageByChatRoomId(
     chatRoomId,
@@ -499,7 +528,11 @@ class Chat {
     }
   }
 
-  public async saveChatRoomFilesToS3(files, userId, callback: Function): Promise<any> {
+  public async saveChatRoomFilesToS3(
+    files,
+    userId,
+    callback: Function
+  ): Promise<any> {
     try {
       let chatRoomId = files.chatRoomId;
 
@@ -522,6 +555,7 @@ class Chat {
     callback: Function
   ): Promise<any> {
     try {
+      console.log("chatRoomId:", chatRoomId, "----userId:", userId);
       await this.chatRoomUsers.update(
         { unreadCount: 0 },
         {
@@ -645,7 +679,11 @@ class Chat {
         attributes: [
           ["id", "userId"],
           [
-            Sequelize.fn("CONCAT", Sequelize.fn("COALESCE", Sequelize.col("first_name"), "")," ",Sequelize.fn("COALESCE", Sequelize.col("last_name"), "")
+            Sequelize.fn(
+              "CONCAT",
+              Sequelize.fn("COALESCE", Sequelize.col("first_name"), ""),
+              " ",
+              Sequelize.fn("COALESCE", Sequelize.col("last_name"), "")
             ),
             "firstName",
           ],
@@ -720,9 +758,7 @@ class Chat {
 
       let lastUsedDate = moment().toDate().getTime();
 
-      let chatRoomName = data.chatRoomGroupName
-        ? data.chatRoomGroupName
-        : "Room_Name" + userId;
+      let chatRoomName = data.chatRoomGroupName ? data.chatRoomGroupName : "";
 
       data.forEach((user: any) => {
         chatRoomName += user.userId;
@@ -792,23 +828,36 @@ class Chat {
     }
   }
 
-  public async addUsersInGroupChat(usersToAdd, chatRoomId, userId, allDbUsers, callback: Function): Promise<any> {
+  public async addUsersInGroupChat(
+    usersToAdd,
+    chatRoomId,
+    userId,
+    allDbUsers,
+    callback: Function
+  ): Promise<any> {
     try {
-      console.log(usersToAdd,'usersToAdd')
+      console.log(usersToAdd, "usersToAdd");
       let error = true;
       let chatRoomValidated = false;
       let chatRoomUsers = [];
 
       if (!chatRoomId) return callback(error, "CHAT0008", null);
 
-      await this.createOrValidateChatRoom(chatRoomId, userId, null, function (error, data) {
+      await this.createOrValidateChatRoom(
+        chatRoomId,
+        userId,
+        null,
+        function (error, data) {
           if (error) return callback(error, "CHAT0008", null);
           chatRoomValidated = true;
         }
       );
 
       if (chatRoomValidated) {
-        this.addPeopleInRoom(usersToAdd, chatRoomId, function (error, code, data) {
+        this.addPeopleInRoom(
+          usersToAdd,
+          chatRoomId,
+          function (error, code, data) {
             if (error) return callback(error, code, null);
             chatRoomUsers.push(data);
           }
@@ -817,28 +866,31 @@ class Chat {
 
       let addedUsers = await this.chatRoomUsers.bulkCreate(chatRoomUsers);
 
-     if (!addedUsers) return callback(error, "CHAT0015", null);
+      if (!addedUsers) return callback(error, "CHAT0015", null);
       let responseData = [];
 
-      usersToAdd.forEach(user => {
-        let userIndex = allDbUsers.findIndex(data => data.userId == user.userId);
+      usersToAdd.forEach((user) => {
+        let userIndex = allDbUsers.findIndex(
+          (data) => data.userId == user.userId
+        );
 
-        console.log(userIndex,"userIndex")
+        console.log(userIndex, "userIndex");
         if (userIndex > -1) responseData.push(allDbUsers[userIndex]);
       });
 
-      console.log(responseData,"responseData")
-      if (responseData.length > 0) return callback(false, "CHAT0014", responseData);
+      console.log(responseData, "responseData");
+      if (responseData.length > 0)
+        return callback(false, "CHAT0014", responseData);
       return callback(error, "CHAT0015", null);
     } catch (error) {
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async removeUserFromChatGroup(data, callback: Function
-  ): Promise<any> {
+  public async removeUserFromChatGroup(data, callback: Function): Promise<any> {
     try {
-      if (!data.chatRoomId && !data.userId) return callback(true, "CHAT0017", null);
+      if (!data.chatRoomId && !data.userId)
+        return callback(true, "CHAT0017", null);
       let validateChatRoom = false;
 
       await this.createOrValidateChatRoom(
@@ -852,15 +904,17 @@ class Chat {
       );
 
       if (validateChatRoom) {
-        let removeUser = await this.chatRoomUsers.update({
-          chatRoomUserStatus: 0
-        },
+        let removeUser = await this.chatRoomUsers.update(
+          {
+            chatRoomUserStatus: 0,
+          },
           {
             where: {
               chatRoomId: data.chatRoomId,
               userId: data.userId,
             },
-          });
+          }
+        );
 
         if (!removeUser) return callback(true, "CHAT0018", null);
         return callback(false, "CHAT0019", data);
@@ -872,25 +926,28 @@ class Chat {
     }
   }
 
-
-  public async changeChatGroupName(chatRoomId, chatRoomName, callback: Function): Promise<any> {
+  public async changeChatGroupName(
+    chatRoomId,
+    chatRoomName,
+    callback: Function
+  ): Promise<any> {
     try {
+      if (!chatRoomId) return callback(true, "CHAT0008", null);
 
-      if (!chatRoomId) return callback(true, 'CHAT0008', null);
-
-      let updateGroupName = await this.chatRooms.update({
-        chatRoomName: chatRoomName
-      },
+      let updateGroupName = await this.chatRooms.update(
+        {
+          chatRoomName: chatRoomName,
+        },
         {
           where: {
-            crId: chatRoomId
-          }
-        });
+            crId: chatRoomId,
+          },
+        }
+      );
 
-      if (!updateGroupName) return callback(true, 'CHAT0020', null);
+      if (!updateGroupName) return callback(true, "CHAT0020", null);
 
-      return callback(false, 'CHAT0021', 'Sucessfull')
-
+      return callback(false, "CHAT0021", "Sucessfull");
     } catch (error) {
       return callback(true, "GEN0004", null);
     }
@@ -898,26 +955,23 @@ class Chat {
 
   public async getGroupCreatedBy(chatRoomId, callback: Function): Promise<any> {
     try {
-
-      if (!chatRoomId) return callback(true, 'CHAT0008', null);
+      if (!chatRoomId) return callback(true, "CHAT0008", null);
 
       let createdBy = await this.chatRooms.findAll({
-        attributes: ['createdBy'],
+        attributes: ["createdBy"],
         where: {
-          crId: chatRoomId
-        }
+          crId: chatRoomId,
+        },
       });
 
-      if (!createdBy) return callback(true, 'CHAT0008', null);
+      if (!createdBy) return callback(true, "CHAT0008", null);
       createdBy = JSON.stringify(createdBy);
 
-      return callback(false, 'CHAT0022', createdBy);
-
+      return callback(false, "CHAT0022", createdBy);
     } catch (error) {
       return callback(true, "GEN0004", null);
     }
   }
-
 }
 
 export default new Chat();
