@@ -69,22 +69,6 @@ class ChatController {
         messageData.chatRoomId,
         function (error: boolean, code: any, data: any) {
           if (!error) {
-            console.log("I am in getMessageByChatRoomId");
-            // chatModel.updateUnreadCount(
-            //   messageData.chatRoomId,
-            //   userId,
-            //   function (err, code, data) {
-            //     if (err) {
-            //       socket.emit("errorHandler", {
-            //         error: true,
-            //         data: null,
-            //         msg: responseCode[code].msg,
-            //         code: responseCode[code].code,
-            //       });
-            //     }
-            //   }
-            // );
-            console.log(messageData);
             socket.emit("getMessageByChatRoomIdSuccess", {
               error: false,
               data: data,
@@ -141,11 +125,6 @@ class ChatController {
                   console.log(onlineUsersSocketArray[recieverId]);
               });
             }
-            console.log('*******')
-            console.log(recieverIds);
-            console.log(data.chatRoomId);
-            console.log(data);
-            console.log('*******')
             
             socket.to(data.chatRoomId).emit("sendMessageToChatRoom", {
               error: false,
@@ -330,6 +309,7 @@ class ChatController {
 
       chatModel.createNewGroup(userId, data, function (error, code, data) {
         if (!error) {
+          console.log(data);
           socket.emit("createNewGroup", {
             error: false,
             data: data,

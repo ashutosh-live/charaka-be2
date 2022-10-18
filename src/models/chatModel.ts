@@ -628,10 +628,12 @@ class Chat {
 
         if (!chatRoom) return callback(true, "CHAT0008", null);
       } else {
-        chatRoomName = chatRoomName ? chatRoomName :  "Room_Name" + userId + recieverId;
+        chatRoomName = chatRoomName ? chatRoomName : ''
+        let chatRoomDescription = "Room_Users_" + userId + recieverId
 
         let newChatRoom = await this.chatRooms.create({
           chatRoomName: chatRoomName,
+          chatRoomDescription: chatRoomDescription,
           createdBy: userId,
           updatedBy: userId,
           lastUsedDate: lastUsedDate,
@@ -755,14 +757,15 @@ class Chat {
 
       let lastUsedDate = moment().toDate().getTime();
 
-      let chatRoomName = data.chatRoomGroupName ? data.chatRoomGroupName : "";
+      let chatRoomDescription = "Room_Users_";
 
       data.forEach((user: any) => {
-        chatRoomName += user.userId;
+        chatRoomDescription += user.userId;
       });
 
       let createNewChatRoom = await this.chatRooms.create({
-        chatRoomName: chatRoomName,
+        chatRoomName: data.chatRoomGroupName ? data.chatRoomGroupName : '',
+        chatRoomDescription: chatRoomDescription,
         createdBy: userId,
         updatedBy: userId,
         lastUsedDate: lastUsedDate,
@@ -840,15 +843,7 @@ class Chat {
 
       if (!chatRoomId) return callback(error, "CHAT0008", null);
 
-<<<<<<< HEAD
-      await this.createOrValidateChatRoom(
-        chatRoomId,
-        userId,
-        null,
-        function (error, data) {
-=======
       await this.createOrValidateChatRoom(chatRoomId, userId, null, null, function (error, data) {
->>>>>>> 56228e5483ad74da753ff1af57980dce2190fa78
           if (error) return callback(error, "CHAT0008", null);
           chatRoomValidated = true;
         }
