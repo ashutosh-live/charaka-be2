@@ -899,7 +899,6 @@ class Chat {
   public async getGroupCreatedBy(chatRoomId, callback: Function): Promise<any> {
     try {
 
-      chatRoomId = 5
       if (!chatRoomId) return callback(true, 'CHAT0008', null);
 
       let createdBy = await this.chatRooms.findAll({
@@ -911,7 +910,7 @@ class Chat {
 
       if (!createdBy) return callback(true, 'CHAT0008', null);
       createdBy = JSON.stringify(createdBy);
-      
+
       return callback(false, 'CHAT0022', createdBy);
 
     } catch (error) {
