@@ -1,3 +1,18 @@
+
+interface ChatGroupUser {
+  userId: number | string;
+  firstName: any;
+  profilePic: any;
+  chatRoomId: any;
+  chatRoomType: any;
+  latestMessage: any;
+  lastUsedDate: any;
+  unreadCount: any;
+  chatGroupUser: any[];
+}
+
+//interface ChatGroupUser extends Array<ChatGroupUser>{}
+
 interface ChatRoomList {
   userId: number | string;
   chatRoomId: number | string;
@@ -6,7 +21,10 @@ interface ChatRoomList {
   unreadCount: number;
   firstName: string;
   profilePic: string;
-  chatGroupUser: any[];
+  chatGroupUser: Array<ChatGroupUser>;
 }
 
-export { ChatRoomList };
+interface ChatRoomList extends Array<ChatRoomList>{}
+
+
+export { ChatRoomList , ChatGroupUser};

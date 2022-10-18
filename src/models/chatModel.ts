@@ -10,7 +10,7 @@ import * as moment from "moment";
 import * as _ from "lodash";
 import { log } from "util";
 import { result } from "lodash";
-import { ChatRoomList } from "src/interface/chat";
+import { ChatRoomList, ChatGroupUser } from "src/interface/chat";
 
 class Chat {
   private chatRooms;
@@ -249,16 +249,18 @@ class Chat {
       );
       chatRoomUsers = JSON.parse(JSON.stringify(chatRoomUsers));
 
-      let chatRoomList = [];
-
+      let chatRoomList :  ChatGroupUser[] = [];
+      
       if (Object.keys(chatRoomUsers).length) {
-        chatRoomUsers.forEach((data: any) => {
+        chatRoomUsers.forEach((data: ChatGroupUser) => {
+          console.log(data.chatGroupUser,'--->>')
+          data.chatGroupUser.push([])
           chatRoomList.push(data);
         });
       }
 
       if (userList && Object.keys(userList).length) {
-        userList.forEach((data) => {
+        userList.forEach((data: ChatGroupUser) => {
           let userIndex = chatRoomList.findIndex(
             (item) => item.userId === data.userId && item.chatRoomType != 1
           );
@@ -270,10 +272,12 @@ class Chat {
           }
         });
       }
-      const chatRoomList1 = [];
+      let chatRoomList1: ChatGroupUser[] = [];
+
       let loggedInUser = [];
 
-      chatRoomList.forEach((data) => {
+      chatRoomList.forEach((data:ChatGroupUser) => {
+        
         let userIndex =
           userList && userList.findIndex((item) => item.userId === data.userId);
 
@@ -284,25 +288,18 @@ class Chat {
             data.profilePic = userList[userIndex] && userList[userIndex].profilePic ? userList[userIndex].profilePic : "";
             loggedInUser.push(data);
         } else {
-            let chatRoomIndex =
-              chatRoomList1 &&
-              chatRoomList1.findIndex(
-                (item) => item.chatRoomId === data.chatRoomId
-              );
+            let chatRoomIndex = chatRoomList1 &&
+              chatRoomList1.findIndex((item) => item.chatRoomId === data.chatRoomId);
 
             if (
-              chatRoomIndex > -1 &&
-              userIndex > -1 &&
-              chatRoomList1[chatRoomIndex].firstName != ""
+              chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName != ""
             ) {
-              chatRoomList1[chatRoomIndex].firstName =
-                chatRoomList1[chatRoomIndex].firstName +
-                "," +
-                userList[userIndex].firstName;
+              chatRoomList1[chatRoomIndex].firstName = chatRoomList1[chatRoomIndex].firstName + "," + userList[userIndex].firstName;
               chatRoomList1[chatRoomIndex].userId =
                 chatRoomList1[chatRoomIndex].userId +
                 "," +
                 userList[userIndex].userId;
+              //chatRoomList1[chatRoomIndex].chatGroupUser = [];
               chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
             } else if (
               chatRoomIndex > -1 &&
@@ -318,13 +315,12 @@ class Chat {
             } else {
               data.firstName = userList[userIndex].firstName;
               chatRoomList1.push(data);
-              let chatRoomIndex =
-                chatRoomList1 &&
-                chatRoomList1.findIndex(
+              let chatRoomIndex = chatRoomList1 && chatRoomList1.findIndex(
                   (item) => item.chatRoomId === data.chatRoomId
                 );
-              chatRoomList1[chatRoomIndex].chatGroupUser = [];
-              chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
+              //chatRoomList1[chatRoomIndex].chatGroupUser = [];
+              console.log(chatRoomList1[chatRoomIndex],'data')
+             // chatRoomList1[chatRoomIndex].chatGroupUser.push(data);
             }
         }
       });
@@ -694,11 +690,7 @@ class Chat {
         attributes: [
           ["id", "userId"],
           [
-            Sequelize.fn(
-              "CONCAT",
-              Sequelize.fn("COALESCE", Sequelize.col("first_name"), ""),
-              " ",
-              Sequelize.fn("COALESCE", Sequelize.col("last_name"), "")
+            Sequelize.fn("CONCAT", Sequelize.fn("COALESCE", Sequelize.col("first_name"), "")," ",Sequelize.fn("COALESCE", Sequelize.col("last_name"), "")
             ),
             "firstName",
           ],
