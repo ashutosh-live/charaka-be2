@@ -370,20 +370,20 @@ class ChatController {
     }
   }
 
-  public removeUserFromChatGroup(socket, data, onlineUsersSocketArray) {
+  public removeUserFromChatGroup(io, socket, data, onlineUsersSocketArray) {
     try {
       // Extract the validation errors from a request.
       chatModel.removeUserFromChatGroup(data, function (error, code, data) {
         if (!error) {
           let userSocketId = onlineUsersSocketArray[data.userId] && onlineUsersSocketArray[data.userId].socket;
-          socket.in(userSocketId).socketsLeave(data.chatRoomId);
         
-          socket.emit("removeUserFromChatGroup", {
+          io.sockets.to(data.chatRoomId).emit("removeUserFromChatGroup", {
             error: false,
             data: data,
             msg: responseCode[code].msg,
             code: responseCode[code].code,
           });
+          socket.in(userSocketId).socketsLeave(data.chatRoomId);
         } else {
           socket.emit("errorHandler", {
             error: true,

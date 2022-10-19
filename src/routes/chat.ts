@@ -81,7 +81,7 @@ class Chat {
       });
 
       socket.on("removeUserFromChatGroup", function (data) {
-        chatController.removeUserFromChatGroup(socket, data, onlineUsersSocketArray);
+        chatController.removeUserFromChatGroup(io, socket, data, onlineUsersSocketArray);
       });
 
       socket.on("changeChatGroupName", function (data) {
