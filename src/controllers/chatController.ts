@@ -5,6 +5,7 @@ import responseCode from "../helpers/response";
 import chatModel from "../models/chatModel";
 import * as randomstring from "randomstring";
 import s3 from "../helpers/S3";
+import { response } from "express";
 
 class ChatController {
   constructor() {}
@@ -339,14 +340,16 @@ class ChatController {
     }
   }
 
-  public addUserInChatGroup(socket, userId, data, allDbUsers) {
+  public addUserInChatGroup(io, socket, userId, data, allDbUsers, onlineUsersSocketArray) {
     try {
       // Extract the validation errors from a request.
-      chatModel.addUsersInGroupChat(data.data, data.chatRoomId, userId, allDbUsers, function (error, code, data) {
+      chatModel.addUsersInGroupChat(data.data, data.chatRoomId, userId, allDbUsers, onlineUsersSocketArray, function (error, code, response) {
         if (!error) {
-          socket.emit("addUserInChatGroup", {
+          console.log(data.chatRoomId)
+          console.log(io.sockets.adapter.rooms.get(data.chatRoomId));
+          io.sockets.to(data.chatRoomId).emit("addUserInChatGroup", {
             error: false,
-            data: data,
+            data: {data: response, chatRoomId: data.chatRoomId},
             msg: responseCode[code].msg,
             code: responseCode[code].code,
           });
@@ -383,7 +386,8 @@ class ChatController {
             msg: responseCode[code].msg,
             code: responseCode[code].code,
           });
-          socket.in(userSocketId).socketsLeave(data.chatRoomId);
+          //socket.in(userSocketId).socketsLeave(data.chatRoomId);
+          userSocketId.leave(data.chatRoomId);
         } else {
           socket.emit("errorHandler", {
             error: true,

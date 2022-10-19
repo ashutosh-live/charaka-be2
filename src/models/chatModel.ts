@@ -242,7 +242,7 @@ class Chat {
     try {
       let [chatRoomUsers, metaData] = await db.query(
         "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, chatRoomName, createdBy, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
-          "chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
+          "chatRoomId in (Select DISTINCT(chatRoomId) from chatRoomUsers where userId = " +
           userId +
           " and chatRoomUserStatus = 1) and chatRoomUserStatus = 1 " +
           " order by chatRooms.lastUsedDate desc"
@@ -843,6 +843,7 @@ class Chat {
     chatRoomId,
     userId,
     allDbUsers,
+    onlineUsersSocketArray,
     callback: Function
   ): Promise<any> {
     try {
@@ -879,10 +880,15 @@ class Chat {
         let userIndex = allDbUsers.findIndex(
           (data) => data.userId == user.userId
         );
-
-        console.log(userIndex, "userIndex");
         if (userIndex > -1) responseData.push(allDbUsers[userIndex]);
+
+        onlineUsersSocketArray[user.userId] &&
+                  onlineUsersSocketArray[user.userId].socket.join(chatRoomId);
+
       });
+
+      //update chatRoom for the description
+      //
 
       console.log(responseData, "responseData");
       if (responseData.length > 0)
@@ -921,6 +927,7 @@ class Chat {
               userId: data.userId,
             },
           }
+          
         );
 
         if (!removeUser) return callback(true, "CHAT0018", null);
