@@ -85,7 +85,7 @@ class Chat {
       });
 
       socket.on("changeChatGroupName", function (data) {
-        chatController.changeChatGroupName(socket, data);
+        chatController.changeChatGroupName(io, socket, data);
       });
 
       socket.on("getGroupCreatedBy", function (data) {

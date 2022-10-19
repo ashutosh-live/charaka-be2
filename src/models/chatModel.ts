@@ -312,14 +312,10 @@ class Chat {
                 )
               : (chatRoomList1[chatRoomIndex].chatGroupUser = []);
           } else if (
-            chatRoomIndex > -1 &&
-            userIndex > -1 &&
-            chatRoomList1[chatRoomIndex].firstName == ""
+            chatRoomIndex > -1 && userIndex > -1 && chatRoomList1[chatRoomIndex].firstName == ""
           ) {
-            chatRoomList1[chatRoomIndex].firstName =
-              userList[userIndex].firstName;
-            chatRoomList1[chatRoomIndex].userId =
-              chatRoomList1[chatRoomIndex].userId +
+            chatRoomList1[chatRoomIndex].firstName = userList[userIndex].firstName;
+            chatRoomList1[chatRoomIndex].userId = chatRoomList1[chatRoomIndex].userId +
               "," +
               userList[userIndex].userId;
             chatRoomList1[chatRoomIndex].chatGroupUser
@@ -328,8 +324,8 @@ class Chat {
                 )
               : (chatRoomList1[chatRoomIndex].chatGroupUser = []);
           } else {
-            data.firstName = userList[userIndex].firstName;
-            data.chatGroupUser = [userList[userIndex]];
+            data.firstName = userList[userIndex].firstName ? userList[userIndex].firstName : ''
+            data.chatGroupUser = [userList[userIndex]]
             chatRoomList1.push(data);
           }
         }
@@ -960,7 +956,7 @@ class Chat {
 
       if (!updateGroupName) return callback(true, "CHAT0020", null);
 
-      return callback(false, "CHAT0021", "Sucessfull");
+      return callback(false, "CHAT0021", chatRoomName);
     } catch (error) {
       return callback(true, "GEN0004", null);
     }

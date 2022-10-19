@@ -408,12 +408,14 @@ class ChatController {
     }
   }
 
-  public changeChatGroupName(socket, data) {
+  public changeChatGroupName(io, socket, data) {
     try {
       // Extract the validation errors from a request.
-      chatModel.changeChatGroupName(data.chatRoomId, data.chatRoomName, function (error, code, data) {
+      chatModel.changeChatGroupName(data.chatRoomId, data.chatRoomName, function (error, code, chatGroupName) {
         if (!error) {
-          socket.emit("changeChatGroupName", {
+          console.log('****', data.chatRoomId)
+          console.log('----',io.sockets.adapter.rooms.get(data.chatRoomId));
+          io.sockets.to(data.chatRoomId).emit("changeChatGroupName", {
             error: false,
             data: data,
             msg: responseCode[code].msg,
