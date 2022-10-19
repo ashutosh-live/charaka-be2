@@ -354,7 +354,7 @@ class Chat {
           chatRoomList1.push(data);
         }
       });
-      console.log(chatRoomList1);
+      //console.log(chatRoomList1);
       return callback(false, "CHAT0006", chatRoomList1);
     } catch (error) {
       console.log("I am here", error);
@@ -740,7 +740,7 @@ class Chat {
             userId: user.userId,
             chatRoomUserStatus: 1,
           };
-          console.log("888888888", chatRoomId);
+
           callback(false, "CHAT0014", newUser);
         });
       } else {
@@ -838,20 +838,13 @@ class Chat {
     }
   }
 
-  public async addUsersInGroupChat(
-    usersToAdd,
-    chatRoomId,
-    userId,
-    allDbUsers,
-    onlineUsersSocketArray,
-    callback: Function
-  ): Promise<any> {
+  public async addUsersInGroupChat(usersToAdd, chatRoomId, userId, allDbUsers, onlineUsersSocketArray, callback: Function): Promise<any> {
     try {
-      console.log(usersToAdd, "usersToAdd");
+
       let error = true;
       let chatRoomValidated = false;
       let chatRoomUsers = [];
-
+      let chatRoomName = ''
       if (!chatRoomId) return callback(error, "CHAT0008", null);
 
       await this.createOrValidateChatRoom(chatRoomId, userId, null, null, function (error, data) {
@@ -881,11 +874,21 @@ class Chat {
           (data) => data.userId == user.userId
         );
         if (userIndex > -1) responseData.push(allDbUsers[userIndex]);
-
+        chatRoomName += user.userId 
         onlineUsersSocketArray[user.userId] &&
                   onlineUsersSocketArray[user.userId].socket.join(chatRoomId);
 
       });
+
+      await this.chatRooms.update({
+        chatRoomDescription: Sequelize.fn('CONCAT', Sequelize.col("chatRoomDescription"),chatRoomName),
+      },
+        {
+          where: {
+            crId: chatRoomId
+          }
+        }
+      )
 
       //update chatRoom for the description
       //
@@ -917,17 +920,13 @@ class Chat {
       );
 
       if (validateChatRoom) {
-        let removeUser = await this.chatRoomUsers.update(
-          {
-            chatRoomUserStatus: 0,
-          },
+        let removeUser = await this.chatRoomUsers.destroy(
           {
             where: {
               chatRoomId: data.chatRoomId,
               userId: data.userId,
             },
           }
-          
         );
 
         if (!removeUser) return callback(true, "CHAT0018", null);
