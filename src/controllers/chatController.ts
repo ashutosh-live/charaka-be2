@@ -122,7 +122,7 @@ class ChatController {
                   onlineUsersSocketArray[recieverId].socket.join(
                     data.chatRoomId
                   );
-                  console.log(onlineUsersSocketArray[recieverId]);
+                 // console.log(onlineUsersSocketArray[recieverId]);
               });
             }
             
@@ -303,14 +303,17 @@ class ChatController {
     }
   }
 
-  public createNewGroup(socket, userId, data, allDbUsers) {
+  public createNewGroup(io, socket, userId, data, allDbUsers, onlineUsersSocketArray) {
     try {
       // Extract the validation errors from a request.
 
-      chatModel.createNewGroup(userId, data, allDbUsers, function (error, code, data) {
+      chatModel.createNewGroup(userId, data, allDbUsers, onlineUsersSocketArray, function (error, code, data) {
         if (!error) {
-          console.log(data);
-          socket.emit("createNewGroup", {
+          
+          socket.join(data.chatRoomId);
+          console.log(io.sockets.adapter.rooms.get(data.chatRoomId));
+          console.log(data.chatRoomId);
+          io.sockets.to(data.chatRoomId).emit("createNewGroup", {
             error: false,
             data: data,
             msg: responseCode[code].msg,

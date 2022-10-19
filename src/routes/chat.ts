@@ -73,7 +73,7 @@ class Chat {
 
       socket.on("createNewGroup", function (data) {
         console.log(data,'000000000');
-        chatController.createNewGroup(socket, userId, data, allDbUsers);
+        chatController.createNewGroup(io,socket, userId, data, allDbUsers, onlineUsersSocketArray);
       });
 
       socket.on("addUserInChatGroup", function (data) {
