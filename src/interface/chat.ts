@@ -10,6 +10,7 @@ interface ChatGroupUser {
   unreadCount: any;
   chatGroupUser: Array<any>;
   chatRoomName: any;
+  createdBy: any;
 }
 
 //interface ChatGroupUser extends Array<ChatGroupUser>{}

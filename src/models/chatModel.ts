@@ -241,7 +241,7 @@ class Chat {
   ): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, chatRoomName, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
+        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, chatRoomName, createdBy, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
           "chatRoomId in (Select chatRoomId from chatRoomUsers where userId = " +
           userId +
           " and chatRoomUserStatus = 1) and chatRoomUserStatus = 1 " +
@@ -267,6 +267,7 @@ class Chat {
           } else {
             data.chatGroupUser = [];
             data.chatRoomName = ''
+            data.createdBy = ''
             chatRoomList.push(data);
           }
         });
