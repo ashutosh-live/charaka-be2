@@ -113,7 +113,7 @@ class ChatController {
 
             let recieverIds: number[] = isNaN(messageData.recieverId)
               ? messageData.recieverId.split(",")
-              : messageData.recieverId;
+              : [messageData.recieverId];
 
             if (recieverIds.length > 0) {
               recieverIds.forEach((recieverId) => {
