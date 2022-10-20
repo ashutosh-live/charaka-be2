@@ -886,6 +886,56 @@ const responseCode = {
         code: 'PRODUCT0044',
         msg: 'Replacement log tags list display successfully.'
     },
+    'PRODUCT0045': {
+        code: 'PRODUCT0045',
+        msg: 'Product replacement created successfully.'
+    },
+    'PRODUCT0046': {
+        code: 'PRODUCT0046',
+        msg: 'Replacement Group name already exists.'
+    },
+    'PRODUCT0047': {
+        code: 'PRODUCT0047',
+        msg: 'Error while creating replacement group.'
+    },
+    'PRODUCT0048': {
+        code: 'PRODUCT0048',
+        msg: 'Combination already exists.'
+    },
+    'PRODUCT0049': {
+        code: 'PRODUCT0049',
+        msg: 'Group name not provided.'
+    },
+    'PRODUCT0050': {
+        code: 'PRODUCT0050',
+        msg: 'Please select plant name.'
+    },
+    'PRODUCT0051': {
+        code: 'PRODUCT0051',
+        msg: 'Additive plant replacement updated successfully.'
+    },
+    'PRODUCT0052': {
+        code: 'PRODUCT0052',
+        msg: 'Error while updating additive plant replacement.'
+    },
+    'PRODUCT0053': {
+        code: 'PRODUCT0053',
+        msg: 'Replacement group does not exists.'
+    },
+    'PRODUCT0054': {
+        code: 'PRODUCT0054',
+        msg: 'plant additive replacement group deleted successfully.'
+    },
+    'PRODUCT0055': {
+        code: 'PRODUCT0055',
+        msg: 'Error occured while deleting plant addiitve replacement.'
+    },
+    'PRODUCT0056': {
+        code: 'PRODUCT0056',
+        msg: 'No product replacement found.'
+    },
+
+
 
 
 
@@ -920,7 +970,7 @@ const responseCode = {
     },
     'CHAT0008': {
         code: 'CHAT0008',
-        msg: `Invalid chat roomId`
+        msg: `Invalid chat room`
     },
     'CHAT0009': {
         code: 'CHAT0009',
@@ -938,8 +988,48 @@ const responseCode = {
         code: 'CHAT0012',
         msg: `Unable to fetch users.`
     },
-    
-    
+    'CHAT0013': {
+        code: 'CHAT0013',
+        msg: `Group created successfully.`
+    },
+    'CHAT0014': {
+        code: 'CHAT0014',
+        msg: `User added to group successfully.`
+    },
+    'CHAT0015': {
+        code: 'CHAT0015',
+        msg: `Unable to add users to group.`
+    },
+    'CHAT0016': {
+        code: 'CHAT0016',
+        msg: `Error occured while creating chat room.`
+    },
+    'CHAT0017': {
+        code: 'CHAT0017',
+        msg: `Please select user to remove.`
+    },
+    'CHAT0018': {
+        code: 'CHAT0018',
+        msg: `Failed to remove user.`
+    },
+    'CHAT0019': {
+        code: 'CHAT0019',
+        msg: `User removed.`
+    },
+    'CHAT0020': {
+        code: 'CHAT0020',
+        msg: `Unable to change group name.`
+    },
+    'CHAT0021': {
+        code: 'CHAT0021',
+        msg: `Group name changed successfully.`
+    },
+    'CHAT0022': {
+        code: 'CHAT0022',
+        msg: `Group creator name displayed successfully.`
+    },
+     
+     
     
 }
 
