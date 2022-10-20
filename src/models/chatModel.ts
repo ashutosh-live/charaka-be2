@@ -324,8 +324,8 @@ class Chat {
                 )
               : (chatRoomList1[chatRoomIndex].chatGroupUser = []);
           } else {
-            data.firstName = userList[userIndex].firstName ? userList[userIndex].firstName : ''
-            data.chatGroupUser = [userList[userIndex]]
+            data.firstName = (userIndex > -1 && userList[userIndex].firstName) ? userList[userIndex].firstName : ''
+            data.chatGroupUser = (userIndex > -1 ) ? [userList[userIndex]] : []
             chatRoomList1.push(data);
           }
         }
