@@ -58,7 +58,8 @@ class Chat {
           socket,
           data,
           userId,
-          onlineUsersSocketArray
+          onlineUsersSocketArray,
+          allDbUsers
         );
       });
 
@@ -68,6 +69,27 @@ class Chat {
 
       socket.on("searchUserToChat", function (data) {
         chatController.searchUserToChat(socket, data.search);
+      });
+
+      socket.on("createNewGroup", function (data) {
+        console.log(data,'000000000');
+        chatController.createNewGroup(io,socket, userId, data, allDbUsers, onlineUsersSocketArray);
+      });
+
+      socket.on("addUserInChatGroup", function (data) {
+        chatController.addUserInChatGroup(io, socket, userId, data, allDbUsers, onlineUsersSocketArray);
+      });
+
+      socket.on("removeUserFromChatGroup", function (data) {
+        chatController.removeUserFromChatGroup(io, socket, data, onlineUsersSocketArray);
+      });
+
+      socket.on("changeChatGroupName", function (data) {
+        chatController.changeChatGroupName(io, socket, data);
+      });
+
+      socket.on("getGroupCreatedBy", function (data) {
+        chatController.getGroupCreatedBy(socket, data.chatRoomId);
       });
 
       socket.on("leaveRoom", function (data) {

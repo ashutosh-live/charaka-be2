@@ -3989,15 +3989,21 @@ class productModel {
 
       if (!data.groupName) return callback(true, "PRODUCT0049", null);
 
+      if (!productId) return callback(true, 'PRODUCT0005', null);
+
       let groupNameValidate = await this.additiveReplacementGroup.findAll({
         where: {
           group_name: data.groupName,
+          product_id: productId
         },
       });
 
       if (groupNameValidate.length > 0) return callback(true, "PRODUCT0046", null);
 
-      if (!productId) return callback(true, 'PRODUCT0005', null);
+      let replacementGroupArray = [];
+      let replacementGroupDetailsData;
+
+      if (data.groupData && typeof data.groupData === "object") {
 
       let additiveReplacementGroup = await this.additiveReplacementGroup.create(
         {
@@ -4005,14 +4011,9 @@ class productModel {
           group_name: data.groupName,
         }
       );
+      
+      if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, "PRODUCT0047", null);
 
-      if (!additiveReplacementGroup || additiveReplacementGroup == undefined)
-        return callback(true, "PRODUCT0047", null);
-
-      let replacementGroupArray = [];
-      let replacementGroupDetailsData;
-
-      if (data.groupData && typeof data.groupData === "object") {
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
           obj = {
@@ -4181,7 +4182,7 @@ class productModel {
 
       let [replacementGroupList, metaData] = await db.query(
         "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from additives_plant_replacements_groups as rg join  additives_plant_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
-        productId
+        productId + " order by rg.group_id ASC "
       );
 
       replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
