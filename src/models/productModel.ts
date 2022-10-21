@@ -3989,15 +3989,21 @@ class productModel {
 
       if (!data.groupName) return callback(true, "PRODUCT0049", null);
 
+      if (!productId) return callback(true, 'PRODUCT0005', null);
+
       let groupNameValidate = await this.additiveReplacementGroup.findAll({
         where: {
           group_name: data.groupName,
+          product_id: productId
         },
       });
 
       if (groupNameValidate.length > 0) return callback(true, "PRODUCT0046", null);
 
-      if (!productId) return callback(true, 'PRODUCT0005', null);
+      let replacementGroupArray = [];
+      let replacementGroupDetailsData;
+
+      if (data.groupData && typeof data.groupData === "object") {
 
       let additiveReplacementGroup = await this.additiveReplacementGroup.create(
         {
@@ -4005,14 +4011,9 @@ class productModel {
           group_name: data.groupName,
         }
       );
+      
+      if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, "PRODUCT0047", null);
 
-      if (!additiveReplacementGroup || additiveReplacementGroup == undefined)
-        return callback(true, "PRODUCT0047", null);
-
-      let replacementGroupArray = [];
-      let replacementGroupDetailsData;
-
-      if (data.groupData && typeof data.groupData === "object") {
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
           obj = {

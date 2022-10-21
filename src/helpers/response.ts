@@ -908,7 +908,7 @@ const responseCode = {
     },
     'PRODUCT0050': {
         code: 'PRODUCT0050',
-        msg: 'Incorrect data provided for replacement group.'
+        msg: 'Please select plant name.'
     },
     'PRODUCT0051': {
         code: 'PRODUCT0051',
