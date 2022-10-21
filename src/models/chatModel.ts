@@ -975,7 +975,7 @@ class Chat {
     }
   }
 
-  public async changeGroupImage(data, callback: Function): Promise<any> {
+  public async changeGroupImage(data, userId, callback: Function): Promise<any> {
     try {
       
       if (!data.chatRoomIcon || !data.chatRoomId) return callback(true, 'CHAT025', null);
@@ -985,6 +985,14 @@ class Chat {
         if (!validate) return callback(true, 'CHAT0008', null);
       });
 
+      let ifUserAuthorize = await this.chatRoomUsers.findAll({
+        where: {
+          chatRoomId: data.chatRoomId,
+          userId: userId
+        }
+      });
+
+      if (!ifUserAuthorize) return callback(true, 'GEN0005', null);
 
       await s3.uploadGroupImageToS3(data.chatRoomIcon, data.chatRoomId, data.name, async function (error, code, resposne) {
         if (error) return callback(true, code, null);

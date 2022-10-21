@@ -93,7 +93,7 @@ class Chat {
       });
 
       socket.on("changeGroupImage", function (data) {
-        chatController.changeGroupImage(io, socket, data);
+        chatController.changeGroupImage(io, socket, data, userId);
       });
 
       socket.on("leaveRoom", function (data) {

@@ -472,10 +472,10 @@ class ChatController {
     }
   }
 
-  public changeGroupImage(io, socket, data) {
+  public changeGroupImage(io, socket, data, userId) {
     try {
 
-      chatModel.changeGroupImage(data, function (error, code, data) {
+      chatModel.changeGroupImage(data, userId, function (error, code, data) {
         if (!error) {
           io.sockets.to(data.chatRoomId).emit("changeGroupImage", {
             error: false,
