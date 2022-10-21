@@ -407,10 +407,7 @@ class Chat {
       if (data && data.chatRoomFiles && data.chatRoomFiles.length > 0) {
         let s3Data: any;
 
-        await this.saveChatRoomFilesToS3(
-          data,
-          userId,
-          function (err, code, data) {
+        await this.saveChatRoomFilesToS3(data, userId, function (err, code, data) {
             if (err) return callback(true, code, null);
 
             s3Data = data;
@@ -528,11 +525,7 @@ class Chat {
     }
   }
 
-  public async saveChatRoomFilesToS3(
-    files,
-    userId,
-    callback: Function
-  ): Promise<any> {
+  public async saveChatRoomFilesToS3(files, userId, callback: Function): Promise<any> {
     try {
       let chatRoomId = files.chatRoomId;
 
@@ -977,6 +970,42 @@ class Chat {
       createdBy = JSON.stringify(createdBy);
 
       return callback(false, "CHAT0022", createdBy);
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
+
+  public async changeGroupImage(data, callback: Function): Promise<any> {
+    try {
+      
+      if (!data.chatRoomIcon || !data.chatRoomId) return callback(true, 'CHAT025', null);
+      let imagePath;
+
+      await this.createOrValidateChatRoom(data.chatRoomId, null, null, null, function (error, validate) {
+        if (!validate) return callback(true, 'CHAT0008', null);
+      });
+
+
+      await s3.uploadGroupImageToS3(data.chatRoomIcon, data.chatRoomId, data.name, async function (error, code, resposne) {
+        if (error) return callback(true, code, null);
+        imagePath = resposne
+      });
+
+      let updateChatRoomImage = await this.chatRooms.update({
+        chatRoomPic: imagePath
+      },
+        {
+          where:{
+            crId: data.chatRoomId,
+            chatRoomType : 1
+          }
+        }
+      );
+
+      if (!updateChatRoomImage) return callback(true, 'CHAT0023', null);
+      return callback(false, 'CHAT024', 'success');
+
+
     } catch (error) {
       return callback(true, "GEN0004", null);
     }

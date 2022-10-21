@@ -326,6 +326,30 @@ class S3 {
 
     }
 
+    public async uploadGroupImageToS3(chatRoomIcon, chatRoomId, fileName, callback: Function) {
+        let mainThis = this;
+
+        var s3 = new aws.S3();
+
+        let param = {
+            Bucket: mainThis.bucket,
+            Key: 'chats/rooms/chatRoomIcon/' + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + fileName, // File name you want to save as in S3
+            Body: chatRoomIcon[0]
+        }
+
+        try {
+            s3.putObject(param).promise()
+        } catch {
+            return callback(true, 'GEN0010', null);
+        }
+   
+        if (param.Key) {
+            return callback(false, null, param.Key)
+        } else {
+            return callback(true, null)
+        }
+
+    }
 }
 
 export default new S3();
