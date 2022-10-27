@@ -303,7 +303,7 @@ class S3 {
         fileData.forEach((file) => {
             params.push({
                 Bucket: mainThis.bucket,
-                Key: 'chats/rooms/' + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + file.name.replaceAll(' ', '') , // File name you want to save as in S3
+                Key: process.env.CHAT_ROOM_FILES_URL + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + file.name.replaceAll(' ', '') , // File name you want to save as in S3
                 Body: file.file
             });
         
@@ -333,7 +333,7 @@ class S3 {
 
         let param = {
             Bucket: mainThis.bucket,
-            Key: 'chats/rooms/chatRoomIcon/' + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + fileName, // File name you want to save as in S3
+            Key: process.env.CHAT_ROOM_GROUP_ICON_URL + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + fileName, // File name you want to save as in S3
             Body: chatRoomIcon[0]
         }
 
