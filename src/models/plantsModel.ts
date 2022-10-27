@@ -2396,33 +2396,6 @@ class Plants {
 
 			}
 
-			let usersDetail = await this.users.findAll({
-				attributes: [
-					'id',
-					'email',
-					'first_name',
-					'last_name',
-					'created_at',
-					'updated_at',
-					[Sequelize.col('usersProfiles.phone'), 'phone'],
-					[Sequelize.col('usersProfiles.address'), 'address'],
-					[Sequelize.col('usersProfiles.avatar'), 'avatar']
-				],
-				include: [{
-					model: this.usersProfiles,
-					as: "usersProfiles",
-					attributes: [],
-					required: false
-				}]
-			});
-			let userObj = {};
-
-			usersDetail = JSON.parse(JSON.stringify(usersDetail));
-
-			usersDetail.forEach(data => {
-				userObj[data.id] = data
-			})
-
 
 			let latestTask = await this.plantsTasks.findAll({
 				attributes: [
@@ -2611,6 +2584,43 @@ class Plants {
 			tempData.page = page;
 			tempData.totalResultCount = plantsCount;
 			tempData.rowList = [];
+			let userIds: number[] = [];
+
+			plantsData.forEach(dataSet => {
+				userIds.push(dataSet.assignedTo, dataSet.taskUpdatedBy);
+			})
+
+			let usersDetail = await this.users.findAll({
+				attributes: [
+					'id',
+					'email',
+					'first_name',
+					'last_name',
+					'created_at',
+					'updated_at',
+					[Sequelize.col('usersProfiles.phone'), 'phone'],
+					[Sequelize.col('usersProfiles.address'), 'address'],
+					[Sequelize.col('usersProfiles.avatar'), 'avatar']
+				],
+				include: [{
+					model: this.usersProfiles,
+					as: "usersProfiles",
+					attributes: [],
+					required: false
+				}],
+				where: {
+					id: {
+						[Op.in]: userIds
+					}
+				}
+			});
+			let userObj = {};
+
+			usersDetail = JSON.parse(JSON.stringify(usersDetail));
+
+			usersDetail.forEach(data => {
+				userObj[data.id] = data
+			});
 
 			plantsData.forEach(dataSet => {
 				let data: { [k: string]: any } = {}
