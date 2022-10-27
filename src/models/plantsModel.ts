@@ -2610,7 +2610,7 @@ class Plants {
 				}],
 				where: {
 					id: {
-						[Op.in]: userIds
+						[Op.in]: _.uniq(userIds)
 					}
 				}
 			});
