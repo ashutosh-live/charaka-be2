@@ -977,24 +977,24 @@ class Chat {
 
   public async changeGroupImage(data, userId, callback: Function): Promise<any> {
     try {
-      
-      if (!data.chatRoomIcon || !data.chatRoomId) return callback(true, 'CHAT025', null);
+
+      if (!data.chatRoomIcon || !data.chatRoomIcon.file || !data.chatRoomIcon.chatRoomId || !data.chatRoomIcon.name) return callback(true, 'CHAT025', null);
       let imagePath;
 
-      await this.createOrValidateChatRoom(data.chatRoomId, null, null, null, function (error, validate) {
+      await this.createOrValidateChatRoom(data.chatRoomIcon.chatRoomId, null, null, null, function (error, validate) {
         if (!validate) return callback(true, 'CHAT0008', null);
       });
 
       let ifUserAuthorize = await this.chatRoomUsers.findAll({
         where: {
-          chatRoomId: data.chatRoomId,
+          chatRoomId: data.chatRoomIcon.chatRoomId,
           userId: userId
         }
       });
 
       if (!ifUserAuthorize) return callback(true, 'GEN0005', null);
 
-      await s3.uploadGroupImageToS3(data.chatRoomIcon, data.chatRoomId, data.name, async function (error, code, resposne) {
+      await s3.uploadGroupImageToS3(data.chatRoomIcon.file, data.chatRoomIcon.chatRoomId, data.chatRoomIcon.name, async function (error, code, resposne) {
         if (error) return callback(true, code, null);
         imagePath = resposne
       });
@@ -1004,14 +1004,14 @@ class Chat {
       },
         {
           where:{
-            crId: data.chatRoomId,
+            crId: data.chatRoomIcon.chatRoomId,
             chatRoomType : 1
           }
         }
       );
 
       if (!updateChatRoomImage) return callback(true, 'CHAT0023', null);
-      return callback(false, 'CHAT024', 'success');
+      return callback(false, 'CHAT024', imagePath);
 
 
     } catch (error) {

@@ -334,7 +334,7 @@ class S3 {
         let param = {
             Bucket: mainThis.bucket,
             Key: process.env.CHAT_ROOM_GROUP_ICON_URL + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + fileName, // File name you want to save as in S3
-            Body: chatRoomIcon.file
+            Body: chatRoomIcon
         }
 
         try {
