@@ -474,16 +474,18 @@ class ChatController {
 
   public changeGroupImage(io, socket, data, userId) {
     try {
-
-      chatModel.changeGroupImage(data, userId, function (error, code, data) {
+      chatModel.changeGroupImage(data, userId, function (error, code, result) {
         if (!error) {
-          io.sockets.to(data.chatRoomId).emit("changeGroupImage", {
+            console.log(result)
+            console.log(result.chatRoomIcon.chatRoomId)
+          io.sockets.to(result.chatRoomIcon.chatRoomId).emit("changeGroupImage", {
             error: false,
-            data: data,
+            data: result,
             msg: responseCode[code].msg,
             code: responseCode[code].code,
           });
         } else {
+          console.log('errorHandler', error)
           socket.emit("errorHandler", {
             error: true,
             data: null,
@@ -493,6 +495,7 @@ class ChatController {
         }
       });
     } catch (error) {
+      console.log('in errr')
       //throw error in json response with status 500.
       socket.emit("errorHandler", {
         error: true,

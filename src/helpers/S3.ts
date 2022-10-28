@@ -330,21 +330,23 @@ class S3 {
         let mainThis = this;
 
         var s3 = new aws.S3();
+        fileName = randomstring.generate({ length: 6, charset: 'alphabetic' }) + fileName;
+        console.log(fileName)
 
         let param = {
             Bucket: mainThis.bucket,
-            Key: process.env.CHAT_ROOM_GROUP_ICON_URL + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + fileName, // File name you want to save as in S3
+            Key: process.env.CHAT_ROOM_GROUP_ICON_URL + chatRoomId + '/'  + fileName, // File name you want to save as in S3
             Body: chatRoomIcon
         }
-
+        
         try {
             s3.putObject(param).promise()
         } catch {
             return callback(true, 'GEN0010', null);
         }
-   
+        console.log(param);
         if (param.Key) {
-            return callback(false, null, param.Key)
+            return callback(false, null, fileName)
         } else {
             return callback(true, null)
         }
