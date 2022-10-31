@@ -346,7 +346,7 @@ class S3 {
         }
 
         if (param.Key) {
-            return callback(false, null, param.Key)
+            return callback(false, null, fileName)
         } else {
             return callback(true, null)
         }
