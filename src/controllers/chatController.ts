@@ -426,7 +426,7 @@ class ChatController {
 			function: functionName,
 			file: "chatController",
 			payload: data,
-			generatedOn: Date.now()
+			generatedOn: Date().toString()
 		}, () => { });
 	}
 }

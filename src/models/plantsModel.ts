@@ -5459,7 +5459,7 @@ class Plants {
 			function: functionName,
 			file: "plantModel",
 			payload: data,
-			generatedOn: Date.now()
+			generatedOn: Date().toString()
 		}, () => { });
 	}
 

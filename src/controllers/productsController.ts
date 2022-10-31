@@ -2237,7 +2237,7 @@ class ProductsController {
           error: error.message,
           function: functionName,
           file: "productController",
-          generatedOn: Date.now()
+          generatedOn: Date().toString()
         }, () => { });
       }
 

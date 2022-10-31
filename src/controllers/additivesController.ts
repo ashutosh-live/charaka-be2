@@ -3628,7 +3628,7 @@ class PlantsController {
           error: error.message,
           function: functionName,
           file: "additivesController",
-          generatedOn: Date.now()
+          generatedOn: Date().toString()
         }, () => { });
       }
 

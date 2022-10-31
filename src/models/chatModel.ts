@@ -929,7 +929,7 @@ class Chat {
 			function: functionName,
 			file: "chatModel",
 			payload: data,
-			generatedOn: Date.now()
+			generatedOn: Date().toString()
 		}, () => { });
 	}
 }

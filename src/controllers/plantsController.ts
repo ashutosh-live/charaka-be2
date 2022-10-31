@@ -4956,7 +4956,7 @@ class PlantsController {
           error: error.message,
           function: functionName,
           file: "plantsController",
-          generatedOn: Date.now()
+          generatedOn: Date().toString()
         }, () => { });
       }
 

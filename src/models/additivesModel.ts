@@ -3848,7 +3848,7 @@ class Additives {
 		  function: functionName,
 		  file: "additivesModel",
 		  payload: data,
-		  generatedOn: Date.now()
+		  generatedOn: Date().toString()
 		}, () => { });
 	  }
 }

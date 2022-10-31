@@ -4326,7 +4326,7 @@ class productModel {
       function: functionName,
       file: "productModel",
       payload: data,
-      generatedOn: Date.now()
+      generatedOn: Date().toString()
     }, () => { });
   }
 }
