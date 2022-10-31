@@ -303,7 +303,7 @@ class S3 {
         fileData.forEach((file) => {
             params.push({
                 Bucket: mainThis.bucket,
-                Key: 'chats/rooms/' + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + file.name.replaceAll(' ', '') , // File name you want to save as in S3
+                Key: process.env.CHAT_ROOM_FILES_URL + chatRoomId + '/' + randomstring.generate({ length: 6, charset: 'alphabetic' }) + file.name.replaceAll(' ', '') , // File name you want to save as in S3
                 Body: file.file
             });
         
@@ -326,6 +326,32 @@ class S3 {
 
     }
 
+    public async uploadGroupImageToS3(chatRoomIcon, chatRoomId, fileName, callback: Function) {
+        let mainThis = this;
+
+        var s3 = new aws.S3();
+        fileName = randomstring.generate({ length: 6, charset: 'alphabetic' }) + fileName;
+        console.log(fileName)
+
+        let param = {
+            Bucket: mainThis.bucket,
+            Key: process.env.CHAT_ROOM_FILES_URL + chatRoomId + "/" + fileName, // File name you want to save as in S3
+            Body: chatRoomIcon
+        }
+
+        try {
+            s3.putObject(param).promise()
+        } catch {
+            return callback(true, 'GEN0010', null);
+        }
+
+        if (param.Key) {
+            return callback(false, null, fileName)
+        } else {
+            return callback(true, null)
+        }
+
+    }
 }
 
 export default new S3();

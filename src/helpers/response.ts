@@ -1028,6 +1028,18 @@ const responseCode = {
         code: 'CHAT0022',
         msg: `Group creator name displayed successfully.`
     },
+    'CHAT0023': {
+        code: 'CHAT0023',
+        msg: `Error while updating group image.`
+    },
+    'CHAT024': {
+        code: 'CHAT024',
+        msg: `Group image chnaged successfully.`
+    },
+    'CHAT025': {
+        code: 'CHAT025',
+        msg: `Please select a image to upload.`
+    },
      
      
     
