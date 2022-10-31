@@ -344,9 +344,9 @@ class S3 {
         } catch {
             return callback(true, 'GEN0010', null);
         }
-        console.log(param);
+
         if (param.Key) {
-            return callback(false, null, fileName)
+            return callback(false, null, param.Key)
         } else {
             return callback(true, null)
         }
