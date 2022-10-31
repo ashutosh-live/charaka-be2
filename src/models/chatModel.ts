@@ -11,6 +11,7 @@ import * as _ from "lodash";
 import { log } from "util";
 import { result } from "lodash";
 import { ChatRoomList, ChatGroupUser } from "src/interface/chat";
+import * as logger from "../lib/logger";
 
 class Chat {
   private chatRooms;
@@ -234,11 +235,7 @@ class Chat {
     });
   }
 
-  public async getChatRoomList(
-    userId,
-    userList,
-    callback: Function
-  ): Promise<any> {
+  public async getChatRoomList(userId, userList, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
         "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, chatRoomName, createdBy, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
@@ -353,31 +350,24 @@ class Chat {
       //console.log(chatRoomList1);
       return callback(false, "CHAT0006", chatRoomList1);
     } catch (error) {
-      console.log("I am here", error);
+      this.createLog(error, 'getChatRoomList', null);
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async getMessageByChatRoomId(
-    chatRoomId,
-    callback: Function
-  ): Promise<any> {
+  public async getMessageByChatRoomId(chatRoomId, messageData, callback: Function): Promise<any> {
     try {
       await this.redis.getChatRoomFromCache(chatRoomId, function (err, data) {
         if (err) return callback(true, "CHAT0005", null);
         return callback(false, "CHAT0004", JSON.parse(JSON.stringify(data)));
       });
     } catch (error) {
+      this.createLog(error, 'getMessageByChatRoomId', { "chatRoomId": chatRoomId, "messageData": messageData });
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async sendMessageToChatRoom(
-    data,
-    userId,
-    allDbUsers,
-    callback: Function
-  ): Promise<any> {
+  public async sendMessageToChatRoom(data, userId, allDbUsers, callback: Function): Promise<any> {
     try {
       let error = true;
       let fileDataArrayOutput: { [k: string]: any } = {};
@@ -493,11 +483,12 @@ class Chat {
         }
       );
     } catch (error) {
+      this.createLog(error, 'sendMessageToChatRoom', data);      
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async searchUserToChat(searchKey, callback: Function): Promise<any> {
+  public async searchUserToChat(data, callback: Function): Promise<any> {
     try {
       let error = true;
 
@@ -507,12 +498,12 @@ class Chat {
             first_name: Sequelize.where(
               Sequelize.fn("LOWER", Sequelize.col("first_name")),
               "LIKE",
-              "%" + searchKey.toLowerCase() + "%"
+              "%" + data.searchKey.toLowerCase() + "%"
             ),
             last_name: Sequelize.where(
               Sequelize.fn("LOWER", Sequelize.col("last_name")),
               "LIKE",
-              "%" + searchKey.toLowerCase() + "%"
+              "%" + data.searchKey.toLowerCase() + "%"
             ),
           },
         },
@@ -524,15 +515,12 @@ class Chat {
         return callback(error, "CHAT0001", userList);
       }
     } catch (error) {
+      this.createLog(error, 'searchUserToChat', data);      
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async saveChatRoomFilesToS3(
-    files,
-    userId,
-    callback: Function
-  ): Promise<any> {
+  public async saveChatRoomFilesToS3(files, userId, callback: Function): Promise<any> {
     try {
       let chatRoomId = files.chatRoomId;
 
@@ -545,73 +533,30 @@ class Chat {
         }
       );
     } catch (error) {
+      this.createLog(error, 'updateUnreadCount', files);
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async updateUnreadCount(
-    chatRoomId,
-    userId,
-    callback: Function
-  ): Promise<any> {
+  public async updateUnreadCount(data, userId, callback: Function): Promise<any> {
     try {
-      console.log("chatRoomId:", chatRoomId, "----userId:", userId);
+
       await this.chatRoomUsers.update(
         { unreadCount: 0 },
         {
           where: {
-            chatRoomId: chatRoomId,
+            chatRoomId: data.chatRoomId,
             userId: userId,
           },
         }
       );
       return callback(false, "CHAT0010", "Success");
     } catch (error) {
+      this.createLog(error, 'updateUnreadCount', data);
       return callback(true, "CHAT0009", null);
     }
   }
 
-  public async saveChatFilesToRedis(
-    userId,
-    files,
-    data,
-    callback: Function
-  ): Promise<any> {
-    try {
-      let error = true;
-
-      let fileDataAray = [];
-
-      files.chatRoomFiles.forEach((file, index) => {
-        let fileData: { [k: string]: any } = {
-          fileExtention: file.type.split("/").pop(),
-          originalName: file.name,
-          fileType: file.type.split("/")[0],
-          fileName: data[index],
-          fileSize: file.size,
-        };
-
-        fileDataAray.push(fileData);
-      });
-
-      fileDataAray.forEach(async (data) => {
-        await this.redis.saveDataInCache(
-          userId,
-          null,
-          files.chatRoomId,
-          data,
-          function (err, result) {
-            if (err) return callback(error, "CHAT0002", data);
-            callback(false, "CHAT0003", result);
-          }
-        );
-      });
-
-      return callback(false, "", "File sent success");
-    } catch (error) {
-      return callback(true, "GEN0004", null);
-    }
-  }
 
   public async createOrValidateChatRoom(chatRoomId, userId, recieverId, chatRoomName,callback: Function): Promise<any> {
     try {
@@ -664,6 +609,7 @@ class Chat {
 
       return callback(false, "", chatRoomId);
     } catch (error) {
+      this.createLog(error, 'createOrValidateChatRoom', {"chatRoomId": chatRoomId, "userId": userId, "recieverId": recieverId, "chatRoomName": chatRoomName });
       return callback(true, "CHAT0009", null);
     }
   }
@@ -716,15 +662,12 @@ class Chat {
       }
       return callback(error, "CHAT0012", null);
     } catch (error) {
+      this.createLog(error, 'allDbUsers', null);
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async addPeopleInRoom(
-    usersToAdd,
-    chatRoomId,
-    callback: Function
-  ): Promise<any> {
+  public async addPeopleInRoom(usersToAdd, chatRoomId, callback: Function): Promise<any> {
     try {
       let error = true;
       let newUser: { [k: string]: any } = {};
@@ -743,12 +686,13 @@ class Chat {
         return callback(true, "VAL0004", null);
       }
     } catch (error) {
+      this.createLog(error, 'addPeopleInRoom', { usersToAdd: usersToAdd, chatRoomId: chatRoomId });
       return callback(true, "GEN0004", null);
     }
   }
 
   public async createNewGroup(userId, data, allDbUsers, onlineUsersSocketArray, callback: Function): Promise<any> {
-    console.log(data);
+
     try {
       let error = true;
       let userChatRoom = [];
@@ -830,11 +774,12 @@ class Chat {
 
       return callback(error, "CHAT0015", null);
     } catch (error) {
+      this.createLog(error, 'createNewGroup', data);
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async addUsersInGroupChat(usersToAdd, chatRoomId, userId, allDbUsers, onlineUsersSocketArray, callback: Function): Promise<any> {
+  public async addUsersInGroupChat(usersToAdd, chatRoomId, userId, allDbUsers, onlineUsersSocketArray, data, callback: Function): Promise<any> {
     try {
 
       let error = true;
@@ -889,29 +834,23 @@ class Chat {
       //update chatRoom for the description
       //
 
-      console.log(responseData, "responseData");
-      if (responseData.length > 0)
-        return callback(false, "CHAT0014", responseData);
+      if (responseData.length > 0) return callback(false, "CHAT0014", responseData);
       return callback(error, "CHAT0015", null);
+
     } catch (error) {
+      this.createLog(error, 'addUsersInGroupChat', data);
       return callback(true, "GEN0004", null);
     }
   }
 
   public async removeUserFromChatGroup(data, callback: Function): Promise<any> {
     try {
-      if (!data.chatRoomId && !data.userId)
-        return callback(true, "CHAT0017", null);
+      if (!data.chatRoomId && !data.userId) return callback(true, "CHAT0017", null);
       let validateChatRoom = false;
 
-      await this.createOrValidateChatRoom(
-        data.chatRoomId,
-        null,
-        null,
-        null,
-        function (error, data) {
-          if (error) return callback(true, "CHAT0008", null);
-          validateChatRoom = true;
+      await this.createOrValidateChatRoom(data.chatRoomId, null, null, null, function (error, data) {
+        if (error) return callback(true, "CHAT0008", null);
+        validateChatRoom = true;
         }
       );
 
@@ -931,15 +870,13 @@ class Chat {
 
       return callback(true, "CHAT0008", null);
     } catch (error) {
+			this.createLog(error, 'removeUserFromChatGroup', data);
+           
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async changeChatGroupName(
-    chatRoomId,
-    chatRoomName,
-    callback: Function
-  ): Promise<any> {
+  public async changeChatGroupName(chatRoomId,chatRoomName, data, callback: Function): Promise<any> {
     try {
       if (!chatRoomId) return callback(true, "CHAT0008", null);
 
@@ -958,29 +895,43 @@ class Chat {
 
       return callback(false, "CHAT0021", chatRoomName);
     } catch (error) {
+      this.createLog(error, 'changeChatGroupName', data);       
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async getGroupCreatedBy(chatRoomId, callback: Function): Promise<any> {
+  public async getGroupCreatedBy(data, callback: Function): Promise<any> {
     try {
-      if (!chatRoomId) return callback(true, "CHAT0008", null);
+      if (!data.chatRoomId) return callback(true, "CHAT0008", null);
 
       let createdBy = await this.chatRooms.findAll({
         attributes: ["createdBy"],
         where: {
-          crId: chatRoomId,
+          crId: data.chatRoomId,
         },
       });
 
-      if (!createdBy) return callback(true, "CHAT0008", null);
+      if (createdBy.length == 0) return callback(true, "CHAT0008", null);
       createdBy = JSON.stringify(createdBy);
 
       return callback(false, "CHAT0022", createdBy);
+
     } catch (error) {
+      this.createLog(error, 'getGroupCreatedBy', data);       
       return callback(true, "GEN0004", null);
     }
   }
+
+  public async createLog(error, functionName, data): Promise<any> {
+		logger.loggerError({
+			message: responseCode["GEN0004"].msg,
+			error: error.message,
+			function: functionName,
+			file: "chatModel",
+			payload: data,
+			generatedOn: Date.now()
+		}, () => { });
+	}
 }
 
 export default new Chat();
