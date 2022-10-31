@@ -11,6 +11,7 @@ interface ChatGroupUser {
   chatGroupUser: Array<any>;
   chatRoomName: any;
   createdBy: any;
+  chatRoomPic: string;
 }
 
 //interface ChatGroupUser extends Array<ChatGroupUser>{}
@@ -23,6 +24,7 @@ interface ChatRoomList {
   unreadCount: number;
   firstName: string;
   profilePic: string;
+  chatRoomPic: string;
   chatGroupUser: Array<ChatGroupUser>;
 }
 

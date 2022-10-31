@@ -92,6 +92,10 @@ class Chat {
         chatController.getGroupCreatedBy(socket, data.chatRoomId);
       });
 
+      socket.on("changeGroupImage", function (data) {
+        chatController.changeGroupImage(io, socket, data, userId);
+      });
+
       socket.on("leaveRoom", function (data) {
         chatController.leaveChatRoom(
           socket,

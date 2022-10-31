@@ -471,6 +471,40 @@ class ChatController {
       });
     }
   }
+
+  public changeGroupImage(io, socket, data, userId) {
+    try {
+      chatModel.changeGroupImage(data, userId, function (error, code, result) {
+        if (!error) {
+            console.log(result)
+            console.log(result.chatRoomIcon.chatRoomId)
+          io.sockets.to(result.chatRoomIcon.chatRoomId).emit("changeGroupImage", {
+            error: false,
+            data: result,
+            msg: responseCode[code].msg,
+            code: responseCode[code].code,
+          });
+        } else {
+          console.log('errorHandler', error)
+          socket.emit("errorHandler", {
+            error: true,
+            data: null,
+            msg: responseCode[code].msg,
+            code: responseCode[code].code,
+          });
+        }
+      });
+    } catch (error) {
+      console.log('in errr')
+      //throw error in json response with status 500.
+      socket.emit("errorHandler", {
+        error: true,
+        data: null,
+        msg: responseCode["GEN0004"].msg,
+        code: responseCode["GEN0004"].code,
+      });
+    }
+  }
 }
 
 export default ChatController;
