@@ -2028,14 +2028,14 @@ class PlantsController {
 
    /**
      * @swagger
-     * /plants/search-plant-replacement-suggestion/{functionalitiesId}:
+    * /plants/search-plant-replacement-suggestion/{additiveId}:
      *   get:
      *     tags:
      *       - PlantsController
      *     summary: Get a plants replacement suggestion
      *     parameters:
      *       - in: path
-     *         name: functionalitiesId
+     *         name: additiveId
      *         schema:
      *           type: integer
      *         required: true
@@ -2062,7 +2062,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.functionalitiesId), function (error: boolean, data: any) {
+                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.additiveId), function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0059", data);
