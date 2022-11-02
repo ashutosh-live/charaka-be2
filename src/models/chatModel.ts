@@ -238,7 +238,7 @@ class Chat {
   public async getChatRoomList(userId, userList, callback: Function): Promise<any> {
     try {
       let [chatRoomUsers, metaData] = await db.query(
-        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, chatRoomName, createdBy, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
+        "Select userId, crId as chatRoomId, chatRoomType, latestMessage, createdBy, chatRoomUserStatus, chatRoomName, chatRoomPic, createdBy, IF(lastUsedDate IS NOT NULL, lastUsedDate, NULL ) AS lastUsedDate ,unreadCount, '' AS  firstName, '' AS profilePic  from chatRoomUsers join chatRooms on crId = chatRoomUsers.chatRoomId where " +
           "chatRoomId in (Select DISTINCT(chatRoomId) from chatRoomUsers where userId = " +
           userId +
           " and chatRoomUserStatus = 1) and chatRoomUserStatus = 1 " +
@@ -263,8 +263,9 @@ class Chat {
             chatRoomList[chatRoomIndex].profilePic = data.profilePic;
           } else {
             data.chatGroupUser = [];
-            data.chatRoomName = ''
-            data.createdBy = ''
+            data.chatRoomName = '';
+            data.chatRoomPic = '';
+            data.createdBy = '';
             chatRoomList.push(data);
           }
         });
@@ -397,10 +398,7 @@ class Chat {
       if (data && data.chatRoomFiles && data.chatRoomFiles.length > 0) {
         let s3Data: any;
 
-        await this.saveChatRoomFilesToS3(
-          data,
-          userId,
-          function (err, code, data) {
+        await this.saveChatRoomFilesToS3(data, userId, function (err, code, data) {
             if (err) return callback(true, code, null);
 
             s3Data = data;
@@ -637,6 +635,7 @@ class Chat {
           [Sequelize.literal("''"), "unreadCount"],
           [Sequelize.literal("''"), "createdBy"],
           [Sequelize.literal("''"), "chatRoomUserStatus"],
+          [Sequelize.literal("''"), "chatRoomPic"],
         ],
         include: [
           {
@@ -932,6 +931,52 @@ class Chat {
 			generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19)
 		}, () => { });
 	}
+
+  
+  public async changeGroupImage(data, userId, callback: Function): Promise<any> {
+    try {
+
+      if (!data.chatRoomIcon || !data.chatRoomIcon.file || !data.chatRoomIcon.chatRoomId || !data.chatRoomIcon.name) return callback(true, 'CHAT025', null);
+      let imagePath;
+
+      await this.createOrValidateChatRoom(data.chatRoomIcon.chatRoomId, null, null, null, function (error, validate) {
+        if (!validate) return callback(true, 'CHAT0008', null);
+      });
+
+      let ifUserAuthorize = await this.chatRoomUsers.findAll({
+        where: {
+          chatRoomId: data.chatRoomIcon.chatRoomId,
+          userId: userId
+        }
+      });
+
+      if (!ifUserAuthorize) return callback(true, 'GEN0005', null);
+      
+      await s3.uploadGroupImageToS3(data.chatRoomIcon.file, data.chatRoomIcon.chatRoomId, data.chatRoomIcon.name, async function (error, code, resposne) {
+        if (error) return callback(true, code, null);
+        imagePath = resposne
+      });
+
+      let updateChatRoomImage = await this.chatRooms.update({
+        chatRoomPic: imagePath
+      },
+        {
+          where:{
+            crId: data.chatRoomIcon.chatRoomId,
+            chatRoomType : 1
+          }
+        }
+      );
+
+      if (!updateChatRoomImage) return callback(true, 'CHAT0023', null);
+      data.changeGroupImage = imagePath
+      return callback(false, 'CHAT024', data);
+
+
+    } catch (error) {
+      return callback(true, "GEN0004", null);
+    }
+  }
 }
 
 export default new Chat();
