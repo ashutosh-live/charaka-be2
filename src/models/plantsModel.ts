@@ -3530,7 +3530,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'searchPlantsReplacementSuggestions', { "functionalitiesId": functionalitiesId });
+			this.createLog(error, 'searchPlantsReplacementSuggestions', { "additiveId": additiveId });
 			return callback(true, error)
 		}
 	}
