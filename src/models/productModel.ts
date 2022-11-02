@@ -4322,11 +4322,11 @@ class productModel {
   public async createLog(error, functionName, data): Promise<any> {
     logger.loggerError({
       message: responseCode["GEN0004"].msg,
-      error: error.message,
+      error: error.stack ? error.stack : error.message,
       function: functionName,
       file: "productModel",
       payload: data,
-      generatedOn: Date().toString()
+      generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19)
     }, () => { });
   }
 }
