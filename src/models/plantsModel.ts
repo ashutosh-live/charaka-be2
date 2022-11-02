@@ -40,6 +40,7 @@ class Plants {
 	private usersRoles;
 	private plantsActivityLog;
 	private plantsPartsSubParts;
+	private additives
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -1289,6 +1290,71 @@ class Plants {
 			timestamps: false
 		});
 
+		this.additives = db.define("additives", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			functionality_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			product_category_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			food_category_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			public_id: {
+				type: DataTypes.STRING
+			},
+			enumber: {
+				type: DataTypes.STRING
+			},
+			prior_research_ids: {
+				type: DataTypes.STRING
+			},
+			max_level: {
+				type: DataTypes.STRING,
+			},
+			remarks: {
+				type: DataTypes.STRING,
+			},
+			comments: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+
+
 		this.plants.hasOne(this.plantsTasks, { as: 'plants_task', foreignKey: 'plant_id' });
 		this.plantsTasks.belongsTo(this.plants, { foreignKey: 'id' });
 
@@ -1348,6 +1414,9 @@ class Plants {
 
 		this.plantsFunctionalities.hasOne(this.source, { as: 'sources', foreignKey: 'id', sourceKey: 'source_id' });
 		this.source.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities2', foreignKey: 'source_id', targetKey: 'source_id' });
+
+		this.plantsFunctionalities.hasOne(this.additives, { as: 'additives', foreignKey: 'functionality_id', sourceKey: 'functionality_id' });
+		this.additives.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities2', foreignKey: 'functionality_id', targetKey: 'functionality_id' });
 
 		this.plantsExtraction.hasOne(this.plants, { as: 'plants', foreignKey: 'id', sourceKey: 'plant_id' });
 		this.plants.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'plant_id', targetKey: 'plant_id' });
@@ -3490,18 +3559,18 @@ class Plants {
 	}
 
 
-	public async searchPlantsReplacementSuggestions(functionalitiesId: number,request: Request, callback: Function): Promise<any> {
+	public async searchPlantsReplacementSuggestions(additiveId: number,request: Request, callback: Function): Promise<any> {
 		try {
 
 			// let [plantData, metaData] = await db.query(
 			// 	"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
 			// );
 
-			if (!functionalitiesId) return callback(true, null);
+			if (!additiveId) return callback(true, null);
 
 			let suggestionWhereCondition : {[k:string]: any} = {};
 
-			suggestionWhereCondition['functionality_id'] = functionalitiesId;
+			suggestionWhereCondition["$additives.id$"] = additiveId;
 
 			request.body.length > 0 && request.body.forEach(data => {
 				suggestionWhereCondition[`$${data.propertyType.toLowerCase()}.${data.property}$`] = Math.abs(data.propertValue) == NaN ? { [Op.like]: `%${data.propertValue}%` } : { [Op.like]: `%${Math.abs(data.propertValue)}%` }
@@ -3509,7 +3578,7 @@ class Plants {
 
 			let plantData = await this.plantsFunctionalities.findAll({
 				attributes: [
-					["plant_id" ,"plantId"],
+					[Sequelize.col("plants1.id"), "plantId"],
 					[Sequelize.col("plants1.name"), "plantName"],
 					[Sequelize.col("functionalities.name"), "functionalityName"],
 					[Sequelize.col("functionalities.id"), "functionalityId"],
@@ -3518,6 +3587,7 @@ class Plants {
 					[Sequelize.col("plants_physicochemical_properties.boiling_point"), "bp"],
 
 				],
+				group: ['plantId'],
 				include: [
 					{
 						model: this.plantsParts,
@@ -3573,6 +3643,13 @@ class Plants {
 						attributes: [],
 						required: false,
 					},
+					{
+						model: this.additives,
+						as: "additives",
+						attributes: [],
+						required: false,
+					},
+
 
 				],
 				order: [
