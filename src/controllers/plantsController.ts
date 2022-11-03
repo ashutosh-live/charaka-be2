@@ -2029,7 +2029,7 @@ class PlantsController {
    /**
      * @swagger
      * /plants/search-plant-replacement-suggestion/{additiveId}:
-     *   get:
+     *   post:
      *     tags:
      *       - PlantsController
      *     summary: Get a plants replacement suggestion
@@ -2076,6 +2076,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
+                    console.log(err)
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

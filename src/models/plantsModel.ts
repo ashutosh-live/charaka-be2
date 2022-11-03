@@ -3572,11 +3572,31 @@ class Plants {
 
 			suggestionWhereCondition["$additives.id$"] = additiveId;
 
-			request.body.length > 0 && request.body.forEach(data => {
-				let mapIndex = PLANT_PROPERTY.findIndex(plant => data.filter == plant.ID);
+			console.log('*****');
+			console.log(Math.abs(request.body[key]) != NaN);
 
-				if (mapIndex > -1) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] = Math.abs(data.value) == NaN ? { [Op.like]: `%${data.value}%` } : { [Op.like]: `%${Math.abs(data.value)}%` };
-			});
+			console.log(request.body);
+
+			if (request.body) {
+				for (var key in request.body) {
+					if (request.body.hasOwnProperty(key)) {
+						console.log(key + " -> " + request.body[key]);
+						let mapIndex = PLANT_PROPERTY.findIndex(plant => key == plant.ID);
+	
+						if (mapIndex > -1 && Math.abs(request.body[key]) != NaN) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] =  { [Op.like]: `${Math.abs(request.body[key])}` };
+				
+					}
+				}
+			}
+			
+
+
+			// request.body.length > 0 && request.body.forEach(data => {
+			// 	console.log(data);
+			// 	let mapIndex = PLANT_PROPERTY.findIndex(plant => data.filter == plant.ID);
+
+			// 	if (mapIndex > -1) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] = Math.abs(data.value) == NaN ? { [Op.like]: `%${data.value}%` } : { [Op.like]: `%${Math.abs(data.value)}%` };
+			// });
 
 			let plantData = await this.plantsFunctionalities.findAll({
 				attributes: [
