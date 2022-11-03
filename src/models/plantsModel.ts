@@ -9,7 +9,7 @@ import * as _ from 'lodash';
 import { log } from 'util';
 import { any } from 'async';
 import plantsModel from './plantsModel';
-
+import {PLANT_PROPERTY} from '../helpers/plantMapping'
 
 class Plants {
 
@@ -3573,8 +3573,10 @@ class Plants {
 			suggestionWhereCondition["$additives.id$"] = additiveId;
 
 			request.body.length > 0 && request.body.forEach(data => {
-				suggestionWhereCondition[`$${data.propertyType.toLowerCase()}.${data.property}$`] = Math.abs(data.propertValue) == NaN ? { [Op.like]: `%${data.propertValue}%` } : { [Op.like]: `%${Math.abs(data.propertValue)}%` }
-			})
+				let mapIndex = PLANT_PROPERTY.findIndex(plant => data.filter == plant.ID);
+
+				if (mapIndex > -1) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] = Math.abs(data.value) == NaN ? { [Op.like]: `%${data.value}%` } : { [Op.like]: `%${Math.abs(data.value)}%` };
+			});
 
 			let plantData = await this.plantsFunctionalities.findAll({
 				attributes: [
