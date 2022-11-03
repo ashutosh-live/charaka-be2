@@ -1916,43 +1916,13 @@ class productModel {
         ],
       });
 
-      let [replacementGroupList, metaData] = await db.query(
-        "Select rg.group_id, rg.group_name, p.name, rgd.percentage from additives_plant_replacements_groups as rg join  additives_plant_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
-        productId
-      );
 
-      replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
+      let replacementGroupListOutput:any;
 
-      let replacementGroupListOutput = [];
-
-      if (replacementGroupList.length > 0) {
-        replacementGroupList.forEach((data: any) => {
-
-          let index = replacementGroupListOutput.length > 0 && replacementGroupListOutput.findIndex(object => {
-            return object.groupId == data.group_id;
-          })
-
-          if (Number.isInteger(index) && index !== -1) {
-            replacementGroupListOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
-            replacementGroupListOutput[index].groupData.push(data);
-
-          }
-          else {
-            let obj: { [k: string]: any } = {};
-            let groupData = [data];
-
-            obj = {
-              groupName: data.group_name,
-              groupId: data.group_id,
-              replacement: `${data.name} ` + `${data.percentage} ` + "%",
-              groupData: groupData
-            }
-
-            replacementGroupListOutput.push(obj);
-          }
-
-        })
-      }
+      await this.getReplacementGroupsForProduct(productId, function (error, code, result) {
+        if (error) return callback(true, null, code); 
+        replacementGroupListOutput = result;
+      })
 
 
       check = !productData;
@@ -4019,15 +3989,21 @@ class productModel {
 
       if (!data.groupName) return callback(true, "PRODUCT0049", null);
 
+      if (!productId) return callback(true, 'PRODUCT0005', null);
+
       let groupNameValidate = await this.additiveReplacementGroup.findAll({
         where: {
           group_name: data.groupName,
+          product_id: productId
         },
       });
 
       if (groupNameValidate.length > 0) return callback(true, "PRODUCT0046", null);
 
-      if (!productId) return callback(true, 'PRODUCT0005', null);
+      let replacementGroupArray = [];
+      let replacementGroupDetailsData;
+
+      if (data.groupData && typeof data.groupData === "object") {
 
       let additiveReplacementGroup = await this.additiveReplacementGroup.create(
         {
@@ -4035,14 +4011,9 @@ class productModel {
           group_name: data.groupName,
         }
       );
+      
+      if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, "PRODUCT0047", null);
 
-      if (!additiveReplacementGroup || additiveReplacementGroup == undefined)
-        return callback(true, "PRODUCT0047", null);
-
-      let replacementGroupArray = [];
-      let replacementGroupDetailsData;
-
-      if (data.groupData && typeof data.groupData === "object") {
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
           obj = {
@@ -4065,7 +4036,7 @@ class productModel {
 
       return callback(error, "GEN0004", null);
     } catch (error) {
-      return callback(true, null, "GEN0004");
+      return callback(true, "GEN0004", "null");
     }
   }
 
@@ -4077,35 +4048,55 @@ class productModel {
 
       if (!groupId) return callback(true, 'PRODUCT0005', null);
 
-      await this.additiveReplacementGroup.findAll({
+      let additiveReplacementGroup = await this.additiveReplacementGroup.findAll({
         where: {
-          product_id: productId
+          product_id: productId,
+          group_id: groupId
         }
-      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0005', null) });
+      });
 
+     
+      additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroup));
 
-      await this.replacementGroupDetails.findAll({
+      if (!additiveReplacementGroup) return callback(true, 'PRODUCT0005', null);
+
+      let replacementGroupDetails = await this.replacementGroupDetails.findAll({
         where: {
           group_id: groupId
         }
-      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0053', null) });
+      });
+
+      if (!replacementGroupDetails) return callback(true, 'PRODUCT0005', null);
 
 
-      await this.additiveReplacementGroup.update({ group_name: data.groupName },
+      let checkIfGroupNameExists =  await this.additiveReplacementGroup.findAll({
+        where: {
+          group_name: data.groupName,
+        },
+      });
+
+      checkIfGroupNameExists = JSON.parse(JSON.stringify(checkIfGroupNameExists));
+
+      if (checkIfGroupNameExists.length > 0 && checkIfGroupNameExists[0].group_name !== additiveReplacementGroup[0].group_name) return callback(true, "PRODUCT0046", null);
+
+
+      let updateGroupName = await this.additiveReplacementGroup.update({ group_name: data.groupName },
         {
           where: {
-            product_id: productId
+            product_id: productId,
+            group_id: groupId
           }
-        }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0052', null) });
+        });
 
+      if (!updateGroupName) return callback(true, 'PRODUCT0052', null);
 
-
-      await this.replacementGroupDetails.destroy({
+      let deleteExistingGroupDetails = await this.replacementGroupDetails.destroy({
         where: {
           group_id: groupId
         }
-      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0052', null) });
+      });
 
+      if (!deleteExistingGroupDetails) return callback(true, 'PRODUCT0052', null);
 
       let replacementGroupArray = [];
 
@@ -4121,17 +4112,17 @@ class productModel {
           replacementGroupArray.push(obj);
         });
 
-        await this.replacementGroupDetails.bulkCreate(replacementGroupArray).then((result:any) => {
-          if (!result) return callback(true, 'PRODUCT0052', null);
-          return callback(false, 'PRODUCT0051', result);
+        let updatingGroupDetails = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
 
-        })
+        if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
+        return callback(false, 'PRODUCT0051', updatingGroupDetails);
+
       } else {
         return callback(true, "PRODUCT0050", null);
       }
 
     } catch (error) {
-      return callback(true, null, "GEN0004");
+      return callback(true, 'GEN0004', null);
     }
   }
 
@@ -4142,23 +4133,24 @@ class productModel {
 
       if (!groupId) return callback(true, 'PRODUCT0005', null);
 
-      await this.additiveReplacementGroup.findAll({
+      let  additiveReplacementGroup = await this.additiveReplacementGroup.findAll({
         where: {
           [Op.and]: {
             group_id: groupId,
             product_id: productId
           }
         }
-      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0053', null) });
+      });
 
-      await this.replacementGroupDetails.findAll({
+      if (!additiveReplacementGroup) return callback(true, 'PRODUCT0053', null);
+
+      let replacementGroupDetails = await this.replacementGroupDetails.findAll({
         where: {
           group_id: groupId
         }
       })
-        .then((result: any) => {
-          if (!result) return callback(true, 'PRODUCT0053', null)
-        });
+
+      if (!replacementGroupDetails) return callback(true, 'PRODUCT0053', null);
 
       await this.replacementGroupDetails.destroy({
         where: {
@@ -4189,8 +4181,8 @@ class productModel {
     try {
 
       let [replacementGroupList, metaData] = await db.query(
-        "Select rg.group_id, rg.group_name, p.name, rgd.percentage from additives_plant_replacements_groups as rg join  additives_plant_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
-        productId
+        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from additives_plant_replacements_groups as rg join  additives_plant_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
+        productId + " order by rg.group_id ASC "
       );
 
       replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
@@ -4201,7 +4193,7 @@ class productModel {
         replacementGroupList.forEach((data: any) => {
 
           let index = replacementGroupListOutput.length > 0 && replacementGroupListOutput.findIndex(object => {
-            return object.groupId == data.group_id;
+            return object.groupId == data.groupId;
           })
 
           if (Number.isInteger(index) && index !== -1) {
@@ -4214,8 +4206,8 @@ class productModel {
             let groupData = [data];
 
             obj = {
-              groupName: data.group_name,
-              groupId: data.group_id,
+              groupName: data.groupName,
+              groupId: data.groupId,
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
               groupData: groupData
             }
@@ -4224,16 +4216,12 @@ class productModel {
           }
 
         })
-      } else {
-        return callback(true, 'PRODUCT0056', null);
       }
 
-      if (replacementGroupListOutput.length > 0) {
-        return callback(false, 'PRODUCT0041', replacementGroupListOutput);
-      }
+      return callback(false, 'PRODUCT0041', replacementGroupListOutput);
 
     } catch (error) {
-      return callback(true, null, "GEN0004");
+      return callback(true, 'GEN0004', null);
     }
   }
 

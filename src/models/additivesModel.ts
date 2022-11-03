@@ -1401,33 +1401,6 @@ class Additives {
 
 			}
 
-			let usersDetail = await this.users.findAll({
-				attributes: [
-					'id',
-					'email',
-					'first_name',
-					'last_name',
-					'created_at',
-					'updated_at',
-					[Sequelize.col('usersProfiles.phone'), 'phone'],
-					[Sequelize.col('usersProfiles.address'), 'address'],
-					[Sequelize.col('usersProfiles.avatar'), 'avatar']
-				],
-				include: [{
-					model: this.usersProfiles,
-					as: "usersProfiles",
-					attributes: [],
-					required: false
-				}]
-			});
-			let userObj = {};
-
-			usersDetail = JSON.parse(JSON.stringify(usersDetail));
-
-			usersDetail.forEach(data => {
-				userObj[data.id] = data
-			})
-
 			let latestTask = await this.additivesTasks.findAll({
 				attributes: [
 					[Sequelize.fn('max', Sequelize.col('id')),"id"]
@@ -1642,6 +1615,43 @@ class Additives {
 			tempData.page = page;
 			tempData.totalResultCount = additivesCount;
 			tempData.rowList = [];
+			let userIds: number[] = [];
+
+			additivesData.forEach(dataSet => {
+				userIds.push(dataSet.taskUpdatedBy, dataSet.assignedTo)
+			});
+
+			let usersDetail = await this.users.findAll({
+				attributes: [
+					'id',
+					'email',
+					'first_name',
+					'last_name',
+					'created_at',
+					'updated_at',
+					[Sequelize.col('usersProfiles.phone'), 'phone'],
+					[Sequelize.col('usersProfiles.address'), 'address'],
+					[Sequelize.col('usersProfiles.avatar'), 'avatar']
+				],
+				include: [{
+					model: this.usersProfiles,
+					as: "usersProfiles",
+					attributes: [],
+					required: false
+				}],
+				where: {
+					id: {
+						[Op.in]: _.uniq(userIds)
+					}
+				}
+			});
+			let userObj = {};
+
+			usersDetail = JSON.parse(JSON.stringify(usersDetail));
+
+			usersDetail.forEach(data => {
+				userObj[data.id] = data
+			})
 
 			additivesData.forEach(async (dataSet) => {
 				let data: { [k: string]: any } = {}

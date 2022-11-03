@@ -892,7 +892,7 @@ const responseCode = {
     },
     'PRODUCT0046': {
         code: 'PRODUCT0046',
-        msg: 'Replacement Group already exists.'
+        msg: 'Replacement Group name already exists.'
     },
     'PRODUCT0047': {
         code: 'PRODUCT0047',
@@ -908,7 +908,7 @@ const responseCode = {
     },
     'PRODUCT0050': {
         code: 'PRODUCT0050',
-        msg: 'Incorrect data provided for replacement group.'
+        msg: 'Please select plant name.'
     },
     'PRODUCT0051': {
         code: 'PRODUCT0051',
@@ -970,7 +970,7 @@ const responseCode = {
     },
     'CHAT0008': {
         code: 'CHAT0008',
-        msg: `Invalid chat roomId`
+        msg: `Invalid chat room`
     },
     'CHAT0009': {
         code: 'CHAT0009',
@@ -988,8 +988,60 @@ const responseCode = {
         code: 'CHAT0012',
         msg: `Unable to fetch users.`
     },
-    
-    
+    'CHAT0013': {
+        code: 'CHAT0013',
+        msg: `Group created successfully.`
+    },
+    'CHAT0014': {
+        code: 'CHAT0014',
+        msg: `User added to group successfully.`
+    },
+    'CHAT0015': {
+        code: 'CHAT0015',
+        msg: `Unable to add users to group.`
+    },
+    'CHAT0016': {
+        code: 'CHAT0016',
+        msg: `Error occured while creating chat room.`
+    },
+    'CHAT0017': {
+        code: 'CHAT0017',
+        msg: `Please select user to remove.`
+    },
+    'CHAT0018': {
+        code: 'CHAT0018',
+        msg: `Failed to remove user.`
+    },
+    'CHAT0019': {
+        code: 'CHAT0019',
+        msg: `User removed.`
+    },
+    'CHAT0020': {
+        code: 'CHAT0020',
+        msg: `Unable to change group name.`
+    },
+    'CHAT0021': {
+        code: 'CHAT0021',
+        msg: `Group name changed successfully.`
+    },
+    'CHAT0022': {
+        code: 'CHAT0022',
+        msg: `Group creator name displayed successfully.`
+    },
+    'CHAT0023': {
+        code: 'CHAT0023',
+        msg: `Error while updating group image.`
+    },
+    'CHAT024': {
+        code: 'CHAT024',
+        msg: `Group image chnaged successfully.`
+    },
+    'CHAT025': {
+        code: 'CHAT025',
+        msg: `Please select a image to upload.`
+    },
+     
+     
     
 }
 
