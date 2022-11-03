@@ -2028,13 +2028,8 @@ class PlantsController {
 
    /**
      * @swagger
-<<<<<<< HEAD
      * /plants/search-plant-replacement-suggestion/{additiveId}:
      *   post:
-=======
-    * /plants/search-plant-replacement-suggestion/{additiveId}:
-     *   get:
->>>>>>> 8a29d9e9cd2c28e53e3fd9188fc57fe7d9744747
      *     tags:
      *       - PlantsController
      *     summary: Get a plants replacement suggestion
