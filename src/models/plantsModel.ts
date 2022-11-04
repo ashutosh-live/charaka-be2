@@ -3582,19 +3582,14 @@ class Plants {
 
 			suggestionWhereCondition["$additives.id$"] = additiveId;
 
-			console.log('*****');
-			console.log(Math.abs(request.body[key]) != NaN);
-
-			console.log(request.body);
-
 			if (request.body) {
 				for (var key in request.body) {
 					if (request.body.hasOwnProperty(key)) {
-						console.log(key + " -> " + request.body[key]);
-						let mapIndex = PLANT_PROPERTY.findIndex(plant => key == plant.ID);
-	
-						if (mapIndex > -1 && Math.abs(request.body[key]) != NaN) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] =  { [Op.like]: `${Math.abs(request.body[key])}` };
-				
+						let plant = PLANT_PROPERTY.find(plant => key == plant.ID);
+						
+						if (plant && plant.type == "number") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] =  request.body[key];
+						if (plant && plant.type == "string") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.like]: `${request.body[key]}`};
+
 					}
 				}
 			}
