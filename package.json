@@ -83,6 +83,7 @@
     "socket.io": "^4.5.2",
     "swagger-jsdoc": "^6.2.0",
     "swagger-ui-express": "^4.3.0",
+    "twilio": "^3.83.1",
     "typesync": "^0.9.0",
     "xlsx": "^0.18.5"
   }
