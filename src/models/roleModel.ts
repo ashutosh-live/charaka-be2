@@ -95,7 +95,11 @@ class RoleModel{
 				return callback(error,'AUTH0004')
 			}
 
-			const assignRole = await this.users_roles.create(data);
+			const assignRole = await this.users_roles.create({
+				user_id : data.userId,
+				role_id: data.roleId,
+				created_by : data.userId
+			});
 
 			if(assignRole.id){
 				error = false;	

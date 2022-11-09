@@ -8,6 +8,7 @@ import db from '../helpers/databaseConfig';
 import { Registration, Login, UpdatePassword, CreateUser, UpdateProfile, updateUserStatus } from '../interface/auth';
 import roleModel from './roleModel';
 import emailTemplate from "../helpers/template";
+import sendSms from "../helpers/twilio";
 
 class UserModel {
 
@@ -203,15 +204,24 @@ class UserModel {
 		try {
 			let error = true;
 			userData.password = await bcrypt.hashSync(userData.password, 10);
-			const data = await this.users.create({ first_name: userData.firstName, last_name: userData.lastName, email: userData.email, password: userData.password, status: userData.status, created_at: userData.createdAt, created_by: userData.createdBy });
+			const data = await this.users.create({
+				 first_name: userData.firstName,
+				last_name: userData.lastName,
+				email: userData.email,
+				password: userData.password,
+				status: userData.status,
+				created_at: userData.createdAt,
+				created_by: userData.createdBy
+			});
 			if (data.id) {
-				roleModel.userMapWithRole({ userId: data.id, roleId: parseInt(process.env.DEFAULT_ROLE_ID) }, function (err, code) {
+				await roleModel.userMapWithRole({ userId: data.id, roleId: parseInt(process.env.DEFAULT_ROLE_ID) }, function (err, code) {
 
 					if (!err) {
 						error = false;
 					}
 					return callback(error);
 				})
+				 sendSms(+917988630375, 'Hi testing');
 
 			} else {
 				return callback(error);

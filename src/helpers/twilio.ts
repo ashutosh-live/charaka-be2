@@ -11,7 +11,8 @@ const sendSms = (phone, message) => {
        from: process.env.TWILLIO_NUMBER,
        to: phone
      })
-    .then(message => console.log(message.sid));
+    .then(message => {return message.sid})
+    .catch(err => console.log(err))
 }
 
-module.exports = sendSms;
+export default sendSms ;

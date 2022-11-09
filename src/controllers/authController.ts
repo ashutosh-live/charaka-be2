@@ -72,6 +72,7 @@ class AuthController {
                             lastName: request.body.lastName ? request.body.lastName : '',
                             email: request.body.email,
                             password: request.body.password,
+                            phone: request.body.phone, 
                             status: parseInt(process.env.DEFAULT_USER_STATUS_ID),
                             createdBy: request.headers.userId || 1,
                             createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
