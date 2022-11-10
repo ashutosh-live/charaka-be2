@@ -1417,6 +1417,7 @@ class Plants {
 		this.plantsExtractionLabValidation.belongsTo(this.users, { foreignKey: 'created_by' });
 
 		/* DO NOT UNCOMMENT*/
+		/*
 		try {
 			
 			this.plantsExtractionLabValidation.sync().then(() => {
@@ -1436,7 +1437,7 @@ class Plants {
 		} catch (error) {
 			console.log
 		}
-/**/
+*/
 		/*
 		<<<<<
 		plants_extractions_lab_validations and suppliers
