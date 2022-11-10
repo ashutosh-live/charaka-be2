@@ -123,6 +123,8 @@ class Plants {
         this.router.put("/add-status-to-rework/:plantId",this.plantsController.reworkStatus());
         this.router.get("/search-plant-replacement-suggestion/:additiveId", this.plantsController.searchPlantsReplacementSuggestions());
 
+        this.router.post("/add-lab-validation-sample",this.plantsController.addLabValidationSample());
+
         return this.router;
     }
 }

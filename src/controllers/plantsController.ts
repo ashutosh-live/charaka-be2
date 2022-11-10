@@ -14,6 +14,7 @@ import { authenticateJWT } from "../middlewares/jwt";
 import s3 from "../helpers/S3";
 import bulkUpload from "../helpers/bulkUpload";
 import * as mailer from "../helpers/mailer";
+import { addLabValidationSample } from 'src/interface/plant';
 class PlantsController {
     private plantsValidation: PlantsValidation;
 
@@ -255,10 +256,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let userId = request.headers.userId || 0;
-                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId), userId, request,function (error: boolean, code: any,data) {
+                        plantsModel.updatePlantsStatus(parseInt(request.params.plantId), userId, request, function (error: boolean, code: any, data) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response,code,data);
+                                return apiResponse.successResponseWithData(response, code, data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
@@ -694,7 +695,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getActivityLog(parseInt(request.params.plantId),request,function (error, data) {
+                        plantsModel.getActivityLog(parseInt(request.params.plantId), request, function (error, data) {
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "GEN0011", data);
                             }
@@ -1370,18 +1371,18 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let functionalitiesData = {
-                            plantId:request.body.plantId,
-                            plantPartId:request.body.plantPart,
-                            functionalityId:request.body.functionality,
-                            explanation:request.body.explanation? request.body.explanation: null,
-                            bioActiveCompounds:request.body.bioActiveCompounds? request.body.bioActiveCompounds: null,
-                            comment:request.body.comment? request.body.comment: null,
-                            edibleParts:request.body.edibleParts? request.body.edibleParts: null,
-                            sourceId:request.body.source? request.body.source: null,
-                            sourceLink:request.body.sourceLink? request.body.sourceLink: null,
-                            createdBy: request.headers.userId  || 0
+                            plantId: request.body.plantId,
+                            plantPartId: request.body.plantPart,
+                            functionalityId: request.body.functionality,
+                            explanation: request.body.explanation ? request.body.explanation : null,
+                            bioActiveCompounds: request.body.bioActiveCompounds ? request.body.bioActiveCompounds : null,
+                            comment: request.body.comment ? request.body.comment : null,
+                            edibleParts: request.body.edibleParts ? request.body.edibleParts : null,
+                            sourceId: request.body.source ? request.body.source : null,
+                            sourceLink: request.body.sourceLink ? request.body.sourceLink : null,
+                            createdBy: request.headers.userId || 0
                         }
-                        plantsModel.addFunctionalities(functionalitiesData, function (error: boolean,data: any) {
+                        plantsModel.addFunctionalities(functionalitiesData, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0010", data);
@@ -1465,19 +1466,19 @@ class PlantsController {
 
                         let functionalitiesData = {
                             plantFunctionalitiesId: request.params.plantFunctionalitiesId,
-                            plantId :request.body.plantId !== null ? request.body.plantId : null,
-                            plantPartId:request.body.plantPart !== null  ? request.body.plantPart : null,
-                            functionalityId:request.body.functionality !== null  ? request.body.functionality : null,
-                            explanation:request.body.explanation !== null ? request.body.explanation: null,
-                            bioActiveCompounds:request.body.bioActiveCompounds !== null ? request.body.bioActiveCompounds: null,
-                            comment:request.body.comment !== null ? request.body.comment: null,
-                            edibleParts:request.body.edibleParts !== null ? request.body.edibleParts: null,
-                            sourceId:request.body.source !== null ? request.body.source: null,
-                            sourceLink:request.body.sourceLink !== null ? request.body.sourceLink: null,
-                            updatedBy: request.headers.userId  || 0
+                            plantId: request.body.plantId !== null ? request.body.plantId : null,
+                            plantPartId: request.body.plantPart !== null ? request.body.plantPart : null,
+                            functionalityId: request.body.functionality !== null ? request.body.functionality : null,
+                            explanation: request.body.explanation !== null ? request.body.explanation : null,
+                            bioActiveCompounds: request.body.bioActiveCompounds !== null ? request.body.bioActiveCompounds : null,
+                            comment: request.body.comment !== null ? request.body.comment : null,
+                            edibleParts: request.body.edibleParts !== null ? request.body.edibleParts : null,
+                            sourceId: request.body.source !== null ? request.body.source : null,
+                            sourceLink: request.body.sourceLink !== null ? request.body.sourceLink : null,
+                            updatedBy: request.headers.userId || 0
                         }
 
-                        plantsModel.updatePlantFunctionalities(functionalitiesData, function (error: boolean,data: any) {
+                        plantsModel.updatePlantFunctionalities(functionalitiesData, function (error: boolean, data: any) {
 
 
                             if (!error) {
@@ -2026,29 +2027,29 @@ class PlantsController {
         ]
     }
 
-   /**
-     * @swagger
-    * /plants/search-plant-replacement-suggestion/{additiveId}:
-     *   get:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants replacement suggestion
-     *     parameters:
-     *       - in: path
-     *         name: additiveId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants list suggestion for replacement.
-     *     responses:
-     *       200:
-     *         description: Plant suggestion list display Successfully.
-     * 
-     */
+    /**
+      * @swagger
+     * /plants/search-plant-replacement-suggestion/{additiveId}:
+      *   get:
+      *     tags:
+      *       - PlantsController
+      *     summary: Get a plants replacement suggestion
+      *     parameters:
+      *       - in: path
+      *         name: additiveId
+      *         schema:
+      *           type: integer
+      *         required: true
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: true
+      *         description: Get a plants list suggestion for replacement.
+      *     responses:
+      *       200:
+      *         description: Plant suggestion list display Successfully.
+      * 
+      */
 
 
     public searchPlantsReplacementSuggestions(): any {
@@ -3196,7 +3197,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.getPlantProperties(parseInt(request.params.plantExtractionId),parseInt(request.params.plantId), request, function (error: boolean, data: any) {
+                        plantsModel.getPlantProperties(parseInt(request.params.plantExtractionId), parseInt(request.params.plantId), request, function (error: boolean, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, "PLANT0047", data);
@@ -4507,10 +4508,10 @@ class PlantsController {
         let subject = "Daily Report sheet";
         let body = "";
 
-        let objData: {[key:string]: any} = {};
+        let objData: { [key: string]: any } = {};
 
 
-        plantsModel.getPlantReportDailyDataFromLog(objData, function (error: boolean, data: any) {            
+        plantsModel.getPlantReportDailyDataFromLog(objData, function (error: boolean, data: any) {
             additivesModel.getAdditivesReportDailyDataFromLog(data, function (error: boolean, dataAdd: any) {
 
                 var dir = './reports';
@@ -4518,24 +4519,24 @@ class PlantsController {
                     fs.mkdirSync(dir);
                 }
 
-                dir = './reports/'+moment(new Date()).format("YYYY-MM-DD");
+                dir = './reports/' + moment(new Date()).format("YYYY-MM-DD");
                 if (!fs.existsSync(dir)) {
                     fs.mkdirSync(dir);
                 }
 
-                let fileName = "dailyReport_"+moment(new Date()).format("YYYY-MM-DD")+".xls";
-                let path = dir+"/"+fileName;
+                let fileName = "dailyReport_" + moment(new Date()).format("YYYY-MM-DD") + ".xls";
+                let path = dir + "/" + fileName;
 
                 var writeStream = fs.createWriteStream(path);
 
-                var header="Reporting date"+"\t"+"User"+"\t"+"Category"+"\t"+"Reviewed"+"\t"+"Review Approved"+"\n";
+                var header = "Reporting date" + "\t" + "User" + "\t" + "Category" + "\t" + "Reviewed" + "\t" + "Review Approved" + "\n";
                 writeStream.write(header);
 
                 for (let index in dataAdd) {
                     for (let index1 in dataAdd[index]) {
 
-                        var rowPlant = index+"\t"+(dataAdd[index][index1].plants.userName)+"\t"+"Plants"+"\t"+(dataAdd[index][index1].plants[4])+"\t"+(dataAdd[index][index1].plants[5])+"\n";
-                        var rowAdditive = index+"\t"+(dataAdd[index][index1].additives.userName)+"\t"+"Additives"+"\t"+(dataAdd[index][index1].additives[4])+"\t"+(dataAdd[index][index1].additives[5])+"\n";
+                        var rowPlant = index + "\t" + (dataAdd[index][index1].plants.userName) + "\t" + "Plants" + "\t" + (dataAdd[index][index1].plants[4]) + "\t" + (dataAdd[index][index1].plants[5]) + "\n";
+                        var rowAdditive = index + "\t" + (dataAdd[index][index1].additives.userName) + "\t" + "Additives" + "\t" + (dataAdd[index][index1].additives[4]) + "\t" + (dataAdd[index][index1].additives[5]) + "\n";
 
                         writeStream.write(rowPlant);
                         writeStream.write(rowAdditive);
@@ -4550,7 +4551,7 @@ class PlantsController {
                         console.log(err);
                         console.log("Something went wrong:-Daily Report cron")
 
-                    } else{
+                    } else {
                         console.log("Daily Report sent Successfully")
 
                     }
@@ -4604,10 +4605,10 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let userId = request.headers.userId || 0;
-                    plantsModel.reworkStatus(parseInt(request.params.plantId), userId, request,function (error: boolean, code: any, data:any) {
+                        plantsModel.reworkStatus(parseInt(request.params.plantId), userId, request, function (error: boolean, code: any, data: any) {
 
                             if (!error) {
-                            return apiResponse.successResponseWithData(response,code,data);
+                                return apiResponse.successResponseWithData(response, code, data);
                             }
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
                         })
@@ -4668,7 +4669,7 @@ class PlantsController {
                             if (err) {
                                 return apiResponse.ErrorResponse(response, "GEN0014");
                             } else {
-                                 try {
+                                try {
 
                                     if (request.files && request.files[0]) {
                                         var file = request.files[0];
@@ -4680,13 +4681,13 @@ class PlantsController {
                                         rimraf(file.destination, function () { }); //delete uploaded file affter reading data
                                         if (wb && wb.SheetNames && wb.SheetNames[0] && wb.Sheets[wb.SheetNames[0]]) {
                                             var data: any = bulkUpload.readBulkFile(wb.Sheets[wb.SheetNames[0]]);
-                                            
+
                                             if (data && data.length) {
                                                 var dataList: { [k: string]: any } = bulkUpload.processCsvPlantData(data);
 
                                                 if (dataList.missingFields.length) {
                                                     let msg = `Field(s) are missing - ${dataList.missingFields}`;
-                                                    
+
                                                     return apiResponse.ErrorResponseWithMsgStage(response, "GEN0017", msg, 1, null);
                                                 }
 
@@ -4832,7 +4833,7 @@ class PlantsController {
                                         dataList: plantData ? plantData : null,
                                         field: errData.fields ? errData.fields : null,
                                     }
-                                    
+
                                     return apiResponse.ErrorResponseWithMsgStage(response, "GEN0020", msg, 2, responseData);
 
                                 }
@@ -4878,6 +4879,117 @@ class PlantsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /plants/add-lab-validation-sample:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Add lab validation sample
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - plants_extractions_id
+     *             - sample_no
+     *             - supplier_id
+     * 
+     *           properties:
+     *             plants_extractions_id:
+     *               type: number
+     *             supplier_id:
+     *               type: number
+     *             sample_no:
+     *               type: number
+     *             observation_inputs:
+     *               type: object
+     *             ph:
+     *               type: number
+     *             ohc:
+     *               type: number
+     *             dsg:
+     *               type: number
+     *             whc:
+     *               type: number
+     *             bd:
+     *               type: number
+     *             fc:
+     *               type: number
+     *             fs:
+     *               type: number
+     *             lgc:
+     *               type: number
+     *             moisture:
+     *               type: number
+     *             analysis_status
+     *               type: number
+     *             disposal_status
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Plant extraction save Successfully
+     * 
+     */
+
+    public addLabValidationSample(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let labValidationData:addLabValidationSample = {
+                            plants_extractions_id: request.body.plants_extractions_id,
+                            supplier_id: request.body.supplier_id,
+                            sample_no: request.body.sample_no,
+                            observation_inputs: request.body.observation_inputs,
+                            ph: request.body.ph,
+                            ohc: request.body.ohc,
+                            dsg: request.body.dsg,
+                            whc: request.body.whc,
+                            bd: request.body.bd,
+                            fc: request.body.fc,
+                            fs: request.body.fs,
+                            lgc: request.body.lgc,
+                            moisture: request.body.moisture,
+                            analysis_status: request.body.analysis_status,
+                            disposal_status: request.body.disposal_status,
+                            createdBy: request.headers.userId
+                        }
+
+                        plantsModel.addLabValidationSample(labValidationData, function (error: boolean, data: any) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0044", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

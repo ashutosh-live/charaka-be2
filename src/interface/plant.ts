@@ -91,4 +91,23 @@ interface PlantMapWithFoodCat{
     createdBy: number|any,
 }
 
-export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat,addPlantExtraction,updatePlantExtraction};
+interface addLabValidationSample{
+    plants_extractions_id: number|string,
+    supplier_id: number|string,
+    sample_no: number|string,
+    observation_inputs:any,
+    ph: number|string,
+    ohc: number|string,
+    dsg: number|string,
+    whc: number|string,
+    bd: number|string,
+    fc: number|string,
+    fs: number|string,
+    lgc: number|string,
+    moisture: number|string,
+    analysis_status: number|string,
+    disposal_status: number|string,
+    createdBy: number|any
+}
+
+export {AddPlant,PlantMapWithFoodCat,UpdatePlant,AddFunctionalities,UpdateFunctionalities,PlantProductCat,PlantFoodCat,addPlantExtraction,updatePlantExtraction,addLabValidationSample};
