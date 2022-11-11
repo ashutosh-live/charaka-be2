@@ -3460,7 +3460,16 @@ class Plants {
 		try {
 
 			let [plantData, metaData] = await db.query(
-				"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id join additives on additives.functionality_id =  pf.functionality_id where additives.id =" + additiveId + " order by pe.created_at, plant.id desc limit 3")
+				" Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf"
+				+ " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id"
+				+ " JOIN functionalities AS f ON f.id = pf.functionality_id "
+				+ " JOIN plants AS plant ON plant.id = pf.plant_id "
+				+ " JOIN additives ON additives.functionality_id =  pf.functionality_id "
+				+ " WHERE additives.id =" + additiveId 
+				+ " AND plant.id NOT IN (Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " + additiveId+ ")"
+				+ " ORDER BY pe.created_at, plant.id DESC LIMIT 3"
+			);
+
 			plantData = JSON.parse(JSON.stringify(plantData));
 
 			let tempData: { [k: string]: any } = {};

@@ -2065,7 +2065,6 @@ class PlantsController {
                         plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.additiveId), function (error: boolean, data: any) {
 
                             if (!error) {
-                                console.log(data);
                                 return apiResponse.successResponseWithData(response, "PLANT0059", data);
                             }
 
