@@ -3470,6 +3470,8 @@ class Plants {
 				+ " ORDER BY pe.created_at, plant.id DESC LIMIT 3"
 			);
 
+			plantData = JSON.parse(JSON.stringify(plantData));
+
 			let tempData: { [k: string]: any } = {};
 			let dataSet: { [k: string]: any } = {};
 			dataSet.page = 0;
