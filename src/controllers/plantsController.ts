@@ -2027,34 +2027,36 @@ class PlantsController {
         ]
     }
 
-    /**
-      * @swagger
+   /**
+     * @swagger
      * /plants/search-plant-replacement-suggestion/{additiveId}:
-      *   get:
-      *     tags:
-      *       - PlantsController
-      *     summary: Get a plants replacement suggestion
-      *     parameters:
-      *       - in: path
-      *         name: additiveId
-      *         schema:
-      *           type: integer
-      *         required: true
-      *       - name: token
-      *         in: header
-      *         type: string
-      *         required: true
-      *         description: Get a plants list suggestion for replacement.
-      *     responses:
-      *       200:
-      *         description: Plant suggestion list display Successfully.
-      * 
-      */
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get a plants replacement suggestion
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a plants list suggestion for replacement.
+     *     responses:
+     *       200:
+     *         description: Plant suggestion list display Successfully.
+     * 
+     */
 
 
     public searchPlantsReplacementSuggestions(): any {
         return [
             authenticateJWT,
+            //this.plantsValidation.plantReplacementSuggestion(),
+
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2063,7 +2065,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.additiveId), function (error: boolean, data: any) {
+                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.additiveId),request, function (error: boolean, data: any) {
 
                             if (!error) {
                                 console.log(data);
@@ -2076,6 +2078,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
+                    console.log(err)
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

@@ -9,7 +9,7 @@ import * as _ from 'lodash';
 import { log } from 'util';
 import { any } from 'async';
 import plantsModel from './plantsModel';
-
+import {PLANT_PROPERTY} from '../helpers/plantMapping'
 
 class Plants {
 
@@ -42,6 +42,7 @@ class Plants {
 	private plantsPartsSubParts;
 	private plantsExtractionLabValidation;
 	private suppliers;
+	private additives
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -1444,6 +1445,71 @@ class Plants {
 		<<<<<
 		*/
 
+		this.additives = db.define("additives", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			functionality_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			product_category_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			food_category_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			public_id: {
+				type: DataTypes.STRING
+			},
+			enumber: {
+				type: DataTypes.STRING
+			},
+			prior_research_ids: {
+				type: DataTypes.STRING
+			},
+			max_level: {
+				type: DataTypes.STRING,
+			},
+			remarks: {
+				type: DataTypes.STRING,
+			},
+			comments: {
+				type: DataTypes.STRING,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+			timestamps: false
+		});
+
+
 		this.plants.hasOne(this.plantsTasks, { as: 'plants_task', foreignKey: 'plant_id' });
 		this.plantsTasks.belongsTo(this.plants, { foreignKey: 'id' });
 
@@ -1474,6 +1540,27 @@ class Plants {
 		this.plantsFunctionalities.hasOne(this.plants, { as: 'plants1', foreignKey: 'id', sourceKey: 'plant_id' });
 		this.plants.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities1', foreignKey: 'plant_id', targetKey: 'plant_id' });
 
+
+		//--------------------------------------------------------------------------------
+		this.plantsFunctionalities.hasOne(this.plantsPhysico, { as: 'plants_physicochemical_properties', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsPhysico.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		this.plantsFunctionalities.hasOne(this.plantsOrganoleptic, { as: 'plants_organoleptic_sensory_properties', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsOrganoleptic.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		this.plantsFunctionalities.hasOne(this.plantsNutrional, { as: 'plants_nutrional_properties', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsNutrional.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		this.plantsFunctionalities.hasOne(this.plantsSustainability, { as: 'plants_sustainabilities', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsSustainability.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		this.plantsFunctionalities.hasOne(this.plantsAyurveda, { as: 'plants_ayurvedas', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsAyurveda.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		this.plantsFunctionalities.hasOne(this.plantsToxicity, { as: 'plants_toxicologies', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsToxicity.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities3', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
+		//-----------------------------------------------------------------------------------------------
 		this.plantsFunctionalities.hasOne(this.functionalities, { as: 'functionalities', foreignKey: 'id', sourceKey: 'functionality_id' });
 		this.functionalities.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities2', foreignKey: 'functionality_id', targetKey: 'functionality_id' });
 
@@ -1482,6 +1569,9 @@ class Plants {
 
 		this.plantsFunctionalities.hasOne(this.source, { as: 'sources', foreignKey: 'id', sourceKey: 'source_id' });
 		this.source.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities2', foreignKey: 'source_id', targetKey: 'source_id' });
+
+		this.plantsFunctionalities.hasOne(this.additives, { as: 'additives', foreignKey: 'functionality_id', sourceKey: 'functionality_id' });
+		this.additives.belongsTo(this.plantsFunctionalities, { as: 'plantsFunctionalities2', foreignKey: 'functionality_id', targetKey: 'functionality_id' });
 
 		this.plantsExtraction.hasOne(this.plants, { as: 'plants', foreignKey: 'id', sourceKey: 'plant_id' });
 		this.plants.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'plant_id', targetKey: 'plant_id' });
@@ -2411,6 +2501,30 @@ class Plants {
 			return callback(true, error)
 		}
 	}
+
+	public async functionalityIdIsExist(id: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+			let queryObject = { functionality_id: id, [Op.not]: { status: 0 } };
+
+
+			let categoryData = await this.plantsFunctionalities.findOne({
+				attributes: [
+					"id"
+				],
+				where: queryObject
+			})
+
+			if (categoryData !== null) {
+				check = true;
+			}
+			return callback(check, null)
+
+		} catch (error) {
+			return callback(true, error)
+		}
+	}
+
 
 	public async plantExtractionIsExist(id: number, callback: Function): Promise<any> {
 		try {
@@ -3603,14 +3717,132 @@ class Plants {
 		}
 	}
 
-	public async searchPlantsReplacementSuggestions(additiveId: number, callback: Function): Promise<any> {
+
+	public async searchPlantsReplacementSuggestions(additiveId: number,request: Request, callback: Function): Promise<any> {
 		try {
 
-			let [plantData, metaData] = await db.query(
-				"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id join additives on additives.functionality_id =  pf.functionality_id where additives.id =" + additiveId + " order by pe.created_at, plant.id desc limit 3")
+			// let [plantData, metaData] = await db.query(
+			// 	"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
+			// );
+
+			if (!additiveId) return callback(true, null);
+
+			let suggestionWhereCondition : {[k:string]: any} = {};
+
+			suggestionWhereCondition["$additives.id$"] = additiveId;
+
+			console.log('*****');
+			console.log(Math.abs(request.body[key]) != NaN);
+
+			console.log(request.body);
+
+			if (request.body) {
+				for (var key in request.body) {
+					if (request.body.hasOwnProperty(key)) {
+						console.log(key + " -> " + request.body[key]);
+						let mapIndex = PLANT_PROPERTY.findIndex(plant => key == plant.ID);
+	
+						if (mapIndex > -1 && Math.abs(request.body[key]) != NaN) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] =  { [Op.like]: `${Math.abs(request.body[key])}` };
+				
+					}
+				}
+			}
+			
+
+
+			// request.body.length > 0 && request.body.forEach(data => {
+			// 	console.log(data);
+			// 	let mapIndex = PLANT_PROPERTY.findIndex(plant => data.filter == plant.ID);
+
+			// 	if (mapIndex > -1) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] = Math.abs(data.value) == NaN ? { [Op.like]: `%${data.value}%` } : { [Op.like]: `%${Math.abs(data.value)}%` };
+			// });
+
+			let plantData = await this.plantsFunctionalities.findAll({
+				attributes: [
+					[Sequelize.col("plants1.id"), "plantId"],
+					[Sequelize.col("plants1.name"), "plantName"],
+					[Sequelize.col("functionalities.name"), "functionalityName"],
+					[Sequelize.col("functionalities.id"), "functionalityId"],
+					[Sequelize.col("plantsParts.name"), "plantPartName"],
+					[Sequelize.col("plantsParts.id"), "plantPartId"],
+					[Sequelize.col("plants_physicochemical_properties.boiling_point"), "bp"],
+
+				],
+				group: ['plantId'],
+				include: [
+					{
+						model: this.plantsParts,
+						as: "plantsParts",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.functionalities,
+						as: "functionalities",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plants,
+						as: "plants1",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsPhysico,
+						as: "plants_physicochemical_properties",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsOrganoleptic,
+						as: "plants_organoleptic_sensory_properties",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsNutrional,
+						as: "plants_nutrional_properties",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsSustainability,
+						as: "plants_sustainabilities",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsAyurveda,
+						as: "plants_ayurvedas",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsToxicity,
+						as: "plants_toxicologies",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.additives,
+						as: "additives",
+						attributes: [],
+						required: false,
+					},
+
+
+				],
+				order: [
+					[Sequelize.literal("plantsParts.created_at"), "DESC"],
+					[Sequelize.literal("plants1.id"), "DESC"]
+				],
+				limit: 3,
+				where: suggestionWhereCondition
+			});
+
 			plantData = JSON.parse(JSON.stringify(plantData));
 
-			let tempData: { [k: string]: any } = {};
 			let dataSet: { [k: string]: any } = {};
 			dataSet.page = 0;
 			dataSet.totalResultCount = plantData.length;
@@ -3643,7 +3875,7 @@ class Plants {
 
 				});
 			}
-			console.log(dataSet);
+
 			return callback(false, dataSet)
 
 		} catch (error) {

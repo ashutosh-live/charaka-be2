@@ -1,4 +1,4 @@
-import { body, check } from "express-validator";
+import { body,param, check } from "express-validator";
 import foodCategoryModel from "../../models/foodCategoryModel";
 import plantsModel from "../../models/plantsModel";
 import responseCode from '../../helpers/response';
@@ -707,6 +707,26 @@ class AddPlants {
 
 		];
 	}
+
+	// public plantReplacementSuggestion() {
+	// 	return [
+	// 		// body("boilingPoint").optional().isNumeric().withMessage("Boling point should be numeric"),
+	// 		// body("freezingPoint").optional().isNumeric().withMessage("Frezzing point should be numeric"),
+	// 		body("propertValue").optional().isNumeric().withMessage("PH concentration should be numeric"),
+			
+	// 		param("functionalitiesId").isNumeric().withMessage("Functionality id Should be numeric").custom((value) => {
+	// 			return new Promise(function (resolve, reject) {
+	// 				plantsModel.functionalityIdIsExist(value, function (error, data) {
+	// 					if (!error) {
+	// 						reject(responseCode['PLANT0055'].msg);
+	// 					} else {
+	// 						resolve(false);
+	// 					}
+	// 				});
+	// 			});
+	// 		})
+	// 	];
+	// }
 }
 
 export default AddPlants;
