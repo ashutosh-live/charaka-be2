@@ -211,7 +211,8 @@ class UserModel {
 				password: userData.password,
 				status: userData.status,
 				created_at: userData.createdAt,
-				created_by: userData.createdBy
+				created_by: userData.createdBy,
+				//phone: userData.phone
 			});
 			if (data.id) {
 				await roleModel.userMapWithRole({ userId: data.id, roleId: parseInt(process.env.DEFAULT_ROLE_ID) }, function (err, code) {
@@ -220,8 +221,27 @@ class UserModel {
 						error = false;
 					}
 					return callback(error);
-				})
-				 sendSms(+917988630375, 'Hi testing');
+				});
+
+				// let otp = Math.floor(Math.random()*90000) + 10000;
+
+				// await sendSms(userData.phone.toString(), `Hi ${userData.firstName}, your one-time password to proceed on charakha
+				// is ${otp}. Do not share your OTP with anyone`, function (err, data) {
+				// 	if (err) return callback(true, 'AUTH0018', null);
+				// });
+
+				// let saveOtpToVerify = this.users.update({
+				// 	phone: userData.phone
+				// },
+				// 	{
+				// 		where: {
+				// 			id: data.id
+				// 		}
+				// 	}
+				// );
+
+				// if (saveOtpToVerify) return callback(false, '', null);
+				// return callback(true, '', null);
 
 			} else {
 				return callback(error);

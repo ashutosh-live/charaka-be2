@@ -6,7 +6,8 @@ interface Registration{
     password: string,
     status: number,
     createdBy: string| any,
-    createdAt: string
+    createdAt: string,
+    phone: string
 }
 
 interface CreateUser{

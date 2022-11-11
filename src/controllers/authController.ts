@@ -78,7 +78,7 @@ class AuthController {
                             createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
-                        userModel.registration(userData, function (error) {
+                        userModel.registration(userData, function (error, code, data) {
                             if (!error) {
                                 return apiResponse.successResponse(response, "AUTH0001");
                             }
