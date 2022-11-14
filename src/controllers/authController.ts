@@ -73,17 +73,19 @@ class AuthController {
                             email: request.body.email,
                             password: request.body.password,
                             phone: request.body.phone, 
+                            address : request.body.address ? request.body.address : null,
                             status: parseInt(process.env.DEFAULT_USER_STATUS_ID),
+                            countryCode: request.body.countryCode,
                             createdBy: request.headers.userId || 1,
                             createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         };
 
                         userModel.registration(userData, function (error, code, data) {
                             if (!error) {
-                                return apiResponse.successResponse(response, "AUTH0001");
+                                return apiResponse.successResponse(response, code);
                             }
 
-                            return apiResponse.unauthorizedResponse(response, "AUTH0002");
+                            return apiResponse.unauthorizedResponse(response, code);
                         })
 
 

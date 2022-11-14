@@ -26,7 +26,9 @@ class AuthValidation {
 			body("firstName").escape(),
 			body("lastName").escape(),
 			body("email").escape(),
-			body("password").escape()
+			body("password").escape(),
+			body("phone").escape().notEmpty().withMessage("Please enter phone number"),
+			body("countryCode").escape().notEmpty().withMessage("Please enter country code"),			
 		]
 	}
 

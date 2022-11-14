@@ -249,6 +249,10 @@ const responseCode = {
         code: 'USER0007',
         msg: 'Users already exist'
     },
+    'USER0008': {
+        code: 'USER0008',
+        msg: 'Error saving user data. Please try again later'
+    },
 
 
     // Plant error code

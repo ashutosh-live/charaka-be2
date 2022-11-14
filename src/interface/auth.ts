@@ -7,7 +7,9 @@ interface Registration{
     status: number,
     createdBy: string| any,
     createdAt: string,
-    phone: string
+    phone: string,
+    countryCode : string,
+    address: string
 }
 
 interface CreateUser{

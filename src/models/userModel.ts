@@ -16,6 +16,7 @@ class UserModel {
 	private usersProfiles;
 	private usersRoles;
 	private roles;
+	private otps;
 
 	constructor() {
 		this.users = db.define("users", {
@@ -175,6 +176,27 @@ class UserModel {
 				timestamps: false
 		});
 
+		this.otps = db.define(
+			"reset_password_request",
+			{
+			  id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true,
+			  },
+			  otp: DataTypes.STRING,
+			  expiration_time: DataTypes.DATE,
+			  user_id: {
+				  type: DataTypes.INTEGER,
+				  allowNull: false,
+			  },
+			},
+			{
+			  timestamps: false,
+			}
+		  );
+
 		this.users.hasOne(this.usersProfiles,{as:'usersProfiles',foreignKey: 'user_id'});
 
 		this.usersRoles.hasOne(this.roles, { as: 'roles', foreignKey: 'id' , sourceKey: 'role_id' });
@@ -204,47 +226,43 @@ class UserModel {
 		try {
 			let error = true;
 			userData.password = await bcrypt.hashSync(userData.password, 10);
-			const data = await this.users.create({
-				 first_name: userData.firstName,
+
+			let data = await this.users.create({
+				first_name: userData.firstName,
 				last_name: userData.lastName,
 				email: userData.email,
 				password: userData.password,
 				status: userData.status,
 				created_at: userData.createdAt,
 				created_by: userData.createdBy,
-				//phone: userData.phone
 			});
+
+			if (data.id) {
+				await this.usersProfiles.create({
+					user_id: data.id,
+					country_code: userData.countryCode,
+					phone: userData.phone,
+					address: userData.address,
+					created_by: userData.createdBy,
+					updated_by: userData.createdBy,
+					created_at: userData.createdAt,
+					updated_at: userData.createdAt
+				});
+			}
+
 			if (data.id) {
 				await roleModel.userMapWithRole({ userId: data.id, roleId: parseInt(process.env.DEFAULT_ROLE_ID) }, function (err, code) {
-
-					if (!err) {
-						error = false;
-					}
-					return callback(error);
+					if (err) return callback(true, 'USER0008', null);
 				});
 
-				// let otp = Math.floor(Math.random()*90000) + 10000;
-
-				// await sendSms(userData.phone.toString(), `Hi ${userData.firstName}, your one-time password to proceed on charakha
-				// is ${otp}. Do not share your OTP with anyone`, function (err, data) {
-				// 	if (err) return callback(true, 'AUTH0018', null);
-				// });
-
-				// let saveOtpToVerify = this.users.update({
-				// 	phone: userData.phone
-				// },
-				// 	{
-				// 		where: {
-				// 			id: data.id
-				// 		}
-				// 	}
-				// );
-
-				// if (saveOtpToVerify) return callback(false, '', null);
-				// return callback(true, '', null);
-
+				await this.sendOtpForUserRegisteration(userData, function (error, data) {
+					if (error) {
+						return callback(true, 'AUTH0018', null)
+					};
+				})
+				return callback(false, 'AUTH0001', null);
 			} else {
-				return callback(error);
+				return callback(error, 'USER0008', null);
 			}
 		} catch (error) {
 			return callback(true);
@@ -1217,6 +1235,55 @@ class UserModel {
 				return callback(false)
 			}
 			return callback(true)
+
+		} catch (error) {
+			return callback(error, null)
+		}
+	}
+
+	public async sendOtpForUserRegisteration(userData, callback): Promise<any> {
+		try {
+			
+			let otp = Math.floor(Math.random() * 900000) + 100000;
+			let phoneNumber = userData.countryCode.toString() + userData.phone.toString()
+			let msg =  `Hi ${userData.firstName}, your one-time password to proceed on charakha is ${otp}. Do not share your OTP with anyone`
+
+			if(!userData) return callback(true, null);
+
+			await this.otps.findOne({
+				where: {
+					user_id: userData.createdBy,
+				}
+			})
+			.then(async (data) => {
+				if (!data) {
+					return await this.otps.create({
+						otp: otp,
+						user_id: userData.createdBy,
+						expiration_time: moment(userData.createdAt).add(10, 'm').toDate()
+					})
+				} else {
+					return await this.otps.update({
+						otp: otp,
+						expiration_time: moment(userData.createdAt).add(10, 'm').toDate()
+
+					},
+						{
+							where: {
+								user_id: userData.createdBy,
+							}
+						}
+					)
+				}
+			})
+			.then((data) => {
+				sendSms(phoneNumber, msg, function (err, data) {
+					if (err) return callback(true, null);
+				})
+			})
+			.catch(error => { return callback(true, null) });
+
+			return callback(false, null);
 
 		} catch (error) {
 			return callback(error, null)

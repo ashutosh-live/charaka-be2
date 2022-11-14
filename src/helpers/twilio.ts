@@ -5,7 +5,7 @@ const authToken = process.env.TWILLIO_AUTH_TOKEN;
 
 const sendSms = async (phone, message, callback) => {
   const client = require('twilio')(accountSid, authToken);
-  client.messages
+  return await client.messages
     .create({
       body: message,
       from: process.env.TWILLIO_NUMBER,
@@ -14,7 +14,7 @@ const sendSms = async (phone, message, callback) => {
     .then(message => {
       return callback(false, message.sid)
     })
-    .catch(err => { return callback(true, null) });
+    .catch(err => { return callback(true, err) });
 }
 
 export default sendSms ;
