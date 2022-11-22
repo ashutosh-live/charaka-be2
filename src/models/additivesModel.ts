@@ -78,6 +78,14 @@ class Additives {
 			comments: {
 				type: DataTypes.STRING,
 			},
+            is_ultraprocessed: {
+                type: DataTypes.INTEGER,
+                defaultValue: 0
+            },
+            is_animal_based: {
+                type: DataTypes.INTEGER,
+                defaultValue: 0
+            },     			
 			status: {
 				type: DataTypes.INTEGER,
 				defaultValue: 0
