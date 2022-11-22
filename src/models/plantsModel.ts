@@ -3458,7 +3458,6 @@ class Plants {
 
 	public async searchPlantsReplacementSuggestions(additiveId: number, callback: Function): Promise<any> {
 		try {
-
 			let [plantData, metaData] = await db.query(
 				" Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf"
 				+ " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id"
