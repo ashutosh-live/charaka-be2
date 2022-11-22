@@ -427,6 +427,14 @@ class productModel {
         comments: {
           type: DataTypes.STRING,
         },
+        is_ultraprocessed: {
+          type: DataTypes.INTEGER,
+          defaultValue: 0
+        },
+        is_animal_based: {
+          type: DataTypes.INTEGER,
+          defaultValue: 0
+        },         
         status: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -1873,6 +1881,8 @@ class productModel {
                   "enumber",
                   "prior_research_ids",
                   "max_level",
+                  "is_ultraprocessed",
+                  "is_animal_based",
                   "remarks",
                   "comments",
                 ],
