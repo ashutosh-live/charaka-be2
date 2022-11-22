@@ -2001,13 +2001,14 @@ class PlantsController {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
+                console.log("*****www")
                 try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
+                        console.log("*****")
                         plantsModel.seachPlantsReplacement(parseInt(request.params.functionalitiesId), request.query, function (error: boolean, data: any) {
 
                             if (!error) {
