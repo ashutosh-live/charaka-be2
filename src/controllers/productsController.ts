@@ -7,7 +7,9 @@ import productModel from "../models/productModel";
 import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import productCategoryModel from '../models/productCategoryModel';
+import userModel from '../models/userModel';
 import s3 from "../helpers/S3";
+import * as mailer from "../helpers/mailer";
 
 class ProductsController {
     private productsValidation: productsValidation;
@@ -1944,6 +1946,143 @@ class ProductsController {
             }
         ]
     }
+
+     /**
+     * @swagger
+     * /products/add-ticket:
+     *   post:
+     *     tags:
+     *       - ProductsController
+     *     description: 
+     *      add Ticket 
+     *     consumes:
+     *       - multipart/form-data
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: formData
+     *         name: document
+     *         type: file
+     *         required: false
+     *       - in: formData
+     *         name: product_id
+     *         type: string
+     *         required: true
+     *         description: Product Id
+     *       - in: formData
+     *         name: title
+     *         type: string
+     *         required: true
+     *         description: title
+     *       - in: formData
+     *         name: description
+     *         type: string
+     *         required: true
+     *         description: Description
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description:  Ticket  submitted Successfully
+     * 
+     */
+
+      public addTicket(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addTicket(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let ticketData = {
+                            user_id: +request.headers.userId,
+                            user_product_id: +request.body.product_id,
+                            description: request.body.description,
+                            status : "raised",
+                            title : request.body.title,
+                            createdBy:+request.headers.userId,
+                            updatedBy:+request.headers.userId
+
+                        };
+
+                        productModel.addTicket(ticketData, function (error: boolean, ticketObj: any, code: string) {
+                            if (!error) {
+                                if(request.files.length){
+                                    let subFolderName = randomstring.generate({
+                                        length: 6,
+                                        charset: 'alphabetic'
+                                    });
+                                    s3.uploadFileToLocalAndSaveToS3('uploadProductTicketDocs', 'support/tickets/documents', subFolderName, request, response, ['file'], ticketObj.id, async function (err: any, docName: any) {
+                                        if (err) {
+                                            return apiResponse.ErrorResponse(response, "SUPPORT0004");
+                                        } else {
+                                            const files = [];
+                                            docName.forEach(function (name, index) {
+                                                files.push('support/tickets/documents' + name);
+                                            });
+                                            ticketObj["document_path"] = files[0];
+                                            productModel.saveTicketDocumentData(ticketObj.id, files[0], async function (error: boolean, filesData: any, fileCode: string) {
+                                                if (!error) {
+                                                    userModel.getUserDetail(+request.headers.userId, function (error, userDetail,code) {
+                                                        if (error) {
+                                                            return apiResponse.ErrorResponse(response, code);
+                                                        } else {
+                                                            //process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+                                                            mailer.send(process.env.EMAIL_ADDRESS, userDetail.email, 'ticket raised status', `Hello User, <br/> Your ticket has been subbmitted Successfully. 
+                                                            <br/> We will look into the issue and will back to you shortly`, (err, result) => {
+                                                                if (err) {
+                                                                    return apiResponse.validationErrorWithData(response, 'SUPPORT0006',err);
+                                                                } else{
+                                                                    return apiResponse.successResponseWithData(response, code, ticketObj);
+                                                                } 
+                                                            });
+                                                        }
+                                                    })
+                                                } else {
+                                                    return apiResponse.ErrorResponse(response, "SUPPORT0004");
+                                                }
+                                            })
+                                        }
+                                    });
+                                } else {
+                                    userModel.getUserDetail(+request.headers.userId, function (error, userDetail,code) {
+                                        if (error) {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        } else {
+                                            process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+                                            mailer.send(process.env.EMAIL_ADDRESS, userDetail.email, 'ticket raised status', `Hello User, <br/> Your ticket has been subbmitted Successfully. 
+                                            <br/> We will look into the issue and will back to you shortly`, (err, result) => {
+                                                if (err) {
+                                                    return apiResponse.validationErrorWithData(response, 'SUPPORT0006',err);
+                                                } else{
+                                                    return apiResponse.successResponseWithData(response, code, ticketObj);
+                                                } 
+                                            });
+                                        }
+                                    })
+                                }
+                            
+                            }else {
+                                return apiResponse.ErrorResponse(response, "SUPPORT0002");
+                            }
+                        });
+                    }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
 
 }

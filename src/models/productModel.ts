@@ -28,6 +28,7 @@ class productModel {
     private functionalities;
     private foodCategory;
     private comment;
+    private ticket;
 
     constructor() {
         this.product = db.define("user_product", {
@@ -1153,6 +1154,47 @@ class productModel {
             timestamps: false
         });
 
+        this.ticket = db.define("tickets", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            title: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            description: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            status: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            document_path: {
+                type: DataTypes.STRING,
+                allowNull: false
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false
+        });
 
         this.product.hasMany(this.productPhoto, { foreignKey: 'user_product_id', as: 'product_photos' });
         this.productPhoto.belongsTo(this.product, { foreignKey: 'id' });
@@ -1215,6 +1257,9 @@ class productModel {
 
         this.product.hasOne(this.comment, { foreignKey: 'user_product_id', as: 'product_comment' });
         this.comment.belongsTo(this.product, { foreignKey: 'id' });
+
+        this.product.hasMany(this.ticket, { foreignKey: 'user_product_id', as: 'ticket' });
+        this.ticket.belongsTo(this.product, { foreignKey: 'id' });
     }
 
     public async addProduct(product: any, callback: Function) {
@@ -2830,5 +2875,45 @@ class productModel {
             return callback(true, null, "GEN0004");
         }
     }
+
+    public async addTicket(ticket: any, callback: Function) {
+        try {
+            
+                const ticketObj = await this.ticket.create({
+                    user_product_id: ticket.user_product_id,
+                    user_id: ticket.user_id,
+                    title: ticket.title,
+                    description: ticket.description,
+                    document_path: '',
+                    status: ticket.status
+                });
+                return callback(false, ticketObj, "SUPPORT0001");
+        } catch (error) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
+    public async saveTicketDocumentData(ticketId: number, file: any, callback: Function) {
+        try {
+            let check = false;
+            const findTicket = await this.ticket.findOne({ where: { id: ticketId } });
+            if (!findTicket) {
+                check = !findTicket;
+                return callback(check, null, "SUPPORT0007");
+            } else {
+                const documentData = await this.ticket.update({
+                    document_path : file
+                }, {
+                    where: {
+                        id: ticketId
+                    }
+                });
+                return callback(false, documentData, "SUPPORT0003");
+            }
+        } catch (error) {
+            return callback(true, null, "GEN0004");
+        }
+    }
+
 }
 export default new productModel();
