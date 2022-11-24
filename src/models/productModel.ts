@@ -627,6 +627,9 @@ class productModel {
           allowNull: false,
           defaultValue: 1,
         },
+        geo_area: {
+          type: DataTypes.STRING,
+        },
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
@@ -2847,6 +2850,7 @@ class productModel {
                     attributes: [
                       ["id", "plant_id"],
                       ["name", "plant_name"],
+                      ["geo_area", "geo_area"],
                     ],
                     required: true,
                     include: [

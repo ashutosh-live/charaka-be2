@@ -707,6 +707,9 @@ class Plants {
 			least_gelation_concentration: {
 				type: DataTypes.INTEGER,
 			},
+			hlb: {
+				type: DataTypes.STRING,
+			},
 			created_at: {
 				type: DataTypes.DATE,
 				defaultValue: DataTypes.NOW
@@ -3798,6 +3801,7 @@ class Plants {
 						["shear_resistance", "shearResistance"],
 						["impact", "impact"],
 						["others", "others"],
+						["hlb", "hlb"],
 						"antioxidant_acitivity",
 						"emulsion_stability",
 						"emulsion_ability",
