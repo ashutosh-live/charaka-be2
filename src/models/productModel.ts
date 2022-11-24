@@ -1332,6 +1332,10 @@ class productModel {
       as: "additive",
       foreignKey: "additive_id",
     });
+    this.additives.hasMany(this.additivesSynonyms, {
+      foreignKey: "additive_id",
+      as: "additivesSynonyms",
+    });
     this.productAdditives.belongsTo(this.additives, {
       foreignKey: "additive_id",
     });
@@ -2191,7 +2195,7 @@ class productModel {
             model: this.additives,
             as: 'additives',
             attributes: [],
-            where: { product_category_id: findProduct.product_category_id},
+            where: { product_category_id: 3},
             required: true
           }],
           where: {
