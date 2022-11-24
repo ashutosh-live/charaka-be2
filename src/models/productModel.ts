@@ -2149,6 +2149,7 @@ class productModel {
             },
           ],
         },
+        attributes: ["id", "product_category_id"],
       });
       if (!findProduct) {
         error = !findProduct;
@@ -2178,6 +2179,7 @@ class productModel {
           await this.findBulkProductAdditivesUsingArray(productId, ingredients);
         const SearchedAdditives = await this.additives.findAll({
           where: {
+            product_category_id: findProduct.product_category_id,
             name: {
               [Op.in]: ingredients,
             },
