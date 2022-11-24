@@ -2187,15 +2187,8 @@ class productModel {
           attributes: ["id", "name"],
         });
         const SearchedSynonyms = await this.additivesSynonyms.findAll({
-          include:[{
-            model: this.additives,
-            as: 'additives',
-            attributes: [],
-            required: true
-          }],
           where: {
             name: {
-              '$additives.product_category_id$': findProduct.product_category_id,
               [Op.in]: ingredients,
             },
           },
