@@ -2195,7 +2195,7 @@ class productModel {
           }],
           where: {
             name: {
-              '$additives.product_category_id$': findProduct.product_category_id,,
+              '$additives.product_category_id$': findProduct.product_category_id,
               [Op.in]: ingredients,
             },
           },
