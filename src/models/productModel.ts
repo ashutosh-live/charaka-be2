@@ -2196,7 +2196,7 @@ class productModel {
             as: 'additives',
             attributes: [],
             where: { product_category_id: 3},
-            required: true
+            required: false
           }],
           where: {
             name: {
