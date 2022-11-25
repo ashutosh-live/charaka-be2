@@ -36,7 +36,6 @@ class productModel {
   private productReplacementGroupLogs;
   private productReplacementGroupLogsFiles;
   private productReplacementGroupLogsTags;
-  private productAdditiveReplacementGroupLogs;
 
   constructor() {
     this.product = db.define(
@@ -1274,7 +1273,7 @@ class productModel {
     );
 
     this.replacementGroupDetails = db.define(
-      "additives_plant_replacements_groups_details",
+      "user_product_replacements_groups_details",
       {
         id: {
           type: DataTypes.INTEGER,
@@ -1301,7 +1300,7 @@ class productModel {
     );
 
     this.additiveReplacementGroup = db.define(
-      "additives_plant_replacements_groups",
+      "user_product_replacements_groups",
       {
         group_id: {
           type: DataTypes.INTEGER,
@@ -1427,43 +1426,6 @@ class productModel {
       },
       {
         timestamps: false,
-      }
-    );
-
-    this.productAdditiveReplacementGroupLogs = db.define(
-      "user_product_additive_replacements_group",
-      {
-        id: {
-          type: DataTypes.INTEGER,
-          allowNull: false,
-          autoIncrement: true,
-          primaryKey: true,
-        },
-        user_product_id: {
-          type: DataTypes.INTEGER,
-          allowNull: false,
-        },
-        additives_plant_replacement_group_id: {
-          type: DataTypes.INTEGER,
-          allowNull: false,
-        },
-        status: {
-          type: DataTypes.INTEGER,
-          allowNull: false,
-          defaultValue: 1,
-        },
-        created_at: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
-        updated_at: {
-          type: DataTypes.DATE,
-        },
-      },
-      {
-        timestamps: false,
-        freezeTableName: true
       }
     );
 
@@ -4343,7 +4305,7 @@ class productModel {
     try {
 
       let [replacementGroupList, metaData] = await db.query(
-        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from additives_plant_replacements_groups as rg join  additives_plant_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
+        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from user_product_replacements_groups as rg join user_product_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
         productId + " order by rg.group_id ASC "
       );
 
@@ -4396,9 +4358,8 @@ class productModel {
         where: {
           group_id: replacementLogData.productReplacementGroupId,
           product_id: replacementLogData.productId,
-          //status: replacementLogData.status,
         },
-      }).catch(err => console.log(err))
+      }).catch(err => console.log(err));
 
       const findProductReplacementLog =
         await this.productReplacementGroupLogs.findOne({
@@ -4428,10 +4389,10 @@ class productModel {
         error,
         productReplacementLogObj,
         !findProductAdditivesReplacement
-          ? "PRODUCT0037"
+          ? "PRODUCT0062"
           : findProductReplacementLog
           ? "PRODUCT0006"
-          : "PRODUCT0036"
+          : "PRODUCT0061"
       );
     } catch (error) {
       return callback(true, null, "GEN0004");
@@ -4545,6 +4506,15 @@ class productModel {
       } else {
 
         getProductReplacementData = await this.productReplacementGroupLogs.findOne({
+          attributes: [
+            "id",
+            ["user_product_id", "userProductId"],
+            ["user_product_additive_replacement_group_id", "userProductReplacementGroupId"],
+            "comment",
+            "status",
+            ["created_at", "createdAt"],
+            ["updated_at", "updatedAt"],
+          ], 
           where: {
             [Op.and]: [
               {
@@ -4582,7 +4552,7 @@ class productModel {
         !getProductReplacementData
           ? "PRODUCT0035"
           : !findProductAdditivesReplacement
-          ? "PRODUCT0037"
+          ? "PRODUCT0053"
           : "PRODUCT0057"
       );
     } catch (error) {
@@ -4657,8 +4627,8 @@ class productModel {
         !findProductReplacementLog
           ? "PRODUCT0035"
           : !findPlantAdditivesReplacementGroup
-          ? "PRODUCT0037"
-          : "PRODUCT0040"
+          ? "PRODUCT0059"
+          : "PRODUCT0058"
       );
     } catch (error) {
       return callback(true, null, "GEN0004");
@@ -4767,7 +4737,7 @@ class productModel {
             }
           );
         } else {
-          return callback(false, null, "PRODUCT0040");
+          return callback(false, null, "PRODUCT0058");
         }
       }
     } catch (error) {
@@ -4778,7 +4748,7 @@ class productModel {
   public async updateFilesDataForProductReplacementGroup(files: Array<any>, callback?: Function): Promise<any> {
     try {
       await this.productReplacementGroupLogsFiles.bulkCreate(files);
-      return callback && callback(false, null, "PRODUCT0040");
+      return callback && callback(false, null, "PRODUCT0058");
     } catch (error) {
       return callback && callback(true, null, "GEN0004");
     }
@@ -4802,7 +4772,7 @@ class productModel {
           },
         }
       );
-      return callback && callback(false, null, "PRODUCT0040");
+      return callback && callback(false, null, "PRODUCT0058");
     } catch (error) {
       return callback && callback(true, null, "GEN0004");
     }
@@ -4865,7 +4835,7 @@ class productModel {
         status: 1,
       }));
       await this.productReplacementGroupLogsTags.bulkCreate(TagsDataObj);
-      return callback(false, null, "PRODUCT0040");
+      return callback(false, null, "PRODUCT0058");
     } catch (error) {
       return callback(true, null, "GEN0004");
     }
