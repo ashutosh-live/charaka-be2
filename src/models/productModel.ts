@@ -1273,7 +1273,7 @@ class productModel {
     );
 
     this.replacementGroupDetails = db.define(
-      "additives_plant_replacements_groups_details",
+      "user_product_replacements_groups_details",
       {
         id: {
           type: DataTypes.INTEGER,
@@ -1300,7 +1300,7 @@ class productModel {
     );
 
     this.additiveReplacementGroup = db.define(
-      "additives_plant_replacements_groups",
+      "user_product_replacements_groups",
       {
         group_id: {
           type: DataTypes.INTEGER,
@@ -4305,7 +4305,7 @@ class productModel {
     try {
 
       let [replacementGroupList, metaData] = await db.query(
-        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from additives_plant_replacements_groups as rg join  additives_plant_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
+        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from user_product_replacements_groups as rg join user_product_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
         productId + " order by rg.group_id ASC "
       );
 
