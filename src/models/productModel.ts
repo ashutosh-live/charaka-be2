@@ -1332,10 +1332,9 @@ class productModel {
       as: "additive",
       foreignKey: "additive_id",
     });
-    this.additives.hasMany(this.additivesSynonyms, {
-      foreignKey: "additive_id",
-      as: "additivesSynonyms",
-    });
+
+    this.additives.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'additive_id' });
+		this.additivesSynonyms.belongsTo(this.additives, { as: 'additives', foreignKey: 'id' });
     this.productAdditives.belongsTo(this.additives, {
       foreignKey: "additive_id",
     });
@@ -2190,13 +2189,14 @@ class productModel {
           },
           attributes: ["id", "name"],
         });
+        // console.log(SearchedProductAdditives);
         const SearchedSynonyms = await this.additivesSynonyms.findAll({
-          include:[{
+          include: [{
             model: this.additives,
             as: 'additives',
             attributes: [],
-            where: { product_category_id: 3},
-            required: false
+            where: { product_category_id: findProduct.product_category_id },
+            required: true
           }],
           where: {
             name: {
@@ -2205,7 +2205,6 @@ class productModel {
           },
           attributes: ["id", "name", "additive_id"],
         });
-
         let CheckNotSearchedAdditives: string[] = ingredients.filter(
           (req: string) =>
             !SearchedProductAdditives.some(
@@ -2298,6 +2297,7 @@ class productModel {
         }
       }
     } catch (error) {
+      console.log(error)
       return callback(true, null, "GEN0004");
     }
   }
