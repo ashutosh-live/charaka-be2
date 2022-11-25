@@ -87,9 +87,9 @@ class AddProduct {
     public addLogForSingleReplacementGroupValidation() {
         return [
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric."),
-            check('productAdditiveReplacementGroupId').isNumeric().trim().withMessage("Product Additive Replacement Group  Id Should be numeric."),
+            check('productReplacementGroupId').isNumeric().trim().withMessage("Product replacement group Id should be numeric."),
             body("comment").notEmpty().isString().withMessage("Comment must be a non empty string"),
-            body("tags.*").optional().isArray().isString().withMessage("tags must be an array of strings.")
+            body("tags.*").optional().isArray().isString().withMessage("Tags must be an array of strings.")
         ]
     }
 

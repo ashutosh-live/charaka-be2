@@ -4349,48 +4349,48 @@ class productModel {
     }
   }
 
-  public async AddProductReplacementGroupLog(replacementLogData: any, callback: Function): Promise<any> {
+  public async AddProductReplacementGroupLog(replacementGroupLogData: any, callback: Function): Promise<any> {
     try {
       let error = false;
-      let productReplacementLogObj: any = {};
+      let productReplacementGroupLogObj: any = {};
       
-      const findProductAdditivesReplacement = await this.additiveReplacementGroup.findOne({
+      const productReplacementGroup = await this.additiveReplacementGroup.findOne({
         where: {
-          group_id: replacementLogData.productReplacementGroupId,
-          product_id: replacementLogData.productId,
+          group_id: replacementGroupLogData.productReplacementGroupId,
+          product_id: replacementGroupLogData.productId,
         },
       }).catch(err => console.log(err));
 
-      const findProductReplacementLog =
+      const productReplacementGroupLog =
         await this.productReplacementGroupLogs.findOne({
           where: {
             [Op.and]: [
               {
-                user_product_id: replacementLogData.productId,
-                user_product_additive_replacement_group_id: replacementLogData.productReplacementGroupId,
-                status: replacementLogData.status,
+                user_product_id: replacementGroupLogData.productId,
+                user_product_additive_replacement_group_id: replacementGroupLogData.productReplacementGroupId,
+                status: replacementGroupLogData.status,
               },
             ],
           },
         });
-      if (!findProductAdditivesReplacement) {
-        error = !findProductAdditivesReplacement;
-      } else if (findProductReplacementLog) {
+      if (!productReplacementGroup) {
+        error = !productReplacementGroup;
+      } else if (productReplacementGroupLog) {
         error = true;
       } else {
-        productReplacementLogObj = await this.productReplacementGroupLogs.create({
-          user_product_id: replacementLogData.productId,
-          user_product_additive_replacement_group_id: replacementLogData.productReplacementGroupId,
-          comment: replacementLogData.comment,
-          status: replacementLogData.status,
+        productReplacementGroupLogObj = await this.productReplacementGroupLogs.create({
+          user_product_id: replacementGroupLogData.productId,
+          user_product_additive_replacement_group_id: replacementGroupLogData.productReplacementGroupId,
+          comment: replacementGroupLogData.comment,
+          status: replacementGroupLogData.status,
         });
       }
       return callback(
         error,
-        productReplacementLogObj,
-        !findProductAdditivesReplacement
+        productReplacementGroupLogObj,
+        !productReplacementGroup
           ? "PRODUCT0062"
-          : findProductReplacementLog
+          : productReplacementGroupLog
           ? "PRODUCT0006"
           : "PRODUCT0061"
       );
@@ -4399,11 +4399,11 @@ class productModel {
     }
   }
 
-  public async saveDataForReplacementGroupFilesAndTags(replacementLogId: number, files: Array<any>, tags: string[], callback: Function): Promise<any> {
+  public async saveDataForReplacementGroupFilesAndTags(replacementGroupLogId: number, files: Array<any>, tags: string[], callback: Function): Promise<any> {
     try {
       if (files.length > 0 && tags.length > 0) {
         await this.saveFilesDataForProductReplacementGroup(files);
-        await this.saveTagsForProductReplacementGroup(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+        await this.saveTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
@@ -4423,8 +4423,8 @@ class productModel {
               }
             }
           );
-        } else if (replacementLogId && tags.length > 0) {
-          await this.saveTagsForProductReplacementGroup(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+        } else if (replacementGroupLogId && tags.length > 0) {
+          await this.saveTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
               if (error) {
                 return callback(true, null, "GEN0004");
               } else {
@@ -4488,7 +4488,7 @@ class productModel {
       let error = false;
       let getProductReplacementGroupData: any;
 
-      const findProductAdditivesReplacementGroup =
+      const productReplacementGroup =
         await this.additiveReplacementGroup.findOne({
           where: {
             [Op.and]: [
@@ -4500,8 +4500,8 @@ class productModel {
           },
         }).catch(err=> console.log(err))
 
-     if (!findProductAdditivesReplacementGroup) {
-        error = !findProductAdditivesReplacementGroup;
+     if (!productReplacementGroup) {
+        error = !productReplacementGroup;
       } else {
 
         getProductReplacementGroupData = await this.productReplacementGroupLogs.findOne({
@@ -4549,7 +4549,7 @@ class productModel {
         getProductReplacementGroupData,
         !getProductReplacementGroupData
           ? "PRODUCT0035"
-          : !findProductAdditivesReplacementGroup
+          : !productReplacementGroup
           ? "PRODUCT0053"
           : "PRODUCT0057"
       );
@@ -4751,7 +4751,7 @@ class productModel {
     }
   }
 
-  public async deleteProductReplacementGroupFilesOnUpdate(replacementLogId: number, fileIds: number[], callback?: Function): Promise<any> {
+  public async deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId: number, fileIds: number[], callback?: Function): Promise<any> {
     try {
       await this.productReplacementGroupLogsFiles.update(
         { status: 0 },
@@ -4762,7 +4762,7 @@ class productModel {
                 id: {
                   [Op.in]: fileIds,
                 },
-                user_product_replacement_group_log_id: replacementLogId,
+                user_product_replacement_group_log_id: replacementGroupLogId,
                 status: 1,
               },
             ],
