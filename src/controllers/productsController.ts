@@ -2315,6 +2315,88 @@ class ProductsController {
     }
 
 
+    public updateSingleProductReplacementGroupLog(): any {
+        return [
+            authenticateJWT,
+           // this.productsValidation.addLogForSingleReplacementValidation(),
+            async (request: Request, response: Response) => {
+                try {
+
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            let ReplacementDataForLogs = {
+                                productId: product.id,
+                                productAdditiveReplacementId: parseInt(request.params.productReplacementGroupId),
+                                id: parseInt(request.params.productReplacementLogId),
+                                comment: request.body.comment,
+                            }
+
+                            let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+                            let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
+                            // Limit number of files
+                            const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                            if (request.files.length > maxFileLimit) {
+                                return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                            } else {
+                                productModel.updateProductReplacementGroupLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+                                    if (error) {
+                                        return apiResponse.ErrorResponse(response, code);
+                                    } else {
+                                        if (request.files.length > 0) {
+                                            let subFolderName = randomstring.generate({
+                                                length: 6,
+                                                charset: 'alphabetic'
+                                            });
+                                            s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementLogDocs', 'productReplacementLog/files', subFolderName, request, response, ['files'], ReplacementDataForLogs.id, async function (err: any, docName: any) {
+                                                if (err) {
+                                                    return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                                } else {
+                                                    let files = [];
+                                                    docName.forEach(function (name, index) {
+                                                        files.push({
+                                                            "user_product_replacement_group_log_id": ReplacementDataForLogs.id,
+                                                            "file": name,
+                                                            "status": 1
+                                                        });
+                                                    });
+                                                    productModel.updateDataForReplacementGroupFilesAndTags(ReplacementDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                        if (error) {
+                                                            return apiResponse.ErrorResponse(response, code);
+                                                        } else {
+                                                            return apiResponse.successResponseWithData(response, code, { id: ReplacementDataForLogs.id });
+                                                        }
+                                                    });
+                                                }
+                                            });
+                                        } else {
+                                            productModel.updateDataForReplacementGroupFilesAndTags(ReplacementDataForLogs.id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                if (error) {
+                                                    return apiResponse.ErrorResponse(response, code);
+                                                } else {
+                                                    return apiResponse.successResponseWithData(response, code, { id: ReplacementDataForLogs.id });
+                                                }
+                                            });
+                                        }
+                                    }
+                                })
+                            }
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
 }
 
 
