@@ -4450,13 +4450,13 @@ class productModel {
     }
   }
 
-  public async saveTagsForProductReplacementGroup(replacementLogId: number, tags: string[], callback: Function): Promise<any> {
+  public async saveTagsForProductReplacementGroup(replacementGroupLogId: number, tags: string[], callback: Function): Promise<any> {
     try {
       const findLogTag = await this.productReplacementGroupLogsTags.findAll({
         where: {
           [Op.and]: [
             {
-              user_product_replacement_group_log_id: replacementLogId,
+              user_product_replacement_group_log_id: replacementGroupLogId,
               tag: {
                 [Op.in]: tags,
               },
@@ -4472,7 +4472,7 @@ class productModel {
           )
       );
       const TagsDataObj = filterNewTags.map((tagName: string) => ({
-        user_product_replacement_group_log_id: replacementLogId,
+        user_product_replacement_group_log_id: replacementGroupLogId,
         tag: tagName,
         status: 1,
       }));
@@ -4632,12 +4632,12 @@ class productModel {
     }
   }
 
-  public async updateDataForReplacementGroupFilesAndTags(replacementLogId: number, files: Array<any>, tags: string[], fileIds: number[],callback: Function): Promise<any> {
+  public async updateDataForReplacementGroupFilesAndTags(replacementGroupLogId: number, files: Array<any>, tags: string[], fileIds: number[],callback: Function): Promise<any> {
     try {
       if (files.length > 0 && tags.length > 0 && fileIds.length > 0) {
         await this.updateFilesDataForProductReplacementGroup(files);
-        await this.deleteProductReplacementGroupFilesOnUpdate(replacementLogId, fileIds);
-        await this.updateTagsForProductReplacementGroup(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+        await this.deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId, fileIds);
+        await this.updateTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
@@ -4648,8 +4648,8 @@ class productModel {
       } else {
         if (files.length > 0 && tags.length === 0 && fileIds.length > 0) {
           await this.updateFilesDataForProductReplacementGroup(files);
-          await this.deleteProductReplacementGroupFilesOnUpdate(replacementLogId, fileIds);
-          await this.updateTagsForProductReplacementGroup(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+          await this.deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId, fileIds);
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
               if (error) {
                 return callback(true, null, "GEN0004");
               } else {
@@ -4659,7 +4659,7 @@ class productModel {
           );
         } else if (files.length > 0 && tags.length === 0) {
           await this.updateFilesDataForProductReplacementGroup(files);
-          await this.updateTagsForProductReplacementGroup(replacementLogId,tags, function (error: boolean, data: any, code: string) {
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId,tags, function (error: boolean, data: any, code: string) {
               if (error) {
                 return callback(true, null, "GEN0004");
               } else {
@@ -4668,7 +4668,7 @@ class productModel {
             }
           );
         } else if (files.length > 0 && fileIds.length > 0) {
-          await this.deleteProductReplacementGroupFilesOnUpdate(replacementLogId,fileIds);
+          await this.deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId,fileIds);
           await this.updateFilesDataForProductReplacementGroup(files, function (error: boolean, data: any, code: string) {
               if (error) {
                 return callback(true, null, "GEN0004");
@@ -4677,9 +4677,9 @@ class productModel {
               }
             }
           );
-        } else if (replacementLogId && tags.length > 0 && fileIds.length > 0) {
-          await this.deleteProductReplacementGroupFilesOnUpdate(replacementLogId,fileIds);
-          await this.updateTagsForProductReplacementGroup(replacementLogId,tags, function (error: boolean, data: any, code: string) {
+        } else if (replacementGroupLogId && tags.length > 0 && fileIds.length > 0) {
+          await this.deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId,fileIds);
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId,tags, function (error: boolean, data: any, code: string) {
               if (error) {
                 return callback(true, null, "GEN0004");
               } else {
@@ -4689,7 +4689,7 @@ class productModel {
           );
         } else if (files.length > 0 && tags.length > 0) {
           await this.updateFilesDataForProductReplacementGroup(files);
-          await this.updateTagsForProductReplacementGroup(replacementLogId, tags,function (error: boolean, data: any, code: string) {
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId, tags,function (error: boolean, data: any, code: string) {
               if (error) {
                 return callback(true, null, "GEN0004");
               } else {
@@ -4706,8 +4706,8 @@ class productModel {
               }
             }
           );
-        } else if (replacementLogId && tags.length > 0) {
-          await this.updateTagsForProductReplacementGroup(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+        } else if (replacementGroupLogId && tags.length > 0) {
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
               if (error) {
                 return callback(true, null, "GEN0004");
               } else {
@@ -4715,8 +4715,8 @@ class productModel {
               }
             }
           );
-        } else if (replacementLogId && tags.length === 0) {
-          await this.updateTagsForProductReplacementGroup(replacementLogId, tags, function (error: boolean, data: any, code: string) {
+        } else if (replacementGroupLogId && tags.length === 0) {
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
               if (error) {
                 return callback(true, null, "GEN0004");
               } else {
@@ -4725,7 +4725,7 @@ class productModel {
             }
           );
         } else if (fileIds.length > 0) {
-          await this.deleteProductReplacementGroupFilesOnUpdate(replacementLogId, fileIds, function (error: boolean, data: any, code: string) {
+          await this.deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId, fileIds, function (error: boolean, data: any, code: string) {
               if (error) {
                 return callback(true, null, "GEN0004");
               } else {
@@ -4774,7 +4774,7 @@ class productModel {
       return callback && callback(true, null, "GEN0004");
     }
   }
-  public async updateTagsForProductReplacementGroup(replacementLogId: number, tags: string[], callback: Function ): Promise<any> {
+  public async updateTagsForProductReplacementGroup(replacementGroupLogId: number, tags: string[], callback: Function ): Promise<any> {
     try {
       await this.productReplacementGroupLogsTags.update(
         { status: 0 },
@@ -4785,7 +4785,7 @@ class productModel {
                 tag: {
                   [Op.notIn]: tags,
                 },
-                user_product_replacement_group_log_id: replacementLogId,
+                user_product_replacement_group_log_id: replacementGroupLogId,
                 status: 1,
               },
             ],
@@ -4801,7 +4801,7 @@ class productModel {
                 tag: {
                   [Op.in]: tags,
                 },
-                user_product_replacement_group_log_id: replacementLogId,
+                user_product_replacement_group_log_id: replacementGroupLogId,
               },
             ],
           },
@@ -4811,7 +4811,7 @@ class productModel {
         where: {
           [Op.and]: [
             {
-              user_product_replacement_group_log_id: replacementLogId,
+              user_product_replacement_group_log_id: replacementGroupLogId,
               tag: {
                 [Op.in]: tags,
               },
@@ -4827,7 +4827,7 @@ class productModel {
           )
       );
       const TagsDataObj = filterNewTags.map((tagName: string) => ({
-        user_product_replacement_group_log_id: replacementLogId,
+        user_product_replacement_group_log_id: replacementGroupLogId,
         tag: tagName,
         status: 1,
       }));
