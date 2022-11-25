@@ -1041,6 +1041,11 @@ const responseCode = {
         msg: `Please select a image to upload.`
     },
      
+    //support response codes
+    'SUPPORT0001': {
+        code: 'SUPPORT0001',
+        msg: `Tickets list displayed successfully`
+    },
      
     
 }
