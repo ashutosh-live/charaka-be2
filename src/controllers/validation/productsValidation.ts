@@ -84,6 +84,15 @@ class AddProduct {
             body("tags.*").optional().isArray().isString().withMessage("tags must be an array of strings.")
         ]
     }
+    public addLogForSingleReplacementGroupValidation() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric."),
+            check('productAdditiveReplacementGroupId').isNumeric().trim().withMessage("Product Additive Replacement Group  Id Should be numeric."),
+            body("comment").notEmpty().isString().withMessage("Comment must be a non empty string"),
+            body("tags.*").optional().isArray().isString().withMessage("tags must be an array of strings.")
+        ]
+    }
+
 
     public saveComment() {
         return [
