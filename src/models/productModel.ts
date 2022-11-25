@@ -36,7 +36,6 @@ class productModel {
   private productReplacementGroupLogs;
   private productReplacementGroupLogsFiles;
   private productReplacementGroupLogsTags;
-  private productAdditiveReplacementGroupLogs;
 
   constructor() {
     this.product = db.define(
@@ -1427,43 +1426,6 @@ class productModel {
       },
       {
         timestamps: false,
-      }
-    );
-
-    this.productAdditiveReplacementGroupLogs = db.define(
-      "user_product_additive_replacements_group",
-      {
-        id: {
-          type: DataTypes.INTEGER,
-          allowNull: false,
-          autoIncrement: true,
-          primaryKey: true,
-        },
-        user_product_id: {
-          type: DataTypes.INTEGER,
-          allowNull: false,
-        },
-        additives_plant_replacement_group_id: {
-          type: DataTypes.INTEGER,
-          allowNull: false,
-        },
-        status: {
-          type: DataTypes.INTEGER,
-          allowNull: false,
-          defaultValue: 1,
-        },
-        created_at: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
-        updated_at: {
-          type: DataTypes.DATE,
-        },
-      },
-      {
-        timestamps: false,
-        freezeTableName: true
       }
     );
 
