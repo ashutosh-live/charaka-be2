@@ -4527,32 +4527,30 @@ class productModel {
       let error = false;
       let getProductReplacementData: any;
 
-      console.log(productId , productAdditiveReplacementId, productReplacementLogId );
       const findProductAdditivesReplacement =
-        await this.productAdditiveReplacementGroupLogs.findOne({
+        await this.additiveReplacementGroup.findOne({
           where: {
             [Op.and]: [
               {
-                id: productAdditiveReplacementId,
-                user_product_id: productId,
-                status: 1,
+                group_id: productAdditiveReplacementId,
+                product_id: productId,
+                //status: 1,
               },
             ],
           },
-        });
+        }).catch(err=> console.log(err))
 
-        console.log(findProductAdditivesReplacement,'1111');
         if (!findProductAdditivesReplacement) {
         error = !findProductAdditivesReplacement;
       } else {
-        console.log('1111');
+
         getProductReplacementData = await this.productReplacementGroupLogs.findOne({
           where: {
             [Op.and]: [
               {
                 id: productReplacementLogId,
                 user_product_id: productId,
-                user_product_additive_replacement_id:
+                user_product_additive_replacement_group_id:
                   productAdditiveReplacementId,
                 status: 1,
               },
@@ -4574,7 +4572,6 @@ class productModel {
           ],
         }).catch(err=> console.log(err))
 
-        console.log(getProductReplacementData,'getProductReplacementData');
         if (!getProductReplacementData) {
           error = !getProductReplacementData;
         }
