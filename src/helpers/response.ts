@@ -934,6 +934,10 @@ const responseCode = {
         code: 'PRODUCT0056',
         msg: 'No product replacement found.'
     },
+    'PRODUCT0057': {
+        code: 'PRODUCT0057',
+        msg: 'Replacement group log detail fetced successfully.'
+    },
 
 
 

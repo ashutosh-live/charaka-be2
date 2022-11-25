@@ -2352,7 +2352,7 @@ class ProductsController {
                                                 length: 6,
                                                 charset: 'alphabetic'
                                             });
-                                            s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementLogDocs', 'productReplacementLog/files', subFolderName, request, response, ['files'], ReplacementDataForLogs.id, async function (err: any, docName: any) {
+                                            s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementGroupLogDocs', 'productReplacementGroupLog/files', subFolderName, request, response, ['files'], ReplacementDataForLogs.id, async function (err: any, docName: any) {
                                                 if (err) {
                                                     return apiResponse.ErrorResponse(response, "PRODUCT0010");
                                                 } else {

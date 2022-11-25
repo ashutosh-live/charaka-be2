@@ -4583,7 +4583,7 @@ class productModel {
           ? "PRODUCT0035"
           : !findProductAdditivesReplacement
           ? "PRODUCT0037"
-          : "PRODUCT0039"
+          : "PRODUCT0057"
       );
     } catch (error) {
       return callback(true, null, "GEN0004");
