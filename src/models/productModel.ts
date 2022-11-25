@@ -4483,29 +4483,28 @@ class productModel {
     }
   }
 
-  public async getProductReplacementGroupLogDetail(productId: number, productAdditiveReplacementId: number, productReplacementLogId: number, callback: Function): Promise<any> {
+  public async getProductReplacementGroupLogDetail(productId: number, productAdditiveReplacementGroupId: number, callback: Function): Promise<any> {
     try {
       let error = false;
-      let getProductReplacementData: any;
+      let getProductReplacementGroupData: any;
 
-      const findProductAdditivesReplacement =
+      const findProductAdditivesReplacementGroup =
         await this.additiveReplacementGroup.findOne({
           where: {
             [Op.and]: [
               {
-                group_id: productAdditiveReplacementId,
+                group_id: productAdditiveReplacementGroupId,
                 product_id: productId,
-                //status: 1,
               },
             ],
           },
         }).catch(err=> console.log(err))
 
-        if (!findProductAdditivesReplacement) {
-        error = !findProductAdditivesReplacement;
+     if (!findProductAdditivesReplacementGroup) {
+        error = !findProductAdditivesReplacementGroup;
       } else {
 
-        getProductReplacementData = await this.productReplacementGroupLogs.findOne({
+        getProductReplacementGroupData = await this.productReplacementGroupLogs.findOne({
           attributes: [
             "id",
             ["user_product_id", "userProductId"],
@@ -4518,10 +4517,9 @@ class productModel {
           where: {
             [Op.and]: [
               {
-                id: productReplacementLogId,
                 user_product_id: productId,
                 user_product_additive_replacement_group_id:
-                  productAdditiveReplacementId,
+                productAdditiveReplacementGroupId,
                 status: 1,
               },
             ],
@@ -4542,16 +4540,16 @@ class productModel {
           ],
         }).catch(err=> console.log(err))
 
-        if (!getProductReplacementData) {
-          error = !getProductReplacementData;
+        if (!getProductReplacementGroupData) {
+          error = !getProductReplacementGroupData;
         }
       }
       return callback(
         error,
-        getProductReplacementData,
-        !getProductReplacementData
+        getProductReplacementGroupData,
+        !getProductReplacementGroupData
           ? "PRODUCT0035"
-          : !findProductAdditivesReplacement
+          : !findProductAdditivesReplacementGroup
           ? "PRODUCT0053"
           : "PRODUCT0057"
       );
@@ -4561,20 +4559,20 @@ class productModel {
   }
 
 
-  public async updateProductReplacementGroupLog(replacementLogData: any, callback: Function): Promise<any> {
+  public async updateProductReplacementGroupLog(replacementGroupLogData: any, callback: Function): Promise<any> {
     try {
       let error = false;
-      let updateProductReplacementLogObj: any = {};
+      let updateProductReplacementGroupLogObj: any = {};
 
-      const findProductReplacementLog =
+      const findProductReplacementGroupLog =
         await this.productReplacementGroupLogs.findOne({
           where: {
             [Op.and]: [
               {
-                id: replacementLogData.id,
-                user_product_id: replacementLogData.productId,
+                id: replacementGroupLogData.id,
+                user_product_id: replacementGroupLogData.productId,
                 user_product_additive_replacement_group_id:
-                  replacementLogData.productAdditiveReplacementId,
+                replacementGroupLogData.productAdditiveReplacementId,
                 status: 1,
               },
             ],
@@ -4586,34 +4584,33 @@ class productModel {
           where: {
             [Op.and]: [
               {
-                group_id: replacementLogData.productAdditiveReplacementId,
-                product_id: replacementLogData.productId,
-               // status: 1,
+                group_id: replacementGroupLogData.productAdditiveReplacementId,
+                product_id: replacementGroupLogData.productId,
               },
             ],
           },
         }).catch(err => console.log(err))
-      if (!findProductReplacementLog) {
-        error = !findProductReplacementLog;
+      if (!findProductReplacementGroupLog) {
+        error = !findProductReplacementGroupLog;
       } else if (!findPlantAdditivesReplacementGroup) {
         error = !findPlantAdditivesReplacementGroup;
       } else {
-        let productreplacementLogDataObj: { [k: string]: any } = {};
+        let productreplacementGroupLogDataObj: { [k: string]: any } = {};
 
-        if (replacementLogData.comment) {
-          productreplacementLogDataObj.comment = replacementLogData.comment;
+        if (replacementGroupLogData.comment) {
+          productreplacementGroupLogDataObj.comment = replacementGroupLogData.comment;
         }
-        updateProductReplacementLogObj =
+        updateProductReplacementGroupLogObj =
           await this.productReplacementGroupLogs.update(
-            productreplacementLogDataObj,
+            productreplacementGroupLogDataObj,
             {
               where: {
                 [Op.and]: [
                   {
-                    id: replacementLogData.id,
-                    user_product_id: replacementLogData.productId,
+                    id: replacementGroupLogData.id,
+                    user_product_id: replacementGroupLogData.productId,
                     user_product_additive_replacement_group_id:
-                      replacementLogData.productAdditiveReplacementId,
+                    replacementGroupLogData.productAdditiveReplacementId,
                     status: 1,
                   },
                 ],
@@ -4623,8 +4620,8 @@ class productModel {
       }
       return callback(
         error,
-        updateProductReplacementLogObj,
-        !findProductReplacementLog
+        updateProductReplacementGroupLogObj,
+        !findProductReplacementGroupLog
           ? "PRODUCT0035"
           : !findPlantAdditivesReplacementGroup
           ? "PRODUCT0059"

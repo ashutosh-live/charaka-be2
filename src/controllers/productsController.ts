@@ -2200,10 +2200,9 @@ class ProductsController {
 
 
     public addLogForGroupReplacement(): any {
-        console.log('11111');
         return [
             authenticateJWT,
-            //this.productsValidation.addLogForSingleReplacementValidation(),
+            //this.productsValidation.addLogForSingleReplacementGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2295,7 +2294,7 @@ class ProductsController {
                         const user_id = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             console.log(product);
-                            productModel.getProductReplacementGroupLogDetail(product.id, parseInt(request.params.productReplacementGroupId), parseInt(request.params.productReplacementLogId), function (error: boolean, data: any, code: string) {
+                            productModel.getProductReplacementGroupLogDetail(product.id, parseInt(request.params.productReplacementGroupId), function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
