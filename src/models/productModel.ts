@@ -2189,7 +2189,6 @@ class productModel {
           },
           attributes: ["id", "name"],
         });
-        // console.log(SearchedProductAdditives);
         const SearchedSynonyms = await this.additivesSynonyms.findAll({
           include: [{
             model: this.additives,
