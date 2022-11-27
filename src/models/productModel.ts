@@ -1,6 +1,7 @@
 import { json } from "body-parser";
 import { replace } from "lodash";
 import _ = require("lodash");
+import { exit } from "process";
 import { DataTypes, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 import emailTemplate from "../helpers/template";
@@ -2203,7 +2204,7 @@ class productModel {
             },
           },
           attributes: ["id", "name", "additive_id"],
-        });
+        });        
         let CheckNotSearchedAdditives: string[] = ingredients.filter(
           (req: string) =>
             !SearchedProductAdditives.some(
