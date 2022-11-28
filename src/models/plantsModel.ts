@@ -708,7 +708,16 @@ class Plants {
 				type: DataTypes.INTEGER,
 			},
 			hlb: {
-				type: DataTypes.STRING,
+				type: DataTypes.NUMBER,
+			},
+			relative_sweetness: {
+				type: DataTypes.DECIMAL,
+			},
+			glycemic_index: {
+				type: DataTypes.DECIMAL,
+			},
+			zeta_potential: {
+				type: DataTypes.DECIMAL,
 			},
 			created_at: {
 				type: DataTypes.DATE,
@@ -3802,6 +3811,9 @@ class Plants {
 						["impact", "impact"],
 						["others", "others"],
 						["hlb", "hlb"],
+						["relative_sweetness", "relative_sweetness"],
+						["glycemic_index", "glycemic_index"],
+						["zeta_potential", "zeta_potential"],
 						"antioxidant_acitivity",
 						"emulsion_stability",
 						"emulsion_ability",
