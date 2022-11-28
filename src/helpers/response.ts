@@ -1046,9 +1046,44 @@ const responseCode = {
         code: 'SUPPORT0001',
         msg: `Tickets list displayed successfully`
     },
-     
-    
+    'SUPPORT0008': {
+        code: 'SUPPORT0008',
+        msg: 'Tickets has been raised successfully'
+    },
+    'SUPPORT0002': {
+        code: 'SUPPORT0002',
+        msg: 'Failed to raise Ticket'
+    },
+    'SUPPORT0003': {
+        code: 'SUPPORT0003',
+        msg: 'Document has been uploaded successfully'
+    },
+    'SUPPORT0004': {
+        code: 'SUPPORT0004',
+        msg: 'Failed to upload document'
+    },
+    'SUPPORT0005': {
+        code: 'SUPPORT0005',
+        msg: 'Email has been sent successfully'
+    },
+    'SUPPORT0006': {
+        code: 'SUPPORT0002',
+        msg: 'Failed to send Email'
+    },
+    'SUPPORT0007': {
+        code: 'SUPPORT0002',
+        msg: 'Can not found ticket'
+    },
+    'SUPPORT0010': {
+        code: 'SUPPORT00102',
+        msg: 'User comment saved successfully'
+    },
+    'SUPPORT0011': {
+        code: 'SUPPORT0011',
+        msg: 'Failed to save comment'
+    },
 }
+     
 
 // add below code for maintain response message formatting
 let unFormatSet = ["AUTH0017"]

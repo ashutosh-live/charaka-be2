@@ -14,6 +14,8 @@ class Support {
     }
     public route(): any {
         this.router.get("/list", this.supportController.listTickets());
+        this.router.post("/add-ticket", upload.any(), this.supportController.addTicket());
+        this.router.post('/:ticketId/save-comment', this.supportController.saveComment());
         
         return this.router;
     }
