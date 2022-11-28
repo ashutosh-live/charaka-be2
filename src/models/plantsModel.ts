@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddPlant, UpdatePlant, AddFunctionalities, UpdateFunctionalities, updatePlantExtraction, addPlantExtraction, PlantProductCat, PlantFoodCat, addLabValidationSample } from '../interface/plant';
+import { AddPlant, UpdatePlant, AddFunctionalities, UpdateFunctionalities, updatePlantExtraction, addPlantExtraction, PlantProductCat, PlantFoodCat, addLabSample, updateLabSampleValidation, updateLabSample, addLabSampleValidation } from '../interface/plant';
 import { addPlantRegions } from '../interface/region';
 import foodCategoryModel from './foodCategoryModel';
 import * as moment from 'moment';
@@ -9,7 +9,7 @@ import * as _ from 'lodash';
 import { log } from 'util';
 import { any } from 'async';
 import plantsModel from './plantsModel';
-import {PLANT_PROPERTY} from '../helpers/plantMapping'
+import { PLANT_PROPERTY } from '../helpers/plantMapping'
 
 class Plants {
 
@@ -40,9 +40,10 @@ class Plants {
 	private usersRoles;
 	private plantsActivityLog;
 	private plantsPartsSubParts;
-	private plantsExtractionLabValidation;
+	private labSamplesValidation;
 	private suppliers;
-	private additives
+	private additives;
+	private labSamples;
 
 	constructor() {
 		this.plants = db.define("plants", {
@@ -427,17 +428,17 @@ class Plants {
 				type: DataTypes.DATE,
 				defaultValue: DataTypes.NOW
 			},
-			created_by: {
+			/*created_by: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
-			},
+			},*/
 			updated_at: {
 				type: DataTypes.DATE,
 				defaultValue: DataTypes.NOW
 			},
-			updated_by: {
+			/*updated_by: {
 				type: DataTypes.INTEGER,
-			},
+			},*/
 		}, {
 			timestamps: false
 		});
@@ -1239,14 +1240,14 @@ class Plants {
 				defaultValue: DataTypes.NOW
 			},
 			created_by: {
-				type: DataTypes.INTEGER,
+				type: DataTypes.BIGINT.UNSIGNED,
 				allowNull: false,
 			},
 			updated_at: {
 				type: DataTypes.DATE
 			},
 			updated_by: {
-				type: DataTypes.INTEGER,
+				type: DataTypes.BIGINT.UNSIGNED,
 			},
 		}, {
 			timestamps: false
@@ -1299,24 +1300,69 @@ class Plants {
 		>>>>
 		*/
 
-		this.plantsExtractionLabValidation = db.define("plants_extractions_lab_validations", {
+		this.labSamples = db.define("lab_samples", {
 			id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 				autoIncrement: true,
 				primaryKey: true
 			},
-			plants_extractions_id: {
+			plant_id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
 			},
-			supplier_id: {
+			plant_part_id: {
 				type: DataTypes.INTEGER,
 				allowNull: true,
 			},
+			plant_sub_part_id: {
+				type: DataTypes.INTEGER,
+				allowNull: true,
+			},
+			form_id: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0,
+				allowNull: false,
+			},
+			preparation: {
+				type: DataTypes.STRING,
+			},
+			/*supplier_id: {
+				type: DataTypes.INTEGER,
+				allowNull: true,
+			},*/
 			sample_no: {
 				type: DataTypes.INTEGER,
 				allowNull: true,
+			},
+			status: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.BIGINT.UNSIGNED,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE,
+				defaultValue: DataTypes.NOW
+			},
+			updated_by: {
+				type: DataTypes.BIGINT.UNSIGNED,
+			},
+		}, {
+			timestamps: false
+		});
+
+		this.labSamplesValidation = db.define("lab_samples_validations", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
 			},
 			observation_inputs: {
 				type: DataTypes.JSON,
@@ -1398,6 +1444,10 @@ class Plants {
 				type: DataTypes.TEXT,
 				allowNull: true,
 			},
+			supplier_category: {
+				type: DataTypes.TEXT,
+				allowNull: true,
+			},
 			status: {
 				type: DataTypes.INTEGER,
 			},
@@ -1405,45 +1455,84 @@ class Plants {
 			timestamps: false
 		});
 
-		this.plantsExtraction.hasOne(this.plantsExtractionLabValidation);
-		this.plantsExtractionLabValidation.belongsTo(this.plantsExtraction, { foreignKey: 'plants_extractions_id' });
+		this.suppliers.hasOne(this.labSamples, { foreignKey: 'supplier_id' });
+		this.labSamples.belongsTo(this.suppliers, { foreignKey: 'supplier_id' });
 
-		this.suppliers.hasMany(this.plantsExtractionLabValidation);
-		this.plantsExtractionLabValidation.belongsTo(this.suppliers, { foreignKey: 'supplier_id' });
+		this.labSamples.hasOne(this.labSamplesValidation, { foreignKey: 'lab_sample_id' });
+		this.labSamplesValidation.belongsTo(this.labSamples, { foreignKey: 'lab_sample_id' });
+		/*
+				this.plants.hasOne(this.labSamples, {
+					foreignKey: {
+						name: 'plant_id',
+						type: DataTypes.BIGINT.UNSIGNED
+					}
+				});
+				this.labSamples.belongsTo(this.plants, {
+					foreignKey: {
+						name: 'plant_id',
+						type: DataTypes.BIGINT.UNSIGNED
+					}
+				});
+				
+						this.forms.hasOne(this.labSamples, { foreignKey: 'form_id' });
+						this.labSamples.belongsTo(this.forms, { foreignKey: 'form_id' });
+				
+						this.subParts.hasOne(this.labSamples, { foreignKey: 'plant_sub_part_id' });
+						this.labSamples.belongsTo(this.subParts, { foreignKey: 'plant_sub_part_id' });
+				
+						this.plantsParts.hasOne(this.labSamples, { foreignKey: 'plant_part_id' });
+						this.labSamples.belongsTo(this.plantsParts, { foreignKey: 'plant_part_id' });
+	*/
+		this.labSamples.hasOne(this.plants, { as: 'plants', foreignKey: 'id', sourceKey: 'plant_id' });
+		this.plants.belongsTo(this.labSamples, { as: 'labSamples', foreignKey: 'plant_id', targetKey: 'plant_id' });
 
-		this.users.hasMany(this.plantsExtractionLabValidation);
-		this.plantsExtractionLabValidation.belongsTo(this.users, { foreignKey: 'updated_by' });
+		this.labSamples.hasOne(this.forms, { as: 'forms', foreignKey: 'id', sourceKey: 'form_id' });
+		this.forms.belongsTo(this.labSamples, { as: 'labSamples', foreignKey: 'form_id', targetKey: 'form_id' });
 
-		this.users.hasMany(this.plantsExtractionLabValidation);
-		this.plantsExtractionLabValidation.belongsTo(this.users, { foreignKey: 'created_by' });
+		this.labSamples.hasOne(this.subParts, { as: 'subParts', foreignKey: 'id', sourceKey: 'plant_sub_part_id' });
+		this.subParts.belongsTo(this.labSamples, { as: 'labSamples', foreignKey: 'plant_sub_part_id', targetKey: 'plant_sub_part_id' });
+
+		this.labSamples.hasOne(this.plantsParts, { as: 'plantsParts', foreignKey: 'id', sourceKey: 'plant_part_id' });
+		this.plantsParts.belongsTo(this.labSamples, { as: 'labSamples', foreignKey: 'plant_part_id', targetKey: 'plant_part_id' });
+
 
 		/* DO NOT UNCOMMENT*/
 		/*
-		try {
-			
-			this.plantsExtractionLabValidation.sync().then(() => {
-				console.log("Drop and re-sync db.");
-			}).catch(e => {
-				console.log(e);
-
-			});
-
-			this.suppliers.sync().then(() => {
-				console.log("Drop and re-sync db.");
-			}).catch(e => {
-				console.log(e);
-
-			});
-
-		} catch (error) {
-			console.log
-		}
-*/
-		/*
-		<<<<<
-		plants_extractions_lab_validations and suppliers
-		<<<<<
-		*/
+				try {
+		
+					this.suppliers.sync({ alter: true }).then(() => {
+						console.log("Drop and re-sync db.");
+						this.suppliers.create({
+							supplier_name: 'Default'
+						});
+					}).catch(e => {
+						console.log(e);
+		
+					});
+		
+					this.labSamples.sync({ alter: true }).then(() => {
+						console.log("Drop and re-sync db.");
+					}).catch(e => {
+						console.log(e);
+		
+					});
+		
+					this.labSamplesValidation.sync({ alter: true }).then(() => {
+						console.log("Drop and re-sync db.");
+					}).catch(e => {
+						console.log(e);
+		
+					});
+		
+				} catch (error) {
+					console.log
+				}
+		
+				/*
+				<<<<<
+				plants_extractions_lab_validations and suppliers
+				<<<<<
+				*/
 
 		this.additives = db.define("additives", {
 			id: {
@@ -3718,7 +3807,7 @@ class Plants {
 	}
 
 
-	public async searchPlantsReplacementSuggestions(additiveId: number,request: Request, callback: Function): Promise<any> {
+	public async searchPlantsReplacementSuggestions(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
 
 			// let [plantData, metaData] = await db.query(
@@ -3727,7 +3816,7 @@ class Plants {
 
 			if (!additiveId) return callback(true, null);
 
-			let suggestionWhereCondition : {[k:string]: any} = {};
+			let suggestionWhereCondition: { [k: string]: any } = {};
 
 			suggestionWhereCondition["$additives.id$"] = additiveId;
 
@@ -3741,13 +3830,13 @@ class Plants {
 					if (request.body.hasOwnProperty(key)) {
 						console.log(key + " -> " + request.body[key]);
 						let mapIndex = PLANT_PROPERTY.findIndex(plant => key == plant.ID);
-	
-						if (mapIndex > -1 && Math.abs(request.body[key]) != NaN) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] =  { [Op.like]: `${Math.abs(request.body[key])}` };
-				
+
+						if (mapIndex > -1 && Math.abs(request.body[key]) != NaN) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] = { [Op.like]: `${Math.abs(request.body[key])}` };
+
 					}
 				}
 			}
-			
+
 
 
 			// request.body.length > 0 && request.body.forEach(data => {
@@ -5775,22 +5864,474 @@ class Plants {
 		}
 	}
 
-	public async addLabValidationSample(validationSampleSet: addLabValidationSample, callback: Function): Promise<any> {
+	public async getSuppliersList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+
+			let supplierData = await this.suppliers.findAll({
+				attributes: [
+					['id', 'value'],
+					['supplier_name', 'label']
+				]
+			});
+
+			supplierData = JSON.parse(JSON.stringify(supplierData));
+
+			if (supplierData === null) {
+				check = true;
+			}
+			return callback(check, supplierData, "PLANT0046")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "PLANT0002")
+		}
+	}
+
+	public async getLabSampleByPlantId(plantId: number, request: Request, callback: Function): Promise<any> {
+		console.log("getLabSampleByPlantId", plantId);
+		try {
+			let check = false;
+			//let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let page = request.body.page || 1;
+			//let offset = 0 + (page - 1) * limit;
+
+
+			let labSampleData = await this.labSamples.findAll({
+				include: [{
+					model: this.suppliers
+				}, {
+					model: this.labSamplesValidation
+				}, {
+					model: this.forms,
+					as: 'forms',
+					attributes: ['id', 'name']
+				}, {
+					model: this.plantsParts,
+					as: "plantsParts",
+					attributes: ['id', 'name']
+				}, {
+					model: this.subParts,
+					as: "subParts",
+					attributes: ['id', 'name'],
+					required: false
+				}],
+				//offset: offset,
+				//limit: parseInt(limit),
+				order: [
+					["id", "DESC"]
+				],
+				where: { "plant_id": plantId }
+			});
+
+			labSampleData = JSON.parse(JSON.stringify(labSampleData));
+			console.log("labSampleData", labSampleData);
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = page;
+			dataSet.totalResultCount = await this.labSamples.count({
+				where: { 'plant_id': plantId }
+			});
+			dataSet.rowList = [];
+			if (Object.keys(labSampleData).length) {
+				labSampleData.forEach(data => {
+
+					let tempData: { [k: string]: any } = {};
+
+					tempData.labSampleInfo = {
+						sampleNo: data.sample_no,
+						plantPart: data.plant_part_id,
+						plantForm: data.form_id,
+						plantSubPart: data.plant_sub_part_id,
+						preparation: data.preparation,
+						supplierId: data.supplier_id,
+						plantId: data.id
+					}
+
+					tempData.plantPart = {
+						value: data.plantsParts.id,
+						label: data.plantsParts.name
+					}
+
+					tempData.plantForm = {
+						value: data.forms.id,
+						label: data.forms.name
+					}
+
+					tempData.plantSubPart = {
+						value: data?.subParts?.id,
+						label: data?.subParts?.name
+					}
+
+					tempData.preparation = {
+						label: data.preparation
+					}
+
+					tempData.supplier = {
+						value: data.supplier.id,
+						label: data.supplier.supplier_name
+					}
+
+					tempData.ph = {
+						label: data?.lab_samples_validation?.ph >= 0 ? String(data?.lab_samples_validation?.ph) : '',
+					}
+
+					tempData.ohc = {
+						label: data?.lab_samples_validation?.ohc >= 0 ? String(data.lab_samples_validation.ohc) : '',
+					}
+
+					tempData.lgc = {
+						label: data?.lab_samples_validation?.lgc >= 0 ? String(data.lab_samples_validation.lgc) : '',
+					}
+
+					tempData.dsg = {
+						label: data?.lab_samples_validation?.dsg >= 0 ? String(data.lab_samples_validation.dsg) : '',
+					}
+
+					tempData.whc = {
+						label: data?.lab_samples_validation?.whc >= 0 ? String(data.lab_samples_validation.whc) : '',
+					}
+
+					tempData.bd = {
+						label: data?.lab_samples_validation?.bd >= 0 ? String(data.lab_samples_validation.bd) : '',
+					}
+
+					tempData.fc = {
+						label: data?.lab_samples_validation?.fc >= 0 ? String(data.lab_samples_validation.fc) : '',
+					}
+
+					tempData.fs = {
+						label: data?.lab_samples_validation?.fs >= 0 ? String(data.lab_samples_validation.fs) : '',
+					}
+					tempData.moisture = {
+						label: data?.lab_samples_validation?.moisture >= 0 ? String(data.lab_samples_validation.moisture) : '',
+					}
+					tempData.sampleNo = {
+						label: String(data.sample_no),
+						value: String(data.sample_no)
+					}
+
+					tempData.labValidation = data.lab_samples_validation;
+
+					dataSet.rowList.push({
+						id: data.id,
+						data: tempData
+					});
+				})
+			}
+
+			return callback(check, dataSet, "PLANT0049")
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, null, "PLANT0002")
+		}
+	}
+
+	public async addLabSample(labSampleSet: addLabSample, callback: Function): Promise<any> {
+		try {
+			let dbSet = {
+				sample_no: labSampleSet.sampleNo,
+				plant_id: labSampleSet.plantId,
+				plant_part_id: labSampleSet.plantPartId,
+				form_id: labSampleSet.formId,
+				plant_sub_part_id: labSampleSet.plantSubPartId,
+				preparation: labSampleSet.preparation,
+				supplier_id: labSampleSet.supplierId,
+				status: 1,
+				created_by: labSampleSet.createdBy
+			}
+
+			this.labSamples.create(dbSet).then(async (labSampleData) => {
+				let error = true;
+				if (labSampleData.id) {
+					error = false;
+					let labSampleValidationData = {
+						lab_sample_id: labSampleData.id,
+						observation_inputs: {
+							ph: {
+								concentration: -1,
+								sampleWeight: -1,
+								volumeMakeUp: -1,
+								pH: -1,
+								phMeter: ''
+							},
+							ohc: {
+								w0_1: -1,
+								w1_1: -1,
+								w2_1: -1,
+								ohc_1: -1,
+								w0_2: -1,
+								w1_2: -1,
+								w2_2: -1,
+								ohc_2: -1,
+								ohc: -1,
+								balance: '',
+								centrifuge: ''
+							},
+							fc: {
+								v0_1: -1,
+								v1_1: -1,
+								fc_1: -1,
+								v0_2: -1,
+								v1_2: -1,
+								fc_2: -1,
+								fc: -1,
+								balance: '',
+								equipment: ''
+							},
+							fs: {
+								v0_1: -1,
+								v1_1: -1,
+								v2_1: -1,
+								fs_1: -1,
+								v0_2: -1,
+								v1_2: -1,
+								v2_2: -1,
+								fs_2: -1,
+								fs: -1,
+								balance: '',
+								equipment: ''
+							},
+							lgc: {
+								weight: -1,
+								volumeMakeUp: -1,
+								lgc: -1,
+								balance: '',
+								waterbath: ''
+							},
+							dsg: {
+								w0: -1,
+								w1: -1,
+								w2: -1,
+								dsg: -1,
+								balance: ''
+							},
+							density: {
+								weight: -1,
+								volume: -1,
+								density: -1,
+								balance: ''
+							},
+							moisture: {
+								e0: -1,
+								e1: -1,
+								e2: -1,
+								moisture: -1,
+								balance: '',
+								Oven: ''
+							},
+							whc: {
+								w0_1: -1,
+								w1_1: -1,
+								w2_1: -1,
+								whc_1: -1,
+								w0_2: -1,
+								w1_2: -1,
+								w2_2: -1,
+								whc_2: -1,
+								whc: -1,
+								balance: '',
+								centrifuge: ''
+							}
+						},
+						ph: -1,
+						ohc: -1,
+						dsg: -1,
+						whc: -1,
+						bd: -1,
+						fc: -1,
+						fs: -1,
+						lgc: -1,
+						moisture: -1,
+						analysisStatus: 1,
+						disposalStatus: 1,
+						createdBy: labSampleSet.createdBy
+					}
+
+					try {
+						let labSamplesValidationData = await this.labSamplesValidation.create(labSampleValidationData);
+						if (labSamplesValidationData.id) {
+							error = false;
+						}
+					} catch (err) {
+						error = true
+						console.log("labSampleValidationData create error", err);
+					}
+				}
+				return callback(error, labSampleData.id)
+			}).catch((err) => {
+				console.log("labSamples create error", err);
+				return callback(true, err)
+			})
+
+
+		} catch (error) {
+
+			return callback(true, error)
+		}
+	}
+
+	public async updateLabSample(labSampleId: number, labSampleSet: updateLabSample, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
-
-			let dbSet = {
-				...validationSampleSet
+			let dbSet: { [k: string]: any } = {
+				updated_by: labSampleSet.updatedBy
 			}
 
-			let labValidationData = await this.plantsExtractionLabValidation.create(dbSet);
-			console.log("labValidationData",labValidationData);
-			if (labValidationData.id) {
+			if (labSampleSet.plantPartId !== null) {
+				dbSet.plant_part_id = labSampleSet.plantPartId;
+			}
+
+			if (labSampleSet.formId !== null) {
+				dbSet.form_id = labSampleSet.formId;
+			}
+
+			if (labSampleSet.plantSubPartId !== null) {
+				dbSet.plant_sub_part_id = labSampleSet.plantSubPartId;
+			}
+
+			if (labSampleSet.preparation !== null) {
+				dbSet.preparation = labSampleSet.preparation;
+			}
+
+			if (labSampleSet.sampleNo !== null) {
+				dbSet.sample_no = labSampleSet.sampleNo;
+			}
+
+			if (labSampleSet.supplierId !== null) {
+				dbSet.supplier_id = labSampleSet.supplierId;
+			}
+
+
+			let labSampleData = await this.labSamples.update(dbSet, {
+				where: {
+					"id": labSampleId
+				}
+			});
+
+			if (labSampleData !== null) {
 				error = false;
 			}
 
-			return callback(error, labValidationData.id)
+			return callback(error, labSampleData.id)
+
+
+		} catch (error) {
+
+			return callback(true, error)
+		}
+	}
+
+	public async addLabSampleValidation(labSampleValidationSet: addLabSampleValidation, callback: Function): Promise<any> {
+		try {
+
+			let dbSet = {
+				lab_sample_id: labSampleValidationSet.labSampleId,
+				observation_inputs: labSampleValidationSet.observationInputs,
+				ph: labSampleValidationSet.ph,
+				ohc: labSampleValidationSet.ohc,
+				dsg: labSampleValidationSet.dsg,
+				whc: labSampleValidationSet.whc,
+				bd: labSampleValidationSet.bd,
+				fc: labSampleValidationSet.fc,
+				fs: labSampleValidationSet.fs,
+				lgc: labSampleValidationSet.lgc,
+				moisture: labSampleValidationSet.moisture,
+				analysis_status: labSampleValidationSet.analysisStatus,
+				disposal_status: labSampleValidationSet.disposalStatus,
+				created_by: labSampleValidationSet.createdBy
+			}
+
+			this.labSamplesValidation.create(dbSet).then((data) => {
+				let error = true;
+				console.log("labSampleValidationData", data);
+				if (data.id) {
+					error = false;
+				}
+				return callback(error, data.id)
+			}).catch((err) => {
+				console.log("labSampleValidationData create error", err);
+
+				return callback(true, err)
+			});
+
+		} catch (error) {
+
+			return callback(true, error)
+		}
+	}
+
+	public async updateLabSampleValidation(labSampleValidationId: number, labSampleValidationSet: updateLabSampleValidation, callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			let dbSet: { [k: string]: any } = {
+				updated_by: labSampleValidationSet.updatedBy
+			}
+
+			if (labSampleValidationSet.analysisStatus !== null) {
+				dbSet.analysis_status = labSampleValidationSet.analysisStatus;
+			}
+
+			if (labSampleValidationSet.disposalStatus !== null) {
+				dbSet.disposal_status = labSampleValidationSet.disposalStatus;
+			}
+
+			if (labSampleValidationSet.observation_inputs !== null) {
+				dbSet.observation_inputs = labSampleValidationSet.observation_inputs;
+			}
+
+			if (labSampleValidationSet.ph !== null) {
+				dbSet.ph = labSampleValidationSet.ph;
+			}
+
+			if (labSampleValidationSet.whc !== null) {
+				dbSet.whc = labSampleValidationSet.whc;
+			}
+
+			if (labSampleValidationSet.ohc !== null) {
+				dbSet.ohc = labSampleValidationSet.ohc;
+			}
+
+			if (labSampleValidationSet.moisture !== null) {
+				dbSet.moisture = labSampleValidationSet.moisture;
+			}
+
+			if (labSampleValidationSet.lgc !== null) {
+				dbSet.lgc = labSampleValidationSet.lgc;
+			}
+
+			if (labSampleValidationSet.fs !== null) {
+				dbSet.fs = labSampleValidationSet.fs;
+			}
+
+			if (labSampleValidationSet.fc !== null) {
+				dbSet.fc = labSampleValidationSet.fc;
+			}
+
+			if (labSampleValidationSet.dsg !== null) {
+				dbSet.dsg = labSampleValidationSet.dsg;
+			}
+
+			if (labSampleValidationSet.bd !== null) {
+				dbSet.bd = labSampleValidationSet.bd;
+			}
+
+
+			let labSampleValidationData = await this.labSamplesValidation.update(dbSet, {
+				where: {
+					"id": labSampleValidationId
+				}
+			});
+
+			if (labSampleValidationData !== null) {
+				error = false;
+			}
+
+			return callback(error, labSampleValidationData.id)
 
 
 		} catch (error) {

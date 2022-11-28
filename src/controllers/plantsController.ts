@@ -14,7 +14,7 @@ import { authenticateJWT } from "../middlewares/jwt";
 import s3 from "../helpers/S3";
 import bulkUpload from "../helpers/bulkUpload";
 import * as mailer from "../helpers/mailer";
-import { addLabValidationSample } from 'src/interface/plant';
+import { addLabSample, addLabSampleValidation, updateLabSampleValidation } from 'src/interface/plant';
 class PlantsController {
     private plantsValidation: PlantsValidation;
 
@@ -2027,29 +2027,29 @@ class PlantsController {
         ]
     }
 
-   /**
-     * @swagger
-     * /plants/search-plant-replacement-suggestion/{additiveId}:
-     *   post:
-     *     tags:
-     *       - PlantsController
-     *     summary: Get a plants replacement suggestion
-     *     parameters:
-     *       - in: path
-     *         name: additiveId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a plants list suggestion for replacement.
-     *     responses:
-     *       200:
-     *         description: Plant suggestion list display Successfully.
-     * 
-     */
+    /**
+      * @swagger
+      * /plants/search-plant-replacement-suggestion/{additiveId}:
+      *   post:
+      *     tags:
+      *       - PlantsController
+      *     summary: Get a plants replacement suggestion
+      *     parameters:
+      *       - in: path
+      *         name: additiveId
+      *         schema:
+      *           type: integer
+      *         required: true
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: true
+      *         description: Get a plants list suggestion for replacement.
+      *     responses:
+      *       200:
+      *         description: Plant suggestion list display Successfully.
+      * 
+      */
 
 
     public searchPlantsReplacementSuggestions(): any {
@@ -2065,7 +2065,7 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.additiveId),request, function (error: boolean, data: any) {
+                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.additiveId), request, function (error: boolean, data: any) {
 
                             if (!error) {
                                 console.log(data);
@@ -4883,111 +4883,282 @@ class PlantsController {
     }
 
     /**
+ * @swagger
+ * /plants/add-lab-sample:
+ *   post:
+ *     tags:
+ *       - PlantsController
+ *     description:
+ *       Add plants extraction
+ *     produces:
+ *       - application/json
+ *     parameters:
+ *       - name: body
+ *         description: object
+ *         in: body
+ *         required: true
+ *         schema:
+ *           type: object
+ *           required:
+ *             - plantId
+ *             - plantPart
+ *             - plantForm
+ *             - preparation
+ *           properties:
+ *             sampleNo:
+ *               type: string
+ *             plantId:
+ *               type: number
+ *             plantPart:
+ *               type: number
+ *             plantForm:
+ *               type: number
+ *             plantSubPart:
+ *               type: number
+ *             preparation:
+ *               type: string
+ *             supplierId:
+ *               type: number
+ *       - name: token
+ *         in: header
+ *         type: string
+ *         required: true
+ *     responses:
+ *       200:
+ *         description: Plant extraction save Successfully
+ * 
+ */
+
+    public addLabSample(): any {
+        return [
+            authenticateJWT,
+            //this.plantsValidation.addPlantExtraction(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    //const errors = validationResult(request);
+                    //if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    //    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    //} else {
+
+                    let labSampleData: addLabSample = {
+                        sampleNo: request.body.sampleNo ?? null,
+                        plantId: request.body.plantId ? request.body.plantId : null,
+                        plantPartId: request.body.plantPart ? request.body.plantPart : null,
+                        formId: request.body.plantForm,
+                        plantSubPartId: request.body.plantSubPart || 0,
+                        preparation: request.body.preparation,
+                        supplierId: request.body.supplierId ?? null,
+                        status: 1,
+                        createdBy: request.headers.userId
+                    };
+
+                    plantsModel.addLabSample(labSampleData, function (error: boolean, data: any) {
+                        if (!error) {
+                            return apiResponse.successResponseWithData(response, "LABSAMPLE0001", data);
+                            /*
+                                                        let labSampleValidationData: addLabSampleValidation = {
+                                                            labSampleId: data,
+                                                            observationInputs: {},
+                                                            ph: -0.0,
+                                                            ohc: -0.0,
+                                                            dsg: -0.0,
+                                                            whc: -0.0,
+                                                            bd: -0.0,
+                                                            fc: -0.0,
+                                                            fs: -0.0,
+                                                            lgc: -0.0,
+                                                            moisture: -0.0,
+                                                            analysisStatus: 0,
+                                                            disposalStatus: 0,
+                                                            createdBy: labSampleData.createdBy
+                                                        }
+                                                        plantsModel.addLabSampleValidation(labSampleValidationData, (error: boolean, data: any) => {
+                                                            console.log("addLabSampleValidation", error, data);
+                                                            if (!error) {
+                                                                return apiResponse.successResponseWithData(response, "LABSAMPLE0001", data);
+                                                            }
+                                                            return apiResponse.ErrorResponse(response, "LABSAMPLE0002");
+                                                        });
+                                                        */
+                        }
+
+                        return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                    })
+                    // }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+* @swagger
+* /plants/update-lab-sample:
+*   post:
+*     tags:
+*       - PlantsController
+*     description:
+*       Add plants extraction
+*     produces:
+*       - application/json
+*     parameters:
+*       - name: body
+*         description: object
+*         in: body
+*         required: true
+*         schema:
+*           type: object
+*           required:
+*             - labSampleId
+*             - plantPart
+*             - plantForm
+*             - preparation
+*             - supplierId
+*           properties:
+*             labSampleId:
+*               type: number
+*             sampleNo:
+*               type: string
+*             plantPart:
+*               type: number
+*             plantForm:
+*               type: number
+*             plantSubPart:
+*               type: number
+*             preparation:
+*               type: string
+*             supplierId:
+*               type: number
+*       - name: token
+*         in: header
+*         type: string
+*         required: true
+*     responses:
+*       200:
+*         description: Plant extraction save Successfully
+* 
+*/
+
+    public updateLabSample(): any {
+        return [
+            authenticateJWT,
+            //this.plantsValidation.addPlantExtraction(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    //const errors = validationResult(request);
+                    //if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    //    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    //} else {
+
+                    let labSampleData = {
+                        sampleNo: request.body.sampleNo ?? null,
+                        plantPartId: request.body.plantPart ? request.body.plantPart : null,
+                        formId: request.body.plantForm,
+                        plantSubPartId: request.body.plantSubPart || 0,
+                        preparation: request.body.preparation,
+                        supplierId: request.body.supplierId ?? null,
+                        updatedBy: request.headers.userId,
+                    };
+
+                    let labValidation:updateLabSampleValidation={
+                        observation_inputs: request.body.labValidation.observation_inputs,
+                        ph: request.body.labValidation.ph,
+                        ohc: request.body.labValidation.ohc,
+                        dsg: request.body.labValidation.dsg,
+                        whc: request.body.labValidation.whc,
+                        bd: request.body.labValidation.bd,
+                        fc: request.body.labValidation.fc,
+                        fs: request.body.labValidation.fs,
+                        lgc: request.body.labValidation.lgc,
+                        moisture: request.body.labValidation.moisture,
+                        analysisStatus: request.body.labValidation.analysis_status,
+                        disposalStatus: request.body.labValidation.disposal_status,
+                        updatedBy: request.headers.userId
+                    }
+
+                    plantsModel.updateLabSampleValidation(request.body.labValidation.id,labValidation,()=>{})
+
+
+                    plantsModel.updateLabSample(request.body.labSampleId, labSampleData, function (error: boolean, data: any) {
+                        if (!error) {
+                            return apiResponse.successResponseWithData(response, "LABSAMPLE0002", data);
+                        }
+
+                        return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                    })
+                    // }
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
      * @swagger
-     * /plants/add-lab-validation-sample:
+     * /plants/get-lab-sample/{plantId}:
      *   post:
      *     tags:
      *       - PlantsController
-     *     description:
-     *       Add lab validation sample
-     *     produces:
-     *       - application/json
+     *     summary: Get plants extraction
      *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
      *       - name: body
      *         description: object
      *         in: body
      *         required: true
      *         schema:
      *           type: object
-     *           required:
-     *             - plants_extractions_id
-     *             - sample_no
-     *             - supplier_id
-     * 
      *           properties:
-     *             plants_extractions_id:
+     *             page:
      *               type: number
-     *             supplier_id:
-     *               type: number
-     *             sample_no:
-     *               type: number
-     *             observation_inputs:
-     *               type: object
-     *             ph:
-     *               type: number
-     *             ohc:
-     *               type: number
-     *             dsg:
-     *               type: number
-     *             whc:
-     *               type: number
-     *             bd:
-     *               type: number
-     *             fc:
-     *               type: number
-     *             fs:
-     *               type: number
-     *             lgc:
-     *               type: number
-     *             moisture:
-     *               type: number
-     *             analysis_status
-     *               type: number
-     *             disposal_status
+     *             limit:
      *               type: number
      *       - name: token
      *         in: header
      *         type: string
      *         required: true
+     *         description: Get plants extraction
      *     responses:
      *       200:
-     *         description: Plant extraction save Successfully
+     *         description: Plants extraction list display Successfully.
      * 
      */
 
-    public addLabValidationSample(): any {
+    public getLabSampleByPlantId(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
                 try {
-                    // Extract the validation errors from a request.
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let labValidationData:addLabValidationSample = {
-                            plants_extractions_id: request.body.plants_extractions_id,
-                            supplier_id: request.body.supplier_id,
-                            sample_no: request.body.sample_no,
-                            observation_inputs: request.body.observation_inputs,
-                            ph: request.body.ph,
-                            ohc: request.body.ohc,
-                            dsg: request.body.dsg,
-                            whc: request.body.whc,
-                            bd: request.body.bd,
-                            fc: request.body.fc,
-                            fs: request.body.fs,
-                            lgc: request.body.lgc,
-                            moisture: request.body.moisture,
-                            analysis_status: request.body.analysis_status,
-                            disposal_status: request.body.disposal_status,
-                            createdBy: request.headers.userId
-                        }
+                        plantsModel.getLabSampleByPlantId(parseInt(request.params.plantId), request, function (error: boolean, data: any, code: string) {
 
-                        plantsModel.addLabValidationSample(labValidationData, function (error: boolean, data: any) {
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0044", data);
+                                return apiResponse.successResponseWithData(response, code, data);
                             }
 
                             return apiResponse.unauthorizedResponse(response, "PLANT0002");
                         })
 
-
                     }
-                } catch (error) {
-                    //throw error in json response with status 500.
+
+                } catch (err) {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

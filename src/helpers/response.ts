@@ -488,7 +488,14 @@ const responseCode = {
         code: 'PLANT0059',
         msg: 'Plant replacement suggestion list displayed successfully'
     },
-
+    'LABSAMPLE0001': {
+        code: 'LABSAMPLE0001',
+        msg: 'Added Lab Sample successfully'
+    },
+    'LABSAMPLE0002': {
+        code: 'LABSAMPLE0002',
+        msg: 'Sample Lab Validation updated successfully'
+    },
 
     'ADTIVE0001': {
         code: 'ADTIVE0001',
