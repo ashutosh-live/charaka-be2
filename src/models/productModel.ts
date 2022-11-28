@@ -2057,16 +2057,18 @@ class productModel {
       dataSet.data = []
 
       if (productData.product_additives) {
-				productData.product_additives.forEach(data => {
-          data.functionalities.forEach((functionalityData:any) => {
+        productData.product_additives.forEach(data => {
+          if (data.additive.enumber && data.additive.enumber !== "") {
+            let foodCategoryName = data.additive.food_category ? data.additive.food_category.name : null;
+            let functionalityName = data.functionalities.length ?  data.functionalities[0].name : null
             let obj = {
               value: data.additive_id,
-              label: (data.additive_name + ' ' + '['+data.additive.food_category.name+']' + ' ' + '['+ functionalityData.name+']')
-            } 
+              label: (data.additive_name + ' ' + '[' + foodCategoryName + ']' + ' ' + '[' + functionalityName + ']')
+            }
             dataSet.data.push(obj)
-          })  
+          }
         })
-			}
+      }
       productData["productAdditivePicklist"] = dataSet
       productData["replacementData"] = replacementData;
       productData["replacementGroupList"] = replacementGroupListOutput;
