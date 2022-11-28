@@ -553,6 +553,33 @@ class Additives {
 			shear_resistance: {
 				type: DataTypes.INTEGER,
 			},
+			emulsion_ability: {
+				type: DataTypes.DECIMAL,
+			},
+			emulsion_stability: {
+				type: DataTypes.DECIMAL,
+			},
+			titrable_acidity: {
+				type: DataTypes.DECIMAL,
+			},
+			water_holding_capacity: {
+				type: DataTypes.DECIMAL,
+			},
+			oil_holding_capacity: {
+				type: DataTypes.DECIMAL,
+			},
+			hlb: {
+				type: DataTypes.NUMBER,
+			},
+			relative_sweetness: {
+				type: DataTypes.DECIMAL,
+			},
+			glycemic_index: {
+				type: DataTypes.DECIMAL,
+			},
+			zeta_potential: {
+				type: DataTypes.DECIMAL,
+			},
 			others: {
 				type: DataTypes.INTEGER,
 			},
@@ -2332,6 +2359,15 @@ class Additives {
 						["mic_mlc_microbial", "micMlcMicrobial"],
 						["oxidation", "oxidation"],
 						["compressive_strength", "compressiveStrength"],
+						"emulsion_ability", 
+						"emulsion_stability", 
+						"titrable_acidity",
+						"water_holding_capacity", 
+						"oil_holding_capacity", 
+						"relative_sweetness", 
+						["hlb", "hlb"],
+						"glycemic_index", 
+						"zeta_potential",
 						["tensile_strength", "tensileStrength"],
 						["shear_resistance", "shearResistance"],
 						["others", "others"]

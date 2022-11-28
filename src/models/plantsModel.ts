@@ -704,6 +704,18 @@ class Plants {
 			oil_holding_capacity: {
 				type: DataTypes.INTEGER,
 			},
+			hlb: {
+				type: DataTypes.NUMBER,
+			},
+			relative_sweetness: {
+				type: DataTypes.DECIMAL,
+			},
+			glycemic_index: {
+				type: DataTypes.DECIMAL,
+			},
+			zeta_potential: {
+				type: DataTypes.DECIMAL,
+			},
 			least_gelation_concentration: {
 				type: DataTypes.INTEGER,
 			},
@@ -3846,6 +3858,10 @@ class Plants {
 						"water_holding_capacity",
 						"oil_holding_capacity",
 						"least_gelation_concentration",
+						["hlb", "hlb"],
+						"relative_sweetness",
+						"glycemic_index",
+						"zeta_potential",
 						["created_at", "createdAt"],
 						["updated_at", "updatedAt"],
 						["created_by", "createdBy"],
