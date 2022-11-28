@@ -2199,10 +2199,63 @@ class ProductsController {
     }
 
 
+       /** 
+    * @swagger
+    * /products/{productId}/replacement-group-log-add/{productReplacementGroupId}:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Add product replacement group log.
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - in: path
+    *         name: productReplacementGroupId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product replacement group ID
+    *       - in: formData
+    *         name: comment
+    *         type: string
+    *         required: true
+    *         description: comment
+    *       - in: formData
+    *         name: file1
+    *         type: file
+    *         required: false
+    *         description: file1
+    *       - in: formData
+    *         name: file2
+    *         type: file
+    *         required: false
+    *         description: file2
+    *       - in: formData
+    *         name: tags
+    *         type: array
+    *         items:
+    *           type: string
+    *         example: ["str1", "str2"]
+    *         required: false
+    *         description: tags
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product Replacement Group Log Added Successfully.
+    */
+
     public addLogForGroupReplacement(): any {
         return [
             authenticateJWT,
-            //this.productsValidation.addLogForSingleReplacementGroupValidation(),
+            this.productsValidation.addLogForSingleReplacementGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2212,7 +2265,7 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
-                            let ReplacementDataForLogs = {
+                            let ReplacementGroupDataForLogs = {
                                 productId: product.id,
                                 productReplacementGroupId: parseInt(request.params.productReplacementGroupId),
                                 comment: request.body.comment,
@@ -2226,7 +2279,7 @@ class ProductsController {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
 
-                                productModel.AddProductReplacementGroupLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+                                productModel.AddProductReplacementGroupLog(ReplacementGroupDataForLogs, function (error: boolean, replacementGroupLogData: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
@@ -2236,34 +2289,34 @@ class ProductsController {
                                                 length: 6,
                                                 charset: 'alphabetic'
                                             });
-                                            s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementGroupLogDocs', 'productReplacementGroupLog/files', subFolderName, request, response, ['files'], replacementLogDataObj.id, async function (err: any, docName: any) {
+                                            s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementGroupLogDocs', 'productReplacementGroupLog/files', subFolderName, request, response, ['files'], replacementGroupLogData.id, async function (err: any, docName: any) {
                                                 if (err) {
                                                     return apiResponse.ErrorResponse(response, "PRODUCT0010");
                                                 } else {
                                                     let files = [];
                                                     docName.forEach(function (name, index) {
                                                         files.push({
-                                                            "user_product_replacement_group_log_id": replacementLogDataObj.id,
+                                                            "user_product_replacement_group_log_id": replacementGroupLogData.id,
                                                             "file": name,
                                                             "status": 1
                                                         });
                                                     });
                                     
-                                                    productModel.saveDataForReplacementGroupFilesAndTags(replacementLogDataObj.id, files, tags, function (error: boolean, data: any, code: string) {
+                                                    productModel.saveDataForReplacementGroupFilesAndTags(replacementGroupLogData.id, files, tags, function (error: boolean, data: any, code: string) {
                                                         if (error) {
                                                             return apiResponse.ErrorResponse(response, code);
                                                         } else {
-                                                            return apiResponse.successResponseWithData(response, code, { id: replacementLogDataObj.id });
+                                                            return apiResponse.successResponseWithData(response, code, { id: replacementGroupLogData.id });
                                                         }
                                                     });
                                                 }
                                             });
                                         } else {
-                                            productModel.saveDataForReplacementGroupFilesAndTags(replacementLogDataObj.id, [], tags, function (error: boolean, data: any, code: string) {
+                                            productModel.saveDataForReplacementGroupFilesAndTags(replacementGroupLogData.id, [], tags, function (error: boolean, data: any, code: string) {
                                                 if (error) {
                                                     return apiResponse.ErrorResponse(response, code);
                                                 } else {
-                                                    return apiResponse.successResponseWithData(response, code, { id: replacementLogDataObj.id });
+                                                    return apiResponse.successResponseWithData(response, code, { id: replacementGroupLogData.id });
                                                 }
                                             });
                                         }
@@ -2281,6 +2334,36 @@ class ProductsController {
         ]
     }
 
+     /**
+    * @swagger
+    * /products/{productId}/{productReplacementGroupId}/replacement-group-log-details:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get product replacement group log by product id and product replacement group log id
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *       - in: path
+    *         name: productReplacementGroupId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product replacement group id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product replacement group log details fetched Successfully.
+    * 
+    */
+
     public getProductReplacementGroupLogDetail(): any {
         return [
             authenticateJWT,
@@ -2293,7 +2376,6 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
-                            console.log(product);
                             productModel.getProductReplacementGroupLogDetail(product.id, parseInt(request.params.productReplacementGroupId), function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -2313,11 +2395,78 @@ class ProductsController {
         ]
     }
 
+      /**
+    * @swagger
+    * /products/{productId}/{productReplacementGroupId}/replacement-group-log-edit/{productReplacementLogId}:
+    *   put:
+    *     tags:
+    *       - ProductsController
+    *     summary: update product replacement group log
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - in: path
+    *         name: productReplacementGroupId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product additive replacement ID
+    *       - in: path
+    *         name: productReplacementLogId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product replacement group log ID
+    *       - in: formData
+    *         name: comment
+    *         type: string
+    *         required: true
+    *         description: comment
+    *       - in: formData
+    *         name: file1
+    *         type: file
+    *         required: false
+    *         multiple: true
+    *         description: file1
+    *       - in: formData
+    *         name: file2
+    *         type: file
+    *         required: false
+    *         description: file2
+    *       - in: formData
+    *         name: tags
+    *         type: array
+    *         items:
+    *           type: string
+    *         example: ["str1", "str2"]
+    *         required: false
+    *         description: tags
+    *       - in: formData
+    *         name: fileIds
+    *         type: array
+    *         items:
+    *           type: integer
+    *         example: [0, 1]
+    *         required: false
+    *         description: fileIds
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product Replacement Group Log Updated Successfully.
+    */
 
     public updateSingleProductReplacementGroupLog(): any {
         return [
             authenticateJWT,
-           // this.productsValidation.addLogForSingleReplacementValidation(),
+            this.productsValidation.addLogForSingleReplacementGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
 
