@@ -707,6 +707,18 @@ class Plants {
 			least_gelation_concentration: {
 				type: DataTypes.INTEGER,
 			},
+			hlb: {
+				type: DataTypes.NUMBER,
+			},
+			relative_sweetness: {
+				type: DataTypes.DECIMAL,
+			},
+			glycemic_index: {
+				type: DataTypes.DECIMAL,
+			},
+			zeta_potential: {
+				type: DataTypes.DECIMAL,
+			},
 			created_at: {
 				type: DataTypes.DATE,
 				defaultValue: DataTypes.NOW
@@ -3798,6 +3810,10 @@ class Plants {
 						["shear_resistance", "shearResistance"],
 						["impact", "impact"],
 						["others", "others"],
+						["hlb", "hlb"],
+						"relative_sweetness",
+						"glycemic_index",
+						"zeta_potential",
 						"antioxidant_acitivity",
 						"emulsion_stability",
 						"emulsion_ability",
