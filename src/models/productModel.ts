@@ -2054,19 +2054,19 @@ class productModel {
       productData = JSON.parse(JSON.stringify(productData));
 
       let dataSet: { [k: string]: any } = {}
-      dataSet.data = []
+      dataSet = []
 
       if (productData.product_additives) {
         productData.product_additives.forEach(data => {
-          if (data.additive.enumber && data.additive.enumber !== "") {
-            let foodCategoryName = data.additive.food_category ? data.additive.food_category.name : null;
-            let functionalityName = data.functionalities.length ?  data.functionalities[0].name : null
+          if (data.additive && data.additive.enumber == '') {
+            let foodCategoryName = data.additive.food_category ? data.additive.food_category.name : "N/A";
+            let functionalityName = data.functionalities.length > 0 ?  data.functionalities[0].name : "N/A"
             let obj = {
               value: data.additive_id,
               label: (data.additive_name + ' ' + '[' + foodCategoryName + ']' + ' ' + '[' + functionalityName + ']')
             }
-            dataSet.data.push(obj)
-          }
+            dataSet.push(obj)
+        }
         })
       }
       productData["productAdditivePicklist"] = dataSet
@@ -2085,7 +2085,6 @@ class productModel {
   }
 
   public checkIfProductExistsToUser(userId: number, productId: number): Promise<any> {
-    console.log('2222');
     return new Promise(async (resolve, reject) => {
       try {
         let whereQuery;
