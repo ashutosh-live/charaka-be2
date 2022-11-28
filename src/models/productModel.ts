@@ -1830,10 +1830,7 @@ class productModel {
     }
   }
 
-  public async getproductDetail(
-    productId: number,
-    callback: Function
-  ): Promise<any> {
+  public async getproductDetail(productId: number,callback: Function ): Promise<any> {
     try {
       let check = false;
       const replacementData = await this.productAdditiveReplacements.findAll({
@@ -2055,6 +2052,22 @@ class productModel {
 
       check = !productData;
       productData = JSON.parse(JSON.stringify(productData));
+
+      let dataSet: { [k: string]: any } = {}
+      dataSet.data = []
+
+      if (productData.product_additives) {
+				productData.product_additives.forEach(data => {
+          data.functionalities.forEach((functionalityData:any) => {
+            let obj = {
+              value: data.additive_id,
+              label: (data.additive_name + ' ' + '['+data.additive.food_category.name+']' + ' ' + '['+ functionalityData.name+']')
+            } 
+            dataSet.data.push(obj)
+          })  
+        })
+			}
+      productData["productAdditivePicklist"] = dataSet
       productData["replacementData"] = replacementData;
       productData["replacementGroupList"] = replacementGroupListOutput;
 
@@ -4540,16 +4553,11 @@ class productModel {
           ],
         }).catch(err=> console.log(err))
 
-        if (!getProductReplacementGroupData) {
-          error = !getProductReplacementGroupData;
-        }
       }
       return callback(
         error,
         getProductReplacementGroupData,
-        !getProductReplacementGroupData
-          ? "PRODUCT0035"
-          : !productReplacementGroup
+        !productReplacementGroup
           ? "PRODUCT0053"
           : "PRODUCT0057"
       );

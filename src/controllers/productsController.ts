@@ -2376,7 +2376,6 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
-                            console.log(product);
                             productModel.getProductReplacementGroupLogDetail(product.id, parseInt(request.params.productReplacementGroupId), function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
