@@ -4335,6 +4335,11 @@ class productModel {
         }
       }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0055', null) });
 
+      await this.productReplacementGroupAdditives.destroy({
+        where: {
+          group_id: groupId,
+        }
+      });
 
       return callback(false, 'PRODUCT0054', 'Successfull');
 
