@@ -2090,13 +2090,13 @@ class productModel {
         })
       }
 
-      replacementData =JSON.parse(JSON.stringify(replacementData));
+      replacementData = JSON.parse(JSON.stringify(replacementData));
 
-      replacementData.forEach((data,index) => {
-        let additiveIndex = productData.product_additives.findIndex(object => {
+      replacementData && replacementData.forEach((data) => {
+        let additiveIndex = productData.product_additives && productData.product_additives.findIndex(object => {
           return object.additive_id == data.additives_plant_replacement.additive_id
         })
-        if (additiveIndex > -1) {
+        if (additiveIndex && additiveIndex > -1) {
           data.additives_plant_replacement.additive_name = productData.product_additives[additiveIndex].additive_name ? productData.product_additives[additiveIndex].additive_name : "";
         } 
       })
