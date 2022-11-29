@@ -4406,7 +4406,6 @@ class productModel {
 
     }
     
-      replacementGroupAdditive = JSON.parse(JSON.stringify(replacementGroupAdditive));
 
       if (replacementGroupList.length > 0) {
         replacementGroupList.forEach((data: any) => {
@@ -4423,7 +4422,7 @@ class productModel {
           else {
             let obj: { [k: string]: any } = {};
             let groupData = [data];
-
+            replacementGroupAdditive = JSON.parse(JSON.stringify(replacementGroupAdditive));
             obj = {
               groupName: data.groupName,
               groupId: data.groupId,
