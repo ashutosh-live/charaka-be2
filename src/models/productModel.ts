@@ -2424,7 +2424,6 @@ class productModel {
         }
       }
     } catch (error) {
-      console.log(error)
       return callback(true, null, "GEN0004");
     }
   }
@@ -4376,11 +4375,13 @@ class productModel {
   public async searchPlantsReplacementSuggestions(additivesId: number[], callback: Function): Promise<any> {
 		try {
           let [plantData, metaData] = await db.query(
-            " Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, plantImages.plant_id, plantImages.file_path AS plantImagePath, plantImages.id AS plantImageId, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf"
+            " Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, plantOrgano.smell AS plantOrganoSmell, taste_purge_trap AS plantOrganoFlavor, plantPhysico.ph_maximum_concentration AS plantPhysicoPh, plantPhysico.viscosity AS plantPhysicoViscosity,  additives.id AS additiveId, additives.name AS additiveName, plantImages.plant_id, plantImages.file_name AS plantImageName, plantImages.file_path AS plantImagePath, plantImages.id AS plantImageId, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf"
             + " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id"
             + " JOIN functionalities AS f ON f.id = pf.functionality_id "
             + " JOIN plants AS plant ON plant.id = pf.plant_id "
             + " JOIN plants_images AS plantImages ON plantImages.plant_id = pf.plant_id "
+            + " JOIN plants_physicochemical_properties AS plantPhysico ON plantPhysico.plant_id = pf.plant_id "
+            + " JOIN plants_organoleptic_sensory_properties AS plantOrgano ON plantOrgano.plant_id = pf.plant_id "
             + " JOIN additives ON additives.functionality_id =  pf.functionality_id "
             + " WHERE additives.id IN " + "(" + additivesId + ")"
             + " AND plant.id NOT IN (Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id IN " + "(" + additivesId +")" + ")"
@@ -4390,36 +4391,45 @@ class productModel {
 
         let dataSet: { [k: string]: any } = {};
         dataSet.page = 0;
-        dataSet.totalResultCount = plantData.length;
-        dataSet.rowList = [];
+        dataSet.count = plantData.length;
+        dataSet.rows = [];
 
         if (plantData.length > 0 && plantData !== null) {
             plantData.forEach((element: any) => {
                 let tempData: { [k: string]: any } = {};
-                tempData.plantId = {
-                    value: element.plantId,
-                    label: element.plantId.toString()
+                tempData.plant = {
+                    id: element.plantId,
+                    plantName: element.plantName
                 }
-                tempData.plantName = {
-                    value: element.plantId,
-                    label: element.plantName
+                tempData.plantOrgano = {
+                  smell: element.plantOrganoSmell,
+                  flavor: element.plantOrganoFlavor
                 }
-        tempData.plantImageName = {
-                      value: element.plantImageId,
-                      label: element.plantImagePath
+                tempData.plantPhysico = {
+                  viscosity: element.plantPhysicoViscosity,
+                  ph: element.plantPhysicoPh,
+                }
+                tempData.additives = {
+                  id: element.additiveId,
+                  additiveName: element.additiveName
+                }
+                tempData.plantImage = {
+                    plantImageId: element.plantImageId,
+                    plantImagePath: element.plantImagePath,
+                    plantImageName: element.plantImageName
                   }
-                  tempData.functionalityName = {
-                      value: element.functionalityId,
-                      label: element.functionalityName
+                  tempData.functionality = {
+                      functionalityId: element.functionalityId,
+                      functionalityName: element.functionalityName
                   }
-                  tempData.plantPartName = {
-                      value: element.plantPartId,
-                      label: element.plantPartName
+                  tempData.plantPart = {
+                    plantPartId: element.plantPartId,
+                      plantPartName: element.plantPartName
                   }
 
-                  dataSet.rowList.push({
+                  dataSet.rows.push({
                       id: element.plantId,
-                      data: tempData
+                      data: element
                   });
 
               });
