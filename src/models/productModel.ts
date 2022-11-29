@@ -4406,7 +4406,7 @@ class productModel {
               groupId: data.groupId,
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
               groupData: groupData,
-              additive: replacementGroupAdditive.map(obj => {
+              additives: replacementGroupAdditive.map(obj => {
                 if (obj.groupId == data.groupId) {
                   return obj.additiveId
                 }
