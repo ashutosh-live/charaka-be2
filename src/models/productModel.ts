@@ -36,6 +36,7 @@ class productModel {
   private productReplacementGroupLogs;
   private productReplacementGroupLogsFiles;
   private productReplacementGroupLogsTags;
+  private productReplacementGroupAdditives;
 
   constructor() {
     this.product = db.define(
@@ -1429,6 +1430,24 @@ class productModel {
       }
     );
 
+    this.productReplacementGroupAdditives = db.define(
+      "user_product_replacements_groups_additives",
+      {
+        group_id: {
+          type: DataTypes.INTEGER,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
+        }
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
+      }
+    );
+
+    this.productReplacementGroupAdditives.removeAttribute('id');
+
 
     this.product.hasMany(this.productPhoto, {
       foreignKey: "user_product_id",
@@ -1773,7 +1792,7 @@ class productModel {
           ],
         },
       });
-      const findDuplicateProduct = await this.product.findOne({
+      const findDuplicateProduct = await this.product .findOne({
         where: {
           [Op.and]: [
             {
@@ -1835,7 +1854,7 @@ class productModel {
   public async getproductDetail(productId: number,callback: Function ): Promise<any> {
     try {
       let check = false;
-      const replacementData = await this.productAdditiveReplacements.findAll({
+      let replacementData = await this.productAdditiveReplacements.findAll({
         where: {
           [Op.and]: [
             {
@@ -1868,6 +1887,7 @@ class productModel {
               "plant_extraction_id",
               "additive_id",
               "plant_functionality_id",
+              [Sequelize.literal("''"), "additive_name"],
             ],
             required: true,
             include: [
@@ -2071,6 +2091,18 @@ class productModel {
         }
         })
       }
+
+      replacementData = JSON.parse(JSON.stringify(replacementData));
+
+      replacementData && replacementData.forEach((data) => {
+        let additiveIndex = productData.product_additives && productData.product_additives.findIndex(object => {
+          return object.additive_id == data.additives_plant_replacement.additive_id
+        })
+        if (additiveIndex && additiveIndex > -1) {
+          data.additives_plant_replacement.additive_name = productData.product_additives[additiveIndex].additive_name ? productData.product_additives[additiveIndex].additive_name : "";
+        } 
+      })
+
       productData["productAdditivePicklist"] = dataSet
       productData["replacementData"] = replacementData;
       productData["replacementGroupList"] = replacementGroupListOutput;
@@ -4172,8 +4204,12 @@ class productModel {
           replacementGroupArray.push(obj);
         });
 
-        replacementGroupDetailsData =
-          await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
+        replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
+
+
+        this.updateProductReplacementGroupAdditives(additiveReplacementGroup.group_id, data, function (err, data) {
+          if (err) return callback(true, 'PRODUCT0052', null)
+        })
       } else {
         return callback(true, "PRODUCT0050", null);
       }
@@ -4259,7 +4295,13 @@ class productModel {
           replacementGroupArray.push(obj);
         });
 
+        console.log(replacementGroupArray,'replacementGroupArray');
         let updatingGroupDetails = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
+
+
+        this.updateProductReplacementGroupAdditives(groupId, data, function (err, data) {
+          if (err) return callback(true, 'PRODUCT0052', null)
+        })
 
         if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
         return callback(false, 'PRODUCT0051', updatingGroupDetails);
@@ -4315,6 +4357,11 @@ class productModel {
         }
       }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0055', null) });
 
+      await this.productReplacementGroupAdditives.destroy({
+        where: {
+          group_id: groupId,
+        }
+      });
 
       return callback(false, 'PRODUCT0054', 'Successfull');
 
@@ -4335,6 +4382,29 @@ class productModel {
       replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
 
       let replacementGroupListOutput = [];
+      let replacementGroupAdditiveIds = [];
+      let replacementGroupAdditive;
+
+      if (replacementGroupList.length > 0) {
+        replacementGroupList.forEach((data: any) => {
+          replacementGroupAdditiveIds.push(data.groupId)
+        })
+
+        replacementGroupAdditive = await this.productReplacementGroupAdditives.findAll({
+          attributes: [
+            ["group_id", "groupId"],
+            ["additive_id", "additiveId"]
+          ],
+          where: {
+            group_id: {
+              [Op.in]: _.uniq(replacementGroupAdditiveIds)
+            }
+          },
+        });
+
+    }
+    
+      replacementGroupAdditive = JSON.parse(JSON.stringify(replacementGroupAdditive));
 
       if (replacementGroupList.length > 0) {
         replacementGroupList.forEach((data: any) => {
@@ -4356,7 +4426,12 @@ class productModel {
               groupName: data.groupName,
               groupId: data.groupId,
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
-              groupData: groupData
+              groupData: groupData,
+              additives: replacementGroupAdditive.map(obj => {
+                if (obj.groupId == data.groupId) {
+                  return obj.additiveId
+                }
+              }).filter((item => !!item))
             }
 
             replacementGroupListOutput.push(obj);
@@ -4923,6 +4998,49 @@ class productModel {
     }
   }
   
+
+  public async updateProductReplacementGroupAdditives(groupId, data, callback: Function): Promise<any> {
+    try {
+
+
+      let replacementGroupAdditiveData = await this.productReplacementGroupAdditives.findAll({
+        where: {
+          group_id: groupId
+        }
+      });
+
+      if (replacementGroupAdditiveData) {
+        await this.productReplacementGroupAdditives.destroy({
+          where: {
+            group_id: groupId
+          }
+        })
+      }
+      let additiveGroupIdObj = []
+      data.additives && data.additives.forEach((data: any) => {
+        let obj = {
+          group_id: groupId,
+          additive_id: data.value
+        }
+        additiveGroupIdObj.push(obj)
+      });
+
+      let productReplacementGroup;
+
+      if (additiveGroupIdObj.length) {
+        productReplacementGroup = await this.productReplacementGroupAdditives.bulkCreate(additiveGroupIdObj).catch(err => console.log(err))
+      } else {
+        return callback(false, null);
+      }
+
+      if (!productReplacementGroup) return callback(true, null);
+
+      return callback(false, productReplacementGroup);
+
+    } catch (error) {
+      return callback(true, null, "GEN0004");
+    }
+  }
 
 
 }

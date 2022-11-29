@@ -928,7 +928,7 @@ const responseCode = {
     },
     'PRODUCT0055': {
         code: 'PRODUCT0055',
-        msg: 'Error occured while deleting plant addiitve replacement.'
+        msg: 'Error occured while deleting plant additive replacement.'
     },
     'PRODUCT0056': {
         code: 'PRODUCT0056',
