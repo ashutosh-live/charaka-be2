@@ -77,5 +77,53 @@ class SupportController {
                 }
             ]
         }
+
+        
+    /**
+    * @swagger
+    * /support/status/{supportTicketId}:
+    *   put:
+    *     tags:
+    *       - SupportController
+    *     summary: Mark ticket status as resolved
+    *     parameters:
+    *       - in: path
+    *         name: supportTicketId
+    *         type: integer
+    *         required: true
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: true
+    *     responses:
+    *       200:
+    *         description: Update ticket status as resolved successfully.
+    * 
+    */
+
+        public updateStatusAsResolved(): any {
+            return [
+                authenticateJWT,
+                this.supportValidation.supportTicketIdValidation(),
+                async (request: Request, response: Response) => {
+                    try {
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            supportModel.updateStatusAsResolved(parseInt(request.params.supportTicketId), function (error: boolean, code: string) {
+                                if (!error) {
+                                    return apiResponse.successResponse(response, code);
+                                }
+                                return apiResponse.ErrorResponse(response, code);
+                            })
+                        }
+                    } catch (err) {
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
 }
 export default SupportController;

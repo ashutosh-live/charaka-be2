@@ -1946,7 +1946,6 @@ class productModel {
         !check ? "PRODUCT0020" : "PRODUCT0007"
       );
     } catch (error) {
-      console.log(error);
       return callback(true, null, "GEN0004");
     }
   }
@@ -4234,6 +4233,63 @@ class productModel {
       return callback(true, 'GEN0004', null);
     }
   }
+
+  public async searchPlantsReplacementSuggestions(additivesId: number[], callback: Function): Promise<any> {
+		try {
+          let [plantData, metaData] = await db.query(
+            " Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, plantImages.plant_id, plantImages.file_path AS plantImagePath, plantImages.id AS plantImageId, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf"
+            + " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id"
+            + " JOIN functionalities AS f ON f.id = pf.functionality_id "
+            + " JOIN plants AS plant ON plant.id = pf.plant_id "
+            + " JOIN plants_images AS plantImages ON plantImages.plant_id = pf.plant_id "
+            + " JOIN additives ON additives.functionality_id =  pf.functionality_id "
+            + " WHERE additives.id IN " + "(" + additivesId + ")"
+            + " AND plant.id NOT IN (Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id IN " + "(" + additivesId +")" + ")"
+            + " ORDER BY pe.created_at, plant.id DESC LIMIT 3"
+        );
+        plantData = JSON.parse(JSON.stringify(plantData));
+
+        let dataSet: { [k: string]: any } = {};
+        dataSet.page = 0;
+        dataSet.totalResultCount = plantData.length;
+        dataSet.rowList = [];
+
+        if (plantData.length > 0 && plantData !== null) {
+            plantData.forEach((element: any) => {
+                let tempData: { [k: string]: any } = {};
+                tempData.plantId = {
+                    value: element.plantId,
+                    label: element.plantId.toString()
+                }
+                tempData.plantName = {
+                    value: element.plantId,
+                    label: element.plantName
+                }
+        tempData.plantImageName = {
+                      value: element.plantImageId,
+                      label: element.plantImagePath
+                  }
+                  tempData.functionalityName = {
+                      value: element.functionalityId,
+                      label: element.functionalityName
+                  }
+                  tempData.plantPartName = {
+                      value: element.plantPartId,
+                      label: element.plantPartName
+                  }
+
+                  dataSet.rowList.push({
+                      id: element.plantId,
+                      data: tempData
+                  });
+
+              });
+          }
+        return callback(false, dataSet, "PLANT0059")
+		} catch (error) {
+			return callback(true, error, "GEN0004")
+		}
+	}
 
 }
 export default new productModel();

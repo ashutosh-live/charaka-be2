@@ -14,6 +14,7 @@ class Support {
     }
     public route(): any {
         this.router.get("/list", this.supportController.listTickets());
+        this.router.put("/status/:supportTicketId", this.supportController.updateStatusAsResolved());
         
         return this.router;
     }

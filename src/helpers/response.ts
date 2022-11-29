@@ -1046,7 +1046,14 @@ const responseCode = {
         code: 'SUPPORT0001',
         msg: `Tickets list displayed successfully`
     },
-     
+    'SUPPORT0002': {
+        code: 'SUPPORT0002',
+        msg: 'Ticket Not Found'
+    },
+    'SUPPORT0003': {
+        code: 'SUPPORT0003',
+        msg: 'Ticket status updated successfully'
+    },
     
 }
 

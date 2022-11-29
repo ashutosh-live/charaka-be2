@@ -18,7 +18,7 @@ class SupportModel {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
-        file: {
+        document_path: {
           type: DataTypes.STRING,
           allowNull: false,
         },
@@ -106,6 +106,46 @@ class SupportModel {
       return callback(check, ticketsData, "SUPPORT0001");
     } catch (error) {
       return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async updateStatusAsResolved(
+    supportTicketId: number,
+    callback: Function
+  ) {
+    try {
+      let error = false;
+      const findTicket = await this.support.findOne({
+        where: {
+          [Op.and]: [
+            {
+              id: supportTicketId,
+              status: 1,
+            },
+          ],
+        },
+      });
+      if (!findTicket) {
+        error = !findTicket;
+        return callback(error, "SUPPORT0002");
+      } else {
+        await this.support.update(
+          { status: 2 },
+          {
+            where: {
+              [Op.and]: [
+                {
+                  id: supportTicketId,
+                  status: 1,
+                },
+              ],
+            },
+          }
+        );
+        return callback(false, "SUPPORT0003");
+      }
+    } catch (error) {
+      return callback(true, "GEN0004");
     }
   }
 }
