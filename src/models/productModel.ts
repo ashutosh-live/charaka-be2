@@ -2088,28 +2088,8 @@ class productModel {
         }
         })
       }
-
-
-      let replacementDataArray = []
-      replacementData.forEach(data => {
-
-        let test = data
-
-       let additiveData =  productData.product_additives.find(obj => {
-         return obj.additive_id == data.additives_plant_replacement.additive_id
-        })
-
-        if (additiveData) {
-          test.additives_plant_replacement.additive_nameee = additiveData.additive_name
-          
-        }
-
-        replacementDataArray.push(test);
-
-      })
-     // console.log(replacementDataArray[0].additives_plant_replacement        ); 
       productData["productAdditivePicklist"] = dataSet
-      productData["replacementData"] = replacementDataArray;
+      productData["replacementData"] = replacementData;
       productData["replacementGroupList"] = replacementGroupListOutput;
 
       return callback(
