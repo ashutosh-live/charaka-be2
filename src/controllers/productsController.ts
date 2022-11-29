@@ -486,9 +486,7 @@ class ProductsController {
                             })
                         }).catch((err) => {
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
-
                         });
-
                     }
 
                 } catch (err) {
