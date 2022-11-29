@@ -492,7 +492,6 @@ class ProductsController {
                     }
 
                 } catch (err) {
-                    console.log(err);
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1519,7 +1518,7 @@ class ProductsController {
                                                             "status": 1
                                                         });
                                                     });
-                                                    productModel.saveDataForFilesAndTags(replacementLogDataObj.id, files, tags, function (error: boolean, data: any, code: string) {
+                                                    productModel.saveDataForFilesAndTags(replacementLogDataObj.id, files, tags,  function (error: boolean, data: any, code: string) {
                                                         if (error) {
                                                             return apiResponse.ErrorResponse(response, code);
                                                         } else {
@@ -2196,6 +2195,419 @@ class ProductsController {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
+    }
+    
+    /**
+    * @swagger
+    * /products/{productId}/search-plant-replacement-suggestion:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get a plants replacement suggestion
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - name: body
+    *         in: body
+    *         required: true
+    *         description: body
+    *         schema:
+    *           type: object 
+    *           required:
+    *             - additivesId
+    *           properties:
+    *             additivesId:
+    *               type: array
+    *               items:
+    *                 type: integer
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Plant suggestion list display Successfully.
+    * 
+    */
+
+        public searchPlantsReplacementSuggestions(): any {
+            return [
+                authenticateJWT,
+                async (request: Request, response: Response) => {
+                    try {
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            const user_id = +request.headers.userId;
+                            let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
+                            productModel.searchPlantsReplacementSuggestions(additivesId, function (error: boolean, data: any, code: string) {
+    
+                                if (!error) {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+    
+                                return apiResponse.unauthorizedResponse(response, code);
+                            })
+    
+                        }
+    
+                    } catch (err) {
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
+
+       /** 
+    * @swagger
+    * /products/{productId}/replacement-group-log-add/{productReplacementGroupId}:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Add product replacement group log.
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - in: path
+    *         name: productReplacementGroupId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product replacement group ID
+    *       - in: formData
+    *         name: comment
+    *         type: string
+    *         required: true
+    *         description: comment
+    *       - in: formData
+    *         name: file1
+    *         type: file
+    *         required: false
+    *         description: file1
+    *       - in: formData
+    *         name: file2
+    *         type: file
+    *         required: false
+    *         description: file2
+    *       - in: formData
+    *         name: tags
+    *         type: array
+    *         items:
+    *           type: string
+    *         example: ["str1", "str2"]
+    *         required: false
+    *         description: tags
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product Replacement Group Log Added Successfully.
+    */
+
+    public addLogForGroupReplacement(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addLogForSingleReplacementGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            let ReplacementGroupDataForLogs = {
+                                productId: product.id,
+                                productReplacementGroupId: parseInt(request.params.productReplacementGroupId),
+                                comment: request.body.comment,
+                                status: 1
+                            }
+
+                            let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+                            // Limit number of files
+                            const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                            if (request.files.length > maxFileLimit) {
+                                return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                            } else {
+
+                                productModel.AddProductReplacementGroupLog(ReplacementGroupDataForLogs, function (error: boolean, replacementGroupLogData: any, code: string) {
+                                    if (error) {
+                                        return apiResponse.ErrorResponse(response, code);
+                                    } else {
+
+                                        if (request.files.length > 0) {
+                                            let subFolderName = randomstring.generate({
+                                                length: 6,
+                                                charset: 'alphabetic'
+                                            });
+                                            s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementGroupLogDocs', 'productReplacementGroupLog/files', subFolderName, request, response, ['files'], replacementGroupLogData.id, async function (err: any, docName: any) {
+                                                if (err) {
+                                                    return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                                } else {
+                                                    let files = [];
+                                                    docName.forEach(function (name, index) {
+                                                        files.push({
+                                                            "user_product_replacement_group_log_id": replacementGroupLogData.id,
+                                                            "file": name,
+                                                            "status": 1
+                                                        });
+                                                    });
+                                    
+                                                    productModel.saveDataForReplacementGroupFilesAndTags(replacementGroupLogData.id, files, tags, function (error: boolean, data: any, code: string) {
+                                                        if (error) {
+                                                            return apiResponse.ErrorResponse(response, code);
+                                                        } else {
+                                                            return apiResponse.successResponseWithData(response, code, { id: replacementGroupLogData.id });
+                                                        }
+                                                    });
+                                                }
+                                            });
+                                        } else {
+                                            productModel.saveDataForReplacementGroupFilesAndTags(replacementGroupLogData.id, [], tags, function (error: boolean, data: any, code: string) {
+                                                if (error) {
+                                                    return apiResponse.ErrorResponse(response, code);
+                                                } else {
+                                                    return apiResponse.successResponseWithData(response, code, { id: replacementGroupLogData.id });
+                                                }
+                                            });
+                                        }
+                                    }
+                                })
+                            }
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+     /**
+    * @swagger
+    * /products/{productId}/{productReplacementGroupId}/replacement-group-log-details:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get product replacement group log by product id and product replacement group log id
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *       - in: path
+    *         name: productReplacementGroupId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product replacement group id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product replacement group log details fetched Successfully.
+    * 
+    */
+
+    public getProductReplacementGroupLogDetail(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            productModel.getProductReplacementGroupLogDetail(product.id, parseInt(request.params.productReplacementGroupId), function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+      /**
+    * @swagger
+    * /products/{productId}/{productReplacementGroupId}/replacement-group-log-edit/{productReplacementLogId}:
+    *   put:
+    *     tags:
+    *       - ProductsController
+    *     summary: update product replacement group log
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - in: path
+    *         name: productReplacementGroupId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product additive replacement ID
+    *       - in: path
+    *         name: productReplacementLogId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product replacement group log ID
+    *       - in: formData
+    *         name: comment
+    *         type: string
+    *         required: true
+    *         description: comment
+    *       - in: formData
+    *         name: file1
+    *         type: file
+    *         required: false
+    *         multiple: true
+    *         description: file1
+    *       - in: formData
+    *         name: file2
+    *         type: file
+    *         required: false
+    *         description: file2
+    *       - in: formData
+    *         name: tags
+    *         type: array
+    *         items:
+    *           type: string
+    *         example: ["str1", "str2"]
+    *         required: false
+    *         description: tags
+    *       - in: formData
+    *         name: fileIds
+    *         type: array
+    *         items:
+    *           type: integer
+    *         example: [0, 1]
+    *         required: false
+    *         description: fileIds
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product Replacement Group Log Updated Successfully.
+    */
+
+    public updateSingleProductReplacementGroupLog(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addLogForSingleReplacementGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            let ReplacementDataForLogs = {
+                                productId: product.id,
+                                productAdditiveReplacementId: parseInt(request.params.productReplacementGroupId),
+                                id: parseInt(request.params.productReplacementLogId),
+                                comment: request.body.comment,
+                            }
+
+                            let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+                            let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
+                            // Limit number of files
+                            const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                            if (request.files.length > maxFileLimit) {
+                                return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                            } else {
+                                productModel.updateProductReplacementGroupLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+                                    if (error) {
+                                        return apiResponse.ErrorResponse(response, code);
+                                    } else {
+                                        if (request.files.length > 0) {
+                                            let subFolderName = randomstring.generate({
+                                                length: 6,
+                                                charset: 'alphabetic'
+                                            });
+                                            s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementGroupLogDocs', 'productReplacementGroupLog/files', subFolderName, request, response, ['files'], ReplacementDataForLogs.id, async function (err: any, docName: any) {
+                                                if (err) {
+                                                    return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                                } else {
+                                                    let files = [];
+                                                    docName.forEach(function (name, index) {
+                                                        files.push({
+                                                            "user_product_replacement_group_log_id": ReplacementDataForLogs.id,
+                                                            "file": name,
+                                                            "status": 1
+                                                        });
+                                                    });
+                                                    productModel.updateDataForReplacementGroupFilesAndTags(ReplacementDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                        if (error) {
+                                                            return apiResponse.ErrorResponse(response, code);
+                                                        } else {
+                                                            return apiResponse.successResponseWithData(response, code, { id: ReplacementDataForLogs.id });
+                                                        }
+                                                    });
+                                                }
+                                            });
+                                        } else {
+                                            productModel.updateDataForReplacementGroupFilesAndTags(ReplacementDataForLogs.id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                if (error) {
+                                                    return apiResponse.ErrorResponse(response, code);
+                                                } else {
+                                                    return apiResponse.successResponseWithData(response, code, { id: ReplacementDataForLogs.id });
+                                                }
+                                            });
+                                        }
+                                    }
+                                })
+                            }
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
     }
 
 

@@ -217,6 +217,45 @@ return callback(true, null, "GEN0004");
 }
 }
 
+  public async updateStatusAsResolved(
+    supportTicketId: number,
+    callback: Function
+  ) {
+    try {
+      let error = false;
+      const findTicket = await this.support.findOne({
+        where: {
+          [Op.and]: [
+            {
+              id: supportTicketId,
+              status: 1,
+            },
+          ],
+        },
+      });
+      if (!findTicket) {
+        error = !findTicket;
+        return callback(error, "SUPPORT0012");
+      } else {
+        await this.support.update(
+          { status: 2 },
+          {
+            where: {
+              [Op.and]: [
+                {
+                  id: supportTicketId,
+                  status: 1,
+                },
+              ],
+            },
+          }
+        );
+        return callback(false, "SUPPORT0013");
+      }
+    } catch (error) {
+      return callback(true, "GEN0004");
+    }
+  }
 }
 
 export default new SupportModel();

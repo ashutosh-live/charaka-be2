@@ -20,6 +20,12 @@ class SupportValidation {
             body("comment").notEmpty().isString().withMessage("Comment must be a non empty string")
         ]
     }
+    
+    public supportTicketIdValidation() {
+        return [
+            check('supportTicketId').isNumeric().trim().withMessage("Ticket Id should be numeric.")
+        ]
+    }
 }
 
 export default SupportValidation;
