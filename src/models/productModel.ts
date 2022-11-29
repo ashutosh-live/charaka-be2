@@ -1447,8 +1447,7 @@ class productModel {
       foreignKey: "additive_id",
     });
 
-    this.additives.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'additive_id' });
-		this.additivesSynonyms.belongsTo(this.additives, { as: 'additives', foreignKey: 'id' });
+		this.additivesSynonyms.belongsTo(this.additives, { as: 'additives', foreignKey: 'additive_id' });
     this.productAdditives.belongsTo(this.additives, {
       foreignKey: "additive_id",
     });
@@ -2333,7 +2332,7 @@ class productModel {
             },
           },
           attributes: ["id", "name", "additive_id"],
-        });        
+        });      
         let CheckNotSearchedAdditives: string[] = ingredients.filter(
           (req: string) =>
             !SearchedProductAdditives.some(
