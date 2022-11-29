@@ -1790,7 +1790,7 @@ class productModel {
           ],
         },
       });
-      const findDuplicateProduct = await this.product.findOne({
+      const findDuplicateProduct = await this.product .findOne({
         where: {
           [Op.and]: [
             {
@@ -2088,8 +2088,28 @@ class productModel {
         }
         })
       }
+
+
+      let replacementDataArray = []
+      replacementData.forEach(data => {
+
+        let test = data
+
+       let additiveData =  productData.product_additives.find(obj => {
+         return obj.additive_id == data.additives_plant_replacement.additive_id
+        })
+
+        if (additiveData) {
+          test.additives_plant_replacement.additive_nameee = additiveData.additive_name
+          
+        }
+
+        replacementDataArray.push(test);
+
+      })
+     // console.log(replacementDataArray[0].additives_plant_replacement        ); 
       productData["productAdditivePicklist"] = dataSet
-      productData["replacementData"] = replacementData;
+      productData["replacementData"] = replacementDataArray;
       productData["replacementGroupList"] = replacementGroupListOutput;
 
       return callback(
@@ -4360,6 +4380,30 @@ class productModel {
       replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
 
       let replacementGroupListOutput = [];
+      let replacementGroupAdditiveIds = [];
+      let replacementGroupAdditive;
+
+      if (replacementGroupList.length > 0) {
+        replacementGroupList.forEach((data: any) => {
+          replacementGroupAdditiveIds.push(data.groupId)
+        })
+
+        replacementGroupAdditive = await this.productReplacementGroupAdditives.findAll({
+          attributes: [
+            ["group_id", "groupId"],
+            ["additive_id", "additiveId"]
+          ],
+          where: {
+            group_id: {
+              [Op.in]: _.uniq(replacementGroupAdditiveIds)
+            }
+          },
+        });
+
+    }
+    
+      replacementGroupAdditive = JSON.parse(JSON.stringify(replacementGroupAdditive));
+      console.log(replacementGroupAdditive,'replacementGroupAdditive');
 
       if (replacementGroupList.length > 0) {
         replacementGroupList.forEach((data: any) => {
@@ -4381,7 +4425,12 @@ class productModel {
               groupName: data.groupName,
               groupId: data.groupId,
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
-              groupData: groupData
+              groupData: groupData,
+              additive: replacementGroupAdditive.map(obj => {
+                if (obj.groupId == data.groupId) {
+                  return obj.additiveId
+                }
+              }).filter((item => !!item))
             }
 
             replacementGroupListOutput.push(obj);
