@@ -1885,6 +1885,7 @@ class productModel {
               "plant_extraction_id",
               "additive_id",
               "plant_functionality_id",
+              [Sequelize.literal("''"), "additive_name"],
             ],
             required: true,
             include: [
@@ -2088,6 +2089,18 @@ class productModel {
         }
         })
       }
+
+      replacementData =JSON.parse(JSON.stringify(replacementData));
+
+      replacementData.forEach((data,index) => {
+        let additiveIndex = productData.product_additives.findIndex(object => {
+          return object.additive_id == data.additives_plant_replacement.additive_id
+        })
+        if (additiveIndex > -1) {
+          data.additives_plant_replacement.additive_name = productData.product_additives[additiveIndex].additive_name ? productData.product_additives[additiveIndex].additive_name : "";
+        } 
+      })
+
       productData["productAdditivePicklist"] = dataSet
       productData["replacementData"] = replacementData;
       productData["replacementGroupList"] = replacementGroupListOutput;
@@ -4383,7 +4396,6 @@ class productModel {
     }
     
       replacementGroupAdditive = JSON.parse(JSON.stringify(replacementGroupAdditive));
-      console.log(replacementGroupAdditive,'replacementGroupAdditive');
 
       if (replacementGroupList.length > 0) {
         replacementGroupList.forEach((data: any) => {
