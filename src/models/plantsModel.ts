@@ -704,9 +704,6 @@ class Plants {
 			oil_holding_capacity: {
 				type: DataTypes.INTEGER,
 			},
-			least_gelation_concentration: {
-				type: DataTypes.INTEGER,
-			},
 			hlb: {
 				type: DataTypes.NUMBER,
 			},
@@ -718,6 +715,9 @@ class Plants {
 			},
 			zeta_potential: {
 				type: DataTypes.DECIMAL,
+			},
+			least_gelation_concentration: {
+				type: DataTypes.INTEGER,
 			},
 			created_at: {
 				type: DataTypes.DATE,
