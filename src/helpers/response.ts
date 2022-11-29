@@ -934,6 +934,30 @@ const responseCode = {
         code: 'PRODUCT0056',
         msg: 'No product replacement found.'
     },
+    'PRODUCT0057': {
+        code: 'PRODUCT0057',
+        msg: 'Replacement group log detail fetced successfully.'
+    },
+    'PRODUCT0058': {
+        code: 'PRODUCT0058',
+        msg: 'Product Replacement group Log Updated Successfully.'
+    },
+    'PRODUCT0059': {
+        code: 'PRODUCT0059',
+        msg: 'Invalid product replacement group id.'
+    },
+    'PRODUCT0060': {
+        code: 'PRODUCT0060',
+        msg: 'Invalid product replacement group log id.'
+    },
+    'PRODUCT0061': {
+        code: 'PRODUCT0061',
+        msg: 'Product replacement group log added successfully.'
+    },
+    'PRODUCT0062': {
+        code: 'PRODUCT0062',
+        msg: 'Invalid product replacement group id.'
+    },
 
 
 

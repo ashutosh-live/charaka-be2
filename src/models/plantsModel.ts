@@ -719,6 +719,18 @@ class Plants {
 			least_gelation_concentration: {
 				type: DataTypes.INTEGER,
 			},
+			hlb: {
+				type: DataTypes.NUMBER,
+			},
+			relative_sweetness: {
+				type: DataTypes.DECIMAL,
+			},
+			glycemic_index: {
+				type: DataTypes.DECIMAL,
+			},
+			zeta_potential: {
+				type: DataTypes.DECIMAL,
+			},
 			created_at: {
 				type: DataTypes.DATE,
 				defaultValue: DataTypes.NOW
@@ -3390,8 +3402,6 @@ class Plants {
 			let plantWhereCondition: { [k: string]: any } = {}
 
 			if (searchObject !== null) plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
 			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%" };
 			plantWhereCondition.scientific_name = { [Op.like]: "%" + searchKey + "%" };
 			plantWhereCondition = { [Op.or]: plantWhereCondition };
@@ -3400,47 +3410,9 @@ class Plants {
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
 			}
-
-			let plantScientificNameData;
-
-
-			conditionScientificName = {
-				attributes: [
-					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
-					["scientific_name", "scientificName"],
-				],
-				include: [{
-					model: this.plantsFunctionalities,
-					as: "plantsFunctionalities",
-					attributes: [],
-					required: false,
-				}],
-				order: [
-					[Sequelize.literal("plants.id"), "DESC"]
-				],
-				raw: true
-			};
-			let plantScientificNameWhereCondition: { [k: string]: any } = {}
-
-			plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-			plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
-
-
-			if (!_.isEmpty(plantScientificNameWhereCondition)) {
-				conditionScientificName.where = plantWhereCondition;
-			}
-
-			plantScientificNameData = await this.plants.findAll(conditionScientificName);
-
-
-
 			let plantsData = await this.plants.findAll(condition);
-
-
 			plantsData = JSON.parse(JSON.stringify(plantsData));
-			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
-
+			
 			let responseSet = [];
 
 			if (plantsData !== null) {
@@ -3850,6 +3822,10 @@ class Plants {
 						["shear_resistance", "shearResistance"],
 						["impact", "impact"],
 						["others", "others"],
+						["hlb", "hlb"],
+						"relative_sweetness",
+						"glycemic_index",
+						"zeta_potential",
 						"antioxidant_acitivity",
 						"emulsion_stability",
 						"emulsion_ability",

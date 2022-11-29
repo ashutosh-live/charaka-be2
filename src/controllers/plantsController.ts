@@ -2007,7 +2007,6 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
                         plantsModel.seachPlantsReplacement(parseInt(request.params.functionalitiesId), request.query, function (error: boolean, data: any) {
 
                             if (!error) {
