@@ -4932,7 +4932,7 @@ class PlantsController {
                                                 field: data ? data.fields : null
                                             }
 
-                                            return apiResponse.ErrorResponseWithMsgStage(response, code, null, 3, responseData);
+                                            return apiResponse.ErrorResponseWithMsgStage(response, code, null, stage, responseData);
                                         }
 
                                         return apiResponse.successResponseWithData(response, code, data);

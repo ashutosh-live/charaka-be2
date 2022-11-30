@@ -140,7 +140,7 @@ class AuthController {
                     } else {
                         userModel.emailIsExist(request.body.email, true, function (error, data) {
                             if (!error) {
-                                userModel.login({ email: request.body.email, password: request.body.password }, function (error, code, user) {
+                                userModel.login({ email: request.body.email, password: request.body.password }, request,  function (error, code, user) {
                                     if (!error && user) {
                                         let userData = user;
                                         //Prepare JWT token for authentication

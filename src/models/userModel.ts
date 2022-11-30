@@ -223,7 +223,7 @@ class UserModel {
 		}
 	}
 
-	public async login(userData: Login, callback: Function): Promise<any> {
+	public async login(userData: Login, request: Request, callback: Function): Promise<any> {
 		try {
 			let userSet = {};
 			let userDetail = await this.users.findOne({ 
@@ -261,6 +261,11 @@ class UserModel {
 				let roleIds = []
 				let userRoleList = [];
 				roleModel.findRoleNameId(userDetail.id, async function (roleSet) {
+					let domain = request.headers.origin.toString();
+					console.log(domain);
+					if (roleSet.rolesArr.length == 1 && roleSet.rolesArr.includes(parseInt(process.env.DEFAULT_ROLE_ID)) && domain.includes("fa.charaka")) {
+						return callback(true, 'GEN0005', null);
+					}
 
 					// if (roleSet.rolesArr.includes(parseInt(process.env.DEFAULT_ROLE_ID))) {
 					// 	return callback(true, 'AUTH0003', null);
