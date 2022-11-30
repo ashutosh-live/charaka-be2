@@ -68,7 +68,7 @@ class Chat {
       });
 
       socket.on("searchUserToChat", function (data) {
-        chatController.searchUserToChat(socket, data.search);
+        chatController.searchUserToChat(socket, data);
       });
 
       socket.on("createNewGroup", function (data) {
@@ -89,7 +89,7 @@ class Chat {
       });
 
       socket.on("getGroupCreatedBy", function (data) {
-        chatController.getGroupCreatedBy(socket, data.chatRoomId);
+        chatController.getGroupCreatedBy(socket, data);
       });
 
       socket.on("changeGroupImage", function (data) {
@@ -100,15 +100,6 @@ class Chat {
         chatController.leaveChatRoom(
           socket,
           data,
-          userId,
-          onlineUsersSocketArray
-        );
-      });
-
-      socket.on("upload", function (files) {
-        chatController.sendFilesInChatRoom(
-          socket,
-          files,
           userId,
           onlineUsersSocketArray
         );

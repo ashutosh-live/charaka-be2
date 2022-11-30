@@ -4,6 +4,8 @@ import _ = require("lodash");
 import { DataTypes, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 import emailTemplate from "../helpers/template";
+import responseCode from "../helpers/response";
+import * as logger from "../lib/logger";
 
 class productModel {
   private product;
@@ -33,6 +35,10 @@ class productModel {
   private comment;
   private additiveReplacementGroup;
   private replacementGroupDetails;
+  private productReplacementGroupLogs;
+  private productReplacementGroupLogsFiles;
+  private productReplacementGroupLogsTags;
+  private productReplacementGroupAdditives;
 
   constructor() {
     this.product = db.define(
@@ -427,6 +433,14 @@ class productModel {
         comments: {
           type: DataTypes.STRING,
         },
+        is_ultraprocessed: {
+          type: DataTypes.INTEGER,
+          defaultValue: 0
+        },
+        is_animal_based: {
+          type: DataTypes.INTEGER,
+          defaultValue: 0
+        },         
         status: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -618,6 +632,9 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: false,
           defaultValue: 1,
+        },
+        geo_area: {
+          type: DataTypes.STRING,
         },
         created_at: {
           type: DataTypes.DATE,
@@ -1259,7 +1276,7 @@ class productModel {
     );
 
     this.replacementGroupDetails = db.define(
-      "additives_plant_replacements_groups_details",
+      "user_product_replacements_groups_details",
       {
         id: {
           type: DataTypes.INTEGER,
@@ -1286,7 +1303,7 @@ class productModel {
     );
 
     this.additiveReplacementGroup = db.define(
-      "additives_plant_replacements_groups",
+      "user_product_replacements_groups",
       {
         group_id: {
           type: DataTypes.INTEGER,
@@ -1308,6 +1325,132 @@ class productModel {
       }
     );
 
+    this.productReplacementGroupLogs = db.define(
+      "user_product_replacement_group_logs",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_id: {
+          type: DataTypes.INTEGER,
+        },
+        user_product_additive_replacement_group_id: {
+          type: DataTypes.INTEGER,
+        },
+        comment: {
+          type: DataTypes.TEXT,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 1,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
+    this.productReplacementGroupLogsFiles = db.define(
+      "user_product_replacement_group_log_files",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_replacement_group_log_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        file: {
+          type: DataTypes.STRING,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 1,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
+    this.productReplacementGroupLogsTags = db.define(
+      "user_product_replacement_group_log_tags",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_replacement_group_log_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        tag: {
+          type: DataTypes.STRING,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 1,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
+    this.productReplacementGroupAdditives = db.define(
+      "user_product_replacements_groups_additives",
+      {
+        group_id: {
+          type: DataTypes.INTEGER,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
+        }
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
+      }
+    );
+
+    this.productReplacementGroupAdditives.removeAttribute('id');
+
+
     this.product.hasMany(this.productPhoto, {
       foreignKey: "user_product_id",
       as: "product_photos",
@@ -1324,6 +1467,8 @@ class productModel {
       as: "additive",
       foreignKey: "additive_id",
     });
+
+		this.additivesSynonyms.belongsTo(this.additives, { as: 'additives', foreignKey: 'additive_id' });
     this.productAdditives.belongsTo(this.additives, {
       foreignKey: "additive_id",
     });
@@ -1447,7 +1592,11 @@ class productModel {
       as: "product_comment",
     });
     this.comment.belongsTo(this.product, { foreignKey: "id" });
+
+    this.productReplacementGroupLogs.hasMany(this.productReplacementGroupLogsFiles, { foreignKey: "user_product_replacement_group_log_id", as: "productReplacementGroupLogsFiles", });
+    this.productReplacementGroupLogs.hasMany(this.productReplacementGroupLogsTags, { foreignKey: "user_product_replacement_group_log_id", as: "productReplacementGroupLogsTags", });
   }
+
 
   public async addProduct(product: any, callback: Function) {
     try {
@@ -1475,6 +1624,7 @@ class productModel {
         return callback(true, null, "PRODUCT0003");
       }
     } catch (error) {
+      this.createLog(error, 'addProduct', product);
       return callback(true, null, "GEN0004");
     }
   }
@@ -1498,6 +1648,7 @@ class productModel {
         return callback(false, filesData, "PRODUCT0008");
       }
     } catch (error) {
+      this.createLog(error, 'saveFileData',  {"userId": user_id, "productId": productId, "files":files});
       return callback(true, null, "GEN0004");
     }
   }
@@ -1523,6 +1674,7 @@ class productModel {
       );
       return callback && callback(false, null, "PRODUCT0019");
     } catch (error) {
+      this.createLog(error, 'deleteImageProduct', { "imageIds": imageIds, "productId": productId });
       return callback && callback(true, null, "GEN0004");
     }
   }
@@ -1603,6 +1755,7 @@ class productModel {
       }
       return callback(check, productsData, "PRODUCT0012");
     } catch (error) {
+      this.createLog(error, 'getProductsList', { "userId" :user_id, "keyword": keyword});
       return callback(true, null, "GEN0004");
     }
   }
@@ -1631,6 +1784,7 @@ class productModel {
         return callback(check, null, "PRODUCT0015");
       }
     } catch (error) {
+      this.createLog(error, 'deleteProduct', { "userId" :user_id, "productId": productId});
       return callback(true, null, "GEN0004");
     }
   }
@@ -1645,7 +1799,7 @@ class productModel {
           ],
         },
       });
-      const findDuplicateProduct = await this.product.findOne({
+      const findDuplicateProduct = await this.product .findOne({
         where: {
           [Op.and]: [
             {
@@ -1700,17 +1854,15 @@ class productModel {
         return callback(false, productObj, "PRODUCT0018");
       }
     } catch (error) {
+      this.createLog(error, 'editProduct', product);
       return callback(true, null, "GEN0004");
     }
   }
 
-  public async getproductDetail(
-    productId: number,
-    callback: Function
-  ): Promise<any> {
+  public async getproductDetail(productId: number,callback: Function ): Promise<any> {
     try {
       let check = false;
-      const replacementData = await this.productAdditiveReplacements.findAll({
+      let replacementData = await this.productAdditiveReplacements.findAll({
         where: {
           [Op.and]: [
             {
@@ -1743,6 +1895,7 @@ class productModel {
               "plant_extraction_id",
               "additive_id",
               "plant_functionality_id",
+              [Sequelize.literal("''"), "additive_name"],
             ],
             required: true,
             include: [
@@ -1873,6 +2026,8 @@ class productModel {
                   "enumber",
                   "prior_research_ids",
                   "max_level",
+                  "is_ultraprocessed",
+                  "is_animal_based",
                   "remarks",
                   "comments",
                 ],
@@ -1927,6 +2082,35 @@ class productModel {
 
       check = !productData;
       productData = JSON.parse(JSON.stringify(productData));
+
+      let dataSet: { [k: string]: any } = {}
+      dataSet = []
+
+      if (productData.product_additives) {
+        productData.product_additives.forEach(data => {
+          if (data.additive && data.additive.enumber == '') {
+            let foodCategoryName = data.additive.food_category ? data.additive.food_category.name : "N/A";
+            let functionalityName = data.functionalities.length > 0 ?  data.functionalities[0].name : "N/A"
+            let obj = {
+              value: data.additive_id,
+              label: (data.additive_name + ' ' + '[' + foodCategoryName + ']' + ' ' + '[' + functionalityName + ']')
+            }
+            dataSet.push(obj)
+        }
+        })
+      }
+      replacementData = JSON.parse(JSON.stringify(replacementData));
+
+      replacementData && replacementData.forEach((data) => {
+        let additiveIndex = productData.product_additives && productData.product_additives.findIndex(object => {
+          return object.additive_id == data.additives_plant_replacement.additive_id
+        })
+        if (additiveIndex && additiveIndex > -1) {
+          data.additives_plant_replacement.additive_name = productData.product_additives[additiveIndex].additive_name ? productData.product_additives[additiveIndex].additive_name : "";
+        } 
+      })
+
+      productData["productAdditivePicklist"] = dataSet
       productData["replacementData"] = replacementData;
       productData["replacementGroupList"] = replacementGroupListOutput;
 
@@ -1937,14 +2121,13 @@ class productModel {
       );
     } catch (error) {
       console.log(error);
+      console.log('2222');
+      this.createLog(error, 'getproductDetail', { "product": productId });
       return callback(true, null, "GEN0004");
     }
   }
 
-  public checkIfProductExistsToUser(
-    userId: number,
-    productId: number
-  ): Promise<any> {
+  public checkIfProductExistsToUser(userId: number, productId: number): Promise<any> {
     return new Promise(async (resolve, reject) => {
       try {
         let whereQuery;
@@ -1988,6 +2171,7 @@ class productModel {
         if (!productData) reject("Product Not found");
         resolve(productData);
       } catch (error) {
+        this.createLog(error, 'checkIfProductExistsToUser', { "userId": userId, "product": productId });
         reject(error);
       }
     });
@@ -2139,6 +2323,7 @@ class productModel {
             },
           ],
         },
+        attributes: ["id", "product_category_id"],
       });
       if (!findProduct) {
         error = !findProduct;
@@ -2168,6 +2353,7 @@ class productModel {
           await this.findBulkProductAdditivesUsingArray(productId, ingredients);
         const SearchedAdditives = await this.additives.findAll({
           where: {
+            product_category_id: findProduct.product_category_id,
             name: {
               [Op.in]: ingredients,
             },
@@ -2175,14 +2361,20 @@ class productModel {
           attributes: ["id", "name"],
         });
         const SearchedSynonyms = await this.additivesSynonyms.findAll({
+          include: [{
+            model: this.additives,
+            as: 'additives',
+            attributes: [],
+            where: { product_category_id: findProduct.product_category_id },
+            required: true
+          }],
           where: {
             name: {
               [Op.in]: ingredients,
             },
           },
           attributes: ["id", "name", "additive_id"],
-        });
-
+        });      
         let CheckNotSearchedAdditives: string[] = ingredients.filter(
           (req: string) =>
             !SearchedProductAdditives.some(
@@ -2275,6 +2467,13 @@ class productModel {
         }
       }
     } catch (error) {
+      this.createLog(error, 'searchAndAddBulkProductAdditives', {
+        "userId": user_id, "productId": productId,
+        "label_image": label_image,
+        "ingredients": ingredients,
+        "addIngredient": addIngredient
+      });
+
       return callback(true, null, "GEN0004");
     }
   }
@@ -2304,7 +2503,10 @@ class productModel {
           }
         }
       );
-    } catch (e) {
+    } catch (error) {
+      this.createLog(error, 'editProductAdditive', {
+        "userId": user_id, "productAdditive": productAdditive,
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -2352,6 +2554,9 @@ class productModel {
         return callback && callback(false, null, "PRODUCT0023");
       }
     } catch (error) {
+      this.createLog(error, 'deleteProductAdditive', {
+        "userId": user_id, "productAdditiveId": productAdditiveId, "productId": productId
+      });
       return callback && callback(true, null, "GEN0004");
     }
   }
@@ -2412,6 +2617,9 @@ class productModel {
         return callback(false, null, "PRODUCT0024");
       }
     } catch (error) {
+      this.createLog(error, 'deleteProductAdditive', {
+        "userId": user_id, "imageId": imageId, "productId": productId,
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -2456,6 +2664,9 @@ class productModel {
         return callback(false, "PRODUCT0025");
       }
     } catch (error) {
+      this.createLog(error, 'updateStatusForCompleteProduct', {
+        "userId": user_id, "productId": productId,
+      });
       return callback(true, "GEN0004");
     }
   }
@@ -2575,7 +2786,11 @@ class productModel {
           );
         }
       }
-    } catch (e) {
+    } catch (error) {
+      this.createLog(error, 'addShareProduct', {
+        "userId": user_id, "productId": productId, "encryptedProductId": encryptedProductId,
+        "emailsArray": emailsArray
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -2657,7 +2872,10 @@ class productModel {
         check = true;
       }
       return callback(check, sharedProductsData, "PRODUCT0028");
-    } catch (e) {
+    } catch (error) {
+      this.createLog(error, 'getSharedProductsList', {
+        "userId": user_id, "keyword": keyword
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -2703,7 +2921,10 @@ class productModel {
           "PRODUCT0029"
         );
       }
-    } catch (e) {
+    } catch (error) {
+      this.createLog(error, 'getEmailsProductAlreadyShareWithList', {
+        "userId": user_id, "productId": productId
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -2725,7 +2946,10 @@ class productModel {
         }
       );
       return callback(false, {}, "PRODUCT0030");
-    } catch (e) {
+    } catch (error) {
+      this.createLog(error, 'RevokeEmailWithUserIdProductAlreadyShareWith', {
+        "userId": userId, "productId": productId
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -2837,6 +3061,7 @@ class productModel {
                     attributes: [
                       ["id", "plant_id"],
                       ["name", "plant_name"],
+                      ["geo_area", "geo_area"],
                     ],
                     required: true,
                     include: [
@@ -2962,6 +3187,9 @@ class productModel {
         return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032");
       }
     } catch (error) {
+      this.createLog(error, 'SearchProductReplacements', {
+        "userId": user_id, "productId": productId, "additivesId": additivesId
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -3055,6 +3283,9 @@ class productModel {
           : "PRODUCT0033"
       );
     } catch (error) {
+      this.createLog(error, 'AddProductReplacementToList', {
+        "userId": user_id, "productId": productId, "additivePlantReplacementId": additivePlantReplacementId
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -3086,7 +3317,8 @@ class productModel {
       });
       popularProductsData = JSON.parse(JSON.stringify(popularProductsData));
       return callback(false, popularProductsData, "PRODUCT0031");
-    } catch (e) {
+    } catch (error) {
+      this.createLog(error, 'getPopularProductsList', { "productIds": productIds });
       return callback(true, null, "GEN0004");
     }
   }
@@ -3135,18 +3367,17 @@ class productModel {
         return callback(false, null, "PRODUCT0034");
       }
     } catch (error) {
+      this.createLog(error, 'deleteProductReplacement', { "userId": user_id, "productId": productId, "productReplacementId":productReplacementId });
+
       return callback(true, null, "GEN0004");
     }
   }
 
-  public async AddProductReplacementLog(
-    replacementLogData: any,
-    callback: Function
-  ): Promise<any> {
+  public async AddProductReplacementLog(replacementLogData: any, callback: Function): Promise<any> {
     try {
       let error = false;
       let productReplacementLogObj: any = {};
-      const findProductAdditivesReplacement =
+      const findProductAdditivesReplacement = 
         await this.productAdditiveReplacements.findOne({
           where: {
             [Op.and]: [
@@ -3194,6 +3425,7 @@ class productModel {
           : "PRODUCT0036"
       );
     } catch (error) {
+      this.createLog(error, 'AddProductReplacementLog', { "replacementLogData": replacementLogData });
       return callback(true, null, "GEN0004");
     }
   }
@@ -3247,6 +3479,10 @@ class productModel {
         }
       }
     } catch (error) {
+      this.createLog(error, 'saveDataForFilesAndTags', {
+        "replacementLogId": replacementLogId, "files": files,
+        "tags": tags
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -3259,6 +3495,9 @@ class productModel {
       await this.productReplacementLogsFiles.bulkCreate(files);
       return callback && callback(false, null, "PRODUCT0036");
     } catch (error) {
+      this.createLog(error, 'saveFilesDataForProductReplacement', {
+        "files": files,
+      });
       return callback && callback(true, null, "GEN0004");
     }
   }
@@ -3296,6 +3535,9 @@ class productModel {
       await this.productReplacementLogsTags.bulkCreate(TagsDataObj);
       return callback(false, null, "PRODUCT0036");
     } catch (error) {
+      this.createLog(error, 'saveTagsForProductReplacement', {
+        "replacementLogId": replacementLogId, "tags": tags
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -3365,6 +3607,11 @@ class productModel {
           : "PRODUCT0039"
       );
     } catch (error) {
+      this.createLog(error, 'getProductReplacementLogDetail', {
+        "productId": productId,
+        "productAdditiveReplacementId": productAdditiveReplacementId,
+        "productReplacementLogId": productReplacementLogId,
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -3440,6 +3687,9 @@ class productModel {
           : "PRODUCT0040"
       );
     } catch (error) {
+      this.createLog(error, 'updateProductReplacementLog', {
+        "replacementLogData": replacementLogData,
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -3596,6 +3846,12 @@ class productModel {
         }
       }
     } catch (error) {
+      this.createLog(error, 'updateDataForFilesAndTags', {
+        "replacementLogId": replacementLogId,
+        "files": files,
+        "tags": tags,
+        "fileIds": fileIds
+      });
       return callback(true, null, "GEN0004");
     }
   }
@@ -3608,6 +3864,7 @@ class productModel {
       await this.productReplacementLogsFiles.bulkCreate(files);
       return callback && callback(false, null, "PRODUCT0040");
     } catch (error) {
+      this.createLog(error, 'updateFilesDataForProductReplacement', { "files": files, });
       return callback && callback(true, null, "GEN0004");
     }
   }
@@ -3676,6 +3933,7 @@ class productModel {
       await this.productReplacementLogsTags.bulkCreate(TagsDataObj);
       return callback(false, null, "PRODUCT0040");
     } catch (error) {
+      this.createLog(error, 'updateTagsForProductReplacement', { "replacementLogId": replacementLogId, "tags":tags });
       return callback(true, null, "GEN0004");
     }
   }
@@ -3703,6 +3961,7 @@ class productModel {
       );
       return callback && callback(false, null, "PRODUCT0040");
     } catch (error) {
+      this.createLog(error, 'deleteProductReplacementFilesOnUpdate', { "replacementLogId": replacementLogId, "fileIds":fileIds });
       return callback && callback(true, null, "GEN0004");
     }
   }
@@ -3929,6 +4188,12 @@ class productModel {
           : "PRODUCT0041"
       );
     } catch (error) {
+      this.createLog(error, 'getProductReplacementDetail', {
+        "userId": user_id,
+        "productId": productId,
+        "additivePlantReplacementId": additivePlantReplacementId
+      });
+
       return callback(true, null, "GEN0004");
     }
   }
@@ -3961,6 +4226,7 @@ class productModel {
         }
       }
     } catch (error) {
+      this.createLog(error, 'saveComment', commentObj);
       return callback(true, null, "GEN0004");
     }
   }
@@ -3979,6 +4245,7 @@ class productModel {
           : [];
       return callback(false, tags, "PRODUCT0044");
     } catch (error) {
+      this.createLog(error, 'getUniqueReplacementLogTags', null);
       return callback(true, null, "GEN0004");
     }
   }
@@ -4025,8 +4292,12 @@ class productModel {
           replacementGroupArray.push(obj);
         });
 
-        replacementGroupDetailsData =
-          await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
+        replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
+
+
+        this.updateProductReplacementGroupAdditives(additiveReplacementGroup.group_id, data, function (err, data) {
+          if (err) return callback(true, 'PRODUCT0052', null)
+        })
       } else {
         return callback(true, "PRODUCT0050", null);
       }
@@ -4036,6 +4307,7 @@ class productModel {
 
       return callback(error, "GEN0004", null);
     } catch (error) {
+      this.createLog(error, 'createReplacementGroup', { "productId": productId, "data": data });
       return callback(true, "GEN0004", "null");
     }
   }
@@ -4112,7 +4384,13 @@ class productModel {
           replacementGroupArray.push(obj);
         });
 
+        console.log(replacementGroupArray,'replacementGroupArray');
         let updatingGroupDetails = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
+
+
+        this.updateProductReplacementGroupAdditives(groupId, data, function (err, data) {
+          if (err) return callback(true, 'PRODUCT0052', null)
+        })
 
         if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
         return callback(false, 'PRODUCT0051', updatingGroupDetails);
@@ -4122,6 +4400,8 @@ class productModel {
       }
 
     } catch (error) {
+      this.createLog(error, 'updateReplacementGroup', { "productId": productId, "data": data, "groupId":groupId});
+
       return callback(true, 'GEN0004', null);
     }
   }
@@ -4168,11 +4448,18 @@ class productModel {
         }
       }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0055', null) });
 
+      await this.productReplacementGroupAdditives.destroy({
+        where: {
+          group_id: groupId,
+        }
+      });
 
       return callback(false, 'PRODUCT0054', 'Successfull');
 
 
     } catch (error) {
+      this.createLog(error, 'deletePlantAdditiveReplacementGroup', { "productId": productId, "groupId":groupId});
+
       return callback(true, 'GEN0004', "null");
     }
   }
@@ -4181,13 +4468,35 @@ class productModel {
     try {
 
       let [replacementGroupList, metaData] = await db.query(
-        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from additives_plant_replacements_groups as rg join  additives_plant_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
+        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from user_product_replacements_groups as rg join user_product_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
         productId + " order by rg.group_id ASC "
       );
 
       replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
 
       let replacementGroupListOutput = [];
+      let replacementGroupAdditiveIds = [];
+      let replacementGroupAdditive;
+
+      if (replacementGroupList.length > 0) {
+        replacementGroupList.forEach((data: any) => {
+          replacementGroupAdditiveIds.push(data.groupId)
+        })
+
+        replacementGroupAdditive = await this.productReplacementGroupAdditives.findAll({
+          attributes: [
+            ["group_id", "groupId"],
+            ["additive_id", "additiveId"]
+          ],
+          where: {
+            group_id: {
+              [Op.in]: _.uniq(replacementGroupAdditiveIds)
+            }
+          },
+        });
+
+    }
+    
 
       if (replacementGroupList.length > 0) {
         replacementGroupList.forEach((data: any) => {
@@ -4204,12 +4513,17 @@ class productModel {
           else {
             let obj: { [k: string]: any } = {};
             let groupData = [data];
-
+            replacementGroupAdditive = JSON.parse(JSON.stringify(replacementGroupAdditive));
             obj = {
               groupName: data.groupName,
               groupId: data.groupId,
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
-              groupData: groupData
+              groupData: groupData,
+              additives: replacementGroupAdditive.map(obj => {
+                if (obj.groupId == data.groupId) {
+                  return obj.additiveId
+                }
+              }).filter((item => !!item))
             }
 
             replacementGroupListOutput.push(obj);
@@ -4221,9 +4535,592 @@ class productModel {
       return callback(false, 'PRODUCT0041', replacementGroupListOutput);
 
     } catch (error) {
+      this.createLog(error, 'getReplacementGroupsForProduct', { "productId": productId });
       return callback(true, 'GEN0004', null);
     }
   }
+
+  public async createLog(error, functionName, data): Promise<any> {
+    let generatedOn = new Date().toISOString().replace('T', ' ').substring(0, 19)
+    logger.loggerError({
+      generatedOn: generatedOn,
+      error: error.stack ? error.stack : error.message,
+      function: functionName,
+      file: "productModel",
+      payload: data,
+    }, () => { });
+  }
+
+  public async AddProductReplacementGroupLog(replacementGroupLogData: any, callback: Function): Promise<any> {
+    try {
+      let error = false;
+      let productReplacementGroupLogObj: any = {};
+      
+      const productReplacementGroup = await this.additiveReplacementGroup.findOne({
+        where: {
+          group_id: replacementGroupLogData.productReplacementGroupId,
+          product_id: replacementGroupLogData.productId,
+        },
+      }).catch(err => console.log(err));
+
+      const productReplacementGroupLog =
+        await this.productReplacementGroupLogs.findOne({
+          where: {
+            [Op.and]: [
+              {
+                user_product_id: replacementGroupLogData.productId,
+                user_product_additive_replacement_group_id: replacementGroupLogData.productReplacementGroupId,
+                status: replacementGroupLogData.status,
+              },
+            ],
+          },
+        });
+      if (!productReplacementGroup) {
+        error = !productReplacementGroup;
+      } else if (productReplacementGroupLog) {
+        error = true;
+      } else {
+        productReplacementGroupLogObj = await this.productReplacementGroupLogs.create({
+          user_product_id: replacementGroupLogData.productId,
+          user_product_additive_replacement_group_id: replacementGroupLogData.productReplacementGroupId,
+          comment: replacementGroupLogData.comment,
+          status: replacementGroupLogData.status,
+        });
+      }
+      return callback(
+        error,
+        productReplacementGroupLogObj,
+        !productReplacementGroup
+          ? "PRODUCT0062"
+          : productReplacementGroupLog
+          ? "PRODUCT0006"
+          : "PRODUCT0061"
+      );
+    } catch (error) {
+      this.createLog(error, 'AddProductReplacementGroupLog', {
+        "replacementGroupLogData": replacementGroupLogData
+      });
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async saveDataForReplacementGroupFilesAndTags(replacementGroupLogId: number, files: Array<any>, tags: string[], callback: Function): Promise<any> {
+    try {
+      if (files.length > 0 && tags.length > 0) {
+        await this.saveFilesDataForProductReplacementGroup(files);
+        await this.saveTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
+            if (error) {
+              return callback(true, null, "GEN0004");
+            } else {
+              return callback(false, data, code);
+            }
+          }
+        );
+      } else {
+        if (files.length > 0) {
+          await this.saveFilesDataForProductReplacementGroup(
+            files,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (replacementGroupLogId && tags.length > 0) {
+          await this.saveTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else {
+          return callback(false, null, "PRODUCT0036");
+        }
+      }
+    } catch (error) {
+      this.createLog(error, 'saveDataForReplacementGroupFilesAndTags', {
+        "replacementGroupLogId": replacementGroupLogId,
+        "tags": tags
+      });
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async saveFilesDataForProductReplacementGroup(files: Array<any>, callback?: Function): Promise<any> {
+    try {
+      await this.productReplacementGroupLogsFiles.bulkCreate(files);
+      return callback && callback(false, null, "PRODUCT0036");
+    } catch (error) {
+      this.createLog(error, 'saveFilesDataForProductReplacementGroup', {
+        "files": files
+      });
+      return callback && callback(true, null, "GEN0004");
+    }
+  }
+
+  public async saveTagsForProductReplacementGroup(replacementGroupLogId: number, tags: string[], callback: Function): Promise<any> {
+    try {
+      const findLogTag = await this.productReplacementGroupLogsTags.findAll({
+        where: {
+          [Op.and]: [
+            {
+              user_product_replacement_group_log_id: replacementGroupLogId,
+              tag: {
+                [Op.in]: tags,
+              },
+              status: 1,
+            },
+          ],
+        },
+      });
+      const filterNewTags: string[] = tags.filter(
+        (req: string) =>
+          !findLogTag.some(
+            (res: any) => req.toLowerCase() === res.tag.toLowerCase()
+          )
+      );
+      const TagsDataObj = filterNewTags.map((tagName: string) => ({
+        user_product_replacement_group_log_id: replacementGroupLogId,
+        tag: tagName,
+        status: 1,
+      }));
+      await this.productReplacementGroupLogsTags.bulkCreate(TagsDataObj);
+      return callback(false, null, "PRODUCT0036");
+    } catch (error) {
+      this.createLog(error, 'saveTagsForProductReplacementGroup', {
+        "replacementGroupLogId": replacementGroupLogId,
+        "tags": tags
+      });
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getProductReplacementGroupLogDetail(productId: number, productAdditiveReplacementGroupId: number, callback: Function): Promise<any> {
+    try {
+      let error = false;
+      let getProductReplacementGroupData: any;
+
+      const productReplacementGroup =
+        await this.additiveReplacementGroup.findOne({
+          where: {
+            [Op.and]: [
+              {
+                group_id: productAdditiveReplacementGroupId,
+                product_id: productId,
+              },
+            ],
+          },
+        }).catch(err=> console.log(err))
+
+     if (!productReplacementGroup) {
+        error = !productReplacementGroup;
+      } else {
+
+        getProductReplacementGroupData = await this.productReplacementGroupLogs.findOne({
+          attributes: [
+            "id",
+            ["user_product_id", "userProductId"],
+            ["user_product_additive_replacement_group_id", "userProductReplacementGroupId"],
+            "comment",
+            "status",
+            ["created_at", "createdAt"],
+            ["updated_at", "updatedAt"],
+          ], 
+          where: {
+            [Op.and]: [
+              {
+                user_product_id: productId,
+                user_product_additive_replacement_group_id:
+                productAdditiveReplacementGroupId,
+                status: 1,
+              },
+            ],
+          },
+          include: [
+            {
+              model: this.productReplacementGroupLogsFiles,
+              as: "productReplacementGroupLogsFiles",
+              where: { status: 1 },
+              required: false,
+            },
+            {
+              model: this.productReplacementGroupLogsTags,
+              as: "productReplacementGroupLogsTags",
+              where: { status: 1 },
+              required: false,
+            },
+          ],
+        }).catch(err=> console.log(err))
+
+      }
+      return callback(
+        error,
+        getProductReplacementGroupData,
+        !productReplacementGroup
+          ? "PRODUCT0053"
+          : "PRODUCT0057"
+      );
+    } catch (error) {
+      this.createLog(error, 'getProductReplacementGroupLogDetail', {
+        "productId": productId,
+        "productAdditiveReplacementGroupId": productAdditiveReplacementGroupId
+      });
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+
+  public async updateProductReplacementGroupLog(replacementGroupLogData: any, callback: Function): Promise<any> {
+    try {
+      let error = false;
+      let updateProductReplacementGroupLogObj: any = {};
+
+      const findProductReplacementGroupLog =
+        await this.productReplacementGroupLogs.findOne({
+          where: {
+            [Op.and]: [
+              {
+                id: replacementGroupLogData.id,
+                user_product_id: replacementGroupLogData.productId,
+                user_product_additive_replacement_group_id:
+                replacementGroupLogData.productAdditiveReplacementId,
+                status: 1,
+              },
+            ],
+          },
+        });
+
+        const findPlantAdditivesReplacementGroup =
+        await this.additiveReplacementGroup.findOne({
+          where: {
+            [Op.and]: [
+              {
+                group_id: replacementGroupLogData.productAdditiveReplacementId,
+                product_id: replacementGroupLogData.productId,
+              },
+            ],
+          },
+        }).catch(err => console.log(err))
+      if (!findProductReplacementGroupLog) {
+        error = !findProductReplacementGroupLog;
+      } else if (!findPlantAdditivesReplacementGroup) {
+        error = !findPlantAdditivesReplacementGroup;
+      } else {
+        let productreplacementGroupLogDataObj: { [k: string]: any } = {};
+
+        if (replacementGroupLogData.comment) {
+          productreplacementGroupLogDataObj.comment = replacementGroupLogData.comment;
+        }
+        updateProductReplacementGroupLogObj =
+          await this.productReplacementGroupLogs.update(
+            productreplacementGroupLogDataObj,
+            {
+              where: {
+                [Op.and]: [
+                  {
+                    id: replacementGroupLogData.id,
+                    user_product_id: replacementGroupLogData.productId,
+                    user_product_additive_replacement_group_id:
+                    replacementGroupLogData.productAdditiveReplacementId,
+                    status: 1,
+                  },
+                ],
+              },
+            }
+          );
+      }
+      return callback(
+        error,
+        updateProductReplacementGroupLogObj,
+        !findProductReplacementGroupLog
+          ? "PRODUCT0035"
+          : !findPlantAdditivesReplacementGroup
+          ? "PRODUCT0059"
+          : "PRODUCT0058"
+      );
+    } catch (error) {
+      this.createLog(error, 'updateProductReplacementGroupLog', {
+        "replacementGroupLogData": replacementGroupLogData,
+      });
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async updateDataForReplacementGroupFilesAndTags(replacementGroupLogId: number, files: Array<any>, tags: string[], fileIds: number[],callback: Function): Promise<any> {
+    try {
+      if (files.length > 0 && tags.length > 0 && fileIds.length > 0) {
+        await this.updateFilesDataForProductReplacementGroup(files);
+        await this.deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId, fileIds);
+        await this.updateTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
+            if (error) {
+              return callback(true, null, "GEN0004");
+            } else {
+              return callback(false, data, code);
+            }
+          }
+        );
+      } else {
+        if (files.length > 0 && tags.length === 0 && fileIds.length > 0) {
+          await this.updateFilesDataForProductReplacementGroup(files);
+          await this.deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId, fileIds);
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (files.length > 0 && tags.length === 0) {
+          await this.updateFilesDataForProductReplacementGroup(files);
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId,tags, function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (files.length > 0 && fileIds.length > 0) {
+          await this.deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId,fileIds);
+          await this.updateFilesDataForProductReplacementGroup(files, function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (replacementGroupLogId && tags.length > 0 && fileIds.length > 0) {
+          await this.deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId,fileIds);
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId,tags, function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (files.length > 0 && tags.length > 0) {
+          await this.updateFilesDataForProductReplacementGroup(files);
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId, tags,function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (files.length > 0) {
+          await this.updateFilesDataForProductReplacementGroup(files,function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (replacementGroupLogId && tags.length > 0) {
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (replacementGroupLogId && tags.length === 0) {
+          await this.updateTagsForProductReplacementGroup(replacementGroupLogId, tags, function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (fileIds.length > 0) {
+          await this.deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId, fileIds, function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else {
+          return callback(false, null, "PRODUCT0058");
+        }
+      }
+    } catch (error) {
+      this.createLog(error, 'updateDataForReplacementGroupFilesAndTags', {
+        "replacementGroupLogId": replacementGroupLogId,
+        "fileIds": fileIds,
+        "tags": tags,
+        "files": files
+      });
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async updateFilesDataForProductReplacementGroup(files: Array<any>, callback?: Function): Promise<any> {
+    try {
+      await this.productReplacementGroupLogsFiles.bulkCreate(files);
+      return callback && callback(false, null, "PRODUCT0058");
+    } catch (error) {
+      this.createLog(error, 'updateFilesDataForProductReplacementGroup', {
+        "files": files
+      });
+      return callback && callback(true, null, "GEN0004");
+    }
+  }
+
+  public async deleteProductReplacementGroupFilesOnUpdate(replacementGroupLogId: number, fileIds: number[], callback?: Function): Promise<any> {
+    try {
+      await this.productReplacementGroupLogsFiles.update(
+        { status: 0 },
+        {
+          where: {
+            [Op.and]: [
+              {
+                id: {
+                  [Op.in]: fileIds,
+                },
+                user_product_replacement_group_log_id: replacementGroupLogId,
+                status: 1,
+              },
+            ],
+          },
+        }
+      );
+      return callback && callback(false, null, "PRODUCT0058");
+    } catch (error) {
+      this.createLog(error, 'deleteProductReplacementGroupFilesOnUpdate', {
+        "replacementGroupLogId": replacementGroupLogId,
+        "fileIds": fileIds
+      });
+      return callback && callback(true, null, "GEN0004");
+    }
+  }
+  public async updateTagsForProductReplacementGroup(replacementGroupLogId: number, tags: string[], callback: Function ): Promise<any> {
+    try {
+      await this.productReplacementGroupLogsTags.update(
+        { status: 0 },
+        {
+          where: {
+            [Op.and]: [
+              {
+                tag: {
+                  [Op.notIn]: tags,
+                },
+                user_product_replacement_group_log_id: replacementGroupLogId,
+                status: 1,
+              },
+            ],
+          },
+        }
+      );
+      await this.productReplacementGroupLogsTags.update(
+        { status: 1 },
+        {
+          where: {
+            [Op.and]: [
+              {
+                tag: {
+                  [Op.in]: tags,
+                },
+                user_product_replacement_group_log_id: replacementGroupLogId,
+              },
+            ],
+          },
+        }
+      );
+      const findLogTag = await this.productReplacementGroupLogsTags.findAll({
+        where: {
+          [Op.and]: [
+            {
+              user_product_replacement_group_log_id: replacementGroupLogId,
+              tag: {
+                [Op.in]: tags,
+              },
+              status: 1,
+            },
+          ],
+        },
+      });
+      const filterNewTags: string[] = tags.filter(
+        (req: string) =>
+          !findLogTag.some(
+            (res: any) => req.toLowerCase() === res.tag.toLowerCase()
+          )
+      );
+      const TagsDataObj = filterNewTags.map((tagName: string) => ({
+        user_product_replacement_group_log_id: replacementGroupLogId,
+        tag: tagName,
+        status: 1,
+      }));
+      await this.productReplacementGroupLogsTags.bulkCreate(TagsDataObj);
+      return callback(false, null, "PRODUCT0058");
+    } catch (error) {
+      this.createLog(error, 'updateTagsForProductReplacementGroup', {
+        "replacementGroupLogId": replacementGroupLogId,
+        "tags": tags
+      });
+      return callback(true, null, "GEN0004");
+    }
+  }
+  
+
+  public async updateProductReplacementGroupAdditives(groupId, data, callback: Function): Promise<any> {
+    try {
+
+
+      let replacementGroupAdditiveData = await this.productReplacementGroupAdditives.findAll({
+        where: {
+          group_id: groupId
+        }
+      });
+
+      if (replacementGroupAdditiveData) {
+        await this.productReplacementGroupAdditives.destroy({
+          where: {
+            group_id: groupId
+          }
+        })
+      }
+      let additiveGroupIdObj = []
+      data.additives && data.additives.forEach((data: any) => {
+        let obj = {
+          group_id: groupId,
+          additive_id: data.value
+        }
+        additiveGroupIdObj.push(obj)
+      });
+
+      let productReplacementGroup;
+
+      if (additiveGroupIdObj.length) {
+        productReplacementGroup = await this.productReplacementGroupAdditives.bulkCreate(additiveGroupIdObj).catch(err => console.log(err))
+      } else {
+        return callback(false, null);
+      }
+
+      if (!productReplacementGroup) return callback(true, null);
+
+      return callback(false, productReplacementGroup);
+
+    } catch (error) {
+      this.createLog(error, 'updateProductReplacementGroupAdditives', {
+        "groupId": groupId,
+        "data": data
+      });
+      return callback(true, null, "GEN0004");
+    }
+  }
+
 
 }
 export default new productModel();
