@@ -706,6 +706,18 @@ class Plants {
 			oil_holding_capacity: {
 				type: DataTypes.INTEGER,
 			},
+			hlb: {
+				type: DataTypes.NUMBER,
+			},
+			relative_sweetness: {
+				type: DataTypes.DECIMAL,
+			},
+			glycemic_index: {
+				type: DataTypes.DECIMAL,
+			},
+			zeta_potential: {
+				type: DataTypes.DECIMAL,
+			},
 			least_gelation_concentration: {
 				type: DataTypes.INTEGER,
 			},
@@ -3407,8 +3419,6 @@ class Plants {
 			let plantWhereCondition: { [k: string]: any } = {}
 
 			if (searchObject !== null) plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
 			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%" };
 			plantWhereCondition.scientific_name = { [Op.like]: "%" + searchKey + "%" };
 			plantWhereCondition = { [Op.or]: plantWhereCondition };
@@ -3417,47 +3427,9 @@ class Plants {
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
 			}
-
-			let plantScientificNameData;
-
-
-			conditionScientificName = {
-				attributes: [
-					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
-					["scientific_name", "scientificName"],
-				],
-				include: [{
-					model: this.plantsFunctionalities,
-					as: "plantsFunctionalities",
-					attributes: [],
-					required: false,
-				}],
-				order: [
-					[Sequelize.literal("plants.id"), "DESC"]
-				],
-				raw: true
-			};
-			let plantScientificNameWhereCondition: { [k: string]: any } = {}
-
-			plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-			plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
-
-
-			if (!_.isEmpty(plantScientificNameWhereCondition)) {
-				conditionScientificName.where = plantWhereCondition;
-			}
-
-			plantScientificNameData = await this.plants.findAll(conditionScientificName);
-
-
-
 			let plantsData = await this.plants.findAll(condition);
-
-
 			plantsData = JSON.parse(JSON.stringify(plantsData));
-			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
-
+			
 			let responseSet = [];
 
 			if (plantsData !== null) {
@@ -3487,9 +3459,17 @@ class Plants {
 
 	public async searchPlantsReplacementSuggestions(additiveId: number, callback: Function): Promise<any> {
 		try {
-
 			let [plantData, metaData] = await db.query(
-				"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id join additives on additives.functionality_id =  pf.functionality_id where additives.id =" + additiveId + " order by pe.created_at, plant.id desc limit 3")
+				" Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf"
+				+ " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id"
+				+ " JOIN functionalities AS f ON f.id = pf.functionality_id "
+				+ " JOIN plants AS plant ON plant.id = pf.plant_id "
+				+ " JOIN additives ON additives.functionality_id =  pf.functionality_id "
+				+ " WHERE additives.id =" + additiveId 
+				+ " AND plant.id NOT IN (Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " + additiveId+ ")"
+				+ " ORDER BY pe.created_at, plant.id DESC LIMIT 3"
+			);
+
 			plantData = JSON.parse(JSON.stringify(plantData));
 
 			let tempData: { [k: string]: any } = {};
@@ -3859,6 +3839,10 @@ class Plants {
 						["shear_resistance", "shearResistance"],
 						["impact", "impact"],
 						["others", "others"],
+						["hlb", "hlb"],
+						"relative_sweetness",
+						"glycemic_index",
+						"zeta_potential",
 						"antioxidant_acitivity",
 						"emulsion_stability",
 						"emulsion_ability",
