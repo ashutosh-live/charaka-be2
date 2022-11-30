@@ -710,6 +710,18 @@ class Plants {
 			oil_holding_capacity: {
 				type: DataTypes.INTEGER,
 			},
+			hlb: {
+				type: DataTypes.NUMBER,
+			},
+			relative_sweetness: {
+				type: DataTypes.DECIMAL,
+			},
+			glycemic_index: {
+				type: DataTypes.DECIMAL,
+			},
+			zeta_potential: {
+				type: DataTypes.DECIMAL,
+			},
 			least_gelation_concentration: {
 				type: DataTypes.INTEGER,
 			},
@@ -3729,8 +3741,6 @@ class Plants {
 			let plantWhereCondition: { [k: string]: any } = {}
 
 			if (searchObject !== null) plantWhereCondition.name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-			plantWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
 			plantWhereCondition.name = { [Op.like]: "%" + searchKey + "%" };
 			plantWhereCondition.scientific_name = { [Op.like]: "%" + searchKey + "%" };
 			plantWhereCondition = { [Op.or]: plantWhereCondition };
@@ -3739,47 +3749,9 @@ class Plants {
 			if (!_.isEmpty(plantWhereCondition)) {
 				condition.where = plantWhereCondition;
 			}
-
-			let plantScientificNameData;
-
-
-			conditionScientificName = {
-				attributes: [
-					[Sequelize.literal("DISTINCT plants.id"), "plantId"],
-					["scientific_name", "scientificName"],
-				],
-				include: [{
-					model: this.plantsFunctionalities,
-					as: "plantsFunctionalities",
-					attributes: [],
-					required: false,
-				}],
-				order: [
-					[Sequelize.literal("plants.id"), "DESC"]
-				],
-				raw: true
-			};
-			let plantScientificNameWhereCondition: { [k: string]: any } = {}
-
-			plantScientificNameWhereCondition.scientific_name = Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('scientific_name')), 'LIKE', '%' + searchKey.toLowerCase() + '%');
-			plantScientificNameWhereCondition["$plantsFunctionalities.functionality_id$"] = functionalitiesId;
-
-
-
-			if (!_.isEmpty(plantScientificNameWhereCondition)) {
-				conditionScientificName.where = plantWhereCondition;
-			}
-
-			plantScientificNameData = await this.plants.findAll(conditionScientificName);
-
-
-
 			let plantsData = await this.plants.findAll(condition);
-
-
 			plantsData = JSON.parse(JSON.stringify(plantsData));
-			plantScientificNameData = JSON.parse(JSON.stringify(plantScientificNameData));
-
+			
 			let responseSet = [];
 
 			if (plantsData !== null) {
@@ -3809,126 +3781,16 @@ class Plants {
 
 	public async searchPlantsReplacementSuggestions(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
-
-			// let [plantData, metaData] = await db.query(
-			// 	"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
-			// );
-
-			if (!additiveId) return callback(true, null);
-
-			let suggestionWhereCondition: { [k: string]: any } = {};
-
-			suggestionWhereCondition["$additives.id$"] = additiveId;
-
-			console.log('*****');
-			console.log(Math.abs(request.body[key]) != NaN);
-
-			console.log(request.body);
-
-			if (request.body) {
-				for (var key in request.body) {
-					if (request.body.hasOwnProperty(key)) {
-						console.log(key + " -> " + request.body[key]);
-						let mapIndex = PLANT_PROPERTY.findIndex(plant => key == plant.ID);
-
-						if (mapIndex > -1 && Math.abs(request.body[key]) != NaN) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] = { [Op.like]: `${Math.abs(request.body[key])}` };
-
-					}
-				}
-			}
-
-
-
-			// request.body.length > 0 && request.body.forEach(data => {
-			// 	console.log(data);
-			// 	let mapIndex = PLANT_PROPERTY.findIndex(plant => data.filter == plant.ID);
-
-			// 	if (mapIndex > -1) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] = Math.abs(data.value) == NaN ? { [Op.like]: `%${data.value}%` } : { [Op.like]: `%${Math.abs(data.value)}%` };
-			// });
-
-			let plantData = await this.plantsFunctionalities.findAll({
-				attributes: [
-					[Sequelize.col("plants1.id"), "plantId"],
-					[Sequelize.col("plants1.name"), "plantName"],
-					[Sequelize.col("functionalities.name"), "functionalityName"],
-					[Sequelize.col("functionalities.id"), "functionalityId"],
-					[Sequelize.col("plantsParts.name"), "plantPartName"],
-					[Sequelize.col("plantsParts.id"), "plantPartId"],
-					[Sequelize.col("plants_physicochemical_properties.boiling_point"), "bp"],
-
-				],
-				group: ['plantId'],
-				include: [
-					{
-						model: this.plantsParts,
-						as: "plantsParts",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.functionalities,
-						as: "functionalities",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plants,
-						as: "plants1",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsPhysico,
-						as: "plants_physicochemical_properties",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsOrganoleptic,
-						as: "plants_organoleptic_sensory_properties",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsNutrional,
-						as: "plants_nutrional_properties",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsSustainability,
-						as: "plants_sustainabilities",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsAyurveda,
-						as: "plants_ayurvedas",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsToxicity,
-						as: "plants_toxicologies",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.additives,
-						as: "additives",
-						attributes: [],
-						required: false,
-					},
-
-
-				],
-				order: [
-					[Sequelize.literal("plantsParts.created_at"), "DESC"],
-					[Sequelize.literal("plants1.id"), "DESC"]
-				],
-				limit: 3,
-				where: suggestionWhereCondition
-			});
+			let [plantData, metaData] = await db.query(
+				" Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf"
+				+ " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id"
+				+ " JOIN functionalities AS f ON f.id = pf.functionality_id "
+				+ " JOIN plants AS plant ON plant.id = pf.plant_id "
+				+ " JOIN additives ON additives.functionality_id =  pf.functionality_id "
+				+ " WHERE additives.id =" + additiveId 
+				+ " AND plant.id NOT IN (Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " + additiveId+ ")"
+				+ " ORDER BY pe.created_at, plant.id DESC LIMIT 3"
+			);
 
 			plantData = JSON.parse(JSON.stringify(plantData));
 
@@ -4294,6 +4156,10 @@ class Plants {
 						["shear_resistance", "shearResistance"],
 						["impact", "impact"],
 						["others", "others"],
+						["hlb", "hlb"],
+						"relative_sweetness",
+						"glycemic_index",
+						"zeta_potential",
 						"antioxidant_acitivity",
 						"emulsion_stability",
 						"emulsion_ability",
