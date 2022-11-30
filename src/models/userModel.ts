@@ -259,8 +259,9 @@ class UserModel {
 				let roleIds = []
 				let userRoleList = [];
 				roleModel.findRoleNameId(userDetail.id, async function (roleSet) {
-					let domain = request.headers.host.toString();
-					if (roleSet.rolesArr.length == 1 && roleSet.rolesArr.includes(parseInt(process.env.DEFAULT_ROLE_ID)) && domain.includes("fa")) {
+					let domain = request.headers.origin.toString();
+					console.log(domain);
+					if (roleSet.rolesArr.length == 1 && roleSet.rolesArr.includes(parseInt(process.env.DEFAULT_ROLE_ID)) && domain.includes("fa.charaka")) {
 						return callback(true, 'GEN0005', null);
 					}
 
