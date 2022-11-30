@@ -4951,7 +4951,6 @@ class PlantsController {
 
     public createLog(error, functionName) {
         logger.loggerError({
-          message: responseCode["GEN0004"].msg,
           error: error.stack ? error.stack : error.message,
           generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
           function: functionName,

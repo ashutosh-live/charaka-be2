@@ -2233,7 +2233,6 @@ class ProductsController {
 
     public createLog(error, functionName) {
         logger.loggerError({
-          message: responseCode["GEN0004"].msg,
           error: error.stack ? error.stack : error.message,
           generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
           function: functionName,
@@ -2367,10 +2366,12 @@ class ProductsController {
                                 })
                             }
                         }).catch((err) => {
+                            this.createLog(err, 'addLogForGroupReplacement');
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                         });
                     }
                 } catch (err) {
+                    this.createLog(err, 'addLogForGroupReplacement');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2427,11 +2428,13 @@ class ProductsController {
                                 }
                             })
                         }).catch((err) => {
+                            this.createLog(err, 'getProductReplacementGroupLogDetail');
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                         });
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'getProductReplacementGroupLogDetail');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2577,10 +2580,12 @@ class ProductsController {
                                 })
                             }
                         }).catch((err) => {
+                            this.createLog(err, 'updateSingleProductReplacementGroupLog');
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                         });
                     }
                 } catch (err) {
+                    this.createLog(err, 'updateSingleProductReplacementGroupLog');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

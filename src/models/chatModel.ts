@@ -974,6 +974,7 @@ class Chat {
 
 
     } catch (error) {
+      this.createLog(error, 'changeGroupImage', data);       
       return callback(true, "GEN0004", null);
     }
   }
