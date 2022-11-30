@@ -2101,7 +2101,8 @@ class productModel {
       }
       replacementData = JSON.parse(JSON.stringify(replacementData));
 
-      replacementData && replacementData.forEach((data) => {
+      replacementData = null
+      replacementData.forEach((data) => {
         let additiveIndex = productData.product_additives && productData.product_additives.findIndex(object => {
           return object.additive_id == data.additives_plant_replacement.additive_id
         })
