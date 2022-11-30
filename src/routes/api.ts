@@ -4,6 +4,7 @@ import UsersRouter from './userManagement';
 import PlantsRouter from './plants';
 import AdditivesRouter from './additives';
 import ProductsRouter from './products';
+import SuppliersRouter from './suppliers'
 
 /* GET home page. */
 
@@ -13,6 +14,7 @@ class Api{
 	private plantsRouter : PlantsRouter;
 	private additivesRouter : AdditivesRouter;
 	private productsRouter: ProductsRouter;
+	private suppliersRouter: SuppliersRouter;
 	private app: express.Application
 	constructor(){
 	 	this.authRouter = new AuthRouter();
@@ -20,6 +22,7 @@ class Api{
 	 	this.plantsRouter = new PlantsRouter();
 	 	this.additivesRouter = new AdditivesRouter();
 		this.productsRouter = new ProductsRouter();
+		this.suppliersRouter = new SuppliersRouter();
 		this.app = express();
 	}
 	public route(): express.Application{
@@ -29,7 +32,7 @@ class Api{
 		this.app.use("/plants/", this.plantsRouter.route());
 		this.app.use("/additives/", this.additivesRouter.route());
 		this.app.use("/products/", this.productsRouter.route());
-
+		this.app.use("/suppliers/", this.suppliersRouter.route());
         
 		return this.app;
 	}
