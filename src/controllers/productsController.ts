@@ -2635,6 +2635,73 @@ class ProductsController {
         ]
     }
 
+    /**
+    * @swagger
+    * /products/{productId}/search-plant-replacement-suggestion:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get a plants replacement suggestion
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - name: body
+    *         in: body
+    *         required: true
+    *         description: body
+    *         schema:
+    *           type: object 
+    *           required:
+    *             - additivesId
+    *           properties:
+    *             additivesId:
+    *               type: array
+    *               items:
+    *                 type: integer
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Plant suggestion list display Successfully.
+    * 
+    */
+
+         public searchPlantsReplacementSuggestions(): any {
+            return [
+                authenticateJWT,
+                async (request: Request, response: Response) => {
+                    try {
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            const user_id = +request.headers.userId;
+                            let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
+                            productModel.searchPlantsReplacementSuggestions(additivesId, function (error: boolean, data: any, code: string) {
+    
+                                if (!error) {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+    
+                                return apiResponse.unauthorizedResponse(response, code);
+                            })
+    
+                        }
+    
+                    } catch (err) {
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
 
 }
 
