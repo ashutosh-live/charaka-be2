@@ -2969,6 +2969,7 @@ class productModel {
         error = !findProduct;
         return callback(error, null, "PRODUCT0007");
       } else {
+        
         const FindAdditivesPlantsReplacements =
           await this.additivesPlantReplacements.findAndCountAll({
             where: { additive_id: { [Op.in]: additivesId } },
@@ -3010,27 +3011,12 @@ class productModel {
               {
                 model: this.plantsFunctionalities,
                 as: "plantFunctionality",
-                attributes: [
-                  "id",
-                  "plant_id",
-                  "plant_part_id",
-                  "functionality_id",
-                  "plant_sub_part",
-                  "source",
-                  "source_link",
-                  "edible_parts",
-                  ["comment", "additionalInfo"],
-                  ["bio_active_compounds", "bioActiveCompounds"],
-                  ["explanation", "functionalityJustification"],
-                  "status",
-                ],
                 required: false,
                 include: [
                   {
                     model: this.functionalities,
                     as: "functionality",
                     attributes: [
-                      ["id", "functionality_id"],
                       ["name", "functionality_name"],
                       ["description", "functionality_desc"],
                       ["status", "functionality_status"],
@@ -3042,14 +3028,6 @@ class productModel {
               {
                 model: this.plantsExtraction,
                 as: "plantExtractions",
-                attributes: [
-                  "id",
-                  "plant_id",
-                  "plant_part_id",
-                  "form_id",
-                  "preparation",
-                  "status",
-                ],
                 where: {
                   status: 1,
                 },
@@ -3075,8 +3053,6 @@ class productModel {
                           "file_path",
                           "default",
                           "status",
-                          "created_at",
-                          "updated_at",
                         ],
                         where: {
                           status: 1,
@@ -3101,29 +3077,6 @@ class productModel {
                     where: {
                       status: 1,
                     },
-                    required: false,
-                  },
-                  {
-                    model: this.plantsNutrional,
-                    as: "plantNutrionalProperties",
-                    attributes: [
-                      "calories",
-                      "proteins",
-                      "net_carbohydrates",
-                      "free_sugars",
-                      "sodium",
-                      "total_fats",
-                      "saturated_fats",
-                      "mono_insaturated_fats",
-                      "poly_insaturated_fats",
-                      "trans_fats",
-                      "cholesterol",
-                      "total_fiber",
-                      "soluble_fiber",
-                      "insoluble_fiber",
-                      "vitamins",
-                      "minerals",
-                    ],
                     required: false,
                   },
                   {
@@ -3181,7 +3134,6 @@ class productModel {
             distinct: true,
             order: [
               ["plant_extraction_id", "DESC"],
-              ["plantExtractions", "plant", "plantImages", "default", "DESC"],
             ],
           });
         return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032");
