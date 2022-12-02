@@ -2353,19 +2353,36 @@ class productModel {
           await this.findBulkProductAdditivesUsingArray(productId, ingredients);
         const SearchedAdditives = await this.additives.findAll({
           where: {
-            product_category_id: findProduct.product_category_id,
-            name: {
-              [Op.in]: ingredients,
-            },
+            [Op.or]: [
+              {product_category_id: findProduct.product_category_id,
+                name: {
+                  [Op.in]: ingredients,
+                },
+              },
+              {is_ultraprocessed: 1,},
+              {is_animal_based: 1,}
+
+            ],                      
           },
           attributes: ["id", "name"],
+          logging: message => {
+            console.log(message);
+        }
+    
         });
+        
         const SearchedSynonyms = await this.additivesSynonyms.findAll({
           include: [{
             model: this.additives,
             as: 'additives',
             attributes: [],
-            where: { product_category_id: findProduct.product_category_id },
+            where: { 
+              [Op.or]: [
+              {product_category_id: findProduct.product_category_id},
+              {is_ultraprocessed: 1,},
+              {is_animal_based: 1,}
+              ],
+             },
             required: true
           }],
           where: {
