@@ -191,6 +191,21 @@ class FoodCategory {
 			return callback(true,error)
 		}
 	}
+
+	public async getFoodCategoriesList(callback: Function): Promise<any> {
+		try {
+			let check = false;
+
+			let foodCategoriesData = await this.foodCategory.findAll();
+			foodCategoriesData = JSON.parse(JSON.stringify(foodCategoriesData));
+			if (foodCategoriesData === null) {
+				check = true;
+			}
+			return callback(check, foodCategoriesData, "PRODUCT0011")
+		} catch (error) {
+			return callback(true, null, "GEN0004")
+		}
+	}
 }
 
 export default new FoodCategory();

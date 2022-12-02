@@ -7,6 +7,7 @@ import productModel from "../models/productModel";
 import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import productCategoryModel from '../models/productCategoryModel';
+import foodCategoryModel from '../models/foodCategoryModel';
 import s3 from "../helpers/S3";
 
 class ProductsController {
@@ -176,7 +177,49 @@ class ProductsController {
             }
         ]
     }
+    /**
+     * @swagger
+     * /food/categories/list:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get a Food Categories list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get food categories list Successfully.
+     * 
+     */
 
+     public foodCategoriesList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        foodCategoryModel.getFoodCategoriesList(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
     /**
      * @swagger
      * /products/list:
