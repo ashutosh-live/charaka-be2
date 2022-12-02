@@ -2974,6 +2974,8 @@ class productModel {
                         model: this.plantsImages,
                         as: "plantImages",
                         attributes: [
+                          "id",
+                          "plant_id",
                           "file_name",
                           "file_path",
                           "default",
