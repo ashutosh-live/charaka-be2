@@ -62,6 +62,10 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
+        food_category_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         description: {
           type: DataTypes.STRING,
           allowNull: false,
@@ -1615,6 +1619,7 @@ class productModel {
         const productObj = await this.product.create({
           product_name: product.product_name,
           product_category_id: product.product_category_id,
+          food_category_id: product.food_category_id,
           user_id: product.user_id,
           description: product.description,
           status: product.status,
@@ -1833,13 +1838,17 @@ class productModel {
           productObj.product_category_id = product.product_category_id;
         }
 
+        if (product.food_category_id) {
+          productObj.food_category_id = product.food_category_id;
+        }
+
         if (product.description) {
           productObj.description = product.description;
         }
         if (product.status) {
           productObj.status = product.status;
         }
-
+        console.log("*******", productObj);
         await this.product.update(productObj, {
           where: {
             [Op.and]: [
@@ -2121,7 +2130,6 @@ class productModel {
       );
     } catch (error) {
       console.log(error);
-      console.log('2222');
       this.createLog(error, 'getproductDetail', { "product": productId });
       return callback(true, null, "GEN0004");
     }
