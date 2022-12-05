@@ -931,7 +931,7 @@ const responseCode = {
     },
     'PRODUCT0054': {
         code: 'PRODUCT0054',
-        msg: 'plant additive replacement group deleted successfully.'
+        msg: 'Group deleted successfully.'
     },
     'PRODUCT0055': {
         code: 'PRODUCT0055',
@@ -964,6 +964,38 @@ const responseCode = {
     'PRODUCT0062': {
         code: 'PRODUCT0062',
         msg: 'Invalid product replacement group id.'
+    },
+    'PRODUCT0063': {
+        code: 'PRODUCT0063',
+        msg: 'Formulation Group name already exists.'
+    },
+    'PRODUCT0064': {
+        code: 'PRODUCT0064',
+        msg: 'Error while creating formulation group.'
+    },
+    'PRODUCT0065': {
+        code: 'PRODUCT0065',
+        msg: 'Please select replacement group name.'
+    },
+    'PRODUCT0066': {
+        code: 'PRODUCT0066',
+        msg: 'Product formulation created successfully.'
+    },
+    'PRODUCT0067': {
+        code: 'PRODUCT0067',
+        msg: 'Error while updating formulation group.'
+    },
+    'PRODUCT0068': {
+        code: 'PRODUCT0068',
+        msg: 'Product formulation updated successfully.'
+    },
+    'PRODUCT0069': {
+        code: 'PRODUCT0069',
+        msg: 'Invalid formulation group id.'
+    },
+    'PRODUCT0070': {
+        code: 'PRODUCT0070',
+        msg: 'Unable to delete formulation group at moment.'
     },
 
 
