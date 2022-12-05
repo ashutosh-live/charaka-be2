@@ -9,6 +9,8 @@ import { authenticateJWT } from "../middlewares/jwt";
 import productCategoryModel from '../models/productCategoryModel';
 import foodCategoryModel from '../models/foodCategoryModel';
 import s3 from "../helpers/S3";
+import * as logger from "../lib/logger";
+import responseCode from "../helpers/response";
 
 class ProductsController {
     private productsValidation: productsValidation;
@@ -40,6 +42,10 @@ class ProductsController {
      *         description: Product Name
      *       - in: formData
      *         name: product_category_id
+     *         type: integer
+     *         required: true
+     *       - in: formData
+     *         name: food_category_id
      *         type: integer
      *         required: true
      *         description: Product Name
@@ -74,6 +80,7 @@ class ProductsController {
                         let productData = {
                             user_id: +request.headers.userId,
                             product_category_id: +request.body.product_category_id,
+                            food_category_id: +request.body.food_category_id,
                             product_name: request.body.product_name,
                             description: request.body.product_description,
                             status: 1
@@ -126,6 +133,7 @@ class ProductsController {
                     }
                 } catch (error) {
                     //throw error in json response with status 500.
+                    this.createLog(error, 'addProduct');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -172,6 +180,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'productsCategoriesList');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -279,6 +288,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'listProducts');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -331,6 +341,7 @@ class ProductsController {
                         })
                     }
                 } catch (err: any) {
+                    this.createLog(err, 'deleteProduct');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -363,11 +374,14 @@ class ProductsController {
      *           required:
      *             - product_name
      *             - product_category_id
+     *             - food_category_id
      *             - product_description
      *           properties:
      *             product_name:
      *               type: string
      *             product_category_id:
+     *               type: number
+     *             food_category_id:
      *               type: number
      *             product_description:
      *               type: string
@@ -388,6 +402,9 @@ class ProductsController {
             authenticateJWT,
             this.productsValidation.addProduct(),
             async (request: Request, response: Response) => {
+                console.log("********");
+                console.log(request.body);
+                console.log("********");
                 try {
                     // Extract the validation errors from a request.
                     const errors = validationResult(request);
@@ -395,10 +412,14 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+                        console.log("********");
+                        console.log(request.body);
+                        console.log("********");
                         let productData = {
                             productId: parseInt(request.params.productId),
                             user_id: +request.headers.userId,
                             product_category_id: request.body.product_category_id ? request.body.product_category_id : null,
+                            food_category_id: request.body.food_category_id ? request.body.food_category_id : null,
                             product_name: request.body.product_name ? request.body.product_name : null,
                             description: request.body.product_description ? request.body.product_description : null,
                             status: request.body.status ? parseInt(request.body.status) : null,
@@ -414,6 +435,7 @@ class ProductsController {
                         })
                     };
                 } catch (error) {
+                    this.createLog(error, 'editProduct');
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -478,6 +500,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'deleteImageProduct');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -536,6 +559,7 @@ class ProductsController {
 
                 } catch (err) {
                     console.log(err);
+                    this.createLog(err, 'productDetail');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -638,6 +662,7 @@ class ProductsController {
                         });
                     }
                 } catch (err) {
+                    this.createLog(err, 'addImageProduct');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -742,6 +767,7 @@ class ProductsController {
                         }
                     }
                 } catch (err) {
+                    this.createLog(err, 'searchBulkAddProductAdditives');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -816,6 +842,7 @@ class ProductsController {
                         })
                     }
                 } catch (err) {
+                    this.createLog(err, 'updateProductAdditive');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -873,6 +900,7 @@ class ProductsController {
                         })
                     }
                 } catch (err) {
+                    this.createLog(err, 'deleteProductAdditive');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -934,6 +962,7 @@ class ProductsController {
 
                     }
                 } catch (err) {
+                    this.createLog(err, 'updateDefaultImage');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -983,6 +1012,7 @@ class ProductsController {
                         })
                     }
                 } catch (err) {
+                    this.createLog(err, 'updateStatusForCompleteProduct');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1049,6 +1079,7 @@ class ProductsController {
                         })
                     }
                 } catch (err) {
+                    this.createLog(err, 'addShareProduct');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1115,6 +1146,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'listShareProducts');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1169,6 +1201,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'listEmailsProductAlreadyShareWith');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1227,6 +1260,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'RevokeEmailProductAlreadyShareWith');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1293,6 +1327,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'productSearchReplacements');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1341,6 +1376,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'listPopularProducts');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1399,6 +1435,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'addProductReplacementToList');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1458,6 +1495,7 @@ class ProductsController {
 
                     }
                 } catch (err) {
+                    this.createLog(err, 'deleteProductReplacement');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1588,6 +1626,7 @@ class ProductsController {
                         });
                     }
                 } catch (err) {
+                    this.createLog(err, 'addLogForSingleReplacement');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1654,6 +1693,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'getProductReplacementLogDetail');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1800,6 +1840,7 @@ class ProductsController {
                         });
                     }
                 } catch (err) {
+                    this.createLog(err, 'updateSingleProductReplacementLog');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1858,6 +1899,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'getProductRelacementDetail');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1927,6 +1969,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'saveComment');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1983,6 +2026,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'getUniqueReplacementLogTags');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2050,6 +2094,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'createReplacementGroup');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
@@ -2125,6 +2170,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'updateReplacementGroup');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
@@ -2184,6 +2230,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'deletePlantAdditiveReplacementGroup');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
@@ -2236,10 +2283,20 @@ class ProductsController {
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'getReplacementGroupsForProduct');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
     }
+
+    public createLog(error, functionName) {
+        logger.loggerError({
+          error: error.stack ? error.stack : error.message,
+          generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
+          function: functionName,
+          file: "productController",
+        }, () => { });
+      }
 
 
        /** 
@@ -2367,10 +2424,12 @@ class ProductsController {
                                 })
                             }
                         }).catch((err) => {
+                            this.createLog(err, 'addLogForGroupReplacement');
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                         });
                     }
                 } catch (err) {
+                    this.createLog(err, 'addLogForGroupReplacement');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2427,11 +2486,13 @@ class ProductsController {
                                 }
                             })
                         }).catch((err) => {
+                            this.createLog(err, 'getProductReplacementGroupLogDetail');
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                         });
                     }
 
                 } catch (err) {
+                    this.createLog(err, 'getProductReplacementGroupLogDetail');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2577,16 +2638,85 @@ class ProductsController {
                                 })
                             }
                         }).catch((err) => {
+                            this.createLog(err, 'updateSingleProductReplacementGroupLog');
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                         });
                     }
                 } catch (err) {
+                    this.createLog(err, 'updateSingleProductReplacementGroupLog');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
         ]
     }
 
+    /**
+    * @swagger
+    * /products/{productId}/search-plant-replacement-suggestion:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get a plants replacement suggestion
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - name: body
+    *         in: body
+    *         required: true
+    *         description: body
+    *         schema:
+    *           type: object 
+    *           required:
+    *             - additivesId
+    *           properties:
+    *             additivesId:
+    *               type: array
+    *               items:
+    *                 type: integer
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Plant suggestion list display Successfully.
+    * 
+    */
+
+         public searchPlantsReplacementSuggestions(): any {
+            return [
+                authenticateJWT,
+                async (request: Request, response: Response) => {
+                    try {
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            const user_id = +request.headers.userId;
+                            let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
+                            productModel.searchPlantsReplacementSuggestions(additivesId, function (error: boolean, data: any, code: string) {
+    
+                                if (!error) {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+    
+                                return apiResponse.unauthorizedResponse(response, code);
+                            })
+    
+                        }
+    
+                    } catch (err) {
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
 
 }
 

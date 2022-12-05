@@ -47,7 +47,7 @@ class Products {
         this.router.post("/:productId/replacement-group-log-add/:productReplacementGroupId", upload.any(), this.productsController.addLogForGroupReplacement());
         this.router.put("/:productId/:productReplacementGroupId/replacement-group-log-edit/:productReplacementLogId", upload.any(), this.productsController.updateSingleProductReplacementGroupLog());
         this.router.get("/:productId/:productReplacementGroupId/replacement-group-log-details", this.productsController.getProductReplacementGroupLogDetail());
-
+        this.router.post("/:productId/search-plant-replacement-suggestion", this.productsController.searchPlantsReplacementSuggestions());
 
 
         return this.router;

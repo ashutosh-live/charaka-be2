@@ -10,6 +10,8 @@ import {authenticateJWT} from "../middlewares/jwt";
 import * as randomstring from 'randomstring';
 import * as mailer from "../helpers/mailer";
 import s3 from "../helpers/S3";
+import * as logger from "../lib/logger";
+
 class AuthController {
     private authValidation: AuthValidation;
 
@@ -88,6 +90,7 @@ class AuthController {
 
                     }
                 } catch (error) {
+                  this.createLog(error, 'register');
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -137,7 +140,7 @@ class AuthController {
                     } else {
                         userModel.emailIsExist(request.body.email, true, function (error, data) {
                             if (!error) {
-                                userModel.login({ email: request.body.email, password: request.body.password }, function (error, code, user) {
+                                userModel.login({ email: request.body.email, password: request.body.password }, request,  function (error, code, user) {
                                     if (!error && user) {
                                         let userData = user;
                                         //Prepare JWT token for authentication
@@ -163,6 +166,7 @@ class AuthController {
 
                     }
                 } catch (error) {
+                  this.createLog(error, 'login');
                     return apiResponse.ErrorResponse(response, error);
                 }
             }];
@@ -251,6 +255,7 @@ class AuthController {
               );
             } 
           } catch (error) {
+            this.createLog(error, 'forgotPassword');
             return apiResponse.ErrorResponse(response, error);
           }
         }
@@ -487,6 +492,7 @@ class AuthController {
                     }
 
                 } catch (err) {
+                  this.createLog(err, 'changePassword');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }];
@@ -889,6 +895,15 @@ class AuthController {
               }
           }];
     }
+
+  public createLog(error, functionName) {
+    logger.loggerError({
+      error: error.stack ? error.stack : error.message,
+      generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      function: functionName,
+      file: "authController",
+    }, () => { });
+  }
 
 
 
