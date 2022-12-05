@@ -13,6 +13,7 @@ class Products {
     }
     public route(): any {
         this.router.get("/categories/list", this.productsController.productsCategoriesList());
+        this.router.get("/food-categories/list", this.productsController.foodCategoriesList());
         this.router.post("/add", upload.any(), this.productsController.addProduct());
         this.router.get("/list", this.productsController.listProducts());
         this.router.delete("/delete/:productId", this.productsController.deleteProduct());
