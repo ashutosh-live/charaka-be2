@@ -2304,7 +2304,7 @@ class productModel {
       productData["productAdditivePicklist"] = dataSet
       productData["replacementData"] = replacementData;
       productData["replacementGroupList"] = replacementGroupListOutput;
-      productData["productFormulationData"] = productFormulationList;
+      productData["productFormulationList"] = productFormulationList;
 
       return callback(
         check,
