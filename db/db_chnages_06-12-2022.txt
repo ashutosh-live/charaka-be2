@@ -64,3 +64,17 @@ CHANGE COLUMN `formulation_group_id` `formulation_id` BIGINT NOT NULL AUTO_INCRE
 
 ALTER TABLE `charaka_202207271321`.`user_product_formulation_groups` 
 CHANGE COLUMN `group_name` `formulation_group_name` VARCHAR(45) NOT NULL;
+
+
+---------------------------------------------------------------------------------
+ALTER TABLE `charaka_202207271321`.`user_product_formulations` 
+ADD COLUMN `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP AFTER `product_id`,
+ADD COLUMN `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER `created_at`,
+CHANGE COLUMN `product_id` `product_id` BIGINT NULL ;
+
+
+ALTER TABLE `charaka_202207271321`.`user_product_replacements_groups` 
+ADD COLUMN `user_product_replacements_groupscol` VARCHAR(45) NULL AFTER `product_id`,
+ADD COLUMN `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP AFTER `user_product_replacements_groupscol`,
+ADD COLUMN `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER `created_at`;
+

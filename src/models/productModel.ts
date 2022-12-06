@@ -1325,6 +1325,14 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
       },
       {
         timestamps: false,
@@ -1470,7 +1478,15 @@ class productModel {
         product_id: {
           type: DataTypes.INTEGER,
           allowNull: false,
-        }
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
       },
       {
         timestamps: false,
@@ -4517,7 +4533,7 @@ class productModel {
         {
           where: {
             product_id: productId,
-            group_id: groupId
+            group_id: groupId,
           }
         });
 
@@ -5382,9 +5398,9 @@ class productModel {
           let obj: { [k: string]: any } = {};
           obj = {
             formulation_id: additiveReplacementGroup.formulation_id,
-            replacement_group_id: value.groupId ? value.groupId : "",
+            replacement_group_id: value.groupId ? value.groupId : null,
             additives_plant_replacement_id: key,
-            additive_id : value.additiveId ? value.additiveId : "",
+            additive_id : value.additiveId ? value.additiveId : null,
             percentage: value.percent,
           };
 
@@ -5471,9 +5487,9 @@ class productModel {
           let obj: { [k: string]: any } = {};
           obj = {
             formulation_id: formulationId,
-            replacement_group_id: value.replacementGroupId ? value.groupId : "",
+            replacement_group_id: value.replacementGroupId ? value.groupId : null,
             additives_plant_replacement_id: key,
-            additiveId: value.additiveId ? value.additiveId : "",
+            additiveId: value.additiveId ? value.additiveId : null,
             percentage: value.percent,
           };
 
@@ -5616,12 +5632,18 @@ class productModel {
         ],
         where: {
           "$productFormulation.product_id$" : productId
-        }
+        },
+        
+        order: [
+          [Sequelize.literal("productFormulation.created_at"), "ASC"]
+        ],
+        
       }).catch(err =>  console.log(err))
 
       productFormulationList = JSON.parse(JSON.stringify(productFormulationList));
       let productFormulationOutput = []
 
+      console.log(productFormulationList.length,'productFormulationList');
 
       if (productFormulationList.length > 0) {
         productFormulationList.forEach((data: any) => {
@@ -5630,15 +5652,18 @@ class productModel {
             return object.formulationId == data.formulationId;
           })
 
-          if (Number.isInteger(index) && index !== -1) {
-
-           if (data.name) {
+          console.log(index,'1111');
+          if (Number.isInteger(index) && index > -1) {
+           if (data.name ) {
+            console.log('12');
             productFormulationOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
-            productFormulationOutput[index].formulationData.push(data);
            } 
+           productFormulationOutput[index].formulationData.push(data);
+
 
           }
           else {
+            console.log('hi');
             let obj: {[k: string]: any } = {};
             let groupData = [data];
 
@@ -5651,8 +5676,9 @@ class productModel {
 
             productFormulationOutput.push(obj);
           }
+          console.log('hi2');
 
-        })
+        })  
       }
 
       return callback(false, 'PRODUCT0071', productFormulationOutput);
