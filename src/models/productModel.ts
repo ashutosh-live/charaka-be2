@@ -5572,12 +5572,11 @@ class productModel {
         attributes: [
           ["formulation_id", "formulationId"],
           "percentage",
-          "additive_id",
-          [Sequelize.col("replacementGroupDetails1.percentage"), "percentage"],
+          ["additive_id", "additiveId"],
           [Sequelize.col("replacementGroupDetails1.percentage"), "percentage"],
           [Sequelize.col("replacementGroupDetails1.additivesPlantReplacements1.plantsExtraction1.plant.name"), "name"],
           [Sequelize.col("replacementGroupDetails1.additives_plant_replacement_id"), "additivePlantReplacementId"],
-          [Sequelize.col("replacementGroupDetails1.group_id"), "replacementGroupId"],
+          [Sequelize.col("replacementGroupDetails1.group_id"), "groupId"],
           [Sequelize.col("additives.name"), "additiveName"],
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
 
@@ -5643,8 +5642,6 @@ class productModel {
       productFormulationList = JSON.parse(JSON.stringify(productFormulationList));
       let productFormulationOutput = []
 
-      console.log(productFormulationList.length,'productFormulationList');
-
       if (productFormulationList.length > 0) {
         productFormulationList.forEach((data: any) => {
 
@@ -5652,10 +5649,8 @@ class productModel {
             return object.formulationId == data.formulationId;
           })
 
-          console.log(index,'1111');
           if (Number.isInteger(index) && index > -1) {
            if (data.name ) {
-            console.log('12');
             productFormulationOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
            } 
            productFormulationOutput[index].formulationData.push(data);
@@ -5663,7 +5658,6 @@ class productModel {
 
           }
           else {
-            console.log('hi');
             let obj: {[k: string]: any } = {};
             let groupData = [data];
 
@@ -5676,8 +5670,6 @@ class productModel {
 
             productFormulationOutput.push(obj);
           }
-          console.log('hi2');
-
         })  
       }
 
