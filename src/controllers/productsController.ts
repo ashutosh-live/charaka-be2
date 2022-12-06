@@ -2705,7 +2705,7 @@ class ProductsController {
 
     /**
        * @swagger
-       * /products/{productId}/create-formulation-group:
+       * /products/{productId}/create-formulation:
        *   post:
        *     tags:
        *       - ProductsController
@@ -2723,11 +2723,11 @@ class ProductsController {
        *           type: object
        *           required:
        *             - groupData
-       *             - groupName
+       *             - formulationName
        *           properties:
        *             groupData:
        *               type: object
-       *             groupName:
+       *             formulationName:
        *               type: string
        *       - name: token
        *         in: header
@@ -2764,7 +2764,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'createFormulationGroup');
+                    this.createLog(err, 'createFormulation');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
@@ -2773,7 +2773,7 @@ class ProductsController {
 
       /**
     * @swagger
-    * /products/{productId}/{groupId}/update-formulation-group:
+    * /products/{productId}/{formulationId}/update-product-formulation:
     *   put:
     *     tags:
     *       - ProductsController
@@ -2786,22 +2786,22 @@ class ProductsController {
     *         required: true
     *         description: Product Id
     *       - in: path
-    *         name: groupId
+    *         name: formulationId
     *         schema:
     *           type: integer
     *         required: true
-    *         description: Group Id
+    *         description: Formulation Id
     *       - in: body
     *         name: body
     *         schema:
     *           type: object
     *           required:
     *             - groupData
-    *             - groupName
+    *             - formulationName
     *           properties:
     *             groupData:
     *               type: object
-    *             groupName:
+    *             formulationName:
     *               type: string
     *       - name: token
     *         in: header
@@ -2810,12 +2810,12 @@ class ProductsController {
     *         description: token
     *     responses:
     *       200:
-    *         description: Formulation group updated successfully..
+    *         description: Product formulation updated successfully.
     */
 
 
 
-       public updateFormulationGroup(): any {
+       public updateProductFormulation(): any {
         return [
             authenticateJWT,
             //this.productsValidation.formulationGroupValidation(),
@@ -2826,11 +2826,12 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const groupId = +request.params.groupId;
+                        const formulationId = +request.params.formulationId;
                         const productId = +request.params.productId;
 
                         let data = request.body
-                        productModel.updateFormulationGroup(groupId, productId, data, function (error: boolean, code: string, data: any) {
+                        console.log(formulationId);
+                        productModel.updateProductFormulation(formulationId, productId, data, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -2840,7 +2841,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'updateReplacementGroup');
+                    this.createLog(err, 'updateProductFormulation');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
@@ -2849,7 +2850,7 @@ class ProductsController {
 
      /**
     * @swagger
-    * /products/{productId}/delete-formulation-group/{groupId}:
+    * /products/{productId}/delete-product-formulation/{formulationId}:
     *   delete:
     *     tags:
     *       - ProductsController
@@ -2862,11 +2863,11 @@ class ProductsController {
     *         required: true
     *         description: Product Id
     *       - in: path
-    *         name: groupId
+    *         name: formulationId
     *         schema:
     *           type: integer
     *         required: true
-    *         description: Group Id
+    *         description: Formulation Id
     *       - name: token
     *         in: header
     *         type: string
@@ -2874,14 +2875,14 @@ class ProductsController {
     *         description: token
     *     responses:
     *       200:
-    *         description: Formulation group deleted successfully.
+    *         description: Formulation deleted successfully.
     */
 
 
-      public deleteproductFormulationGroup(): any {
+      public deleteProductFormulation(): any {
         return [
             authenticateJWT,
-             // this.productsValidation.formulationGroupValidation(),
+            this.productsValidation.formulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2889,9 +2890,9 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const groupId = +request.params.groupId;
+                        const formulationId = +request.params.formulationId;
                         const productId = +request.params.productId;
-                        productModel.deleteproductFormulationGroup(groupId, productId, function (error: boolean, code: string, data: any) {
+                        productModel.deleteProductFormulations(formulationId, productId, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -2901,7 +2902,7 @@ class ProductsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deletePlantAdditiveReplacementGroup');
+                    this.createLog(err, 'deleteProductFormulation');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
@@ -2929,7 +2930,7 @@ class ProductsController {
 *         description: token
 *     responses:
 *       200:
-*         description: Formulation groups fetched successfully.
+*         description: Formulation fetched successfully.
 */
 
     public getFormulationForProduct(): any {
@@ -2943,7 +2944,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const groupId = +request.params.groupId;
+
                         const productId = +request.params.productId;
                         productModel.getFormulationForProduct(productId, function (error: boolean, code: string, data: any) {
                             if (error) {

@@ -1773,7 +1773,7 @@ class productModel {
     this.additivesPlantReplacements.belongsTo(this.replacementGroupDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'additives_plant_replacement_id', targetKey: 'additives_plant_replacement_id'});
 
     this.productFormulationDetails.hasOne(this.additives, {as: 'additives', foreignKey: 'id', sourceKey: 'additive_id'});
-    this.additives.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails', foreignKey: 'additive_id', targetKey: 'additive_id'});
+    this.additives.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'additive_id', targetKey: 'additive_id'});
 
     this.additivesPlantReplacements.hasOne(this.plantsExtraction, {as: 'plantsExtraction1', foreignKey: 'id', sourceKey: 'plant_extraction_id'});
     this.plantsExtraction.belongsTo(this.additivesPlantReplacements, {as: 'additivesPlantReplacements1', foreignKey: 'plant_extraction_id', targetKey: 'plant_extraction_id'});
@@ -5345,28 +5345,28 @@ class productModel {
 
       let error = true;
 
-      if (!data.groupName) return callback(true, "PRODUCT0049", null);
+      if (!data.formulationName) return callback(true, "PRODUCT0072", null);
 
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
       let formulationNameValidate = await this.productFormulation.findAll({
         where: {
-          formulation_name: data.groupName,
+          formulation_name: data.formulationName,
           product_id: productId
         },
       }).catch(err=> console.log(err))
 
       if (formulationNameValidate.length > 0) return callback(true, "PRODUCT0063", null);
 
-      let formulationGroupArray = [];
-      let formulationGroupDetailsData;
+      let productFormulationArray = [];
+      let formulationDetailsData;
 
       if (data.groupData && typeof data.groupData === "object") {
 
       let additiveReplacementGroup = await this.productFormulation.create(
         {
           product_id: productId,
-          formulation_name: data.groupName,
+          formulation_name: data.formulationName,
         }
       );
 
@@ -5375,131 +5375,132 @@ class productModel {
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
           obj = {
-            formulation_id: additiveReplacementGroup.formulation_group_id,
+            formulation_id: additiveReplacementGroup.formulation_id,
             replacement_group_id: value.replacementGroupId,
             additives_plant_replacement_id: key,
             additive_id : value.additiveId,
             percentage: value.percent,
           };
 
-          formulationGroupArray.push(obj);
+          productFormulationArray.push(obj);
         });
 
-        formulationGroupDetailsData = await this.productFormulationDetails.bulkCreate(formulationGroupArray);
+        formulationDetailsData = await this.productFormulationDetails.bulkCreate(productFormulationArray);
 
       } else {
         return callback(true, "PRODUCT0065", null);
       }
 
-      if (formulationGroupDetailsData.length > 0)
-        return callback(false, "PRODUCT0066", formulationGroupDetailsData);
+      if (formulationDetailsData.length > 0)
+        return callback(false, "PRODUCT0066", formulationDetailsData);
 
       return callback(error, "GEN0004", null);
      
     } catch (error) {
-      this.createLog(error, 'createFormulationGroups', { "productId": productId, "data": data });
+      this.createLog(error, 'createFormulation', { "productId": productId, "data": data });
       return callback(true, "GEN0004", "null");
     }
   }
 
 
-  public async updateFormulationGroup(groupId, productId,  data, callback: Function): Promise<any> {
+  public async updateProductFormulation(formulationId, productId,  data, callback: Function): Promise<any> {
     try {
 
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
-      if (!groupId) return callback(true, 'PRODUCT0069', null);
+      if (!formulationId) return callback(true, 'PRODUCT0069', null);
 
-      let formulationGroup = await this.productFormulation.findAll({
+      let productFormulation = await this.productFormulation.findAll({
         where: {
           product_id: productId,
-          formulation_group_id: groupId
+          formulation_id: formulationId
         }
       });
 
-      formulationGroup = JSON.parse(JSON.stringify(formulationGroup));
+      productFormulation = JSON.parse(JSON.stringify(productFormulation));
 
-      if (!formulationGroup.length) return callback(true, 'PRODUCT0005', null);
+      if (!productFormulation.length) return callback(true, 'PRODUCT0005', null);
 
-      let replacementGroupDetails = await this.productFormulationDetails.findAll({
+      let formulationDetails = await this.productFormulationDetails.findAll({
         where: {
-          formulation_group_id: groupId
+          formulation_id: formulationId
         }
       }).catch(err => console.log(err));
 
-      if (!replacementGroupDetails.length) return callback(true, 'PRODUCT0005', null);
+      if (!formulationDetails.length) return callback(true, 'PRODUCT0005', null);
 
-      let checkIfGroupNameExists =  await this.productFormulation.findAll({
+      let checkIfFormuationNameExists =  await this.productFormulation.findAll({
         where: {
-          group_name: data.groupName,
+          formulation_name: data.formulationName,
         },
       }).catch(err => console.log(err))
 
-      checkIfGroupNameExists = JSON.parse(JSON.stringify(checkIfGroupNameExists));
+      checkIfFormuationNameExists = JSON.parse(JSON.stringify(checkIfFormuationNameExists));
 
-      if (checkIfGroupNameExists.length > 0 && checkIfGroupNameExists[0].group_name !== formulationGroup[0].group_name) return callback(true, "PRODUCT0063", null);
+      if (checkIfFormuationNameExists.length > 0 && checkIfFormuationNameExists[0].group_name !== productFormulation[0].formulation_name) return callback(true, "PRODUCT0063", null);
 
 
-      let updateGroupName = await this.productFormulation.update({ group_name: data.groupName },
+      let updateFormulationName = await this.productFormulation.update({ formulation_name: data.formulationName },
         {
           where: {
             product_id: productId,
-            formulation_group_id: groupId
+            formulation_id: formulationId
           }
         });
 
-      if (!updateGroupName) return callback(true, 'PRODUCT0067', null);
+      if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
 
-      let deleteExistingGroupDetails = await this.productFormulationDetails.destroy({
+      let deleteExistingFormulationDetails = await this.productFormulationDetails.destroy({
         where: {
-          formulation_group_id: groupId
+          formulation_id: formulationId
         }
       }).catch(err => console.log(err))
 
-      if (!deleteExistingGroupDetails) return callback(true, 'PRODUCT0067', null);
+      if (!deleteExistingFormulationDetails) return callback(true, 'PRODUCT0067', null);
 
-      let replacementGroupArray = [];
+      let productFormuationArray = [];
 
       if (data.groupData && typeof data.groupData === "object") {
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
           obj = {
-            formulation_group_id: groupId,
-            replacement_group_id: value.replacementGroupId,
+            formulation_id: formulationId,
+            replacement_group_id: value.replacementGroupId ? value.replacementGroupId : null,
             additives_plant_replacement_id: key,
+            additiveId: value.additiveId ? value.additiveId : null,
             percentage: value.percent,
           };
 
-          replacementGroupArray.push(obj);
+          productFormuationArray.push(obj);
         });
 
-        let updatingGroupDetails = await this.productFormulationDetails.bulkCreate(replacementGroupArray);
+        let updatingFormulationDetails = await this.productFormulationDetails.bulkCreate(productFormuationArray);
 
-        if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
-        return callback(false, 'PRODUCT0068', updatingGroupDetails);
+        if (!updatingFormulationDetails) return callback(true, 'PRODUCT0052', null);
+        return callback(false, 'PRODUCT0068', updatingFormulationDetails);
 
       } else {
         return callback(true, "PRODUCT0065", null);
       }
 
     } catch (error) {
-      this.createLog(error, 'updateFormulationGroup', { "productId": productId, "data": data, "groupId":groupId});
+      this.createLog(error, 'updateFormulationGroup', { "productId": productId, "data": data, "groupId":formulationId});
 
       return callback(true, 'GEN0004', null);
     }
   }
 
-  public async deleteproductFormulationGroup(groupId, productId, callback: Function): Promise<any> {
+  public async deleteProductFormulations(formulationId, productId, callback: Function): Promise<any> {
     try {
       
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
-      if (!groupId) return callback(true, 'PRODUCT0069', null);
+      if (!formulationId) return callback(true, 'PRODUCT0069', null);
 
       let  formulationeGroup = await this.productFormulation.findAll({
         where: {
           [Op.and]: {
-            formulation_group_id: groupId,
+            formulation_id: formulationId,
             product_id: productId
           }
         }
@@ -5509,7 +5510,7 @@ class productModel {
 
       let formulationGroupDetails = await this.productFormulationDetails.findAll({
         where: {
-          formulation_group_id: groupId
+          formulation_id: formulationId
         }
       })
 
@@ -5517,25 +5518,25 @@ class productModel {
 
       await this.productFormulationDetails.destroy({
         where: {
-          formulation_group_id: groupId
+          formulation_id: formulationId
         }
-      }).then((result:any) => { if (!result) return callback(true, 'PRODUCT0070', null) });
+      }).catch(err => console.log(err))
 
       
       await this.productFormulation.destroy({
         where: {
           [Op.and]: {
-            formulation_group_id: groupId,
+            formulation_id: formulationId,
             product_id: productId
           }
         }
-      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0070', null) });
+      }).catch(err =>  console.log(err))
 
       return callback(false, 'PRODUCT0054', 'Successfull');
 
 
     } catch (error) {
-      this.createLog(error, 'deleteproductFormulationGroup', { "productId": productId, "groupId":groupId});
+      this.createLog(error, 'deleteProductFormulation', { "productId": productId, "formulationId": formulationId });
 
       return callback(true, 'GEN0004', "null");
     }
@@ -5549,11 +5550,13 @@ class productModel {
         attributes: [
           ["formulation_id", "formulationId"],
           "percentage",
+          "additive_id",
           [Sequelize.col("replacementGroupDetails1.percentage"), "percentage"],
           [Sequelize.col("replacementGroupDetails1.percentage"), "percentage"],
           [Sequelize.col("replacementGroupDetails1.additivesPlantReplacements1.plantsExtraction1.plant.name"), "name"],
           [Sequelize.col("replacementGroupDetails1.additives_plant_replacement_id"), "additivePlantReplacementId"],
           [Sequelize.col("replacementGroupDetails1.group_id"), "replacementGroupId"],
+          [Sequelize.col("additives.name"), "additiveName"],
 
         ],
         include: [
@@ -5592,8 +5595,14 @@ class productModel {
                   },
                 ],
                 required: false,
-              },
+              }
             ],
+            //required: false,
+          },
+          {
+            model: this.additives,
+            as: "additives",
+            attributes: [],
             required: false,
           },
         ]
@@ -5636,7 +5645,7 @@ class productModel {
       return callback(false, 'PRODUCT0071', productFormulationOutput);
 
     } catch (error) {
-      this.createLog(error, 'getFormulationGroupsForProduct', { "productId": productId });
+      this.createLog(error, 'getFormulationForProduct', { "productId": productId });
       return callback(true, 'GEN0004', null);
     }
   }

@@ -967,7 +967,7 @@ const responseCode = {
     },
     'PRODUCT0063': {
         code: 'PRODUCT0063',
-        msg: 'Formulation Group name already exists.'
+        msg: 'Formulation name already exists.'
     },
     'PRODUCT0064': {
         code: 'PRODUCT0064',
@@ -983,7 +983,7 @@ const responseCode = {
     },
     'PRODUCT0067': {
         code: 'PRODUCT0067',
-        msg: 'Error while updating formulation group.'
+        msg: 'Error while updating product formulation.'
     },
     'PRODUCT0068': {
         code: 'PRODUCT0068',
@@ -991,15 +991,19 @@ const responseCode = {
     },
     'PRODUCT0069': {
         code: 'PRODUCT0069',
-        msg: 'Invalid formulation group id.'
+        msg: 'Invalid formulation id.'
     },
     'PRODUCT0070': {
         code: 'PRODUCT0070',
-        msg: 'Unable to delete formulation group at moment.'
+        msg: 'Unable to delete formulation at moment.'
     },
     'PRODUCT0071': {
         code: 'PRODUCT0071',
         msg: 'Product formulation fetched successfully.'
+    },
+    'PRODUCT0072': {
+        code: 'PRODUCT0072',
+        msg: 'Formulation name not provided.'
     },
 
 
