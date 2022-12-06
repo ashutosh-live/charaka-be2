@@ -2258,13 +2258,18 @@ class productModel {
       });
 
 
-      let replacementGroupListOutput:any;
+      let replacementGroupListOutput: any;
+      let productFormulationData: any;
 
       await this.getReplacementGroupsForProduct(productId, function (error, code, result) {
         if (error) return callback(true, null, code); 
         replacementGroupListOutput = result;
       })
 
+      await this.getFormulationForProduct(productId, function (err, code , data) {
+        if (err) return callback(true, null, code)
+        productFormulationData = data;
+      })
 
       check = !productData;
       productData = JSON.parse(JSON.stringify(productData));
@@ -2299,6 +2304,7 @@ class productModel {
       productData["productAdditivePicklist"] = dataSet
       productData["replacementData"] = replacementData;
       productData["replacementGroupList"] = replacementGroupListOutput;
+      productData["productFormulationData"] = productFormulationData;
 
       return callback(
         check,
@@ -5361,31 +5367,31 @@ class productModel {
       let productFormulationArray = [];
       let formulationDetailsData;
 
-      if (data.groupData && typeof data.groupData === "object") {
+      if (data.formulationData && typeof data.formulationData === "object") {
 
       let additiveReplacementGroup = await this.productFormulation.create(
         {
           product_id: productId,
           formulation_name: data.formulationName,
         }
-      );
+      ).catch(err => console.log(err))
 
       if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, "PRODUCT0064", null);
 
-        Object.entries(data.groupData).forEach(([key, value]: any) => {
+        Object.entries(data.formulationData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
           obj = {
             formulation_id: additiveReplacementGroup.formulation_id,
-            replacement_group_id: value.replacementGroupId,
+            replacement_group_id: value.groupId ? value.groupId : null,
             additives_plant_replacement_id: key,
-            additive_id : value.additiveId,
+            additive_id : value.additiveId ? value.additiveId : null,
             percentage: value.percent,
           };
 
           productFormulationArray.push(obj);
         });
 
-        formulationDetailsData = await this.productFormulationDetails.bulkCreate(productFormulationArray);
+        formulationDetailsData = await this.productFormulationDetails.bulkCreate(productFormulationArray).catch(err => console.log(err))
 
       } else {
         return callback(true, "PRODUCT0065", null);
@@ -5465,9 +5471,9 @@ class productModel {
           let obj: { [k: string]: any } = {};
           obj = {
             formulation_id: formulationId,
-            replacement_group_id: value.replacementGroupId ? value.replacementGroupId : null,
+            replacement_group_id: value.replacementGroupId ? value.replacementGroupId : "",
             additives_plant_replacement_id: key,
-            additiveId: value.additiveId ? value.additiveId : null,
+            additiveId: value.additiveId ? value.additiveId : "",
             percentage: value.percent,
           };
 
@@ -5605,7 +5611,10 @@ class productModel {
             attributes: [],
             required: false,
           },
-        ]
+        ],
+        where: {
+          "$productFormulation.product_id$" : productId
+        }
       }).catch(err =>  console.log(err))
 
       productFormulationList = JSON.parse(JSON.stringify(productFormulationList));
@@ -5621,12 +5630,12 @@ class productModel {
 
           if (Number.isInteger(index) && index !== -1) {
 
-            productFormulationOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
+            if (data.name && data.percent) productFormulationOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
             productFormulationOutput[index].formulationData.push(data);
 
           }
           else {
-            let obj: { [k: string]: any } = {};
+            let obj: {[k: string]: any } = {};
             let groupData = [data];
 
             obj = {
