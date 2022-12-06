@@ -5382,9 +5382,9 @@ class productModel {
           let obj: { [k: string]: any } = {};
           obj = {
             formulation_id: additiveReplacementGroup.formulation_id,
-            replacement_group_id: value.groupId ? value.groupId : null,
+            replacement_group_id: value.groupId ? value.groupId : "",
             additives_plant_replacement_id: key,
-            additive_id : value.additiveId ? value.additiveId : null,
+            additive_id : value.additiveId ? value.additiveId : "",
             percentage: value.percent,
           };
 
@@ -5471,7 +5471,7 @@ class productModel {
           let obj: { [k: string]: any } = {};
           obj = {
             formulation_id: formulationId,
-            replacement_group_id: value.replacementGroupId ? value.replacementGroupId : "",
+            replacement_group_id: value.replacementGroupId ? value.groupId : "",
             additives_plant_replacement_id: key,
             additiveId: value.additiveId ? value.additiveId : "",
             percentage: value.percent,
