@@ -5579,8 +5579,6 @@ class productModel {
           [Sequelize.col("replacementGroupDetails1.group_id"), "groupId"],
           [Sequelize.col("additives.name"), "additiveName"],
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
-
-
         ],
         include: [
           {
