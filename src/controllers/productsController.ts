@@ -2830,7 +2830,7 @@ class ProductsController {
                         const productId = +request.params.productId;
 
                         let data = request.body
-                        console.log(formulationId);
+
                         productModel.updateProductFormulation(formulationId, productId, data, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);

@@ -2259,16 +2259,11 @@ class productModel {
 
 
       let replacementGroupListOutput: any;
-      let productFormulationData: any;
+      let productFormulationList: any;
 
       await this.getReplacementGroupsForProduct(productId, function (error, code, result) {
         if (error) return callback(true, null, code); 
         replacementGroupListOutput = result;
-      })
-
-      await this.getFormulationForProduct(productId, function (err, code , data) {
-        if (err) return callback(true, null, code)
-        productFormulationData = data;
       })
 
       check = !productData;
@@ -2299,12 +2294,17 @@ class productModel {
         if (additiveIndex && additiveIndex > -1) {
           data.additives_plant_replacement.additive_name = productData.product_additives[additiveIndex].additive_name ? productData.product_additives[additiveIndex].additive_name : "";
         } 
+      });
+
+      await this.getFormulationForProduct(productId, function (err, code , data) {
+        if (err) return callback(true, null, code)
+        productFormulationList = data;
       })
 
       productData["productAdditivePicklist"] = dataSet
       productData["replacementData"] = replacementData;
       productData["replacementGroupList"] = replacementGroupListOutput;
-      productData["productFormulationData"] = productFormulationData;
+      productData["productFormulationData"] = productFormulationList;
 
       return callback(
         check,
