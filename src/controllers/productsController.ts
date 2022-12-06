@@ -2705,7 +2705,7 @@ class ProductsController {
 
     /**
        * @swagger
-       * /products/{productId}/create-formulation:
+       * /products/{productId}/create-product-formulation:
        *   post:
        *     tags:
        *       - ProductsController
