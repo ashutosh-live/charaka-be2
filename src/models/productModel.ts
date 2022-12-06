@@ -1766,7 +1766,7 @@ class productModel {
     this.productFormulationDetails.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id', sourceKey: 'formulation_id'});
     this.productFormulation.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails', foreignKey: 'formulation_id', targetKey: 'formulation_id' });
 
-    this.productFormulationDetails.hasOne(this.replacementGroupDetails, {as: 'replacementGroupDetails1', foreignKey: 'group_id', sourceKey: 'replacement_group_id'});
+    this.productFormulationDetails.hasOne(this.replacementGroupDetails, { as: 'replacementGroupDetails1', foreignKey: 'group_id', sourceKey: 'replacement_group_id' });
     this.replacementGroupDetails.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'replacement_group_id', targetKey: 'replacement_group_id'});
 
     this.replacementGroupDetails.hasOne(this.additivesPlantReplacements, {as: 'additivesPlantReplacements1', foreignKey: "id", sourceKey: 'additives_plant_replacement_id'});
@@ -5563,6 +5563,8 @@ class productModel {
           [Sequelize.col("replacementGroupDetails1.additives_plant_replacement_id"), "additivePlantReplacementId"],
           [Sequelize.col("replacementGroupDetails1.group_id"), "replacementGroupId"],
           [Sequelize.col("additives.name"), "additiveName"],
+          [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
+
 
         ],
         include: [
@@ -5630,8 +5632,10 @@ class productModel {
 
           if (Number.isInteger(index) && index !== -1) {
 
-            if (data.name && data.percent) productFormulationOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
+           if (data.name) {
+            productFormulationOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
             productFormulationOutput[index].formulationData.push(data);
+           } 
 
           }
           else {
