@@ -2365,7 +2365,7 @@ class ProductsController {
                             } else {
 
                                 productModel.AddProductReplacementGroupLog(ReplacementGroupDataForLogs, function (error: boolean, replacementGroupLogData: any, code: string) {
-                                    if (error) {
+                                    if (error) { 
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
 
@@ -2741,10 +2741,10 @@ class ProductsController {
 
 
 
-    public createFormulationGroup(): any {
+    public createFormulation(): any {
         return [
             authenticateJWT,
-            this.productsValidation.plantAdditiveReplacementValidation(),
+            this.productsValidation.formulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2754,7 +2754,7 @@ class ProductsController {
                     } else {
                         const productId = +request.params.productId;
                         let data = request.body
-                        productModel.createFormulationGroup(productId, data, function (error: boolean, code: string, data: any) {
+                        productModel.createFormulation(productId, data, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -2771,54 +2771,54 @@ class ProductsController {
     }
 
 
-    //   /**
-    // * @swagger
-    // * /products/{productId}/{groupId}/update-replacement-group:
-    // *   put:
-    // *     tags:
-    // *       - ProductsController
-    // *     summary: Update replacement group
-    // *     parameters:
-    // *       - in: path
-    // *         name: productId
-    // *         schema:
-    // *           type: integer
-    // *         required: true
-    // *         description: Product Id
-    // *       - in: path
-    // *         name: groupId
-    // *         schema:
-    // *           type: integer
-    // *         required: true
-    // *         description: Group Id
-    // *       - in: body
-    // *         name: body
-    // *         schema:
-    // *           type: object
-    // *           required:
-    // *             - groupData
-    // *             - groupName
-    // *           properties:
-    // *             groupData:
-    // *               type: object
-    // *             groupName:
-    // *               type: string
-    // *       - name: token
-    // *         in: header
-    // *         type: string
-    // *         required: false
-    // *         description: token
-    // *     responses:
-    // *       200:
-    // *         description: Replacement group updated successfully..
-    // */
+      /**
+    * @swagger
+    * /products/{productId}/{groupId}/update-formulation-group:
+    *   put:
+    *     tags:
+    *       - ProductsController
+    *     summary: Update formulation group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product Id
+    *       - in: path
+    *         name: groupId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Group Id
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - groupData
+    *             - groupName
+    *           properties:
+    *             groupData:
+    *               type: object
+    *             groupName:
+    *               type: string
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Formulation group updated successfully..
+    */
 
 
 
        public updateFormulationGroup(): any {
         return [
             authenticateJWT,
-            //this.productsValidation.plantAdditiveReplacementValidation(),
+            //this.productsValidation.formulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2847,41 +2847,41 @@ class ProductsController {
     }
 
 
-    //  /**
-    // * @swagger
-    // * /products/{productId}/delete-replacement-group/{groupId}:
-    // *   delete:
-    // *     tags:
-    // *       - ProductsController
-    // *     summary: Delete replacement group
-    // *     parameters:
-    // *       - in: path
-    // *         name: productId
-    // *         schema:
-    // *           type: integer
-    // *         required: true
-    // *         description: Product Id
-    // *       - in: path
-    // *         name: groupId
-    // *         schema:
-    // *           type: integer
-    // *         required: true
-    // *         description: Group Id
-    // *       - name: token
-    // *         in: header
-    // *         type: string
-    // *         required: false
-    // *         description: token
-    // *     responses:
-    // *       200:
-    // *         description: Replacement group deleted successfully.
-    // */
+     /**
+    * @swagger
+    * /products/{productId}/delete-formulation-group/{groupId}:
+    *   delete:
+    *     tags:
+    *       - ProductsController
+    *     summary: Delete formulation group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product Id
+    *       - in: path
+    *         name: groupId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Group Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Formulation group deleted successfully.
+    */
 
 
       public deleteproductFormulationGroup(): any {
         return [
             authenticateJWT,
-             // this.productsValidation.plantAdditiveReplacementValidation(),
+             // this.productsValidation.formulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2908,20 +2908,102 @@ class ProductsController {
     }
 
 
-    //      /**
+    /**
+* @swagger
+* /products/{productId}/get-product-formulation:
+*   get:
+*     tags:
+*       - ProductsController
+*     summary: Get product formulation groups
+*     parameters:
+*       - in: path
+*         name: productId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Product Id
+*       - name: token
+*         in: header
+*         type: string
+*         required: false
+*         description: token
+*     responses:
+*       200:
+*         description: Formulation groups fetched successfully.
+*/
+
+    public getFormulationForProduct(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.formulationGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const groupId = +request.params.groupId;
+                        const productId = +request.params.productId;
+                        productModel.getFormulationForProduct(productId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    this.createLog(err, 'getFormulationForProduct');
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+    //    /** 
     // * @swagger
-    // * /products/{productId}/get-replacement-groups:
-    // *   get:
+    // * /products/{productId}/formulation-group-log-add/{productFormulationGroupId}:
+    // *   post:
     // *     tags:
     // *       - ProductsController
-    // *     summary: Get product replacement groups
+    // *     summary: Add product formulation group log.
     // *     parameters:
     // *       - in: path
     // *         name: productId
     // *         schema:
     // *           type: integer
     // *         required: true
-    // *         description: Product Id
+    // *         description: product ID
+    // *       - in: path
+    // *         name: productFormulationGroupId
+    // *         schema:
+    // *           type: integer
+    // *         required: true
+    // *         description: Product formulation group ID
+    // *       - in: formData
+    // *         name: comment
+    // *         type: string
+    // *         required: true
+    // *         description: comment
+    // *       - in: formData
+    // *         name: file1
+    // *         type: file
+    // *         required: false
+    // *         description: file1
+    // *       - in: formData
+    // *         name: file2
+    // *         type: file
+    // *         required: false
+    // *         description: file2
+    // *       - in: formData
+    // *         name: tags
+    // *         type: array
+    // *         items:
+    // *           type: string
+    // *         example: ["str1", "str2"]
+    // *         required: false
+    // *         description: tags
     // *       - name: token
     // *         in: header
     // *         type: string
@@ -2929,38 +3011,308 @@ class ProductsController {
     // *         description: token
     // *     responses:
     // *       200:
-    // *         description: Replacement groups fetched successfully.
+    // *         description: Product formulation Group Log Added Successfully.
     // */
 
-          public getFormulationGroupsForProduct(): any {
-            return [
-                authenticateJWT,
-                 // this.productsValidation.plantAdditiveReplacementValidation(),
-                async (request: Request, response: Response) => {
-                    try {
-                        const errors = validationResult(request);
-                        if (!errors.isEmpty()) {
-                            // Display sanitized values/errors messages.
-                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                        } else {
-                            const groupId = +request.params.groupId;
-                            const productId = +request.params.productId;
-                            productModel.getFormulationGroupsForProduct(productId, function (error: boolean, code: string, data: any) {
-                                if (error) {
-                                    return apiResponse.ErrorResponse(response, code);
-                                } else {
-                                    return apiResponse.successResponseWithData(response, code, data);
-                                }
-                            })
-                        }
+    //     public addLogForFormulationGroup(): any {
+    //         return [
+    //             authenticateJWT,
+    //             this.productsValidation.addLogForSingleReplacementGroupValidation(),
+    //             async (request: Request, response: Response) => {
+    //                 try {
+    //                     const errors = validationResult(request);
+    //                     if (!errors.isEmpty()) {
+    //                         // Display sanitized values/errors messages.
+    //                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+    //                     } else {
+    //                         const user_id = +request.headers.userId;
+    //                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+    //                             let formulationGroupDataForLogs = {
+    //                                 productId: product.id,
+    //                                 productFormulationGroupId: parseInt(request.params.productFormulationGroupId),
+    //                                 comment: request.body.comment,
+    //                                 status: 1
+    //                             }
     
-                    } catch (err) {
-                        this.createLog(err, 'getReplacementGroupsForProduct');
-                        return apiResponse.ErrorResponse(response, "GEN0004");
-                    }
-                }]
-        }
+    //                             let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+    //                             // Limit number of files
+    //                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+    //                             if (request.files.length > maxFileLimit) {
+    //                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+    //                             } else {
     
+    //                                 productModel.AddProductFormulationGroupLog(formulationGroupDataForLogs, function (error: boolean, formulationGroupLogData: any, code: string) {
+    //                                     if (error) {
+    //                                         return apiResponse.ErrorResponse(response, code);
+    //                                     } else {
+    
+    //                                         if (request.files.length > 0) {
+    //                                             let subFolderName = randomstring.generate({
+    //                                                 length: 6,
+    //                                                 charset: 'alphabetic'
+    //                                             });
+    //                                             s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementGroupLogDocs', 'productReplacementGroupLog/files', subFolderName, request, response, ['files'], formulationGroupLogData.id, async function (err: any, docName: any) {
+    //                                                 if (err) {
+    //                                                     return apiResponse.ErrorResponse(response, "PRODUCT0010");
+    //                                                 } else {
+    //                                                     let files = [];
+    //                                                     docName.forEach(function (name, index) {
+    //                                                         files.push({
+    //                                                             "user_product_formulation_group_log_id": formulationGroupLogData.id,
+    //                                                             "file": name,
+    //                                                             "status": 1
+    //                                                         });
+    //                                                     });
+                                        
+    //                                                     productModel.saveDataForFormulationGroupFilesAndTags(formulationGroupLogData.id, files, tags, function (error: boolean, data: any, code: string) {
+    //                                                         if (error) {
+    //                                                             return apiResponse.ErrorResponse(response, code);
+    //                                                         } else {
+    //                                                             return apiResponse.successResponseWithData(response, code, { id: formulationGroupLogData.id });
+    //                                                         }
+    //                                                     });
+    //                                                 }
+    //                                             });
+    //                                         } else {
+    //                                             productModel.saveDataForFormulationGroupFilesAndTags(formulationGroupLogData.id, [], tags, function (error: boolean, data: any, code: string) {
+    //                                                 if (error) {
+    //                                                     return apiResponse.ErrorResponse(response, code);
+    //                                                 } else {
+    //                                                     return apiResponse.successResponseWithData(response, code, { id: formulationGroupLogData.id });
+    //                                                 }
+    //                                             });
+    //                                         }
+    //                                     }
+    //                                 })
+    //                             }
+    //                         }).catch((err) => {
+    //                             this.createLog(err, 'addLogForFormulationGroup');
+    //                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
+    //                         });
+    //                     }
+    //                 } catch (err) {
+    //                     this.createLog(err, 'addLogForFormulationGroup');
+    //                     return apiResponse.ErrorResponse(response, "GEN0004");
+    //                 }
+    //             }
+    //         ]
+    //     }
+
+    //         /**
+    // * @swagger
+    // * /products/{productId}/{productReplacementGroupId}/replacement-group-log-details:
+    // *   get:
+    // *     tags:
+    // *       - ProductsController
+    // *     summary: Get product replacement group log by product id and product replacement group log id
+    // *     parameters:
+    // *       - in: path
+    // *         name: productId
+    // *         schema:
+    // *           type: integer
+    // *         required: true
+    // *       - in: path
+    // *         name: productReplacementGroupId
+    // *         schema:
+    // *           type: integer
+    // *         required: true
+    // *         description: Product replacement group id
+    // *       - name: token
+    // *         in: header
+    // *         type: string
+    // *         required: false
+    // *         description: token
+    // *     responses:
+    // *       200:
+    // *         description: Product replacement group log details fetched Successfully.
+    // * 
+    // */
+
+    // public getProductFormulationGroupLogDetail(): any {
+    //     return [
+    //         authenticateJWT,
+    //         async (request: Request, response: Response) => {
+    //             try {
+    //                 const errors = validationResult(request);
+    //                 if (!errors.isEmpty()) {
+    //                     // Display sanitized values/errors messages.
+    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+    //                 } else {
+    //                     const user_id = +request.headers.userId;
+    //                     productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+    //                         productModel.getProductFormulationGroupLogDetail(product.id, parseInt(request.params.productReplacementGroupId), function (error: boolean, data: any, code: string) {
+    //                             if (error) {
+    //                                 return apiResponse.ErrorResponse(response, code);
+    //                             } else {
+    //                                 return apiResponse.successResponseWithData(response, code, data);
+    //                             }
+    //                         })
+    //                     }).catch((err) => {
+    //                         this.createLog(err, 'getProductFormulationGroupLogDetail');
+    //                         return apiResponse.ErrorResponse(response, "PRODUCT0007");
+    //                     });
+    //                 }
+
+    //             } catch (err) {
+    //                 this.createLog(err, 'getProductFormulationGroupLogDetail');
+    //                 return apiResponse.ErrorResponse(response, "GEN0004");
+    //             }
+    //         }
+    //     ]
+    // }
+
+    //      /**
+    // * @swagger
+    // * /products/{productId}/{productReplacementGroupId}/replacement-group-log-edit/{productReplacementLogId}:
+    // *   put:
+    // *     tags:
+    // *       - ProductsController
+    // *     summary: update product replacement group log
+    // *     parameters:
+    // *       - in: path
+    // *         name: productId
+    // *         schema:
+    // *           type: integer
+    // *         required: true
+    // *         description: product ID
+    // *       - in: path
+    // *         name: productReplacementGroupId
+    // *         schema:
+    // *           type: integer
+    // *         required: true
+    // *         description: product additive replacement ID
+    // *       - in: path
+    // *         name: productReplacementLogId
+    // *         schema:
+    // *           type: integer
+    // *         required: true
+    // *         description: product replacement group log ID
+    // *       - in: formData
+    // *         name: comment
+    // *         type: string
+    // *         required: true
+    // *         description: comment
+    // *       - in: formData
+    // *         name: file1
+    // *         type: file
+    // *         required: false
+    // *         multiple: true
+    // *         description: file1
+    // *       - in: formData
+    // *         name: file2
+    // *         type: file
+    // *         required: false
+    // *         description: file2
+    // *       - in: formData
+    // *         name: tags
+    // *         type: array
+    // *         items:
+    // *           type: string
+    // *         example: ["str1", "str2"]
+    // *         required: false
+    // *         description: tags
+    // *       - in: formData
+    // *         name: fileIds
+    // *         type: array
+    // *         items:
+    // *           type: integer
+    // *         example: [0, 1]
+    // *         required: false
+    // *         description: fileIds
+    // *       - name: token
+    // *         in: header
+    // *         type: string
+    // *         required: false
+    // *         description: token
+    // *     responses:
+    // *       200:
+    // *         description: Product Replacement Group Log Updated Successfully.
+    // */
+
+    //       public updateSingleProductFormulationGroupLog(): any {
+    //         return [
+    //             authenticateJWT,
+    //            // this.productsValidation.addLogForSingleReplacementGroupValidation(),
+    //             async (request: Request, response: Response) => {
+    //                 try {
+    
+    //                     const errors = validationResult(request);
+    //                     if (!errors.isEmpty()) {
+    //                         // Display sanitized values/errors messages.
+    //                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+    //                     } else {
+    //                         const user_id = +request.headers.userId;
+    //                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+    //                             let formulationDataForLogs = {
+    //                                 productId: product.id,
+    //                                 productFormulationGroupId: parseInt(request.params.productFormulationGroupId),
+    //                                 id: parseInt(request.params.productReplacementLogId),
+    //                                 comment: request.body.comment,
+    //                             }
+    
+    //                             let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+    //                             let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
+    //                             // Limit number of files
+    //                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+    //                             if (request.files.length > maxFileLimit) {
+    //                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+    //                             } else {
+    //                                 productModel.updateProductFormulationGroupLog(formulationDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+    //                                     if (error) {
+    //                                         return apiResponse.ErrorResponse(response, code);
+    //                                     } else {
+    //                                         if (request.files.length > 0) {
+    //                                             let subFolderName = randomstring.generate({
+    //                                                 length: 6,
+    //                                                 charset: 'alphabetic'
+    //                                             });
+    //                                             s3.uploadFileToLocalAndSaveToS3('uploadProductFormulationGroupLogDocs', 'productFormulationGroupLog/files', subFolderName, request, response, ['files'], formulationDataForLogs.id, async function (err: any, docName: any) {
+    //                                                 if (err) {
+    //                                                     return apiResponse.ErrorResponse(response, "PRODUCT0010");
+    //                                                 } else {
+    //                                                     let files = [];
+    //                                                     docName.forEach(function (name, index) {
+    //                                                         files.push({
+    //                                                             "user_product_formulation_group_log_id": formulationDataForLogs.id,
+    //                                                             "file": name,
+    //                                                             "status": 1
+    //                                                         });
+    //                                                     });
+    //                                                     productModel.updateDataForReplacementGroupFilesAndTags(formulationDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
+    //                                                         if (error) {
+    //                                                             return apiResponse.ErrorResponse(response, code);
+    //                                                         } else {
+    //                                                             return apiResponse.successResponseWithData(response, code, { id: formulationDataForLogs.id });
+    //                                                         }
+    //                                                     });
+    //                                                 }
+    //                                             });
+    //                                         } else {
+    //                                             productModel.updateDataForReplacementGroupFilesAndTags(formulationDataForLogs.id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
+    //                                                 if (error) {
+    //                                                     return apiResponse.ErrorResponse(response, code);
+    //                                                 } else {
+    //                                                     return apiResponse.successResponseWithData(response, code, { id: formulationDataForLogs.id });
+    //                                                 }
+    //                                             });
+    //                                         }
+    //                                     }
+    //                                 })
+    //                             }
+    //                         }).catch((err) => {
+    //                             this.createLog(err, 'updateSingleProductReplacementGroupLog');
+    //                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
+    //                         });
+    //                     }
+    //                 } catch (err) {
+    //                     this.createLog(err, 'updateSingleProductReplacementGroupLog');
+    //                     return apiResponse.ErrorResponse(response, "GEN0004");
+    //                 }
+    //             }
+    //         ]
+    //     }
+    
+
 
 }
 

@@ -1,0 +1,66 @@
+CREATE TABLE `charaka_202207271321`.`user_product_formulation_group_logs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_product_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+  `user_product_formulation_group_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+  `comment` TEXT NULL DEFAULT NULL,
+  `status` TINYINT NULL DEFAULT '1',
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`));
+
+
+
+CREATE TABLE `charaka_202207271321`.`user_product_formulation_group_log_files` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_product_formulation_group_log_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+  `file` VARCHAR(45) NULL DEFAULT NULL,
+  `status` TINYINT NULL DEFAULT '1',
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`));
+
+
+CREATE TABLE `charaka_202207271321`.`user_product_formulation_group_log_tags` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_product_formulation_group_log_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+  `tag` VARCHAR(100) NULL DEFAULT NULL,
+  `status` TINYINT NULL DEFAULT '1',
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`));
+
+
+ALTER TABLE `charaka_202207271321`.`user_product_formulation_group_details` 
+CHANGE COLUMN `additives_plant_replacement_id` `additives_plant_replacement_id` BIGINT NOT NULL AFTER `replacement_group_id`;
+
+
+ALTER TABLE `charaka_202207271321`.`user_product_formulation_groups` 
+CHANGE COLUMN `formulation_id` `formulation_group_id` BIGINT NOT NULL AUTO_INCREMENT;
+
+
+
+ALTER TABLE `charaka_202207271321`.`user_product_formulation_groups` 
+CHANGE COLUMN `formulation_id` `formulation_id` BIGINT NOT NULL AUTO_INCREMENT ,
+ADD PRIMARY KEY (`formulation_id`);
+
+
+ALTER TABLE `charaka_202207271321`.`user_product_formulation_groups` 
+CHANGE COLUMN `formulation_id` `formulation_id` BIGINT NOT NULL AUTO_INCREMENT;
+
+
+ALTER TABLE `charaka_202207271321`.`user_product_formulation_group_detail` 
+RENAME TO  `charaka_202207271321`.`user_product_formulation_group_details`;
+
+
+CREATE TABLE `charaka_202207271321`.`user_product_formulation_group_detail` (
+  `additives_plant_replacement_id` BIGINT NOT NULL,
+  `formulation_group_id` BIGINT NOT NULL,
+  `replacement_group_id` BIGINT NOT NULL,
+  `percentage` BIGINT NOT NULL);
+
+
+ALTER TABLE `charaka_202207271321`.`user_product_formulation_groups` 
+CHANGE COLUMN `formulation_group_id` `formulation_id` BIGINT NOT NULL AUTO_INCREMENT ;
+
+ALTER TABLE `charaka_202207271321`.`user_product_formulation_groups` 
+CHANGE COLUMN `group_name` `formulation_group_name` VARCHAR(45) NOT NULL;

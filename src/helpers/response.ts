@@ -997,6 +997,11 @@ const responseCode = {
         code: 'PRODUCT0070',
         msg: 'Unable to delete formulation group at moment.'
     },
+    'PRODUCT0071': {
+        code: 'PRODUCT0071',
+        msg: 'Product formulation fetched successfully.'
+    },
+
 
 
 

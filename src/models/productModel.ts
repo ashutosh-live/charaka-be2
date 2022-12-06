@@ -39,8 +39,11 @@ class productModel {
   private productReplacementGroupLogsFiles;
   private productReplacementGroupLogsTags;
   private productReplacementGroupAdditives;
-  private productFormulationGroup;
-  private productFormulationGroupDetails;
+  private productFormulation;
+  private productFormulationDetails;
+  private productformulationGroupLogs;
+  private productFormulationGroupLogsFiles;
+  private productFormulationGroupLogsTags;
 
 
   constructor() {
@@ -1451,16 +1454,16 @@ class productModel {
       }
     );
 
-    this.productFormulationGroup = db.define(
-      "user_product_formulation_groups",
+    this.productFormulation = db.define(
+      "user_product_formulations",
       {
-        formulation_group_id: {
+        formulation_id: {
           autoIncrement: true,
           primaryKey: true,
           type: DataTypes.INTEGER,
           allowNull: false,
         },
-        group_name: {
+        formulation_name: {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
@@ -1476,20 +1479,21 @@ class productModel {
     );
 
 
-    this.productFormulationGroupDetails = db.define(
-      "user_product_formulation_group_details",
+    this.productFormulationDetails = db.define(
+      "user_product_formulation_details",
       {
-        additives_plant_replacement_id: {
+        formulation_id: {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
-        formulation_group_id: {
+        additives_plant_replacement_id: {
           type: DataTypes.INTEGER,
-          allowNull: false,
         },
         replacement_group_id: {
           type: DataTypes.INTEGER,
-          allowNull: false,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
         },
         percentage: {
           type: DataTypes.INTEGER,
@@ -1498,10 +1502,119 @@ class productModel {
       },
       {
         timestamps: false,
+        freezeTableName: true
       }
     );
 
-    this.productFormulationGroupDetails.removeAttribute('id');
+
+    this.productformulationGroupLogs = db.define(
+      "user_product_formulation_group_logs",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_id: {
+          type: DataTypes.INTEGER,
+        },
+        user_product_formulation_group_id: {
+          type: DataTypes.INTEGER,
+        },
+        comment: {
+          type: DataTypes.TEXT,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 1,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
+    this.productFormulationGroupLogsFiles = db.define(
+      "user_product_formulation_group_log_files",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_formulation_group_log_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        file: {
+          type: DataTypes.STRING,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 1,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
+    this.productFormulationGroupLogsTags = db.define(
+      "user_product_formulation_group_log_tags",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_formulation_group_log_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        tag: {
+          type: DataTypes.STRING,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 1,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
+    this.productFormulationDetails.removeAttribute('id');
     this.productReplacementGroupAdditives.removeAttribute('id');
 
 
@@ -1650,20 +1763,23 @@ class productModel {
     this.productReplacementGroupLogs.hasMany(this.productReplacementGroupLogsFiles, { foreignKey: "user_product_replacement_group_log_id", as: "productReplacementGroupLogsFiles", });
     this.productReplacementGroupLogs.hasMany(this.productReplacementGroupLogsTags, { foreignKey: "user_product_replacement_group_log_id", as: "productReplacementGroupLogsTags", });
   
-    this.productFormulationGroupDetails.hasOne(this.productFormulationGroup, {as: 'productFormulationGroup', foreignKey: 'formulation_group_id', sourceKey: 'formulation_group_id'});
-    this.productFormulationGroup.belongsTo(this.productFormulationGroupDetails, { as: 'productFormulationGroupDetails', foreignKey: 'formulation_group_id', targetKey: 'formulation_group_id' });
+    this.productFormulationDetails.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id', sourceKey: 'formulation_id'});
+    this.productFormulation.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails', foreignKey: 'formulation_id', targetKey: 'formulation_id' });
 
-    this.productFormulationGroupDetails.hasOne(this.replacementGroupDetails, {as: 'replacementGroupDetails1', foreignKey: 'group_id', sourceKey: 'replacement_group_id'});
-    this.replacementGroupDetails.belongsTo(this.productFormulationGroupDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'replacement_group_id', targetKey: 'replacement_group_id'});
+    this.productFormulationDetails.hasOne(this.replacementGroupDetails, {as: 'replacementGroupDetails1', foreignKey: 'group_id', sourceKey: 'replacement_group_id'});
+    this.replacementGroupDetails.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'replacement_group_id', targetKey: 'replacement_group_id'});
 
     this.replacementGroupDetails.hasOne(this.additivesPlantReplacements, {as: 'additivesPlantReplacements1', foreignKey: "id", sourceKey: 'additives_plant_replacement_id'});
     this.additivesPlantReplacements.belongsTo(this.replacementGroupDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'additives_plant_replacement_id', targetKey: 'additives_plant_replacement_id'});
 
-    // this.plantsExtraction.hasOne(this.plants, {as: 'plant1', foreignKey: 'id', sourceKey: 'plant_id'});
-    // this.plants.belongsTo(this.plantsExtraction, {as: 'plantsExtraction1', foreignKey: 'plant_id', targetKey: 'plant_id'});
+    this.productFormulationDetails.hasOne(this.additives, {as: 'additives', foreignKey: 'id', sourceKey: 'additive_id'});
+    this.additives.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails', foreignKey: 'additive_id', targetKey: 'additive_id'});
 
     this.additivesPlantReplacements.hasOne(this.plantsExtraction, {as: 'plantsExtraction1', foreignKey: 'id', sourceKey: 'plant_extraction_id'});
     this.plantsExtraction.belongsTo(this.additivesPlantReplacements, {as: 'additivesPlantReplacements1', foreignKey: 'plant_extraction_id', targetKey: 'plant_extraction_id'});
+
+    this.productformulationGroupLogs.hasMany(this.productFormulationGroupLogsFiles, { foreignKey: "user_product_replacement_group_log_id", as: "productReplacementGroupLogsFiles", });
+    this.productformulationGroupLogs.hasMany(this.productFormulationGroupLogsTags, { foreignKey: "user_product_replacement_group_log_id", as: "productReplacementGroupLogsTags", });
 
   }
 
@@ -5224,7 +5340,7 @@ class productModel {
 		}
 	}
 
-  public async createFormulationGroup(productId, data, callback: Function): Promise<any> {
+  public async createFormulation(productId, data, callback: Function): Promise<any> {
     try {
 
       let error = true;
@@ -5233,24 +5349,24 @@ class productModel {
 
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
-      let groupNameValidate = await this.productFormulationGroup.findAll({
+      let formulationNameValidate = await this.productFormulation.findAll({
         where: {
-          group_name: data.groupName,
+          formulation_name: data.groupName,
           product_id: productId
         },
       }).catch(err=> console.log(err))
 
-      if (groupNameValidate.length > 0) return callback(true, "PRODUCT0063", null);
+      if (formulationNameValidate.length > 0) return callback(true, "PRODUCT0063", null);
 
       let formulationGroupArray = [];
       let formulationGroupDetailsData;
 
       if (data.groupData && typeof data.groupData === "object") {
 
-      let additiveReplacementGroup = await this.productFormulationGroup.create(
+      let additiveReplacementGroup = await this.productFormulation.create(
         {
           product_id: productId,
-          group_name: data.groupName,
+          formulation_name: data.groupName,
         }
       );
 
@@ -5259,16 +5375,17 @@ class productModel {
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
           obj = {
-            formulation_group_id: additiveReplacementGroup.formulation_group_id,
+            formulation_id: additiveReplacementGroup.formulation_group_id,
             replacement_group_id: value.replacementGroupId,
             additives_plant_replacement_id: key,
+            additive_id : value.additiveId,
             percentage: value.percent,
           };
 
           formulationGroupArray.push(obj);
         });
 
-        formulationGroupDetailsData = await this.productFormulationGroupDetails.bulkCreate(formulationGroupArray);
+        formulationGroupDetailsData = await this.productFormulationDetails.bulkCreate(formulationGroupArray);
 
       } else {
         return callback(true, "PRODUCT0065", null);
@@ -5293,7 +5410,7 @@ class productModel {
 
       if (!groupId) return callback(true, 'PRODUCT0069', null);
 
-      let formulationGroup = await this.productFormulationGroup.findAll({
+      let formulationGroup = await this.productFormulation.findAll({
         where: {
           product_id: productId,
           formulation_group_id: groupId
@@ -5304,7 +5421,7 @@ class productModel {
 
       if (!formulationGroup.length) return callback(true, 'PRODUCT0005', null);
 
-      let replacementGroupDetails = await this.productFormulationGroupDetails.findAll({
+      let replacementGroupDetails = await this.productFormulationDetails.findAll({
         where: {
           formulation_group_id: groupId
         }
@@ -5312,7 +5429,7 @@ class productModel {
 
       if (!replacementGroupDetails.length) return callback(true, 'PRODUCT0005', null);
 
-      let checkIfGroupNameExists =  await this.productFormulationGroup.findAll({
+      let checkIfGroupNameExists =  await this.productFormulation.findAll({
         where: {
           group_name: data.groupName,
         },
@@ -5323,7 +5440,7 @@ class productModel {
       if (checkIfGroupNameExists.length > 0 && checkIfGroupNameExists[0].group_name !== formulationGroup[0].group_name) return callback(true, "PRODUCT0063", null);
 
 
-      let updateGroupName = await this.productFormulationGroup.update({ group_name: data.groupName },
+      let updateGroupName = await this.productFormulation.update({ group_name: data.groupName },
         {
           where: {
             product_id: productId,
@@ -5333,7 +5450,7 @@ class productModel {
 
       if (!updateGroupName) return callback(true, 'PRODUCT0067', null);
 
-      let deleteExistingGroupDetails = await this.productFormulationGroupDetails.destroy({
+      let deleteExistingGroupDetails = await this.productFormulationDetails.destroy({
         where: {
           formulation_group_id: groupId
         }
@@ -5356,7 +5473,7 @@ class productModel {
           replacementGroupArray.push(obj);
         });
 
-        let updatingGroupDetails = await this.productFormulationGroupDetails.bulkCreate(replacementGroupArray);
+        let updatingGroupDetails = await this.productFormulationDetails.bulkCreate(replacementGroupArray);
 
         if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
         return callback(false, 'PRODUCT0068', updatingGroupDetails);
@@ -5379,7 +5496,7 @@ class productModel {
 
       if (!groupId) return callback(true, 'PRODUCT0069', null);
 
-      let  formulationeGroup = await this.productFormulationGroup.findAll({
+      let  formulationeGroup = await this.productFormulation.findAll({
         where: {
           [Op.and]: {
             formulation_group_id: groupId,
@@ -5390,7 +5507,7 @@ class productModel {
 
       if (!formulationeGroup) return callback(true, 'PRODUCT0069', null);
 
-      let formulationGroupDetails = await this.productFormulationGroupDetails.findAll({
+      let formulationGroupDetails = await this.productFormulationDetails.findAll({
         where: {
           formulation_group_id: groupId
         }
@@ -5398,14 +5515,14 @@ class productModel {
 
       if (!formulationGroupDetails) return callback(true, 'PRODUCT0069', null);
 
-      await this.productFormulationGroupDetails.destroy({
+      await this.productFormulationDetails.destroy({
         where: {
           formulation_group_id: groupId
         }
       }).then((result:any) => { if (!result) return callback(true, 'PRODUCT0070', null) });
 
       
-      await this.productFormulationGroup.destroy({
+      await this.productFormulation.destroy({
         where: {
           [Op.and]: {
             formulation_group_id: groupId,
@@ -5424,36 +5541,34 @@ class productModel {
     }
   }
 
-  public async getFormulationGroupsForProduct(productId, callback: Function): Promise<any> {
+  public async getFormulationForProduct(productId, callback: Function): Promise<any> {
     try {
 
-      // let [replacementGroupList, metaData] = await db.query(
-      //   "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from user_product_replacements_groups as rg join user_product_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
-      //   productId + " order by rg.group_id ASC "
-      // );
 
-      let formulationGroupList = await this.productFormulationGroupDetails.findAll({
+      let productFormulationList = await this.productFormulationDetails.findAll({
         attributes: [
-          ["formulation_group_id", "formulationGroupId"],
+          ["formulation_id", "formulationId"],
           "percentage",
           [Sequelize.col("replacementGroupDetails1.percentage"), "percentage"],
+          [Sequelize.col("replacementGroupDetails1.percentage"), "percentage"],
           [Sequelize.col("replacementGroupDetails1.additivesPlantReplacements1.plantsExtraction1.plant.name"), "name"],
-          [Sequelize.col("productFormulationGroup.group_name"), "groupName"],
+          [Sequelize.col("replacementGroupDetails1.additives_plant_replacement_id"), "additivePlantReplacementId"],
+          [Sequelize.col("replacementGroupDetails1.group_id"), "replacementGroupId"],
 
         ],
         include: [
           {
-            model: this.productFormulationGroup,
-            attributes: [["group_name", "groupName"]],
-            as: "productFormulationGroup",
+            model: this.productFormulation,
+            attributes: [],
+            as: "productFormulation",
             required: false,
           },
           {
             model: this.replacementGroupDetails,
             as: "replacementGroupDetails1",
             attributes: [
-              ["additives_plant_replacement_id", "additivesPlantReplacementId"],
-              "percentage"
+            //   ["additives_plant_replacement_id", "additivesPlantReplacementId"],
+            //  "percentage"
             ],
             include: [
               {
@@ -5471,7 +5586,7 @@ class productModel {
                         model: this.plants,
                         as: "plant",
                         required: false,
-                        attributes: ["name"]
+                       // attributes: ["name"]
                       },
                     ]
                   },
@@ -5484,77 +5599,577 @@ class productModel {
         ]
       }).catch(err =>  console.log(err))
 
+      productFormulationList = JSON.parse(JSON.stringify(productFormulationList));
+      let productFormulationOutput = []
 
-      console.log(formulationGroupList,'formulationGroupList');
-      formulationGroupList = JSON.parse(JSON.stringify(formulationGroupList));
 
-    //   let replacementGroupListOutput = [];
-    //   let replacementGroupAdditiveIds = [];
-    //   let replacementGroupAdditive;
+      if (productFormulationList.length > 0) {
+        productFormulationList.forEach((data: any) => {
 
-    //   if (formulationGroupList.length > 0) {
-    //     formulationGroupList.forEach((data: any) => {
-    //       replacementGroupAdditiveIds.push(data.groupId)
-    //     })
+          let index = productFormulationOutput.length > 0 && productFormulationOutput.findIndex(object => {
+            return object.formulationId == data.formulationId;
+          })
 
-    //     replacementGroupAdditive = await this.productReplacementGroupAdditives.findAll({
-    //       attributes: [
-    //         ["group_id", "groupId"],
-    //         ["additive_id", "additiveId"]
-    //       ],
-    //       where: {
-    //         group_id: {
-    //           [Op.in]: _.uniq(replacementGroupAdditiveIds)
-    //         }
-    //       },
-    //     });
+          if (Number.isInteger(index) && index !== -1) {
 
-    // }
-    
+            productFormulationOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
+            productFormulationOutput[index].formulationData.push(data);
 
-    //   if (formulationGroupList.length > 0) {
-    //     formulationGroupList.forEach((data: any) => {
+          }
+          else {
+            let obj: { [k: string]: any } = {};
+            let groupData = [data];
 
-    //       let index = replacementGroupListOutput.length > 0 && replacementGroupListOutput.findIndex(object => {
-    //         return object.groupId == data.groupId;
-    //       })
+            obj = {
+              formulationName: data.formulationName,
+              formulationId: data.formulationId ,
+              replacement: `${data.name} ` + `${data.percentage} ` + "%",
+              formulationData: groupData,
+            }
 
-    //       if (Number.isInteger(index) && index !== -1) {
-    //         replacementGroupListOutput[index].replacement += ", " + `${data.name}` + ` ${data.percentage}` + "%"
-    //         replacementGroupListOutput[index].groupData.push(data);
+            productFormulationOutput.push(obj);
+          }
 
-    //       }
-    //       else {
-    //         let obj: { [k: string]: any } = {};
-    //         let groupData = [data];
-    //         replacementGroupAdditive = JSON.parse(JSON.stringify(replacementGroupAdditive));
-    //         obj = {
-    //           groupName: data.groupName,
-    //           groupId: data.groupId,
-    //           replacement: `${data.name} ` + `${data.percentage} ` + "%",
-    //           groupData: groupData,
-    //           additives: replacementGroupAdditive.map(obj => {
-    //             if (obj.groupId == data.groupId) {
-    //               return obj.additiveId
-    //             }
-    //           }).filter((item => !!item))
-    //         }
+        })
+      }
 
-    //         replacementGroupListOutput.push(obj);
-    //       }
-
-    //     })
-    //   }
-
-      return callback(false, 'PRODUCT0041', formulationGroupList);
+      return callback(false, 'PRODUCT0071', productFormulationOutput);
 
     } catch (error) {
-      this.createLog(error, 'getReplacementGroupsForProduct', { "productId": productId });
+      this.createLog(error, 'getFormulationGroupsForProduct', { "productId": productId });
       return callback(true, 'GEN0004', null);
     }
   }
 
+  // public async AddProductFormulationGroupLog(formulationGroupData: any, callback: Function): Promise<any> {
+  //   try {
+  //     let error = false;
+  //     let productFormulationGroupLogObj: any = {};
+      
+  //     const productFormulation = await this.productFormulation.findOne({
+  //       where: {
+  //         formulation_group_id: formulationGroupData.productReplacementGroupId,
+  //         product_id: formulationGroupData.productId,
+  //       },
+  //     }).catch(err => console.log(err));
 
+  //     const productFormulationGroupLog =
+  //       await this.productformulationGroupLogs.findOne({
+  //         where: {
+  //           [Op.and]: [
+  //             {
+  //               user_product_id: formulationGroupData.productId,
+  //               user_product_formulation_group_id: formulationGroupData.productReplacementGroupId,
+  //               status: formulationGroupData.status,
+  //             },
+  //           ],
+  //         },
+  //       });
+  //     if (!productFormulation) {
+  //       error = !productFormulation;
+  //     } else if (productFormulationGroupLog) {
+  //       error = true;
+  //     } else {
+  //       productFormulationGroupLogObj = await this.productformulationGroupLogs.create({
+  //         user_product_id: formulationGroupData.productId,
+  //         user_product_formulation_group_id: formulationGroupData.productReplacementGroupId,
+  //         comment: formulationGroupData.comment,
+  //         status: formulationGroupData.status,
+  //       });
+  //     }
+  //     return callback(
+  //       error,
+  //       productFormulationGroupLogObj,
+  //       !productFormulation
+  //         ? "PRODUCT0062"
+  //         : productFormulationGroupLog
+  //         ? "PRODUCT0006"
+  //         : "PRODUCT0061"
+  //     );
+  //   } catch (error) {
+  //     this.createLog(error, 'AddProductFormulationGroupLog', { "formulationGroupData": formulationGroupData});
+
+  //     return callback(true, 'GEN0004', "null");
+  //   }
+  // }
+
+  // public async saveDataForFormulationGroupFilesAndTags(formulationGroupLogId: number, files: Array<any>, tags: string[], callback: Function): Promise<any> {
+  //   try {
+  //     if (files.length > 0 && tags.length > 0) {
+  //       await this.saveFilesDataForProductFormulationGroup(files);
+  //       await this.saveTagsForProductFormulationGroup(formulationGroupLogId, tags, function (error: boolean, data: any, code: string) {
+  //           if (error) {
+  //             return callback(true, null, "GEN0004");
+  //           } else {
+  //             return callback(false, data, code);
+  //           }
+  //         }
+  //       );
+  //     } else {
+  //       if (files.length > 0) {
+  //         await this.saveFilesDataForProductFormulationGroup(
+  //           files,
+  //           function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else if (formulationGroupLogId && tags.length > 0) {
+  //         await this.saveTagsForProductFormulationGroup(formulationGroupLogId, tags, function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else {
+  //         return callback(false, null, "PRODUCT0036");
+  //       }
+  //     }
+  //   } catch (error) {
+  //     this.createLog(error, 'saveDataForFormulationGroupFilesAndTags', {
+  //       "formulationGroupLogId": formulationGroupLogId,
+  //       "tags": tags
+  //     });
+  //     return callback(true, null, "GEN0004");
+  //   }
+  // }
+
+  // public async saveFilesDataForProductFormulationGroup(files: Array<any>, callback?: Function): Promise<any> {
+  //   try {
+  //     await this.productFormulationGroupLogsFiles.bulkCreate(files);
+  //     return callback && callback(false, null, "PRODUCT0036");
+  //   } catch (error) {
+  //     this.createLog(error, 'saveFilesDataForProductFormulationGroup', {
+  //       "files": files
+  //     });
+  //     return callback && callback(true, null, "GEN0004");
+  //   }
+  // }
+
+  // public async saveTagsForProductFormulationGroup(formulationGroupLogId: number, tags: string[], callback: Function): Promise<any> {
+  //   try {
+  //     const findLogTag = await this.productFormulationGroupLogsTags.findAll({
+  //       where: {
+  //         [Op.and]: [
+  //           {
+  //             user_product_formulation_group_log_id: formulationGroupLogId,
+  //             tag: {
+  //               [Op.in]: tags,
+  //             },
+  //             status: 1,
+  //           },
+  //         ],
+  //       },
+  //     });
+  //     const filterNewTags: string[] = tags.filter(
+  //       (req: string) =>
+  //         !findLogTag.some(
+  //           (res: any) => req.toLowerCase() === res.tag.toLowerCase()
+  //         )
+  //     );
+  //     const TagsDataObj = filterNewTags.map((tagName: string) => ({
+  //       user_product_formulation_group_log_id: formulationGroupLogId,
+  //       tag: tagName,
+  //       status: 1,
+  //     }));
+  //     await this.productFormulationGroupLogsTags.bulkCreate(TagsDataObj);
+  //     return callback(false, null, "PRODUCT0036");
+  //   } catch (error) {
+  //     this.createLog(error, 'saveTagsForProductFormulationGroup', {
+  //       "formulationGroupLogId": formulationGroupLogId,
+  //       "tags": tags
+  //     });
+  //     return callback(true, null, "GEN0004");
+  //   }
+  // }
+
+  // public async getProductFormulationGroupLogDetail(productId: number, productFormulationGroupId: number, callback: Function): Promise<any> {
+  //   try {
+  //     let error = false;
+  //     let getProductFormulationGroupData: any;
+
+  //     const productFormulation =
+  //       await this.additiveReplacementGroup.findOne({
+  //         where: {
+  //           [Op.and]: [
+  //             {
+  //               group_id: productFormulationGroupId,
+  //               product_id: productId,
+  //             },
+  //           ],
+  //         },
+  //       }).catch(err=> console.log(err))
+
+  //    if (!productFormulation) {
+  //       error = !productFormulation;
+  //     } else {
+
+  //       getProductFormulationGroupData = await this.productformulationGroupLogs.findOne({
+  //         attributes: [
+  //           "id",
+  //           ["user_product_id", "userProductId"],
+  //           ["user_product_formulation_group_id", "userProductFormulationGroupId"],
+  //           "comment",
+  //           "status",
+  //           ["created_at", "createdAt"],
+  //           ["updated_at", "updatedAt"],
+  //         ], 
+  //         where: {
+  //           [Op.and]: [
+  //             {
+  //               user_product_id: productId,
+  //               user_product_formulation_group_id:
+  //               productFormulationGroupId,
+  //               status: 1,
+  //             },
+  //           ],
+  //         },
+  //         include: [
+  //           {
+  //             model: this.productFormulationGroupLogsFiles,
+  //             as: "productReplacementGroupLogsFiles",
+  //             where: { status: 1 },
+  //             required: false,
+  //           },
+  //           {
+  //             model: this.productFormulationGroupLogsTags,
+  //             as: "productReplacementGroupLogsTags",
+  //             where: { status: 1 },
+  //             required: false,
+  //           },
+  //         ],
+  //       }).catch(err=> console.log(err))
+
+  //     }
+  //     return callback(
+  //       error,
+  //       getProductFormulationGroupData,
+  //       !productFormulation
+  //         ? "PRODUCT0053"
+  //         : "PRODUCT0057"
+  //     );
+  //   } catch (error) {
+  //     this.createLog(error, 'getProductFormulationGroupLogDetail', {
+  //       "productId": productId,
+  //       "productFormulationGroupId": productFormulationGroupId
+  //     });
+  //     return callback(true, null, "GEN0004");
+  //   }
+  // }
+
+  // public async updateProductFormulationGroupLog(formulationGroupLogData: any, callback: Function): Promise<any> {
+  //   try {
+  //     let error = false;
+  //     let updateProductFormulationGroupLogObj: any = {};
+
+  //     const findProductFormulationGroupLog =
+  //       await this.productformulationGroupLogs.findOne({
+  //         where: {
+  //           [Op.and]: [
+  //             {
+  //               id: formulationGroupLogData.id,
+  //               user_product_id: formulationGroupLogData.productId,
+  //               user_product_formulation_group_id:
+  //               formulationGroupLogData.productFormulationGroupId,
+  //               status: 1,
+  //             },
+  //           ],
+  //         },
+  //       });
+
+  //       const findPlantAddiveFormulationGroup =
+  //       await this.productFormulation.findOne({
+  //         where: {
+  //           [Op.and]: [
+  //             {
+  //               formulation_group_id: formulationGroupLogData.productAdditiveReplacementId,
+  //               product_id: formulationGroupLogData.productId,
+  //             },
+  //           ],
+  //         },
+  //       }).catch(err => console.log(err))
+  //     if (!findProductFormulationGroupLog) {
+  //       error = !findProductFormulationGroupLog;
+  //     } else if (!findPlantAddiveFormulationGroup) {
+  //       error = !findPlantAddiveFormulationGroup;
+  //     } else {
+  //       let productFormulationGroupLogDataObj: { [k: string]: any } = {};
+
+  //       if (formulationGroupLogData.comment) {
+  //         productFormulationGroupLogDataObj.comment = formulationGroupLogData.comment;
+  //       }
+  //       updateProductFormulationGroupLogObj =
+  //         await this.productformulationGroupLogs.update(
+  //           productFormulationGroupLogDataObj,
+  //           {
+  //             where: {
+  //               [Op.and]: [
+  //                 {
+  //                   id: formulationGroupLogData.id,
+  //                   user_product_id: formulationGroupLogData.productId,
+  //                   user_product_formulation_group_id:
+  //                   formulationGroupLogData.productFormulationGroupId,
+  //                   status: 1,
+  //                 },
+  //               ],
+  //             },
+  //           }
+  //         );
+  //     }
+  //     return callback(
+  //       error,
+  //       updateProductFormulationGroupLogObj,
+  //       !findProductFormulationGroupLog
+  //         ? "PRODUCT0035"
+  //         : !findPlantAddiveFormulationGroup
+  //         ? "PRODUCT0059"
+  //         : "PRODUCT0058"
+  //     );
+  //   } catch (error) {
+  //     this.createLog(error, 'updateProductFormulationGroupLog', {
+  //       "formulationGroupLogData": formulationGroupLogData,
+  //     });
+  //     return callback(true, null, "GEN0004");
+  //   }
+  // }
+
+
+  // public async updateDataForFormulationGroupFilesAndTags(formulationGroupLogId: number, files: Array<any>, tags: string[], fileIds: number[],callback: Function): Promise<any> {
+  //   try {
+  //     if (files.length > 0 && tags.length > 0 && fileIds.length > 0) {
+  //       await this.updateFilesDataForProductFormulationGroup(files);
+  //       await this.deleteProductFormulationGroupFilesOnUpdate(formulationGroupLogId, fileIds);
+  //       await this.updateTagsForProductReplacementGroup(formulationGroupLogId, tags, function (error: boolean, data: any, code: string) {
+  //           if (error) {
+  //             return callback(true, null, "GEN0004");
+  //           } else {
+  //             return callback(false, data, code);
+  //           }
+  //         }
+  //       );
+  //     } else {
+  //       if (files.length > 0 && tags.length === 0 && fileIds.length > 0) {
+  //         await this.updateFilesDataForProductFormulationGroup(files);
+  //         await this.deleteProductFormulationGroupFilesOnUpdate(formulationGroupLogId, fileIds);
+  //         await this.updateTagsForProductReplacementGroup(formulationGroupLogId, tags, function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else if (files.length > 0 && tags.length === 0) {
+  //         await this.updateFilesDataForProductFormulationGroup(files);
+  //         await this.updateTagsForProductReplacementGroup(formulationGroupLogId,tags, function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else if (files.length > 0 && fileIds.length > 0) {
+  //         await this.deleteProductFormulationGroupFilesOnUpdate(formulationGroupLogId,fileIds);
+  //         await this.updateFilesDataForProductFormulationGroup(files, function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else if (formulationGroupLogId && tags.length > 0 && fileIds.length > 0) {
+  //         await this.deleteProductFormulationGroupFilesOnUpdate(formulationGroupLogId,fileIds);
+  //         await this.updateTagsForProductReplacementGroup(formulationGroupLogId,tags, function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else if (files.length > 0 && tags.length > 0) {
+  //         await this.updateFilesDataForProductFormulationGroup(files);
+  //         await this.updateTagsForProductReplacementGroup(formulationGroupLogId, tags,function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else if (files.length > 0) {
+  //         await this.updateFilesDataForProductFormulationGroup(files,function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else if (formulationGroupLogId && tags.length > 0) {
+  //         await this.updateTagsForProductReplacementGroup(formulationGroupLogId, tags, function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else if (formulationGroupLogId && tags.length === 0) {
+  //         await this.updateTagsForProductReplacementGroup(formulationGroupLogId, tags, function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else if (fileIds.length > 0) {
+  //         await this.deleteProductFormulationGroupFilesOnUpdate(formulationGroupLogId, fileIds, function (error: boolean, data: any, code: string) {
+  //             if (error) {
+  //               return callback(true, null, "GEN0004");
+  //             } else {
+  //               return callback(false, data, code);
+  //             }
+  //           }
+  //         );
+  //       } else {
+  //         return callback(false, null, "PRODUCT0058");
+  //       }
+  //     }
+  //   } catch (error) {
+  //     this.createLog(error, 'updateDataForFormulationGroupFilesAndTags', {
+  //       "formulationGroupLogId": formulationGroupLogId,
+  //       "fileIds": fileIds,
+  //       "tags": tags,
+  //       "files": files
+  //     });
+  //     return callback(true, null, "GEN0004");
+  //   }
+  // }
+
+  // public async updateFilesDataForProductFormulationGroup(files: Array<any>, callback?: Function): Promise<any> {
+  //   try {
+  //     await this.productFormulationGroupLogsFiles.bulkCreate(files);
+  //     return callback && callback(false, null, "PRODUCT0058");
+  //   } catch (error) {
+  //     this.createLog(error, 'updateFilesDataForProductFormulationGroup', {
+  //       "files": files
+  //     });
+  //     return callback && callback(true, null, "GEN0004");
+  //   }
+  // }
+
+  // public async deleteProductFormulationGroupFilesOnUpdate(formulationGroupLogId: number, fileIds: number[], callback?: Function): Promise<any> {
+  //   try {
+  //     await this.productFormulationGroupLogsFiles.update(
+  //       { status: 0 },
+  //       {
+  //         where: {
+  //           [Op.and]: [
+  //             {
+  //               id: {
+  //                 [Op.in]: fileIds,
+  //               },
+  //               user_product_formulation_group_log_id: formulationGroupLogId,
+  //               status: 1,
+  //             },
+  //           ],
+  //         },
+  //       }
+  //     );
+  //     return callback && callback(false, null, "PRODUCT0058");
+  //   } catch (error) {
+  //     this.createLog(error, 'deleteProductFormulationGroupFilesOnUpdate', {
+  //       "formulationGroupLogId": formulationGroupLogId,
+  //       "fileIds": fileIds
+  //     });
+  //     return callback && callback(true, null, "GEN0004");
+  //   }
+  // }
+
+  // public async updateTagsForProductFormulationGroup(formulationGroupLogId: number, tags: string[], callback: Function ): Promise<any> {
+  //   try {
+  //     await this.productReplacementGroupLogsTags.update(
+  //       { status: 0 },
+  //       {
+  //         where: {
+  //           [Op.and]: [
+  //             {
+  //               tag: {
+  //                 [Op.notIn]: tags,
+  //               },
+  //               user_product_formulation_group_log_id: formulationGroupLogId,
+  //               status: 1,
+  //             },
+  //           ],
+  //         },
+  //       }
+  //     );
+  //     await this.productReplacementGroupLogsTags.update(
+  //       { status: 1 },
+  //       {
+  //         where: {
+  //           [Op.and]: [
+  //             {
+  //               tag: {
+  //                 [Op.in]: tags,
+  //               },
+  //               user_product_formulation_group_log_id: formulationGroupLogId,
+  //             },
+  //           ],
+  //         },
+  //       }
+  //     );
+  //     const findLogTag = await this.productReplacementGroupLogsTags.findAll({
+  //       where: {
+  //         [Op.and]: [
+  //           {
+  //             user_product_formulation_group_log_id: formulationGroupLogId,
+  //             tag: {
+  //               [Op.in]: tags,
+  //             },
+  //             status: 1,
+  //           },
+  //         ],
+  //       },
+  //     });
+  //     const filterNewTags: string[] = tags.filter(
+  //       (req: string) =>
+  //         !findLogTag.some(
+  //           (res: any) => req.toLowerCase() === res.tag.toLowerCase()
+  //         )
+  //     );
+  //     const TagsDataObj = filterNewTags.map((tagName: string) => ({
+  //       user_product_formulation_group_log_id: formulationGroupLogId,
+  //       tag: tagName,
+  //       status: 1,
+  //     }));
+  //     await this.productReplacementGroupLogsTags.bulkCreate(TagsDataObj);
+  //     return callback(false, null, "PRODUCT0058");
+  //   } catch (error) {
+  //     this.createLog(error, 'updateTagsForProductFormulationGroup', {
+  //       "formulationGroupLogId": formulationGroupLogId,
+  //       "tags": tags
+  //     });
+  //     return callback(true, null, "GEN0004");
+  //   }
+  // }
+  
+
+
+  // private productformulationGroupLogs;
+  // private productFormulationGroupLogsFiles;
+  // private productFormulationGroupLogsTags;
+  // private productFormulation;
+  // private productFormulationDetails;
 
 }
 export default new productModel();

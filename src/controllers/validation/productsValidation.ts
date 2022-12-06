@@ -101,6 +101,14 @@ class AddProduct {
     }
     public plantAdditiveReplacementValidation() {
         return [
+            check('groupId').isNumeric().trim().notEmpty().withMessage("Group Id Should be numeric and can not be null."),
+            check('productId').optional().isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+        ]
+    }
+
+    public formulationGroupValidation() {
+        return [
+            check('groupId').optional().isNumeric().trim().notEmpty().withMessage("Group Id Should be numeric and can not be null."),
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
         ]
     }
