@@ -5456,7 +5456,6 @@ class productModel {
   public async updateProductFormulation(formulationId, productId,  data, callback: Function): Promise<any> {
     try {
 
-      console.log(productId,formulationId,'--');
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
       console.log('11');
@@ -5481,7 +5480,7 @@ class productModel {
 
       checkIfFormuationNameExists = JSON.parse(JSON.stringify(checkIfFormuationNameExists));
 
-      if (checkIfFormuationNameExists.length > 0 && checkIfFormuationNameExists[0].group_name !== productFormulation[0].formulation_name) return callback(true, "PRODUCT0063", null);
+      if (checkIfFormuationNameExists.length > 0 && checkIfFormuationNameExists[0].formulation_id !== productFormulation[0].formulation_id) return callback(true, "PRODUCT0063", null);
 
 
       let updateFormulationName = await this.productFormulation.update({ formulation_name: data.formulationName },
