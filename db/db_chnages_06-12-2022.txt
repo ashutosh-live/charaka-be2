@@ -65,6 +65,9 @@ CHANGE COLUMN `formulation_group_id` `formulation_id` BIGINT NOT NULL AUTO_INCRE
 ALTER TABLE `charaka_202207271321`.`user_product_formulation_groups` 
 CHANGE COLUMN `group_name` `formulation_group_name` VARCHAR(45) NOT NULL;
 
+ALTER TABLE `charaka_202207271321`.`user_product_formulation_group_logs` 
+CHANGE COLUMN `user_product_formulation_group_id` `user_product_formulation_id` BIGINT UNSIGNED NULL DEFAULT NULL , RENAME TO  `charaka_202207271321`.`user_product_formulation_logs` ;
+
 
 ---------------------------------------------------------------------------------
 ALTER TABLE `charaka_202207271321`.`user_product_formulations` 

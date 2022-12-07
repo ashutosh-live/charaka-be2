@@ -2964,7 +2964,7 @@ class ProductsController {
 
     //    /** 
     // * @swagger
-    // * /products/{productId}/formulation-group-log-add/{productFormulationGroupId}:
+    // * /products/{productId}/product-formulation-log-add/{formulationId}:
     // *   post:
     // *     tags:
     // *       - ProductsController
@@ -2977,11 +2977,11 @@ class ProductsController {
     // *         required: true
     // *         description: product ID
     // *       - in: path
-    // *         name: productFormulationGroupId
+    // *         name: formulationId
     // *         schema:
     // *           type: integer
     // *         required: true
-    // *         description: Product formulation group ID
+    // *         description: Product formulation ID
     // *       - in: formData
     // *         name: comment
     // *         type: string
@@ -3012,13 +3012,13 @@ class ProductsController {
     // *         description: token
     // *     responses:
     // *       200:
-    // *         description: Product formulation Group Log Added Successfully.
+    // *         description: Product formulation Log Added Successfully.
     // */
 
-    //     public addLogForFormulationGroup(): any {
+    //     public addLogForProductFormulation(): any {
     //         return [
     //             authenticateJWT,
-    //             this.productsValidation.addLogForSingleReplacementGroupValidation(),
+    //             //this.productsValidation.addLogForSingleReplacementGroupValidation(),
     //             async (request: Request, response: Response) => {
     //                 try {
     //                     const errors = validationResult(request);
@@ -3028,9 +3028,9 @@ class ProductsController {
     //                     } else {
     //                         const user_id = +request.headers.userId;
     //                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
-    //                             let formulationGroupDataForLogs = {
+    //                             let formulationDataForLogs = {
     //                                 productId: product.id,
-    //                                 productFormulationGroupId: parseInt(request.params.productFormulationGroupId),
+    //                                 productFormulationGroupId: parseInt(request.params.formulationId),
     //                                 comment: request.body.comment,
     //                                 status: 1
     //                             }
@@ -3042,7 +3042,7 @@ class ProductsController {
     //                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
     //                             } else {
     
-    //                                 productModel.AddProductFormulationGroupLog(formulationGroupDataForLogs, function (error: boolean, formulationGroupLogData: any, code: string) {
+    //                                 productModel.AddProductFormulationLog(formulationDataForLogs, function (error: boolean, formulationLogData: any, code: string) {
     //                                     if (error) {
     //                                         return apiResponse.ErrorResponse(response, code);
     //                                     } else {
@@ -3052,34 +3052,34 @@ class ProductsController {
     //                                                 length: 6,
     //                                                 charset: 'alphabetic'
     //                                             });
-    //                                             s3.uploadFileToLocalAndSaveToS3('uploadProductReplacementGroupLogDocs', 'productReplacementGroupLog/files', subFolderName, request, response, ['files'], formulationGroupLogData.id, async function (err: any, docName: any) {
+    //                                             s3.uploadFileToLocalAndSaveToS3('uploadProductFormulationLogDocs', 'productFormulationLog/files', subFolderName, request, response, ['files'], formulationLogData.id, async function (err: any, docName: any) {
     //                                                 if (err) {
     //                                                     return apiResponse.ErrorResponse(response, "PRODUCT0010");
     //                                                 } else {
     //                                                     let files = [];
     //                                                     docName.forEach(function (name, index) {
     //                                                         files.push({
-    //                                                             "user_product_formulation_group_log_id": formulationGroupLogData.id,
+    //                                                             "user_product_formulation_log_id": formulationLogData.id,
     //                                                             "file": name,
     //                                                             "status": 1
     //                                                         });
     //                                                     });
                                         
-    //                                                     productModel.saveDataForFormulationGroupFilesAndTags(formulationGroupLogData.id, files, tags, function (error: boolean, data: any, code: string) {
+    //                                                     productModel.saveDataForFormulationFilesAndTags(formulationLogData.id, files, tags, function (error: boolean, data: any, code: string) {
     //                                                         if (error) {
     //                                                             return apiResponse.ErrorResponse(response, code);
     //                                                         } else {
-    //                                                             return apiResponse.successResponseWithData(response, code, { id: formulationGroupLogData.id });
+    //                                                             return apiResponse.successResponseWithData(response, code, { id: formulationLogData.id });
     //                                                         }
     //                                                     });
     //                                                 }
     //                                             });
     //                                         } else {
-    //                                             productModel.saveDataForFormulationGroupFilesAndTags(formulationGroupLogData.id, [], tags, function (error: boolean, data: any, code: string) {
+    //                                             productModel.saveDataForFormulationFilesAndTags(formulationLogData.id, [], tags, function (error: boolean, data: any, code: string) {
     //                                                 if (error) {
     //                                                     return apiResponse.ErrorResponse(response, code);
     //                                                 } else {
-    //                                                     return apiResponse.successResponseWithData(response, code, { id: formulationGroupLogData.id });
+    //                                                     return apiResponse.successResponseWithData(response, code, { id: formulationLogData.id });
     //                                                 }
     //                                             });
     //                                         }
@@ -3087,12 +3087,12 @@ class ProductsController {
     //                                 })
     //                             }
     //                         }).catch((err) => {
-    //                             this.createLog(err, 'addLogForFormulationGroup');
+    //                             this.createLog(err, 'addLogForProductFormulation');
     //                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
     //                         });
     //                     }
     //                 } catch (err) {
-    //                     this.createLog(err, 'addLogForFormulationGroup');
+    //                     this.createLog(err, 'addLogForProductFormulation');
     //                     return apiResponse.ErrorResponse(response, "GEN0004");
     //                 }
     //             }
@@ -3101,11 +3101,11 @@ class ProductsController {
 
     //         /**
     // * @swagger
-    // * /products/{productId}/{productReplacementGroupId}/replacement-group-log-details:
+    // * /products/{productId}/{formulationId}/product-formulation-log-details:
     // *   get:
     // *     tags:
     // *       - ProductsController
-    // *     summary: Get product replacement group log by product id and product replacement group log id
+    // *     summary: Get product formulation log by product id and product formulation id
     // *     parameters:
     // *       - in: path
     // *         name: productId
@@ -3113,11 +3113,11 @@ class ProductsController {
     // *           type: integer
     // *         required: true
     // *       - in: path
-    // *         name: productReplacementGroupId
+    // *         name: formulationId
     // *         schema:
     // *           type: integer
     // *         required: true
-    // *         description: Product replacement group id
+    // *         description: Product formulation id
     // *       - name: token
     // *         in: header
     // *         type: string
@@ -3125,11 +3125,11 @@ class ProductsController {
     // *         description: token
     // *     responses:
     // *       200:
-    // *         description: Product replacement group log details fetched Successfully.
+    // *         description: Product formulation log details fetched Successfully.
     // * 
     // */
 
-    // public getProductFormulationGroupLogDetail(): any {
+    // public getProductFormulationLogDetail(): any {
     //     return [
     //         authenticateJWT,
     //         async (request: Request, response: Response) => {
@@ -3141,7 +3141,7 @@ class ProductsController {
     //                 } else {
     //                     const user_id = +request.headers.userId;
     //                     productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
-    //                         productModel.getProductFormulationGroupLogDetail(product.id, parseInt(request.params.productReplacementGroupId), function (error: boolean, data: any, code: string) {
+    //                         productModel.getProductFormulationLogDetails(product.id, parseInt(request.params.formulationId), function (error: boolean, data: any, code: string) {
     //                             if (error) {
     //                                 return apiResponse.ErrorResponse(response, code);
     //                             } else {
@@ -3149,13 +3149,13 @@ class ProductsController {
     //                             }
     //                         })
     //                     }).catch((err) => {
-    //                         this.createLog(err, 'getProductFormulationGroupLogDetail');
+    //                         this.createLog(err, 'getProductFormulationLogDetail');
     //                         return apiResponse.ErrorResponse(response, "PRODUCT0007");
     //                     });
     //                 }
 
     //             } catch (err) {
-    //                 this.createLog(err, 'getProductFormulationGroupLogDetail');
+    //                 this.createLog(err, 'getProductFormulationLogDetail');
     //                 return apiResponse.ErrorResponse(response, "GEN0004");
     //             }
     //         }
@@ -3164,11 +3164,11 @@ class ProductsController {
 
     //      /**
     // * @swagger
-    // * /products/{productId}/{productReplacementGroupId}/replacement-group-log-edit/{productReplacementLogId}:
+    // * /products/{productId}/{formulationId}/product-formulation-log-edit/{formulationLogId}:
     // *   put:
     // *     tags:
     // *       - ProductsController
-    // *     summary: update product replacement group log
+    // *     summary: update product formulation log
     // *     parameters:
     // *       - in: path
     // *         name: productId
@@ -3177,17 +3177,17 @@ class ProductsController {
     // *         required: true
     // *         description: product ID
     // *       - in: path
-    // *         name: productReplacementGroupId
+    // *         name: formulationId
     // *         schema:
     // *           type: integer
     // *         required: true
-    // *         description: product additive replacement ID
+    // *         description: product formulation id
     // *       - in: path
-    // *         name: productReplacementLogId
+    // *         name: formulationLogId
     // *         schema:
     // *           type: integer
     // *         required: true
-    // *         description: product replacement group log ID
+    // *         description: product formulation log id
     // *       - in: formData
     // *         name: comment
     // *         type: string
@@ -3227,10 +3227,10 @@ class ProductsController {
     // *         description: token
     // *     responses:
     // *       200:
-    // *         description: Product Replacement Group Log Updated Successfully.
+    // *         description: Product formulation Log Updated Successfully.
     // */
 
-    //       public updateSingleProductFormulationGroupLog(): any {
+    //       public updateSingleProductFormulationLog(): any {
     //         return [
     //             authenticateJWT,
     //            // this.productsValidation.addLogForSingleReplacementGroupValidation(),
@@ -3246,8 +3246,8 @@ class ProductsController {
     //                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
     //                             let formulationDataForLogs = {
     //                                 productId: product.id,
-    //                                 productFormulationGroupId: parseInt(request.params.productFormulationGroupId),
-    //                                 id: parseInt(request.params.productReplacementLogId),
+    //                                 formulationId: parseInt(request.params.formulationId),
+    //                                 id: parseInt(request.params.formulationLogId),
     //                                 comment: request.body.comment,
     //                             }
     
@@ -3258,7 +3258,7 @@ class ProductsController {
     //                             if (request.files.length > maxFileLimit) {
     //                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
     //                             } else {
-    //                                 productModel.updateProductFormulationGroupLog(formulationDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+    //                                 productModel.updateProductFormulationLogs(formulationDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
     //                                     if (error) {
     //                                         return apiResponse.ErrorResponse(response, code);
     //                                     } else {
@@ -3301,12 +3301,12 @@ class ProductsController {
     //                                 })
     //                             }
     //                         }).catch((err) => {
-    //                             this.createLog(err, 'updateSingleProductReplacementGroupLog');
+    //                             this.createLog(err, 'updateSingleProductFormulationLog');
     //                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
     //                         });
     //                     }
     //                 } catch (err) {
-    //                     this.createLog(err, 'updateSingleProductReplacementGroupLog');
+    //                     this.createLog(err, 'updateSingleProductFormulationLog');
     //                     return apiResponse.ErrorResponse(response, "GEN0004");
     //                 }
     //             }

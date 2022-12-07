@@ -1005,6 +1005,10 @@ const responseCode = {
         code: 'PRODUCT0072',
         msg: 'Formulation name not provided.'
     },
+    'PRODUCT0077': {
+        code: 'PRODUCT0077',
+        msg: 'Please select something before submit.'
+    },
 
 
 
