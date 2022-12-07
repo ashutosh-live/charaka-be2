@@ -5398,9 +5398,9 @@ class productModel {
           let obj: { [k: string]: any } = {};
           obj = {
             formulation_id: additiveReplacementGroup.formulation_id,
-            replacement_group_id: value.groupId ? value.groupId : null,
-            additives_plant_replacement_id: key,
-            additive_id : value.additiveId ? value.additiveId : null,
+            replacement_group_id: value.groupId ? value.groupId : 0,
+            additives_plant_replacement_id: value.additivesPlantReplacementId ? value.additivesPlantReplacementId : 0, 
+            additive_id : value.additiveId ? value.additiveId : 0,
             percentage: value.percent,
           };
 
@@ -5571,13 +5571,14 @@ class productModel {
       let productFormulationList = await this.productFormulationDetails.findAll({
         attributes: [
           ["formulation_id", "formulationId"],
-          "percentage",
+          [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
           ["additive_id", "additiveId"],
+          [Sequelize.col("additives.name"), "additiveName"],
+          [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
           [Sequelize.col("additivesPlantReplacements1.plantsExtraction1.plant.name"), "name"],
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
-          [Sequelize.col("additives.name"), "additiveName"],
-          [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
+          "percentage",
         ],
         include: [
           {
@@ -5589,7 +5590,7 @@ class productModel {
           {
             model: this.additivesPlantReplacements,
             as: "additivesPlantReplacements1",
-            attributes: [],
+            attributes: [] ,
             required: false,
             include: [
               {
