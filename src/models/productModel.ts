@@ -5395,16 +5395,19 @@ class productModel {
       if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, "PRODUCT0064", null);
 
         Object.entries(data.formulationData).forEach(([key, value]: any) => {
+         
           let obj: { [k: string]: any } = {};
           obj = {
             formulation_id: additiveReplacementGroup.formulation_id,
             replacement_group_id: value.groupId ? value.groupId : 0,
-            additives_plant_replacement_id: value.additivesPlantReplacementId ? value.additivesPlantReplacementId : 0, 
+            additives_plant_replacement_id: value.additivesPlantReplacementId ? value.additivesPlantReplacementId
+             : 0, 
             additive_id : value.additiveId ? value.additiveId : 0,
             percentage: value.percent,
           };
 
           productFormulationArray.push(obj);
+       
         });
 
         formulationDetailsData = await this.productFormulationDetails.bulkCreate(productFormulationArray).catch(err => console.log(err))
