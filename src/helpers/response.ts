@@ -1072,7 +1072,55 @@ const responseCode = {
         msg: `Please select a image to upload.`
     },
      
-     
+     //support response codes
+    'SUPPORT0001': {
+        code: 'SUPPORT0001',
+        msg: `Tickets list displayed successfully`
+    },
+    'SUPPORT0002': {
+        code: 'SUPPORT0002',
+        msg: 'Tickets has been raised successfully'
+    },
+    'SUPPORT0003': {
+        code: 'SUPPORT0003',
+        msg: 'Failed to raise Ticket'
+    },
+    'SUPPORT0004': {
+        code: 'SUPPORT0004',
+        msg: 'Document has been uploaded successfully'
+    },
+    'SUPPORT0005': {
+        code: 'SUPPORT0005',
+        msg: 'Failed to upload document'
+    },
+    'SUPPORT0006': {
+        code: 'SUPPORT0006',
+        msg: 'Email has been sent successfully'
+    },
+    'SUPPORT0007': {
+        code: 'SUPPORT0007',
+        msg: 'Failed to send Email'
+    },
+    'SUPPORT0008': {
+        code: 'SUPPORT0008',
+        msg: 'Ticket Not Found'
+    },
+    'SUPPORT0009': {
+        code: 'SUPPORT0009',
+        msg: 'User comment saved successfully'
+    },
+    'SUPPORT0010': {
+        code: 'SUPPORT0010',
+        msg: 'Failed to save comment'
+    },
+    'SUPPORT0011': {
+        code: 'SUPPORT0011',
+        msg: 'Ticket status updated successfully'
+    },
+    'SUPPORT0012': {
+        code: 'SUPPORT0012',
+        msg: 'Ticket detail fetched successfully'
+    },
     
 }
 
