@@ -44,6 +44,10 @@ class ProductsController {
      *         name: product_category_id
      *         type: integer
      *         required: true
+     *       - in: formData
+     *         name: food_category_id
+     *         type: integer
+     *         required: true
      *         description: Product Name
      *       - in: formData
      *         name: product_description
@@ -76,6 +80,7 @@ class ProductsController {
                         let productData = {
                             user_id: +request.headers.userId,
                             product_category_id: +request.body.product_category_id,
+                            food_category_id: +request.body.food_category_id,
                             product_name: request.body.product_name,
                             description: request.body.product_description,
                             status: 1
@@ -369,11 +374,14 @@ class ProductsController {
      *           required:
      *             - product_name
      *             - product_category_id
+     *             - food_category_id
      *             - product_description
      *           properties:
      *             product_name:
      *               type: string
      *             product_category_id:
+     *               type: number
+     *             food_category_id:
      *               type: number
      *             product_description:
      *               type: string
@@ -394,6 +402,9 @@ class ProductsController {
             authenticateJWT,
             this.productsValidation.addProduct(),
             async (request: Request, response: Response) => {
+                console.log("********");
+                console.log(request.body);
+                console.log("********");
                 try {
                     // Extract the validation errors from a request.
                     const errors = validationResult(request);
@@ -401,10 +412,14 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+                        console.log("********");
+                        console.log(request.body);
+                        console.log("********");
                         let productData = {
                             productId: parseInt(request.params.productId),
                             user_id: +request.headers.userId,
                             product_category_id: request.body.product_category_id ? request.body.product_category_id : null,
+                            food_category_id: request.body.food_category_id ? request.body.food_category_id : null,
                             product_name: request.body.product_name ? request.body.product_name : null,
                             description: request.body.product_description ? request.body.product_description : null,
                             status: request.body.status ? parseInt(request.body.status) : null,

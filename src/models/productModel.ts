@@ -62,6 +62,10 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
+        food_category_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         description: {
           type: DataTypes.STRING,
           allowNull: false,
@@ -1615,6 +1619,7 @@ class productModel {
         const productObj = await this.product.create({
           product_name: product.product_name,
           product_category_id: product.product_category_id,
+          food_category_id: product.food_category_id,
           user_id: product.user_id,
           description: product.description,
           status: product.status,
@@ -1833,13 +1838,17 @@ class productModel {
           productObj.product_category_id = product.product_category_id;
         }
 
+        if (product.food_category_id) {
+          productObj.food_category_id = product.food_category_id;
+        }
+
         if (product.description) {
           productObj.description = product.description;
         }
         if (product.status) {
           productObj.status = product.status;
         }
-
+        console.log("*******", productObj);
         await this.product.update(productObj, {
           where: {
             [Op.and]: [
@@ -2351,19 +2360,36 @@ class productModel {
           await this.findBulkProductAdditivesUsingArray(productId, ingredients);
         const SearchedAdditives = await this.additives.findAll({
           where: {
-            product_category_id: findProduct.product_category_id,
-            name: {
-              [Op.in]: ingredients,
-            },
+            [Op.or]: [
+              {product_category_id: findProduct.product_category_id,
+                name: {
+                  [Op.in]: ingredients,
+                },
+              },
+              {is_ultraprocessed: 1,},
+              {is_animal_based: 1,}
+
+            ],                      
           },
           attributes: ["id", "name"],
+          logging: message => {
+            console.log(message);
+        }
+    
         });
+        
         const SearchedSynonyms = await this.additivesSynonyms.findAll({
           include: [{
             model: this.additives,
             as: 'additives',
             attributes: [],
-            where: { product_category_id: findProduct.product_category_id },
+            where: { 
+              [Op.or]: [
+              {product_category_id: findProduct.product_category_id},
+              {is_ultraprocessed: 1,},
+              {is_animal_based: 1,}
+              ],
+             },
             required: true
           }],
           where: {
@@ -2967,6 +2993,7 @@ class productModel {
         error = !findProduct;
         return callback(error, null, "PRODUCT0007");
       } else {
+        
         const FindAdditivesPlantsReplacements =
           await this.additivesPlantReplacements.findAndCountAll({
             where: { additive_id: { [Op.in]: additivesId } },
@@ -3008,27 +3035,12 @@ class productModel {
               {
                 model: this.plantsFunctionalities,
                 as: "plantFunctionality",
-                attributes: [
-                  "id",
-                  "plant_id",
-                  "plant_part_id",
-                  "functionality_id",
-                  "plant_sub_part",
-                  "source",
-                  "source_link",
-                  "edible_parts",
-                  ["comment", "additionalInfo"],
-                  ["bio_active_compounds", "bioActiveCompounds"],
-                  ["explanation", "functionalityJustification"],
-                  "status",
-                ],
                 required: false,
                 include: [
                   {
                     model: this.functionalities,
                     as: "functionality",
                     attributes: [
-                      ["id", "functionality_id"],
                       ["name", "functionality_name"],
                       ["description", "functionality_desc"],
                       ["status", "functionality_status"],
@@ -3040,14 +3052,6 @@ class productModel {
               {
                 model: this.plantsExtraction,
                 as: "plantExtractions",
-                attributes: [
-                  "id",
-                  "plant_id",
-                  "plant_part_id",
-                  "form_id",
-                  "preparation",
-                  "status",
-                ],
                 where: {
                   status: 1,
                 },
@@ -3073,8 +3077,6 @@ class productModel {
                           "file_path",
                           "default",
                           "status",
-                          "created_at",
-                          "updated_at",
                         ],
                         where: {
                           status: 1,
@@ -3099,29 +3101,6 @@ class productModel {
                     where: {
                       status: 1,
                     },
-                    required: false,
-                  },
-                  {
-                    model: this.plantsNutrional,
-                    as: "plantNutrionalProperties",
-                    attributes: [
-                      "calories",
-                      "proteins",
-                      "net_carbohydrates",
-                      "free_sugars",
-                      "sodium",
-                      "total_fats",
-                      "saturated_fats",
-                      "mono_insaturated_fats",
-                      "poly_insaturated_fats",
-                      "trans_fats",
-                      "cholesterol",
-                      "total_fiber",
-                      "soluble_fiber",
-                      "insoluble_fiber",
-                      "vitamins",
-                      "minerals",
-                    ],
                     required: false,
                   },
                   {
@@ -3188,7 +3167,6 @@ class productModel {
             distinct: true,
             order: [
               ["plant_extraction_id", "DESC"],
-              ["plantExtractions", "plant", "plantImages", "default", "DESC"],
             ],
           });
         return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032");
