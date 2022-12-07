@@ -1336,6 +1336,7 @@ class productModel {
       },
       {
         timestamps: false,
+        freezeTableName:true
       }
     );
 
@@ -1373,6 +1374,7 @@ class productModel {
       },
       {
         timestamps: false,
+        freezeTableName :true
       }
     );
 
@@ -4737,6 +4739,7 @@ class productModel {
       let productReplacementGroupLogObj: any = {};
       
       const productReplacementGroup = await this.additiveReplacementGroup.findOne({
+        attributes: ["group_id"],
         where: {
           group_id: replacementGroupLogData.productReplacementGroupId,
           product_id: replacementGroupLogData.productId,
@@ -4886,6 +4889,7 @@ class productModel {
 
       const productReplacementGroup =
         await this.additiveReplacementGroup.findOne({
+          attributes: ["group_id"],
           where: {
             [Op.and]: [
               {
@@ -4974,8 +4978,9 @@ class productModel {
           },
         });
 
-        const findPlantAdditivesReplacementGroup =
+      const findPlantAdditivesReplacementGroup =
         await this.additiveReplacementGroup.findOne({
+          attributes: ["group_id"],
           where: {
             [Op.and]: [
               {
@@ -5456,6 +5461,7 @@ class productModel {
   public async updateProductFormulation(formulationId, productId,  data, callback: Function): Promise<any> {
     try {
 
+      console.log(formulationId, productId);
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
       console.log('11');
@@ -5466,7 +5472,7 @@ class productModel {
           product_id: productId,
           formulation_id: formulationId
         }
-      });
+      }).catch(err => console.log(err))
 
       productFormulation = JSON.parse(JSON.stringify(productFormulation));
 
@@ -5481,7 +5487,6 @@ class productModel {
       checkIfFormuationNameExists = JSON.parse(JSON.stringify(checkIfFormuationNameExists));
 
       if (checkIfFormuationNameExists.length > 0 && checkIfFormuationNameExists[0].formulation_id !== productFormulation[0].formulation_id) return callback(true, "PRODUCT0063", null);
-
 
       let updateFormulationName = await this.productFormulation.update({ formulation_name: data.formulationName },
         {
@@ -5735,7 +5740,7 @@ class productModel {
               {
                 user_product_id: formulationData.productId,
                 user_product_formulation_id: formulationData.formulationId,
-               // status: formulationData.status,
+                status: formulationData.status,
               },
             ],
           },
