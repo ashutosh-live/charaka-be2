@@ -4504,6 +4504,7 @@ class productModel {
       if (!groupId) return callback(true, 'PRODUCT0005', null);
 
       let additiveReplacementGroup = await this.additiveReplacementGroup.findAll({
+        attributes:["group_name"],
         where: {
           product_id: productId,
           group_id: groupId
@@ -4519,16 +4520,17 @@ class productModel {
         where: {
           group_id: groupId
         }
-      });
+      }).catch(err => console.log(err))
 
       if (!replacementGroupDetails) return callback(true, 'PRODUCT0005', null);
 
 
       let checkIfGroupNameExists =  await this.additiveReplacementGroup.findAll({
+        attributes:["group_name"],
         where: {
           group_name: data.groupName,
         },
-      });
+      }).catch(err=> console.log(err))
 
       checkIfGroupNameExists = JSON.parse(JSON.stringify(checkIfGroupNameExists));
 
@@ -4541,7 +4543,7 @@ class productModel {
             product_id: productId,
             group_id: groupId,
           }
-        });
+        }).catch(err => console.log(err))
 
       if (!updateGroupName) return callback(true, 'PRODUCT0052', null);
 
@@ -4597,6 +4599,7 @@ class productModel {
       if (!groupId) return callback(true, 'PRODUCT0005', null);
 
       let  additiveReplacementGroup = await this.additiveReplacementGroup.findAll({
+        attributes:["group_id"],
         where: {
           [Op.and]: {
             group_id: groupId,
