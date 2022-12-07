@@ -543,7 +543,6 @@ class ProductsController {
                     }
 
                 } catch (err) {
-                    console.log(err);
                     this.createLog(err, 'productDetail');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -2685,7 +2684,7 @@ class ProductsController {
                         } else {
                             const user_id = +request.headers.userId;
                             let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
-                            productModel.searchPlantsReplacementSuggestions(additivesId, function (error: boolean, data: any, code: string) {
+                            productModel.searchPlantsReplacementSuggestions(user_id, parseInt(request.params.productId), additivesId, function (error: boolean, data: any, code: string) {
     
                                 if (!error) {
                                     return apiResponse.successResponseWithData(response, code, data);
