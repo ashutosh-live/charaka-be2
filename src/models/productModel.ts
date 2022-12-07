@@ -4441,6 +4441,7 @@ class productModel {
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
       let groupNameValidate = await this.additiveReplacementGroup.findAll({
+        attributes: ["group_id"],
         where: {
           group_name: data.groupName,
           product_id: productId
