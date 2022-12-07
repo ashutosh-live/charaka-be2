@@ -5935,7 +5935,7 @@ class productModel {
             },
           ],
         }).catch(err=> console.log(err))
-
+      console.log(getProductFormulationData);
       }
       return callback(
         error,
