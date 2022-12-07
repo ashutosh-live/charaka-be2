@@ -5619,7 +5619,7 @@ class productModel {
           ["additive_id", "additiveId"],
           [Sequelize.col("additives.name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
-          [Sequelize.col("additivesPlantReplacements1.plantsExtraction1.plant.name"), "name"],
+          [Sequelize.col("additivesPlantReplacements1.plantsExtraction1.plant.name"), "plantReplacementName"],
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
@@ -5688,7 +5688,7 @@ class productModel {
 
           if (Number.isInteger(index) && index > -1) {
            if (data.name || data.additiveName || data.replacementGroupName) {
-            let name = data.name ? data.name : data.additiveName ? data.additiveName : data.replacementGroupName;
+            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName : data.replacementGroupName;
             productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage}` + "%"
            } 
            productFormulationOutput[index].formulationData.push(data);
@@ -5696,7 +5696,7 @@ class productModel {
          else {
             let obj: {[k: string]: any } = {};
             let groupData = [data];
-            let name = data.name ? data.name : data.additiveName ? data.additiveName : data.replacementGroupName;
+            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName : data.replacementGroupName;
             obj = {
               formulationName: data.formulationName,
               formulationId: data.formulationId ,
@@ -5747,16 +5747,16 @@ class productModel {
       } else if (productFormulationLog) {
         error = true;
       } else {
-        console.log(error);
-        console.log("5555");
+
         productFormulationLogObj = await this.productformulationLogs.create({
           user_product_id: formulationData.productId,
           user_product_formulation_id: formulationData.formulationId,
-          comment: formulationData.comment,
+          comment: "test",
           status: formulationData.status,
         }).catch(err => console.log(err))
       }
 
+      console.log(error);
       console.log(productFormulationLogObj,'productFormulationLogObj');
       return callback(
         error,
@@ -5768,6 +5768,7 @@ class productModel {
           : "PRODUCT0061"
       );
     } catch (error) {
+      console.log(error);
       this.createLog(error, 'AddProductFormulationLog', { "formulationData": formulationData});
 
       return callback(true, 'GEN0004', "null");

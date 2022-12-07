@@ -3045,12 +3045,11 @@ class ProductsController {
                                     return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                                 } else {
                                     productModel.AddProductFormulationLog(formulationDataForLogs, function (error: boolean, formulationLogData: any, code: string) {
-                                        console.log(error, formulationLogData, code);
                                         if (error) {
                                             return apiResponse.ErrorResponse(response, code);
                                         } else {
-                                            console.log('22222');
-                                            if (request.files.length > 0) {
+
+                                            if (request.files && request.files.length > 0) {
                                                 let subFolderName = randomstring.generate({
                                                     length: 6,
                                                     charset: 'alphabetic'
