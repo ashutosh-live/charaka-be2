@@ -4445,6 +4445,7 @@ class productModel {
           group_name: data.groupName,
           product_id: productId
         },
+        attributes: ["group_id", "group_name"],
       });
 
       if (groupNameValidate.length > 0) return callback(true, "PRODUCT0046", null);
@@ -4506,7 +4507,8 @@ class productModel {
         where: {
           product_id: productId,
           group_id: groupId
-        }
+        },
+        attributes: ["group_id", "group_name"],
       });
 
      
@@ -4526,7 +4528,11 @@ class productModel {
       let checkIfGroupNameExists =  await this.additiveReplacementGroup.findAll({
         where: {
           group_name: data.groupName,
+          group_id: {
+            [Op.ne]: groupId
+          }
         },
+        attributes: ["group_name"],
       });
 
       checkIfGroupNameExists = JSON.parse(JSON.stringify(checkIfGroupNameExists));
