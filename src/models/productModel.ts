@@ -5684,8 +5684,8 @@ class productModel {
           })
 
           if (Number.isInteger(index) && index > -1) {
-           if (data.name || data.formulationName || data.replacementGroupName) {
-            let name = data.name ? data.name : data.formulationName ? data.formulationName : data.replacementGroupName;
+           if (data.name || data.additiveName || data.replacementGroupName) {
+            let name = data.name ? data.name : data.additiveName ? data.additiveName : data.replacementGroupName;
             productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage}` + "%"
            } 
            productFormulationOutput[index].formulationData.push(data);
@@ -5693,7 +5693,7 @@ class productModel {
          else {
             let obj: {[k: string]: any } = {};
             let groupData = [data];
-            let name = data.name ? data.name : data.formulationName ? data.formulationName : data.replacementGroupName;
+            let name = data.name ? data.name : data.additiveName ? data.additiveName : data.replacementGroupName;
             obj = {
               formulationName: data.formulationName,
               formulationId: data.formulationId ,
