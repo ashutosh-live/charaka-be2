@@ -1632,6 +1632,7 @@ class productModel {
       },
       {
         timestamps: false,
+        freezeTableName:true
       }
     );
 
@@ -1799,8 +1800,12 @@ class productModel {
     this.additivesPlantReplacements.hasOne(this.plantsExtraction, {as: 'plantsExtraction1', foreignKey: 'id', sourceKey: 'plant_extraction_id'});
     this.plantsExtraction.belongsTo(this.additivesPlantReplacements, {as: 'additivesPlantReplacements1', foreignKey: 'plant_extraction_id', targetKey: 'plant_extraction_id'});
 
-    this.productformulationLogs.hasMany(this.productFormulationLogsFiles, { foreignKey: "user_product_replacement_group_log_id", as: "productReplacementGroupLogsFiles", });
-    this.productformulationLogs.hasMany(this.productFormulationLogsTags, { foreignKey: "user_product_replacement_group_log_id", as: "productReplacementGroupLogsTags", });
+    
+    this.productformulationLogs.hasOne(this.productFormulationLogsFiles, {as: 'productFormulationLogsFiles', foreignKey: 'user_product_formulation_log_id', sourceKey: 'id'});
+    this.productFormulationLogsFiles.belongsTo(this.productformulationLogs, {as: 'productformulationLogs', foreignKey: 'id', targetKey: 'id'});
+
+    this.productformulationLogs.hasOne(this.productFormulationLogsTags, {as: 'productFormulationLogsTags', foreignKey: 'user_product_formulation_log_id', sourceKey: 'id'});
+    this.productFormulationLogsTags.belongsTo(this.productformulationLogs, {as: 'productformulationLogs', foreignKey: 'id', targetKey: 'id'});
 
   }
 
@@ -5908,26 +5913,22 @@ class productModel {
             "status",
             ["created_at", "createdAt"],
             ["updated_at", "updatedAt"],
-          ], 
+          ],
           where: {
-            [Op.and]: [
-              {
-                user_product_id: productId,
-                user_product_formulation_id: formulationId,
-                status: 1,
-              },
-            ],
+            user_product_id: productId,
+            user_product_formulation_id: formulationId,
+            status: 1,
           },
           include: [
             {
               model: this.productFormulationLogsFiles,
-              as: "productReplacementGroupLogsFiles",
+              as: "productFormulationLogsFiles",
               where: { status: 1 },
               required: false,
             },
             {
               model: this.productFormulationLogsTags,
-              as: "productReplacementGroupLogsTags",
+              as: "productFormulationLogsTags",
               where: { status: 1 },
               required: false,
             },

@@ -3078,7 +3078,7 @@ class ProductsController {
                 //this.productsValidation.addLogForSingleReplacementGroupValidation(),
                 async (request: Request, response: Response) => {
                     try {
-                        console.log(request.body);
+
                         const errors = validationResult(request);
                         if (!errors.isEmpty()) {
                             // Display sanitized values/errors messages.
@@ -3318,7 +3318,7 @@ class ProductsController {
                                 if (request.files.length > maxFileLimit) {
                                     return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                                 } else {
-                                    productModel.updateProductFormulationLogs(formulationDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+                                    productModel.updateProductFormulationLogs(formulationDataForLogs, function (error: boolean, formulationLogDataObj: any, code: string) {
                                         if (error) {
                                             return apiResponse.ErrorResponse(response, code);
                                         } else {
@@ -3327,7 +3327,7 @@ class ProductsController {
                                                     length: 6,
                                                     charset: 'alphabetic'
                                                 });
-                                                s3.uploadFileToLocalAndSaveToS3('uploadProductFormulationGroupLogDocs', 'productFormulationGroupLog/files', subFolderName, request, response, ['files'], formulationDataForLogs.id, async function (err: any, docName: any) {
+                                                s3.uploadFileToLocalAndSaveToS3('uploadProductFormulationLogDocs', 'productFormulationLog/files', subFolderName, request, response, ['files'], formulationDataForLogs.id, async function (err: any, docName: any) {
                                                     if (err) {
                                                         return apiResponse.ErrorResponse(response, "PRODUCT0010");
                                                     } else {
