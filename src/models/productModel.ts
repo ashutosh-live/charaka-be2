@@ -2318,7 +2318,7 @@ class productModel {
         } 
       });
 
-      await this.getFormulationForProduct(productId, function (err, code , data) {
+      await this.getFormulationForProduct(productId, dataSet, function (err, code, data) {
         if (err) return callback(true, null, code)
         productFormulationList = data;
       })
@@ -5635,7 +5635,7 @@ class productModel {
     }
   }
 
-  public async getFormulationForProduct(productId, callback: Function): Promise<any> {
+  public async getFormulationForProduct(productId, productAdditivePicklist, callback: Function): Promise<any> {
     try {
 
 
@@ -5712,6 +5712,11 @@ class productModel {
           let index = productFormulationOutput.length > 0 && productFormulationOutput.findIndex(object => {
             return object.formulationId == data.formulationId;
           })
+
+          if (data.additiveId && productAdditivePicklist) {
+            let plantReplacementIndex = productAdditivePicklist.findIndex(object => {return object.value == data.additiveId});
+            if (plantReplacementIndex > -1 ) data.additiveName = productAdditivePicklist[plantReplacementIndex].label
+          }
 
           if (Number.isInteger(index) && index > -1) {
            if (data.plantReplacementName || data.additiveName || data.replacementGroupName) {

@@ -3003,7 +3003,7 @@ class ProductsController {
                     } else {
 
                         const productId = +request.params.productId;
-                        productModel.getFormulationForProduct(productId, function (error: boolean, code: string, data: any) {
+                        productModel.getFormulationForProduct(productId, null, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
