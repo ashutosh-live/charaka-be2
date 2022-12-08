@@ -4510,7 +4510,7 @@ class productModel {
           product_id: productId,
           group_id: groupId
         }
-      });
+      }).catch(err => console.log(err))
 
      
       additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroup));
@@ -5380,7 +5380,6 @@ class productModel {
 
       let error = true;
 
-      console.log('hiii2');
       if (!data.formulationName) return callback(true, "PRODUCT0072", null);
 
       if (!productId) return callback(true, 'PRODUCT0005', null);
@@ -5715,8 +5714,9 @@ class productModel {
           })
 
           if (Number.isInteger(index) && index > -1) {
-           if (data.name || data.additiveName || data.replacementGroupName) {
+           if (data.plantReplacementName || data.additiveName || data.replacementGroupName) {
             let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName : data.replacementGroupName;
+
             productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage}` + "%"
            } 
            productFormulationOutput[index].formulationData.push(data);
@@ -5725,6 +5725,7 @@ class productModel {
             let obj: {[k: string]: any } = {};
             let groupData = [data];
             let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName : data.replacementGroupName;
+
             obj = {
               formulationName: data.formulationName,
               formulationId: data.formulationId ,
