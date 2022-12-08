@@ -6144,7 +6144,7 @@ class productModel {
             }
           );
         } else {
-          return callback(false, null, "PRODUCT0058");
+          return callback(false, null, "PRODUCT0082");
         }
       }
     } catch (error) {
@@ -6161,7 +6161,7 @@ class productModel {
   public async updateFilesDataForProductFormulation(files: Array<any>, callback?: Function): Promise<any> {
     try {
       await this.productFormulationLogsFiles.bulkCreate(files);
-      return callback && callback(false, null, "PRODUCT0058");
+      return callback && callback(false, null, "PRODUCT0082");
     } catch (error) {
       this.createLog(error, 'updateFilesDataForProductFormulation', {
         "files": files
@@ -6188,7 +6188,7 @@ class productModel {
           },
         }
       );
-      return callback && callback(false, null, "PRODUCT0058");
+      return callback && callback(false, null, "PRODUCT0082");
     } catch (error) {
       this.createLog(error, 'deleteProductFormulationFilesOnUpdate', {
         "formulationLogId": formulationLogId,
@@ -6256,7 +6256,7 @@ class productModel {
         status: 1,
       }));
       await this.productFormulationLogsTags.bulkCreate(TagsDataObj);
-      return callback(false, null, "PRODUCT0058");
+      return callback(false, null, "PRODUCT0082");
     } catch (error) {
       this.createLog(error, 'updateTagsForProductFormulation', {
         "formulationLogId": formulationLogId,
@@ -6266,13 +6266,5 @@ class productModel {
     }
   }
   
-
-
-  // private productformulationLogs;
-  // private productFormulationLogsFiles;
-  // private productFormulationLogsTags;
-  // private productFormulation;
-  // private productFormulationDetails;
-
 }
 export default new productModel();
