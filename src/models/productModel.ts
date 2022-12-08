@@ -1797,9 +1797,6 @@ class productModel {
     this.productFormulationDetails.hasOne(this.additives, {as: 'additives', foreignKey: 'id', sourceKey: 'additive_id'});
     this.additives.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'additive_id', targetKey: 'additive_id'});
 
-    this.additivesPlantReplacements.hasOne(this.plantsExtraction, {as: 'plantsExtraction1', foreignKey: 'id', sourceKey: 'plant_extraction_id'});
-    this.plantsExtraction.belongsTo(this.additivesPlantReplacements, {as: 'additivesPlantReplacements1', foreignKey: 'plant_extraction_id', targetKey: 'plant_extraction_id'});
-
     this.productformulationLogs.hasMany(this.productFormulationLogsFiles, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsFiles", });
     this.productformulationLogs.hasMany(this.productFormulationLogsTags, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsTags", });
   
@@ -3366,7 +3363,7 @@ class productModel {
             order: [
               ["plant_extraction_id", "DESC"],
             ],
-          });
+          }).catch(err => console.log(err))
         return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032");
       }
     } catch (error) {
@@ -5646,7 +5643,7 @@ class productModel {
           ["additive_id", "additiveId"],
           [Sequelize.col("additives.name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
-          [Sequelize.col("additivesPlantReplacements1.plantsExtraction1.plant.name"), "plantReplacementName"],
+          [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
@@ -5666,7 +5663,7 @@ class productModel {
             include: [
               {
                 model: this.plantsExtraction,
-                as: "plantsExtraction1",
+                as: "plantExtractions",
                 attributes: [],
                 required: false,
                 include: [
