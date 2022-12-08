@@ -51,9 +51,11 @@ class Products {
         this.router.put("/:productId/:formulationId/update-product-formulation", this.productsController.updateProductFormulation());
         this.router.delete("/:productId/delete-product-formulation/:formulationId", this.productsController.deleteProductFormulation());
         this.router.get('/:productId/get-product-formulation', this.productsController.getFormulationForProduct());
-        this.router.post("/:productId/product-formulation-log-add/:formulationId", this.productsController.addLogForProductFormulation());
+        this.router.post("/:productId/product-formulation-log-add/:formulationId", upload.any(), this.productsController.addLogForProductFormulation());
         this.router.get('/:productId/:formulationId/product-formulation-log-details', this.productsController.getProductFormulationLogDetail());
-        this.router.put("/:productId/:formulationId/product-formulation-log-edit/:formulationLogId", this.productsController.updateSingleProductFormulationLog());
+        this.router.put("/:productId/:formulationId/product-formulation-log-edit/:formulationLogId", upload.any(), this.productsController.updateSingleProductFormulationLog());
+        this.router.get('/:productId/replacement-group-log-tags', this.productsController.getUniqueReplacementGroupLogTags());
+        this.router.get('/:productId/product-formulation-log-tags', this.productsController.getUniqueFormulationLogTags());
 
 
         return this.router;

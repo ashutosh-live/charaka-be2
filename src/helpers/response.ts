@@ -1009,6 +1009,35 @@ const responseCode = {
         code: 'PRODUCT0077',
         msg: 'Please select something before submit.'
     },
+    'PRODUCT0078': {
+        code: 'PRODUCT0078',
+        msg: 'Product formulation does not exists.'
+    },
+    'PRODUCT0079': {
+        code: 'PRODUCT0079',
+        msg: 'Product formulation log detail fetced successfully.'
+    },
+    'PRODUCT0080': {
+        code: 'PRODUCT0080',
+        msg: 'Product formulation log added successfully.'
+    },
+    'PRODUCT0081': {
+        code: 'PRODUCT0081',
+        msg: 'Invalid formulation log id.'
+    },
+    'PRODUCT0082': {
+        code: 'PRODUCT0082',
+        msg: 'Product formulation log updated successfully.'
+    },
+    'PRODUCT0083': {
+        code: 'PRODUCT0083',
+        msg: 'Replacement group log tags list display successfully.'
+    },
+    'PRODUCT0084': {
+        code: 'PRODUCT0084',
+        msg: 'Formulation log tags list display successfully.'
+    },
+
 
 
 
@@ -1116,8 +1145,6 @@ const responseCode = {
         code: 'CHAT025',
         msg: `Please select a image to upload.`
     },
-     
-     
     
 }
 
