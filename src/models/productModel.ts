@@ -1800,13 +1800,9 @@ class productModel {
     this.additivesPlantReplacements.hasOne(this.plantsExtraction, {as: 'plantsExtraction1', foreignKey: 'id', sourceKey: 'plant_extraction_id'});
     this.plantsExtraction.belongsTo(this.additivesPlantReplacements, {as: 'additivesPlantReplacements1', foreignKey: 'plant_extraction_id', targetKey: 'plant_extraction_id'});
 
-    
-    this.productformulationLogs.hasOne(this.productFormulationLogsFiles, {as: 'productFormulationLogsFiles', foreignKey: 'user_product_formulation_log_id', sourceKey: 'id'});
-    this.productFormulationLogsFiles.belongsTo(this.productformulationLogs, {as: 'productformulationLogs', foreignKey: 'id', targetKey: 'id'});
-
-    this.productformulationLogs.hasOne(this.productFormulationLogsTags, {as: 'productFormulationLogsTags', foreignKey: 'user_product_formulation_log_id', sourceKey: 'id'});
-    this.productFormulationLogsTags.belongsTo(this.productformulationLogs, {as: 'productformulationLogs', foreignKey: 'id', targetKey: 'id'});
-
+    this.productformulationLogs.hasMany(this.productFormulationLogsFiles, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsFiles", });
+    this.productformulationLogs.hasMany(this.productFormulationLogsTags, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsTags", });
+  
   }
 
 
@@ -5854,7 +5850,7 @@ class productModel {
   public async saveFilesDataForProductFormulation(files: Array<any>, callback?: Function): Promise<any> {
     try {
       await this.productFormulationLogsFiles.bulkCreate(files);
-      return callback && callback(false, null, "PRODUCT0036");
+      return callback && callback(false, null, "PRODUCT0080");
     } catch (error) {
       this.createLog(error, 'saveFilesDataForProductFormulation', {
         "files": files
@@ -5863,13 +5859,13 @@ class productModel {
     }
   }
 
-  public async saveTagsForProductFormulation(formulationGroupLogId: number, tags: string[], callback: Function): Promise<any> {
+  public async saveTagsForProductFormulation(formulationLogId: number, tags: string[], callback: Function): Promise<any> {
     try {
       const findLogTag = await this.productFormulationLogsTags.findAll({
         where: {
           [Op.and]: [
             {
-              user_product_formulation_group_log_id: formulationGroupLogId,
+              user_product_formulation_log_id: formulationLogId,
               tag: {
                 [Op.in]: tags,
               },
@@ -5885,15 +5881,15 @@ class productModel {
           )
       );
       const TagsDataObj = filterNewTags.map((tagName: string) => ({
-        user_product_formulation_group_log_id: formulationGroupLogId,
+        user_product_formulation_log_id: formulationLogId,
         tag: tagName,
         status: 1,
       }));
       await this.productFormulationLogsTags.bulkCreate(TagsDataObj);
-      return callback(false, null, "PRODUCT0036");
+      return callback(false, null, "PRODUCT0080");
     } catch (error) {
       this.createLog(error, 'saveTagsForProductFormulation', {
-        "formulationGroupLogId": formulationGroupLogId,
+        "formulationLogId": formulationLogId,
         "tags": tags
       });
       return callback(true, null, "GEN0004");
@@ -5953,7 +5949,6 @@ class productModel {
 
       }
 
-      console.log(getProductFormulationData);
       return callback(
         error,
         getProductFormulationData,
@@ -5983,7 +5978,7 @@ class productModel {
                 id: formulationLogData.id,
                 user_product_id: formulationLogData.productId,
                 user_product_formulation_id:
-                formulationLogData.productFormulationGroupId,
+                formulationLogData.formulationId,
                 status: 1,
               },
             ],
@@ -5995,7 +5990,7 @@ class productModel {
           where: {
             [Op.and]: [
               {
-                formulation_id: formulationLogData.productAdditiveReplacementId,
+                formulation_id: formulationLogData.formulationId,
                 product_id: formulationLogData.productId,
               },
             ],
@@ -6021,7 +6016,7 @@ class productModel {
                     id: formulationLogData.id,
                     user_product_id: formulationLogData.productId,
                     user_product_formulation_id:
-                    formulationLogData.productFormulationGroupId,
+                    formulationLogData.formulationId,
                     status: 1,
                   },
                 ],
@@ -6033,10 +6028,10 @@ class productModel {
         error,
         updateProductFormulationLogObj,
         !findProductFormulationLog
-          ? "PRODUCT0035"
+          ? "PRODUCT0081"
           : !findProductFormulation
-          ? "PRODUCT0059"
-          : "PRODUCT0058"
+          ? "PRODUCT0069"
+          : "PRODUCT0082"
       );
     } catch (error) {
       this.createLog(error, 'updateProductFormulationLogs', {

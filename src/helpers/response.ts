@@ -1015,7 +1015,19 @@ const responseCode = {
     },
     'PRODUCT0079': {
         code: 'PRODUCT0079',
-        msg: 'product formulation log detail fetced successfully.'
+        msg: 'Product formulation log detail fetced successfully.'
+    },
+    'PRODUCT0080': {
+        code: 'PRODUCT0080',
+        msg: 'Product formulation log added successfully.'
+    },
+    'PRODUCT0081': {
+        code: 'PRODUCT0081',
+        msg: 'Invalid formulation log id.'
+    },
+    'PRODUCT0082': {
+        code: 'PRODUCT0082',
+        msg: 'Product formulation log updated successfully.'
     },
 
 
