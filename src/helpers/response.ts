@@ -1009,6 +1009,14 @@ const responseCode = {
         code: 'PRODUCT0077',
         msg: 'Please select something before submit.'
     },
+    'PRODUCT0078': {
+        code: 'PRODUCT0078',
+        msg: 'Product formulation does not exists.'
+    },
+    'PRODUCT0079': {
+        code: 'PRODUCT0079',
+        msg: 'product formulation log detail fetced successfully.'
+    },
 
 
 

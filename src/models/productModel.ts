@@ -5599,9 +5599,28 @@ class productModel {
         where: {
           formulation_id: formulationId
         }
+      }).catch(err => console.log(err));
+
+      console.log(formulationId, productId);
+      await this.productformulationLogs.destroy({
+        where: {
+          user_product_formulation_id: formulationId,
+          user_product_id: productId
+        }
+      }).catch(err => console.log(err));
+
+      this.productFormulationLogsFiles.destroy({
+        where: {
+          user_product_formulation_log_id: formulationId
+        }
+      }).catch(err => console.log(err))
+      
+      this.productFormulationLogsTags.destroy({
+        where: {
+          user_product_formulation_log_id: formulationId
+        }
       }).catch(err => console.log(err))
 
-      
       await this.productFormulation.destroy({
         where: {
           [Op.and]: {
@@ -5764,13 +5783,11 @@ class productModel {
         productFormulationLogObj = await this.productformulationLogs.create({
           user_product_id: formulationData.productId,
           user_product_formulation_id: formulationData.formulationId,
-          comment: "test",
+          comment: formulationData.comment,
           status: formulationData.status,
         }).catch(err => console.log(err))
       }
 
-      console.log(error);
-      console.log(productFormulationLogObj,'productFormulationLogObj');
       return callback(
         error,
         productFormulationLogObj,
@@ -5903,7 +5920,6 @@ class productModel {
      if (!productFormulation) {
         error = !productFormulation;
       } else {
-
         getProductFormulationData = await this.productformulationLogs.findOne({
           attributes: [
             "id",
@@ -5936,12 +5952,14 @@ class productModel {
         }).catch(err=> console.log(err))
 
       }
+
+      console.log(getProductFormulationData);
       return callback(
         error,
         getProductFormulationData,
         !productFormulation
-          ? "PRODUCT0053"
-          : "PRODUCT0057"
+          ? "PRODUCT0078"
+          : "PRODUCT0079"
       );
     } catch (error) {
       this.createLog(error, 'getProductFormulationLogDetails', {

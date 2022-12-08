@@ -3093,7 +3093,7 @@ class ProductsController {
                                     comment: request.body.comment,
                                     status: 1
                                 }
-                                console.log(request.body,formulationDataForLogs);
+                                console.log(request,'requesttttttttttttt');
 
                                 let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
                                 // Limit number of files
