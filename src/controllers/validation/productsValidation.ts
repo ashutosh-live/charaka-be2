@@ -108,7 +108,7 @@ class AddProduct {
 
     public formulationGroupValidation() {
         return [
-            check('groupId').optional().isNumeric().trim().notEmpty().withMessage("Group Id Should be numeric and can not be null."),
+            check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
         ]
     }

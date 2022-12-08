@@ -2875,7 +2875,7 @@ class ProductsController {
        public updateProductFormulation(): any {
         return [
             authenticateJWT,
-            //this.productsValidation.formulationGroupValidation(),
+            this.productsValidation.formulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2972,7 +2972,7 @@ class ProductsController {
 *   get:
 *     tags:
 *       - ProductsController
-*     summary: Get product formulation groups
+*     summary: Get product formulations
 *     parameters:
 *       - in: path
 *         name: productId
@@ -3075,7 +3075,7 @@ class ProductsController {
         public addLogForProductFormulation(): any {
             return [
                 authenticateJWT,
-                //this.productsValidation.addLogForSingleReplacementGroupValidation(),
+                this.productsValidation.formulationGroupValidation(),
                 async (request: Request, response: Response) => {
                     try {
 
@@ -3292,7 +3292,7 @@ class ProductsController {
           public updateSingleProductFormulationLog(): any {
             return [
                 authenticateJWT,
-               // this.productsValidation.addLogForSingleReplacementGroupValidation(),
+                this.productsValidation.formulationGroupValidation(),
                 async (request: Request, response: Response) => {
                     try {
     

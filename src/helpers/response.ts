@@ -1136,8 +1136,6 @@ const responseCode = {
         code: 'CHAT025',
         msg: `Please select a image to upload.`
     },
-     
-     
     
 }
 
