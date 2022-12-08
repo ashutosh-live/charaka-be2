@@ -2635,62 +2635,62 @@ class ProductsController {
         ]
     }
 
-    //   /**
-    // * @swagger
-    // * /products/{productId}/formulation-log-tags:
-    // *   get:
-    // *     tags:
-    // *       - ProductsController
-    // *     summary: Get Unique Formulation Log Tags
-    // *     parameters:
-    // *       - in: path
-    // *         name: productId
-    // *         schema:
-    // *           type: integer
-    // *         required: true
-    // *         description: product Id
-    // *       - name: token
-    // *         in: header
-    // *         type: string
-    // *         required: false
-    // *         description: token
-    // *     responses:
-    // *       200:
-    // *         description: Get formulation log tags list Successfully.
-    // */
+      /**
+    * @swagger
+    * /products/{productId}/replacement-group-log-tags:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get Unique replacement group Log Tags
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Get replacement group log tags list Successfully.
+    */
 
-    //    public getUniqueFormulationLogTags(): any {
-    //     return [
-    //         authenticateJWT,
-    //         this.productsValidation.productIdValidation(),
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-    //                     const user_id = +request.headers.userId;
-    //                     productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
-    //                         productModel.getUniqueReplacementLogTags(function (error: boolean, data: any, code: string) {
-    //                             if (error) {
-    //                                 return apiResponse.ErrorResponse(response, code);
-    //                             } else {
-    //                                 return apiResponse.successResponseWithData(response, code, data);
-    //                             }
-    //                         })
-    //                     }).catch((err) => {
-    //                         return apiResponse.ErrorResponse(response, "PRODUCT0007");
-    //                     });
-    //                 }
+       public getUniqueReplacementGroupLogTags(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.productIdValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            productModel.getUniqueReplacementGroupLogTags(function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
 
-    //             } catch (err) {
-    //                 this.createLog(err, 'getUniqueReplacementLogTags');
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }
-    //     ]
-    // }
+                } catch (err) {
+                    this.createLog(err, 'getUniqueReplacementGroupLogTags');
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
     /**
     * @swagger
@@ -3372,6 +3372,62 @@ class ProductsController {
             ]
         }
     
+          /**
+    * @swagger
+    * /products/{productId}/product-formulation-log-tags:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get Unique product formulation Log Tags
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Get product formulation log tags list Successfully.
+    */
+
+       public getUniqueFormulationLogTags(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.productIdValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            productModel.getUniqueFormulationLogTags(function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+
+                } catch (err) {
+                    this.createLog(err, 'getUniqueFormulationLogTags');
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 
 }

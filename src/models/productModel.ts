@@ -6265,6 +6265,45 @@ class productModel {
       return callback(true, null, "GEN0004");
     }
   }
+
+  public async getUniqueReplacementGroupLogTags(callback: Function): Promise<any> {
+    try {
+      const uniqueTags = await this.productReplacementGroupLogsTags.findAll({
+        where: { status: 1 },
+        attributes: [[Sequelize.fn("DISTINCT", Sequelize.col("tag")), "tag"]],
+      });
+      const tags =
+        uniqueTags.length > 0
+          ? uniqueTags.map((data: any) => {
+              return data.tag;
+            })
+          : [];
+      return callback(false, tags, "PRODUCT0083");
+    } catch (error) {
+      this.createLog(error, 'getUniqueReplacementLogTags', null);
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getUniqueFormulationLogTags(callback: Function): Promise<any> {
+    try {
+      const uniqueTags = await this.productFormulationLogsTags.findAll({
+        where: { status: 1 },
+        attributes: [[Sequelize.fn("DISTINCT", Sequelize.col("tag")), "tag"]],
+      });
+      const tags =
+        uniqueTags.length > 0
+          ? uniqueTags.map((data: any) => {
+              return data.tag;
+            })
+          : [];
+      return callback(false, tags, "PRODUCT0084");
+    } catch (error) {
+      this.createLog(error, 'getUniqueReplacementLogTags', null);
+      return callback(true, null, "GEN0004");
+    }
+  }
+
   
 }
 export default new productModel();

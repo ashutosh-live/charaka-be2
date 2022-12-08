@@ -1029,6 +1029,15 @@ const responseCode = {
         code: 'PRODUCT0082',
         msg: 'Product formulation log updated successfully.'
     },
+    'PRODUCT0083': {
+        code: 'PRODUCT0083',
+        msg: 'Replacement group log tags list display successfully.'
+    },
+    'PRODUCT0084': {
+        code: 'PRODUCT0084',
+        msg: 'Formulation log tags list display successfully.'
+    },
+
 
 
 
