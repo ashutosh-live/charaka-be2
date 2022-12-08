@@ -68,6 +68,10 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
+        food_category_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         description: {
           type: DataTypes.STRING,
           allowNull: false,
@@ -1823,6 +1827,7 @@ class productModel {
         const productObj = await this.product.create({
           product_name: product.product_name,
           product_category_id: product.product_category_id,
+          food_category_id: product.food_category_id,
           user_id: product.user_id,
           description: product.description,
           status: product.status,
@@ -2041,13 +2046,17 @@ class productModel {
           productObj.product_category_id = product.product_category_id;
         }
 
+        if (product.food_category_id) {
+          productObj.food_category_id = product.food_category_id;
+        }
+
         if (product.description) {
           productObj.description = product.description;
         }
         if (product.status) {
           productObj.status = product.status;
         }
-
+        console.log("*******", productObj);
         await this.product.update(productObj, {
           where: {
             [Op.and]: [
@@ -2334,8 +2343,6 @@ class productModel {
         !check ? "PRODUCT0020" : "PRODUCT0007"
       );
     } catch (error) {
-      console.log(error);
-      console.log('2222');
       this.createLog(error, 'getproductDetail', { "product": productId });
       return callback(true, null, "GEN0004");
     }
@@ -3314,6 +3321,15 @@ class productModel {
                     model: this.plantsPhysico,
                     as: "plantPhysicochemicalProperties",
                     attributes: [
+                      "hlb",
+                      "emulsion_stability",
+                      "emulsion_ability",
+                      "water_holding_capacity",
+                      "oil_holding_capacity",
+                      "antioxidant_acitivity",
+                      "relative_sweetness",
+                      "glycemic_index",
+                      "zeta_potential",
                       "melting_freezing_point",
                       "boiling_point",
                       "pka",
@@ -4573,7 +4589,6 @@ class productModel {
           replacementGroupArray.push(obj);
         });
 
-        console.log(replacementGroupArray,'replacementGroupArray');
         let updatingGroupDetails = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
 
 
@@ -5314,68 +5329,473 @@ class productModel {
     }
   }
 
-  public async searchPlantsReplacementSuggestions(additivesId: number[], callback: Function): Promise<any> {
-		try {
-          let [plantData, metaData] = await db.query(
-            " Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, plantOrgano.smell AS plantOrganoSmell, taste_purge_trap AS plantOrganoFlavor, plantPhysico.ph_maximum_concentration AS plantPhysicoPh, plantPhysico.viscosity AS plantPhysicoViscosity,  additives.id AS additiveId, additives.name AS additiveName, plantImages.plant_id, plantImages.file_name AS plantImageName, plantImages.file_path AS plantImagePath, plantImages.id AS plantImageId, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf"
-            + " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id"
-            + " JOIN functionalities AS f ON f.id = pf.functionality_id "
-            + " JOIN plants AS plant ON plant.id = pf.plant_id "
-            + " JOIN plants_images AS plantImages ON plantImages.plant_id = pf.plant_id "
-            + " JOIN plants_physicochemical_properties AS plantPhysico ON plantPhysico.plant_id = pf.plant_id "
-            + " JOIN plants_organoleptic_sensory_properties AS plantOrgano ON plantOrgano.plant_id = pf.plant_id "
-            + " JOIN additives ON additives.functionality_id =  pf.functionality_id "
-            + " WHERE additives.id IN " + "(" + additivesId + ")"
-            + " AND plant.id NOT IN (Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id IN " + "(" + additivesId +")" + ")"
-            + " ORDER BY pe.created_at, plant.id DESC LIMIT 3"
-        );
-        plantData = JSON.parse(JSON.stringify(plantData));
-        let dataSet: { [k: string]: any } = {};
-        dataSet.page = 0;
-        dataSet.count = plantData.length;
-        dataSet.rows = [];
-        if (plantData.length > 0 && plantData !== null) {
-            plantData.forEach((element: any) => {
-                let tempData: { [k: string]: any } = {};
-                tempData.plant = {
-                    id: element.plantId,
-                    plantName: element.plantName
-                }
-                tempData.plantOrgano = {
-                  smell: element.plantOrganoSmell,
-                  flavor: element.plantOrganoFlavor
-                }
-                tempData.plantPhysico = {
-                  viscosity: element.plantPhysicoViscosity,
-                  ph: element.plantPhysicoPh,
-                }
-                tempData.additives = {
-                  id: element.additiveId,
-                  additiveName: element.additiveName
-                }
-                tempData.plantImage = {
-                    plantImageId: element.plantImageId,
-                    plantImagePath: element.plantImagePath,
-                    plantImageName: element.plantImageName
-                  }
-                  tempData.functionality = {
-                      functionalityId: element.functionalityId,
-                      functionalityName: element.functionalityName
-                  }
-                  tempData.plantPart = {
-                    plantPartId: element.plantPartId,
-                      plantPartName: element.plantPartName
-                  }
-                  dataSet.rows.push({
-                      id: element.plantId,
-                      data: element
-                  });
-              });
-          }
-        return callback(false, dataSet, "PLANT0059")
-		} catch (error) {
-			return callback(true, error, "GEN0004")
-		}
+  public async searchPlantsReplacementSuggestions(
+		user_id: number,
+    productId: number,
+    additivesId: number[],
+    callback: Function
+  ): Promise<any> {
+    try {
+      let error = false;
+      const findProduct = await this.product.findOne({
+        where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
+      });
+      if (!findProduct) {
+        error = !findProduct;
+        return callback(error, null, "PRODUCT0007");
+      } else {
+        const FindAdditivesPlantsReplacements =
+          await this.additivesPlantReplacements.findAndCountAll({
+            where: { additive_id: { [Op.in]: additivesId } },
+            attributes: ["id", "additive_id"],
+            include: [
+              {
+                model: this.productAdditives,
+                as: "productAdditive",
+                attributes: [
+                  "id",
+                  "user_product_id",
+                  "additive_name",
+                  "additive_id",
+                  "status",
+                ],
+                required: true,
+                include: [
+                  {
+                    model: this.additives,
+                    attributes: ["id", "name"],
+                    required: true,
+                  },
+                ],
+              },
+              {
+                model: this.productAdditiveReplacements,
+                as: "productAdditiveReplacements",
+                where: {
+                  [Op.and]: [{ user_product_id: productId, status: 1 }],
+                },
+                required: false,
+                attributes: [
+                  "id",
+                  "user_product_id",
+                  "additives_plant_replacement_id",
+                  "status",
+                ],
+              },
+              {
+                model: this.plantsFunctionalities,
+                as: "plantFunctionality",
+                attributes: [
+                  "id",
+                  "plant_id",
+                  "plant_part_id",
+                  "functionality_id",
+                  "plant_sub_part",
+                  "source",
+                  "source_link",
+                  "edible_parts",
+                  ["comment", "additionalInfo"],
+                  ["bio_active_compounds", "bioActiveCompounds"],
+                  ["explanation", "functionalityJustification"],
+                  "status",
+                ],
+                required: false,
+                include: [
+                  {
+                    model: this.functionalities,
+                    as: "functionality",
+                    attributes: [
+                      ["id", "functionality_id"],
+                      ["name", "functionality_name"],
+                      ["description", "functionality_desc"],
+                      ["status", "functionality_status"],
+                    ],
+                    required: false,
+                  },
+                ],
+              },
+              {
+                model: this.plantsExtraction,
+                as: "plantExtractions",
+                attributes: [
+                  "id",
+                  "plant_id",
+                  "plant_part_id",
+                  "form_id",
+                  "preparation",
+                  "status",
+                ],
+                where: {
+                  status: 1,
+                },
+                required: true,
+                include: [
+                  {
+                    model: this.plants,
+                    as: "plant",
+                    attributes: [
+                      ["id", "plant_id"],
+                      ["name", "plant_name"],
+                      ["geo_area", "geo_area"],
+                    ],
+                    required: true,
+                    include: [
+                      {
+                        model: this.plantsImages,
+                        as: "plantImages",
+                        attributes: [
+                          "id",
+                          "plant_id",
+                          "file_name",
+                          "file_path",
+                          "default",
+                          "status",
+                          "created_at",
+                          "updated_at",
+                        ],
+                        where: {
+                          status: 1,
+                        },
+                        required: false,
+                      },
+                    ],
+                  },
+                  {
+                    model: this.plantsParts,
+                    as: "plantParts",
+                    attributes: [["name", "plants_part_name"]],
+                    where: {
+                      status: 1,
+                    },
+                    required: false,
+                  },
+                  {
+                    model: this.forms,
+                    as: "plantForms",
+                    attributes: ["id", "name", "status"],
+                    where: {
+                      status: 1,
+                    },
+                    required: false,
+                  },
+                  {
+                    model: this.plantsNutrional,
+                    as: "plantNutrionalProperties",
+                    attributes: [
+                      "calories",
+                      "proteins",
+                      "net_carbohydrates",
+                      "free_sugars",
+                      "sodium",
+                      "total_fats",
+                      "saturated_fats",
+                      "mono_insaturated_fats",
+                      "poly_insaturated_fats",
+                      "trans_fats",
+                      "cholesterol",
+                      "total_fiber",
+                      "soluble_fiber",
+                      "insoluble_fiber",
+                      "vitamins",
+                      "minerals",
+                    ],
+                    required: false,
+                  },
+                  {
+                    model: this.plantsPhysico,
+                    as: "plantPhysicochemicalProperties",
+                    attributes: [
+                      "melting_freezing_point",
+                      "boiling_point",
+                      "pka",
+                      "ph_maximum_concentration",
+                      "ec",
+                      "moisture",
+                      "coefficent_of_expansion",
+                      "porosity",
+                      "density",
+                      "flammability",
+                      "thermal_stability",
+                      "viscosity",
+                      "gelification_emulsification",
+                      "crystallization",
+                      "adhesive_strength",
+                      "cohesive_strength",
+                      "leavening_power",
+                      "mic_mlc_microbial",
+                      "oxidation",
+                      "compressive_strength",
+                      "tensile_strength",
+                      "shear_resistance",
+                      "impact",
+                      "others",
+                    ],
+                    required: false,
+                  },
+                  {
+                    model: this.plantsOrganoleptic,
+                    as: "plantOrganolepticSensoryProperties",
+                    attributes: [
+                      "form_shape_size",
+                      "taste_purge_trap",
+                      "juiciness",
+                      "greasiness",
+                      "texture",
+                      "hardness",
+                      "plasticity",
+                      "elasticity",
+                      "smell",
+                      "sound",
+                      "color_appearance",
+                    ],
+                    required: false,
+                  },
+                ],
+              },
+            ],
+            distinct: true,
+            order: [
+              ["plant_extraction_id", "DESC"],
+              ["plantExtractions", "plant", "plantImages", "default", "DESC"],
+            ],
+          });
+          const allAdditivesPlantsReplacementsId = FindAdditivesPlantsReplacements.rows.length > 0 ? FindAdditivesPlantsReplacements.rows.map(val => val.id) : [];
+          const allPlantFunctionalitiesId = FindAdditivesPlantsReplacements.rows.length > 0 ? FindAdditivesPlantsReplacements.rows.filter(val => val.plantFunctionality !== null).map(val =>  val.plantFunctionality.id) : [];
+          const FindReplacementSuggestions =
+          await this.additivesPlantReplacements.findAndCountAll({
+            where: { id: { [Op.notIn]: allAdditivesPlantsReplacementsId } },
+            attributes: ["id", "additive_id"],
+            include: [
+              {
+                model: this.productAdditives,
+                as: "productAdditive",
+                attributes: [
+                  "id",
+                  "user_product_id",
+                  "additive_name",
+                  "additive_id",
+                  "status",
+                ],
+                required: true,
+                include: [
+                  {
+                    model: this.additives,
+                    attributes: ["id", "name"],
+                    required: true,
+                  },
+                ],
+              },
+              {
+                model: this.productAdditiveReplacements,
+                as: "productAdditiveReplacements",
+                where: {
+                  [Op.and]: [{ user_product_id: productId, status: 1 }],
+                },
+                required: false,
+                attributes: [
+                  "id",
+                  "user_product_id",
+                  "additives_plant_replacement_id",
+                  "status",
+                ],
+              },
+              {
+                model: this.plantsFunctionalities,
+                as: "plantFunctionality",
+                where: {
+                  id : {[Op.in] : allPlantFunctionalitiesId }
+                },
+                attributes: [
+                  "id",
+                  "plant_id",
+                  "plant_part_id",
+                  "functionality_id",
+                  "plant_sub_part",
+                  "source",
+                  "source_link",
+                  "edible_parts",
+                  ["comment", "additionalInfo"],
+                  ["bio_active_compounds", "bioActiveCompounds"],
+                  ["explanation", "functionalityJustification"],
+                  "status",
+                ],
+                required: true,
+                include: [
+                  {
+                    model: this.functionalities,
+                    as: "functionality",
+                    attributes: [
+                      ["id", "functionality_id"],
+                      ["name", "functionality_name"],
+                      ["description", "functionality_desc"],
+                      ["status", "functionality_status"],
+                    ],
+                    required: false,
+                  },
+                ],
+              },
+              {
+                model: this.plantsExtraction,
+                as: "plantExtractions",
+                attributes: [
+                  "id",
+                  "plant_id",
+                  "plant_part_id",
+                  "form_id",
+                  "preparation",
+                  "status",
+                ],
+                where: {
+                  status: 1,
+                },
+                required: true,
+                include: [
+                  {
+                    model: this.plants,
+                    as: "plant",
+                    attributes: [
+                      ["id", "plant_id"],
+                      ["name", "plant_name"],
+                      ["geo_area", "geo_area"],
+                    ],
+                    required: true,
+                    include: [
+                      {
+                        model: this.plantsImages,
+                        as: "plantImages",
+                        attributes: [
+                          "id",
+                          "plant_id",
+                          "file_name",
+                          "file_path",
+                          "default",
+                          "status",
+                          "created_at",
+                          "updated_at",
+                        ],
+                        where: {
+                          status: 1,
+                        },
+                        required: false,
+                      },
+                    ],
+                  },
+                  {
+                    model: this.plantsParts,
+                    as: "plantParts",
+                    attributes: [["name", "plants_part_name"]],
+                    where: {
+                      status: 1,
+                    },
+                    required: false,
+                  },
+                  {
+                    model: this.forms,
+                    as: "plantForms",
+                    attributes: ["id", "name", "status"],
+                    where: {
+                      status: 1,
+                    },
+                    required: false,
+                  },
+                  {
+                    model: this.plantsNutrional,
+                    as: "plantNutrionalProperties",
+                    attributes: [
+                      "calories",
+                      "proteins",
+                      "net_carbohydrates",
+                      "free_sugars",
+                      "sodium",
+                      "total_fats",
+                      "saturated_fats",
+                      "mono_insaturated_fats",
+                      "poly_insaturated_fats",
+                      "trans_fats",
+                      "cholesterol",
+                      "total_fiber",
+                      "soluble_fiber",
+                      "insoluble_fiber",
+                      "vitamins",
+                      "minerals",
+                    ],
+                    required: false,
+                  },
+                  {
+                    model: this.plantsPhysico,
+                    as: "plantPhysicochemicalProperties",
+                    attributes: [
+                      "hlb",
+                      "emulsion_stability",
+                      "emulsion_ability",
+                      "water_holding_capacity",
+                      "oil_holding_capacity",
+                      "antioxidant_acitivity",
+                      "relative_sweetness",
+                      "glycemic_index",
+                      "zeta_potential",
+                      "melting_freezing_point",
+                      "boiling_point",
+                      "pka",
+                      "ph_maximum_concentration",
+                      "ec",
+                      "moisture",
+                      "coefficent_of_expansion",
+                      "porosity",
+                      "density",
+                      "flammability",
+                      "thermal_stability",
+                      "viscosity",
+                      "gelification_emulsification",
+                      "crystallization",
+                      "adhesive_strength",
+                      "cohesive_strength",
+                      "leavening_power",
+                      "mic_mlc_microbial",
+                      "oxidation",
+                      "compressive_strength",
+                      "tensile_strength",
+                      "shear_resistance",
+                      "impact",
+                      "others",
+                    ],
+                    required: false,
+                  },
+                  {
+                    model: this.plantsOrganoleptic,
+                    as: "plantOrganolepticSensoryProperties",
+                    attributes: [
+                      "form_shape_size",
+                      "taste_purge_trap",
+                      "juiciness",
+                      "greasiness",
+                      "texture",
+                      "hardness",
+                      "plasticity",
+                      "elasticity",
+                      "smell",
+                      "sound",
+                      "color_appearance",
+                    ],
+                    required: false,
+                  },
+                ],
+              },
+            ],
+            distinct: true,
+            order: [
+              ["plant_extraction_id", "DESC"],
+              ["plantExtractions", "plant", "plantImages", "default", "DESC"],
+            ],
+          });
+        return callback(false, FindReplacementSuggestions, "PRODUCT0032");
+      }
+    } catch (error) {
+      this.createLog(error, 'SearchProductReplacements', {
+        "userId": user_id, "productId": productId, "additivesId": additivesId
+      });
+      return callback(true, null, "GEN0004");
+    }
 	}
 
   public async createFormulation(productId, data, callback: Function): Promise<any> {
