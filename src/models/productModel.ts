@@ -2327,7 +2327,7 @@ class productModel {
         } 
       });
 
-      await this.getFormulationForProduct(productId, function (err, code , data) {
+      await this.getFormulationForProduct(productId, dataSet, function (err, code, data) {
         if (err) return callback(true, null, code)
         productFormulationList = data;
       })
@@ -4525,8 +4525,8 @@ class productModel {
         where: {
           product_id: productId,
           group_id: groupId
-        },
-      });
+        }
+      }).catch(err => console.log(err))
 
      
       additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroup));
@@ -5803,7 +5803,6 @@ class productModel {
 
       let error = true;
 
-      console.log('hiii2');
       if (!data.formulationName) return callback(true, "PRODUCT0072", null);
 
       if (!productId) return callback(true, 'PRODUCT0005', null);
@@ -6059,7 +6058,7 @@ class productModel {
     }
   }
 
-  public async getFormulationForProduct(productId, callback: Function): Promise<any> {
+  public async getFormulationForProduct(productId, productAdditivePicklist, callback: Function): Promise<any> {
     try {
 
 
@@ -6137,9 +6136,15 @@ class productModel {
             return object.formulationId == data.formulationId;
           })
 
+          if (data.additiveId && productAdditivePicklist) {
+            let plantReplacementIndex = productAdditivePicklist.findIndex(object => {return object.value == data.additiveId});
+            if (plantReplacementIndex > -1 ) data.additiveName = productAdditivePicklist[plantReplacementIndex].label
+          }
+
           if (Number.isInteger(index) && index > -1) {
-           if (data.name || data.additiveName || data.replacementGroupName) {
+           if (data.plantReplacementName || data.additiveName || data.replacementGroupName) {
             let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName : data.replacementGroupName;
+
             productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage}` + "%"
            } 
            productFormulationOutput[index].formulationData.push(data);
@@ -6148,6 +6153,7 @@ class productModel {
             let obj: {[k: string]: any } = {};
             let groupData = [data];
             let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName : data.replacementGroupName;
+
             obj = {
               formulationName: data.formulationName,
               formulationId: data.formulationId ,
