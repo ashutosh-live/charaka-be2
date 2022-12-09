@@ -4544,7 +4544,6 @@ class productModel {
 
       if (!replacementGroupDetails) return callback(true, 'PRODUCT0005', null);
 
-
       let checkIfGroupNameExists =  await this.additiveReplacementGroup.findAll({
         attributes:["group_name"],
         where: {
@@ -4556,10 +4555,13 @@ class productModel {
         },
       }).catch(err=> console.log(err))
 
-     // console.log(new Date().toISOString().replace('T', ' ').substring(0, 19));
+      console.log(new Date().toISOString().replace('T', ' ').substring(0, 19),);
       if (checkIfGroupNameExists.length > 0) return callback(true, "PRODUCT0046", null);
 
-      let updateGroupName = await this.additiveReplacementGroup.update({ group_name: data.groupName },
+      let updateGroupName = await this.additiveReplacementGroup.update({
+        group_name: data.groupName,
+        updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
+      },
         {
           where: {
             product_id: productId,
@@ -5916,11 +5918,14 @@ class productModel {
 
       if (checkIfFormuationNameExists.length > 0) return callback(true, "PRODUCT0063", null);
     
-      let updateFormulationName = await this.productFormulation.update({ formulation_name: data.formulationName },
+      let updateFormulationName = await this.productFormulation.update({ 
+        formulation_name: data.formulationName,
+        updated_at :new Date().toISOString().replace('T', ' ').substring(0, 19)
+      },
         {
           where: {
             product_id: productId,
-            formulation_id: formulationId
+            formulation_id: formulationId,
           }
         }).catch(err => console.log(err))
 
