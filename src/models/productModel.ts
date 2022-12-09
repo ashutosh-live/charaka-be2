@@ -1670,6 +1670,11 @@ class productModel {
       foreignKey: "food_category_id",
     });
 
+    this.additives.belongsTo(this.functionalities, {
+      foreignKey: "functionality_id",
+      as: "functionalities1"
+    });
+
     this.productAdditives.belongsToMany(this.functionalities, {
       through: this.additivesFunctionalities,
       uniqueKey: "product_additive_functionalities",
@@ -2324,7 +2329,7 @@ class productModel {
         } 
       });
 
-      await this.getFormulationForProduct(productId, dataSet, function (err, code, data) {
+      await this.getFormulationForProduct(productId, function (err, code, data) {
         if (err) return callback(true, null, code)
         productFormulationList = data;
       })
@@ -6055,9 +6060,8 @@ class productModel {
     }
   }
 
-  public async getFormulationForProduct(productId, productAdditivePicklist, callback: Function): Promise<any> {
+  public async getFormulationForProduct(productId, callback: Function): Promise<any> {
     try {
-
 
       let productFormulationList = await this.productFormulationDetails.findAll({
         attributes: [
@@ -6070,6 +6074,8 @@ class productModel {
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
+          [Sequelize.col("additives.food_category.name"), "foodCategoryName"],
+          [Sequelize.col("additives.functionalities1.name"), "functionalityName"]
         ],
         include: [
           {
@@ -6111,6 +6117,20 @@ class productModel {
             as: "additives",
             attributes: [],
             required: false,
+            include: [
+              {
+                model: this.foodCategory,
+                as: "food_category",
+                attributes: [],
+                required: false,
+              },
+              {
+                model: this.functionalities,
+                as: "functionalities1",
+                attributes: [],
+                required: false,
+              },
+            ]
           },
         ],
         where: {
@@ -6133,14 +6153,9 @@ class productModel {
             return object.formulationId == data.formulationId;
           })
 
-          // if (data.additiveId && productAdditivePicklist) {
-          //   let plantReplacementIndex = productAdditivePicklist.findIndex(object => {return object.value == data.additiveId});
-          //   if (plantReplacementIndex > -1 ) data.additiveName = productAdditivePicklist[plantReplacementIndex].label
-          // }
-
           if (Number.isInteger(index) && index > -1) {
            if (data.plantReplacementName || data.additiveName || data.replacementGroupName) {
-            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName : data.replacementGroupName;
+            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.foodCategoryName+ ']' + ' [' + data.functionalityName+ ']' : data.replacementGroupName;
 
             productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage}` + "%"
            } 
@@ -6149,7 +6164,7 @@ class productModel {
          else {
             let obj: {[k: string]: any } = {};
             let groupData = [data];
-            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName : data.replacementGroupName;
+            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.foodCategoryName+ ']' + ' [' + data.functionalityName+ ']': data.replacementGroupName;
 
             obj = {
               formulationName: data.formulationName,
