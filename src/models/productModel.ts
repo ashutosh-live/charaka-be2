@@ -4554,6 +4554,7 @@ class productModel {
         },
       }).catch(err=> console.log(err))
 
+     // console.log(new Date().toISOString().replace('T', ' ').substring(0, 19));
       if (checkIfGroupNameExists.length > 0) return callback(true, "PRODUCT0046", null);
 
       let updateGroupName = await this.additiveReplacementGroup.update({ group_name: data.groupName },
@@ -6154,6 +6155,10 @@ class productModel {
 
             productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage}` + "%"
            } 
+           productFormulationOutput[index].isReplacementGroupExist = data.replacementGroupName ? true : productFormulationOutput[index].isReplacementGroupExist;
+           productFormulationOutput[index].isReplacementExist = data.plantReplacementName ? true : productFormulationOutput[index].isReplacementExist;
+           productFormulationOutput[index].isNonReplacedAdditiveExist = data.additiveName ? true : productFormulationOutput[index].isNonReplacedAdditiveExist;
+
            productFormulationOutput[index].formulationData.push(data);
           }
          else {
@@ -6164,6 +6169,9 @@ class productModel {
             obj = {
               formulationName: data.formulationName,
               formulationId: data.formulationId ,
+              isReplacementGroupExist: !!data.replacementGroupName,
+              isReplacementExist: !!data.plantReplacementName,
+              isNonReplacedAdditiveExist: !!data.additiveName,
               replacement:  name + " " + data.percentage+ "%",
               formulationData: groupData,
             }
