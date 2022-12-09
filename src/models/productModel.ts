@@ -4549,6 +4549,7 @@ class productModel {
         attributes:["group_name"],
         where: {
           group_name: data.groupName,
+          product_id: productId,
           group_id: {
             [Op.ne]: groupId
           }
@@ -5908,6 +5909,7 @@ class productModel {
       let checkIfFormuationNameExists = await this.productFormulation.findAll({
         where: {
           formulation_name: data.formulationName,
+          product_id : productId,
           formulation_id: { [Op.ne]: formulationId }
         },
       }).catch(err => console.log(err))
