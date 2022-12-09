@@ -6074,8 +6074,8 @@ class productModel {
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
-          [Sequelize.col("additives.food_category.name"), "foodCategoryName"],
-          [Sequelize.col("additives.functionalities1.name"), "functionalityName"]
+          [Sequelize.col("additives.food_category.name"), "additiveFoodCategoryName"],
+          [Sequelize.col("additives.functionalities1.name"), "additiveFunctionalityName"]
         ],
         include: [
           {
@@ -6155,7 +6155,7 @@ class productModel {
 
           if (Number.isInteger(index) && index > -1) {
            if (data.plantReplacementName || data.additiveName || data.replacementGroupName) {
-            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.foodCategoryName+ ']' + ' [' + data.functionalityName+ ']' : data.replacementGroupName;
+            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.additiveFoodCategoryName+ ']' + ' [' + data.additiveFunctionalityName+ ']' : data.replacementGroupName;
 
             productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage}` + "%"
            } 
@@ -6164,7 +6164,7 @@ class productModel {
          else {
             let obj: {[k: string]: any } = {};
             let groupData = [data];
-            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.foodCategoryName+ ']' + ' [' + data.functionalityName+ ']': data.replacementGroupName;
+            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.additiveFoodCategoryName+ ']' + ' [' + data.additiveFunctionalityName+ ']': data.replacementGroupName;
 
             obj = {
               formulationName: data.formulationName,
