@@ -931,7 +931,7 @@ const responseCode = {
     },
     'PRODUCT0054': {
         code: 'PRODUCT0054',
-        msg: 'plant additive replacement group deleted successfully.'
+        msg: 'Group deleted successfully.'
     },
     'PRODUCT0055': {
         code: 'PRODUCT0055',
@@ -965,6 +965,84 @@ const responseCode = {
         code: 'PRODUCT0062',
         msg: 'Invalid product replacement group id.'
     },
+    'PRODUCT0063': {
+        code: 'PRODUCT0063',
+        msg: 'Formulation name already exists.'
+    },
+    'PRODUCT0064': {
+        code: 'PRODUCT0064',
+        msg: 'Error while creating formulation group.'
+    },
+    'PRODUCT0065': {
+        code: 'PRODUCT0065',
+        msg: 'Please select replacement group name.'
+    },
+    'PRODUCT0066': {
+        code: 'PRODUCT0066',
+        msg: 'Product formulation created successfully.'
+    },
+    'PRODUCT0067': {
+        code: 'PRODUCT0067',
+        msg: 'Error while updating product formulation.'
+    },
+    'PRODUCT0068': {
+        code: 'PRODUCT0068',
+        msg: 'Product formulation updated successfully.'
+    },
+    'PRODUCT0069': {
+        code: 'PRODUCT0069',
+        msg: 'Invalid formulation id.'
+    },
+    'PRODUCT0070': {
+        code: 'PRODUCT0070',
+        msg: 'Unable to delete formulation at moment.'
+    },
+    'PRODUCT0071': {
+        code: 'PRODUCT0071',
+        msg: 'Product formulation fetched successfully.'
+    },
+    'PRODUCT0072': {
+        code: 'PRODUCT0072',
+        msg: 'Formulation name not provided.'
+    },
+    'PRODUCT0077': {
+        code: 'PRODUCT0077',
+        msg: 'Please select something before submit.'
+    },
+    'PRODUCT0078': {
+        code: 'PRODUCT0078',
+        msg: 'Product formulation does not exists.'
+    },
+    'PRODUCT0079': {
+        code: 'PRODUCT0079',
+        msg: 'Product formulation log detail fetced successfully.'
+    },
+    'PRODUCT0080': {
+        code: 'PRODUCT0080',
+        msg: 'Product formulation log added successfully.'
+    },
+    'PRODUCT0081': {
+        code: 'PRODUCT0081',
+        msg: 'Invalid formulation log id.'
+    },
+    'PRODUCT0082': {
+        code: 'PRODUCT0082',
+        msg: 'Product formulation log updated successfully.'
+    },
+    'PRODUCT0083': {
+        code: 'PRODUCT0083',
+        msg: 'Replacement group log tags list display successfully.'
+    },
+    'PRODUCT0084': {
+        code: 'PRODUCT0084',
+        msg: 'Formulation log tags list display successfully.'
+    },
+    'PRODUCT0085': {
+        code: 'PRODUCT0085',
+        msg: 'Formulation deleted successfully.'
+    },
+
+
 
 
 
