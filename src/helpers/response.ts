@@ -1037,6 +1037,10 @@ const responseCode = {
         code: 'PRODUCT0084',
         msg: 'Formulation log tags list display successfully.'
     },
+    'PRODUCT0085': {
+        code: 'PRODUCT0085',
+        msg: 'Formulation deleted successfully.'
+    },
 
 
 

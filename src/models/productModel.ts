@@ -4554,10 +4554,7 @@ class productModel {
         },
       }).catch(err=> console.log(err))
 
-      checkIfGroupNameExists = JSON.parse(JSON.stringify(checkIfGroupNameExists));
-
-      if (checkIfGroupNameExists.length > 0 && checkIfGroupNameExists[0].group_name !== additiveReplacementGroup[0].group_name) return callback(true, "PRODUCT0046", null);
-
+      if (checkIfGroupNameExists.length > 0) return callback(true, "PRODUCT0046", null);
 
       let updateGroupName = await this.additiveReplacementGroup.update({ group_name: data.groupName },
         {
@@ -5893,7 +5890,6 @@ class productModel {
       console.log(formulationId, productId);
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
-      console.log('11');
       if (!formulationId) return callback(true, 'PRODUCT0069', null);
 
       let productFormulation = await this.productFormulation.findAll({
@@ -5907,16 +5903,15 @@ class productModel {
 
       if (!productFormulation.length) return callback(true, 'PRODUCT0005', null);
 
-      let checkIfFormuationNameExists =  await this.productFormulation.findAll({
+      let checkIfFormuationNameExists = await this.productFormulation.findAll({
         where: {
           formulation_name: data.formulationName,
+          formulation_id: { [Op.ne]: formulationId }
         },
       }).catch(err => console.log(err))
 
-      checkIfFormuationNameExists = JSON.parse(JSON.stringify(checkIfFormuationNameExists));
-
-      if (checkIfFormuationNameExists.length > 0 && checkIfFormuationNameExists[0].formulation_id !== productFormulation[0].formulation_id) return callback(true, "PRODUCT0063", null);
-
+      if (checkIfFormuationNameExists.length > 0) return callback(true, "PRODUCT0063", null);
+    
       let updateFormulationName = await this.productFormulation.update({ formulation_name: data.formulationName },
         {
           where: {
