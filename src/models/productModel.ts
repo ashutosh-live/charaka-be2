@@ -6133,10 +6133,10 @@ class productModel {
             return object.formulationId == data.formulationId;
           })
 
-          if (data.additiveId && productAdditivePicklist) {
-            let plantReplacementIndex = productAdditivePicklist.findIndex(object => {return object.value == data.additiveId});
-            if (plantReplacementIndex > -1 ) data.additiveName = productAdditivePicklist[plantReplacementIndex].label
-          }
+          // if (data.additiveId && productAdditivePicklist) {
+          //   let plantReplacementIndex = productAdditivePicklist.findIndex(object => {return object.value == data.additiveId});
+          //   if (plantReplacementIndex > -1 ) data.additiveName = productAdditivePicklist[plantReplacementIndex].label
+          // }
 
           if (Number.isInteger(index) && index > -1) {
            if (data.plantReplacementName || data.additiveName || data.replacementGroupName) {
