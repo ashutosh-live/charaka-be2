@@ -2375,9 +2375,6 @@ class Plants {
 
 			if (userData !== null) {
 				filterOptionsMap.assignedTo = { options: userData }
-			}
-
-			if (userData !== null) {
 				filterOptionsMap.lastUpdatedBy = { options: userData }
 			}
 
