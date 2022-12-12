@@ -2350,44 +2350,30 @@ class Plants {
 				filterOptionsMap.currentStatus = { options: currentStatus }
 			}
 
-			let assignedTo = await this.plantsTasks.findAll({
+			let userData = await this.users.findAll({
 				attributes: [
-					[Sequelize.col('plants_tasks.assigned_to'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.last_name'), "")), "label"],
+					["id", "value"],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"],
 				],
-				include: [{
-					model: this.users,
-					as: "usersTable2",
-					attributes: [],
-					required: true
-				}],
-				group: ['plants_tasks.assigned_to']
-			});
-
-			assignedTo = JSON.parse(JSON.stringify(assignedTo));
-
-			if (assignedTo !== null) {
-				filterOptionsMap.assignedTo = { options: assignedTo }
-			}
-
-			let lastUpdatedBy = await this.plantsTasks.findAll({
-				attributes: [
-					[Sequelize.col('plants_tasks.updated_by'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable.last_name'), "")), "label"],
+				include: [
+					{
+						model: this.usersRoles,
+						as: "usersRoles",
+						attributes: [],
+						required: true
+					}
 				],
-				include: [{
-					model: this.users,
-					as: "usersTable",
-					attributes: [],
-					required: true
-				}],
-				group: ['plants_tasks.updated_by']
-			});
+				where: {
+					status: 1,
+					"$usersRoles.role_id$": {
+						[Op.ne]: process.env.DEFAULT_ROLE_ID
+					}
+				}
+			})
+			userData = JSON.parse(JSON.stringify(userData));
 
-			lastUpdatedBy = JSON.parse(JSON.stringify(lastUpdatedBy));
-
-			if (lastUpdatedBy !== null) {
-				filterOptionsMap.lastUpdatedBy = { options: lastUpdatedBy }
+			if (userData !== null) {
+				filterOptionsMap.userData = { options: userData }
 			}
 
 			let sourceDatabase = await this.source.findAll({
