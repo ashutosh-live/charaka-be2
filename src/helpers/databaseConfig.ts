@@ -8,6 +8,12 @@ const dbPassword = process.env.DB_PASSWORD
 
 const sequelizeConnection = new Sequelize(dbName, dbUser, dbPassword, {
   host: dbHost,
+  pool: {
+    max: 20,
+    min: 0,
+    acquire: 60000,
+    idle: 10000
+  },
   dialect: dbDriver
 })
 
