@@ -2369,11 +2369,16 @@ class Plants {
 						[Op.ne]: process.env.DEFAULT_ROLE_ID
 					}
 				}
-			})
+			});
+
 			userData = JSON.parse(JSON.stringify(userData));
 
 			if (userData !== null) {
-				filterOptionsMap.userData = { options: userData }
+				filterOptionsMap.assignedTo = { options: userData }
+			}
+
+			if (userData !== null) {
+				filterOptionsMap.lastUpdatedBy = { options: userData }
 			}
 
 			let sourceDatabase = await this.source.findAll({
