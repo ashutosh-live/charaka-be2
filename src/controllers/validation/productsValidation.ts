@@ -4,13 +4,15 @@ class AddProduct {
     public addProduct() {
         return [
             body("product_name").isLength({ min: 1, max: 50 }).trim().withMessage("Product name cannot be empty."),
-            body("product_category_id").isNumeric().withMessage("Invalid product Category."),
+            body("product_category_id").isNumeric().withMessage("Invalid Product Category."),
+            body("food_category_id").isNumeric().withMessage("Invalid Food Category."),
             body("product_description").isLength({ max: 5000 }).trim().withMessage("Product description cannot be of more than 5000 chars."),
 
 
             // Sanitize fields.
             body("product_name").escape(),
             body("product_category_id").escape(),
+            body("food_category_id").escape(),
             body("product_description").escape(),
         ]
     }
@@ -103,6 +105,13 @@ class AddProduct {
         return [
             check('groupId').isNumeric().trim().notEmpty().withMessage("Group Id Should be numeric and can not be null."),
             check('productId').optional().isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+        ]
+    }
+
+    public formulationGroupValidation() {
+        return [
+            check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
         ]
     }
 }
