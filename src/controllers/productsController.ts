@@ -2292,7 +2292,7 @@ class ProductsController {
 
     public createLog(error, functionName) {
         logger.loggerError({
-          error: error.stack ? error.stack : error.message,
+          error: error,
           generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
           function: functionName,
           file: "productController",

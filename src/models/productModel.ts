@@ -4788,7 +4788,7 @@ class productModel {
     let generatedOn = new Date().toISOString().replace('T', ' ').substring(0, 19)
     logger.loggerError({
       generatedOn: generatedOn,
-      error: error.stack ? error.stack : error.message,
+      error: error,
       function: functionName,
       file: "productModel",
       payload: data,
