@@ -4499,7 +4499,9 @@ class productModel {
           group_name: data.groupName,
           product_id: productId
         },
-      }).catch(err => console.log(err))
+      }).catch(err => console.log(err));
+
+      groupNameValidate = JSON.parse(JSON.stringify(groupNameValidate));
 
       if (groupNameValidate.length > 0) return callback(true, "PRODUCT0046", null);
 
@@ -4517,7 +4519,7 @@ class productModel {
           }
         ).catch(err => console.log(err))
 
-        if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, "PRODUCT0047", null);
+        if (!additiveReplacementGroup) return callback(true, "PRODUCT0047", null);
 
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
@@ -4566,10 +4568,9 @@ class productModel {
         }
       }).catch(err => console.log(err))
 
-     
       additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroup));
 
-      if (!additiveReplacementGroup) return callback(true, 'PRODUCT0005', null);
+      if (additiveReplacementGroup.length == 0 ) return callback(true, 'PRODUCT0053', null);
 
       let replacementGroupDetails = await this.replacementGroupDetails.findAll({
         where: {
@@ -4668,19 +4669,11 @@ class productModel {
 
       if (!additiveReplacementGroup) return callback(true, 'PRODUCT0053', null);
 
-      let replacementGroupDetails = await this.replacementGroupDetails.findAll({
-        where: {
-          group_id: groupId
-        }
-      })
-
-      if (!replacementGroupDetails) return callback(true, 'PRODUCT0053', null);
-
       await this.replacementGroupDetails.destroy({
         where: {
           group_id: groupId
         }
-      }).then((result:any) => { if (!result) return callback(true, 'PRODUCT0055', null) });
+      });
 
       
       await this.additiveReplacementGroup.destroy({
@@ -4690,7 +4683,7 @@ class productModel {
             product_id: productId
           }
         }
-      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0055', null) });
+      });
 
       await this.productReplacementGroupAdditives.destroy({
         where: {
@@ -5875,7 +5868,8 @@ class productModel {
           }
       ).catch(err => console.log(err))
 
-      if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, "PRODUCT0064", null);
+      if (!additiveReplacementGroup) return callback(true, "PRODUCT0064", null);
+
         Object.entries(data.formulationData).forEach(([key, value]: any) => {
       
           Object.entries(value).length > 0 && Object.entries(value).forEach(([objKey, objValue]: any) => {
@@ -5959,7 +5953,7 @@ class productModel {
         },
       }).catch(err => console.log(err))
 
-      if (checkIfFormuationNameExists.length > 0) return callback(true, "PRODUCT0063", null);
+      if (!checkIfFormuationNameExists) return callback(true, "PRODUCT0063", null);
 
       let updateFormulationName = await this.productFormulation.update({
         formulation_name: data.formulationName,
@@ -6098,7 +6092,7 @@ class productModel {
         }
       }).catch(err =>  console.log(err))
 
-      return callback(false, 'PRODUCT0054', 'Successfull');
+      return callback(false, 'PRODUCT0085', 'Successfull');
 
 
     } catch (error) {
