@@ -5245,6 +5245,134 @@ class PlantsController {
         ]
     }
 
+       /**
+     * @swagger
+     * /plants/get-duplicate-plant-name/{plantId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get duplicate plants
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *           scientificName:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get duplicate plants
+     *     responses:
+     *       200:
+     *         description: Duplicate plants list display Successfully.
+     * 
+     */
+
+ 
+    public getDuplicatePlants(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        plantsModel.getDuplicatePlants(parseInt(request.params.plantId), request, function (error: boolean, code: string, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+           /**
+     * @swagger
+     * /plants/mark-plant-original/{plantId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     summary: Mark plants as original
+     *     parameters:
+     *       - in: path
+     *         name: plantId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *            plantIds:
+     *               type: array
+     *               items:
+     *                 type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: mark plant to original.
+     *     responses:
+     *       200:
+     *         description: Plant marked original Successfully.
+     * 
+     */
+
+
+    public markPlantAsOriginal(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let plantIds: number[] = request.body.plantIds;
+                        plantsModel.markPlantAsOriginal(parseInt(request.params.plantId), plantIds, function (error: boolean, code: string, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, code);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 }
 
 export default PlantsController;

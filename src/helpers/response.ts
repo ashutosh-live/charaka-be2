@@ -488,6 +488,16 @@ const responseCode = {
         code: 'PLANT0059',
         msg: 'Plant replacement suggestion list displayed successfully'
     },
+    'PLANT0060': {
+        code: 'PLANT0060',
+        msg: 'Duplicate plant names displayed successfully'
+    },
+    'PLANT0061': {
+        code: 'PLANT0061',
+        msg: 'Market original successfully'
+    },
+
+
     'LABSAMPLE0001': {
         code: 'LABSAMPLE0001',
         msg: 'Added Lab Sample successfully'

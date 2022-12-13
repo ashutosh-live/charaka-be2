@@ -85,6 +85,10 @@ class Plants {
 				type: DataTypes.INTEGER,
 				defaultValue: 0
 			},
+			isOriginal: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0
+			},
 			created_at: {
 				type: DataTypes.DATE,
 				defaultValue: DataTypes.NOW
@@ -6266,6 +6270,71 @@ class Plants {
 			file: "plantModel",
 			payload: data
 	}, () => { });
+	}
+
+
+	public async markPlantAsOriginal(plantId: number, plantIds, callback: Function): Promise<any> {
+		try {
+
+			let plant = await this.plants.findOne({
+				attributes:["id"],
+				where: {
+					id: plantId
+				}
+			}).catch(err => console.log(err))
+
+			plant= JSON.parse(JSON.stringify(plant));
+
+			if (!plant) return callback(true, '' ,null);
+
+			await this.plants.update({
+				isOriginal: 1
+			},
+				{
+					where: {
+						id: plantId
+					}
+				}).catch(err => console.log(err));
+
+			await this.plants.update({
+				isOriginal: 0
+			},
+				{
+					where: {
+						id: plantIds
+					}
+				}).catch(err => console.log(err));
+
+			return callback(false, 'PLANT0061', null)
+		} catch (error) {
+			this.createLog(error, 'markPlantAsOriginal', { "plantId": plantId, "plantIds": plantIds });
+
+			return callback(true, error)
+		}
+	}
+
+	public async getDuplicatePlants(plantId: number, request: Request, callback: Function): Promise<any> {
+		try {
+
+			let getDuplicatePlants = await this.plants.findAll({
+				attributes: ["id", "scientific_name"],
+				where: {
+					scientific_name: request.body.scientificName,
+					id: {
+						[Op.ne]: plantId
+					}
+				}
+			}).catch(err => console.log(err))
+
+			getDuplicatePlants = JSON.parse(JSON.stringify(getDuplicatePlants));
+
+			return callback(false, 'PLANT0060', getDuplicatePlants);
+
+		} catch (error) {
+			this.createLog(error, 'getDuplicatePlants', { "plantId": plantId, "body": request.body });
+
+			return callback(true, error)
+		}
 	}
 
 }
