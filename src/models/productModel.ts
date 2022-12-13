@@ -2366,9 +2366,9 @@ class productModel {
                 [Op.and]: [
                   {product_category_id: findProduct.product_category_id,},
                   {food_category_id: findProduct.food_category_id,},
+                  {name: { [Op.in]: ingredients,}, },
                 ]
               },
-              {name: { [Op.in]: ingredients,}, },
               {is_ultraprocessed: 1,},
               {is_animal_based: 1,}
 
@@ -2388,6 +2388,13 @@ class productModel {
             attributes: [],
             where: {
               [Op.or]: [
+                {
+                  [Op.and]: [
+                    {product_category_id: findProduct.product_category_id,},
+                    {food_category_id: findProduct.food_category_id,},
+                    {name: { [Op.in]: ingredients,}, },
+                  ]
+                },
                 { product_category_id: findProduct.product_category_id },
                 { is_ultraprocessed: 1, },
                 { is_animal_based: 1, }
