@@ -1443,30 +1443,18 @@ class Additives {
 
 			}
 
-			let latestTask = await this.additivesTasks.findAll({
-				attributes: [
-					[Sequelize.fn('max', Sequelize.col('id')),"id"]
-				],
-				group: ['additive_id']
-			}); 
-			latestTask = JSON.parse(JSON.stringify(latestTask));
-			
-			let latestTaskIds = [];
-
-			if(latestTask.length){
-				latestTaskIds = latestTask.map(element => {
-					return element.id;	
-				});
-			}
 			
 			let taskInclude:  { [k: string]: any } =  {
 				model: this.additivesTasks,
 				as: 'additives_task',
 				attributes: [],
-				required: false
+				required: false,
+				where : {
+					["$additives_task.id$"]: {
+						[Op.in]: Sequelize.literal('( SELECT max(id) AS id FROM additives_tasks AS additives_task GROUP BY additive_id)')
+					}
+				}
 			}
-
-			latestTaskIds.length ? taskInclude.where = {id: latestTaskIds}: null;
 
 			condition = {
 				attributes: [
