@@ -2546,7 +2546,7 @@ class productModel {
             },
           ],
         },
-        attributes: ["id", "product_category_id"],
+        attributes: ["id", "product_category_id", "food_category_id"],
       });
       if (!findProduct) {
         error = !findProduct;
@@ -2578,14 +2578,19 @@ class productModel {
           where: {
             [Op.or]: [
               {
-                product_category_id: findProduct.product_category_id,
-                name: {
-                  [Op.in]: ingredients,
-                },
+                [Op.and]: [
+                  {product_category_id: findProduct.product_category_id,},
+                  {food_category_id: findProduct.food_category_id},
+                  {name: { [Op.in]: ingredients,}, },
+                ]
               },
-              { is_ultraprocessed: 1, },
-              { is_animal_based: 1, }
-
+              {
+                [Op.and]: [
+                  {is_ultraprocessed: 1,},
+                  {is_animal_based: 1},
+                  {name: { [Op.in]: ingredients,}, },
+                ]
+              },
             ],                      
           },
           attributes: ["id", "name"],
@@ -2600,13 +2605,20 @@ class productModel {
             model: this.additives,
             as: 'additives',
             attributes: [],
-            where: { 
+            where: {
               [Op.or]: [
-              {product_category_id: findProduct.product_category_id},
-              {is_ultraprocessed: 1,},
-              {is_animal_based: 1,}
+                {
+                  [Op.and]: [
+                    {product_category_id: findProduct.product_category_id,},
+                    {food_category_id: findProduct.food_category_id,},
+                  ]
+                },
+                {name: { [Op.in]: ingredients,}, },
+                { product_category_id: findProduct.product_category_id },
+                { is_ultraprocessed: 1, },
+                { is_animal_based: 1, }
               ],
-             },
+            },
             required: true
           }],
           where: {
