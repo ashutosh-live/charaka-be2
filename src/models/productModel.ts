@@ -2574,25 +2574,27 @@ class productModel {
         );
         const SearchedProductAdditives =
           await this.findBulkProductAdditivesUsingArray(productId, ingredients);
+
+        const whereCondition = {
+          [Op.or]: [
+            {
+              [Op.and]: [
+                {product_category_id: findProduct.product_category_id,},
+                {food_category_id: findProduct.food_category_id},
+                {name: { [Op.in]: ingredients,}, },
+              ]
+            },
+            {
+              [Op.and]: [
+                {is_ultraprocessed: 1,},
+                {is_animal_based: 1},
+                {name: { [Op.in]: ingredients,}, },
+              ]
+            },
+          ],                      
+        };
         const SearchedAdditives = await this.additives.findAll({
-          where: {
-            [Op.or]: [
-              {
-                [Op.and]: [
-                  {product_category_id: findProduct.product_category_id,},
-                  {food_category_id: findProduct.food_category_id},
-                  {name: { [Op.in]: ingredients,}, },
-                ]
-              },
-              {
-                [Op.and]: [
-                  {is_ultraprocessed: 1,},
-                  {is_animal_based: 1},
-                  {name: { [Op.in]: ingredients,}, },
-                ]
-              },
-            ],                      
-          },
+          where: whereCondition,
           attributes: ["id", "name"],
           logging: message => {
             console.log(message);
@@ -2605,20 +2607,7 @@ class productModel {
             model: this.additives,
             as: 'additives',
             attributes: [],
-            where: {
-              [Op.or]: [
-                {
-                  [Op.and]: [
-                    {product_category_id: findProduct.product_category_id,},
-                    {food_category_id: findProduct.food_category_id,},
-                  ]
-                },
-                {name: { [Op.in]: ingredients,}, },
-                { product_category_id: findProduct.product_category_id },
-                { is_ultraprocessed: 1, },
-                { is_animal_based: 1, }
-              ],
-            },
+            where: whereCondition,
             required: true
           }],
           where: {
