@@ -2783,32 +2783,17 @@ class Plants {
 
 			}
 
-
-			let latestTask = await this.plantsTasks.findAll({
-				attributes: [
-					[Sequelize.fn('max', Sequelize.col('id')), "id"]
-				],
-				group: ['plant_id']
-			});
-			latestTask = JSON.parse(JSON.stringify(latestTask));
-
-			let latestTaskIds = [];
-
-			if (latestTask.length) {
-				latestTaskIds = latestTask.map(element => {
-					return element.id;
-				});
-			}
-
 			let taskInclude: { [k: string]: any } = {
 				model: this.plantsTasks,
 				as: 'plants_task',
 				attributes: [],
-				required: false
+				required: false,
+				where : {
+					["$plants_task.id$"]: {
+						[Op.in]: Sequelize.literal('( SELECT max(id) AS id FROM plants_tasks AS plants_tasks GROUP BY plant_id)')
+					}
+				}
 			}
-
-			latestTaskIds.length ? taskInclude.where = { id: latestTaskIds } : null;
-
 
 			condition = {
 				attributes: [
@@ -2822,6 +2807,7 @@ class Plants {
 					['updated_by', 'updatedBy'],
 					[Sequelize.col('sources.name'), 'sourceName'],
 					[Sequelize.col('researchStages.name'), 'statusName'],
+					[Sequelize.col('plants_task.id'), 'taskId'],
 					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('plants_task.comment'), 'comment'],
 					[Sequelize.col('plants_task.due_date'), 'dueDate'],
@@ -2951,7 +2937,6 @@ class Plants {
 			if (Object.keys(plantWhereCondition).length || conditionCheck) {
 				condition.where = plantWhereCondition;
 			}
-
 
 			// console.log("condition ==>",JSON.stringify(condition));
 
