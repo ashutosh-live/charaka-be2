@@ -2205,44 +2205,32 @@ class Additives {
 				filterOptionsMap.currentStatus = { options: status }
 			}
 
-			let assignedTo = await this.additivesTasks.findAll({
+			let userData = await this.users.findAll({
 				attributes: [
-					[Sequelize.col('additives_tasks.assigned_to'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable1.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable1.last_name'), "")), "label"],
+					["id", "value"],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"],
 				],
-				include: [{
-					model: this.users,
-					as: "usersTable1",
-					attributes: [],
-					required: true
-				}],
-				group: ['additives_tasks.assigned_to']
+				include: [
+					{
+						model: this.usersRoles,
+						as: "usersRoles",
+						attributes: [],
+						required: true
+					}
+				],
+				where: {
+					status: 1,
+					"$usersRoles.role_id$": {
+						[Op.ne]: process.env.DEFAULT_ROLE_ID
+					}
+				}
 			});
 
-			assignedTo = JSON.parse(JSON.stringify(assignedTo));
+			userData = JSON.parse(JSON.stringify(userData));
 
-			if (assignedTo !== null) {
-				filterOptionsMap.assignedTo = { options: assignedTo }
-			}
-
-			let lastUpdatedBy = await this.additivesTasks.findAll({
-				attributes: [
-					[Sequelize.col('additives_tasks.updated_by'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable.last_name'), "")), "label"],
-				],
-				include: [{
-					model: this.users,
-					as: "usersTable",
-					attributes: [],
-					required: true
-				}],
-				group: ['additives_tasks.updated_by']
-			});
-
-			lastUpdatedBy = JSON.parse(JSON.stringify(lastUpdatedBy));
-
-			if (lastUpdatedBy !== null) {
-				filterOptionsMap.lastUpdatedBy = { options: lastUpdatedBy }
+			if (userData !== null) {
+				filterOptionsMap.assignedTo = { options: userData }
+				filterOptionsMap.lastUpdatedBy = { options: userData }
 			}
 
 			return callback(check, { filterOptionsMap }, "ADTIVE0034")
