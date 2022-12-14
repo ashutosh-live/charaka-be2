@@ -2363,6 +2363,7 @@ class Plants {
 						required: true
 					}
 				],
+				group: ["value"],
 				where: {
 					status: 1,
 					"$usersRoles.role_id$": {
