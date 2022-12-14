@@ -1329,6 +1329,14 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
@@ -1367,6 +1375,14 @@ class productModel {
           allowNull: false,
           defaultValue: 1,
         },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         created_at: {
           type: DataTypes.DATE,
           allowNull: false,
@@ -1374,6 +1390,7 @@ class productModel {
         },
         updated_at: {
           type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
         },
       },
       {
@@ -1488,6 +1505,14 @@ class productModel {
         status: {
           type: DataTypes.INTEGER,
         },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
@@ -1555,13 +1580,21 @@ class productModel {
           allowNull: false,
           defaultValue: 1,
         },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         created_at: {
           type: DataTypes.DATE,
-          allowNull: false,
           defaultValue: DataTypes.NOW,
         },
         updated_at: {
           type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
         },
       },
       {
@@ -4453,7 +4486,7 @@ class productModel {
     }
   }
 
-  public async createReplacementGroup(productId, data, callback: Function): Promise<any> {
+  public async createReplacementGroup(productId, userId, data, callback: Function): Promise<any> {
     try {
       let error = true;
 
@@ -4467,7 +4500,9 @@ class productModel {
           group_name: data.groupName,
           product_id: productId
         },
-      });
+      }).catch(err => console.log(err));
+
+      groupNameValidate = JSON.parse(JSON.stringify(groupNameValidate));
 
       if (groupNameValidate.length > 0) return callback(true, "PRODUCT0046", null);
 
@@ -4476,14 +4511,16 @@ class productModel {
 
       if (data.groupData && typeof data.groupData === "object") {
 
-      let additiveReplacementGroup = await this.additiveReplacementGroup.create(
-        {
-          product_id: productId,
-          group_name: data.groupName,
-        }
-      );
-      
-      if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, "PRODUCT0047", null);
+        let additiveReplacementGroup = await this.additiveReplacementGroup.create(
+          {
+            product_id: productId,
+            group_name: data.groupName,
+            created_by: userId,
+            updated_by: userId
+          }
+        ).catch(err => console.log(err))
+
+        if (!additiveReplacementGroup) return callback(true, "PRODUCT0047", null);
 
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
@@ -4517,7 +4554,7 @@ class productModel {
   }
 
 
-  public async updateReplacementGroup(groupId, productId,  data, callback: Function): Promise<any> {
+  public async updateReplacementGroup(groupId, userId, productId,  data, callback: Function): Promise<any> {
     try {
 
       if (!productId) return callback(true, 'PRODUCT0005', null);
@@ -4532,10 +4569,9 @@ class productModel {
         }
       }).catch(err => console.log(err))
 
-     
       additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroup));
 
-      if (!additiveReplacementGroup) return callback(true, 'PRODUCT0005', null);
+      if (additiveReplacementGroup.length == 0 ) return callback(true, 'PRODUCT0053', null);
 
       let replacementGroupDetails = await this.replacementGroupDetails.findAll({
         where: {
@@ -4545,21 +4581,24 @@ class productModel {
 
       if (!replacementGroupDetails) return callback(true, 'PRODUCT0005', null);
 
-
       let checkIfGroupNameExists =  await this.additiveReplacementGroup.findAll({
         attributes:["group_name"],
         where: {
           group_name: data.groupName,
+          product_id: productId,
           group_id: {
             [Op.ne]: groupId
           }
         },
       }).catch(err=> console.log(err))
 
-     // console.log(new Date().toISOString().replace('T', ' ').substring(0, 19));
       if (checkIfGroupNameExists.length > 0) return callback(true, "PRODUCT0046", null);
 
-      let updateGroupName = await this.additiveReplacementGroup.update({ group_name: data.groupName },
+      let updateGroupName = await this.additiveReplacementGroup.update({
+        group_name: data.groupName,
+        updated_by: userId,
+        updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
+      },
         {
           where: {
             product_id: productId,
@@ -4631,19 +4670,11 @@ class productModel {
 
       if (!additiveReplacementGroup) return callback(true, 'PRODUCT0053', null);
 
-      let replacementGroupDetails = await this.replacementGroupDetails.findAll({
-        where: {
-          group_id: groupId
-        }
-      })
-
-      if (!replacementGroupDetails) return callback(true, 'PRODUCT0053', null);
-
       await this.replacementGroupDetails.destroy({
         where: {
           group_id: groupId
         }
-      }).then((result:any) => { if (!result) return callback(true, 'PRODUCT0055', null) });
+      });
 
       
       await this.additiveReplacementGroup.destroy({
@@ -4653,7 +4684,7 @@ class productModel {
             product_id: productId
           }
         }
-      }).then((result: any) => { if (!result) return callback(true, 'PRODUCT0055', null) });
+      });
 
       await this.productReplacementGroupAdditives.destroy({
         where: {
@@ -4751,14 +4782,14 @@ class productModel {
     let generatedOn = new Date().toISOString().replace('T', ' ').substring(0, 19)
     logger.loggerError({
       generatedOn: generatedOn,
-      error: error.stack ? error.stack : error.message,
+      error: error,
       function: functionName,
       file: "productModel",
       payload: data,
     }, () => { });
   }
 
-  public async AddProductReplacementGroupLog(replacementGroupLogData: any, callback: Function): Promise<any> {
+  public async AddProductReplacementGroupLog(replacementGroupLogData: any, userId :number, callback: Function): Promise<any> {
     try {
       let error = false;
       let productReplacementGroupLogObj: any = {};
@@ -4793,6 +4824,8 @@ class productModel {
           user_product_additive_replacement_group_id: replacementGroupLogData.productReplacementGroupId,
           comment: replacementGroupLogData.comment,
           status: replacementGroupLogData.status,
+          created_by: userId,
+          updated_by: userId
         });
       }
       return callback(
@@ -4983,7 +5016,7 @@ class productModel {
   }
 
 
-  public async updateProductReplacementGroupLog(replacementGroupLogData: any, callback: Function): Promise<any> {
+  public async updateProductReplacementGroupLog(replacementGroupLogData: any, userId: number, callback: Function): Promise<any> {
     try {
       let error = false;
       let updateProductReplacementGroupLogObj: any = {};
@@ -5026,8 +5059,12 @@ class productModel {
           productreplacementGroupLogDataObj.comment = replacementGroupLogData.comment;
         }
         updateProductReplacementGroupLogObj =
-          await this.productReplacementGroupLogs.update(
+          await this.productReplacementGroupLogs.update({
             productreplacementGroupLogDataObj,
+            updated_by: userId,
+            updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
+          },
+            
             {
               where: {
                 [Op.and]: [
@@ -5800,7 +5837,7 @@ class productModel {
     }
 	}
 
-  public async createFormulation(productId, data, callback: Function): Promise<any> {
+  public async createFormulation(productId, userId:number, data, callback: Function): Promise<any> {
     try {
 
       let error = true;
@@ -5823,14 +5860,17 @@ class productModel {
 
       if (data.formulationData && typeof data.formulationData === "object") {
 
-      let additiveReplacementGroup = await this.productFormulation.create(
-        {
-          product_id: productId,
-          formulation_name: data.formulationName,
-        }
+        let additiveReplacementGroup = await this.productFormulation.create(
+          {
+            product_id: productId,
+            formulation_name: data.formulationName,
+            created_by: userId,
+            updated_by: userId
+          }
       ).catch(err => console.log(err))
 
-      if (!additiveReplacementGroup || additiveReplacementGroup == undefined) return callback(true, "PRODUCT0064", null);
+      if (!additiveReplacementGroup) return callback(true, "PRODUCT0064", null);
+
         Object.entries(data.formulationData).forEach(([key, value]: any) => {
       
           Object.entries(value).length > 0 && Object.entries(value).forEach(([objKey, objValue]: any) => {
@@ -5887,7 +5927,7 @@ class productModel {
   }
 
 
-  public async updateProductFormulation(formulationId, productId,  data, callback: Function): Promise<any> {
+  public async updateProductFormulation(formulationId, userId:number, productId,  data, callback: Function): Promise<any> {
     try {
 
       console.log(formulationId, productId);
@@ -5909,17 +5949,22 @@ class productModel {
       let checkIfFormuationNameExists = await this.productFormulation.findAll({
         where: {
           formulation_name: data.formulationName,
+          product_id : productId,
           formulation_id: { [Op.ne]: formulationId }
         },
       }).catch(err => console.log(err))
 
-      if (checkIfFormuationNameExists.length > 0) return callback(true, "PRODUCT0063", null);
-    
-      let updateFormulationName = await this.productFormulation.update({ formulation_name: data.formulationName },
+      if (!checkIfFormuationNameExists) return callback(true, "PRODUCT0063", null);
+
+      let updateFormulationName = await this.productFormulation.update({
+        formulation_name: data.formulationName,
+        updated_by: userId,
+        updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
+      },
         {
           where: {
             product_id: productId,
-            formulation_id: formulationId
+            formulation_id: formulationId,
           }
         }).catch(err => console.log(err))
 
@@ -6048,7 +6093,7 @@ class productModel {
         }
       }).catch(err =>  console.log(err))
 
-      return callback(false, 'PRODUCT0054', 'Successfull');
+      return callback(false, 'PRODUCT0085', 'Successfull');
 
 
     } catch (error) {
@@ -6191,7 +6236,7 @@ class productModel {
     }
   }
 
-  public async AddProductFormulationLog(formulationData: any, callback: Function): Promise<any> {
+  public async AddProductFormulationLog(formulationData: any, userId: number, callback: Function): Promise<any> {
     try {
       let error = false;
       let productFormulationLogObj: any = {};
@@ -6227,6 +6272,8 @@ class productModel {
           user_product_formulation_id: formulationData.formulationId,
           comment: formulationData.comment,
           status: formulationData.status,
+          created_by: userId,
+          updated_by: userId,
         }).catch(err => console.log(err))
       }
 
@@ -6411,7 +6458,7 @@ class productModel {
     }
   }
 
-  public async updateProductFormulationLogs(formulationLogData: any, callback: Function): Promise<any> {
+  public async updateProductFormulationLogs(formulationLogData: any, userId: number, callback: Function): Promise<any> {
     try {
       let error = false;
       let updateProductFormulationLogObj: any = {};
@@ -6462,8 +6509,10 @@ class productModel {
                     id: formulationLogData.id,
                     user_product_id: formulationLogData.productId,
                     user_product_formulation_id:
-                    formulationLogData.formulationId,
+                      formulationLogData.formulationId,
                     status: 1,
+                    updated_by: userId,
+                    updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
                   },
                 ],
               },
