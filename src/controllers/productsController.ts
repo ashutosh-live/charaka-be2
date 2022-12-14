@@ -558,7 +558,6 @@ class ProductsController {
                     }
 
                 } catch (err) {
-                    console.log(err);
                     this.createLog(err, 'productDetail');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -2083,8 +2082,9 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const productId = +request.params.productId;
+                        const userId = +request.headers.userId;
                         let data = request.body
-                        productModel.createReplacementGroup(productId, data, function (error: boolean, code: string, data: any) {
+                        productModel.createReplacementGroup(productId, userId, data, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -2158,9 +2158,10 @@ class ProductsController {
                     } else {
                         const groupId = +request.params.groupId;
                         const productId = +request.params.productId;
+                        const userId = +request.headers.userId;
 
                         let data = request.body
-                        productModel.updateReplacementGroup(groupId, productId, data, function (error: boolean, code: string, data: any) {
+                        productModel.updateReplacementGroup(groupId, userId, productId, data, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -2291,7 +2292,7 @@ class ProductsController {
 
     public createLog(error, functionName) {
         logger.loggerError({
-          error: error.stack ? error.stack : error.message,
+          error: error,
           generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
           function: functionName,
           file: "productController",
@@ -2363,7 +2364,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const user_id = +request.headers.userId;
+                        const user_id :number = +request.headers.userId || 0;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             let ReplacementGroupDataForLogs = {
                                 productId: product.id,
@@ -2379,8 +2380,8 @@ class ProductsController {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
 
-                                productModel.AddProductReplacementGroupLog(ReplacementGroupDataForLogs, function (error: boolean, replacementGroupLogData: any, code: string) {
-                                    if (error) {
+                                productModel.AddProductReplacementGroupLog(ReplacementGroupDataForLogs, user_id, function (error: boolean, replacementGroupLogData: any, code: string) {
+                                    if (error) { 
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
 
@@ -2579,7 +2580,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const user_id = +request.headers.userId;
+                        const user_id :number = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             let ReplacementDataForLogs = {
                                 productId: product.id,
@@ -2595,7 +2596,7 @@ class ProductsController {
                             if (request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
-                                productModel.updateProductReplacementGroupLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+                                productModel.updateProductReplacementGroupLog(ReplacementDataForLogs, user_id, function (error: boolean, replacementLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
@@ -2644,6 +2645,63 @@ class ProductsController {
                     }
                 } catch (err) {
                     this.createLog(err, 'updateSingleProductReplacementGroupLog');
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+      /**
+    * @swagger
+    * /products/{productId}/replacement-group-log-tags:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get Unique replacement group Log Tags
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Get replacement group log tags list Successfully.
+    */
+
+       public getUniqueReplacementGroupLogTags(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.productIdValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            productModel.getUniqueReplacementGroupLogTags(function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+
+                } catch (err) {
+                    this.createLog(err, 'getUniqueReplacementGroupLogTags');
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2700,7 +2758,7 @@ class ProductsController {
                         } else {
                             const user_id = +request.headers.userId;
                             let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
-                            productModel.searchPlantsReplacementSuggestions(additivesId, function (error: boolean, data: any, code: string) {
+                            productModel.searchPlantsReplacementSuggestions(user_id, parseInt(request.params.productId), additivesId, function (error: boolean, data: any, code: string) {
     
                                 if (!error) {
                                     return apiResponse.successResponseWithData(response, code, data);
@@ -2717,6 +2775,677 @@ class ProductsController {
                 }
             ]
         }
+
+    /**
+       * @swagger
+       * /products/{productId}/create-product-formulation:
+       *   post:
+       *     tags:
+       *       - ProductsController
+       *     summary: Create new formulation group
+       *     parameters:
+       *       - in: path
+       *         name: productId
+       *         schema:
+       *           type: integer
+       *         required: true
+       *         description: product Id
+       *       - in: body
+       *         name: body
+       *         schema:
+       *           type: object
+       *           required:
+       *             - groupData
+       *             - formulationName
+       *           properties:
+       *             groupData:
+       *               type: object
+       *             formulationName:
+       *               type: string
+       *       - name: token
+       *         in: header
+       *         type: string
+       *         required: false
+       *         description: token
+       *     responses:
+       *       200:
+       *         description: Formulation group created successfully..
+       */
+
+
+
+    public createFormulation(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.formulationGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const productId = +request.params.productId;
+                        let userId :number = +request.headers.userId || 0
+                        let data = request.body
+                        productModel.createFormulation(productId, userId, data, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    this.createLog(err, 'createFormulation');
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+
+      /**
+    * @swagger
+    * /products/{productId}/{formulationId}/update-product-formulation:
+    *   put:
+    *     tags:
+    *       - ProductsController
+    *     summary: Update formulation group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product Id
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Formulation Id
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - groupData
+    *             - formulationName
+    *           properties:
+    *             groupData:
+    *               type: object
+    *             formulationName:
+    *               type: string
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product formulation updated successfully.
+    */
+
+
+
+       public updateProductFormulation(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.formulationGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const formulationId = +request.params.formulationId;
+                        const productId = +request.params.productId;
+                        const userId: number = +request.headers.userId;
+                        let data = request.body
+
+                        productModel.updateProductFormulation(formulationId,userId, productId, data, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    this.createLog(err, 'updateProductFormulation');
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+
+     /**
+    * @swagger
+    * /products/{productId}/delete-product-formulation/{formulationId}:
+    *   delete:
+    *     tags:
+    *       - ProductsController
+    *     summary: Delete formulation group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product Id
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Formulation Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Formulation deleted successfully.
+    */
+
+
+      public deleteProductFormulation(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.formulationGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const formulationId = +request.params.formulationId;
+                        const productId = +request.params.productId;
+                        productModel.deleteProductFormulations(formulationId, productId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    this.createLog(err, 'deleteProductFormulation');
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+
+    /**
+* @swagger
+* /products/{productId}/get-product-formulation:
+*   get:
+*     tags:
+*       - ProductsController
+*     summary: Get product formulations
+*     parameters:
+*       - in: path
+*         name: productId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Product Id
+*       - name: token
+*         in: header
+*         type: string
+*         required: false
+*         description: token
+*     responses:
+*       200:
+*         description: Formulation fetched successfully.
+*/
+
+    public getFormulationForProduct(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.formulationGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        const productId = +request.params.productId;
+                        productModel.getFormulationForProduct(productId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    this.createLog(err, 'getFormulationForProduct');
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+       /** 
+    * @swagger
+    * /products/{productId}/product-formulation-log-add/{formulationId}:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Add product formulation group log.
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product formulation ID
+    *       - in: formData
+    *         name: comment
+    *         type: string
+    *         required: true
+    *         description: comment
+    *       - in: formData
+    *         name: file1
+    *         type: file
+    *         required: false
+    *         description: file1
+    *       - in: formData
+    *         name: file2
+    *         type: file
+    *         required: false
+    *         description: file2
+    *       - in: formData
+    *         name: tags
+    *         type: array
+    *         items:
+    *           type: string
+    *         example: ["str1", "str2"]
+    *         required: false
+    *         description: tags
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product formulation Log Added Successfully.
+    */
+
+        public addLogForProductFormulation(): any {
+            return [
+                authenticateJWT,
+                this.productsValidation.formulationGroupValidation(),
+                async (request: Request, response: Response) => {
+                    try {
+
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            const userId:number = +request.headers.userId;
+                            productModel.checkIfProductExistsToUser(userId, parseInt(request.params.productId)).then((product) => {
+
+                                let formulationDataForLogs = {
+                                    productId: product.id,
+                                    formulationId: parseInt(request.params.formulationId),
+                                    comment: request.body.comment,
+                                    status: 1
+                                }
+
+                                let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+                                // Limit number of files
+                                const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                                if (request.files && request.files.length > maxFileLimit) {
+                                    return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                                } else {
+                                    productModel.AddProductFormulationLog(formulationDataForLogs, userId,function (error: boolean, formulationLogData: any, code: string) {
+                                        if (error) {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        } else {
+
+                                            if (request.files && request.files.length > 0) {
+                                                let subFolderName = randomstring.generate({
+                                                    length: 6,
+                                                    charset: 'alphabetic'
+                                                });
+                                                s3.uploadFileToLocalAndSaveToS3('uploadProductFormulationLogDocs', 'productFormulationLog/files', subFolderName, request, response, ['files'], formulationLogData.id, async function (err: any, docName: any) {
+                                                    if (err) {
+                                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                                    } else {
+                                                        let files = [];
+                                                        docName.forEach(function (name, index) {
+                                                            files.push({
+                                                                "user_product_formulation_log_id": formulationLogData.id,
+                                                                "file": name,
+                                                                "status": 1
+                                                            });
+                                                        });
+                                        
+                                                        productModel.saveDataForFormulationFilesAndTags(formulationLogData.id, files, tags, function (error: boolean, data: any, code: string) {
+                                                            if (error) {
+                                                                return apiResponse.ErrorResponse(response, code);
+                                                            } else {
+                                                                return apiResponse.successResponseWithData(response, code, { id: formulationLogData.id });
+                                                            }
+                                                        });
+                                                    }
+                                                });
+                                            } else {
+                                                productModel.saveDataForFormulationFilesAndTags(formulationLogData.id, [], tags, function (error: boolean, data: any, code: string) {
+                                                    if (error) {
+                                                        return apiResponse.ErrorResponse(response, code);
+                                                    } else {
+                                                        return apiResponse.successResponseWithData(response, code, { id: formulationLogData.id });
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    })
+                                }
+                            }).catch((err) => {
+                                console.log(err);
+                                this.createLog(err, 'addLogForProductFormulation');
+                                return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                            });
+                        }
+                    } catch (err) {
+                        this.createLog(err, 'addLogForProductFormulation');
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
+
+            /**
+    * @swagger
+    * /products/{productId}/{formulationId}/product-formulation-log-details:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get product formulation log by product id and product formulation id
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product formulation id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product formulation log details fetched Successfully.
+    * 
+    */
+
+    public getProductFormulationLogDetail(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            productModel.getProductFormulationLogDetails(product.id, parseInt(request.params.formulationId), function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            this.createLog(err, 'getProductFormulationLogDetail');
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+
+                } catch (err) {
+                    this.createLog(err, 'getProductFormulationLogDetail');
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+         /**
+    * @swagger
+    * /products/{productId}/{formulationId}/product-formulation-log-edit/{formulationLogId}:
+    *   put:
+    *     tags:
+    *       - ProductsController
+    *     summary: update product formulation log
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product formulation id
+    *       - in: path
+    *         name: formulationLogId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product formulation log id
+    *       - in: formData
+    *         name: comment
+    *         type: string
+    *         required: true
+    *         description: comment
+    *       - in: formData
+    *         name: file1
+    *         type: file
+    *         required: false
+    *         multiple: true
+    *         description: file1
+    *       - in: formData
+    *         name: file2
+    *         type: file
+    *         required: false
+    *         description: file2
+    *       - in: formData
+    *         name: tags
+    *         type: array
+    *         items:
+    *           type: string
+    *         example: ["str1", "str2"]
+    *         required: false
+    *         description: tags
+    *       - in: formData
+    *         name: fileIds
+    *         type: array
+    *         items:
+    *           type: integer
+    *         example: [0, 1]
+    *         required: false
+    *         description: fileIds
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product formulation Log Updated Successfully.
+    */
+
+          public updateSingleProductFormulationLog(): any {
+            return [
+                authenticateJWT,
+                this.productsValidation.formulationGroupValidation(),
+                async (request: Request, response: Response) => {
+                    try {
+    
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            const user_id: number = +request.headers.userId;
+                            productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                                let formulationDataForLogs = {
+                                    productId: product.id,
+                                    formulationId: parseInt(request.params.formulationId),
+                                    id: parseInt(request.params.formulationLogId),
+                                    comment: request.body.comment,
+                                }
+    
+                                let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+                                let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
+                                // Limit number of files
+                                const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                                if (request.files.length > maxFileLimit) {
+                                    return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                                } else {
+                                    productModel.updateProductFormulationLogs(formulationDataForLogs, user_id, function (error: boolean, formulationLogDataObj: any, code: string) {
+                                        if (error) {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        } else {
+                                            if (request.files.length > 0) {
+                                                let subFolderName = randomstring.generate({
+                                                    length: 6,
+                                                    charset: 'alphabetic'
+                                                });
+                                                s3.uploadFileToLocalAndSaveToS3('uploadProductFormulationLogDocs', 'productFormulationLog/files', subFolderName, request, response, ['files'], formulationDataForLogs.id, async function (err: any, docName: any) {
+                                                    if (err) {
+                                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                                    } else {
+                                                        let files = [];
+                                                        docName.forEach(function (name, index) {
+                                                            files.push({
+                                                                "user_product_formulation_log_id": formulationDataForLogs.id,
+                                                                "file": name,
+                                                                "status": 1
+                                                            });
+                                                        });
+                                                        productModel.updateDataForFormulationFilesAndTags(formulationDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                            if (error) {
+                                                                return apiResponse.ErrorResponse(response, code);
+                                                            } else {
+                                                                return apiResponse.successResponseWithData(response, code, { id: formulationDataForLogs.id });
+                                                            }
+                                                        });
+                                                    }
+                                                });
+                                            } else {
+                                                productModel.updateDataForFormulationFilesAndTags(formulationDataForLogs.id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                    if (error) {
+                                                        return apiResponse.ErrorResponse(response, code);
+                                                    } else {
+                                                        return apiResponse.successResponseWithData(response, code, { id: formulationDataForLogs.id });
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    })
+                                }
+                            }).catch((err) => {
+                                this.createLog(err, 'updateSingleProductFormulationLog');
+                                return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                            });
+                        }
+                    } catch (err) {
+                        this.createLog(err, 'updateSingleProductFormulationLog');
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
+    
+          /**
+    * @swagger
+    * /products/{productId}/product-formulation-log-tags:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get Unique product formulation Log Tags
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Get product formulation log tags list Successfully.
+    */
+
+       public getUniqueFormulationLogTags(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.productIdValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                            productModel.getUniqueFormulationLogTags(function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+
+                } catch (err) {
+                    this.createLog(err, 'getUniqueFormulationLogTags');
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
 }
 

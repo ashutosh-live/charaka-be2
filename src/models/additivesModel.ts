@@ -1443,30 +1443,18 @@ class Additives {
 
 			}
 
-			let latestTask = await this.additivesTasks.findAll({
-				attributes: [
-					[Sequelize.fn('max', Sequelize.col('id')),"id"]
-				],
-				group: ['additive_id']
-			}); 
-			latestTask = JSON.parse(JSON.stringify(latestTask));
-			
-			let latestTaskIds = [];
-
-			if(latestTask.length){
-				latestTaskIds = latestTask.map(element => {
-					return element.id;	
-				});
-			}
 			
 			let taskInclude:  { [k: string]: any } =  {
 				model: this.additivesTasks,
 				as: 'additives_task',
 				attributes: [],
-				required: false
+				required: false,
+				where : {
+					["$additives_task.id$"]: {
+						[Op.in]: Sequelize.literal('( SELECT max(id) AS id FROM additives_tasks AS additives_task GROUP BY additive_id)')
+					}
+				}
 			}
-
-			latestTaskIds.length ? taskInclude.where = {id: latestTaskIds}: null;
 
 			condition = {
 				attributes: [
@@ -2217,44 +2205,33 @@ class Additives {
 				filterOptionsMap.currentStatus = { options: status }
 			}
 
-			let assignedTo = await this.additivesTasks.findAll({
+			let userData = await this.users.findAll({
 				attributes: [
-					[Sequelize.col('additives_tasks.assigned_to'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable1.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable1.last_name'), "")), "label"],
+					["id", "value"],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"],
 				],
-				include: [{
-					model: this.users,
-					as: "usersTable1",
-					attributes: [],
-					required: true
-				}],
-				group: ['additives_tasks.assigned_to']
+				include: [
+					{
+						model: this.usersRoles,
+						as: "usersRoles",
+						attributes: [],
+						required: true
+					}
+				],
+				group: ["value"],
+				where: {
+					status: 1,
+					"$usersRoles.role_id$": {
+						[Op.ne]: process.env.DEFAULT_ROLE_ID
+					}
+				}
 			});
 
-			assignedTo = JSON.parse(JSON.stringify(assignedTo));
+			userData = JSON.parse(JSON.stringify(userData));
 
-			if (assignedTo !== null) {
-				filterOptionsMap.assignedTo = { options: assignedTo }
-			}
-
-			let lastUpdatedBy = await this.additivesTasks.findAll({
-				attributes: [
-					[Sequelize.col('additives_tasks.updated_by'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable.last_name'), "")), "label"],
-				],
-				include: [{
-					model: this.users,
-					as: "usersTable",
-					attributes: [],
-					required: true
-				}],
-				group: ['additives_tasks.updated_by']
-			});
-
-			lastUpdatedBy = JSON.parse(JSON.stringify(lastUpdatedBy));
-
-			if (lastUpdatedBy !== null) {
-				filterOptionsMap.lastUpdatedBy = { options: lastUpdatedBy }
+			if (userData !== null) {
+				filterOptionsMap.assignedTo = { options: userData }
+				filterOptionsMap.lastUpdatedBy = { options: userData }
 			}
 
 			return callback(check, { filterOptionsMap }, "ADTIVE0034")
@@ -3896,7 +3873,7 @@ class Additives {
 
 	public async createLog(error, functionName, data): Promise<any> {
 		logger.loggerError({
-		  error: error.stack ? error.stack : error.message,
+		  error: error,
 		  generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
 		  function: functionName,
 		  file: "additivesModel",

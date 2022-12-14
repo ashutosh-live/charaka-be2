@@ -2354,44 +2354,33 @@ class Plants {
 				filterOptionsMap.currentStatus = { options: currentStatus }
 			}
 
-			let assignedTo = await this.plantsTasks.findAll({
+			let userData = await this.users.findAll({
 				attributes: [
-					[Sequelize.col('plants_tasks.assigned_to'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable2.last_name'), "")), "label"],
+					["id", "value"],
+					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('last_name'), "")), "label"],
 				],
-				include: [{
-					model: this.users,
-					as: "usersTable2",
-					attributes: [],
-					required: true
-				}],
-				group: ['plants_tasks.assigned_to']
+				include: [
+					{
+						model: this.usersRoles,
+						as: "usersRoles",
+						attributes: [],
+						required: true
+					}
+				],
+				group: ["value"],
+				where: {
+					status: 1,
+					"$usersRoles.role_id$": {
+						[Op.ne]: process.env.DEFAULT_ROLE_ID
+					}
+				}
 			});
 
-			assignedTo = JSON.parse(JSON.stringify(assignedTo));
+			userData = JSON.parse(JSON.stringify(userData));
 
-			if (assignedTo !== null) {
-				filterOptionsMap.assignedTo = { options: assignedTo }
-			}
-
-			let lastUpdatedBy = await this.plantsTasks.findAll({
-				attributes: [
-					[Sequelize.col('plants_tasks.updated_by'), 'value'],
-					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('usersTable.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('usersTable.last_name'), "")), "label"],
-				],
-				include: [{
-					model: this.users,
-					as: "usersTable",
-					attributes: [],
-					required: true
-				}],
-				group: ['plants_tasks.updated_by']
-			});
-
-			lastUpdatedBy = JSON.parse(JSON.stringify(lastUpdatedBy));
-
-			if (lastUpdatedBy !== null) {
-				filterOptionsMap.lastUpdatedBy = { options: lastUpdatedBy }
+			if (userData !== null) {
+				filterOptionsMap.assignedTo = { options: userData }
+				filterOptionsMap.lastUpdatedBy = { options: userData }
 			}
 
 			let sourceDatabase = await this.source.findAll({
@@ -2787,32 +2776,17 @@ class Plants {
 
 			}
 
-
-			let latestTask = await this.plantsTasks.findAll({
-				attributes: [
-					[Sequelize.fn('max', Sequelize.col('id')), "id"]
-				],
-				group: ['plant_id']
-			});
-			latestTask = JSON.parse(JSON.stringify(latestTask));
-
-			let latestTaskIds = [];
-
-			if (latestTask.length) {
-				latestTaskIds = latestTask.map(element => {
-					return element.id;
-				});
-			}
-
 			let taskInclude: { [k: string]: any } = {
 				model: this.plantsTasks,
 				as: 'plants_task',
 				attributes: [],
-				required: false
+				required: false,
+				where : {
+					["$plants_task.id$"]: {
+						[Op.in]: Sequelize.literal('( SELECT max(id) AS id FROM plants_tasks AS plants_tasks GROUP BY plant_id)')
+					}
+				}
 			}
-
-			latestTaskIds.length ? taskInclude.where = { id: latestTaskIds } : null;
-
 
 			condition = {
 				attributes: [
@@ -2826,6 +2800,7 @@ class Plants {
 					['updated_by', 'updatedBy'],
 					[Sequelize.col('sources.name'), 'sourceName'],
 					[Sequelize.col('researchStages.name'), 'statusName'],
+					[Sequelize.col('plants_task.id'), 'taskId'],
 					[Sequelize.col('plants_task.assigned_to'), 'assignedTo'],
 					[Sequelize.col('plants_task.comment'), 'comment'],
 					[Sequelize.col('plants_task.due_date'), 'dueDate'],
@@ -2955,7 +2930,6 @@ class Plants {
 			if (Object.keys(plantWhereCondition).length || conditionCheck) {
 				condition.where = plantWhereCondition;
 			}
-
 
 			// console.log("condition ==>",JSON.stringify(condition));
 
@@ -6264,7 +6238,7 @@ class Plants {
 
 	public async createLog(error, functionName, data): Promise<any> {
 		logger.loggerError({
-			error: error.stack ? error.stack : error.message,
+			error: error,
 			generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
 			function: functionName,
 			file: "plantModel",
