@@ -7,6 +7,15 @@ ALTER TABLE `charaka_202207271321`.`user_product_replacements_groups`
 CHANGE COLUMN `group_id` `group_id` BIGINT NOT NULL AUTO_INCREMENT ,
 CHANGE COLUMN `product_id` `product_id` BIGINT NOT NULL ;
 
+
+ALTER TABLE `charaka_202207271321`.`user_product_replacements_groups` 
+ADD COLUMN `created_by` bigint NULL DEFAULT AFTER `created_at`,
+ADD COLUMN `updated_by` bigint NULL DEFAULT AFTER `updated_at`;
+
+ALTER TABLE `charaka_202207271321`.`user_product_formulations` 
+ADD COLUMN `created_by` bigint NULL DEFAULT AFTER `created_at`,
+ADD COLUMN `updated_by` bigint NULL DEFAULT AFTER `updated_at`;
+
 --------------------------------------------------------------------------------------------------------
 
 CREATE TABLE `charaka`.`user_product_formulations` (
