@@ -5248,7 +5248,7 @@ class PlantsController {
        /**
      * @swagger
      * /plants/get-duplicate-plant-name/{plantId}:
-     *   post:
+     *   get:
      *     tags:
      *       - PlantsController
      *     summary: Get duplicate plants
@@ -5258,15 +5258,6 @@ class PlantsController {
      *         schema:
      *           type: integer
      *         required: true
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: true
-     *         schema:
-     *           type: object
-     *           properties:
-     *           scientificName:
-     *               type: string
      *       - name: token
      *         in: header
      *         type: string
@@ -5289,7 +5280,7 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        plantsModel.getDuplicatePlants(parseInt(request.params.plantId), request, function (error: boolean, code: string, data: any) {
+                        plantsModel.getDuplicatePlants(parseInt(request.params.plantId), function (error: boolean, code: string, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, code, data);
@@ -5327,10 +5318,10 @@ class PlantsController {
      *         schema:
      *           type: object
      *           properties:
-     *            plantIds:
+     *            otherPlants:
      *               type: array
      *               items:
-     *                 type: number
+     *                 type: object
      *       - name: token
      *         in: header
      *         type: string
@@ -5354,8 +5345,8 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let plantIds: number[] = request.body.plantIds;
-                        plantsModel.markPlantAsOriginal(parseInt(request.params.plantId), plantIds, function (error: boolean, code: string, data: any) {
+                        let otherPlants = request.body.otherPlants;
+                        plantsModel.markPlantAsOriginal(parseInt(request.params.plantId), otherPlants, function (error: boolean, code: string, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponse(response, code);
