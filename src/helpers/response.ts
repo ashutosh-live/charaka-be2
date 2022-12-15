@@ -1051,7 +1051,10 @@ const responseCode = {
         code: 'PRODUCT0085',
         msg: 'Formulation deleted successfully.'
     },
-
+    'PRODUCT0086': {
+        code: 'PRODUCT0086',
+        msg: 'Market duplicate successfully.'
+    },
 
 
 

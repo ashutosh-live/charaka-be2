@@ -6251,11 +6251,7 @@ class Plants {
 				is_original: isOriginal
 			},
 				{
-					where: {
-						id: plantId
-					},						
-					logging:true
-
+					where: { id: plantId },
 				}).catch(err => console.log(err));
 
 			//If any plant will mark as original then we have to make other plants as duplicate having same scientificName
@@ -6273,9 +6269,11 @@ class Plants {
 						},
 
 					}).catch(err => console.log(err));
-				}
 
-			return callback(false, 'PLANT0061', null)
+				return callback(false, 'PLANT0061', null)
+			}
+			return callback(false, 'PRODUCT0086', null)
+				
 		} catch (error) {
 			createLog(error, 'markPlantAsOriginal', { "plantId": plantId, "isOriginal": isOriginal, "scientificName": scientificName }, "plantModel");
 
