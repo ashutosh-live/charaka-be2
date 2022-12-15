@@ -1935,6 +1935,7 @@ class Plants {
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
 					['updated_at', 'updatedAt'],
+					['is_original', 'isOriginal']
 
 				],
 				include: [{
@@ -1978,6 +1979,13 @@ class Plants {
 
 			plantData = JSON.parse(JSON.stringify(plantData));
 			plantImgData = JSON.parse(JSON.stringify(plantImgData));
+
+			await this.getDuplicatePlants(plantId, function (error, code, data) {
+				console.log(error, data);
+				if (!error) {
+					plantData.otherPlants = data;
+				}
+			});
 
 			plantData.plantsImages = plantImgData;
 
@@ -6247,8 +6255,16 @@ class Plants {
 	}
 
 
-	public async markPlantAsOriginal(plantId: number, plantIds, callback: Function): Promise<any> {
+	public async markPlantAsOriginal(plantId: number, otherPlants, callback: Function): Promise<any> {
 		try {
+
+			let plantIds = [];
+
+			if (otherPlants.length) {
+				otherPlants.forEach(item => {
+					plantIds.push(item.id);
+				});
+			}
 
 			let plant = await this.plants.findOne({
 				attributes:["id"],
@@ -6262,7 +6278,7 @@ class Plants {
 			if (!plant) return callback(true, '' ,null);
 
 			await this.plants.update({
-				isOriginal: 1
+				is_original: 1
 			},
 				{
 					where: {
@@ -6271,7 +6287,7 @@ class Plants {
 				}).catch(err => console.log(err));
 
 			await this.plants.update({
-				isOriginal: 0
+				is_original: 0
 			},
 				{
 					where: {
@@ -6281,31 +6297,39 @@ class Plants {
 
 			return callback(false, 'PLANT0061', null)
 		} catch (error) {
-			this.createLog(error, 'markPlantAsOriginal', { "plantId": plantId, "plantIds": plantIds });
+			this.createLog(error, 'markPlantAsOriginal', { "plantId": plantId, "otherPlants": otherPlants });
 
 			return callback(true, error)
 		}
 	}
 
-	public async getDuplicatePlants(plantId: number, request: Request, callback: Function): Promise<any> {
+	public async getDuplicatePlants(plantId: number, callback: Function): Promise<any> {
 		try {
 
-			let getDuplicatePlants = await this.plants.findAll({
+			let plantDetails = await this.plants.findOne({
 				attributes: ["id", "scientific_name"],
 				where: {
-					scientific_name: request.body.scientificName,
+					id: plantId
+				}
+			}).catch(err => console.log(err))
+
+			console.log(plantDetails.scientific_name, 'plantDetails.scientificName');
+			let duplicatePlants = await this.plants.findAll({
+				attributes: ["id", "name", "scientific_name", "is_original"],
+				where: {
+					scientific_name: plantDetails.scientific_name,
 					id: {
 						[Op.ne]: plantId
 					}
 				}
 			}).catch(err => console.log(err))
 
-			getDuplicatePlants = JSON.parse(JSON.stringify(getDuplicatePlants));
+			duplicatePlants = JSON.parse(JSON.stringify(duplicatePlants));
 
-			return callback(false, 'PLANT0060', getDuplicatePlants);
+			return callback(false, 'PLANT0060', duplicatePlants);
 
 		} catch (error) {
-			this.createLog(error, 'getDuplicatePlants', { "plantId": plantId, "body": request.body });
+			this.createLog(error, 'getDuplicatePlants', { "plantId": plantId });
 
 			return callback(true, error)
 		}
