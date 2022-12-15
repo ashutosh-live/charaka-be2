@@ -5830,7 +5830,7 @@ class Plants {
 			});
 
 			labSampleData = JSON.parse(JSON.stringify(labSampleData));
-			console.log("labSampleData", labSampleData);
+			//console.log("labSampleData", labSampleData);
 			let dataSet: { [k: string]: any } = {};
 			dataSet.page = page;
 			dataSet.totalResultCount = await this.labSamples.count({
@@ -6244,41 +6244,20 @@ class Plants {
 		}
 	}
 
-	public async createLog(error, functionName, data): Promise<any> {
-		logger.loggerError({
-			error: error,
-			generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
-			function: functionName,
-			file: "plantModel",
-			payload: data
-	}, () => { });
-	}
-
-
-	public async markPlantAsOriginal(plantId: number, otherPlants, callback: Function): Promise<any> {
+	public async markPlantAsOriginal(plantId: number, isOriginal: number, scientificName: string, callback: Function): Promise<any> {
 		try {
 
-			let plantIds = [];
-
-			if (otherPlants.length) {
-				otherPlants.forEach(item => {
-					plantIds.push(item.id);
-				});
-			}
-
-			let plant = await this.plants.findOne({
+			let plantCount = await this.plants.count({
 				attributes:["id"],
 				where: {
 					id: plantId
 				}
 			}).catch(err => console.log(err))
 
-			plant= JSON.parse(JSON.stringify(plant));
-
-			if (!plant) return callback(true, '' ,null);
+			if (plantCount == 0) return callback(true, '' ,null);
 
 			await this.plants.update({
-				is_original: 1
+				is_original: isOriginal
 			},
 				{
 					where: {
@@ -6286,18 +6265,25 @@ class Plants {
 					}
 				}).catch(err => console.log(err));
 
-			await this.plants.update({
-				is_original: 0
-			},
-				{
-					where: {
-						id: plantIds
-					}
-				}).catch(err => console.log(err));
-
+			//If any plant will mark as original then we have to make other plants as duplicate having same scientificName
+			if (isOriginal == 1) {
+				await this.plants.update({
+					is_original: 0
+				},
+					{
+						where: {
+							scientificName: scientificName
+							id : [Op.ne]
+						}
+					}).catch(err => console.log(err));
+			}	
+			
 			return callback(false, 'PLANT0061', null)
 		} catch (error) {
-			this.createLog(error, 'markPlantAsOriginal', { "plantId": plantId, "otherPlants": otherPlants });
+			this.createLog(error, 'markPlantAsOriginal', 
+				{ "plantId": plantId, 
+				"isOriginal": isOriginal, 
+				"scientificName": scientificName });
 
 			return callback(true, error)
 		}
@@ -6314,6 +6300,7 @@ class Plants {
 			}).catch(err => console.log(err))
 
 			console.log(plantDetails.scientific_name, 'plantDetails.scientificName');
+
 			let duplicatePlants = await this.plants.findAll({
 				attributes: ["id", "name", "scientific_name", "is_original"],
 				where: {

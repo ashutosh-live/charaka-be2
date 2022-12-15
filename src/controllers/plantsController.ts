@@ -5345,8 +5345,9 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        let otherPlants = request.body.otherPlants;
-                        plantsModel.markPlantAsOriginal(parseInt(request.params.plantId), otherPlants, function (error: boolean, code: string, data: any) {
+                        let isOriginal = request.body.isOriginal;
+                        let scientificName = request.body.scientificName;
+                        plantsModel.markPlantAsOriginal(parseInt(request.params.plantId), isOriginal, scientificName, function (error: boolean, code: string, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponse(response, code);
