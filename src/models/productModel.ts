@@ -5373,39 +5373,6 @@ class productModel {
             attributes: ["id", "additive_id"],
             include: [
               {
-                model: this.productAdditives,
-                as: "productAdditive",
-                attributes: [
-                  "id",
-                  "user_product_id",
-                  "additive_name",
-                  "additive_id",
-                  "status",
-                ],
-                required: true,
-                include: [
-                  {
-                    model: this.additives,
-                    attributes: ["id", "name"],
-                    required: true,
-                  },
-                ],
-              },
-              {
-                model: this.productAdditiveReplacements,
-                as: "productAdditiveReplacements",
-                where: {
-                  [Op.and]: [{ user_product_id: productId, status: 1 }],
-                },
-                required: false,
-                attributes: [
-                  "id",
-                  "user_product_id",
-                  "additives_plant_replacement_id",
-                  "status",
-                ],
-              },
-              {
                 model: this.plantsFunctionalities,
                 as: "plantFunctionality",
                 attributes: [
@@ -5414,13 +5381,6 @@ class productModel {
                   "plant_part_id",
                   "functionality_id",
                   "plant_sub_part",
-                  "source",
-                  "source_link",
-                  "edible_parts",
-                  ["comment", "additionalInfo"],
-                  ["bio_active_compounds", "bioActiveCompounds"],
-                  ["explanation", "functionalityJustification"],
-                  "status",
                 ],
                 required: false,
                 include: [
@@ -5430,146 +5390,6 @@ class productModel {
                     attributes: [
                       ["id", "functionality_id"],
                       ["name", "functionality_name"],
-                      ["description", "functionality_desc"],
-                      ["status", "functionality_status"],
-                    ],
-                    required: false,
-                  },
-                ],
-              },
-              {
-                model: this.plantsExtraction,
-                as: "plantExtractions",
-                attributes: [
-                  "id",
-                  "plant_id",
-                  "plant_part_id",
-                  "form_id",
-                  "preparation",
-                  "status",
-                ],
-                where: {
-                  status: 1,
-                },
-                required: true,
-                include: [
-                  {
-                    model: this.plants,
-                    as: "plant",
-                    attributes: [
-                      ["id", "plant_id"],
-                      ["name", "plant_name"],
-                      ["geo_area", "geo_area"],
-                    ],
-                    required: true,
-                    include: [
-                      {
-                        model: this.plantsImages,
-                        as: "plantImages",
-                        attributes: [
-                          "id",
-                          "plant_id",
-                          "file_name",
-                          "file_path",
-                          "default",
-                          "status",
-                          "created_at",
-                          "updated_at",
-                        ],
-                        where: {
-                          status: 1,
-                        },
-                        required: false,
-                      },
-                    ],
-                  },
-                  {
-                    model: this.plantsParts,
-                    as: "plantParts",
-                    attributes: [["name", "plants_part_name"]],
-                    where: {
-                      status: 1,
-                    },
-                    required: false,
-                  },
-                  {
-                    model: this.forms,
-                    as: "plantForms",
-                    attributes: ["id", "name", "status"],
-                    where: {
-                      status: 1,
-                    },
-                    required: false,
-                  },
-                  {
-                    model: this.plantsNutrional,
-                    as: "plantNutrionalProperties",
-                    attributes: [
-                      "calories",
-                      "proteins",
-                      "net_carbohydrates",
-                      "free_sugars",
-                      "sodium",
-                      "total_fats",
-                      "saturated_fats",
-                      "mono_insaturated_fats",
-                      "poly_insaturated_fats",
-                      "trans_fats",
-                      "cholesterol",
-                      "total_fiber",
-                      "soluble_fiber",
-                      "insoluble_fiber",
-                      "vitamins",
-                      "minerals",
-                    ],
-                    required: false,
-                  },
-                  {
-                    model: this.plantsPhysico,
-                    as: "plantPhysicochemicalProperties",
-                    attributes: [
-                      "melting_freezing_point",
-                      "boiling_point",
-                      "pka",
-                      "ph_maximum_concentration",
-                      "ec",
-                      "moisture",
-                      "coefficent_of_expansion",
-                      "porosity",
-                      "density",
-                      "flammability",
-                      "thermal_stability",
-                      "viscosity",
-                      "gelification_emulsification",
-                      "crystallization",
-                      "adhesive_strength",
-                      "cohesive_strength",
-                      "leavening_power",
-                      "mic_mlc_microbial",
-                      "oxidation",
-                      "compressive_strength",
-                      "tensile_strength",
-                      "shear_resistance",
-                      "impact",
-                      "others",
-                    ],
-                    required: false,
-                  },
-                  {
-                    model: this.plantsOrganoleptic,
-                    as: "plantOrganolepticSensoryProperties",
-                    attributes: [
-                      "form_shape_size",
-                      "taste_purge_trap",
-                      "juiciness",
-                      "greasiness",
-                      "texture",
-                      "hardness",
-                      "plasticity",
-                      "elasticity",
-                      "smell",
-                      "sound",
-                      "color_appearance",
                     ],
                     required: false,
                   },
@@ -5579,7 +5399,6 @@ class productModel {
             distinct: true,
             order: [
               ["plant_extraction_id", "DESC"],
-              ["plantExtractions", "plant", "plantImages", "default", "DESC"],
             ],
           });
           const allAdditivesPlantsReplacementsId = FindAdditivesPlantsReplacements.rows.length > 0 ? FindAdditivesPlantsReplacements.rows.map(val => val.id) : [];
@@ -5587,41 +5406,9 @@ class productModel {
           const FindReplacementSuggestions =
           await this.additivesPlantReplacements.findAndCountAll({
             where: { id: { [Op.notIn]: allAdditivesPlantsReplacementsId } },
-            attributes: ["id", "additive_id"],
+            attributes: ["id", "plant_extraction_id", "additive_id"],
             include: [
-              {
-                model: this.productAdditives,
-                as: "productAdditive",
-                attributes: [
-                  "id",
-                  "user_product_id",
-                  "additive_name",
-                  "additive_id",
-                  "status",
-                ],
-                required: true,
-                include: [
-                  {
-                    model: this.additives,
-                    attributes: ["id", "name"],
-                    required: true,
-                  },
-                ],
-              },
-              {
-                model: this.productAdditiveReplacements,
-                as: "productAdditiveReplacements",
-                where: {
-                  [Op.and]: [{ user_product_id: productId, status: 1 }],
-                },
-                required: false,
-                attributes: [
-                  "id",
-                  "user_product_id",
-                  "additives_plant_replacement_id",
-                  "status",
-                ],
-              },
+
               {
                 model: this.plantsFunctionalities,
                 as: "plantFunctionality",
@@ -5650,8 +5437,6 @@ class productModel {
                     attributes: [
                       ["id", "functionality_id"],
                       ["name", "functionality_name"],
-                      ["description", "functionality_desc"],
-                      ["status", "functionality_status"],
                     ],
                     required: false,
                   },
@@ -5692,9 +5477,6 @@ class productModel {
                           "file_name",
                           "file_path",
                           "default",
-                          "status",
-                          "created_at",
-                          "updated_at",
                         ],
                         where: {
                           status: 1,
@@ -5808,7 +5590,6 @@ class productModel {
             distinct: true,
             order: [
               ["plant_extraction_id", "DESC"],
-              ["plantExtractions", "plant", "plantImages", "default", "DESC"],
             ],
           });
         return callback(false, FindReplacementSuggestions, "PRODUCT0032");
