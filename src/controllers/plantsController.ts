@@ -15,7 +15,8 @@ import s3 from "../helpers/S3";
 import bulkUpload from "../helpers/bulkUpload";
 import * as mailer from "../helpers/mailer";
 import responseCode from "../helpers/response";
-import * as logger from "../lib/logger";
+import {createLog} from "../models/loggerModel";
+
 
 import { addLabSample, addLabSampleValidation, updateLabSampleValidation } from 'src/interface/plant';
 class PlantsController {
@@ -116,7 +117,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'addPlants');
+                    createLog(error, 'addPlants', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -215,7 +216,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updatePlant');
+                    createLog(error, 'updatePlant', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -273,7 +274,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updatePlantStatus');
+                    createLog(error, 'updatePlantStatus', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -326,7 +327,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'plantDetail');
+                    createLog(err, 'plantDetail', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -374,7 +375,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getSourceList');
+                    createLog(err, 'getSourceList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -421,7 +422,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getFormList');
+                    createLog(err, 'getFormList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -468,7 +469,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getStatusList');
+                    createLog(err, 'getStatusList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -515,7 +516,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getLastUpdatedBy');
+                    createLog(err, 'getLastUpdatedBy', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -562,7 +563,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getAssignedFromList');
+                    createLog(err, 'getAssignedFromList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -609,7 +610,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getAssignedToList');
+                    createLog(err, 'getAssignedToList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -656,7 +657,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getFiltersList');
+                    createLog(err, 'getFiltersList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -720,7 +721,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getActivityLog');
+                    createLog(err, 'getActivityLog', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -768,7 +769,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'plantList');
+                    createLog(err, 'plantList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -840,7 +841,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'updatePlantTask');
+                    createLog(err, 'updatePlantTask', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -887,7 +888,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantCount');
+                    createLog(err, 'getPlantCount', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -979,7 +980,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantTaskList');
+                    createLog(err, 'getPlantTaskList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1034,7 +1035,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantTaskDetail');
+                    createLog(err, 'getPlantTaskDetail', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1089,7 +1090,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deletePlantTaskByid');
+                    createLog(err, 'deletePlantTaskByid', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1144,7 +1145,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deletePlantTask');
+                    createLog(err, 'deletePlantTask', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1214,7 +1215,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'addPlantRegions');
+                    createLog(err, 'addPlantRegions', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1269,7 +1270,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantRegionsList');
+                    createLog(err, 'getPlantRegionsList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1324,7 +1325,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantRegionsDetail');
+                    createLog(err, 'getPlantRegionsDetail', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1419,7 +1420,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'addFunctionalities');
+                    createLog(err, 'addFunctionalities', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1517,7 +1518,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'updatePlantFunctionalities');
+                    createLog(err, 'updatePlantFunctionalities', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1584,7 +1585,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantFunctionalities');
+                    createLog(err, 'getPlantFunctionalities', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1655,7 +1656,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantFunctionalitiesByFunctionalityId');
+                    createLog(err, 'getPlantFunctionalitiesByFunctionalityId', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1715,7 +1716,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantFunctionalitiesByPlantPartId');
+                    createLog(err, 'getPlantFunctionalitiesByPlantPartId', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1770,7 +1771,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantFunctionalitiesDetail');
+                    createLog(err, 'getPlantFunctionalitiesDetail', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1825,7 +1826,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deleteFunctionalitiesByid');
+                    createLog(err, 'deleteFunctionalitiesByid', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1884,7 +1885,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deleteFunctionalitiesByPlantPartId');
+                    createLog(err, 'deleteFunctionalitiesByPlantPartId', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1940,7 +1941,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deleteFunctionalities');
+                    createLog(err, 'deleteFunctionalities', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -1995,7 +1996,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'seachPlants');
+                    createLog(err, 'seachPlants', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2055,7 +2056,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'seachPlantsReplacement');
+                    createLog(err, 'seachPlantsReplacement', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2112,7 +2113,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'searchPlantsReplacementSuggestions');
+                    createLog(err, 'searchPlantsReplacementSuggestions', null, "plantsController");
                     console.log(err)
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -2251,7 +2252,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'saveFilesPlant');
+                    createLog(err, 'saveFilesPlant', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2323,7 +2324,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'setDefaultImage');
+                    createLog(error, 'setDefaultImage', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -2379,7 +2380,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deleteImagePlant');
+                    createLog(err, 'deleteImagePlant', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2440,7 +2441,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getImagePlantList');
+                    createLog(err, 'getImagePlantList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2495,7 +2496,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getImagePlantDetail');
+                    createLog(err, 'getImagePlantDetail', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -2646,7 +2647,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updatePhysicoChemicalPlant');
+                    createLog(error, 'updatePhysicoChemicalPlant', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -2777,7 +2778,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updateNutrionalInformationPlant');
+                    createLog(error, 'updateNutrionalInformationPlant', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -2890,7 +2891,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updateOrganolepticPlant');
+                    createLog(error, 'updateOrganolepticPlant', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -2976,7 +2977,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updateToxicologyPlant');
+                    createLog(error, 'updateToxicologyPlant', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -3084,7 +3085,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updateSustainabilityPlant');
+                    createLog(error, 'updateSustainabilityPlant', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -3177,7 +3178,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updateAyurvedaPlant');
+                    createLog(error, 'updateAyurvedaPlant', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -3258,7 +3259,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantProperties');
+                    createLog(err, 'getPlantProperties', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -3335,7 +3336,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updatePlantProperties');
+                    createLog(error, 'updatePlantProperties', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -3409,7 +3410,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updatePlantSusatainAyurveda');
+                    createLog(error, 'updatePlantSusatainAyurveda', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -3484,7 +3485,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'addPlantProductCat');
+                    createLog(error, 'addPlantProductCat', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -3540,7 +3541,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantProductCatList');
+                    createLog(err, 'getPlantProductCatList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -3595,7 +3596,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getProductCatDetail');
+                    createLog(err, 'getProductCatDetail', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -3650,7 +3651,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deleteProductCatByid');
+                    createLog(err, 'deleteProductCatByid', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -3705,7 +3706,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deleteProductCat');
+                    createLog(err, 'deleteProductCat', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -3779,7 +3780,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'addPlantFoodCat');
+                    createLog(error, 'addPlantFoodCat', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -3835,7 +3836,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantFoodCatList');
+                    createLog(err, 'getPlantFoodCatList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -3890,7 +3891,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getFoodCatDetail');
+                    createLog(err, 'getFoodCatDetail', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -3944,7 +3945,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deleteFoodCatByid');
+                    createLog(err, 'deleteFoodCatByid', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -3999,7 +4000,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'deleteFoodCat');
+                    createLog(err, 'deleteFoodCat', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -4048,7 +4049,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getFunctionalitiesList');
+                    createLog(err, 'getFunctionalitiesList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -4133,7 +4134,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'addPlantExtraction');
+                    createLog(error, 'addPlantExtraction', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -4197,7 +4198,7 @@ class PlantsController {
                         })
                     }
                 } catch (err) {
-                    this.createLog(err, 'plantListWithPagination');
+                    createLog(err, 'plantListWithPagination', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -4243,7 +4244,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantExtraction');
+                    createLog(err, 'getPlantExtraction', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -4308,7 +4309,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantExtractionByPlantId');
+                    createLog(err, 'getPlantExtractionByPlantId', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -4379,7 +4380,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantExtractionByPlantPartId');
+                    createLog(err, 'getPlantExtractionByPlantPartId', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -4460,7 +4461,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'updatePlantExtraction');
+                    createLog(error, 'updatePlantExtraction', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -4516,7 +4517,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantFormByPlantPartId');
+                    createLog(err, 'getPlantFormByPlantPartId', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -4565,7 +4566,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
-                    this.createLog(err, 'getPlantFormWithPlantPart');
+                    createLog(err, 'getPlantFormWithPlantPart', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -4687,7 +4688,7 @@ class PlantsController {
 
                     }
                 } catch (error) {
-                    this.createLog(error, 'reworkStatus');
+                    createLog(error, 'reworkStatus', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -4824,7 +4825,7 @@ class PlantsController {
                         })
                     }
                 } catch (error) {
-                    this.createLog(error, 'csvBulkuploadPlants');
+                    createLog(error, 'csvBulkuploadPlants', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -4945,7 +4946,7 @@ class PlantsController {
                         }
                     }
                 } catch (error) {
-                    this.createLog(error, 'jsonBulkuploadPlants');
+                    createLog(error, 'jsonBulkuploadPlants', null, "plantsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -4953,14 +4954,6 @@ class PlantsController {
         ]
     }
 
-    public createLog(error, functionName) {
-        logger.loggerError({
-          error: error,
-          generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
-          function: functionName,
-          file: "plantsController",
-        }, () => { });
-      }
 
     /**
  * @swagger
@@ -5292,6 +5285,7 @@ class PlantsController {
                     }
 
                 } catch (err) {
+                    createLog(err, 'getDuplicatePlants', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -5354,12 +5348,13 @@ class PlantsController {
                                 return apiResponse.successResponse(response, code);
                             }
 
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                            return apiResponse.unauthorizedResponse(response, code);
                         })
 
                     }
 
                 } catch (err) {
+                    createLog(err, 'markPlantAsOriginal', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

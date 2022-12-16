@@ -6245,7 +6245,7 @@ class Plants {
 				}
 			}).catch(err => console.log(err))
 
-			if (plantCount == 0) return callback(true, 'PLANT0007', null);
+			if (!plantCount || plantCount == 0) return callback(true, 'PLANT0007', null);
 
 			await this.plants.update({
 				is_original: isOriginal
