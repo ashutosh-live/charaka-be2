@@ -2601,20 +2601,32 @@ class productModel {
         }
     
         });
-        
+        const whereSynonymsCondition = {
+          [Op.or]: [
+            {
+              [Op.and]: [
+                {'$additives.product_category_id$': findProduct.product_category_id,},
+                {'$additives.food_category_id$': findProduct.food_category_id},
+                {name: { [Op.in]: ingredients,}, },
+              ]
+            },
+            {
+              [Op.and]: [
+                {'$additives.is_ultraprocessed$': 1,},
+                {'$additives.is_animal_based$': 1},
+                {name: { [Op.in]: ingredients,}, },
+              ]
+            },
+          ],                      
+        };        
         const SearchedSynonyms = await this.additivesSynonyms.findAll({
           include: [{
             model: this.additives,
             as: 'additives',
             attributes: [],
-            where: whereCondition,
             required: true
           }],
-          where: {
-            name: {
-              [Op.in]: ingredients,
-            },
-          },
+          where: whereSynonymsCondition,
           attributes: ["id", "name", "additive_id"],
         });      
         let CheckNotSearchedAdditives: string[] = ingredients.filter(
