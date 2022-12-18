@@ -2207,14 +2207,7 @@ class productModel {
         ],
         order: [
           ["additives_plant_replacement_id", "DESC"],
-          [
-            "additives_plant_replacement",
-            "plantExtractions",
-            "plant",
-            "plantImages",
-            "default",
-            "DESC",
-          ],
+        
         ],
       });
 
