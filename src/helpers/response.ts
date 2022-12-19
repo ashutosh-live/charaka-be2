@@ -494,7 +494,7 @@ const responseCode = {
     },
     'PLANT0061': {
         code: 'PLANT0061',
-        msg: 'Market original successfully'
+        msg: 'Plant marked as original successfully'
     },
 
 
@@ -1053,7 +1053,7 @@ const responseCode = {
     },
     'PRODUCT0086': {
         code: 'PRODUCT0086',
-        msg: 'Market duplicate successfully.'
+        msg: 'Plant marked as duplicate successfully.'
     },
 
 
