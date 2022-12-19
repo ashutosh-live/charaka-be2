@@ -496,6 +496,11 @@ const responseCode = {
         code: 'PLANT0061',
         msg: 'Market original successfully'
     },
+    'PLANT0062': {
+        code: 'PRODUCT0062',
+        msg: 'Marked duplicate successfully.'
+    },
+
 
 
     'LABSAMPLE0001': {
@@ -1050,10 +1055,6 @@ const responseCode = {
     'PRODUCT0085': {
         code: 'PRODUCT0085',
         msg: 'Formulation deleted successfully.'
-    },
-    'PRODUCT0086': {
-        code: 'PRODUCT0086',
-        msg: 'Market duplicate successfully.'
     },
 
 

@@ -6272,7 +6272,7 @@ class Plants {
 
 				return callback(false, 'PLANT0061', null)
 			}
-			return callback(false, 'PRODUCT0086', null)
+			return callback(false, 'PRODUCT0062', null)
 				
 		} catch (error) {
 			createLog(error, 'markPlantAsOriginal', { "plantId": plantId, "isOriginal": isOriginal, "scientificName": scientificName }, "plantModel");
