@@ -10,7 +10,7 @@ const getToken = (request: Request, response: Response, next: NextFunction) => {
 
 const authenticateJWT = (request: Request, response: Response, next: NextFunction) => {
     let authHeader: string | any = request.cookies.token || request.headers.token || null;
-    console.log("Get cookie on server ==>>>",request.cookies.token); // remove this line after resolving cookie issue
+    //console.log("Get cookie on server ==>>>",request.cookies.token); // remove this line after resolving cookie issue
 
     if (authHeader) {
 
