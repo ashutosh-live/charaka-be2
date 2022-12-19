@@ -3241,20 +3241,7 @@ class productModel {
                   },
                 ],
               },
-              {
-                model: this.productAdditiveReplacements,
-                as: "productAdditiveReplacements",
-                where: {
-                  [Op.and]: [{ user_product_id: productId, status: 1 }],
-                },
-                required: false,
-                attributes: [
-                  "id",
-                  "user_product_id",
-                  "additives_plant_replacement_id",
-                  "status",
-                ],
-              },
+              
               {
                 model: this.plantsFunctionalities,
                 as: "plantFunctionality",
@@ -5343,6 +5330,7 @@ class productModel {
     callback: Function
   ): Promise<any> {
     try {
+      return null;
       let error = false;
       const findProduct = await this.product.findOne({
         where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
