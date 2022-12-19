@@ -646,6 +646,10 @@ class productModel {
         geo_area: {
           type: DataTypes.STRING,
         },
+        is_original: {
+          type: DataTypes.INTEGER,
+          allowNull: true
+        },
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
