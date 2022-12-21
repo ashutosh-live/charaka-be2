@@ -65,6 +65,8 @@ class Plants {
         this.router.get("/get-product-categories-detail/:plantProductCatId", this.plantsController.getProductCatDetail());
         this.router.delete("/product-categories/:plantProductCatId", this.plantsController.deleteProductCatByid());
         this.router.delete("/all-product-categories/:plantId", this.plantsController.deleteProductCat());
+        this.router.get("/get-duplicate-plant-name/:plantId", this.plantsController.getDuplicatePlants());
+        this.router.post("/mark-plant-original/:plantId", this.plantsController.markPlantAsOriginal());
 
 
 

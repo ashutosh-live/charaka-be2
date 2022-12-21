@@ -10,7 +10,8 @@ import {authenticateJWT} from "../middlewares/jwt";
 import * as randomstring from 'randomstring';
 import * as mailer from "../helpers/mailer";
 import s3 from "../helpers/S3";
-import * as logger from "../lib/logger";
+import {createLog} from "../models/loggerModel";
+
 
 class AuthController {
     private authValidation: AuthValidation;
@@ -90,7 +91,7 @@ class AuthController {
 
                     }
                 } catch (error) {
-                  this.createLog(error, 'register');
+                  createLog(error, 'register', null, "authController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -166,7 +167,7 @@ class AuthController {
 
                     }
                 } catch (error) {
-                  this.createLog(error, 'login');
+                  createLog(error, 'login', null, "authController");
                     return apiResponse.ErrorResponse(response, error);
                 }
             }];
@@ -255,7 +256,7 @@ class AuthController {
               );
             } 
           } catch (error) {
-            this.createLog(error, 'forgotPassword');
+            createLog(error, 'forgotPassword', null, "authController");
             return apiResponse.ErrorResponse(response, error);
           }
         }
@@ -492,7 +493,7 @@ class AuthController {
                     }
 
                 } catch (err) {
-                  this.createLog(err, 'changePassword');
+                  createLog(err, 'changePassword', null, "authController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }];
@@ -895,18 +896,6 @@ class AuthController {
               }
           }];
     }
-
-  public createLog(error, functionName) {
-    logger.loggerError({
-      error: error.stack ? error.stack : error.message,
-      generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
-      function: functionName,
-      file: "authController",
-    }, () => { });
-  }
-
-
-
 }
 
 export default AuthController

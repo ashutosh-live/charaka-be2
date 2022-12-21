@@ -8,7 +8,7 @@ import * as _ from 'lodash';
 import plantPartsModel from './plantPartsModel';
 import plantsModel from './plantsModel';
 import responseCode from "../helpers/response";
-import * as logger from "../lib/logger";
+import {createLog} from "./loggerModel"
 
 class Additives {
 
@@ -1147,7 +1147,7 @@ class Additives {
 			return callback(check)
 
 		} catch (error) {
-			this.createLog(error, 'updateAdditiveProperties', request.body);
+			createLog(error, 'updateAdditiveProperties', request.body, "additivesModel");
 			console.log(error);
 
 			return callback(true)
@@ -1213,7 +1213,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'addAdditivesynonyms', sysnonimsData);
+			createLog(error, 'addAdditivesynonyms', sysnonimsData, "additivesModel");
 
 			return callback(true,'GEN0007')
 		}
@@ -1285,7 +1285,7 @@ class Additives {
 
 
 		} catch (error) {
-			this.createLog(error, 'updateAdditiveSynonym', sysnonimsData);
+			createLog(error, 'updateAdditiveSynonym', sysnonimsData, "additivesModel");
 
 			return callback(true, "GEN0007")
 		}
@@ -1305,7 +1305,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'deleteAdditiveSynonym', {"additiveId": additiveId});
+			createLog(error, 'deleteAdditiveSynonym', {"additiveId": additiveId}, "additivesModel");
 
 			return callback(true)
 		}
@@ -1394,7 +1394,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updateAdditiveStatus', {"additiveId": additiveId});
+			createLog(error, 'updateAdditiveStatus', {"additiveId": additiveId}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -1745,7 +1745,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getAdditiveTaskList', request.body);
+			createLog(error, 'getAdditiveTaskList', request.body, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -1834,7 +1834,7 @@ class Additives {
 			return callback(false, dataSet)
 
 		}catch (error) {
-			this.createLog(error, 'getAdditivesynonyms', {"additiveId": additiveId});
+			createLog(error, 'getAdditivesynonyms', {"additiveId": additiveId}, "additivesModel");
 
 			console.log(error);
 
@@ -1877,7 +1877,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getStatusList', null);
+			createLog(error, 'getStatusList', null, "additivesModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -1904,7 +1904,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getLanguageList', null);
+			createLog(error, 'getLanguageList', null, "additivesModel");
 
 			return callback(true, null, "GEN0007")
 		}
@@ -1938,7 +1938,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getLastUpdatedBy', null);
+			createLog(error, 'getLastUpdatedBy', null, "additivesModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -2097,7 +2097,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getLastUpdatedBy', { "additiveId": additiveId });
+			createLog(error, 'getLastUpdatedBy', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2137,7 +2137,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getAssignedToList', null);
+			createLog(error, 'getAssignedToList', null, "additivesModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -2238,7 +2238,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getFiltersList', null);
+			createLog(error, 'getFiltersList', null, "additivesModel");
 
 			return callback(true, null, "GEN0007")
 		}
@@ -2409,7 +2409,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'additivesProperties', { "additiveId": additiveId });
+			createLog(error, 'additivesProperties', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, null, "GEN0004")
 		}
@@ -2556,7 +2556,7 @@ class Additives {
 
 
 		} catch (error) {
-			this.createLog(error, 'updateAdditiveTask', request.body);
+			createLog(error, 'updateAdditiveTask', request.body, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2578,7 +2578,7 @@ class Additives {
 			return callback(check, null)
 
 		} catch (error) {
-			this.createLog(error, 'additiveIdIsExist', { "additiveId": id });
+			createLog(error, 'additiveIdIsExist', { "additiveId": id }, "additivesModel");
 			return callback(true, error)
 		}
 	}
@@ -2599,7 +2599,7 @@ class Additives {
 			return callback(check, null)
 
 		} catch (error) {
-			this.createLog(error, 'languageIdIsExist', { "additiveId": id });
+			createLog(error, 'languageIdIsExist', { "additiveId": id }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2621,7 +2621,7 @@ class Additives {
 			return callback(check, null)
 
 		} catch (error) {
-			this.createLog(error, 'combinationIdIsExist', { "additiveIds": id });
+			createLog(error, 'combinationIdIsExist', { "additiveIds": id }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2643,7 +2643,7 @@ class Additives {
 			return callback(check, null)
 
 		} catch (error) {
-			this.createLog(error, 'uniqueReplacementIsExist', { "additiveId": additiveId });
+			createLog(error, 'uniqueReplacementIsExist', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2679,7 +2679,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getAdditiveCount', null);
+			createLog(error, 'getAdditiveCount', null, "additivesModel");
 
 			return callback(true, null, "GEN0004")
 		}
@@ -2706,7 +2706,7 @@ class Additives {
 
 
 		} catch (error) {
-			this.createLog(error, 'addAdditivesRegions', regionsData);
+			createLog(error, 'addAdditivesRegions', regionsData, "additivesModel");
 
 			console.log(error);
 
@@ -2726,7 +2726,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getAdditivesRegionsList', {"additiveId":additiveId});
+			createLog(error, 'getAdditivesRegionsList', {"additiveId":additiveId}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2744,7 +2744,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getAdditiveRegionsDetail', { "additiveRegionId": additiveRegionId });
+			createLog(error, 'getAdditiveRegionsDetail', { "additiveRegionId": additiveRegionId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2775,7 +2775,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'addFunctionalities', { "functionalitiesData": functionalitiesData });
+			createLog(error, 'addFunctionalities', { "functionalitiesData": functionalitiesData }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2815,7 +2815,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updateAdditiveFunctionalities', { "functionalitiesData": functionalitiesData });
+			createLog(error, 'updateAdditiveFunctionalities', { "functionalitiesData": functionalitiesData }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2833,7 +2833,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getAdditiveFunctionalities', { "additiveId": additiveId });
+			createLog(error, 'getAdditiveFunctionalities', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2851,7 +2851,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getAdditiveFunctionalitiesDetail', { "additiveFunctionalitiesId": additiveFunctionalitiesId });
+			createLog(error, 'getAdditiveFunctionalitiesDetail', { "additiveFunctionalitiesId": additiveFunctionalitiesId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2867,7 +2867,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteFunctionalitiesByid', { "additiveFunctionalitiesId": additiveFunctionalitiesId });
+			createLog(error, 'deleteFunctionalitiesByid', { "additiveFunctionalitiesId": additiveFunctionalitiesId }, "additivesModel");
 			return callback(true)
 		}
 	}
@@ -2882,7 +2882,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteFunctionalities', { "additiveId": additiveId });
+			createLog(error, 'deleteFunctionalities', { "additiveId": additiveId }, "additivesModel");
 			return callback(true)
 		}
 	}
@@ -2925,7 +2925,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'seachTasks', searchObject);
+			createLog(error, 'seachTasks', searchObject, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -2955,7 +2955,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updatePhysicoChemicalAdditives', additiveData);
+			createLog(error, 'updatePhysicoChemicalAdditives', additiveData, "additivesModel");
 
 			return callback(true)
 		}
@@ -2973,7 +2973,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPhysicoChemicalDetail', { "additiveId": additiveId });
+			createLog(error, 'getPhysicoChemicalDetail', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3004,7 +3004,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updateOrganolepticAdditives', { "additiveData": additiveData });
+			createLog(error, 'updateOrganolepticAdditives', { "additiveData": additiveData }, "additivesModel");
 
 			return callback(true)
 		}
@@ -3021,7 +3021,7 @@ class Additives {
 			return callback(false, additivePhysico)
 
 		} catch (error) {
-			this.createLog(error, 'getOrganolepticDetail', { "additiveId": additiveId});
+			createLog(error, 'getOrganolepticDetail', { "additiveId": additiveId}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3050,7 +3050,7 @@ class Additives {
 
 
 		} catch (error) {
-			this.createLog(error, 'addAdditiveProductCat', { "additiveSet": additiveSet});
+			createLog(error, 'addAdditiveProductCat', { "additiveSet": additiveSet}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3067,7 +3067,7 @@ class Additives {
 			return callback(false, additivesCat)
 
 		} catch (error) {
-			this.createLog(error, 'getAdditiveProductCatList', { "additiveId": additiveId});
+			createLog(error, 'getAdditiveProductCatList', { "additiveId": additiveId}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3084,7 +3084,7 @@ class Additives {
 			return callback(false, additivesCat)
 
 		} catch (error) {
-			this.createLog(error, 'getProductCatDetail', { "additiveProductCatId": additiveProductCatId});
+			createLog(error, 'getProductCatDetail', { "additiveProductCatId": additiveProductCatId}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3100,7 +3100,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteProductCatByid', { "additiveProductCatId": additiveProductCatId});
+			createLog(error, 'deleteProductCatByid', { "additiveProductCatId": additiveProductCatId}, "additivesModel");
 
 			return callback(true)
 		}
@@ -3116,7 +3116,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteProductCat', { "additiveId": additiveId});
+			createLog(error, 'deleteProductCat', { "additiveId": additiveId}, "additivesModel");
 
 			return callback(true)
 		}
@@ -3145,7 +3145,7 @@ class Additives {
 
 
 		} catch (error) {
-			this.createLog(error, 'addAdditiveFoodCat', { "additiveSet": additiveSet});
+			createLog(error, 'addAdditiveFoodCat', { "additiveSet": additiveSet}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3162,7 +3162,7 @@ class Additives {
 			return callback(false, additiveCat)
 
 		} catch (error) {
-			this.createLog(error, 'getAdditiveFoodCatList', { "additiveId": additiveId});
+			createLog(error, 'getAdditiveFoodCatList', { "additiveId": additiveId}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3179,7 +3179,7 @@ class Additives {
 			return callback(false, additivesCat)
 
 		} catch (error) {
-			this.createLog(error, 'getFoodCatDetail', { "additiveFoodCatId": additiveFoodCatId});
+			createLog(error, 'getFoodCatDetail', { "additiveFoodCatId": additiveFoodCatId}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3195,7 +3195,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteFoodCatByid', { "additiveFoodCatId": additiveFoodCatId});
+			createLog(error, 'deleteFoodCatByid', { "additiveFoodCatId": additiveFoodCatId}, "additivesModel");
 
 			return callback(true)
 		}
@@ -3211,7 +3211,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteFoodCat', { "additiveId": additiveId});
+			createLog(error, 'deleteFoodCat', { "additiveId": additiveId}, "additivesModel");
 
 			return callback(true)
 		}
@@ -3239,7 +3239,7 @@ class Additives {
 
 
 		} catch (error) {
-			this.createLog(error, 'addReplacement', { "additiveSet": additiveSet});
+			createLog(error, 'addReplacement', { "additiveSet": additiveSet}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3275,7 +3275,7 @@ class Additives {
 
 
 		} catch (error) {
-			this.createLog(error, 'updateReplacement', { "additiveSet": additiveSet});
+			createLog(error, 'updateReplacement', { "additiveSet": additiveSet}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3363,7 +3363,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getAdditiveReplacement', { "additiveId": additiveId});
+			createLog(error, 'getAdditiveReplacement', { "additiveId": additiveId}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3406,7 +3406,7 @@ class Additives {
 
 
 		} catch (error) {
-			this.createLog(error, 'addReplacementRegions', { "additiveSet": additiveSet});
+			createLog(error, 'addReplacementRegions', { "additiveSet": additiveSet}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3424,7 +3424,7 @@ class Additives {
 			return callback(false, additiveReplacementRegions)
 
 		} catch (error) {
-			this.createLog(error, 'getAdditiveReplacementRegions', { "id": id});
+			createLog(error, 'getAdditiveReplacementRegions', { "id": id}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3441,7 +3441,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteReplacementRegionsById', { "id": id});
+			createLog(error, 'deleteReplacementRegionsById', { "id": id}, "additivesModel");
 
 			return callback(true)
 		}
@@ -3508,7 +3508,7 @@ class Additives {
 			}
 			return callback(check, additivesData, "ADTIVE0004")
 		} catch (error) {
-			this.createLog(error, 'getAdditivesListWithPagination', { "keyword": keyword});
+			createLog(error, 'getAdditivesListWithPagination', { "keyword": keyword}, "additivesModel");
 
 			return callback(true, null, "GEN0004")
 		}
@@ -3591,7 +3591,7 @@ class Additives {
 			return callback(false, objData);
 		}catch(error){
 			console.log(error);
-			this.createLog(error, 'getAdditivesReportDailyDataFromLog', { "objData": objData});
+			createLog(error, 'getAdditivesReportDailyDataFromLog', { "objData": objData}, "additivesModel");
 			return callback(true, error);
 		}
 	}
@@ -3699,7 +3699,7 @@ class Additives {
 			return callback(error, "ADTIVE0048", {currentStatus: currentStatus.status});
 
 		} catch (error) {
-			this.createLog(error, 'reworkStatusAdditive', { "additiveId": additiveId});
+			createLog(error, 'reworkStatusAdditive', { "additiveId": additiveId}, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3814,7 +3814,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'saveAdditiveBulkuploadData', { "bulkDataList": bulkDataList});
+			createLog(error, 'saveAdditiveBulkuploadData', { "bulkDataList": bulkDataList}, "additivesModel");
 
 			return callback(true, null, "GEN0004", null)
 		}
@@ -3864,22 +3864,11 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'additiveFieldsLookup', null);
+			createLog(error, 'additiveFieldsLookup', null, "additivesModel");
 
 			return callback(true, null, "GEN0007")
 		}
 	}
-
-
-	public async createLog(error, functionName, data): Promise<any> {
-		logger.loggerError({
-		  error: error.stack ? error.stack : error.message,
-		  generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
-		  function: functionName,
-		  file: "additivesModel",
-		  payload: data,
-		}, () => { });
-	  }
 }
 
 export default new Additives();

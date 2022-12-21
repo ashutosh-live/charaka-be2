@@ -10,7 +10,7 @@ import { log } from 'util';
 import { any } from 'async';
 import plantsModel from './plantsModel';
 import responseCode from "../helpers/response";
-import * as logger from "../lib/logger";
+import {createLog} from "./loggerModel"
 
 import { PLANT_PROPERTY } from '../helpers/plantMapping'
 
@@ -84,6 +84,10 @@ class Plants {
 			status: {
 				type: DataTypes.INTEGER,
 				defaultValue: 0
+			},
+			is_original: {
+				type: DataTypes.INTEGER,
+				allowNull: true
 			},
 			created_at: {
 				type: DataTypes.DATE,
@@ -1753,8 +1757,7 @@ class Plants {
 			}
 
 		} catch (error) {
-			this.createLog(error, 'addPlants', plantSet);
-
+			createLog(error, 'addPlants', plantSet, 'plantModel');
 			return callback(true, error)
 		}
 	}
@@ -1810,7 +1813,7 @@ class Plants {
 			return callback(error, plantSet.plantId);
 
 		} catch (error) {
-			this.createLog(error, 'updatePlants', plantSet);
+			createLog(error, 'updatePlants', plantSet, "plantModel");
 
 			return callback(true, error)
 		}
@@ -1900,7 +1903,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updatePlantsStatus', {plantId:plantId});
+			createLog(error, 'updatePlantsStatus', {plantId:plantId},"plantModel");
 
 			return callback(true, error)
 		}
@@ -1931,6 +1934,7 @@ class Plants {
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
 					['updated_at', 'updatedAt'],
+					['is_original', 'isOriginal']
 
 				],
 				include: [{
@@ -1975,6 +1979,13 @@ class Plants {
 			plantData = JSON.parse(JSON.stringify(plantData));
 			plantImgData = JSON.parse(JSON.stringify(plantImgData));
 
+			await this.getDuplicatePlants(plantId, function (error, code, data) {
+				console.log(error, data);
+				if (!error) {
+					plantData.otherPlants = data;
+				}
+			});
+
 			plantData.plantsImages = plantImgData;
 
 			plantData.createdAt = plantData.createdAt ? moment(plantData.createdAt).format("x") : plantData.createdAt;
@@ -1984,7 +1995,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantDetail', {plantId:plantId});
+			createLog(error, 'getPlantDetail', { plantId: plantId }, "plantModel");
 
 			return callback(true, null, "GEN0004")
 		}
@@ -2010,7 +2021,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getSourceList', null);
+			createLog(error, 'getSourceList', null, "plantModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -2036,7 +2047,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getFormList', null);
+			createLog(error, 'getFormList', null, "plantModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -2063,7 +2074,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getStatusList', null);
+			createLog(error, 'getStatusList', null, "plantModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -2096,7 +2107,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getLastUpdatedBy', null);
+			createLog(error, 'getLastUpdatedBy', null, "plantModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -2129,7 +2140,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getAssignedFromList', null);
+			createLog(error, 'getAssignedFromList', null, "plantModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -2286,7 +2297,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getActivityLog', {plantId:plantId});
+			createLog(error, 'getActivityLog', {plantId:plantId}, "plantModel");
 
 			return callback(true, error)
 		}
@@ -2325,7 +2336,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getAssignedToList', null);
+			createLog(error, 'getAssignedToList', null, "plantModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -2396,7 +2407,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getFiltersList', null);
+			createLog(error, 'getFiltersList', null, "plantModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -2419,7 +2430,7 @@ class Plants {
 			return callback(check, plantsData, "PLANT0005")
 
 		} catch (error) {
-			this.createLog(error, 'getPlantList', null);
+			createLog(error, 'getPlantList', null, "plantModel");
 
 			return callback(true, null, "GEN0004")
 		}
@@ -2556,7 +2567,7 @@ class Plants {
 
 
 		} catch (error) {
-			this.createLog(error, 'updatePlantTask', request.body);
+			createLog(error, 'updatePlantTask', request.body, "plantModel");
 
 			return callback(true, error)
 		}
@@ -2581,7 +2592,7 @@ class Plants {
 			return callback(check, null)
 
 		} catch (error) {
-			this.createLog(error, 'plantIdIsExist', { plantId: id });
+			createLog(error, 'plantIdIsExist', { plantId: id }, "plantModel");
 
 			return callback(true, error)
 		}
@@ -2606,7 +2617,7 @@ class Plants {
 			return callback(check, null)
 
 		} catch (error) {
-			this.createLog(error, 'plantFunctionalityIdIsExist', {plantFunctionalityId:id});
+			createLog(error, 'plantFunctionalityIdIsExist', {plantFunctionalityId:id}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -2651,7 +2662,7 @@ class Plants {
 			return callback(check, null)
 
 		} catch (error) {
-			this.createLog(error, 'plantExtractionIsExist', {"plantExtractionId": id});
+			createLog(error, 'plantExtractionIsExist', {"plantExtractionId": id}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -2672,7 +2683,7 @@ class Plants {
 			return callback(check, null)
 
 		} catch (error) {
-			this.createLog(error, 'formIsExist', {"plantForm": id});
+			createLog(error, 'formIsExist', {"plantForm": id}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -2693,7 +2704,7 @@ class Plants {
 			return callback(check, null)
 
 		} catch (error) {
-			this.createLog(error, 'imageIsExist', {"plantImageId": id});
+			createLog(error, 'imageIsExist', {"plantImageId": id}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -2728,7 +2739,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantCount', null);
+			createLog(error, 'getPlantCount', null, "plantModel");
 			return callback(true, null, "GEN0004")
 		}
 	}
@@ -3034,7 +3045,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantTaskList', request.body);
+			createLog(error, 'getPlantTaskList', request.body, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3085,7 +3096,7 @@ class Plants {
 			return callback(false, plantsData)
 
 		} catch (error) {
-			this.createLog(error, 'getPlantTaskDetail', {plantId: plantId});
+			createLog(error, 'getPlantTaskDetail', {plantId: plantId}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3100,7 +3111,7 @@ class Plants {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deletePlantTaskByid', {plantTaskId: plantTaskId});
+			createLog(error, 'deletePlantTaskByid', {plantTaskId: plantTaskId}, "plantModel");
 			return callback(true)
 		}
 	}
@@ -3115,7 +3126,7 @@ class Plants {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deletePlantTask', {"plantId": plantId});
+			createLog(error, 'deletePlantTask', {"plantId": plantId}, "plantModel");
 			return callback(true)
 		}
 	}
@@ -3141,7 +3152,7 @@ class Plants {
 
 
 		} catch (error) {
-			this.createLog(error, 'addPlantRegions', regionsData);
+			createLog(error, 'addPlantRegions', regionsData, "plantModel");
 			return callback(true)
 		}
 	}
@@ -3164,7 +3175,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantRegionsList', {"plantId": plantId});
+			createLog(error, 'getPlantRegionsList', {"plantId": plantId}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3185,7 +3196,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantRegionsDetail', {"plantRegionId": plantRegionId});
+			createLog(error, 'getPlantRegionsDetail', {"plantRegionId": plantRegionId}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3218,7 +3229,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'addFunctionalities', {"functionalitiesData": functionalitiesData});
+			createLog(error, 'addFunctionalities', {"functionalitiesData": functionalitiesData}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3279,7 +3290,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updatePlantFunctionalities', {"functionalitiesData": functionalitiesData});
+			createLog(error, 'updatePlantFunctionalities', {"functionalitiesData": functionalitiesData}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3394,7 +3405,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantFunctionalities', {"plantId": plantId});
+			createLog(error, 'getPlantFunctionalities', {"plantId": plantId}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3433,7 +3444,7 @@ class Plants {
 			return returnData;
 
 		} catch (error) {
-			this.createLog(error, 'getReplacementfunctionalityData', {"plantFunctionalityId": plantFunctionalityId});
+			createLog(error, 'getReplacementfunctionalityData', {"plantFunctionalityId": plantFunctionalityId}, "plantModel");
 			return returnData;
 		}
 	}
@@ -3551,7 +3562,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantFunctionalitiesByFunctionalityId', {"plantId": plantId, "functionalitiesId": functionalitiesId});
+			createLog(error, 'getPlantFunctionalitiesByFunctionalityId', {"plantId": plantId, "functionalitiesId": functionalitiesId}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3574,7 +3585,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantFunctionalitiesByPlantPartId', {"plantId": plantId, "plantPartId": plantPartId });
+			createLog(error, 'getPlantFunctionalitiesByPlantPartId', {"plantId": plantId, "plantPartId": plantPartId }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3596,7 +3607,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantFunctionalitiesDetail', {"plantFunctionalitiesId": plantFunctionalitiesId});
+			createLog(error, 'getPlantFunctionalitiesDetail', {"plantFunctionalitiesId": plantFunctionalitiesId}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3611,7 +3622,7 @@ class Plants {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteFunctionalitiesByid', {"plantFunctionalitiesId": plantFunctionalitiesId});
+			createLog(error, 'deleteFunctionalitiesByid', {"plantFunctionalitiesId": plantFunctionalitiesId}, "plantModel");
 			return callback(true)
 		}
 	}
@@ -3626,7 +3637,7 @@ class Plants {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteFunctionalities', {"plantId": plantId});
+			createLog(error, 'deleteFunctionalities', {"plantId": plantId}, "plantModel");
 			return callback(true)
 		}
 	}
@@ -3641,7 +3652,7 @@ class Plants {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteFunctionalitiesByPlantPartId', { "plantId": plantId, "plantPartId": plantPartId });
+			createLog(error, 'deleteFunctionalitiesByPlantPartId', { "plantId": plantId, "plantPartId": plantPartId }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -3662,7 +3673,7 @@ class Plants {
 			return callback(check, null)
 
 		} catch (error) {
-			this.createLog(error, 'sourceIsExist', { source: id });
+			createLog(error, 'sourceIsExist', { source: id }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3706,7 +3717,7 @@ class Plants {
 			return callback(false, plantsData)
 
 		} catch (error) {
-			this.createLog(error, 'seachTasks', { "searchObject": searchObject });
+			createLog(error, 'seachTasks', { "searchObject": searchObject }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3777,7 +3788,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'seachPlantsReplacement', { "functionalitiesId": functionalitiesId, "searchObject": searchObject});
+			createLog(error, 'seachPlantsReplacement', { "functionalitiesId": functionalitiesId, "searchObject": searchObject}, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3835,7 +3846,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'searchPlantsReplacementSuggestions', { "additiveId": additiveId });
+			createLog(error, 'searchPlantsReplacementSuggestions', { "additiveId": additiveId }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3855,7 +3866,7 @@ class Plants {
 			return callback(error, imagesData)
 
 		} catch (error) {
-			this.createLog(error, 'saveFileData', { "files": files });
+			createLog(error, 'saveFileData', { "files": files }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -3884,7 +3895,7 @@ class Plants {
 			return callback(error)
 
 		} catch (error) {
-			this.createLog(error, 'setDefaultImage', { "data": data });
+			createLog(error, 'setDefaultImage', { "data": data }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -3901,7 +3912,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'deleteImagePlant', { "imageId": imageId });
+			createLog(error, 'deleteImagePlant', { "imageId": imageId }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -3939,7 +3950,7 @@ class Plants {
 			return callback(false, plantsImages)
 
 		} catch (error) {
-			this.createLog(error, 'getImagePlantList', { "plantId": plantId, "statusId": statusId });
+			createLog(error, 'getImagePlantList', { "plantId": plantId, "statusId": statusId }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3959,7 +3970,7 @@ class Plants {
 			return callback(false, plantsImages)
 
 		} catch (error) {
-			this.createLog(error, 'getImagePlantDetail', { "imageId": imageId });
+			createLog(error, 'getImagePlantDetail', { "imageId": imageId }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -3986,7 +3997,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updatePhysicoChemicalPlant', { "plantData": plantData });
+			createLog(error, 'updatePhysicoChemicalPlant', { "plantData": plantData }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -4013,7 +4024,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updateNutrionalInformationPlant', { "plantData": plantData });
+			createLog(error, 'updateNutrionalInformationPlant', { "plantData": plantData }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -4040,7 +4051,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updateOrganolepticPlant', { "plantData": plantData });
+			createLog(error, 'updateOrganolepticPlant', { "plantData": plantData }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -4067,7 +4078,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updateToxicologyPlant', { "plantData": plantData });
+			createLog(error, 'updateToxicologyPlant', { "plantData": plantData }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -4094,7 +4105,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updateSustainabilityPlant', { "plantData": plantData });
+			createLog(error, 'updateSustainabilityPlant', { "plantData": plantData }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -4121,7 +4132,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updateAyurvedaPlant', { "plantData": plantData });
+			createLog(error, 'updateAyurvedaPlant', { "plantData": plantData }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -4356,7 +4367,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantProperties', { "plantExtractionId": plantExtractionId, "plantId": plantId });
+			createLog(error, 'getPlantProperties', { "plantExtractionId": plantExtractionId, "plantId": plantId }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -4421,7 +4432,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updatePlantProperties', request.body);
+			createLog(error, 'updatePlantProperties', request.body, "plantModel");
 			return callback(true)
 		}
 	}
@@ -4473,7 +4484,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updatePlantSusatainAyurveda', request.body);
+			createLog(error, 'updatePlantSusatainAyurveda', request.body, "plantModel");
 			return callback(true)
 		}
 	}
@@ -4522,16 +4533,8 @@ class Plants {
 
 
 		} catch (error) {
-			this.createLog(error, 'addPlantProductCat', { "plantSet": plantSet });
+			createLog(error, 'addPlantProductCat', { "plantSet": plantSet }, "plantModel");
 
-			logger.loggerError({
-				message: responseCode["GEN0004"].msg,
-				error: error.message,
-				function: "addPlantProductCat",
-				file: "plantModel",
-				payload: { plantSet: plantSet },
-				generatedOn: Date.now()
-			}, () => { });
 			return callback(true, error)
 		}
 	}
@@ -4553,7 +4556,7 @@ class Plants {
 			return callback(false, plantsCat)
 
 		} catch (error) {
-			this.createLog(error, 'getPlantProductCatList', { "plantId": plantId });
+			createLog(error, 'getPlantProductCatList', { "plantId": plantId }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -4574,7 +4577,7 @@ class Plants {
 			return callback(false, plantsCat)
 
 		} catch (error) {
-			this.createLog(error, 'getProductCatDetail', { "plantProductCatId": plantProductCatId });
+			createLog(error, 'getProductCatDetail', { "plantProductCatId": plantProductCatId }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -4589,7 +4592,7 @@ class Plants {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteProductCatByid', { "plantProductCatId": plantProductCatId });
+			createLog(error, 'deleteProductCatByid', { "plantProductCatId": plantProductCatId }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -4604,7 +4607,7 @@ class Plants {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteProductCat', { "plantId": plantId });
+			createLog(error, 'deleteProductCat', { "plantId": plantId }, "plantModel");
 			return callback(true)
 		}
 	}
@@ -4631,7 +4634,7 @@ class Plants {
 
 
 		} catch (error) {
-			this.createLog(error, 'addPlantFoodCat', { "plantSet": plantSet });
+			createLog(error, 'addPlantFoodCat', { "plantSet": plantSet }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -4653,7 +4656,7 @@ class Plants {
 			return callback(false, plantsCat)
 
 		} catch (error) {
-			this.createLog(error, 'getPlantFoodCatList', { "plantId": plantId });
+			createLog(error, 'getPlantFoodCatList', { "plantId": plantId }, "plantModel");
 
 			return callback(true, error)
 		}
@@ -4674,7 +4677,7 @@ class Plants {
 			return callback(false, plantsCat)
 
 		} catch (error) {
-			this.createLog(error, 'getFoodCatDetail', { "plantFoodCatId": plantFoodCatId });
+			createLog(error, 'getFoodCatDetail', { "plantFoodCatId": plantFoodCatId }, "plantModel");
 
 			return callback(true, error)
 		}
@@ -4690,7 +4693,7 @@ class Plants {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteFoodCatByid', { "plantFoodCatId": plantFoodCatId });
+			createLog(error, 'deleteFoodCatByid', { "plantFoodCatId": plantFoodCatId }, "plantModel");
 
 			return callback(true)
 		}
@@ -4706,7 +4709,7 @@ class Plants {
 			return callback(false)
 
 		} catch (error) {
-			this.createLog(error, 'deleteFoodCat', { "plantId": plantId });
+			createLog(error, 'deleteFoodCat', { "plantId": plantId }, "plantModel");
 
 			return callback(true)
 		}
@@ -4738,7 +4741,7 @@ class Plants {
 
 
 		} catch (error) {
-			this.createLog(error, 'addPlantExtraction', { "plantSet": plantSet });
+			createLog(error, 'addPlantExtraction', { "plantSet": plantSet }, "plantModel");
 
 			return callback(true, error)
 		}
@@ -4819,7 +4822,7 @@ class Plants {
 			return callback(check, plantsData, "PLANT0005")
 
 		} catch (error) {
-			this.createLog(error, 'getPlantListWithPagination', { "keyword": keyword, "page": page, "size": size });
+			createLog(error, 'getPlantListWithPagination', { "keyword": keyword, "page": page, "size": size }, "plantModel");
 
 			return callback(true, null, "GEN0004");
 		}
@@ -4865,7 +4868,7 @@ class Plants {
 			return returnSet
 
 		} catch (error) {
-			this.createLog(error, 'getReplacementDataFromPlant', { "plantExtractionId": plantExtractionId });
+			createLog(error, 'getReplacementDataFromPlant', { "plantExtractionId": plantExtractionId },"plantModel");
 			return returnSet;
 		}
 	}
@@ -4915,7 +4918,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getReplacementDataFromPlant', null);
+			createLog(error, 'getReplacementDataFromPlant', null, "plantModel");
 			return callback(true, null, "PLANT0002")
 		}
 	}
@@ -5007,7 +5010,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantExtractionByPlantId', { "plantId": plantId });
+			createLog(error, 'getPlantExtractionByPlantId', { "plantId": plantId }, "plantModel");
 			return callback(true, null, "PLANT0002")
 		}
 	}
@@ -5100,7 +5103,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantExtractionByPlantPartId', { "plantId": plantId, "plantPartId": plantPartId });
+			createLog(error, 'getPlantExtractionByPlantPartId', { "plantId": plantId, "plantPartId": plantPartId }, "plantModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -5141,7 +5144,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantFormByPlantPartId', { "plantPartId": plantPartId });
+			createLog(error, 'getPlantFormByPlantPartId', { "plantPartId": plantPartId }, "plantModel");
 
 			return callback(true, null, "PLANT0002")
 		}
@@ -5265,7 +5268,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantFormWithPlantPart', null);
+			createLog(error, 'getPlantFormWithPlantPart', null, "plantModel");
 			return callback(true, null, "PLANT0002")
 		}
 	}
@@ -5309,7 +5312,7 @@ class Plants {
 
 
 		} catch (error) {
-			this.createLog(error, 'updatePlantExtraction', { "plantExtractionId": plantExtractionId, "plantSet": plantSet });
+			createLog(error, 'updatePlantExtraction', { "plantExtractionId": plantExtractionId, "plantSet": plantSet }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -5392,7 +5395,7 @@ class Plants {
 			return callback(false, objData);
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'getPlantReportDailyDataFromLog', objData);
+			createLog(error, 'getPlantReportDailyDataFromLog', objData, "plantModel");
 
 			return callback(true, error);
 		}
@@ -5498,7 +5501,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'reworkStatus', { "plantId": plantId });
+			createLog(error, 'reworkStatus', { "plantId": plantId }, "plantModel");
 
 			return callback(true, error, null)
 		}
@@ -5604,7 +5607,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'searchAdditiveSmartReplacement', { "functionalitiesId": functionalitiesId, "plantReplacement": plantReplacement });
+			createLog(error, 'searchAdditiveSmartReplacement', { "functionalitiesId": functionalitiesId, "plantReplacement": plantReplacement }, "plantModel");
 			return callback(true, error)
 		}
 	}
@@ -5749,7 +5752,7 @@ class Plants {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'savePlantBulkuploadData', { "bulkDataList": bulkDataList });
+			createLog(error, 'savePlantBulkuploadData', { "bulkDataList": bulkDataList }, "plantModel");
 			return callback(true,null,"GEN0004",null)
 
 			return callback(true, null, "GEN0004", null)
@@ -5818,7 +5821,7 @@ class Plants {
 			});
 
 			labSampleData = JSON.parse(JSON.stringify(labSampleData));
-			console.log("labSampleData", labSampleData);
+			//console.log("labSampleData", labSampleData);
 			let dataSet: { [k: string]: any } = {};
 			dataSet.page = page;
 			dataSet.totalResultCount = await this.labSamples.count({
@@ -6232,14 +6235,81 @@ class Plants {
 		}
 	}
 
-	public async createLog(error, functionName, data): Promise<any> {
-		logger.loggerError({
-			error: error.stack ? error.stack : error.message,
-			generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
-			function: functionName,
-			file: "plantModel",
-			payload: data
-	}, () => { });
+	public async markPlantAsOriginal(plantId: number, isOriginal: number, scientificName: string, callback: Function): Promise<any> {
+		try {
+
+			let plantCount = await this.plants.count({
+				attributes: ["id"],
+				where: {
+					id: plantId
+				}
+			}).catch(err => console.log(err))
+
+			if (!plantCount || plantCount == 0) return callback(true, 'PLANT0007', null);
+
+			await this.plants.update({
+				is_original: isOriginal
+			},
+				{
+					where: { id: plantId },
+				}).catch(err => console.log(err));
+
+			//If any plant will mark as original then we have to make other plants as duplicate having same scientificName
+			if (isOriginal == 1) {
+
+				await this.plants.update({
+					is_original: 0
+				},
+					{
+						where: {
+							scientific_name: scientificName,
+							id: {
+								[Op.ne]: plantId
+							}
+						},
+
+					}).catch(err => console.log(err));
+
+				return callback(false, 'PLANT0061', null)
+			}
+			return callback(false, 'PRODUCT0086', null)
+				
+		} catch (error) {
+			createLog(error, 'markPlantAsOriginal', { "plantId": plantId, "isOriginal": isOriginal, "scientificName": scientificName }, "plantModel");
+
+			return callback(true, error)
+		}
+	}
+
+	public async getDuplicatePlants(plantId: number, callback: Function): Promise<any> {
+		try {
+
+			let plantDetails = await this.plants.findOne({
+				attributes: ["id", "scientific_name"],
+				where: {
+					id: plantId
+				}
+			}).catch(err => console.log(err))
+
+			let duplicatePlants = await this.plants.findAll({
+				attributes: ["id", "name", ["scientific_name", "scientificName"], ["is_original", "isOriginal"]],
+				where: {
+					scientific_name: plantDetails.scientific_name,
+					id: {
+						[Op.ne]: plantId
+					}
+				}
+			}).catch(err => console.log(err))
+
+			duplicatePlants = JSON.parse(JSON.stringify(duplicatePlants));
+
+			return callback(false, 'PLANT0060', duplicatePlants);
+
+		} catch (error) {
+			createLog(error, 'getDuplicatePlants', { "plantId": plantId }, "plantModel");
+
+			return callback(true, error)
+		}
 	}
 
 }

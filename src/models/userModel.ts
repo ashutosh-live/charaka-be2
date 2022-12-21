@@ -8,7 +8,7 @@ import db from '../helpers/databaseConfig';
 import { Registration, Login, UpdatePassword, CreateUser, UpdateProfile, updateUserStatus } from '../interface/auth';
 import roleModel from './roleModel';
 import emailTemplate from "../helpers/template";
-import * as logger from "../lib/logger";
+import {createLog} from "./loggerModel"
 
 class UserModel {
 
@@ -218,7 +218,7 @@ class UserModel {
 				return callback(error);
 			}
 		} catch (error) {
-			this.createLog(error, 'registration', { "userData": userData });
+			createLog(error, 'registration', { "userData": userData }, "userModel");
 			return callback(true);
 		}
 	}
@@ -294,7 +294,7 @@ class UserModel {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'login', { "userData": userData });
+			createLog(error, 'login', { "userData": userData }, "userModel");
 			return callback(true, 'GEN0007', error);
 		}
 	}
@@ -360,7 +360,7 @@ class UserModel {
 			return callback(true, "GEN0004");
 
 		} catch (error) {
-			this.createLog(error, 'updatePassword', { "userData": userData });
+			createLog(error, 'updatePassword', { "userData": userData }, "userModel");
 			return callback(true, "GEN0004")
 		}
 	}
@@ -464,7 +464,7 @@ class UserModel {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'updateProfile', { "userData": userData });
+			createLog(error, 'updateProfile', { "userData": userData }, "userModel");
 			return callback(true, "GEN0004")
 		}
 	}
@@ -535,7 +535,7 @@ class UserModel {
 
 		} catch (error) {
 			console.log(error);
-			this.createLog(error, 'createUser', { "userData": userData });
+			createLog(error, 'createUser', { "userData": userData }, "userModel");
 			return callback(true);
 		}
 	}
@@ -1200,15 +1200,5 @@ class UserModel {
 			return callback(error, null)
 		}
 	}
-
-	public createLog(error, functionName, data) {
-        logger.loggerError({
-          error: error.stack ? error.stack : error.message,
-          generatedOn: new Date().toISOString().replace('T', ' ').substring(0, 19),
-          function: functionName,
-          file: "userModel",
-		  payload: data
-        }, () => { });
-      }
 }
 export default new UserModel();
