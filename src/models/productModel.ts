@@ -1,5 +1,5 @@
 import { json } from "body-parser";
-import { replace } from "lodash";
+import { keys, replace } from "lodash";
 import _ = require("lodash");
 import { DataTypes, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
@@ -3226,6 +3226,9 @@ class productModel {
   ): Promise<any> {
     try {
       let error = false;
+      let allFunctionalityArr = []
+      let allPlantPartsArr = []
+      let allFormsArr = []
       const findProduct = await this.product.findOne({
         where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
       });
@@ -3237,158 +3240,16 @@ class productModel {
         const FindAdditivesPlantsReplacements =
           await this.additivesPlantReplacements.findAndCountAll({
             where: { additive_id: { [Op.in]: additivesId } },
-            attributes: ["id", "additive_id"],
+            attributes: ["id", "additive_id","plant_functionality_id"],
             include: [
               {
-                model: this.productAdditives,
-                as: "productAdditive",
-                attributes: [
-                  "id",
-                  "user_product_id",
-                  "additive_name",
-                  "additive_id",
-                  "status",
-                ],
-                required: true,
-                include: [
-                  {
-                    model: this.additives,
-                    attributes: ["id", "name"],
-                    required: true,
-                  },
-                ],
-              },
-              
-              {
-                model: this.plantsFunctionalities,
-                as: "plantFunctionality",
-                required: false,
-                include: [
-                  {
-                    model: this.functionalities,
-                    as: "functionality",
-                    attributes: [
-                      ["name", "functionality_name"],
-                      ["description", "functionality_desc"],
-                      ["status", "functionality_status"],
-                    ],
-                    required: false,
-                  },
-                ],
-              },
-              {
                 model: this.plantsExtraction,
+                attributes: ["id", "plant_id","plant_part_id","form_id","status"],
                 as: "plantExtractions",
                 where: {
                   status: 1,
                 },
                 required: true,
-                include: [
-                  {
-                    model: this.plants,
-                    as: "plant",
-                    attributes: [
-                      ["id", "plant_id"],
-                      ["name", "plant_name"],
-                      ["geo_area", "geo_area"],
-                    ],
-                    required: true,
-                    include: [
-                      {
-                        model: this.plantsImages,
-                        as: "plantImages",
-                        attributes: [
-                          "id",
-                          "plant_id",
-                          "file_name",
-                          "file_path",
-                          "default",
-                          "status",
-                        ],
-                        where: {
-                          status: 1,
-                        },
-                        required: false,
-                      },
-                    ],
-                  },
-                  {
-                    model: this.plantsParts,
-                    as: "plantParts",
-                    attributes: [["name", "plants_part_name"]],
-                    where: {
-                      status: 1,
-                    },
-                    required: false,
-                  },
-                  {
-                    model: this.forms,
-                    as: "plantForms",
-                    attributes: ["id", "name", "status"],
-                    where: {
-                      status: 1,
-                    },
-                    required: false,
-                  },
-                  {
-                    model: this.plantsPhysico,
-                    as: "plantPhysicochemicalProperties",
-                    attributes: [
-                      "hlb",
-                      "emulsion_stability",
-                      "emulsion_ability",
-                      "water_holding_capacity",
-                      "oil_holding_capacity",
-                      "antioxidant_acitivity",
-                      "relative_sweetness",
-                      "glycemic_index",
-                      "zeta_potential",
-                      "melting_freezing_point",
-                      "boiling_point",
-                      "pka",
-                      "ph_maximum_concentration",
-                      "ec",
-                      "moisture",
-                      "coefficent_of_expansion",
-                      "porosity",
-                      "density",
-                      "flammability",
-                      "thermal_stability",
-                      "viscosity",
-                      "gelification_emulsification",
-                      "crystallization",
-                      "adhesive_strength",
-                      "cohesive_strength",
-                      "leavening_power",
-                      "mic_mlc_microbial",
-                      "oxidation",
-                      "compressive_strength",
-                      "tensile_strength",
-                      "shear_resistance",
-                      "impact",
-                      "others",
-                    ],
-                    required: false,
-                  },
-                  {
-                    model: this.plantsOrganoleptic,
-                    as: "plantOrganolepticSensoryProperties",
-                    attributes: [
-                      "form_shape_size",
-                      "taste_purge_trap",
-                      "juiciness",
-                      "greasiness",
-                      "texture",
-                      "hardness",
-                      "plasticity",
-                      "elasticity",
-                      "smell",
-                      "sound",
-                      "color_appearance",
-                    ],
-                    required: false,
-                  },
-                ],
               },
             ],
             distinct: true,
@@ -3396,7 +3257,110 @@ class productModel {
               ["plant_extraction_id", "DESC"],
             ],
           }).catch(err => console.log(err))
-        return callback(false, FindAdditivesPlantsReplacements, "PRODUCT0032");
+
+          const allPlantParts = await this.plantsParts.findAll({
+            attributes: ["id","name"],
+            where: {status:1}
+          })
+          const allForms = await this.forms.findAll({
+            attributes: ["id","name"],
+            where: {status:1}
+          })
+          
+          allPlantPartsArr = JSON.parse(JSON.stringify(allPlantParts))
+          allFormsArr = JSON.parse(JSON.stringify(allForms))
+
+          let dataArr = []
+          let functionalityIds = []
+          let plantIds = []
+          let FindAdditivesPlantsReplacements2 = []
+          let allPlantsArr = []
+          let allPlantphysicoArr = []
+          let allplantsOrganolepticArr = []
+          if (FindAdditivesPlantsReplacements) {
+            FindAdditivesPlantsReplacements.rows.forEach( data => {
+              dataArr =  JSON.parse(JSON.stringify(data))
+              plantIds.push(dataArr["plantExtractions"]["plant_id"])
+              functionalityIds.push(dataArr["plant_functionality_id"])
+            })
+         
+          const allFunctionality = await this.plantsFunctionalities.findAll({
+            attributes: ["id"],
+            include: [
+              {
+                model: this.functionalities,
+                attributes: ["id","name"],
+                as: "functionality",
+                where: {status:1},
+                required: false,
+              },
+            ],
+            where: { id : {[Op.in]:functionalityIds}}
+          }).catch(err => console.log(err))
+
+          const allPlants = await this.plants.findAll({
+            attributes: [
+              ["id", "plant_id"],
+              ["name", "plant_name"],
+              ["geo_area", "geo_area"],
+            ],
+            include: [
+              {
+                model: this.plantsImages,
+                as: "plantImages",
+                attributes: [
+                  "id",
+                  "plant_id",
+                  "file_name",
+                  "file_path",
+                  "default",
+                  "status",
+                ],
+                where: {
+                  status: 1,
+                },
+                required: false,
+              },
+            ],
+            where: { id : {[Op.in]:plantIds}}
+          }).catch(err => console.log(err)) 
+          const allPlantphysico = await this.plantsPhysico.findAll({
+            where: { plant_id : {[Op.in]:plantIds}}
+          }).catch(err => console.log(err))
+          
+          const allplantsOrganoleptic = await this.plantsOrganoleptic.findAll({
+            where: { plant_id : {[Op.in]:plantIds}}
+          }).catch(err => console.log(err))
+          allFunctionalityArr = JSON.parse(JSON.stringify(allFunctionality))
+          allPlantsArr = JSON.parse(JSON.stringify(allPlants))
+          allPlantphysicoArr = JSON.parse(JSON.stringify(allPlantphysico))
+          allplantsOrganolepticArr = JSON.parse(JSON.stringify(allplantsOrganoleptic))
+          FindAdditivesPlantsReplacements.rows.forEach( data => {
+            dataArr =  JSON.parse(JSON.stringify(data))
+                        
+            if(dataArr["plant_functionality_id"] && allFunctionalityArr.find(e => e.id === dataArr["plant_functionality_id"])){
+              dataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === dataArr["plant_functionality_id"]).functionality.name
+            }
+            if(dataArr["plantExtractions"]["form_id"]){
+              dataArr["plants_form_name"] = allFormsArr.find(e => e.id === dataArr["plantExtractions"]["form_id"]).name
+            }
+            if(dataArr["plantExtractions"]["plant_part_id"]){
+              dataArr["plant_part_name"] = allPlantPartsArr.find(e => e.id === dataArr["plantExtractions"]["plant_part_id"]).name
+            }
+            
+            if(dataArr["plantExtractions"]["plant_id"]){
+              dataArr["plant"] = allPlantsArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])
+              if(allPlantphysicoArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])){
+                dataArr["plantPhysicochemicalProperties"] = allPlantphysicoArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])
+              }
+              if(allplantsOrganolepticArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])){
+                dataArr["plantOrganolepticSensoryProperties"] = allplantsOrganolepticArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])
+              }
+            }
+            FindAdditivesPlantsReplacements2.push(dataArr);
+          })
+        }
+        return callback(false, FindAdditivesPlantsReplacements2, "PRODUCT0032");
       }
     } catch (error) {
       createLog(error, 'SearchProductReplacements', {
