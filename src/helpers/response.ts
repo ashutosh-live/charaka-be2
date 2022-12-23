@@ -498,7 +498,7 @@ const responseCode = {
     },
     'PLANT0062': {
         code: 'PRODUCT0062',
-        msg: 'Marked duplicate successfully.'
+        msg: 'Plant marked as duplicate successfully.'
     },
 
 
