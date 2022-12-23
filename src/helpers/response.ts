@@ -496,6 +496,11 @@ const responseCode = {
         code: 'PLANT0061',
         msg: 'Plant marked as original successfully'
     },
+    'PLANT0062': {
+        code: 'PRODUCT0062',
+        msg: 'Plant marked as duplicate successfully.'
+    },
+
 
 
     'LABSAMPLE0001': {

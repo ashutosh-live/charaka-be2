@@ -6270,9 +6270,9 @@ class Plants {
 
 					}).catch(err => console.log(err));
 
-				return callback(false, 'PLANT0061', null)
+				return callback(false, 'PLANT0003', null)
 			}
-			return callback(false, 'PRODUCT0086', null)
+			return callback(false, 'PLANT0003', null)
 				
 		} catch (error) {
 			createLog(error, 'markPlantAsOriginal', { "plantId": plantId, "isOriginal": isOriginal, "scientificName": scientificName }, "plantModel");
