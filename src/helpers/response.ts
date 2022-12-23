@@ -1056,13 +1056,10 @@ const responseCode = {
         code: 'PRODUCT0085',
         msg: 'Formulation deleted successfully.'
     },
-<<<<<<< HEAD
     'PRODUCT0086': {
         code: 'PRODUCT0086',
         msg: 'Plant marked as duplicate successfully.'
     },
-=======
->>>>>>> e74d407215b08400f0fc972c2896796df85eb8fb
 
 
 
