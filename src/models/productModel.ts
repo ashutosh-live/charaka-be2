@@ -3268,7 +3268,9 @@ class productModel {
             attributes: ["id","name"],
             where: {status:1}
           })
-
+          const allFunctionality = await this.functionalities.findAll({
+            attributes:  ["id","name"],
+          }).catch(err => console.log(err))
           const productAdditive = await this.productAdditives.findAll({
             where: {
               [Op.and]: [{ user_product_id: productId, status: 1 }],
@@ -3321,19 +3323,6 @@ class productModel {
               functionalityIds.push(dataArr["plant_functionality_id"])
             })
          
-          const allFunctionality = await this.plantsFunctionalities.findAll({
-            attributes: ["id"],
-            include: [
-              {
-                model: this.functionalities,
-                attributes: ["id","name"],
-                as: "functionality",
-                where: {status:1},
-                required: false,
-              },
-            ],
-            where: { id : {[Op.in]:functionalityIds}}
-          }).catch(err => console.log(err))
 
           const allPlants = await this.plants.findAll({
             attributes: [
