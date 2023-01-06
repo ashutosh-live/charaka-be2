@@ -5413,6 +5413,9 @@ class productModel {
             attributes: ["id","name"],
             where: {status:1}
           }) 
+          const allFunctionality = await this.functionalities.findAll({
+            attributes: ["id","name"],
+          })       
           const productAdditive = await this.productAdditives.findAll({
             where: {
               [Op.and]: [{ user_product_id: productId, status: 1 }],
@@ -5462,21 +5465,7 @@ class productModel {
             FindAdditivesPlantsReplacementsSuggestions.rows.forEach( data => {
               newDataArr =  JSON.parse(JSON.stringify(data))
               plantIds.push(newDataArr["plantExtractions"]["plant_id"])
-            })
-         
-          const allFunctionality = await this.plantsFunctionalities.findAll({
-            attributes: ["id"],
-            include: [
-              {
-                model: this.functionalities,
-                attributes: ["id","name"],
-                as: "functionality",
-                where: {status:1},
-                required: false,
-              },
-            ],
-            where: { id : {[Op.in]: plantFunctionalityIds}}
-          }).catch(err => console.log(err))
+            })         
 
           const allPlants = await this.plants.findAll({
             attributes: [
@@ -5524,7 +5513,7 @@ class productModel {
               newDataArr["productAdditiveReplacements"] = allProductAdditiveReplacementArr.find(e => e.additives_plant_replacement_id === newDataArr["id"])
             }           
             if(newDataArr["plant_functionality_id"] && allFunctionalityArr.find(e => e.id === newDataArr["plant_functionality_id"])){
-              newDataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === newDataArr["plant_functionality_id"]).functionality.name
+              newDataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === newDataArr["plant_functionality_id"]).name
             }
             if(newDataArr["plantExtractions"]["form_id"]){
               newDataArr["plants_form_name"] = allFormsArr.find(e => e.id === newDataArr["plantExtractions"]["form_id"]).name
