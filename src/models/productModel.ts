@@ -3417,11 +3417,12 @@ class productModel {
             
             if(dataArr["plantExtractions"]["plant_id"]){
               dataArr["plant"] = allPlantsArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])
-              if(allPlantphysicoArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])){
-                dataArr["plantPhysicochemicalProperties"] = allPlantphysicoArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])
+
+              if(allPlantphysicoArr.find(e => e.plant_extraction_id === dataArr["plantExtractions"]["id"])){
+                dataArr["plantPhysicochemicalProperties"] = allPlantphysicoArr.find(e => e.plant_extraction_id === dataArr["plantExtractions"]["id"])
               }
-              if(allplantsOrganolepticArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])){
-                dataArr["plantOrganolepticSensoryProperties"] = allplantsOrganolepticArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])
+              if(allplantsOrganolepticArr.find(e => e.plant_extraction_id === dataArr["plantExtractions"]["plant_id"])){
+                dataArr["plantOrganolepticSensoryProperties"] = allplantsOrganolepticArr.find(e => e.plant_extraction_id === dataArr["plantExtractions"]["id"])
               }
             }
             FindAdditivesPlantsReplacements2.push(dataArr);
