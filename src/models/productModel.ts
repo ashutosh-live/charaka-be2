@@ -994,6 +994,42 @@ class productModel {
         others: {
           type: DataTypes.INTEGER,
         },
+        antioxidant_acitivity: {
+          type: DataTypes.INTEGER,
+        },
+        emulsion_stability: {
+          type: DataTypes.INTEGER,
+        },
+        emulsion_ability: {
+          type: DataTypes.INTEGER,
+        },
+        foam_ability: {
+          type: DataTypes.INTEGER,
+        },
+        foam_capacity: {
+          type: DataTypes.INTEGER,
+        },
+        water_holding_capacity: {
+          type: DataTypes.INTEGER,
+        },
+        oil_holding_capacity: {
+          type: DataTypes.INTEGER,
+        },
+        hlb: {
+          type: DataTypes.NUMBER,
+        },
+        relative_sweetness: {
+          type: DataTypes.DECIMAL,
+        },
+        glycemic_index: {
+          type: DataTypes.DECIMAL,
+        },
+        zeta_potential: {
+          type: DataTypes.DECIMAL,
+        },
+        least_gelation_concentration: {
+          type: DataTypes.INTEGER,
+        },
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
