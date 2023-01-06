@@ -2632,8 +2632,12 @@ class productModel {
             },
             {
               [Op.and]: [
-                {is_ultraprocessed: 1,},
-                {is_animal_based: 1},
+                {
+                  [Op.or]:[
+                    {is_ultraprocessed: 1,},
+                    {is_animal_based: 1},
+                    ]
+                },                
                 {name: { [Op.in]: ingredients,}, },
               ]
             },
@@ -2657,9 +2661,12 @@ class productModel {
               ]
             },
             {
-              [Op.and]: [
-                {'$additives.is_ultraprocessed$': 1,},
-                {'$additives.is_animal_based$': 1},
+              [Op.and]: [{
+                [Op.or]:[
+                  {'$additives.is_ultraprocessed$': 1,},
+                  {'$additives.is_animal_based$': 1},
+                  ]
+              },                
                 {name: { [Op.in]: ingredients,}, },
               ]
             },
