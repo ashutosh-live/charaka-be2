@@ -2368,11 +2368,17 @@ class productModel {
             let foodCategoryName = data.additive.food_category ? data.additive.food_category.name : "N/A";
             let functionalityName = data.functionalities.length > 0 ?  data.functionalities[0].name : "N/A"
             let obj = {
-              value: data.additive_id,
+              value: data.id,
               label: (data.additive_name + ' ' + '[' + foodCategoryName + ']' + ' ' + '[' + functionalityName + ']')
             }
             dataSet.push(obj)
-        }
+        } else if (data.additive_id == null  || data.additive_id == '' ) {
+           let obj = {
+            value: data.id,
+            label: data.additive_name
+          }
+          dataSet.push(obj)
+      }
         })
       }
       replacementData = JSON.parse(JSON.stringify(replacementData));
