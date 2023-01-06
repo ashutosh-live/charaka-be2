@@ -2352,17 +2352,18 @@ class productModel {
 
       if (productData.product_additives) {
         productData.product_additives.forEach(data => {
-          if (data.additive && data.additive.enumber == '') {
+          if (data.additive.enumber == '') {
             let foodCategoryName = data.additive.food_category ? data.additive.food_category.name : "N/A";
             let functionalityName = data.functionalities.length > 0 ?  data.functionalities[0].name : "N/A"
             let obj = {
-              value: data.additive_id,
+              value: data.id,
               label: (data.additive_name + ' ' + '[' + foodCategoryName + ']' + ' ' + '[' + functionalityName + ']')
             }
             dataSet.push(obj)
         }
         })
       }
+      productData["productAdditivePicklist"] = dataSet
       replacementData = JSON.parse(JSON.stringify(replacementData));
 
       replacementData && replacementData.forEach((data) => {
@@ -2374,7 +2375,7 @@ class productModel {
         } 
       });
 
-      productData["productAdditivePicklist"] = dataSet
+      
       productData["replacementData"] = replacementData;
     
       return callback(
