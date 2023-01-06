@@ -998,6 +998,42 @@ class productModel {
         others: {
           type: DataTypes.INTEGER,
         },
+        antioxidant_acitivity: {
+          type: DataTypes.INTEGER,
+        },
+        emulsion_stability: {
+          type: DataTypes.INTEGER,
+        },
+        emulsion_ability: {
+          type: DataTypes.INTEGER,
+        },
+        foam_ability: {
+          type: DataTypes.INTEGER,
+        },
+        foam_capacity: {
+          type: DataTypes.INTEGER,
+        },
+        water_holding_capacity: {
+          type: DataTypes.INTEGER,
+        },
+        oil_holding_capacity: {
+          type: DataTypes.INTEGER,
+        },
+        hlb: {
+          type: DataTypes.NUMBER,
+        },
+        relative_sweetness: {
+          type: DataTypes.DECIMAL,
+        },
+        glycemic_index: {
+          type: DataTypes.DECIMAL,
+        },
+        zeta_potential: {
+          type: DataTypes.DECIMAL,
+        },
+        least_gelation_concentration: {
+          type: DataTypes.INTEGER,
+        },
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
@@ -3233,6 +3269,8 @@ class productModel {
       let allFunctionalityArr = []
       let allPlantPartsArr = []
       let allFormsArr = []
+      let allProductAdditiveArr = []
+      let allProductAdditiveReplacementArr = []
       const findProduct = await this.product.findOne({
         where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
       });
@@ -3246,20 +3284,6 @@ class productModel {
             where: { additive_id: { [Op.in]: additivesId } },
             attributes: ["id", "additive_id","plant_functionality_id"],
             include: [
-              {
-                model: this.productAdditiveReplacements,
-                as: "productAdditiveReplacements",
-                where: {
-                  [Op.and]: [{ user_product_id: productId, status: 1 }],
-                },
-                required: false,
-                attributes: [
-                  "id",
-                  "user_product_id",
-                  "additives_plant_replacement_id",
-                  "status",
-                ],
-              },
               {
                 model: this.plantsExtraction,
                 attributes: ["id", "plant_id","plant_part_id","form_id","status"],
@@ -3284,9 +3308,46 @@ class productModel {
             attributes: ["id","name"],
             where: {status:1}
           })
+          const allFunctionality = await this.functionalities.findAll({
+            attributes:  ["id","name"],
+          }).catch(err => console.log(err))
+          const productAdditive = await this.productAdditives.findAll({
+            where: {
+              [Op.and]: [{ user_product_id: productId, status: 1 }],
+            },
+            attributes: [
+              "id",
+              "user_product_id",
+              "additive_name",
+              "additive_id",
+              "status",
+            ],
+            required: true,
+            include: [
+              {
+                model: this.additives,
+                attributes: ["id", "name"],
+                required: true,
+              },
+            ],
+          })
+
+          const productAdditiveReplacements = await this.productAdditiveReplacements.findAll({
+            where: {
+              [Op.and]: [{ user_product_id: productId, status: 1 }],
+            },
+            attributes: [
+              "id",
+              "user_product_id",
+              "additives_plant_replacement_id",
+              "status",
+            ],
+          })
           
           allPlantPartsArr = JSON.parse(JSON.stringify(allPlantParts))
           allFormsArr = JSON.parse(JSON.stringify(allForms))
+          allProductAdditiveArr= JSON.parse(JSON.stringify(productAdditive))
+          allProductAdditiveReplacementArr=JSON.parse(JSON.stringify(productAdditiveReplacements))
 
           let dataArr = []
           let functionalityIds = []
@@ -3302,19 +3363,6 @@ class productModel {
               functionalityIds.push(dataArr["plant_functionality_id"])
             })
          
-          const allFunctionality = await this.plantsFunctionalities.findAll({
-            attributes: ["id"],
-            include: [
-              {
-                model: this.functionalities,
-                attributes: ["id","name"],
-                as: "functionality",
-                where: {status:1},
-                required: false,
-              },
-            ],
-            where: { id : {[Op.in]:functionalityIds}}
-          }).catch(err => console.log(err))
 
           const allPlants = await this.plants.findAll({
             attributes: [
@@ -3355,9 +3403,14 @@ class productModel {
           allplantsOrganolepticArr = JSON.parse(JSON.stringify(allplantsOrganoleptic))
           FindAdditivesPlantsReplacements.rows.forEach( data => {
             dataArr =  JSON.parse(JSON.stringify(data))
-                        
+            if(dataArr["additive_id"] && allProductAdditiveArr.find(e => e.additive_id === dataArr["additive_id"])){
+              dataArr["productAdditive"] = allProductAdditiveArr.find(e => e.additive_id === dataArr["additive_id"])
+            }
+            if(dataArr["id"] && allProductAdditiveReplacementArr.find(e => e.additives_plant_replacement_id === dataArr["id"])){
+              dataArr["productAdditiveReplacements"] = allProductAdditiveReplacementArr.find(e => e.additives_plant_replacement_id === dataArr["id"])
+            }
             if(dataArr["plant_functionality_id"] && allFunctionalityArr.find(e => e.id === dataArr["plant_functionality_id"])){
-              dataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === dataArr["plant_functionality_id"]).functionality.name
+              dataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === dataArr["plant_functionality_id"]).name
             }
             if(dataArr["plantExtractions"]["form_id"]){
               dataArr["plants_form_name"] = allFormsArr.find(e => e.id === dataArr["plantExtractions"]["form_id"]).name
@@ -5343,6 +5396,8 @@ class productModel {
           let allFunctionalityArr = []
           let allPlantPartsArr = []
           let allFormsArr = []
+          let allProductAdditiveArr = []
+          let allProductAdditiveReplacementArr = []
           let plantFunctionalityIds = [];
 
           if (FindAdditivesPlantsReplacements) {
@@ -5373,20 +5428,6 @@ class productModel {
             attributes: ["id", "additive_id","plant_functionality_id"],
             include: [
               {
-                model: this.productAdditiveReplacements,
-                as: "productAdditiveReplacements",
-                where: {
-                  [Op.and]: [{ user_product_id: productId, status: 1 }],
-                },
-                required: false,
-                attributes: [
-                  "id",
-                  "user_product_id",
-                  "additives_plant_replacement_id",
-                  "status",
-                ],
-              },
-              {
                 model: this.plantsExtraction,
                 attributes: ["id", "plant_id","plant_part_id","form_id","status"],
                 as: "plantExtractions",
@@ -5411,10 +5452,47 @@ class productModel {
           const allForms = await this.forms.findAll({
             attributes: ["id","name"],
             where: {status:1}
+          }) 
+          const allFunctionality = await this.functionalities.findAll({
+            attributes: ["id","name"],
+          })       
+          const productAdditive = await this.productAdditives.findAll({
+            where: {
+              [Op.and]: [{ user_product_id: productId, status: 1 }],
+            },
+            attributes: [
+              "id",
+              "user_product_id",
+              "additive_name",
+              "additive_id",
+              "status",
+            ],
+            required: true,
+            include: [
+              {
+                model: this.additives,
+                attributes: ["id", "name"],
+                required: true,
+              },
+            ],
+          })
+
+          const productAdditiveReplacements = await this.productAdditiveReplacements.findAll({
+            where: {
+              [Op.and]: [{ user_product_id: productId, status: 1 }],
+            },
+            attributes: [
+              "id",
+              "user_product_id",
+              "additives_plant_replacement_id",
+              "status",
+            ],
           })
           
           allPlantPartsArr = JSON.parse(JSON.stringify(allPlantParts))
           allFormsArr = JSON.parse(JSON.stringify(allForms))
+          allProductAdditiveArr= JSON.parse(JSON.stringify(productAdditive))
+          allProductAdditiveReplacementArr=JSON.parse(JSON.stringify(productAdditiveReplacements))
 
           let newDataArr = []
           let plantIds = []
@@ -5427,21 +5505,7 @@ class productModel {
             FindAdditivesPlantsReplacementsSuggestions.rows.forEach( data => {
               newDataArr =  JSON.parse(JSON.stringify(data))
               plantIds.push(newDataArr["plantExtractions"]["plant_id"])
-            })
-         
-          const allFunctionality = await this.plantsFunctionalities.findAll({
-            attributes: ["id"],
-            include: [
-              {
-                model: this.functionalities,
-                attributes: ["id","name"],
-                as: "functionality",
-                where: {status:1},
-                required: false,
-              },
-            ],
-            where: { id : {[Op.in]: plantFunctionalityIds}}
-          }).catch(err => console.log(err))
+            })         
 
           const allPlants = await this.plants.findAll({
             attributes: [
@@ -5482,9 +5546,14 @@ class productModel {
           allplantsOrganolepticArr = JSON.parse(JSON.stringify(allplantsOrganoleptic))
           FindAdditivesPlantsReplacementsSuggestions.rows.forEach( data => {
             newDataArr =  JSON.parse(JSON.stringify(data))
-                        
+            if(newDataArr["additive_id"] && allProductAdditiveArr.find(e => e.additive_id === newDataArr["additive_id"])){
+              newDataArr["productAdditive"] = allProductAdditiveArr.find(e => e.additive_id === newDataArr["additive_id"])
+            }
+            if(newDataArr["id"] && allProductAdditiveReplacementArr.find(e => e.additives_plant_replacement_id === newDataArr["id"])){
+              newDataArr["productAdditiveReplacements"] = allProductAdditiveReplacementArr.find(e => e.additives_plant_replacement_id === newDataArr["id"])
+            }           
             if(newDataArr["plant_functionality_id"] && allFunctionalityArr.find(e => e.id === newDataArr["plant_functionality_id"])){
-              newDataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === newDataArr["plant_functionality_id"]).functionality.name
+              newDataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === newDataArr["plant_functionality_id"]).name
             }
             if(newDataArr["plantExtractions"]["form_id"]){
               newDataArr["plants_form_name"] = allFormsArr.find(e => e.id === newDataArr["plantExtractions"]["form_id"]).name
