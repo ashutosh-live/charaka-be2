@@ -3370,7 +3370,7 @@ class productModel {
               dataArr["productAdditiveReplacements"] = allProductAdditiveReplacementArr.find(e => e.additives_plant_replacement_id === dataArr["id"])
             }
             if(dataArr["plant_functionality_id"] && allFunctionalityArr.find(e => e.id === dataArr["plant_functionality_id"])){
-              dataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === dataArr["plant_functionality_id"]).functionality.name
+              dataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === dataArr["plant_functionality_id"]).name
             }
             if(dataArr["plantExtractions"]["form_id"]){
               dataArr["plants_form_name"] = allFormsArr.find(e => e.id === dataArr["plantExtractions"]["form_id"]).name
