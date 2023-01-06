@@ -2491,6 +2491,8 @@ class productModel {
             "enumber",
             "prior_research_ids",
             "max_level",
+            "is_ultraprocessed",
+            "is_animal_based",
             "remarks",
             "comments",
           ],
