@@ -2274,10 +2274,6 @@ class productModel {
             ],
           },
         ],
-        order: [
-          ["additives_plant_replacement_id", "DESC"],
-        
-        ],
       });
 
       let productData = await this.product.findOne({
@@ -2345,10 +2341,6 @@ class productModel {
               user_product_id: productId,
             },
           },
-        ],
-        order: [
-          ["product_photos", "default_image", "DESC"],
-          ["product_additives", "id", "DESC"],
         ],
       });
 
