@@ -2578,6 +2578,7 @@ class productModel {
   ): Promise<any> {
     try {
       let error = false;
+      let ingredientsSpace = ingredients.map(str => str.replace(/\s+/g, ''));
       const findProduct = await this.product.findOne({
         where: {
           [Op.and]: [
@@ -2628,6 +2629,13 @@ class productModel {
             },
             {
               [Op.and]: [
+                {product_category_id: findProduct.product_category_id,},
+                {food_category_id: findProduct.food_category_id},
+                {name: { [Op.in]: ingredientsSpace,}, },
+              ]
+            },            
+            {
+              [Op.and]: [
                 {
                   [Op.or]:[
                     {is_ultraprocessed: 1,},
@@ -2637,6 +2645,13 @@ class productModel {
                 {name: { [Op.in]: ingredients,}, },
               ]
             },
+            {
+              [Op.and]: [
+                {product_category_id: findProduct.product_category_id,},
+                {food_category_id: findProduct.food_category_id},
+                {enumber: { [Op.in]: ingredients,}, },
+              ]
+            },            
           ],                      
         };
         const SearchedAdditives = await this.additives.findAll({
@@ -2656,6 +2671,13 @@ class productModel {
                 {name: { [Op.in]: ingredients,}, },
               ]
             },
+            {
+              [Op.and]: [
+                {'$additives.product_category_id$': findProduct.product_category_id,},
+                {'$additives.food_category_id$': findProduct.food_category_id},
+                {name: { [Op.in]: ingredientsSpace,}, },
+              ]
+            },            
             {
               [Op.and]: [{
                 [Op.or]:[
