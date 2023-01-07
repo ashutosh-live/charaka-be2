@@ -5420,7 +5420,7 @@ class productModel {
           allPlantFunctionality.forEach(data => {
             plantFunctionalityIds.push(data.id)
           })
-          const FindAdditivesPlantsReplacementsSuggestions =
+          const FindAdditivesPlantsReplacementsSuggestions3 =
           await this.additivesPlantReplacements.findAndCountAll({
             where: { id: { [Op.notIn]: notIncludedAdditivesPlantsReplacementsId } },
             attributes: ["id", "additive_id","plant_functionality_id"],
@@ -5441,7 +5441,17 @@ class productModel {
               ["plant_extraction_id", "DESC"],
             ],
           }).catch(err => console.log(err))
+			let [FindAdditivesPlantsReplacementsSuggestions, metaData] = await db.query(
+                "select additives.id as additive_id,additives.functionality_id,plants_extractions.id as plants_extractions_id, plants_extractions.plant_id,plants_extractions.plant_part_id,form_id"
+                + " from additives"
+                + "   join plants_functionalities on plants_functionalities.functionality_id= additives.functionality_id"
+                + "   join plants_extractions on plants_extractions.plant_id = plants_functionalities.plant_id "
+                + "      and plants_extractions.id NOT IN (select plant_extraction_id from additives_plant_replacements where additive_id=additives.id)"
+                + " where  additives.id IN (" +additivesId +")"
+                + "limit 5;"
 
+			);
+      FindAdditivesPlantsReplacementsSuggestions = JSON.parse(JSON.stringify(FindAdditivesPlantsReplacementsSuggestions));
           
           const allPlantParts = await this.plantsParts.findAll({
             attributes: ["id","name"],
@@ -5500,9 +5510,9 @@ class productModel {
           let allplantsOrganolepticArr = []
 
           if(FindAdditivesPlantsReplacementsSuggestions){
-            FindAdditivesPlantsReplacementsSuggestions.rows.forEach( data => {
-              newDataArr =  JSON.parse(JSON.stringify(data))
-              plantIds.push(newDataArr["plantExtractions"]["plant_id"])
+            console.log(FindAdditivesPlantsReplacementsSuggestions)
+            FindAdditivesPlantsReplacementsSuggestions.forEach( data => {
+              plantIds.push(data["plant_id"])
             })         
 
           const allPlants = await this.plants.findAll({
@@ -5542,7 +5552,7 @@ class productModel {
           allPlantsArr = JSON.parse(JSON.stringify(allPlants))
           allPlantphysicoArr = JSON.parse(JSON.stringify(allPlantphysico))
           allplantsOrganolepticArr = JSON.parse(JSON.stringify(allplantsOrganoleptic))
-          FindAdditivesPlantsReplacementsSuggestions.rows.forEach( data => {
+          FindAdditivesPlantsReplacementsSuggestions.forEach( data => {
             newDataArr =  JSON.parse(JSON.stringify(data))
             if(newDataArr["additive_id"] && allProductAdditiveArr.find(e => e.additive_id === newDataArr["additive_id"])){
               newDataArr["productAdditive"] = allProductAdditiveArr.find(e => e.additive_id === newDataArr["additive_id"])
@@ -5553,20 +5563,20 @@ class productModel {
             if(newDataArr["plant_functionality_id"] && allFunctionalityArr.find(e => e.id === newDataArr["plant_functionality_id"])){
               newDataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === newDataArr["plant_functionality_id"]).name
             }
-            if(newDataArr["plantExtractions"]["form_id"]){
-              newDataArr["plants_form_name"] = allFormsArr.find(e => e.id === newDataArr["plantExtractions"]["form_id"]).name
+            if(newDataArr["form_id"]){
+              newDataArr["plants_form_name"] = allFormsArr.find(e => e.id === newDataArr["form_id"]).name
             }
-            if(newDataArr["plantExtractions"]["plant_part_id"]){
-              newDataArr["plant_part_name"] = allPlantPartsArr.find(e => e.id === newDataArr["plantExtractions"]["plant_part_id"]).name
+            if(newDataArr["plant_part_id"]){
+              newDataArr["plant_part_name"] = allPlantPartsArr.find(e => e.id === newDataArr["plant_part_id"]).name
             }
             
-            if(newDataArr["plantExtractions"]["plant_id"]){
-              newDataArr["plant"] = allPlantsArr.find(e => e.plant_id === newDataArr["plantExtractions"]["plant_id"])
-              if(allPlantphysicoArr.find(e => e.plant_id === newDataArr["plantExtractions"]["plant_id"])){
-                newDataArr["plantPhysicochemicalProperties"] = allPlantphysicoArr.find(e => e.plant_id === newDataArr["plantExtractions"]["plant_id"])
+            if(newDataArr["plant_id"]){
+              newDataArr["plant"] = allPlantsArr.find(e => e.plant_id === newDataArr["plant_id"])
+              if(allPlantphysicoArr.find(e => e.plant_id === newDataArr["plant_id"])){
+                newDataArr["plantPhysicochemicalProperties"] = allPlantphysicoArr.find(e => e.plant_id === newDataArr["plant_id"])
               }
-              if(allplantsOrganolepticArr.find(e => e.plant_id === newDataArr["plantExtractions"]["plant_id"])){
-                newDataArr["plantOrganolepticSensoryProperties"] = allplantsOrganolepticArr.find(e => e.plant_id === newDataArr["plantExtractions"]["plant_id"])
+              if(allplantsOrganolepticArr.find(e => e.plant_id === newDataArr["plant_id"])){
+                newDataArr["plantOrganolepticSensoryProperties"] = allplantsOrganolepticArr.find(e => e.plant_id === newDataArr["plant_id"])
               }
             }
             FindAdditivesPlantsReplacements2.push(newDataArr);
