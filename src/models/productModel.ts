@@ -1,7 +1,7 @@
 import { json } from "body-parser";
 import { keys, replace } from "lodash";
 import _ = require("lodash");
-import { DataTypes, Op, Sequelize } from "sequelize";
+import { DataTypes, Op, or, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 import emailTemplate from "../helpers/template";
 import responseCode from "../helpers/response";
@@ -2656,12 +2656,12 @@ class productModel {
         };
         const SearchedAdditives = await this.additives.findAll({
           where: whereCondition,
-          attributes: ["id", "name"],
+          attributes: ["id", "name","enumber"],
           logging: message => {
             console.log(message);
         }
-    
-        });
+        
+        });        
         const whereSynonymsCondition = {
           [Op.or]: [
             {
@@ -2699,21 +2699,24 @@ class productModel {
           }],
           where: whereSynonymsCondition,
           attributes: ["id", "name", "additive_id"],
-        });      
+        });       
         let CheckNotSearchedAdditives: string[] = ingredients.filter(
           (req: string) =>
             !SearchedProductAdditives.some(
               (res: any) =>
                 req.toLowerCase() === res.additive_name.toLowerCase()
             )
-        );
-        if (CheckNotSearchedAdditives.length > 0) {
+        ); 
+        if (CheckNotSearchedAdditives.length > 0) {          
           let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) =>
             obj.toLowerCase()
           );
           let filterExistedNames = SearchedAdditives.map((obj: any) =>
-            obj.name.toLowerCase()
-          );
+            obj.name.toLowerCase());  
+          filterExistedNames.push(...SearchedAdditives.map((obj: any) =>
+          obj.enumber.toLowerCase()))
+        
+;        
           let filterExistedSynonymNames = SearchedSynonyms.map((obj: any) =>
             obj.name.toLowerCase()
           );
@@ -2733,13 +2736,16 @@ class productModel {
             status: 1,
           }));
           let FilterExistInDatabse = SearchedAdditives.filter((obj: any) =>
-            lowerCaseNames.includes(obj.name.toLowerCase())
+            lowerCaseNames.includes(obj.name.toLowerCase())  ||
+            lowerCaseNames.includes(obj.enumber.toLowerCase()
+            ) 
           ).map((obj: any) => ({
             user_product_id: productId,
             additive_name: obj.name,
             additive_id: obj.id,
             status: 1,
           }));
+
           let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter(
             (value: any) =>
               !filterExistedNames.includes(value.toLowerCase()) &&
