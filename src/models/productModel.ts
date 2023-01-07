@@ -1866,6 +1866,9 @@ class productModel {
     this.productFormulationDetails.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id', sourceKey: 'formulation_id'});
     this.productFormulation.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails', foreignKey: 'formulation_id', targetKey: 'formulation_id' });
 
+    this.productFormulation.hasOne(this.productAdditives, {as: 'productAdditives', foreignKey: 'user_product_id', sourceKey: 'product_id'});
+    this.productAdditives.belongsTo(this.productFormulation, { as: 'productFormulation', foreignKey: 'product_id', targetKey: 'product_id' });
+
     this.productFormulationDetails.hasOne(this.additiveReplacementGroup, { as: 'additiveReplacementGroup', foreignKey: 'group_id', sourceKey: 'replacement_group_id' });
     this.additiveReplacementGroup.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'replacement_group_id', targetKey: 'replacement_group_id'});
 
@@ -5838,8 +5841,8 @@ class productModel {
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
-          [Sequelize.col("productAdditives.additives.food_category.name"), "additiveFoodCategoryName"],
-          [Sequelize.col("productAdditives.additives.functionalities1.name"), "additiveFunctionalityName"]
+          [Sequelize.col("productFormulation.productAdditives.additives.food_category.name"), "additiveFoodCategoryName"],
+          [Sequelize.col("productFormulation.productAdditives.additives.functionalities1.name"), "additiveFunctionalityName"]
         ],
         include: [
           {
@@ -5847,30 +5850,32 @@ class productModel {
             attributes: [],
             as: "productFormulation",
             required: false,
-          },
-          {
-            model: this.productAdditives,
-            attributes: ["id"],
-            as: "productAdditives",
-            required: false,
             include: [
               {
-                model: this.additives,
-                as: "additives",
-                attributes: [],
+                model: this.productAdditives,
+                attributes: ["id"],
+                as: "productAdditives",
                 required: false,
                 include: [
                   {
-                    model: this.foodCategory,
-                    as: "food_category",
-                    attributes: ["name"],
+                    model: this.additives,
+                    as: "additives",
+                    attributes: [],
                     required: false,
-                  },
-                  {
-                    model: this.functionalities,
-                    as: "functionalities1",
-                    attributes: ["name"],
-                    required: false,
+                    include: [
+                      {
+                        model: this.foodCategory,
+                        as: "food_category",
+                        attributes: ["name"],
+                        required: false,
+                      },
+                      {
+                        model: this.functionalities,
+                        as: "functionalities1",
+                        attributes: ["name"],
+                        required: false,
+                      },
+                    ]
                   },
                 ]
               },
