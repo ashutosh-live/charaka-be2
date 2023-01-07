@@ -2353,19 +2353,19 @@ class productModel {
       if (productData.product_additives) {
         productData.product_additives.forEach(data => {
           if ((data.additive &&  data.additive.enumber == '') ||  !data.additive ) {
-            let foodCategoryName = data.additive.food_category ? data.additive.food_category.name : "N/A";
-            let functionalityName = data.functionalities.length > 0 ?  data.functionalities[0].name : "N/A"
+
+            let foodCategoryName = data.additive && data.additive.food_category ? data.additive.food_category.name : "N/A";
+            let functionalityName = data.additive && data.functionalities.length > 0 ?  data.functionalities[0].name : "N/A"
             let obj = {
               value: data.id,
               label: (data.additive_name + ' ' + '[' + foodCategoryName + ']' + ' ' + '[' + functionalityName + ']'),
-              additive_id: data.additive_id
+              additive_id: data.additive_id? data.additive_id:null
             }
             dataSet.push(obj)
         }
         })
       }
       replacementData = JSON.parse(JSON.stringify(replacementData));
-
       replacementData && replacementData.forEach((data) => {
         let additiveIndex = productData.product_additives && productData.product_additives.findIndex(object => {
           return object.additive_id == data.additives_plant_replacement.additive_id
