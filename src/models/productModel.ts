@@ -2358,7 +2358,7 @@ class productModel {
             let functionalityName = data.additive && data.functionalities.length > 0 ?  data.functionalities[0].name : "N/A"
             let obj = {
               value: data.id,
-              label: (data.additive_name + ' ' + '[' + foodCategoryName + ']' + ' ' + '[' + functionalityName + ']'),
+              label: !data.additive_id? '': (data.additive_name + ' ' + '[' + foodCategoryName + ']' + ' ' + '[' + functionalityName + ']'),
               additive_id: data.additive_id? data.additive_id:null
             }
             dataSet.push(obj)
