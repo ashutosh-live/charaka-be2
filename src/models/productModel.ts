@@ -2278,10 +2278,6 @@ class productModel {
             ],
           },
         ],
-        order: [
-          ["additives_plant_replacement_id", "DESC"],
-        
-        ],
       });
 
       let productData = await this.product.findOne({
@@ -2349,10 +2345,6 @@ class productModel {
               user_product_id: productId,
             },
           },
-        ],
-        order: [
-          ["product_photos", "default_image", "DESC"],
-          ["product_additives", "id", "DESC"],
         ],
       });
 
@@ -2495,6 +2487,8 @@ class productModel {
             "enumber",
             "prior_research_ids",
             "max_level",
+            "is_ultraprocessed",
+            "is_animal_based",
             "remarks",
             "comments",
           ],
@@ -2636,8 +2630,12 @@ class productModel {
             },
             {
               [Op.and]: [
-                {is_ultraprocessed: 1,},
-                {is_animal_based: 1},
+                {
+                  [Op.or]:[
+                    {is_ultraprocessed: 1,},
+                    {is_animal_based: 1},
+                    ]
+                },                
                 {name: { [Op.in]: ingredients,}, },
               ]
             },
@@ -2661,9 +2659,12 @@ class productModel {
               ]
             },
             {
-              [Op.and]: [
-                {'$additives.is_ultraprocessed$': 1,},
-                {'$additives.is_animal_based$': 1},
+              [Op.and]: [{
+                [Op.or]:[
+                  {'$additives.is_ultraprocessed$': 1,},
+                  {'$additives.is_animal_based$': 1},
+                  ]
+              },                
                 {name: { [Op.in]: ingredients,}, },
               ]
             },
