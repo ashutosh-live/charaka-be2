@@ -1866,15 +1866,16 @@ class productModel {
     this.productFormulationDetails.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id', sourceKey: 'formulation_id'});
     this.productFormulation.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails', foreignKey: 'formulation_id', targetKey: 'formulation_id' });
 
+    this.productFormulationDetails.hasOne(this.productAdditives, {as: 'productAdditives', foreignKey: 'id', sourceKey: 'additive_id'});
+    this.productAdditives.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails1', foreignKey: 'additive_id', targetKey: 'additive_id' });
+
     this.productFormulationDetails.hasOne(this.additiveReplacementGroup, { as: 'additiveReplacementGroup', foreignKey: 'group_id', sourceKey: 'replacement_group_id' });
     this.additiveReplacementGroup.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'replacement_group_id', targetKey: 'replacement_group_id'});
 
     this.productFormulationDetails.hasOne(this.additivesPlantReplacements, {as: 'additivesPlantReplacements1', foreignKey: "id", sourceKey: 'additives_plant_replacement_id'});
    // this.additivesPlantReplacements.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'additives_plant_replacement_id', targetKey: 'additives_plant_replacement_id'});
 
-    this.productFormulationDetails.hasOne(this.additives, {as: 'additives', foreignKey: 'id', sourceKey: 'additive_id'});
-    this.additives.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'additive_id', targetKey: 'additive_id'});
-
+ 
     this.productformulationLogs.hasMany(this.productFormulationLogsFiles, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsFiles", });
     this.productformulationLogs.hasMany(this.productFormulationLogsTags, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsTags", });
   
@@ -5832,14 +5833,14 @@ class productModel {
           ["formulation_id", "formulationId"],
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
           ["additive_id", "additiveId"],
-          [Sequelize.col("additives.name"), "additiveName"],
+          [Sequelize.col("productAdditives.additive_name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
           [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
-          [Sequelize.col("additives.food_category.name"), "additiveFoodCategoryName"],
-          [Sequelize.col("additives.functionalities1.name"), "additiveFunctionalityName"]
+          [Sequelize.col("productAdditives.additive.food_category.name"), "additiveFoodCategoryName"],
+          [Sequelize.col("productAdditives.additive.functionalities1.name"), "additiveFunctionalityName"]
         ],
         include: [
           {
@@ -5847,6 +5848,36 @@ class productModel {
             attributes: [],
             as: "productFormulation",
             required: false,
+          },
+    
+          {
+            model: this.productAdditives,
+            attributes: ["id","additive_name"],
+            as: "productAdditives",
+            required: false,
+            include: [
+              {
+                  model: this.additives,
+                  as: "additive",
+                  attributes: [],
+                  required: false,
+                  include: [
+                    {
+                      model: this.foodCategory,
+                      as: "food_category",
+                      attributes: ["name"],
+                      required: false,
+                    },
+                    {
+                      model: this.functionalities,
+                      as: "functionalities1",
+                      attributes: ["name"],
+                      required: false,
+                    },
+                  ]     
+                },
+              ]
+            
           },
           {
             model: this.additivesPlantReplacements,
@@ -5876,26 +5907,6 @@ class productModel {
             attributes: [],
             required: false,
           },
-          {
-            model: this.additives,
-            as: "additives",
-            attributes: [],
-            required: false,
-            include: [
-              {
-                model: this.foodCategory,
-                as: "food_category",
-                attributes: [],
-                required: false,
-              },
-              {
-                model: this.functionalities,
-                as: "functionalities1",
-                attributes: [],
-                required: false,
-              },
-            ]
-          },
         ],
         where: {
           "$productFormulation.product_id$" : productId
@@ -5916,10 +5927,26 @@ class productModel {
           let index = productFormulationOutput.length > 0 && productFormulationOutput.findIndex(object => {
             return object.formulationId == data.formulationId;
           })
+           let name=''
+           if(data.plantReplacementName){
+            name = data.plantReplacementName;
+           }else{
+             if(data.additiveName)
+              {
+                name =  data.additiveName  ;
 
+                if(data.additiveFoodCategoryName!=null){
+                  name += '[' + data.additiveFoodCategoryName+ ']';
+                }
+                if(data.additiveFunctionalityName!=null){
+                  name += '[' + data.additiveFunctionalityName+ ']';
+                }
+              }else{
+                name =  data.replacementGroupName;
+              } 
+           } 
           if (Number.isInteger(index) && index > -1) {
            if (data.plantReplacementName || data.additiveName || data.replacementGroupName) {
-            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.additiveFoodCategoryName+ ']' + ' [' + data.additiveFunctionalityName+ ']' : data.replacementGroupName;
 
             productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage}` + "%"
            } 
@@ -5932,7 +5959,7 @@ class productModel {
          else {
             let obj: {[k: string]: any } = {};
             let groupData = [data];
-            let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.additiveFoodCategoryName+ ']' + ' [' + data.additiveFunctionalityName+ ']': data.replacementGroupName;
+            //let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.additiveFoodCategoryName+ ']' + ' [' + data.additiveFunctionalityName+ ']': data.replacementGroupName;
 
             obj = {
               formulationName: data.formulationName,
