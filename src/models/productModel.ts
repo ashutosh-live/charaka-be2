@@ -2690,7 +2690,6 @@ class productModel {
             },
           ],                      
         };        
-        console.log("SearchedSynonyms")
         const SearchedSynonyms = await this.additivesSynonyms.findAll({
           include: [{
             model: this.additives,
@@ -2701,7 +2700,6 @@ class productModel {
           where: whereSynonymsCondition,
           attributes: ["id", "name", "additive_id"],
         });       
-        console.log("CheckNotSearchedAdditives")
         let CheckNotSearchedAdditives: string[] = ingredients.filter(
           (req: string) =>
             !SearchedProductAdditives.some(
@@ -2709,17 +2707,16 @@ class productModel {
                 req.toLowerCase() === res.additive_name.toLowerCase()
             )
         ); 
-        console.log("CheckNotSearchedAdditives > 0")
         if (CheckNotSearchedAdditives.length > 0) {          
           let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) =>
             obj.toLowerCase()
           );
-          console.log("filterExistedNames")
           let filterExistedNames = SearchedAdditives.map((obj: any) =>
             obj.name.toLowerCase());  
             console.log("filterExistedNames44444")
+            console.log(JSON.parse(JSON.stringify(SearchedAdditives)))
           filterExistedNames.push(...SearchedAdditives.map((obj: any) =>
-          obj.enumber.toLowerCase()))
+          obj.enumber && obj.enumber.toLowerCase()))
           console.log("filterExistedNames222")
 ;         
           let filterExistedSynonymNames = SearchedSynonyms.map((obj: any) =>
