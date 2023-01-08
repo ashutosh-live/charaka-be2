@@ -2798,6 +2798,7 @@ class productModel {
         }
       }
     } catch (error) {
+      console.log(error)
       createLog(error, 'searchAndAddBulkProductAdditives', {
         "userId": user_id, "productId": productId,
         "label_image": label_image,
