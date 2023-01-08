@@ -2714,15 +2714,18 @@ class productModel {
           let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) =>
             obj.toLowerCase()
           );
+          console.log("filterExistedNames")
           let filterExistedNames = SearchedAdditives.map((obj: any) =>
             obj.name.toLowerCase());  
+            console.log("filterExistedNames44444")
           filterExistedNames.push(...SearchedAdditives.map((obj: any) =>
           obj.enumber.toLowerCase()))
-        
-;         console.log("filterExistedSynonymNames > 0")
+          console.log("filterExistedNames222")
+;         
           let filterExistedSynonymNames = SearchedSynonyms.map((obj: any) =>
             obj.name.toLowerCase()
           );
+          console.log("filterExistedSynonymNames > 0")
           let filterNotExistedNames = lowerCaseNames
             .filter(
               (value: any) =>
@@ -2731,6 +2734,7 @@ class productModel {
             )
             .map((additive_name: any) => additive_name);
             console.log("FilterExistSynonymInDatabase > 0")
+            console.log("filterExistedSynonymNames____")
           let FilterExistSynonymInDatabase = SearchedSynonyms.filter(
             (obj: any) => lowerCaseNames.includes(obj.name.toLowerCase())
           ).map((obj: any) => ({
@@ -2739,9 +2743,10 @@ class productModel {
             additive_id: obj.additive_id,
             status: 1,
           }));
+          console.log("filterExistedSynonymNames____$$$$$$")
           let FilterExistInDatabse = SearchedAdditives.filter((obj: any) =>
             lowerCaseNames.includes(obj.name.toLowerCase())  ||
-            lowerCaseNames.includes(obj.enumber.toLowerCase()
+            (obj.enumber && lowerCaseNames.includes(obj.enumber.toLowerCase())
             ) 
           ).map((obj: any) => ({
             user_product_id: productId,
