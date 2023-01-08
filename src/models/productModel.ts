@@ -2690,6 +2690,7 @@ class productModel {
             },
           ],                      
         };        
+        console.log("SearchedSynonyms")
         const SearchedSynonyms = await this.additivesSynonyms.findAll({
           include: [{
             model: this.additives,
@@ -2700,6 +2701,7 @@ class productModel {
           where: whereSynonymsCondition,
           attributes: ["id", "name", "additive_id"],
         });       
+        console.log("CheckNotSearchedAdditives")
         let CheckNotSearchedAdditives: string[] = ingredients.filter(
           (req: string) =>
             !SearchedProductAdditives.some(
@@ -2707,6 +2709,7 @@ class productModel {
                 req.toLowerCase() === res.additive_name.toLowerCase()
             )
         ); 
+        console.log("CheckNotSearchedAdditives > 0")
         if (CheckNotSearchedAdditives.length > 0) {          
           let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) =>
             obj.toLowerCase()
@@ -2716,7 +2719,7 @@ class productModel {
           filterExistedNames.push(...SearchedAdditives.map((obj: any) =>
           obj.enumber.toLowerCase()))
         
-;        
+;         console.log("filterExistedSynonymNames > 0")
           let filterExistedSynonymNames = SearchedSynonyms.map((obj: any) =>
             obj.name.toLowerCase()
           );
@@ -2727,6 +2730,7 @@ class productModel {
                 !filterExistedSynonymNames.includes(value)
             )
             .map((additive_name: any) => additive_name);
+            console.log("FilterExistSynonymInDatabase > 0")
           let FilterExistSynonymInDatabase = SearchedSynonyms.filter(
             (obj: any) => lowerCaseNames.includes(obj.name.toLowerCase())
           ).map((obj: any) => ({
@@ -2745,7 +2749,7 @@ class productModel {
             additive_id: obj.id,
             status: 1,
           }));
-
+          console.log("FilterNotExistInDatabse > 0")
           let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter(
             (value: any) =>
               !filterExistedNames.includes(value.toLowerCase()) &&
