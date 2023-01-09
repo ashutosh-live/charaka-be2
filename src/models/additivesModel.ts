@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { DataTypes, Op, Sequelize } from 'sequelize';
+import { DataTypes, INTEGER, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveUpdateReplacement, updateAdditivesynonyms, addAdditivesynonyms, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions, AddAdditives } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
@@ -3283,21 +3283,30 @@ class Additives {
 
 	public async getAdditiveReplacement(additiveId: number, request: Request, callback: Function): Promise<any> {
 		try {
-			let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+			let limit = request.body.limit ? request.body.limit : 0;
 			let page = request.body.page || 1;
 			let offset = 0 + (page - 1) * limit;
 
-
 			let responseData: { [key: string]: any } = {};
-
-			let additiveReplacement = await this.additivesReplacements.findAll({
-				where: { 'additive_id': additiveId },
-				offset: offset,
-				limit: parseInt(limit),
-				order: [
-					["id", "DESC"]
-				]
-			});
+			let additiveReplacement;
+			if(limit){
+				additiveReplacement = await this.additivesReplacements.findAll({
+					where: { 'additive_id': additiveId },
+					offset: offset,
+					limit: parseInt(limit),
+					order: [
+						["id", "DESC"]
+					]
+				});
+			}else{
+				additiveReplacement = await this.additivesReplacements.findAll({
+					where: { 'additive_id': additiveId },
+					order: [
+						["id", "DESC"]
+					]
+				});
+			}
+			
 
 			additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
 
