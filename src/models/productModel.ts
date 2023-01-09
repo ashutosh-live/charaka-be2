@@ -1582,12 +1582,15 @@ class productModel {
         replacement_group_id: {
           type: DataTypes.INTEGER,
         },
-        additive_id: {
+        user_product_additives_id: {
           type: DataTypes.INTEGER,
         },
         percentage: {
           type: DataTypes.INTEGER,
           allowNull: false,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
         },
       },
       {
@@ -1870,14 +1873,17 @@ class productModel {
     this.productFormulationDetails.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id', sourceKey: 'formulation_id'});
     this.productFormulation.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails', foreignKey: 'formulation_id', targetKey: 'formulation_id' });
 
-    this.productFormulationDetails.hasOne(this.productAdditives, {as: 'productAdditives', foreignKey: 'id', sourceKey: 'additive_id'});
-    this.productAdditives.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails1', foreignKey: 'additive_id', targetKey: 'additive_id' });
+    // this.productFormulationDetails.hasOne(this.productAdditives, {as: 'productAdditives', foreignKey: 'id', sourceKey: 'additive_id'});
+    // this.productAdditives.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails1', foreignKey: 'additive_id', targetKey: 'additive_id' });
 
     this.productFormulationDetails.hasOne(this.additiveReplacementGroup, { as: 'additiveReplacementGroup', foreignKey: 'group_id', sourceKey: 'replacement_group_id' });
     this.additiveReplacementGroup.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'replacement_group_id', targetKey: 'replacement_group_id'});
 
     this.productFormulationDetails.hasOne(this.additivesPlantReplacements, {as: 'additivesPlantReplacements1', foreignKey: "id", sourceKey: 'additives_plant_replacement_id'});
    // this.additivesPlantReplacements.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'additives_plant_replacement_id', targetKey: 'additives_plant_replacement_id'});
+
+   this.productFormulationDetails.belongsTo(this.productAdditives, {as: 'productAdditives', foreignKey: 'user_product_additives_id', targetKey: 'id'});
+   //this.productAdditives.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails1', foreignKey: 'user_product_additives_id', targetKey: 'user_product_additives_id' });
 
  
     this.productformulationLogs.hasMany(this.productFormulationLogsFiles, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsFiles", });
@@ -5642,7 +5648,7 @@ class productModel {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: objKey ? parseInt(objKey) : 0,
                 additives_plant_replacement_id: 0,
-                additive_id : 0,
+                user_product_additives_id : 0,
                 percentage: objValue.percent,
               };
             } 
@@ -5651,16 +5657,16 @@ class productModel {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: 0,
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
-                additive_id: 0,
+                user_product_additives_id: 0,
                 percentage: objValue.percent,
               };
             }
-            if (key == "additiveIds" && objKey != null) {
+            if (key == "userProductadditiveIds" && objKey != null) {
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id:  0,
                 additives_plant_replacement_id: 0,
-                additive_id: objKey ? parseInt(objKey) : 0,
+                user_product_additives_id: objKey ? parseInt(objKey) : 0,
                 percentage: objValue.percent,
               };
             }
@@ -5750,7 +5756,7 @@ class productModel {
                 formulation_id: formulationId,
                 replacement_group_id: objKey ? parseInt(objKey) : 0,
                 additives_plant_replacement_id:  0,
-                additive_id:  0,
+                user_product_additives_id:  0,
                 percentage: objValue.percent,
               };
             } 
@@ -5759,16 +5765,16 @@ class productModel {
                 formulation_id: formulationId,
                 replacement_group_id: 0,
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
-                additive_id: 0,
+                user_product_additives_id: 0,
                 percentage: objValue.percent,
               };
             }
-            if (key == "additiveIds" && objKey != null) {
+            if (key == "userProductadditiveIds" && objKey != null) {
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id:  0,
                 additives_plant_replacement_id: 0,
-                additive_id: objKey ? parseInt(objKey) : 0,
+                user_product_additives_id: objKey ? parseInt(objKey) : 0,
                 percentage: objValue.percent,
               };
             }
@@ -5871,7 +5877,7 @@ class productModel {
         attributes: [
           ["formulation_id", "formulationId"],
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
-          ["additive_id", "additiveId"],
+          ["user_product_additives_id", "userProductAdditiveIds"],
           [Sequelize.col("productAdditives.additive_name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
           [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
@@ -5958,6 +5964,7 @@ class productModel {
       }).catch(err =>  console.log(err))
 
       productFormulationList = JSON.parse(JSON.stringify(productFormulationList));
+
       let productFormulationOutput = []
 
       if (productFormulationList.length > 0) {
