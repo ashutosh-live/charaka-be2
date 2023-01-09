@@ -5960,7 +5960,7 @@ class productModel {
       }).catch(err =>  console.log(err))
 
       productFormulationList = JSON.parse(JSON.stringify(productFormulationList));
-      console.log(productFormulationList,'--------------------------');
+
       let productFormulationOutput = []
 
       if (productFormulationList.length > 0) {
