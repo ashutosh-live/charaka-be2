@@ -5873,7 +5873,7 @@ class productModel {
         attributes: [
           ["formulation_id", "formulationId"],
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
-          ["additive_id", "additiveId"],
+          ["user_product_additives_id", "userProductAdditiveIds"],
           [Sequelize.col("productAdditives.additive_name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
           [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
