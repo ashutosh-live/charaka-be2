@@ -8,7 +8,7 @@ import * as _ from 'lodash';
 import plantPartsModel from './plantPartsModel';
 import plantsModel from './plantsModel';
 import responseCode from "../helpers/response";
-import {createLog} from "./loggerModel"
+import { createLog } from "./loggerModel"
 
 class Additives {
 
@@ -37,6 +37,7 @@ class Additives {
 	private usersProfiles;
 	private usersRoles;
 	private additivesActivityLog;
+	private additiveReplacementTags;
 
 	constructor() {
 		this.additives = db.define("additives", {
@@ -80,14 +81,14 @@ class Additives {
 			comments: {
 				type: DataTypes.STRING,
 			},
-            is_ultraprocessed: {
-                type: DataTypes.INTEGER,
-                defaultValue: 0
-            },
-            is_animal_based: {
-                type: DataTypes.INTEGER,
-                defaultValue: 0
-            },     			
+			is_ultraprocessed: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0
+			},
+			is_animal_based: {
+				type: DataTypes.INTEGER,
+				defaultValue: 0
+			},
 			status: {
 				type: DataTypes.INTEGER,
 				defaultValue: 0
@@ -1041,6 +1042,48 @@ class Additives {
 			timestamps: false
 		});
 
+		this.additiveReplacementTags = db.define("additives_replacements_tag", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			additive_id: {
+				type: DataTypes.INTEGER,
+				allowNull: false
+			},
+			additives_plant_replacement_id: {
+				type: DataTypes.INTEGER,
+			},
+			additives_group_replacement_id: {
+				type: DataTypes.INTEGER,
+			},
+			product_category: {
+				type: DataTypes.INTEGER,
+			},
+			food_category: {
+				type: DataTypes.INTEGER,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			created_by: {
+				type: DataTypes.INTEGER
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+			created_at: {
+				type: DataTypes.DATE
+			}
+
+		}, {
+			timestamps: false,
+			freezeTableName: true
+		});
+
+
 		this.users.hasOne(this.usersProfiles, { as: 'usersProfiles', foreignKey: 'user_id' });
 		this.usersProfiles.belongsTo(this.users, { foreignKey: 'id' });
 
@@ -1081,15 +1124,15 @@ class Additives {
 		this.additivesSynonyms.belongsTo(this.additives, { foreignKey: 'id' });
 
 		this.additivesSynonymsLanguages.hasOne(this.additivesSynonyms, { as: 'additivesSynonyms', foreignKey: 'id', sourceKey: "additive_synonym_id" });
-		this.additivesSynonyms.belongsTo(this.additivesSynonymsLanguages, {as: 'additivesSynonymsLanguages', foreignKey: 'additive_synonym_id', targetKey: "additive_synonym_id"});
+		this.additivesSynonyms.belongsTo(this.additivesSynonymsLanguages, { as: 'additivesSynonymsLanguages', foreignKey: 'additive_synonym_id', targetKey: "additive_synonym_id" });
 
 		this.additivesSynonymsLanguages.hasOne(this.languages, { as: 'languages', foreignKey: 'id', sourceKey: "language_id" });
-		this.languages.belongsTo(this.additivesSynonymsLanguages, {as: 'additivesSynonymsLanguages', foreignKey: 'language_id', targetKey: "language_id"});
+		this.languages.belongsTo(this.additivesSynonymsLanguages, { as: 'additivesSynonymsLanguages', foreignKey: 'language_id', targetKey: "language_id" });
 
 		this.additivesActivityLog.hasOne(this.users, { as: 'users', foreignKey: 'id', sourceKey: "user_id" });
 		this.users.belongsTo(this.additivesActivityLog, { foreignKey: 'user_id' });
 
-		this.additivesActivityLog.hasOne(this.additives, { as: 'additives', foreignKey: 'id', sourceKey: "additive_id"  });
+		this.additivesActivityLog.hasOne(this.additives, { as: 'additives', foreignKey: 'id', sourceKey: "additive_id" });
 		// this.additives.belongsTo(this.additivesActivityLog, { foreignKey: 'additive_id' });
 	}
 
@@ -1160,27 +1203,27 @@ class Additives {
 
 			for (const key in sysnonimsData.language) {
 				let additiveSynonyms = await this.additivesSynonymsLanguages.findOne({
-					attributes:[
+					attributes: [
 						[Sequelize.col('additive_synonym_id'), 'additivesSynonymsId'],
 						[Sequelize.col('additivesSynonyms.name'), 'additivesSynonymsName'],
-						[Sequelize.col('languages.id'), 'additivesSynonymsLanguageId'],		
+						[Sequelize.col('languages.id'), 'additivesSynonymsLanguageId'],
 						[Sequelize.col('languages.name'), 'additivesSynonymsLanguageName'],
 						[Sequelize.col('languages.short_code'), 'additivesSynonymsLanguageShortCode']
 					],
-					include:[{
+					include: [{
 						model: this.additivesSynonyms,
 						as: 'additivesSynonyms',
 						attributes: [],
 						required: false
-					},{
+					}, {
 						model: this.languages,
 						as: 'languages',
 						attributes: [],
 						required: false
 					}],
-					where: {'$additivesSynonyms.additive_id$': sysnonimsData.additiveId, '$additivesSynonyms.name$': sysnonimsData.synonyms, 'language_id': sysnonimsData.language[key]}
+					where: { '$additivesSynonyms.additive_id$': sysnonimsData.additiveId, '$additivesSynonyms.name$': sysnonimsData.synonyms, 'language_id': sysnonimsData.language[key] }
 				});
-				if(additiveSynonyms !== null){
+				if (additiveSynonyms !== null) {
 					return callback(error, 'ADTIVE0047');
 				}
 			}
@@ -1201,7 +1244,7 @@ class Additives {
 						additive_synonym_id: additivesSynonyms.id,
 						language_id: id,
 						created_by: sysnonimsData.createdBy
-					})			
+					})
 				});
 
 
@@ -1215,7 +1258,7 @@ class Additives {
 			console.log(error);
 			createLog(error, 'addAdditivesynonyms', sysnonimsData, "additivesModel");
 
-			return callback(true,'GEN0007')
+			return callback(true, 'GEN0007')
 		}
 	}
 
@@ -1226,27 +1269,27 @@ class Additives {
 
 			for (const key in sysnonimsData.language) {
 				let additiveSynonyms = await this.additivesSynonymsLanguages.findOne({
-					attributes:[
+					attributes: [
 						[Sequelize.col('additive_synonym_id'), 'additivesSynonymsId'],
 						[Sequelize.col('additivesSynonyms.name'), 'additivesSynonymsName'],
-						[Sequelize.col('languages.id'), 'additivesSynonymsLanguageId'],		
+						[Sequelize.col('languages.id'), 'additivesSynonymsLanguageId'],
 						[Sequelize.col('languages.name'), 'additivesSynonymsLanguageName'],
 						[Sequelize.col('languages.short_code'), 'additivesSynonymsLanguageShortCode']
 					],
-					include:[{
+					include: [{
 						model: this.additivesSynonyms,
 						as: 'additivesSynonyms',
 						attributes: [],
 						required: false
-					},{
+					}, {
 						model: this.languages,
 						as: 'languages',
 						attributes: [],
 						required: false
 					}],
-					where: {'$additivesSynonyms.additive_id$': sysnonimsData.additiveId, '$additivesSynonyms.name$': sysnonimsData.synonyms, 'language_id': sysnonimsData.language[key]}
+					where: { '$additivesSynonyms.additive_id$': sysnonimsData.additiveId, '$additivesSynonyms.name$': sysnonimsData.synonyms, 'language_id': sysnonimsData.language[key] }
 				});
-				if(additiveSynonyms !== null){
+				if (additiveSynonyms !== null) {
 					return callback(true, 'ADTIVE0047');
 				}
 			}
@@ -1275,13 +1318,13 @@ class Additives {
 						additive_synonym_id: sysnonimsData.additiveSynonymId,
 						language_id: id,
 						created_by: sysnonimsData.createdBy
-					})			
+					})
 				});
 				await this.additivesSynonymsLanguages.bulkCreate(dbLangSet);
 
 			}
 
-			return callback(error, "ADTIVE0037",sysnonimsData.additiveSynonymId)
+			return callback(error, "ADTIVE0037", sysnonimsData.additiveSynonymId)
 
 
 		} catch (error) {
@@ -1305,13 +1348,13 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			createLog(error, 'deleteAdditiveSynonym', {"additiveId": additiveId}, "additivesModel");
+			createLog(error, 'deleteAdditiveSynonym', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true)
 		}
 	}
 
-	public async updateAdditiveStatus(additiveId: number, userId, request: Request,callback: Function): Promise<any> {
+	public async updateAdditiveStatus(additiveId: number, userId, request: Request, callback: Function): Promise<any> {
 		try {
 			let error = false;
 
@@ -1364,37 +1407,37 @@ class Additives {
 
 			//-------------------------------------------------------------
 
-			let activityLog : {[key: string]: any} = {
+			let activityLog: { [key: string]: any } = {
 				apiCall: "Additive Detail Page",
 				taskAssigner: currentStatus.assigner ? currentStatus.assigner : "",
-				taskAssignedTo:  currentStatus.assignedTo ? currentStatus.assignedTo : "",
+				taskAssignedTo: currentStatus.assignedTo ? currentStatus.assignedTo : "",
 				taskAssignedAt: currentStatus.assignedAt ? currentStatus.assignedAt : "",
-				oldStatus: oldStatus ? oldStatus: "",
+				oldStatus: oldStatus ? oldStatus : "",
 				newStatus: currentStatus.status ? currentStatus.status : "",
 				taskComment: currentStatus.comments ? currentStatus.comments : "",
 				dueDate: currentStatus.dueDate ? currentStatus.dueDate : "",
-				createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+				createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
 				createdBy: request.headers.userId || 0
 			};
 
 			let logSet = {
-				additive_id : additiveId,
-				user_id : request.headers.userId || 0,
-				activity_log : activityLog,
-				ip : request.headers['x-forwarded-for'] || request.connection.remoteAddress,
-				user_agent : request.headers['user-agent'].replace(/\//g, " "),
-				header_request : request.headers
+				additive_id: additiveId,
+				user_id: request.headers.userId || 0,
+				activity_log: activityLog,
+				ip: request.headers['x-forwarded-for'] || request.connection.remoteAddress,
+				user_agent: request.headers['user-agent'].replace(/\//g, " "),
+				header_request: request.headers
 			}
 
 			// console.log("logSet ==> ",logSet);
-			
+
 			await this.additivesActivityLog.create(logSet);
 
-			return callback(error, "ADTIVE0043",{currentStatus: currentStatus.status});
+			return callback(error, "ADTIVE0043", { currentStatus: currentStatus.status });
 
 		} catch (error) {
 			console.log(error);
-			createLog(error, 'updateAdditiveStatus', {"additiveId": additiveId}, "additivesModel");
+			createLog(error, 'updateAdditiveStatus', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -1447,13 +1490,13 @@ class Additives {
 
 			}
 
-			
-			let taskInclude:  { [k: string]: any } =  {
+
+			let taskInclude: { [k: string]: any } = {
 				model: this.additivesTasks,
 				as: 'additives_task',
 				attributes: [],
 				required: false,
-				where : {
+				where: {
 					["$additives_task.id$"]: {
 						[Op.in]: Sequelize.literal('( SELECT max(id) AS id FROM additives_tasks AS additives_task GROUP BY additive_id)')
 					}
@@ -1488,27 +1531,27 @@ class Additives {
 				],
 				include: [
 					taskInclude
-				, {
-					model: this.researchStages,
-					as: "researchStages",
-					attributes: [],
-					required: false
-				}, {
-					model: this.productCategory,
-					as: "productCategory",
-					attributes: [],
-					required: false
-				}, {
-					model: this.foodCategory,
-					as: "foodCategory",
-					attributes: [],
-					required: false
-				}, {
-					model: this.functionalities,
-					as: "functionalities",
-					attributes: [],
-					required: false
-				}],
+					, {
+						model: this.researchStages,
+						as: "researchStages",
+						attributes: [],
+						required: false
+					}, {
+						model: this.productCategory,
+						as: "productCategory",
+						attributes: [],
+						required: false
+					}, {
+						model: this.foodCategory,
+						as: "foodCategory",
+						attributes: [],
+						required: false
+					}, {
+						model: this.functionalities,
+						as: "functionalities",
+						attributes: [],
+						required: false
+					}],
 				offset: offset,
 				limit: parseInt(limit),
 				order: [
@@ -1555,7 +1598,7 @@ class Additives {
 					additiveWhereCondition = { [Op.or]: tempArSet };
 				}
 			}
-			
+
 			if (request.body.currentStatus) {
 				additiveWhereCondition.status = request.body.currentStatus
 			}
@@ -1769,25 +1812,25 @@ class Additives {
 		try {
 
 			let additiveSynonyms = await this.additivesSynonymsLanguages.findAll({
-				attributes:[
+				attributes: [
 					[Sequelize.col('additive_synonym_id'), 'additivesSynonymsId'],
 					[Sequelize.col('additivesSynonyms.name'), 'additivesSynonymsName'],
-					[Sequelize.col('languages.id'), 'additivesSynonymsLanguageId'],		
+					[Sequelize.col('languages.id'), 'additivesSynonymsLanguageId'],
 					[Sequelize.col('languages.name'), 'additivesSynonymsLanguageName'],
 					[Sequelize.col('languages.short_code'), 'additivesSynonymsLanguageShortCode']
 				],
-				include:[{
+				include: [{
 					model: this.additivesSynonyms,
 					as: 'additivesSynonyms',
 					attributes: [],
 					required: false
-				},{
+				}, {
 					model: this.languages,
 					as: 'languages',
 					attributes: [],
 					required: false
 				}],
-				where: {'$additivesSynonyms.additive_id$': additiveId},
+				where: { '$additivesSynonyms.additive_id$': additiveId },
 				order: [
 					["id", "DESC"]
 				]
@@ -1797,14 +1840,14 @@ class Additives {
 
 			let additiveSynonymsUnique: { [k: string]: any } = {};
 
-			additiveSynonyms.forEach( data => {
-				if(!additiveSynonymsUnique[data.additivesSynonymsId]){
+			additiveSynonyms.forEach(data => {
+				if (!additiveSynonymsUnique[data.additivesSynonymsId]) {
 					additiveSynonymsUnique[data.additivesSynonymsId] = [];
 				}
-				if(!additiveSynonymsUnique[data.additivesSynonymsId].languageSet){
+				if (!additiveSynonymsUnique[data.additivesSynonymsId].languageSet) {
 					additiveSynonymsUnique[data.additivesSynonymsId].languageSet = [];
 				}
-				if(!additiveSynonymsUnique[data.additivesSynonymsId].languageString){
+				if (!additiveSynonymsUnique[data.additivesSynonymsId].languageString) {
 					additiveSynonymsUnique[data.additivesSynonymsId].languageString = [];
 				}
 				additiveSynonymsUnique[data.additivesSynonymsId].id = data.additivesSynonymsId;
@@ -1815,7 +1858,7 @@ class Additives {
 					label: data.additivesSynonymsLanguageName,
 					code: data.additivesSynonymsLanguageShortCode
 				});
-			})			
+			})
 
 			let dataSet: { [k: string]: any } = {};
 			dataSet.page = 0;
@@ -1823,7 +1866,7 @@ class Additives {
 			dataSet.rowList = [];
 
 			if (Object.keys(additiveSynonymsUnique).length) {
-				for(var key in additiveSynonymsUnique) {
+				for (var key in additiveSynonymsUnique) {
 
 					let tempData: { [k: string]: any } = {};
 
@@ -1847,8 +1890,8 @@ class Additives {
 
 			return callback(false, dataSet)
 
-		}catch (error) {
-			createLog(error, 'getAdditivesynonyms', {"additiveId": additiveId}, "additivesModel");
+		} catch (error) {
+			createLog(error, 'getAdditivesynonyms', { "additiveId": additiveId }, "additivesModel");
 
 			console.log(error);
 
@@ -2044,7 +2087,7 @@ class Additives {
 
 					tempData.additivesActivityLog = {
 						value: data.id,
-						label: data.id+''
+						label: data.id + ''
 					}
 
 					tempData.additive = {
@@ -2059,16 +2102,16 @@ class Additives {
 
 					tempData.taskAssigner = {
 						value: activityLog.taskAssigner && activityLog.taskAssigner != "" ? activityLog.taskAssigner : null,
-						label: activityLog.taskAssigner && activityLog.taskAssigner != "" && userObj[activityLog.taskAssigner] ? userObj[activityLog.taskAssigner].name:null,
+						label: activityLog.taskAssigner && activityLog.taskAssigner != "" && userObj[activityLog.taskAssigner] ? userObj[activityLog.taskAssigner].name : null,
 						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null,
-						avatar: activityLog.taskAssigner && activityLog.taskAssigner != "" && userObj[activityLog.taskAssigner] ? userObj[activityLog.taskAssigner].avatar:null,
+						avatar: activityLog.taskAssigner && activityLog.taskAssigner != "" && userObj[activityLog.taskAssigner] ? userObj[activityLog.taskAssigner].avatar : null,
 					}
 
 					tempData.taskAssignedTo = {
 						value: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? activityLog.taskAssignedTo : null,
-						label: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? userObj[activityLog.taskAssignedTo].name:null,
+						label: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" ? userObj[activityLog.taskAssignedTo].name : null,
 						date: activityLog.taskAssignedAt && activityLog.taskAssignedAt != "" ? moment(activityLog.taskAssignedAt).format("x") : null,
-						avatar: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" && userObj[activityLog.taskAssignedTo] ? userObj[activityLog.taskAssignedTo].avatar:null,
+						avatar: activityLog.taskAssignedTo && activityLog.taskAssignedTo != "" && userObj[activityLog.taskAssignedTo] ? userObj[activityLog.taskAssignedTo].avatar : null,
 					}
 
 					tempData.oldStatus = {
@@ -2091,9 +2134,9 @@ class Additives {
 
 					tempData.createdBy = {
 						value: activityLog.createdBy && activityLog.createdBy != "" ? activityLog.createdBy : null,
-						label: activityLog.createdBy && activityLog.createdBy != "" ? userObj[activityLog.createdBy].name:null,
+						label: activityLog.createdBy && activityLog.createdBy != "" ? userObj[activityLog.createdBy].name : null,
 						date: activityLog.createdAt && activityLog.createdAt != "" ? moment(activityLog.createdAt).format("x") : null,
-						avatar: activityLog.createdBy && activityLog.createdBy != "" && userObj[activityLog.createdBy] ? userObj[activityLog.createdBy].avatar:null,
+						avatar: activityLog.createdBy && activityLog.createdBy != "" && userObj[activityLog.createdBy] ? userObj[activityLog.createdBy].avatar : null,
 					}
 
 					tempData.createdAt = {
@@ -2133,13 +2176,13 @@ class Additives {
 					attributes: [],
 					required: true
 				}],
-				where:{
-					status:1,
-					"$usersRoles.role_id$": { 
+				where: {
+					status: 1,
+					"$usersRoles.role_id$": {
 						[Op.in]: [process.env.USERS_ROLES_RESEARCHER, process.env.USERS_ROLES_USERS, process.env.USERS_ROLES_SUPERVISOR]
-					} 
+					}
 				},
-				group:[`users.id`]
+				group: [`users.id`]
 			});
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
@@ -2300,15 +2343,15 @@ class Additives {
 				where: { id: additiveId }
 			});
 
-			if(additivesData === null){
+			if (additivesData === null) {
 				return callback(true, null, "GEN0012")
 			}
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 
-			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName :null;
-			additivesData && additivesData.functionalityId ? responsedata.additiveFunctionality = additivesData.functionalityId :null;
-			additivesData && additivesData.status ? responsedata.additiveStatus = additivesData.status :null;
+			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName : null;
+			additivesData && additivesData.functionalityId ? responsedata.additiveFunctionality = additivesData.functionalityId : null;
+			additivesData && additivesData.status ? responsedata.additiveStatus = additivesData.status : null;
 
 			if (request.body && request.body.additiveDetail) {
 
@@ -2365,25 +2408,25 @@ class Additives {
 						["mic_mlc_microbial", "micMlcMicrobial"],
 						["oxidation", "oxidation"],
 						["compressive_strength", "compressiveStrength"],
-						"emulsion_ability", 
-						"emulsion_stability", 
+						"emulsion_ability",
+						"emulsion_stability",
 						"titrable_acidity",
-						"water_holding_capacity", 
-						"oil_holding_capacity", 
-						"relative_sweetness", 
+						"water_holding_capacity",
+						"oil_holding_capacity",
+						"relative_sweetness",
 						["hlb", "hlb"],
-						"glycemic_index", 
+						"glycemic_index",
 						"zeta_potential",
 						["tensile_strength", "tensileStrength"],
 						["shear_resistance", "shearResistance"],
-						"emulsion_ability", 
-						"emulsion_stability", 
+						"emulsion_ability",
+						"emulsion_stability",
 						"titrable_acidity",
-						"water_holding_capacity", 
-						"oil_holding_capacity", 
-						"relative_sweetness", 
+						"water_holding_capacity",
+						"oil_holding_capacity",
+						"relative_sweetness",
 						["hlb", "hlb"],
-						"glycemic_index", 
+						"glycemic_index",
 						"zeta_potential",
 						["others", "others"]
 					],
@@ -2440,28 +2483,28 @@ class Additives {
 					where: { additive_id: element.additiveId }
 				});
 
-				let oldData: {[key:string] : any} = {};
-				
+				let oldData: { [key: string]: any } = {};
+
 				let createCheck = false;
 
-				if(element.stage){
+				if (element.stage) {
 					oldData = await this.additives.findOne({
-						attributes:[
+						attributes: [
 							"status"
 						],
-						where:{
+						where: {
 							id: element.additiveId
 						}
 					});
 					oldData = JSON.parse(JSON.stringify(oldData));
 
-					if(oldData.status == 9){
+					if (oldData.status == 9) {
 						createCheck = true;
 						let tempDataSet: { [k: string]: any } = {
 							// status: 2,
 							updated_by: request.headers.userId ? request.headers.userId : 0
 						}
-	
+
 						await this.additivesTasks.update(tempDataSet, {
 							where: {
 								additive_id: element.additiveId
@@ -2474,7 +2517,7 @@ class Additives {
 					insertData.push({
 						additive_id: element.additiveId ? element.additiveId : null,
 						assigned_to: element.assignedTo ? element.assignedTo : null,
-						assigned_at: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+						assigned_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
 						research_stage_id: element.researchStageId ? element.researchStageId : null,
 						comment: element.comment ? element.comment : null,
 						due_date: element.dueDate ? moment(element.dueDate).format("YYYY-MM-DD HH:mm:ss") : null,
@@ -2489,7 +2532,7 @@ class Additives {
 					}
 					if (element.assignedTo) {
 						tempDataSet.assigned_to = element.assignedTo;
-						tempDataSet.assigned_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
+						tempDataSet.assigned_at = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
 
 					}
 					if (element.researchStageId) {
@@ -2531,29 +2574,29 @@ class Additives {
 					});
 				}
 
-				let activityLog : {[key: string]: any} = {
+				let activityLog: { [key: string]: any } = {
 					apiCall: "Additive List Page",
-					taskAssigner: element.assignedTo ? request.headers.userId :"",
+					taskAssigner: element.assignedTo ? request.headers.userId : "",
 					taskAssignedTo: element.assignedTo ? element.assignedTo : "",
-					taskAssignedAt: element.assignedTo ? moment(new Date()). format("YYYY-MM-DD HH:mm:ss") : "",
+					taskAssignedAt: element.assignedTo ? moment(new Date()).format("YYYY-MM-DD HH:mm:ss") : "",
 					oldStatus: element.stage ? oldData.status : "",
 					newStatus: element.stage ? element.stage : "",
 					taskComment: element.comment ? element.comment : "",
 					dueDate: element.dueDate ? moment(new Date(+element.dueDate)).format("YYYY-MM-DD HH:mm:ss") : null,
-					createdAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss"),
+					createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
 					createdBy: request.headers.userId || 0
 				};
 
 				let logSet = {
-					additive_id : element.additiveId,
-					user_id : request.headers.userId || 0,
-					activity_log : activityLog,
-					ip : request.headers['x-forwarded-for'] || request.connection.remoteAddress,
-					user_agent : request.headers['user-agent'].replace(/\//g, " "),
-					header_request : request.headers
+					additive_id: element.additiveId,
+					user_id: request.headers.userId || 0,
+					activity_log: activityLog,
+					ip: request.headers['x-forwarded-for'] || request.connection.remoteAddress,
+					user_agent: request.headers['user-agent'].replace(/\//g, " "),
+					header_request: request.headers
 				}
-				console.log("logSet ==> ",logSet);
-				
+				console.log("logSet ==> ", logSet);
+
 				await this.additivesActivityLog.create(logSet);
 
 				if (count == request.body.length) {
@@ -2740,7 +2783,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			createLog(error, 'getAdditivesRegionsList', {"additiveId":additiveId}, "additivesModel");
+			createLog(error, 'getAdditivesRegionsList', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3035,7 +3078,7 @@ class Additives {
 			return callback(false, additivePhysico)
 
 		} catch (error) {
-			createLog(error, 'getOrganolepticDetail', { "additiveId": additiveId}, "additivesModel");
+			createLog(error, 'getOrganolepticDetail', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3064,7 +3107,7 @@ class Additives {
 
 
 		} catch (error) {
-			createLog(error, 'addAdditiveProductCat', { "additiveSet": additiveSet}, "additivesModel");
+			createLog(error, 'addAdditiveProductCat', { "additiveSet": additiveSet }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3081,7 +3124,7 @@ class Additives {
 			return callback(false, additivesCat)
 
 		} catch (error) {
-			createLog(error, 'getAdditiveProductCatList', { "additiveId": additiveId}, "additivesModel");
+			createLog(error, 'getAdditiveProductCatList', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3098,7 +3141,7 @@ class Additives {
 			return callback(false, additivesCat)
 
 		} catch (error) {
-			createLog(error, 'getProductCatDetail', { "additiveProductCatId": additiveProductCatId}, "additivesModel");
+			createLog(error, 'getProductCatDetail', { "additiveProductCatId": additiveProductCatId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3114,7 +3157,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			createLog(error, 'deleteProductCatByid', { "additiveProductCatId": additiveProductCatId}, "additivesModel");
+			createLog(error, 'deleteProductCatByid', { "additiveProductCatId": additiveProductCatId }, "additivesModel");
 
 			return callback(true)
 		}
@@ -3130,7 +3173,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			createLog(error, 'deleteProductCat', { "additiveId": additiveId}, "additivesModel");
+			createLog(error, 'deleteProductCat', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true)
 		}
@@ -3159,7 +3202,7 @@ class Additives {
 
 
 		} catch (error) {
-			createLog(error, 'addAdditiveFoodCat', { "additiveSet": additiveSet}, "additivesModel");
+			createLog(error, 'addAdditiveFoodCat', { "additiveSet": additiveSet }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3176,7 +3219,7 @@ class Additives {
 			return callback(false, additiveCat)
 
 		} catch (error) {
-			createLog(error, 'getAdditiveFoodCatList', { "additiveId": additiveId}, "additivesModel");
+			createLog(error, 'getAdditiveFoodCatList', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3193,7 +3236,7 @@ class Additives {
 			return callback(false, additivesCat)
 
 		} catch (error) {
-			createLog(error, 'getFoodCatDetail', { "additiveFoodCatId": additiveFoodCatId}, "additivesModel");
+			createLog(error, 'getFoodCatDetail', { "additiveFoodCatId": additiveFoodCatId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3209,7 +3252,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			createLog(error, 'deleteFoodCatByid', { "additiveFoodCatId": additiveFoodCatId}, "additivesModel");
+			createLog(error, 'deleteFoodCatByid', { "additiveFoodCatId": additiveFoodCatId }, "additivesModel");
 
 			return callback(true)
 		}
@@ -3225,7 +3268,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			createLog(error, 'deleteFoodCat', { "additiveId": additiveId}, "additivesModel");
+			createLog(error, 'deleteFoodCat', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true)
 		}
@@ -3243,9 +3286,36 @@ class Additives {
 				created_by: additiveSet.createdBy
 			}
 
+
 			let additiveData = await this.additivesReplacements.create(dbSet);
 
 			if (additiveData.id) {
+
+				if (additiveSet.productCategory.length || additiveSet.foodCategory.length) {
+					let dataCount = additiveSet.productCategory.length >= additiveSet.foodCategory.length ? additiveSet.productCategory.length : additiveSet.foodCategory.length;
+					let output = [];
+
+					for (let i = 0; i < dataCount; i++) {
+						let obj: { [key: string]: any } = {};
+
+						additiveSet.productCategory
+						obj = {
+							additive_id: additiveSet.additiveId,
+							additives_plant_replacement_id: additiveData.id,
+							product_category: additiveSet.productCategory[i] !== undefined ? additiveSet.productCategory[i].value : null,
+							food_category: additiveSet.foodCategory[i] !== undefined ? additiveSet.foodCategory[i].value : null,
+							created_by: additiveSet.createdBy,
+							updated_by: additiveSet.createdBy
+						}
+						output.push(obj)
+					}
+
+					await this.additiveReplacementTags.bulkCreate(output)
+						.then((data) => {
+							if (!data) return callback(true, null);
+						})
+						.catch(err => console.log(err));
+				}
 				error = false;
 			}
 
@@ -3253,7 +3323,7 @@ class Additives {
 
 
 		} catch (error) {
-			createLog(error, 'addReplacement', { "additiveSet": additiveSet}, "additivesModel");
+			createLog(error, 'addReplacement', { "additiveSet": additiveSet }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3289,7 +3359,7 @@ class Additives {
 
 
 		} catch (error) {
-			createLog(error, 'updateReplacement', { "additiveSet": additiveSet}, "additivesModel");
+			createLog(error, 'updateReplacement', { "additiveSet": additiveSet }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3303,7 +3373,7 @@ class Additives {
 
 			let responseData: { [key: string]: any } = {};
 			let additiveReplacement;
-			if(limit){
+			if (limit) {
 				additiveReplacement = await this.additivesReplacements.findAll({
 					where: { 'additive_id': additiveId },
 					offset: offset,
@@ -3312,7 +3382,7 @@ class Additives {
 						["id", "DESC"]
 					]
 				});
-			}else{
+			} else {
 				additiveReplacement = await this.additivesReplacements.findAll({
 					where: { 'additive_id': additiveId },
 					order: [
@@ -3320,7 +3390,7 @@ class Additives {
 					]
 				});
 			}
-			
+
 
 			additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
 
@@ -3386,7 +3456,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			createLog(error, 'getAdditiveReplacement', { "additiveId": additiveId}, "additivesModel");
+			createLog(error, 'getAdditiveReplacement', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3429,7 +3499,7 @@ class Additives {
 
 
 		} catch (error) {
-			createLog(error, 'addReplacementRegions', { "additiveSet": additiveSet}, "additivesModel");
+			createLog(error, 'addReplacementRegions', { "additiveSet": additiveSet }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3447,7 +3517,7 @@ class Additives {
 			return callback(false, additiveReplacementRegions)
 
 		} catch (error) {
-			createLog(error, 'getAdditiveReplacementRegions', { "id": id}, "additivesModel");
+			createLog(error, 'getAdditiveReplacementRegions', { "id": id }, "additivesModel");
 
 			return callback(true, error)
 		}
@@ -3464,7 +3534,7 @@ class Additives {
 			return callback(false)
 
 		} catch (error) {
-			createLog(error, 'deleteReplacementRegionsById', { "id": id}, "additivesModel");
+			createLog(error, 'deleteReplacementRegionsById', { "id": id }, "additivesModel");
 
 			return callback(true)
 		}
@@ -3502,23 +3572,23 @@ class Additives {
 				],
 				limit, offset
 			} : {
-					attributes: ["id",
-						"name",
-						"functionality_id",
-						"product_category_id",
-						"food_category_id",
-						"public_id",
-						"enumber",
-						"prior_research_ids",
-						"max_level",
-						"remarks",
-						"comments"],
-					include: [{
-						model: this.foodCategory,
-						as: 'foodCategory',
-						attributes: ["id", "name", "description", "status"],
-						required: false
-					}],
+				attributes: ["id",
+					"name",
+					"functionality_id",
+					"product_category_id",
+					"food_category_id",
+					"public_id",
+					"enumber",
+					"prior_research_ids",
+					"max_level",
+					"remarks",
+					"comments"],
+				include: [{
+					model: this.foodCategory,
+					as: 'foodCategory',
+					attributes: ["id", "name", "description", "status"],
+					required: false
+				}],
 				order: [
 					["id", "DESC"]
 				],
@@ -3531,18 +3601,18 @@ class Additives {
 			}
 			return callback(check, additivesData, "ADTIVE0004")
 		} catch (error) {
-			createLog(error, 'getAdditivesListWithPagination', { "keyword": keyword}, "additivesModel");
+			createLog(error, 'getAdditivesListWithPagination', { "keyword": keyword }, "additivesModel");
 
 			return callback(true, null, "GEN0004")
 		}
 	}
 
-	public async getAdditivesReportDailyDataFromLog(objData,callback: Function): Promise<any> {
-		try{
+	public async getAdditivesReportDailyDataFromLog(objData, callback: Function): Promise<any> {
+		try {
 
 			let additivesData = await this.additivesActivityLog.findAll({
 				attributes: [
-					[Sequelize.fn('count', 'id'),"count"],
+					[Sequelize.fn('count', 'id'), "count"],
 					["created_at", "reportingDate"],
 					[Sequelize.col("users.id"), "userId"],
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "userName"],
@@ -3555,66 +3625,66 @@ class Additives {
 					required: true
 				}],
 				where: {
-					[Op.or]:[
+					[Op.or]: [
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 5),
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'), 9)
 					],
-					[Op.and]:[
+					[Op.and]: [
 						Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, \'$.oldStatus\')'), 4)
 					],
-					'$users.id$':{
-						[Op.in]:process.env.REPORTING_USERID_LIST.split(',')
+					'$users.id$': {
+						[Op.in]: process.env.REPORTING_USERID_LIST.split(',')
 					},
-					'created_at':{
-						[Op.gte] : moment().subtract(1, "month").format("YYYY-MM-DD HH:mm:ss")
+					'created_at': {
+						[Op.gte]: moment().subtract(1, "month").format("YYYY-MM-DD HH:mm:ss")
 					}
 				},
-				group:[
+				group: [
 					Sequelize.literal('JSON_EXTRACT(activity_log, \'$.newStatus\')'),
 					"user_id",
-					Sequelize.fn('date_format', Sequelize. col('additives_activity_logs.created_at'), '%Y-%m-%d')
+					Sequelize.fn('date_format', Sequelize.col('additives_activity_logs.created_at'), '%Y-%m-%d')
 				]
 			});
 
 			additivesData = JSON.parse(JSON.stringify(additivesData));
 			// console.log("additivesData",additivesData);
 
-			additivesData.forEach(element => {				
-				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")]){
+			additivesData.forEach(element => {
+				if (!objData[moment(element.reportingDate).format("DD-MM-YYYY")]) {
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")] = {};
 				}
-				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]){
+				if (!objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]) {
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId] = {};
 				}
-				if(!objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']){
+				if (!objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']) {
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['plants'] = {
-						userName:element.userName,
-						reviewed:0,
-						reviewApproved:0
+						userName: element.userName,
+						reviewed: 0,
+						reviewApproved: 0
 					};
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives'] = {
-						userName:element.userName,
-						reviewed:0,
-						reviewApproved:0
+						userName: element.userName,
+						reviewed: 0,
+						reviewApproved: 0
 					};
 				}
 				let reviewCount = (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewed"]) ? (objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewed"]) : 0;
 				objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewed"] = reviewCount + element.count;
-				
+
 
 				// if(element.status == 4){
 				// 	objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewed"] = element.count;
 				// }
-				if(element.status == 5){
+				if (element.status == 5) {
 					objData[moment(element.reportingDate).format("DD-MM-YYYY")][element.userId]['additives']["reviewApproved"] = element.count;
 				}
 
-			});				
-			
+			});
+
 			return callback(false, objData);
-		}catch(error){
+		} catch (error) {
 			console.log(error);
-			createLog(error, 'getAdditivesReportDailyDataFromLog', { "objData": objData}, "additivesModel");
+			createLog(error, 'getAdditivesReportDailyDataFromLog', { "objData": objData }, "additivesModel");
 			return callback(true, error);
 		}
 	}
@@ -3663,7 +3733,7 @@ class Additives {
 			});
 			await this.additivesTasks.update({ research_stage_id: currentStatus.status, updated_by: userId }, {
 				where: {
-					additive_id: additiveId, status:1
+					additive_id: additiveId, status: 1
 				}
 			});
 
@@ -3691,10 +3761,10 @@ class Additives {
 			await this.additivesTasks.update({
 				assigned_to: additiveActivity.userId, updated_by: userId
 			},
-				{ where: { additive_id: additiveId , status:1} },
+				{ where: { additive_id: additiveId, status: 1 } },
 			);
 
-	     // -------------------------------------------------------------
+			// -------------------------------------------------------------
 
 			let activityLog: { [key: string]: any } = {
 				apiCall: "Additive Detail Page",
@@ -3719,17 +3789,17 @@ class Additives {
 
 			await this.additivesActivityLog.create(logSet);
 
-			return callback(error, "ADTIVE0048", {currentStatus: currentStatus.status});
+			return callback(error, "ADTIVE0048", { currentStatus: currentStatus.status });
 
 		} catch (error) {
-			createLog(error, 'reworkStatusAdditive', { "additiveId": additiveId}, "additivesModel");
+			createLog(error, 'reworkStatusAdditive', { "additiveId": additiveId }, "additivesModel");
 
 			return callback(true, error)
 		}
-	}	
-	
+	}
 
-	public async saveAdditiveBulkuploadData(bulkDataList: AddAdditives, userId,callback: Function): Promise<any> {
+
+	public async saveAdditiveBulkuploadData(bulkDataList: AddAdditives, userId, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
@@ -3756,7 +3826,7 @@ class Additives {
 				let validationObj: { [key: string]: any } = {}
 				let fieldSet = [];
 
-				let functionalitiesIndex =  functionalitityId.find(
+				let functionalitiesIndex = functionalitityId.find(
 					(functionalitity) => functionalitity.name.trim().toLowerCase() == bulkDataList[index].functionality.toString().trim().toLowerCase());
 
 				let productCategoryIndex = productCategoryId.find(
@@ -3770,8 +3840,8 @@ class Additives {
 					validationObj.functionality = "Invalid Functionlity.";
 					fieldSet.push('functionality');
 				}
-				
-				
+
+
 				if (productCategoryIndex == null) {
 					validationObj.productCategory = "Invalid Product Category.";
 					fieldSet.push('productCategory');
@@ -3782,13 +3852,13 @@ class Additives {
 					fieldSet.push('foodCategory');
 				}
 
-				
+
 				if (Object.keys(validationObj).length === 0) {
 					let additiveIndex = await this.additives.findOne({
 						attributes: ['id'],
 						where: {
 							[Op.and]: [
-								{ name: bulkDataList[index].name.toString().trim()},
+								{ name: bulkDataList[index].name.toString().trim() },
 								{ functionality_id: functionalitiesIndex.id },
 								{ product_category_id: productCategoryIndex.id },
 								{ food_category_id: foodCategoryIndex.id }
@@ -3798,7 +3868,7 @@ class Additives {
 
 					if (additiveIndex !== null) {
 						validationObj.name = validationObj.functionality = validationObj.productCategory = validationObj.foodCategory = "Combination of name, functionality, product category, food category already exist.";
-						fieldSet.push('name' , 'functionality', 'productCategory', 'foodCategory');
+						fieldSet.push('name', 'functionality', 'productCategory', 'foodCategory');
 						data[index] = validationObj;
 						fields[index] = fieldSet;
 						errorType = true;
@@ -3813,7 +3883,7 @@ class Additives {
 					bulkDataList[index].functionality ? tempSet.functionality_id = functionalitityId ? functionalitiesIndex.id : null : null;
 					bulkDataList[index].productCategory ? tempSet.product_category_id = productCategoryId ? productCategoryIndex.id : null : null;
 					bulkDataList[index].foodCategory ? tempSet.food_category_id = foodCategoryId ? foodCategoryIndex.id : null : null,
-					bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
+						bulkDataList[index].comments ? tempSet.comments = bulkDataList[index].comments : null;
 					bulkDataList[index].remarks ? tempSet.remarks = bulkDataList[index].remarks : null;
 					bulkDataList[index].eNumber ? tempSet.enumber = bulkDataList[index].eNumber : null;
 					bulkDataList[index].maxLevel ? tempSet.max_level = bulkDataList[index].maxLevel : null;
@@ -3837,7 +3907,7 @@ class Additives {
 
 		} catch (error) {
 			console.log(error);
-			createLog(error, 'saveAdditiveBulkuploadData', { "bulkDataList": bulkDataList}, "additivesModel");
+			createLog(error, 'saveAdditiveBulkuploadData', { "bulkDataList": bulkDataList }, "additivesModel");
 
 			return callback(true, null, "GEN0004", null)
 		}
@@ -3888,6 +3958,39 @@ class Additives {
 		} catch (error) {
 			console.log(error);
 			createLog(error, 'additiveFieldsLookup', null, "additivesModel");
+
+			return callback(true, null, "GEN0007")
+		}
+	}
+
+
+	public async deleteAdditiveReplacement(additiveReplacementId, callback: Function): Promise<any> {
+		try {
+
+			console.log(additiveReplacementId,'additiveReplacementId');
+			if (additiveReplacementId) {
+
+				await this.additivesReplacements.destroy({
+					where: {
+						id: additiveReplacementId
+					}
+				}).then(async () => {
+					await this.additiveReplacementTags.destroy({
+						where: {
+							additives_plant_replacement_id: additiveReplacementId
+						}
+					})
+				}).then(() => {
+	
+					return callback(false, null, 'ADTIVE0051');
+				}).catch(err => console.log(err))
+			} else {
+				return callback(true, null, 'ADTIVE0052');
+			}
+
+		} catch (error) {
+			console.log(error);
+			createLog(error, 'deleteAdditiveReplacement', additiveReplacementId, "additivesModel");
 
 			return callback(true, null, "GEN0007")
 		}

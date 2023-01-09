@@ -27,6 +27,8 @@ interface AdditiveReplacement{
     additiveId: number|string,
     plantFunctionalityId: number|string,
     plantExtractionId: number|string,
+    productCategory: Array<any>,
+    foodCategory : Array<any>,
     createdBy: number|any
 }
 

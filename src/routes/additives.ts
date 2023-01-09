@@ -90,9 +90,10 @@ class Additives {
 
         this.router.get("/list-paginate", this.additivesController.getAdditivesListWithPagination());
         this.router.put("/add-status-to-rework/:additiveId",this.additivesController.reworkStatus());
-       this.router.post("/csv-bulkupload",this.additivesController.csvBulkuploadAdditive());
-       this.router.post("/json-bulkupload",this.additivesController.jsonBulkuploadAdditives());
-
+        this.router.post("/csv-bulkupload", this.additivesController.csvBulkuploadAdditive());
+        this.router.post("/json-bulkupload", this.additivesController.jsonBulkuploadAdditives());
+        this.router.delete("/delete-plant-replacement/:additiveReplacementId", this.additivesController.deleteAdditiveReplacement());
+        
         return this.router;
     }
 }
