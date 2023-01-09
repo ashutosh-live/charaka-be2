@@ -3434,11 +3434,11 @@ class Additives {
 					functionalityData = JSON.parse(JSON.stringify(functionalityData));
 
 					responseData.rowList.push({
-						id: additiveReplacement[key].plant_extraction_id,
+						id: additiveReplacement[key].id,
 						data: {
 							replacementId: {
-								value: additiveReplacement[key].plant_extraction_id,
-								label: additiveReplacement[key].plant_extraction_id + ''
+								value: additiveReplacement[key].id,
+								label: additiveReplacement[key].id + ''
 							},
 							plantName: {
 								value: replacementData && replacementData.plantId ? replacementData.plantId : null,
@@ -4006,7 +4006,6 @@ class Additives {
 						}
 					})
 				}).then(() => {
-	
 					return callback(false, null, 'ADTIVE0051');
 				}).catch(err => console.log(err))
 			} else {
