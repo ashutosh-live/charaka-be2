@@ -3292,23 +3292,48 @@ class Additives {
 			if (additiveData.id) {
 
 				if (additiveSet.productCategory.length || additiveSet.foodCategory.length) {
-					let dataCount = additiveSet.productCategory.length >= additiveSet.foodCategory.length ? additiveSet.productCategory.length : additiveSet.foodCategory.length;
 					let output = [];
-
-					for (let i = 0; i < dataCount; i++) {
+					additiveSet.productCategory.length > 0 && additiveSet.productCategory.forEach((key) => { 
 						let obj: { [key: string]: any } = {};
-
-						additiveSet.productCategory
 						obj = {
 							additive_id: additiveSet.additiveId,
 							additives_plant_replacement_id: additiveData.id,
-							product_category: additiveSet.productCategory[i] !== undefined ? additiveSet.productCategory[i].value : null,
-							food_category: additiveSet.foodCategory[i] !== undefined ? additiveSet.foodCategory[i].value : null,
+							product_category: key.value !== undefined ? key.value : null,
 							created_by: additiveSet.createdBy,
 							updated_by: additiveSet.createdBy
 						}
 						output.push(obj)
-					}
+					})
+					additiveSet.foodCategory.length > 0 && additiveSet.foodCategory.forEach((key) => { 
+						let obj: { [key: string]: any } = {};
+						obj = {
+							additive_id: additiveSet.additiveId,
+							additives_plant_replacement_id: additiveData.id,
+							food_category: key.value !== undefined ? key.value : null,
+							created_by: additiveSet.createdBy,
+							updated_by: additiveSet.createdBy
+						}
+						output.push(obj)
+					})
+
+
+					// let dataCount = additiveSet.productCategory.length >= additiveSet.foodCategory.length ? additiveSet.productCategory.length : additiveSet.foodCategory.length;
+					// let output = [];
+
+					// for (let i = 0; i < dataCount; i++) {
+					// 	let obj: { [key: string]: any } = {};
+
+					// 	additiveSet.productCategory
+					// 	obj = {
+					// 		additive_id: additiveSet.additiveId,
+					// 		additives_plant_replacement_id: additiveData.id,
+					// 		product_category: additiveSet.productCategory[i] !== undefined ? additiveSet.productCategory[i].value : null,
+					// 		food_category: additiveSet.foodCategory[i] !== undefined ? additiveSet.foodCategory[i].value : null,
+					// 		created_by: additiveSet.createdBy,
+					// 		updated_by: additiveSet.createdBy
+					// 	}
+					// 	output.push(obj)
+					// }
 
 					await this.additiveReplacementTags.bulkCreate(output)
 						.then((data) => {
