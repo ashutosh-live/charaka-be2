@@ -707,7 +707,14 @@ const responseCode = {
         code: 'ADTIVE0050',
         msg: 'Additive lookup list display Successfully'
     },
-
+    'ADTIVE0051': {
+        code: 'ADTIVE0051',
+        msg: 'Plant replacement deleted Successfully'
+    },
+    'ADTIVE0052': {
+        code: 'ADTIVE0052',
+        msg: 'Error while deleting plant replacement'
+    },
 
     'REGION0001': {
         code: 'REGION0001',
@@ -1212,6 +1219,18 @@ const responseCode = {
         code: 'SUPPORT0012',
         msg: 'Ticket detail fetched successfully'
     },
+
+
+
+
+    'PROJECT0001' : {
+        code: 'PROJECT0001',
+        msg: 'Project setting fetched successfully'
+    },
+    'PROJECT0002' : {
+        code: 'PROJECT0002',
+        msg: 'Unable to load project setting'
+    }
     
 }
 
