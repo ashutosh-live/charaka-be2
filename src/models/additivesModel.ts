@@ -1413,6 +1413,10 @@ class Additives {
 					sortingSet = ["name", request.body.sortOrder];
 				}
 
+				if (request.body.sortKey == "enumber") {
+					sortingSet = ["enumber", request.body.sortOrder];
+				}
+
 				if (request.body.sortKey == "productCategory") {
 					sortingSet = ["productCategory.name", request.body.sortOrder];
 				}
@@ -1460,6 +1464,7 @@ class Additives {
 				attributes: [
 					["id", "additiveId"],
 					["name", "additiveName"],
+					["enumber", "enumber"],
 					["status", "currentStatus"],
 					["functionality_id", "functionalityId"],
 					["product_category_id", "productCategoryId"],
@@ -1527,6 +1532,7 @@ class Additives {
 			if (request.body.searchColumnList && request.body.searchString) {
 				let tempArSet = [];
 				request.body.searchColumnList.forEach(columnName => {
+					 console.log('--->', columnName);
 
 					let tempData: { [k: string]: any } = {}
 					if (columnName == "additiveName") {
@@ -1534,15 +1540,19 @@ class Additives {
 							[Op.like]: "%" + request.body.searchString + "%"
 						};
 					}
+					if (columnName == "enumber") {
+						tempData.enumber = {
+							[Op.eq]: request.body.searchString
+						};
+					}
+
 					if (Object.keys(tempData).length)
 						tempArSet.push(tempData);
 				})
+
 				if (tempArSet.length) {
-
 					conditionCheck = true;
-
 					additiveWhereCondition = { [Op.or]: tempArSet };
-
 				}
 			}
 			
@@ -1688,6 +1698,10 @@ class Additives {
 
 				data.additiveName = {
 					label: dataSet.additiveName
+				}
+
+				data.enumber = {
+					label: dataSet.enumber
 				}
 
 				data.productCategory = {
