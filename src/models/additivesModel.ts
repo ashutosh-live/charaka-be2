@@ -4148,100 +4148,103 @@ class Additives {
 		  createLog(error, 'createAdditiveReplacementGroup', { "additiveId": additiveId, "data": data }, "additivesModel");
 		  return callback(true, "GEN0004", "null");
 		}
-	  }
+	}
 
 
-	// public async updateAdditiveReplacementGroup(groupId, userId, additiveId, data, callback: Function): Promise<any> {
-	// 	try {
+	public async updateAdditiveReplacementGroup(groupId: number, userId: number, additiveId: number, data, callback: Function): Promise<any> {
+		try {
 
-	// 		if (!additiveId) return callback(true, 'PRODUCT0005', null);
+			if (!additiveId) return callback(true, 'ADTIVE0060', null);
 
-	// 		if (!groupId) return callback(true, 'PRODUCT0005', null);
+			if (!groupId) return callback(true, 'ADTIVE0061', null);
 
-	// 		let additiveReplacementGroup = await this.additiveReplacementGroup.findAll({
-	// 			attributes: ["group_name"],
-	// 			where: {
-	// 				additive_id: additiveId,
-	// 				group_id: groupId
-	// 			}
-	// 		}).catch(err => console.log(err))
+			let additiveReplacementGroup = await this.additiveReplacementGroup.findAll({
+				attributes: ["group_name"],
+				where: {
+					additive_id: additiveId,
+					id: groupId
+				}
+			}).catch(err => console.log(err))
 
-	// 		additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroup));
+			additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroup));
 
-	// 		if (additiveReplacementGroup.length == 0) return callback(true, 'PRODUCT0053', null);
+			if (additiveReplacementGroup.length == 0) return callback(true, 'ADTIVE0062', null);
 
-	// 		let replacementGroupDetails = await this.additiveReplacementGroupDetails.findAll({
-	// 			where: {
-	// 				group_id: groupId
-	// 			}
-	// 		}).catch(err => console.log(err))
+			let replacementGroupDetails = await this.additiveReplacementGroupDetails.findAll({
+				where: {
+					additives_group_replacement_id: groupId
+				}
+			}).catch(err => console.log(err))
 
-	// 		if (!replacementGroupDetails) return callback(true, 'PRODUCT0005', null);
+			if (!replacementGroupDetails) return callback(true, 'ADTIVE0063', null);
 
-	// 		let checkIfGroupNameExists = await this.additiveReplacementGroup.findAll({
-	// 			attributes: ["group_name"],
-	// 			where: {
-	// 				group_name: data.groupName,
-	// 				additive_id: additiveId,
-	// 				group_id: {
-	// 					[Op.ne]: groupId
-	// 				}
-	// 			},
-	// 		}).catch(err => console.log(err))
+			let checkIfGroupNameExists = await this.additiveReplacementGroup.findAll({
+				attributes: ["group_name"],
+				where: {
+					group_name: data.groupName,
+					additive_id: additiveId,
+					id: {
+						[Op.ne]: groupId
+					}
+				},
+			}).catch(err => console.log(err))
 
-	// 		if (checkIfGroupNameExists.length > 0) return callback(true, "PRODUCT0046", null);
+			if (checkIfGroupNameExists.length > 0) return callback(true, "ADTIVE0064", null);
 
-	// 		let updateGroupName = await this.additiveReplacementGroup.update({
-	// 			group_name: data.groupName,
-	// 			updated_by: userId,
-	// 			updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
-	// 		},
-	// 			{
-	// 				where: {
-	// 					additive_id: additiveId,
-	// 					group_id: groupId,
-	// 				}
-	// 			}).catch(err => console.log(err))
+			let updateGroupName = await this.additiveReplacementGroup.update({
+				group_name: data.groupName,
+				updated_by: userId,
+				updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
+			},
+				{
+					where: {
+						additive_id: additiveId,
+						id: groupId,
+					}
+				}).catch(err => console.log(err))
 
-	// 		if (!updateGroupName) return callback(true, 'PRODUCT0052', null);
+			if (!updateGroupName) return callback(true, 'ADTIVE0065', null);
 
-	// 		let deleteExistingGroupDetails = await this.additiveReplacementGroupDetails.destroy({
-	// 			where: {
-	// 				group_id: groupId
-	// 			}
-	// 		});
+			let deleteExistingGroupDetails = await this.additiveReplacementGroupDetails.destroy({
+				where: {
+					additives_group_replacement_id: groupId
+				}
+			});
 
-	// 		if (!deleteExistingGroupDetails) return callback(true, 'PRODUCT0052', null);
+			if (!deleteExistingGroupDetails) return callback(true, 'ADTIVE0065', null);
 	
-	// 		let replacementGroupArray = [];
+			let replacementGroupArray = [];
 
-	// 		if (data.groupData && typeof data.groupData === "object") {
-	// 			Object.entries(data.groupData).forEach(([key, value]: any) => {
-	// 				let obj: { [k: string]: any } = {};
-	// 				obj = {
-	// 					group_id: groupId,
-	// 					additives_plant_replacement_id: key,
-	// 					percentage: value.percent,
-	// 				};
+			if (data.groupData && typeof data.groupData === "object") {
+				Object.entries(data.groupData).forEach(([key, value]: any) => {
+					let obj: { [k: string]: any } = {};
+					obj = {
+						additives_group_replacement_id: groupId,
+						additives_plant_replacement_id: key,
+						plant_extraction_id: value.extractionId,
+						plant_functionality_id: data.functionalityId,
+						percentage: value.percent,
+						updated_by: userId
+					};
 
-	// 				replacementGroupArray.push(obj);
-	// 			});
+					replacementGroupArray.push(obj);
+				});
 
-	// 			let updatingGroupDetails = await this.additiveReplacementGroupDetails.bulkCreate(replacementGroupArray);
+				let updatingGroupDetails = await this.additiveReplacementGroupDetails.bulkCreate(replacementGroupArray);
 
-	// 			if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
-	// 			return callback(false, 'PRODUCT0051', updatingGroupDetails);
+				if (!updatingGroupDetails) return callback(true, 'ADTIVE0066', null);
+				return callback(false, 'ADTIVE0066', updatingGroupDetails);
 
-	// 		} else {
-	// 			return callback(true, "PRODUCT0050", null);
-	// 		}
+			} else {
+				return callback(true, "ADTIVE0067", null);
+			}
 
-	// 	} catch (error) {
-	// 		createLog(error, 'updateAdditiveReplacementGroup', { "additiveId": additiveId, "data": data, "groupId": groupId }, "additivesModel");
+		} catch (error) {
+			createLog(error, 'updateAdditiveReplacementGroup', { "additiveId": additiveId, "data": data, "groupId": groupId }, "additivesModel");
 
-	// 		return callback(true, 'GEN0004', null);
-	// 	}
-	// }
+			return callback(true, 'GEN0004', null);
+		}
+	}
 }
 
 export default new Additives();

@@ -94,6 +94,7 @@ class Additives {
         this.router.post("/json-bulkupload", this.additivesController.jsonBulkuploadAdditives());
         this.router.delete("/delete-plant-replacement/:additiveReplacementId", this.additivesController.deleteAdditiveReplacement());
         this.router.post("/create-replacement-group/:additiveId", this.additivesController.createAdditiveReplacementGroup());
+        this.router.get("/update-replacement-group/:additiveId/:groupId", this.additivesController.updateAdditiveReplacementGroup());
 
         return this.router;
     }

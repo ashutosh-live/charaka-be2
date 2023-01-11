@@ -744,6 +744,42 @@ const responseCode = {
         code: 'ADTIVE0058',
         msg: 'Additive replacement group created successfully'
     },
+    'ADTIVE0059': {
+        code: 'ADTIVE0059',
+        msg: 'Invalid additive id'
+    },
+    'ADTIVE0060': {
+        code: 'ADTIVE0060',
+        msg: 'Invalid additive replacement group'
+    },
+    'ADTIVE0061': {
+        code: 'ADTIVE0061',
+        msg: 'Invalid additive replacement group'
+    },
+    'ADTIVE0062': {
+        code: 'ADTIVE0062',
+        msg: 'Replacement group does not exists'
+    },
+    'ADTIVE0063': {
+        code: 'ADTIVE0063',
+        msg: 'Invalid additive id'
+    },
+    'ADTIVE0064': {
+        code: 'ADTIVE0064',
+        msg: 'Replacement Group name already exists'
+    },
+    'ADTIVE0065': {
+        code: 'ADTIVE0065',
+        msg: 'Error while updating additive replacement group'
+    },
+    'ADTIVE0066': {
+        code: 'ADTIVE0066',
+        msg: 'Additive replacement group updated successfully'
+    },
+    'ADTIVE0067': {
+        code: 'ADTIVE0067',
+        msg: 'Please select plant name.'
+    },
 
 
 
