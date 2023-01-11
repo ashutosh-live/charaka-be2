@@ -780,7 +780,18 @@ const responseCode = {
         code: 'ADTIVE0067',
         msg: 'Please select plant name.'
     },
-
+    'ADTIVE0068': {
+        code: 'ADTIVE0068',
+        msg: 'Product category list displayed successfully.'
+    },
+    'ADTIVE0069': {
+        code: 'ADTIVE0069',
+        msg: 'Food category list displayed successfully.'
+    },
+    'ADTIVE0070': {
+        code: 'ADTIVE0070',
+        msg: 'Replacement log tags list display successfully.'
+    },
 
 
     'REGION0001': {
