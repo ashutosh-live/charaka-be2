@@ -3656,6 +3656,35 @@ class PlantsController {
         ]
     }
 
+    public createAdditiveReplacementGroup(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const additiveId = +request.params.additiveId;
+                        const userId = +request.headers.userId;
+                        let data = request.body
+                        additivesModel.createAdditiveReplacementGroup(additiveId, userId, data, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'createAdditiveReplacementGroup', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
 }
 
 export default PlantsController;
