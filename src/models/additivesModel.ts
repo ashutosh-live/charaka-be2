@@ -4154,7 +4154,7 @@ class Additives {
 	public async updateAdditiveReplacementGroup(groupId: number, userId: number, additiveId: number, data, callback: Function): Promise<any> {
 		try {
 
-			if (!additiveId) return callback(true, 'ADTIVE0060', null);
+			if (!additiveId) return callback(true, 'ADTIVE0059', null);
 
 			if (!groupId) return callback(true, 'ADTIVE0061', null);
 
@@ -4243,6 +4243,49 @@ class Additives {
 			createLog(error, 'updateAdditiveReplacementGroup', { "additiveId": additiveId, "data": data, "groupId": groupId }, "additivesModel");
 
 			return callback(true, 'GEN0004', null);
+		}
+	}
+
+	public async deleteAdditiveReplacementGroup(groupId, additiveId, callback: Function): Promise<any> {
+		try {
+
+			if (!additiveId) return callback(true, 'ADTIVE0059', null);
+
+			if (!groupId) return callback(true, 'ADTIVE0060', null);
+
+			let additiveReplacementGroup = await this.additiveReplacementGroup.findAll({
+				attributes: ["id"],
+				where: {
+					[Op.and]: {
+						id: groupId,
+						additive_id: additiveId
+					}
+				}
+			});
+
+			if (!additiveReplacementGroup) return callback(true, 'ADTIVE0062', null);
+
+			await this.additiveReplacementGroupDetails.destroy({
+				where: {
+					additives_group_replacement_id: groupId
+				}
+			});
+
+			await this.additiveReplacementGroup.destroy({
+				where: {
+					[Op.and]: {
+						id: groupId,
+						additive_id: additiveId
+					}
+				}
+			});
+
+			return callback(false, 'ADTIVE0063', 'Successfull');
+
+		} catch (error) {
+			createLog(error, 'deleteAdditiveReplacementGroup', { "additiveId": additiveId, "groupId": groupId }, "additivesModel");
+
+			return callback(true, 'GEN0004', "null");
 		}
 	}
 }

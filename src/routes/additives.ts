@@ -95,6 +95,7 @@ class Additives {
         this.router.delete("/delete-plant-replacement/:additiveReplacementId", this.additivesController.deleteAdditiveReplacement());
         this.router.post("/create-replacement-group/:additiveId", this.additivesController.createAdditiveReplacementGroup());
         this.router.get("/update-replacement-group/:additiveId/:groupId", this.additivesController.updateAdditiveReplacementGroup());
+        this.router.delete("/delete-replacement-group/:additiveId/:groupId", this.additivesController.deleteAdditiveReplacementGroup());
 
         return this.router;
     }

@@ -762,7 +762,7 @@ const responseCode = {
     },
     'ADTIVE0063': {
         code: 'ADTIVE0063',
-        msg: 'Invalid additive id'
+        msg: 'Replacement group deleted successfully'
     },
     'ADTIVE0064': {
         code: 'ADTIVE0064',
