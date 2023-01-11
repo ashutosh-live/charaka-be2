@@ -4540,7 +4540,7 @@ class productModel {
 
   public async createReplacementGroup(productId, userId, data, callback: Function): Promise<any> {
     try {
-      let error = true;
+      //let error = true;
 
       if (!data.groupName) return callback(true, "PRODUCT0049", null);
 
@@ -4560,6 +4560,7 @@ class productModel {
 
       let replacementGroupArray = [];
       let replacementGroupDetailsData;
+      let additiveReplacementGroupLog = null;
 
       if (data.groupData && typeof data.groupData === "object") {
 
@@ -4574,6 +4575,18 @@ class productModel {
 
         if (!additiveReplacementGroup) return callback(true, "PRODUCT0047", null);
 
+        additiveReplacementGroupLog = await this.productReplacementGroupLogs.create(
+          {
+            user_product_id: productId,
+            user_product_additive_replacement_group_id: additiveReplacementGroup.group_id,
+            comment: data.comment,
+            created_by: userId,
+            updated_by: userId
+          }
+        ).catch(err => console.log(err))
+
+        //if (!additiveReplacementGroupLog) return callback(true, "PRODUCT0087", null);
+
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
           obj = {
@@ -4586,7 +4599,7 @@ class productModel {
         });
 
         replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
-
+       
 
         this.updateProductReplacementGroupAdditives(additiveReplacementGroup.group_id, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
@@ -4595,10 +4608,13 @@ class productModel {
         return callback(true, "PRODUCT0050", null);
       }
 
-      if (replacementGroupDetailsData.length > 0)
-        return callback(false, "PRODUCT0045", replacementGroupDetailsData);
-
-      return callback(error, "GEN0004", null);
+      if (replacementGroupDetailsData.length > 0){
+        return callback(false, "PRODUCT0045", {
+          groupData: replacementGroupDetailsData,
+          comment: additiveReplacementGroupLog?.comment,
+        });
+      }
+        
     } catch (error) {
       createLog(error, 'createReplacementGroup', { "productId": productId, "data": data }, "productsModel");
       return callback(true, "GEN0004", "null");
@@ -4685,12 +4701,43 @@ class productModel {
         let updatingGroupDetails = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
 
 
+
+        let updatingGroupLogs = await this.productReplacementGroupLogs.update({
+            comment: data.comment,
+            created_by: userId,
+            updated_by: userId
+          },{
+            where: {
+              [Op.and]: [
+                {
+                  user_product_id: productId,
+                  user_product_additive_replacement_group_id: groupId,
+                  status:1
+                },
+              ],
+            },
+          }
+          
+        );
+
+        updatingGroupLogs = await this.productReplacementGroupLogs.findOne({
+          where: {
+            [Op.and]: [
+              {
+                user_product_id: productId,
+                user_product_additive_replacement_group_id: groupId,
+                status:1
+              },
+            ],
+          },
+        });
         this.updateProductReplacementGroupAdditives(groupId, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
         })
 
         if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
-        return callback(false, 'PRODUCT0051', updatingGroupDetails);
+        return callback(false, 'PRODUCT0051', {groupData : updatingGroupDetails,
+        comment:  updatingGroupLogs.comment});
 
       } else {
         return callback(true, "PRODUCT0050", null);
@@ -4698,7 +4745,6 @@ class productModel {
 
     } catch (error) {
       createLog(error, 'updateReplacementGroup', { "productId": productId, "data": data, "groupId":groupId}, "productsModel");
-
       return callback(true, 'GEN0004', null);
     }
   }
