@@ -3453,6 +3453,7 @@ class Additives {
 								label: replacementData && replacementData.formName ? replacementData.formName : null,
 							},
 							preparation: {
+								value: additiveReplacement[key].plant_extraction_id,
 								label: replacementData && replacementData.preparation ? replacementData.preparation : null,
 							},
 							functionality: {
