@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { DataTypes, INTEGER, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
-import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveUpdateReplacement, updateAdditivesynonyms, addAdditivesynonyms, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions, AddAdditives, ReplacementGroupDetails } from '../interface/additives';
+import { AddFunctionalities, UpdateFunctionalities, AdditiveProductCat, AdditiveUpdateReplacement, updateAdditivesynonyms, addAdditivesynonyms, AdditiveFoodCat, AdditiveReplacement, AdditiveReplacementRegions, AddAdditives } from '../interface/additives';
 import { addAdditiveRegions } from '../interface/region';
 import * as moment from 'moment';
 import * as _ from 'lodash';
@@ -4530,118 +4530,128 @@ class Additives {
 		}
 	}
 
-	// public async getAdditiveReplacementGroupDetails(additiveId, callback: Function): Promise<any> {
-	// 	try {
+	public async getAdditiveReplacementGroupDetails(additiveId, request: Request, callback: Function): Promise<any> {
+		try {
 
-			
-	// 		let replacementGroupList = await this.additiveReplacementGroupDetails.findAll({
-	// 			attributes: [
-	// 				"id",
-	// 				"percentage",
-	// 				[Sequelize.col('additiveReplacementGroup.group_name'), 'groupName'],
-	// 				[Sequelize.col('plantsExtraction.plants.name'), 'plantName'],
-	// 			],
-	// 			include: [
-	// 				{
-	// 					model: this.additiveReplacementGroup,
-	// 					as: 'additiveReplacementGroup',
-	// 					attributes: [],
-	// 					required: false
-	// 				},
-	// 				{
-	// 					model: this.plantsExtraction,
-	// 					as: 'plantsExtraction',
-	// 					attributes: [],
-	// 					include: [
-	// 						{
-	// 							model: this.plants,
-	// 							as: 'plants',
-	// 							attributes: [],
-	// 							include: [],
-	// 							required: false
-	// 						}
-	// 					],
-	// 					required: false
-	// 				}
-	// 			],
-	// 			where: {
-	// 				"$additiveReplacementGroup.additive_id$": additiveId
-	// 			}
-	// 		}).catch(err => console.log(err))
+			let page = request.body.page || 1;
 
-	// 		replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
+			let replacementGroupList = await this.additiveReplacementGroupDetails.findAll({
+				attributes: [
+					"percentage",
+					["additives_group_replacement_id", "groupId"],
+					[Sequelize.col('additiveReplacementGroup.group_name'), 'groupName'],
+					[Sequelize.col('plantsExtraction.plants.name'), 'plantName'],
+				],
+				include: [
+					{
+						model: this.additiveReplacementGroup,
+						as: 'additiveReplacementGroup',
+						attributes: [],
+						required: false
+					},
+					{
+						model: this.plantsExtraction,
+						as: 'plantsExtraction',
+						attributes: [],
+						include: [
+							{
+								model: this.plants,
+								as: 'plants',
+								attributes: [],
+								include: [],
+								required: false
+							}
+						],
+						required: false
+					}
+				],
+				where: {
+					"$additiveReplacementGroup.additive_id$": additiveId
+				}
+			}).catch(err => console.log(err))
 
-	// 		let additivesCount = replacementGroupList.length;
+			replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
 
-	// 		let responseSet: ReplacementGroupDetails = {} as ReplacementGroupDetails;
+			let additivesCount = replacementGroupList.length;
 
-	// 		responseSet.page = 1
+			// let responseSet: ReplacementGroupDetails = {} as ReplacementGroupDetails;
 
-	// 		responseSet.totalResultCount = additivesCount;
-	// 		responseSet.rowList = [];
+			// responseSet.page = 1
 
-	// 		let replacementGroupListOutput = [];
-	// 		let replacementGroupAdditive;
-	// 		let detailObj: { [k: string]: any } = {};
-	// 		let groupLabelData = [];
+			// responseSet.totalResultCount = additivesCount;
+			// responseSet.rowList = [];
 
-	// 		if (replacementGroupList.length > 0) {
-	// 			replacementGroupList.forEach((data: any) => {
-	// 				let index = replacementGroupListOutput.length > 0 && replacementGroupListOutput.findIndex(object => {
-	// 					console.log(object.id , data.id,'--');
-	// 					return object.id == data.id;
-	// 				});
-	// 				let group: { [k: string]: any } = {
-	// 					"value": data.id,
-	// 					"label": data.groupName
-	// 				}
-	// 				console.log(data,'data');
+			let tempData: { [k: string]: any } = {}
+			tempData.page = page;
+			tempData.totalResultCount = additivesCount;
+			tempData.rowList = [];
 
-	// 				console.log(index, 'hiiii');
-	// 				if (Number.isInteger(index) && index > -1) {
-	// 					console.log('hi33');
-	// 					replacementGroupListOutput[index].replacement += ", " + `${data.plantName}` + ` ${data.percentage}` + "%"
-	// 					replacementGroupListOutput[index].groupData.push(data);
-	// 				}
-	// 				else {
-	// 					console.log('hihii2');
-	// 					let obj: { [k: string]: any } = {};
-	// 					let groupData = [data];
-
-	// 					obj = {
-	// 						groupName: data.groupName,
-	// 						id: data.id,
-	// 						replacement: `${data.plantName} ` + `${data.percentage} ` + "%",
-	// 						groupData: groupData,
-	// 					}
-
-	// 					replacementGroupListOutput.push(obj);
-	// 					groupLabelData.push(group);
-
-	// 				}
-	// 			})
-	// 		}
-
-
-	// 		replacementGroupListOutput.length && replacementGroupListOutput.forEach((data, i) => {	
-	// 			detailObj.id = data.id;
-	// 			detailObj.data = groupLabelData[i];
-	// 			detailObj.data.replacement = data.replacement;
-	// 			detailObj.data.groupData = data.groupData;
-
-	// 			responseSet.rowList.push(detailObj)
-	// 		});
-
-
-	// 		console.log(responseSet,'detailObj');
+			let replacementGroupListOutput = [];
+			let replacementGroupAdditive;
 		
-	// 		return callback(false, 'PRODUCT0041', responseSet);
 
-	// 	} catch (error) {
-	// 		createLog(error, 'getReplacementGroupsForProduct', { "productId": additiveId }, "additivesModel");
-	// 		return callback(true, 'GEN0004', null);
-	// 	}
-	// }
+			let groupLabelData = [];
+
+			if (replacementGroupList.length > 0) {
+				replacementGroupList.forEach((data: any) => {
+					let index = replacementGroupListOutput.length > 0 && replacementGroupListOutput.findIndex(object => {
+						console.log(object.id , data.groupId,'--');
+						return object.id == data.groupId;
+					});
+					let group: { [k: string]: any } = {
+						"value": data.groupId,
+						"label": data.groupName
+					}
+
+					if (Number.isInteger(index) && index > -1) {
+						console.log('hi33');
+						replacementGroupListOutput[index].replacement += ", " + `${data.plantName}` + ` ${data.percentage}` + "%"
+						replacementGroupListOutput[index].groupData.push(data);
+					}
+					else {
+						let obj: { [k: string]: any } = {};
+						let groupData = [data];
+
+						obj = {
+							groupName: data.groupName,
+							id: data.groupId,
+							replacement: `${data.plantName} ` + `${data.percentage} ` + "%",
+							groupData: groupData,
+						}
+
+						replacementGroupListOutput.push(obj);
+						groupLabelData.push(group);
+
+					}
+				})
+			}
+
+			replacementGroupListOutput.length && replacementGroupListOutput.forEach((data, i) => {	
+				let detailObj : { [k: string]: any } = {};
+				let groupDetails : { [k: string]: any } = {};
+				let replacementData : { [k: string]: any } = {};
+
+				replacementData = {
+					"value": data.replacement,
+					"label": data.replacement
+				}
+				groupDetails.group = groupLabelData[i];
+				detailObj.groupData = []
+
+				detailObj.id = data.id;
+				detailObj.data = groupDetails
+				detailObj.replacement = replacementData;
+				detailObj.groupData.push(...data.groupData);
+				tempData.rowList.push(detailObj)
+			});
+		
+			return callback(false, 'ADTIVE0071', tempData);
+
+		} catch (error) {
+			createLog(error, 'getReplacementGroupsForProduct', { "productId": additiveId }, "additivesModel");
+			return callback(true, 'GEN0004', null);
+		}
+	}
 
 // 	public async AddAdditiveReplacementGroupLog(replacementGroupLogData: any, userId :number, callback: Function): Promise<any> {
 // 		try {
@@ -4760,7 +4770,7 @@ class Additives {
 
 //   public async saveTagsForAdditiveReplacementGroup(replacementGroupLogId: number, tags: string[], callback: Function): Promise<any> {
 //     try {
-//       const findLogTag = await this.additiveReplacementTags.findAll({
+//       const findLogTag = await this.additiveReplacementLogTags.findAll({
 //         where: {
 //           [Op.and]: [
 //             {
@@ -4784,7 +4794,7 @@ class Additives {
 //         tag: tagName,
 //         status: 1,
 //       }));
-//       await this.additiveReplacementTags.bulkCreate(TagsDataObj);
+//       await this.additiveReplacementLogTags.bulkCreate(TagsDataObj);
 //       return callback(false, null, "PRODUCT0036");
 //     } catch (error) {
 //       createLog(error, 'saveTagsForAdditiveReplacementGroup', {
@@ -4845,7 +4855,7 @@ class Additives {
 //               required: false,
 //             },
 //             {
-//               model: this.additiveReplacementTags,
+//               model: this.additiveReplacementLogTags,
 //               as: "productReplacementGroupLogsTags",
 //               where: { status: 1 },
 //               required: false,
@@ -5109,7 +5119,7 @@ class Additives {
 //   }
 //   public async updateTagsForAdditiveReplacementGroup(replacementGroupLogId: number, tags: string[], callback: Function ): Promise<any> {
 //     try {
-//       await this.additiveReplacementTags.update(
+//       await this.additiveReplacementLogTags.update(
 //         { status: 0 },
 //         {
 //           where: {
@@ -5125,7 +5135,7 @@ class Additives {
 //           },
 //         }
 //       );
-//       await this.additiveReplacementTags.update(
+//       await this.additiveReplacementLogTags.update(
 //         { status: 1 },
 //         {
 //           where: {
@@ -5140,7 +5150,7 @@ class Additives {
 //           },
 //         }
 //       );
-//       const findLogTag = await this.additiveReplacementTags.findAll({
+//       const findLogTag = await this.additiveReplacementLogTags.findAll({
 //         where: {
 //           [Op.and]: [
 //             {
@@ -5164,7 +5174,7 @@ class Additives {
 //         tag: tagName,
 //         status: 1,
 //       }));
-//       await this.additiveReplacementTags.bulkCreate(TagsDataObj);
+//       await this.additiveReplacementLogTags.bulkCreate(TagsDataObj);
 //       return callback(false, null, "PRODUCT0058");
 //     } catch (error) {
 //       createLog(error, 'updateTagsForAdditiveReplacementGroup', {

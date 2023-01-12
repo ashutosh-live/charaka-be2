@@ -3745,33 +3745,33 @@ class PlantsController {
             }]
     }
 
-    // public getAdditiveReplacementGroupDetails(): any {
-    //     return [
-    //         authenticateJWT,
-    //         async (request: Request, response: Response) => {
-    //             try {
-    //                 const errors = validationResult(request);
-    //                 if (!errors.isEmpty()) {
-    //                     // Display sanitized values/errors messages.
-    //                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-    //                 } else {
-    //                     let additiveId = +request.params.additiveId;
+    public getAdditiveReplacementGroupDetails(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let additiveId = +request.params.additiveId;
 
-    //                     additivesModel.getAdditiveReplacementGroupDetails(additiveId, function (error: boolean, code: string, data: any) {
-    //                         if (error) {
-    //                             return apiResponse.ErrorResponse(response, code);
-    //                         } else {
-    //                             return apiResponse.successResponseWithData(response, code, data);
-    //                         }
-    //                     })
-    //                 }
+                        additivesModel.getAdditiveReplacementGroupDetails(additiveId, request, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
 
-    //             } catch (err) {
-    //                 createLog(err, 'updateAdditiveReplacementGroup', null, "additivesController");
-    //                 return apiResponse.ErrorResponse(response, "GEN0004");
-    //             }
-    //         }]
-    // }
+                } catch (err) {
+                    createLog(err, 'updateAdditiveReplacementGroup', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
 
 
     public getFoodCategories(): any {

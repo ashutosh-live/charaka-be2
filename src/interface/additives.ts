@@ -102,10 +102,5 @@ interface AdditivesMapWithFoodCat{
     createdAt: string
 }
 
-interface ReplacementGroupDetails{
-    page:number,
-    totalResultCount: number,
-    rowList: Array<any>,
-}
 
-export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities, AdditiveUpdateReplacement, updateAdditivesynonyms,addAdditivesynonyms,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat,AdditiveReplacement,AdditiveReplacementRegions, ReplacementGroupDetails};
+export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities, AdditiveUpdateReplacement, updateAdditivesynonyms,addAdditivesynonyms,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat,AdditiveReplacement,AdditiveReplacementRegions};

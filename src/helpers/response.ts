@@ -792,6 +792,10 @@ const responseCode = {
         code: 'ADTIVE0070',
         msg: 'Replacement log tags list display successfully.'
     },
+    'ADTIVE0071': {
+        code: 'ADTIVE0071',
+        msg: 'Additives Replacement Details Fetched Successfully.'
+    },
 
 
     'REGION0001': {
