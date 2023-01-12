@@ -1055,7 +1055,10 @@ const responseCode = {
         code: 'PRODUCT0086',
         msg: 'Plant marked as duplicate successfully.'
     },
-
+    'PRODUCT0087': {
+        code: 'PRODUCT0087',
+        msg: 'Product additive feedback added successfully.'
+    },
 
 
 
