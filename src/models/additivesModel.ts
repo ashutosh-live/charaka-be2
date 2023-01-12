@@ -4955,13 +4955,13 @@ class Additives {
         error = !findAdditivesReplacementGroup;
       } else {
         let productreplacementGroupLogDataObj: { [k: string]: any } = {};
-
+		console.log('------->', replacementGroupLogData);
         if (replacementGroupLogData.comment) {
           productreplacementGroupLogDataObj.comment = replacementGroupLogData.comment;
         }
         updateAdditiveReplacementGroupLogObj =
           await this.additiveReplacementGroupLogs.update({
-            productreplacementGroupLogDataObj,
+            comment: productreplacementGroupLogDataObj.comment,
             updated_by: userId,
             updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
           },
@@ -4971,7 +4971,7 @@ class Additives {
                 [Op.and]: [
                   {
                     id: replacementGroupLogData.id,
-                    additive_id: replacementGroupLogData.productId,
+                    additive_id: replacementGroupLogData.additiveId,
                     additive_replacement_group_id:
                     replacementGroupLogData.additiveReplacementGroupId,
                     status: 1,
