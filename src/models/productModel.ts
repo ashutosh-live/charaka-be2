@@ -6119,6 +6119,7 @@ class productModel {
               isReplacementExist: !!data.plantReplacementName,
               isNonReplacedAdditiveExist: !!data.additiveName,
               replacement:  name + " " + data.percentage+ "%",
+              comment : data.comment,
               formulationData: groupData,
             }
 
