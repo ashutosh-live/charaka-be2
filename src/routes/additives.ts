@@ -96,9 +96,9 @@ class Additives {
         this.router.post("/create-replacement-group/:additiveId", this.additivesController.createAdditiveReplacementGroup());
         this.router.get("/update-replacement-group/:additiveId/:groupId", this.additivesController.updateAdditiveReplacementGroup());
         this.router.delete("/delete-replacement-group/:additiveId/:groupId", this.additivesController.deleteAdditiveReplacementGroup());
-        this.router.get("/get-additive-replacement-groups/:additiveId", this.additivesController.getAdditiveReplacementGroupDetails());
-        this.router.get("/food-categories", this.additivesController.getFoodCategories());
-        this.router.get("/product-categories", this.additivesController.getProductCategories());
+        this.router.get("/get-additive-replacement-groups/:additiveId", this.additivesController.getAdditiveReplacementGroups());
+        this.router.get("/food-categories-lookup", this.additivesController.getFoodCategories());
+        this.router.get("/product-categories-lookup", this.additivesController.getProductCategories());
         this.router.get("/replacement-group-log-tags", this.additivesController.getReplacementGroupLogTags());
 
         return this.router;
