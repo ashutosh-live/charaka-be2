@@ -1456,6 +1456,10 @@ class Additives {
 
 		this.plantsExtraction.hasOne(this.plants, { as: 'plants', foreignKey: 'id', sourceKey: 'plant_id' });
 		this.plants.belongsTo(this.plantsExtraction, { as: 'plantsExtraction1', foreignKey: 'plant_id', targetKey: 'plant_id' });
+	
+		
+		this.additiveReplacementGroupLogs.hasMany(this.additiveReplacementGroupLogsFiles, { foreignKey: "additive_replacement_group_log_id", as: "additiveReplacementGroupLogsFiles", });
+		this.additiveReplacementGroupLogs.hasMany(this.additiveReplacementLogTags, { foreignKey: "additives_group_replacement_id", as: "additiveReplacementGroupLogsTags", });
 	}
 
 	public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -3776,6 +3780,10 @@ class Additives {
 							bioActiveCompounds: {
 								label: functionalityData && functionalityData.bioActiveCompounds ? functionalityData.bioActiveCompounds : null
 							},
+							plantImage: {
+								value: replacementData && replacementData.imageId ? replacementData.imageId : null,
+								label: replacementData && replacementData.plantImage ? replacementData.plantImage : null
+							},
 						}
 					});
 				}
@@ -4428,6 +4436,7 @@ class Additives {
 						[Op.ne]: groupId
 					}
 				},
+				raw: true
 			}).catch(err => console.log(err))
 
 			if (checkIfGroupNameExists.length > 0) return callback(true, "ADTIVE0064", null);
@@ -4490,6 +4499,7 @@ class Additives {
 	public async deleteAdditiveReplacementGroup(groupId, additiveId, callback: Function): Promise<any> {
 		try {
 
+			let error = true;
 			if (!additiveId) return callback(true, 'ADTIVE0059', null);
 
 			if (!groupId) return callback(true, 'ADTIVE0060', null);
@@ -4506,22 +4516,57 @@ class Additives {
 
 			if (!additiveReplacementGroup) return callback(true, 'ADTIVE0062', null);
 
-			await this.additiveReplacementGroupDetails.destroy({
+			await this.additiveReplacementGroupLogs.findAll({
+				attributes: ["id"],
 				where: {
-					additives_group_replacement_id: groupId
+					additive_id: additiveId,
+					additive_replacement_group_id: groupId
 				}
-			});
-
-			await this.additiveReplacementGroup.destroy({
-				where: {
-					[Op.and]: {
-						id: groupId,
-						additive_id: additiveId
+			}).then(async (data) => {
+				let logIds = data.length && data.map(logs => { return logs.id });
+				await this.additiveReplacementLogTags.update({ status: 0 }, {
+					where: {
+						additives_group_replacement_id: { [Op.in]: _.uniq(logIds) }
 					}
-				}
-			});
+				})
 
-			return callback(false, 'ADTIVE0063', 'Successfull');
+				await this.additiveReplacementGroupLogsFiles.destroy({
+					where: {
+						additive_replacement_group_log_id: { [Op.in]: _.uniq(logIds) }
+					}
+				})
+			}).then(async () => {
+				await this.additiveReplacementGroupLogs.destroy({
+					where: {
+						additive_id: additiveId,
+						additive_replacement_group_id: groupId
+					}
+				})
+			}).then(async () => {
+				await this.additiveReplacementGroupDetails.destroy({
+					where: {
+						additives_group_replacement_id: groupId
+					}
+				});
+	
+			}).then(async () => {
+				await this.additiveReplacementGroup.destroy({
+					where: {
+						[Op.and]: {
+							id: groupId,
+							additive_id: additiveId
+						}
+					}
+				});
+
+				error = false;
+			})
+
+			if (error != true) {
+				return callback(error, 'ADTIVE0063', 'Successfull');
+			} else {
+				return callback(error, 'ADTIVE0075', 'Failed');
+			}
 
 		} catch (error) {
 			createLog(error, 'deleteAdditiveReplacementGroup', { "additiveId": additiveId, "groupId": groupId }, "additivesModel");
@@ -4796,80 +4841,79 @@ class Additives {
     }
   }
 
-//   public async getAdditiveReplacementGroupLogDetail(additiveId: number, additiveReplacementGroupId: number, callback: Function): Promise<any> {
-//     try {
-//       let error = false;
-//       let getAdditiveReplacementGroupData: any;
+  public async getAdditiveReplacementGroupLogDetail(additiveId: number, additiveReplacementGroupId: number, callback: Function): Promise<any> {
+    try {
+      let error = false;
+      let getAdditiveReplacementGroupData: any;
 
-//       const additiveReplacementGroup =
-//         await this.additiveReplacementGroup.findOne({
-//           attributes: ["id"],
-//           where: {
-//             [Op.and]: [
-//               {
-//                 id: additiveReplacementGroupId,
-//                 additive_id: additiveId,
-//               },
-//             ],
-//           },
-//         }).catch(err=> console.log(err))
+		let additiveReplacementGroup = await this.additiveReplacementGroup.findOne({
+			attributes: ["id"],
+			where: {
+				[Op.and]: [
+					{
+						id: additiveReplacementGroupId,
+						additive_id: additiveId,
+					},
+				],
+			},
+		}).catch(err => console.log(err))
 
-//      if (!additiveReplacementGroup) {
-//         error = !additiveReplacementGroup;
-//       } else {
+		if (!additiveReplacementGroup) {
+			error = !additiveReplacementGroup;
+		} else {
 
-//         getAdditiveReplacementGroupData = await this.additiveReplacementGroupLogs.findOne({
-//           attributes: [
-//             "id",
-//             ["additive_id", "additiveId"],
-//             ["additive_replacement_group_id", "additiveReplacementGroupId"],
-//             "comment",
-//             "status",
-//             ["created_at", "createdAt"],
-//             ["updated_at", "updatedAt"],
-//           ], 
-//           where: {
-//             [Op.and]: [
-//               {
-//                 additive_id: additiveId,
-//                 additive_replacement_group_id:
-//                 additiveReplacementGroupId,
-//                 status: 1,
-//               },
-//             ],
-//           },
-//           include: [
-//             {
-//               model: this.additiveReplacementGroupLogsFiles,
-//               as: "productReplacementGroupLogsFiles",
-//               where: { status: 1 },
-//               required: false,
-//             },
-//             {
-//               model: this.additiveReplacementLogTags,
-//               as: "productReplacementGroupLogsTags",
-//               where: { status: 1 },
-//               required: false,
-//             },
-//           ],
-//         }).catch(err=> console.log(err))
+			getAdditiveReplacementGroupData = await this.additiveReplacementGroupLogs.findOne({
+				attributes: [
+					"id",
+					["additive_id", "additiveId"],
+					["additive_replacement_group_id", "additiveReplacementGroupId"],
+					"comment",
+					"status",
+					["created_at", "createdAt"],
+					["updated_at", "updatedAt"],
+				],
+				where: {
+					[Op.and]: [
+						{
+							additive_id: additiveId,
+							additive_replacement_group_id:
+								additiveReplacementGroupId,
+							status: 1,
+						},
+					],
+				},
+				include: [
+					{
+						model: this.additiveReplacementGroupLogsFiles,
+						as: "additiveReplacementGroupLogsFiles",
+						where: { status: 1 },
+						required: false,
+					},
+					{
+						model: this.additiveReplacementLogTags,
+						as: "additiveReplacementGroupLogsTags",
+						where: { status: 1 },
+						required: false,
+					},
+				],
+			}).catch(err => console.log(err))
 
-//       }
-//       return callback(
-//         error,
-//         getAdditiveReplacementGroupData,
-//         !additiveReplacementGroup
-//           ? "PRODUCT0053"
-//           : "PRODUCT0057"
-//       );
-//     } catch (error) {
-//       createLog(error, 'getAdditiveReplacementGroupLogDetail', {
-//         "additiveId": additiveId,
-//         "additiveReplacementGroupId": additiveReplacementGroupId
-//       }, "additivesModel");
-//       return callback(true, null, "GEN0004");
-//     }
-//   }
+		}
+		return callback(
+			error,
+        getAdditiveReplacementGroupData,
+        !additiveReplacementGroup
+          ? "PRODUCT0053"
+          : "PRODUCT0057"
+      );
+    } catch (error) {
+      createLog(error, 'getAdditiveReplacementGroupLogDetail', {
+        "additiveId": additiveId,
+        "additiveReplacementGroupId": additiveReplacementGroupId
+      }, "additivesModel");
+      return callback(true, null, "GEN0004");
+    }
+  }
 
 
   public async updateAdditiveReplacementGroupLog(replacementGroupLogData: any, userId: number, callback: Function): Promise<any> {
@@ -4940,10 +4984,10 @@ class Additives {
         error,
         updateAdditiveReplacementGroupLogObj,
         !findAdditiveReplacementGroupLog
-          ? "PRODUCT0035"
+          ? "ADTIVE0077"
           : !findAdditivesReplacementGroup
-          ? "PRODUCT0059"
-          : "PRODUCT0058"
+          ? "ADTIVE0072"
+          : "ADTIVE0078"
       );
     } catch (error) {
       createLog(error, 'updateAdditiveReplacementGroupLog', {
@@ -5200,10 +5244,9 @@ public async getFoodCategories(callback: Function): Promise<any> {
 		return callback(check, "ADTIVE0069", foodData)
 
 	} catch (error) {
-		console.log(error);
 		createLog(error, 'getFoodCategories', null, "additivesModel");
 
-		return callback(true, null, "PLANT0002")
+		return callback(true, null, "GEN0007")
 	}
 }
 
@@ -5231,9 +5274,8 @@ public async getFoodCategories(callback: Function): Promise<any> {
 
 		} catch (error) {
 			console.log(error);
-			createLog(error, 'getStatusList', null, "additivesModel");
-
-			return callback(true, null, "PLANT0002")
+			createLog(error, 'getProductCategories', null, "additivesModel");
+			return callback(true, null, "GEN0007")
 		}
 	}
 
@@ -5255,9 +5297,50 @@ public async getFoodCategories(callback: Function): Promise<any> {
 
 		} catch (error) {
 			console.log(error);
-			createLog(error, 'getStatusList', null, "additivesModel");
+			createLog(error, 'getReplacementGroupLogTags', null, "additivesModel");
 
-			return callback(true, null, "PLANT0002")
+			return callback(true, null, "GEN0007")
+		}
+	}
+
+	public async approveAdditiveReplacementGroup(additiveId: number, replacementGroupId: number, userId: number, callback: Function): Promise<any> {
+		try {
+			let error = true;
+
+			await this.additiveReplacementGroup.findAll({
+				attributes:["id"],
+				where: {
+					id: replacementGroupId,
+					additive_id: additiveId
+				}
+			}).then(async (data) => {
+				if (data) {
+					await this.additiveReplacementGroup.update({
+						is_approved: 1
+					}, {
+						where: {
+							id: replacementGroupId,
+							additive_id: additiveId
+						}
+					}).catch(err =>console.log(err))
+					error = false;
+				}
+			})
+			console.log(error, '-----');
+			if (!error) {
+				console.log('2222');
+				return callback(error, "ADTIVE0076", null);
+			} else {
+				return callback(error, "ADTIVE0060", null);
+			}
+			
+
+
+		} catch (error) {
+			console.log(error);
+			createLog(error, 'approveAdditiveReplacementGroup', null, "additivesModel");
+
+			return callback(true, "GEN0007" ,null)
 		}
 	}
 

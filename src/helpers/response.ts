@@ -796,6 +796,37 @@ const responseCode = {
         code: 'ADTIVE0071',
         msg: 'Additives Replacement Details Fetched Successfully.'
     },
+    'ADTIVE0072': {
+        code: 'ADTIVE0072',
+        msg: 'Invalid additive replacement group id.'
+    },
+    'ADTIVE0073': {
+        code: 'ADTIVE0073',
+        msg: 'Group log already created.'
+    },
+    'ADTIVE0074': {
+        code: 'ADTIVE0074',
+        msg: 'Additive replacement group log added successfully.'
+    },
+    'ADTIVE0075': {
+        code: 'ADTIVE0075',
+        msg: 'Unable to delete replacement group.'
+    },
+    'ADTIVE0076': {
+        code: 'ADTIVE0076',
+        msg: 'Replacement group approved.'
+    },
+    'ADTIVE0077': {
+        code: 'ADTIVE0077',
+        msg: 'Invalid additive replacement log id'
+    },
+    'ADTIVE0078': {
+        code: 'ADTIVE0078',
+        msg: 'Additive replacement group log updated successfully.'
+    },
+
+
+
 
 
     'REGION0001': {

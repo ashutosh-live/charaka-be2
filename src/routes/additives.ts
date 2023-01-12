@@ -1,6 +1,8 @@
 
 import * as express from 'express';
 import AdditivesController from  "../controllers/additivesController";
+import * as multer from 'multer';
+const upload = multer();
 
 
 class Additives {
@@ -100,6 +102,10 @@ class Additives {
         this.router.get("/food-categories-lookup", this.additivesController.getFoodCategories());
         this.router.get("/product-categories-lookup", this.additivesController.getProductCategories());
         this.router.get("/replacement-group-log-tags", this.additivesController.getReplacementGroupLogTags());
+        this.router.post("/create-replacement-group-logs/:additiveId/:additiveReplacementGroupId", upload.any(), this.additivesController.addLogForGroupReplacement());
+        this.router.post("/update-replacement-group-logs/:additiveId/:additiveReplacementGroupId/:additiveReplacementLogId", upload.any(), this.additivesController.updateAdditiveReplacementGroupLog());
+        this.router.get("/additive-replacement-group-log-details/:additiveId/:additiveReplacementGroupId", this.additivesController.getAdditiveReplacementGroupLogDetail());
+        this.router.put("/approve-replacement-group/:additiveId/:additiveReplacementGroupId", this.additivesController.approveAdditiveReplacementGroup());
 
         return this.router;
     }
