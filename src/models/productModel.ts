@@ -1881,6 +1881,8 @@ class productModel {
    this.productFormulationDetails.belongsTo(this.productAdditives, {as: 'productAdditives', foreignKey: 'user_product_additives_id', targetKey: 'id'});
    //this.productAdditives.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails1', foreignKey: 'user_product_additives_id', targetKey: 'user_product_additives_id' });
 
+   this.productFormulationDetails.hasOne(this.productformulationLogs, {as: 'productFormulationLogs', foreignKey: 'user_product_formulation_id', sourceKey: 'formulation_id' })
+
  
     this.productformulationLogs.hasMany(this.productFormulationLogsFiles, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsFiles", });
     this.productformulationLogs.hasMany(this.productFormulationLogsTags, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsTags", });
@@ -5973,6 +5975,8 @@ class productModel {
         attributes: [
           ["formulation_id", "formulationId"],
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
+          [Sequelize.col("productFormulationLogs.comment"),
+          "comment"],
           ["additive_id", "additiveId"],
           [Sequelize.col("productAdditives.additive_name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
@@ -5990,7 +5994,12 @@ class productModel {
             as: "productFormulation",
             required: false,
           },
-    
+          {
+            model: this.productformulationLogs,
+            attributes: [],
+            as: "productFormulationLogs",
+            required: false,
+          },
           {
             model: this.productAdditives,
             attributes: ["id","additive_name"],
