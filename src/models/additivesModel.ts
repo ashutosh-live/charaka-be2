@@ -1107,6 +1107,7 @@ class Additives {
 			},
 			is_approved: {
 				type: DataTypes.INTEGER,
+				defaultValue: 1
 			},
 			updated_at: {
 				type: DataTypes.DATE
