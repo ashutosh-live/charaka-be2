@@ -112,14 +112,14 @@ class AddProduct {
         return [
             check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
-            body("comment").isLength({ max: 100 }).trim().withMessage("group comment cannot be of more than 100 chars."),
+            body("comment").isLength({ min: 100 }).trim().withMessage("Group comment cannot be of more than 100 chars."),
 
         ]
     }
 
     public productReplacementGroupValidation() {
         return [
-            body("comment").isLength({ max: 100 }).trim().withMessage("group comment cannot be of more than 100 chars."),
+            body("comment").isLength({ min: 100 }).trim().withMessage("Group comment cannot be of more than 100 chars."),
 
         ]
     }
