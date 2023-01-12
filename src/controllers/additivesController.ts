@@ -3745,7 +3745,7 @@ class PlantsController {
             }]
     }
 
-    public getAdditiveReplacementGroupDetails(): any {
+    public getAdditiveReplacementGroups(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
