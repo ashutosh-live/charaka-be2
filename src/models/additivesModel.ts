@@ -4630,18 +4630,18 @@ class Additives {
 				let detailObj : { [k: string]: any } = {};
 				let groupDetails : { [k: string]: any } = {};
 				let replacementData : { [k: string]: any } = {};
+				groupDetails.groupData = [];
 
 				replacementData = {
 					"value": data.replacement,
 					"label": data.replacement
 				}
-				groupDetails.group = groupLabelData[i];
-				detailObj.groupData = []
-
 				detailObj.id = data.id;
+				groupDetails.group = groupLabelData[i];
+				groupDetails.replacement = replacementData
+				groupDetails.groupData.push(...data.groupData);
 				detailObj.data = groupDetails
-				detailObj.replacement = replacementData;
-				detailObj.groupData.push(...data.groupData);
+			
 				tempData.rowList.push(detailObj)
 			});
 		
