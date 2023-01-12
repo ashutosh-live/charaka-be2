@@ -2794,10 +2794,13 @@ class ProductsController {
        *           required:
        *             - groupData
        *             - formulationName
+       *             - comment
        *           properties:
        *             groupData:
        *               type: object
        *             formulationName:
+       *               type: string
+       *             comment:
        *               type: string
        *       - name: token
        *         in: header
@@ -2869,10 +2872,13 @@ class ProductsController {
     *           required:
     *             - groupData
     *             - formulationName
+    *             - comment
     *           properties:
     *             groupData:
     *               type: object
     *             formulationName:
+    *               type: string
+    *             comment:
     *               type: string
     *       - name: token
     *         in: header

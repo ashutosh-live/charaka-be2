@@ -5655,6 +5655,8 @@ class productModel {
 
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
+      let productFormulationLogObj = null;
+
       let formulationNameValidate = await this.productFormulation.findAll({
         where: {
           formulation_name: data.formulationName,
@@ -5679,6 +5681,15 @@ class productModel {
       ).catch(err => console.log(err))
 
       if (!additiveReplacementGroup) return callback(true, "PRODUCT0064", null);
+
+      productFormulationLogObj = await this.productformulationLogs.create({
+        user_product_id: productId,
+        user_product_formulation_id: additiveReplacementGroup.formulation_id,
+        comment: data.comment,
+        created_by: userId,
+        updated_by: userId,
+      }).catch(err => console.log(err))
+
 
         Object.entries(data.formulationData).forEach(([key, value]: any) => {
       
@@ -5725,7 +5736,7 @@ class productModel {
       }
 
       if (formulationDetailsData.length > 0)
-        return callback(false, "PRODUCT0066", formulationDetailsData);
+        return callback(false, "PRODUCT0066", {formulationDetailsData, comment : productFormulationLogObj.comment});
 
       return callback(error, "GEN0004", null);
      
@@ -5738,6 +5749,7 @@ class productModel {
 
   public async updateProductFormulation(formulationId, userId:number, productId,  data, callback: Function): Promise<any> {
     try {
+      let error = false;
 
       console.log(formulationId, productId);
       if (!productId) return callback(true, 'PRODUCT0005', null);
@@ -5778,6 +5790,47 @@ class productModel {
         }).catch(err => console.log(err))
 
       if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
+
+      let updateProductFormulationLogObj: any = {};
+
+      
+        let productFormulationLogDataObj: { [k: string]: any } = {};
+
+        if (data.comment) {
+          productFormulationLogDataObj.comment = data.comment;
+        }
+        updateProductFormulationLogObj =
+          await this.productformulationLogs.update(
+            productFormulationLogDataObj,
+            {
+              where: {
+                [Op.and]: [
+                  {
+                    user_product_id: productId,
+                    user_product_formulation_id: formulationId,
+                    status: 1,
+                  },
+                ],
+              },
+            }
+          );
+
+          const findProductFormulationLog =
+        await this.productformulationLogs.findOne({
+          where: {
+            [Op.and]: [
+              {
+                user_product_id: productId,
+                user_product_formulation_id:formulationId,
+                status: 1,
+              },
+            ],
+          },
+        });
+      if (!findProductFormulationLog) {
+        error = !findProductFormulationLog;
+      }
+      
 
       await this.productFormulationDetails.destroy({
         where: {
@@ -5828,7 +5881,7 @@ class productModel {
         let updatingFormulationDetails = await this.productFormulationDetails.bulkCreate(productFormuationArray);
 
         if (!updatingFormulationDetails) return callback(true, 'PRODUCT0052', null);
-        return callback(false, 'PRODUCT0068', updatingFormulationDetails);
+        return callback(false, 'PRODUCT0068', {updatingFormulationDetails, comment: findProductFormulationLog.comment});
 
       } else {
         return callback(true, "PRODUCT0077", null);
