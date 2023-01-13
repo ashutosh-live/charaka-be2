@@ -824,6 +824,10 @@ const responseCode = {
         code: 'ADTIVE0078',
         msg: 'Additive replacement group log updated successfully.'
     },
+    'ADTIVE0079': {
+        code: 'ADTIVE0079',
+        msg: 'Additive replacement group marked not approved.'
+    },
 
 
 
