@@ -4162,7 +4162,7 @@ class PlantsController {
                             } else {
 
                                 let ReplacementGroupDataForLogs = {
-                                    additiveId: request.params.additiveId,
+                                    additiveId: parseInt(request.params.additiveId),
                                     additiveReplacementGroupId: parseInt(request.params.additiveReplacementGroupId),
                                     comment: request.body.comment,
                                     status: 1
@@ -4275,7 +4275,7 @@ class PlantsController {
                         const user_id :number = +request.headers.userId;
 
                         let ReplacementDataForLogs = {
-                            additiveId: request.params.additiveId,
+                            additiveId: parseInt(request.params.additiveId),
                             additiveReplacementGroupId: parseInt(request.params.additiveReplacementGroupId),
                             id: parseInt(request.params.additiveReplacementLogId),
                             comment: request.body.comment,
