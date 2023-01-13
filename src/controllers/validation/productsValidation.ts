@@ -119,7 +119,7 @@ class AddProduct {
 
     public productReplacementGroupValidation() {
         return [
-            body("comment").isLength({ min: 100 }).trim().withMessage("Group comment cannot be of more than 100 chars."),
+            body("comment").isLength({ min: 100 }).trim().withMessage("Group comment should be minimum of 100 characters."),
 
         ]
     }
