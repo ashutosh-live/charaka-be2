@@ -1107,7 +1107,7 @@ class Additives {
 			},
 			is_approved: {
 				type: DataTypes.INTEGER,
-				defaultValue: 1
+				defaultValue: 0
 			},
 			updated_at: {
 				type: DataTypes.DATE
@@ -4685,7 +4685,7 @@ class Additives {
 			return callback(false, 'ADTIVE0071', tempData);
 
 		} catch (error) {
-			createLog(error, 'getReplacementGroupsForProduct', { "productId": additiveId }, "additivesModel");
+			createLog(error, 'getReplacementGroupsForProduct', { "additiveId": additiveId }, "additivesModel");
 			return callback(true, 'GEN0004', null);
 		}
 	}
@@ -4845,10 +4845,10 @@ class Additives {
   public async getAdditiveReplacementGroupLogDetail(additiveId: number, additiveReplacementGroupId: number, callback: Function): Promise<any> {
     try {
       let error = false;
-      let getAdditiveReplacementGroupData: any;
+      let getAdditiveReplacementGroupData : {[k:string]:any} = {}
 
 		let additiveReplacementGroup = await this.additiveReplacementGroup.findOne({
-			attributes: ["id"],
+			attributes: ["id", "is_approved"],
 			where: {
 				[Op.and]: [
 					{
@@ -4857,6 +4857,7 @@ class Additives {
 					},
 				],
 			},
+			raw: true
 		}).catch(err => console.log(err))
 
 		if (!additiveReplacementGroup) {
@@ -4898,6 +4899,10 @@ class Additives {
 					},
 				],
 			}).catch(err => console.log(err))
+
+			getAdditiveReplacementGroupData = JSON.parse(JSON.stringify(getAdditiveReplacementGroupData));
+			getAdditiveReplacementGroupData.isApproved = additiveReplacementGroup.is_approved;
+
 
 		}
 		return callback(
@@ -4971,7 +4976,7 @@ class Additives {
                 [Op.and]: [
                   {
                     id: replacementGroupLogData.id,
-                    additive_id: replacementGroupLogData.productId,
+                    additive_id: replacementGroupLogData.additiveId,
                     additive_replacement_group_id:
                     replacementGroupLogData.additiveReplacementGroupId,
                     status: 1,
@@ -5304,12 +5309,14 @@ public async getFoodCategories(callback: Function): Promise<any> {
 		}
 	}
 
-	public async approveAdditiveReplacementGroup(additiveId: number, replacementGroupId: number, userId: number, callback: Function): Promise<any> {
+	public async approveAdditiveReplacementGroup(additiveId: number, replacementGroupId: number, userId: number,approvedStatus, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
+			approvedStatus = approvedStatus == "true" || true ? 1 : 0;
+
 			await this.additiveReplacementGroup.findAll({
-				attributes:["id"],
+				attributes: ["id"],
 				where: {
 					id: replacementGroupId,
 					additive_id: additiveId
@@ -5317,7 +5324,8 @@ public async getFoodCategories(callback: Function): Promise<any> {
 			}).then(async (data) => {
 				if (data) {
 					await this.additiveReplacementGroup.update({
-						is_approved: 1
+						is_approved: approvedStatus,
+						updated_by: userId
 					}, {
 						where: {
 							id: replacementGroupId,
@@ -5327,9 +5335,8 @@ public async getFoodCategories(callback: Function): Promise<any> {
 					error = false;
 				}
 			})
-			console.log(error, '-----');
+
 			if (!error) {
-				console.log('2222');
 				return callback(error, "ADTIVE0076", null);
 			} else {
 				return callback(error, "ADTIVE0060", null);

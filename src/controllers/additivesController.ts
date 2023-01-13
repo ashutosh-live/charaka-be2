@@ -4407,7 +4407,7 @@ class PlantsController {
 
        /**
      * @swagger
-     * /additives/approve-replacement-group/{additiveId}/{additiveReplacementGroupId}:
+     * /additives/update-replacement-group-log-status/{additiveId}/{additiveReplacementGroupId}:
      *   put:
      *     tags:
      *       - AdditivesController
@@ -4428,6 +4428,15 @@ class PlantsController {
      *           type: integer
      *         required: true
      *         description: Additive replacement group id
+     *       - in: body
+     *         name: body
+     *         schema:
+     *           type: object
+     *           required:
+     *             - isApproved
+     *           properties:
+     *             isApproved:
+     *               type: string
      *       - name: token
      *         in: header
      *         type: string
@@ -4451,8 +4460,9 @@ class PlantsController {
                         const userId = +request.headers.userId;
                         let additveId = +request.params.additiveId;
                         let additiveReplacementGroupId = +request.params.additiveReplacementGroupId;
+                        let approvedStatus = request.body.isApproved;
 
-                        additivesModel.approveAdditiveReplacementGroup(additveId, additiveReplacementGroupId, userId, function (error: boolean,code: string, data: any ) {
+                        additivesModel.approveAdditiveReplacementGroup(additveId, additiveReplacementGroupId, userId, approvedStatus, function (error: boolean,code: string, data: any ) {
                             console.log(error,);
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);

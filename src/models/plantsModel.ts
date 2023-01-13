@@ -4847,7 +4847,7 @@ class Plants {
 					[Sequelize.col("forms.name"), "formName"],
 					[Sequelize.col("plantsParts.name"), "plantPartName"],
 					[Sequelize.col("plantsImages1.id"), "imageId"],
-					[Sequelize.col("plantsImages1.file_name"), "plantImage"],
+					[Sequelize.col("plantsImages1.file_path"), "plantImage"],
 				],
 				include: [{
 					model: this.plants,
