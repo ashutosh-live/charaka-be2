@@ -4653,7 +4653,7 @@ class Additives {
 						obj = {
 							groupName: data.groupName,
 							id: data.groupId,
-							replacement: `${data.plantName} ` + `${parseInt(data.percentage)} ` + "%",
+							replacement: `${data.plantName} ` + `${data.percentage} ` + "%",
 							groupData: groupData,
 						}
 
