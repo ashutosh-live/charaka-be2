@@ -828,6 +828,18 @@ const responseCode = {
         code: 'ADTIVE0079',
         msg: 'Additive replacement group marked not approved.'
     },
+    'ADTIVE0080': {
+        code: 'ADTIVE0080',
+        msg: 'Additive replacement tags fetched successfully.'
+    },
+    'ADTIVE0081': {
+        code: 'ADTIVE0081',
+        msg: 'Additive replacement tags updated successfully.'
+    },
+    'ADTIVE0082': {
+        code: 'AADTIVE0082',
+        msg: 'Error while updating additive replacement tags.'
+    },
 
 
 
