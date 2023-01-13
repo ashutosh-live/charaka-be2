@@ -5315,27 +5315,29 @@ public async getFoodCategories(callback: Function): Promise<any> {
 
 			approvedStatus = approvedStatus == "true" || true ? 1 : 0;
 
-			await this.additiveReplacementGroup.findAll({
-				attributes: ["id"],
-				where: {
-					id: replacementGroupId,
-					additive_id: additiveId
-				}
-			}).then(async (data) => {
-				if (data) {
-					await this.additiveReplacementGroup.update({
-						is_approved: approvedStatus,
-						updated_by: userId
-					}, {
-						where: {
-							id: replacementGroupId,
-							additive_id: additiveId
-						}
-					}).catch(err =>console.log(err))
-					error = false;
-				}
-			})
-
+			if (approvedStatus) {
+				await this.additiveReplacementGroup.findAll({
+					attributes: ["id"],
+					where: {
+						id: replacementGroupId,
+						additive_id: additiveId
+					}
+				}).then(async (data) => {
+					if (data) {
+						await this.additiveReplacementGroup.update({
+							is_approved: approvedStatus,
+							updated_by: userId
+						}, {
+							where: {
+								id: replacementGroupId,
+								additive_id: additiveId
+							}
+						}).catch(err =>console.log(err))
+						error = false;
+					}
+				})
+			}
+		
 			if (!error) {
 				return callback(error, "ADTIVE0076", null);
 			} else {
