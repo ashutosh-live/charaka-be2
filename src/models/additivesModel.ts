@@ -4382,7 +4382,7 @@ class Additives {
 					additives_plant_replacement_id: key,
 					plant_extraction_id: value.extractionId,
 					plant_functionality_id: data.functionalityId,
-					percentage: value.percent,
+					percentage: parseInt(value.percent),
 					created_by: userId,
 					updated_by: userId
 				};
@@ -4480,7 +4480,7 @@ class Additives {
 						additives_plant_replacement_id: key,
 						plant_extraction_id: value.extractionId,
 						plant_functionality_id: data.functionalityId,
-						percentage: value.percent,
+						percentage: parseInt(value.percent),
 						updated_by: userId
 					};
 
@@ -4639,6 +4639,7 @@ class Additives {
 
 			if (replacementGroupList.length > 0) {
 				replacementGroupList.forEach((data: any) => {
+					data.percentage = parseInt(data.percentage);
 					let index = replacementGroupListOutput.length > 0 && replacementGroupListOutput.findIndex(object => {
 						return object.id == data.groupId;
 					});
@@ -4658,7 +4659,7 @@ class Additives {
 						obj = {
 							groupName: data.groupName,
 							id: data.groupId,
-							replacement: `${data.plantName} ` + `${data.percentage} ` + "%",
+							replacement: `${data.plantName} ` + `${parseInt(data.percentage)} ` + "%",
 							groupData: groupData,
 						}
 

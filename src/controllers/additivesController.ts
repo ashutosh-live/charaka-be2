@@ -4463,7 +4463,6 @@ class PlantsController {
                         let approvedStatus = request.body.isApproved;
 
                         additivesModel.approveAdditiveReplacementGroup(additveId, additiveReplacementGroupId, userId, approvedStatus, function (error: boolean,code: string, data: any ) {
-                            console.log(error,);
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
