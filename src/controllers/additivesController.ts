@@ -15,6 +15,7 @@ import * as rimraf from 'rimraf';
 import { conforms } from 'lodash';
 import responseCode from "../helpers/response";
 import {createLog} from "../models/loggerModel";
+import projectModel from 'src/models/projectModel';
 
 
 class PlantsController {

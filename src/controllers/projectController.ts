@@ -1,7 +1,7 @@
 import { authenticateJWT } from "../middlewares/jwt";
 import { validationResult } from "express-validator";
 import apiResponse from "../helpers/apiResponse";
-import foodCategoryModel from '../models/projectModel';
+import projectModel from '../models/projectModel';
 import { Request, Response } from 'express';
 import responseCode from "../helpers/response";
 
@@ -26,7 +26,7 @@ class ProjectController {
                         let appName = request.body.appName || null;
                         let flagName = request.body.flagName || null;
 
-                        foodCategoryModel.getProjectSetting(appName, flagName, function (error, data, code) {
+                        projectModel.getProjectSetting(appName, flagName, function (error, data, code) {
                             if (error) {
                                 return apiResponse.notFoundResponse(response, code);
                             } else {

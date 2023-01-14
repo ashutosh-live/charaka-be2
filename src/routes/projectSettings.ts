@@ -16,7 +16,7 @@ class Project {
 
     public route(): any {
 
-        this.router.get("/get-project-settings",this.projectController.getProjectSetting());
+        this.router.post("/get-project-settings",this.projectController.getProjectSetting());
         //this.router.put("/update-properties",this.projectController.updateAdditiveProperties());
 
         

@@ -5371,17 +5371,15 @@ public async getFoodCategories(callback: Function): Promise<any> {
 				raw: true
 			})
 			.then(async (data) => {
-				if (data) {
-
-					if (data.id) {
+				if (data && data.id) {
 
 						await this.additiveReplacementTags.destroy({
 							where: {
 								additive_id: additiveId,
 								additives_plant_replacement_id: replacementId,
 							}
-						});
-
+						});	
+						console.log('-----> ', dataSet.productCategory.length);
 						if (dataSet.productCategory.length || dataSet.foodCategory.length) {
 							let output = [];
 							dataSet.productCategory.length > 0 && dataSet.productCategory.forEach((key) => {
@@ -5396,7 +5394,7 @@ public async getFoodCategories(callback: Function): Promise<any> {
 								output.push(obj)
 							})
 							dataSet.foodCategory.length > 0 && dataSet.foodCategory.forEach((key) => {
-								console.log('1111');
+								
 								let obj: { [key: string]: any } = {};
 								obj = {
 									additive_id: additiveId,
@@ -5408,7 +5406,7 @@ public async getFoodCategories(callback: Function): Promise<any> {
 								output.push(obj)
 							})
 
-							console.log(output,'output');
+							console.log(output);
 							await this.additiveReplacementTags.bulkCreate(output)
 								.then((data) => {
 									if (!data) return callback(true, null);
@@ -5417,7 +5415,7 @@ public async getFoodCategories(callback: Function): Promise<any> {
 						}
 
 						error = false;
-					}
+					
 				}
 			})
 				.catch(err => console.log(err));
