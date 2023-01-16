@@ -4389,7 +4389,7 @@ class Additives {
 		try {
 
 			if (additiveReplacementId) {
-				console.log('hiiiiiiiiiiiiiiiiiiiii');
+
 				let replacementGroupCheck = await this.additiveReplacementGroupDetails.findAll({
 					attributes: ["id"],
 					where: {
@@ -5620,11 +5620,10 @@ public async getFoodCategories(callback: Function): Promise<any> {
 		try {
 
 			if (!request.body && !request.body.propertyName) return callback(true, 'GEN0007');
-			console.log(!request.body && !request.body.propertyName);
-			let propertyObj = REPLACEMENT_FUNCTIONALITY_PROPERTIES.find(property => { if (property.ID == request.body.propertyName) return property.DbName })
-			let propertyName = propertyObj.DbName;
-
-			if (request.body && request.body.propertyName) {
+	
+			let propertyObj = REPLACEMENT_FUNCTIONALITY_PROPERTIES.find(property => property.DbName == request.body.propertyName);
+		
+			if (propertyObj) {
 
 				let additiveReplacementGroup = await this.additiveReplacementGroup.findOne({
 					attributes: ["id"],
@@ -5646,7 +5645,7 @@ public async getFoodCategories(callback: Function): Promise<any> {
 				if (!propertyDetails) {
 					let createAdditiveProperty =  await this.additiveGroupReplacementProperties.create({
 						additives_group_replacement_id: replacementGroupId,
-						[propertyName]: request.body.propertyValue,
+						[request.body.propertyName]: request.body.propertyValue,
 						created_by: userId,
 						updated_by: userId
 					}).catch(err => console.log(err));
@@ -5656,7 +5655,7 @@ public async getFoodCategories(callback: Function): Promise<any> {
 				else {
 
 					let updateProperty = await this.additiveGroupReplacementProperties.update({
-						[propertyName]: request.body.propertyValue,
+						[request.body.propertyName]: request.body.propertyValue,
 						updated_by: userId
 					}, {
 						where: {
