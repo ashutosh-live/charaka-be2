@@ -53,7 +53,7 @@ export const REPLACEMENT_FUNCTIONALITY_PROPERTIES = [
       Required: false,
     },
     {
-      ID: 'HLB',
+      ID: 'hlb',
       Functionality: [211],
       FunctionalityName: ['Emulsifier'],
       DbName: 'hlb',
