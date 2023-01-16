@@ -4643,12 +4643,9 @@ class AdditivesController {
      *         description: Data updated Successfully
      * 
      */
-
-
      public updateReplacementGroupProperties(): any {
         return [
             authenticateJWT,
-
             async (request: Request, response: Response) => {
                 try {
                     // Extract the validation errors from a request.
