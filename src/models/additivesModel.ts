@@ -1436,15 +1436,12 @@ class Additives {
 			},
 			water_holding_capacity: {
 				type: DataTypes.DECIMAL,
-				allowNull: false
 			},
 			oil_holding_capacity: {
 				type: DataTypes.DECIMAL,
-				allowNull: false
 			},
 			relative_sweetness: {
 				type: DataTypes.DECIMAL,
-				allowNull: false
 			},
 			glycemic_index: {
 				type: DataTypes.DECIMAL,
