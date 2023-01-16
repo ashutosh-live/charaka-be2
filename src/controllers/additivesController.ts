@@ -4413,7 +4413,7 @@ class AdditivesController {
      *     tags:
      *       - AdditivesController
      *     description:
-     *       Additive Approve replacement group
+     *       Additive Update replacement group log status
      *     produces:
      *       - application/json
      *     parameters:
@@ -4444,7 +4444,7 @@ class AdditivesController {
      *         required: true
      *     responses:
      *       200:
-     *         description: Replacement group approved successfully
+     *         description: Replacement group status updated successfully
      * 
      */
 
