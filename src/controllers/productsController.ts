@@ -2052,9 +2052,12 @@ class ProductsController {
     *         schema:
     *           type: object
     *           required:
+    *             - comment
     *             - groupData
     *             - groupName
     *           properties:
+    *             comment:
+    *               type: string
     *             groupData:
     *               type: object
     *             groupName:
@@ -2073,7 +2076,7 @@ class ProductsController {
     public createReplacementGroup(): any {
         return [
             authenticateJWT,
-            //this.productsValidation.plantAdditiveReplacementValidation(),
+            this.productsValidation.productReplacementGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2128,10 +2131,13 @@ class ProductsController {
     *           required:
     *             - groupData
     *             - groupName
+    *             - comment
     *           properties:
     *             groupData:
     *               type: object
     *             groupName:
+    *               type: string
+    *             comment:
     *               type: string
     *       - name: token
     *         in: header
@@ -2148,7 +2154,7 @@ class ProductsController {
     public updateReplacementGroup(): any {
         return [
             authenticateJWT,
-            //this.productsValidation.plantAdditiveReplacementValidation(),
+            this.productsValidation.productReplacementGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2788,10 +2794,13 @@ class ProductsController {
        *           required:
        *             - groupData
        *             - formulationName
+       *             - comment
        *           properties:
        *             groupData:
        *               type: object
        *             formulationName:
+       *               type: string
+       *             comment:
        *               type: string
        *       - name: token
        *         in: header
@@ -2863,10 +2872,13 @@ class ProductsController {
     *           required:
     *             - groupData
     *             - formulationName
+    *             - comment
     *           properties:
     *             groupData:
     *               type: object
     *             formulationName:
+    *               type: string
+    *             comment:
     *               type: string
     *       - name: token
     *         in: header
