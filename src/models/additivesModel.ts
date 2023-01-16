@@ -5417,9 +5417,8 @@ public async getFoodCategories(callback: Function): Promise<any> {
 	public async approveAdditiveReplacementGroup(additiveId: number, replacementGroupId: number, userId: number, approvedStatus: boolean, callback: Function): Promise<any> {
 		try {
 			let error = true;
-			let test = approvedStatus == true ? 1 : 0;
 
-			if (test !=undefined) {
+			if (approvedStatus !=undefined) {
 				await this.additiveReplacementGroup.findAll({
 					attributes: ["id"],
 					where: {
@@ -5429,7 +5428,7 @@ public async getFoodCategories(callback: Function): Promise<any> {
 				}).then(async (data) => {
 					if (data) {
 						await this.additiveReplacementGroup.update({
-							is_approved: test,
+							is_approved: approvedStatus,
 							updated_by: userId
 						}, {
 							where: {
