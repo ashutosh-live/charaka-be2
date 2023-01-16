@@ -18,7 +18,7 @@ import {createLog} from "../models/loggerModel";
 import projectModel from 'src/models/projectModel';
 
 
-class PlantsController {
+class AdditivesController {
     private additivesValidation: AdditivesValidation;
 
     constructor() {
@@ -4548,6 +4548,137 @@ class PlantsController {
         ]
     }
 
+     /**
+     * @swagger
+     * /additives/replacement-group-properties/{replacementGroupId}:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Get a Additives Replacement Group properties
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: replacementGroupId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: false
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additives Replacement Group Properties display Successfully.
+     * 
+     */
+     public getReplacementGroupProperties(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        console.log(parseInt(request.params.replacementGroupId));
+;                        // additivesModel.additivesProperties(parseInt(request.params.additiveId), request,function (error, data,code) {
+                        //     if (error) {
+                        //         return apiResponse.notFoundResponse(response, code);
+                        //     } else {
+                        //         return apiResponse.successResponseWithData(response, code, data);
+                        //     }
+                        // })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'additivesProperties', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+     /**
+     * @swagger
+     * /additives/update-replacement-group-properties/replacementGroupId:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update properties
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: false
+     *         schema:
+     *           type: object
+     *           required:
+     *             - replacementGroupId
+     *             - propertyName
+     *             - propertyType
+     *             - propertyValue
+     *           properties:
+     *             replacementGroupId:
+     *               type: number
+     *             propertyName:
+     *               type: string
+     *             propertyValue:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Data updated Successfully
+     * 
+     */
+
+
+     public updateReplacementGroupProperties(): any {
+        return [
+            authenticateJWT,
+            this.additivesValidation.updateAdditiveProperties(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        console.log(request);
+                        // additivesModel.updateAdditiveProperties(request, function (error: boolean, data: any) {
+
+                        //     if (!error) {
+                        //         return apiResponse.successResponseWithData(response, "GEN0006", data);
+                        //     }
+
+                        //     return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        // })
+
+
+                    }
+                } catch (error) {
+                    createLog(error, 'updateAdditiveProperties', null, "additivesController");
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
 }
 
-export default PlantsController;
+export default AdditivesController;

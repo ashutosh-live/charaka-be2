@@ -2684,6 +2684,7 @@ class Additives {
 
 			additivesData && additivesData.additiveName ? responsedata.additiveName = additivesData.additiveName : null;
 			additivesData && additivesData.functionalityId ? responsedata.additiveFunctionality = additivesData.functionalityId : null;
+			additivesData && additivesData.functionalityName ? responsedata.additiveFunctionalityName = additivesData.functionalityName : null;
 			additivesData && additivesData.status ? responsedata.additiveStatus = additivesData.status : null;
 
 			if (request.body && request.body.additiveDetail) {
