@@ -1881,6 +1881,8 @@ class productModel {
    this.productFormulationDetails.belongsTo(this.productAdditives, {as: 'productAdditives', foreignKey: 'user_product_additives_id', targetKey: 'id'});
    //this.productAdditives.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails1', foreignKey: 'user_product_additives_id', targetKey: 'user_product_additives_id' });
 
+   this.productFormulationDetails.hasOne(this.productformulationLogs, {as: 'productFormulationLogs', foreignKey: 'user_product_formulation_id', sourceKey: 'formulation_id' })
+
  
     this.productformulationLogs.hasMany(this.productFormulationLogsFiles, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsFiles", });
     this.productformulationLogs.hasMany(this.productFormulationLogsTags, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsTags", });
@@ -4541,7 +4543,7 @@ class productModel {
 
   public async createReplacementGroup(productId, userId, data, callback: Function): Promise<any> {
     try {
-      let error = true;
+      //let error = true;
 
       if (!data.groupName) return callback(true, "PRODUCT0049", null);
 
@@ -4561,6 +4563,7 @@ class productModel {
 
       let replacementGroupArray = [];
       let replacementGroupDetailsData;
+      let additiveReplacementGroupLog = null;
 
       if (data.groupData && typeof data.groupData === "object") {
 
@@ -4575,6 +4578,18 @@ class productModel {
 
         if (!additiveReplacementGroup) return callback(true, "PRODUCT0047", null);
 
+        additiveReplacementGroupLog = await this.productReplacementGroupLogs.create(
+          {
+            user_product_id: productId,
+            user_product_additive_replacement_group_id: additiveReplacementGroup.group_id,
+            comment: data.comment,
+            created_by: userId,
+            updated_by: userId
+          }
+        ).catch(err => console.log(err))
+
+        //if (!additiveReplacementGroupLog) return callback(true, "PRODUCT0088", null);
+
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
           obj = {
@@ -4587,7 +4602,7 @@ class productModel {
         });
 
         replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
-
+       
 
         this.updateProductReplacementGroupAdditives(additiveReplacementGroup.group_id, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
@@ -4596,10 +4611,13 @@ class productModel {
         return callback(true, "PRODUCT0050", null);
       }
 
-      if (replacementGroupDetailsData.length > 0)
-        return callback(false, "PRODUCT0045", replacementGroupDetailsData);
-
-      return callback(error, "GEN0004", null);
+      if (replacementGroupDetailsData.length > 0){
+        return callback(false, "PRODUCT0045", {
+          groupData: replacementGroupDetailsData,
+          comment: additiveReplacementGroupLog?.comment,
+        });
+      }
+        
     } catch (error) {
       createLog(error, 'createReplacementGroup', { "productId": productId, "data": data }, "productsModel");
       return callback(true, "GEN0004", "null");
@@ -4686,12 +4704,43 @@ class productModel {
         let updatingGroupDetails = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
 
 
+
+        let updatingGroupLogs = await this.productReplacementGroupLogs.update({
+            comment: data.comment,
+            created_by: userId,
+            updated_by: userId
+          },{
+            where: {
+              [Op.and]: [
+                {
+                  user_product_id: productId,
+                  user_product_additive_replacement_group_id: groupId,
+                  status:1
+                },
+              ],
+            },
+          }
+          
+        );
+
+        updatingGroupLogs = await this.productReplacementGroupLogs.findOne({
+          where: {
+            [Op.and]: [
+              {
+                user_product_id: productId,
+                user_product_additive_replacement_group_id: groupId,
+                status:1
+              },
+            ],
+          },
+        });
         this.updateProductReplacementGroupAdditives(groupId, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
         })
 
         if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
-        return callback(false, 'PRODUCT0051', updatingGroupDetails);
+        return callback(false, 'PRODUCT0051', {groupData : updatingGroupDetails,
+        comment:  updatingGroupLogs.comment});
 
       } else {
         return callback(true, "PRODUCT0050", null);
@@ -4699,7 +4748,6 @@ class productModel {
 
     } catch (error) {
       createLog(error, 'updateReplacementGroup', { "productId": productId, "data": data, "groupId":groupId}, "productsModel");
-
       return callback(true, 'GEN0004', null);
     }
   }
@@ -4759,7 +4807,7 @@ class productModel {
     try {
 
       let [replacementGroupList, metaData] = await db.query(
-        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage from user_product_replacements_groups as rg join user_product_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  where product_id = " +
+        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage, rgl.comment from user_product_replacements_groups as rg join user_product_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  join user_product_replacement_group_logs as rgl on rgl.user_product_additive_replacement_group_id = rg.group_id  where product_id = " +
         productId + " order by rg.group_id ASC "
       );
 
@@ -4810,6 +4858,7 @@ class productModel {
               groupId: data.groupId,
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
               groupData: groupData,
+              comment: data.comment,
               additives: replacementGroupAdditive.map(obj => {
                 if (obj.groupId == data.groupId) {
                   return obj.additiveId
@@ -5610,6 +5659,8 @@ class productModel {
 
       if (!productId) return callback(true, 'PRODUCT0005', null);
 
+      let productFormulationLogObj = null;
+
       let formulationNameValidate = await this.productFormulation.findAll({
         where: {
           formulation_name: data.formulationName,
@@ -5634,6 +5685,15 @@ class productModel {
       ).catch(err => console.log(err))
 
       if (!additiveReplacementGroup) return callback(true, "PRODUCT0064", null);
+
+      productFormulationLogObj = await this.productformulationLogs.create({
+        user_product_id: productId,
+        user_product_formulation_id: additiveReplacementGroup.formulation_id,
+        comment: data.comment,
+        created_by: userId,
+        updated_by: userId,
+      }).catch(err => console.log(err))
+
 
         Object.entries(data.formulationData).forEach(([key, value]: any) => {
       
@@ -5680,7 +5740,7 @@ class productModel {
       }
 
       if (formulationDetailsData.length > 0)
-        return callback(false, "PRODUCT0066", formulationDetailsData);
+        return callback(false, "PRODUCT0066", {formulationDetailsData, comment : productFormulationLogObj.comment});
 
       return callback(error, "GEN0004", null);
      
@@ -5693,6 +5753,7 @@ class productModel {
 
   public async updateProductFormulation(formulationId, userId:number, productId,  data, callback: Function): Promise<any> {
     try {
+      let error = false;
 
       console.log(formulationId, productId);
       if (!productId) return callback(true, 'PRODUCT0005', null);
@@ -5733,6 +5794,47 @@ class productModel {
         }).catch(err => console.log(err))
 
       if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
+
+      let updateProductFormulationLogObj: any = {};
+
+      
+        let productFormulationLogDataObj: { [k: string]: any } = {};
+
+        if (data.comment) {
+          productFormulationLogDataObj.comment = data.comment;
+        }
+        updateProductFormulationLogObj =
+          await this.productformulationLogs.update(
+            productFormulationLogDataObj,
+            {
+              where: {
+                [Op.and]: [
+                  {
+                    user_product_id: productId,
+                    user_product_formulation_id: formulationId,
+                    status: 1,
+                  },
+                ],
+              },
+            }
+          );
+
+          const findProductFormulationLog =
+        await this.productformulationLogs.findOne({
+          where: {
+            [Op.and]: [
+              {
+                user_product_id: productId,
+                user_product_formulation_id:formulationId,
+                status: 1,
+              },
+            ],
+          },
+        });
+      if (!findProductFormulationLog) {
+        error = !findProductFormulationLog;
+      }
+      
 
       await this.productFormulationDetails.destroy({
         where: {
@@ -5783,7 +5885,7 @@ class productModel {
         let updatingFormulationDetails = await this.productFormulationDetails.bulkCreate(productFormuationArray);
 
         if (!updatingFormulationDetails) return callback(true, 'PRODUCT0052', null);
-        return callback(false, 'PRODUCT0068', updatingFormulationDetails);
+        return callback(false, 'PRODUCT0068', {updatingFormulationDetails, comment: findProductFormulationLog.comment});
 
       } else {
         return callback(true, "PRODUCT0077", null);
@@ -5874,7 +5976,9 @@ class productModel {
         attributes: [
           ["formulation_id", "formulationId"],
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
-          ["user_product_additives_id", "userProductAdditiveIds"],
+          [Sequelize.col("productFormulationLogs.comment"),
+          "comment"],
+          ["additive_id", "additiveId"],
           [Sequelize.col("productAdditives.additive_name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
           [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
@@ -5891,7 +5995,12 @@ class productModel {
             as: "productFormulation",
             required: false,
           },
-    
+          {
+            model: this.productformulationLogs,
+            attributes: [],
+            as: "productFormulationLogs",
+            required: false,
+          },
           {
             model: this.productAdditives,
             attributes: ["id","additive_name"],
@@ -6011,6 +6120,7 @@ class productModel {
               isReplacementExist: !!data.plantReplacementName,
               isNonReplacedAdditiveExist: !!data.additiveName,
               replacement:  name + " " + data.percentage+ "%",
+              comment : data.comment,
               formulationData: groupData,
             }
 
