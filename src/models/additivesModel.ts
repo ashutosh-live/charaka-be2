@@ -5664,6 +5664,8 @@ public async getFoodCategories(callback: Function): Promise<any> {
 				}
 
 				return callback(false, "ADTIVE0083");
+			} else {
+				return callback(false, "ADTIVE0087");
 			}
 		
 		} catch (error) {
