@@ -840,6 +840,22 @@ const responseCode = {
         code: 'AADTIVE0082',
         msg: 'Error while updating additive replacement tags.'
     },
+    'ADTIVE0083': {
+        code: 'ADTIVE0083',
+        msg: 'Additive replacement group property updated successfully.'
+    },
+    'ADTIVE0084': {
+        code: 'ADTIVE0084',
+        msg: 'Error while updating replacement group property.'
+    },
+    'ADTIVE0085': {
+        code: 'ADTIVE0085',
+        msg: "Additive Replacement used in group."
+    },
+    'ADTIVE0086': {
+        code: 'ADTIVE0086',
+        msg: "Replacement group property fetched successfully."
+    },
 
 
 

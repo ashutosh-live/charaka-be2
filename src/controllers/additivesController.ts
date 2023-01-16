@@ -4587,18 +4587,20 @@ class AdditivesController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        console.log(parseInt(request.params.replacementGroupId));
-;                        // additivesModel.additivesProperties(parseInt(request.params.additiveId), request,function (error, data,code) {
-                        //     if (error) {
-                        //         return apiResponse.notFoundResponse(response, code);
-                        //     } else {
-                        //         return apiResponse.successResponseWithData(response, code, data);
-                        //     }
-                        // })
+
+                        let replacementGroupId = +request.params.replacementGroupId;
+
+                        additivesModel.getReplacementGroupProperties(replacementGroupId, function (error, data, code) {
+                            if (error) {
+                                return apiResponse.notFoundResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
                     }
 
                 } catch (err) {
-                    createLog(err, 'additivesProperties', null, "additivesController");
+                    createLog(err, 'getReplacementGroupProperties', null, "additivesController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
@@ -4606,7 +4608,7 @@ class AdditivesController {
     }
      /**
      * @swagger
-     * /additives/update-replacement-group-properties/replacementGroupId:
+     * /additives/update-replacement-group-properties/{replacementGroupId}:
      *   put:
      *     tags:
      *       - AdditivesController
@@ -4647,7 +4649,7 @@ class AdditivesController {
      public updateReplacementGroupProperties(): any {
         return [
             authenticateJWT,
-            this.additivesValidation.updateAdditiveProperties(),
+
             async (request: Request, response: Response) => {
                 try {
                     // Extract the validation errors from a request.
@@ -4657,17 +4659,17 @@ class AdditivesController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         
-                        console.log(request);
-                        // additivesModel.updateAdditiveProperties(request, function (error: boolean, data: any) {
+                        let replacementGroupId = +request.params.replacementGroupId;
+                        let userId = +request.headers.userId;
 
-                        //     if (!error) {
-                        //         return apiResponse.successResponseWithData(response, "GEN0006", data);
-                        //     }
+                        additivesModel.updateReplacementGroupProperties(request, replacementGroupId, userId, function (error: boolean, code: any) {
 
-                        //     return apiResponse.unauthorizedResponse(response, "GEN0007");
-                        // })
+                            if (!error) {
+                                return apiResponse.successResponse(response, code);
+                            }
 
-
+                            return apiResponse.unauthorizedResponse(response, code);
+                        })
                     }
                 } catch (error) {
                     createLog(error, 'updateAdditiveProperties', null, "additivesController");
