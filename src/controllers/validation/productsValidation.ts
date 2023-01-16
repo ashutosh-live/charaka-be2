@@ -123,6 +123,15 @@ class AddProduct {
 
         ]
     }
+
+    public feedbackValidation() {
+        return [
+            body('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+            body('ingredientName').isString().trim().withMessage("Ingredient Name Should be string and can not be null."),
+            body('email').isString().isEmail().trim().withMessage("Email Should be string and can not be null."),
+            body("comment").notEmpty().isString().withMessage("Comment must be a non empty string")
+        ]
+    }
 }
 
 

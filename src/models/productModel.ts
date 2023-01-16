@@ -2313,6 +2313,7 @@ class productModel {
                   "prior_research_ids",
                   "max_level",
                   "is_ultraprocessed",
+                  "utraprocessed_reason",
                   "is_animal_based",
                   "remarks",
                   "comments",
@@ -2436,7 +2437,7 @@ class productModel {
         }
 
         let productData = await this.product.findOne({
-          attributes: ["id"],
+          attributes: ["id", "product_name"],
           where: whereQuery,
         });
         if (!productData) reject("Product Not found");
@@ -4587,7 +4588,7 @@ class productModel {
           }
         ).catch(err => console.log(err))
 
-        //if (!additiveReplacementGroupLog) return callback(true, "PRODUCT0087", null);
+        //if (!additiveReplacementGroupLog) return callback(true, "PRODUCT0088", null);
 
         Object.entries(data.groupData).forEach(([key, value]: any) => {
           let obj: { [k: string]: any } = {};
@@ -6696,6 +6697,41 @@ class productModel {
       return callback(false, tags, "PRODUCT0084");
     } catch (error) {
       createLog(error, 'getUniqueReplacementLogTags', null, "productsModel");
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async addFeedbackForProductIngredient(email: string, product: any, ingredientName: string, comment: string, callback: Function): Promise<any>{
+    try {
+      const loggedInUserData = await this.users.findOne({
+        where: { email, status: 1 },
+      });
+
+      if(loggedInUserData){
+        let userName: string =
+            loggedInUserData.first_name + " " + loggedInUserData.last_name;
+        let templateKeys: { [key: string]: any } = {
+            SENDERNAME: userName,
+            INGREDIENTNAME: ingredientName,
+            PRODUCTNAME: product.product_name,
+            FEEDBACK: comment
+          };
+          let subjectKeys: { [key: string]: any } = {
+            INGREDIENTNAME: ingredientName,
+          };
+              emailTemplate.sendEmailTemplate(
+                process.env.FEEDBACK_USER_EMAIL_TEMPLATE_ID,
+                email,
+                subjectKeys,
+                templateKeys,
+                (err) => {}
+              );
+        return callback(false, null, "PRODUCT0087");
+      } else {
+        return callback(true, null, "VAL0004");
+      }
+    } catch (error) {
+      createLog(error, 'addFeedbackForProductIngredient', null, "productsModel");
       return callback(true, null, "GEN0004");
     }
   }

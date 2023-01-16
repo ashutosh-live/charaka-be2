@@ -57,7 +57,7 @@ class Products {
         this.router.put("/:productId/:formulationId/product-formulation-log-edit/:formulationLogId", upload.any(), this.productsController.updateSingleProductFormulationLog());
         this.router.get('/:productId/replacement-group-log-tags', this.productsController.getUniqueReplacementGroupLogTags());
         this.router.get('/:productId/product-formulation-log-tags', this.productsController.getUniqueFormulationLogTags());
-
+        this.router.post('/add-feedback', this.productsController.AddFeedbackForProductIngredient());
 
         return this.router;
     }
