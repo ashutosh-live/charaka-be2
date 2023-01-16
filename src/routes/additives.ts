@@ -109,8 +109,8 @@ class Additives {
         this.router.put("/update-replacement-group-log-status/:additiveId/:additiveReplacementGroupId", this.additivesController.approveAdditiveReplacementGroup());
         this.router.put("/update-replacement-tags/:additiveId/:additiveReplacementId", this.additivesController.updateAdditiveReplacementTags());
         this.router.get("/get-additive-replacement-tags/:additiveId/:additiveReplacementId", this.additivesController.getAdditivePlantReplacementTags());
-        this.router.get("/replacement-group-properties/:replacementGroupId",this.additivesController.getReplacementGroupProperties());
-        this.router.put("/update-replacement-group-properties/:replacementGroupId",this.additivesController.updateReplacementGroupProperties());
+        this.router.get("/replacement-group-properties/:replacementGroupId/:functionalityId",this.additivesController.getReplacementGroupProperties());
+        this.router.put("/update-replacement-group-properties/:replacementGroupId/:functionalityId",this.additivesController.updateReplacementGroupProperties());
         return this.router;
     }
 }

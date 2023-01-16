@@ -856,6 +856,10 @@ const responseCode = {
         code: 'ADTIVE0086',
         msg: "Replacement group property fetched successfully."
     },
+    'ADTIVE0087': {
+        code: 'ADTIVE0087',
+        msg: "Property does not exists."
+    },
 
 
 

@@ -5414,13 +5414,11 @@ public async getFoodCategories(callback: Function): Promise<any> {
 		}
 	}
 
-	public async approveAdditiveReplacementGroup(additiveId: number, replacementGroupId: number, userId: number,approvedStatus, callback: Function): Promise<any> {
+	public async approveAdditiveReplacementGroup(additiveId: number, replacementGroupId: number, userId: number, approvedStatus: boolean, callback: Function): Promise<any> {
 		try {
 			let error = true;
 
-			approvedStatus = approvedStatus == "true" || true ? 1 : 0;
-
-			if (approvedStatus) {
+			if (approvedStatus !=undefined) {
 				await this.additiveReplacementGroup.findAll({
 					attributes: ["id"],
 					where: {
@@ -5577,34 +5575,42 @@ public async getFoodCategories(callback: Function): Promise<any> {
 		}
 	}
 
-	public async getReplacementGroupProperties(replacementGroupId: number, callback: Function): Promise<any> {
+	public async getReplacementGroupProperties(replacementGroupId: number, functionalityId: number, callback: Function): Promise<any> {
 		try {
 
-			let additivePropertyData = await this.additiveGroupReplacementProperties.findOne({
-				attributes: [
-					["melting_freezing_point", "freezingPoint"],
-					["ph_maximum_concentration", "ph"],
-					["emulsion_stability", "emulsionStability"],
-					["emulsion_ability", "emulsionAbility"],
-					["hlb", "hlb"],
-					["zeta_potential", "zetaPotential"],
-					["antioxidant_acitivity", "antioxidantActivity"],
-					["viscosity", "viscosity"],
-					["water_holding_capacity", "waterHoldingCapacity"],
-					["oil_holding_capacity", "oilHoldingCapacity"],
-					["relative_sweetness", "relativeSweetness"],
-					["glycemic_index", "glycemicIndex"],
-					"moisture",
-					["titrable_acidity", "titrableAcidity"]
+			let propertyObj = REPLACEMENT_FUNCTIONALITY_PROPERTIES.find(property => property.Functionality.includes(functionalityId));
 
-				],
-				raw: true,
-				where: {
-					additives_group_replacement_id: replacementGroupId
-				}
-			})
+			if (propertyObj) {
+				let additivePropertyData = await this.additiveGroupReplacementProperties.findOne({
+					attributes: [
+						["melting_freezing_point", "freezingPoint"],
+						["ph_maximum_concentration", "ph"],
+						["emulsion_stability", "emulsionStability"],
+						["emulsion_ability", "emulsionAbility"],
+						["hlb", "hlb"],
+						["zeta_potential", "zetaPotential"],
+						["antioxidant_acitivity", "antioxidantActivity"],
+						["viscosity", "viscosity"],
+						["water_holding_capacity", "waterHoldingCapacity"],
+						["oil_holding_capacity", "oilHoldingCapacity"],
+						["relative_sweetness", "relativeSweetness"],
+						["glycemic_index", "glycemicIndex"],
+						"moisture",
+						["titrable_acidity", "titrableAcidity"]
 
-			return callback(false, additivePropertyData, "ADTIVE0086");
+					],
+					raw: true,
+					where: {
+						additives_group_replacement_id: replacementGroupId
+					}
+				});
+				return callback(false, additivePropertyData, "ADTIVE0086");
+
+			} else {
+				return callback(false, null, "GEN0009");
+			}
+		
+
 		} catch (error) {
 			console.log(error);
 			createLog(error, 'getReplacementGroupProperties', null, "additivesModel");
@@ -5613,14 +5619,14 @@ public async getFoodCategories(callback: Function): Promise<any> {
 		}
 	}
 
-	public async updateReplacementGroupProperties(request: Request, replacementGroupId: Number, userId, callback: Function): Promise<any> {
+	public async updateReplacementGroupProperties(request: Request, replacementGroupId: Number, userId: Number, functionalityId, callback: Function): Promise<any> {
 		try {
 
 			if (!request.body && !request.body.propertyName) return callback(true, 'GEN0007');
 	
 			let propertyObj = REPLACEMENT_FUNCTIONALITY_PROPERTIES.find(property => property.DbName == request.body.propertyName);
-		
-			if (propertyObj) {
+			
+			if (propertyObj && propertyObj.Functionality.includes(functionalityId)) {
 
 				let additiveReplacementGroup = await this.additiveReplacementGroup.findOne({
 					attributes: ["id"],
@@ -5665,6 +5671,8 @@ public async getFoodCategories(callback: Function): Promise<any> {
 				}
 
 				return callback(false, "ADTIVE0083");
+			} else {
+				return callback(false, "ADTIVE0087");
 			}
 		
 		} catch (error) {

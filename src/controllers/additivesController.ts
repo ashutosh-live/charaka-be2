@@ -4413,7 +4413,7 @@ class AdditivesController {
      *     tags:
      *       - AdditivesController
      *     description:
-     *       Additive Approve replacement group
+     *       Additive Update replacement group log status
      *     produces:
      *       - application/json
      *     parameters:
@@ -4444,7 +4444,7 @@ class AdditivesController {
      *         required: true
      *     responses:
      *       200:
-     *         description: Replacement group approved successfully
+     *         description: Replacement group status updated successfully
      * 
      */
 
@@ -4550,8 +4550,8 @@ class AdditivesController {
 
      /**
      * @swagger
-     * /additives/replacement-group-properties/{replacementGroupId}:
-     *   post:
+     * /additives/replacement-group-properties/{replacementGroupId}/{functionalityId}:
+     *   get:
      *     tags:
      *       - AdditivesController
      *     description:
@@ -4589,8 +4589,8 @@ class AdditivesController {
                     } else {
 
                         let replacementGroupId = +request.params.replacementGroupId;
-
-                        additivesModel.getReplacementGroupProperties(replacementGroupId, function (error, data, code) {
+                        let functionalityId = +request.params.functionalityId;
+                        additivesModel.getReplacementGroupProperties(replacementGroupId, functionalityId, function (error, data, code) {
                             if (error) {
                                 return apiResponse.notFoundResponse(response, code);
                             } else {
@@ -4608,7 +4608,7 @@ class AdditivesController {
     }
      /**
      * @swagger
-     * /additives/update-replacement-group-properties/{replacementGroupId}:
+     * /additives/update-replacement-group-properties/{replacementGroupId}/{functionalityId}:
      *   put:
      *     tags:
      *       - AdditivesController
@@ -4657,8 +4657,9 @@ class AdditivesController {
                         
                         let replacementGroupId = +request.params.replacementGroupId;
                         let userId = +request.headers.userId;
+                        let functionalityId = +request.params.functionalityId;
 
-                        additivesModel.updateReplacementGroupProperties(request, replacementGroupId, userId, function (error: boolean, code: any) {
+                        additivesModel.updateReplacementGroupProperties(request, replacementGroupId, userId, functionalityId, function (error: boolean, code: any) {
 
                             if (!error) {
                                 return apiResponse.successResponse(response, code);
