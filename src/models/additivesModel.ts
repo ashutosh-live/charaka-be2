@@ -4567,6 +4567,7 @@ class Additives {
 
 			if (data.groupData && typeof data.groupData === "object") {
 				Object.entries(data.groupData).forEach(([key, value]: any) => {
+					console.log('------->', parseInt(value.percent));
 					let obj: { [k: string]: any } = {};
 					obj = {
 						additives_group_replacement_id: groupId,

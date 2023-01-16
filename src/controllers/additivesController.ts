@@ -4626,7 +4626,6 @@ class AdditivesController {
      *           required:
      *             - replacementGroupId
      *             - propertyName
-     *             - propertyType
      *             - propertyValue
      *           properties:
      *             replacementGroupId:
