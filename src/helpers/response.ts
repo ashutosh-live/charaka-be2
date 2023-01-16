@@ -858,7 +858,7 @@ const responseCode = {
     },
     'ADTIVE0087': {
         code: 'ADTIVE0087',
-        msg: "Invalid property name."
+        msg: "Property does not exists."
     },
 
 
