@@ -4551,7 +4551,7 @@ class AdditivesController {
      /**
      * @swagger
      * /additives/replacement-group-properties/{replacementGroupId}:
-     *   post:
+     *   get:
      *     tags:
      *       - AdditivesController
      *     description:
