@@ -253,8 +253,6 @@ class ChatController {
         if (!error) {
           
           socket.join(data.chatRoomId);
-          console.log(io.sockets.adapter.rooms.get(data.chatRoomId));
-          console.log(data.chatRoomId);
           io.sockets.to(data.chatRoomId).emit("createNewGroup", {
             error: false,
             data: data,
@@ -358,8 +356,6 @@ class ChatController {
       // Extract the validation errors from a request.
       chatModel.changeChatGroupName(data.chatRoomId, data.chatRoomName, data, function (error, code, chatGroupName) {
         if (!error) {
-          console.log('****', data.chatRoomId)
-          console.log('----',io.sockets.adapter.rooms.get(data.chatRoomId));
           io.sockets.to(data.chatRoomId).emit("changeChatGroupName", {
             error: false,
             data: data,

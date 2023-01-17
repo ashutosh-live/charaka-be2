@@ -814,7 +814,7 @@ const responseCode = {
     },
     'ADTIVE0076': {
         code: 'ADTIVE0076',
-        msg: 'Replacement group approved.'
+        msg: 'Additive replacement group aprpove successfully.'
     },
     'ADTIVE0077': {
         code: 'ADTIVE0077',
@@ -860,11 +860,11 @@ const responseCode = {
         code: 'ADTIVE0087',
         msg: "Property does not exists."
     },
-
-
-
-
-
+    'ADTIVE0088': {
+        code: 'ADTIVE0088',
+        msg: 'Additive replacement group disaprpove successfully.'
+    },
+    //
     'REGION0001': {
         code: 'REGION0001',
         msg: 'Invalid region id'
