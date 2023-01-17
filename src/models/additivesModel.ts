@@ -5441,9 +5441,11 @@ public async getFoodCategories(callback: Function): Promise<any> {
 				})
 			}
 		
-			if (!error) {
+			if (!error && approvedStatus) {
 				return callback(error, "ADTIVE0076", null);
-			} else {
+			} else if (!error && !approvedStatus) {
+				return callback(error, "ADTIVE0078", null);
+			}else {
 				return callback(error, "ADTIVE0079", null);
 			}
 
@@ -5475,7 +5477,6 @@ public async getFoodCategories(callback: Function): Promise<any> {
 								additives_plant_replacement_id: replacementId,
 							}
 						});	
-						console.log('-----> ', dataSet.productCategory.length);
 						if (dataSet.productCategory.length || dataSet.foodCategory.length) {
 							let output = [];
 							dataSet.productCategory.length > 0 && dataSet.productCategory.forEach((key) => {
@@ -5607,7 +5608,7 @@ public async getFoodCategories(callback: Function): Promise<any> {
 				return callback(false, additivePropertyData, "ADTIVE0086");
 
 			} else {
-				return callback(false, propertyObj, "GEN0009");
+				return callback(true, null, "GEN0009");
 			}
 		
 
