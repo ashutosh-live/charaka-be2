@@ -5607,7 +5607,7 @@ public async getFoodCategories(callback: Function): Promise<any> {
 				return callback(false, additivePropertyData, "ADTIVE0086");
 
 			} else {
-				return callback(false, null, "GEN0009");
+				return callback(false, propertyObj, "GEN0009");
 			}
 		
 
