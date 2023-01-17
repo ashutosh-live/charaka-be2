@@ -2817,7 +2817,7 @@ class ProductsController {
     public createFormulation(): any {
         return [
             authenticateJWT,
-            this.productsValidation.formulationGroupValidation(),
+            this.productsValidation.addUpdateformulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2895,7 +2895,7 @@ class ProductsController {
        public updateProductFormulation(): any {
         return [
             authenticateJWT,
-            this.productsValidation.formulationGroupValidation(),
+            this.productsValidation.addUpdateformulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
