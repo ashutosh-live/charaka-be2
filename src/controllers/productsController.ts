@@ -402,9 +402,6 @@ class ProductsController {
             authenticateJWT,
             this.productsValidation.addProduct(),
             async (request: Request, response: Response) => {
-                console.log("********");
-                console.log(request.body);
-                console.log("********");
                 try {
                     // Extract the validation errors from a request.
                     const errors = validationResult(request);
@@ -412,9 +409,6 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        console.log("********");
-                        console.log(request.body);
-                        console.log("********");
                         let productData = {
                             productId: parseInt(request.params.productId),
                             user_id: +request.headers.userId,
