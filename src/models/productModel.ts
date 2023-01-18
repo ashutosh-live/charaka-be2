@@ -5419,7 +5419,8 @@ class productModel {
           group_id: groupId
         }
       });
-
+      console.log("TTTESTING")
+      console.log(replacementGroupAdditiveData)
       if (replacementGroupAdditiveData) {
         await this.productReplacementGroupAdditives.destroy({
           where: {
