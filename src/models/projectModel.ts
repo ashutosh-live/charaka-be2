@@ -73,7 +73,6 @@ class Project {
                     where: obj
                 })
                     .catch(err => console.log(err))
-                console.log('===========>', projectSetting);
                 return callback(false, projectSetting, 'PROJECT0001');
             }
 
