@@ -4599,12 +4599,10 @@ class productModel {
         });
 
         replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
-       
-        console.log("updateProductReplacementGroupAdditives++++++++++")
+               
         this.updateProductReplacementGroupAdditives(additiveReplacementGroup.group_id, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
         })
-        console.log("updateProductReplacementGroupAdditives======")
       } else {
         return callback(true, "PRODUCT0050", null);
       }
@@ -4732,10 +4730,11 @@ class productModel {
             ],
           },
         });
+        console.log("updateProductReplacementGroupAdditives++++++++++")
         this.updateProductReplacementGroupAdditives(groupId, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
         })
-
+        console.log("updateProductReplacementGroupAdditives-------")
         if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
         return callback(false, 'PRODUCT0051', {groupData : updatingGroupDetails,
         comment:  updatingGroupLogs.comment});
