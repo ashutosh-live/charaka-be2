@@ -2046,9 +2046,12 @@ class ProductsController {
     *         schema:
     *           type: object
     *           required:
+    *             - comment
     *             - groupData
     *             - groupName
     *           properties:
+    *             comment:
+    *               type: string
     *             groupData:
     *               type: object
     *             groupName:
@@ -2067,7 +2070,7 @@ class ProductsController {
     public createReplacementGroup(): any {
         return [
             authenticateJWT,
-            //this.productsValidation.plantAdditiveReplacementValidation(),
+            this.productsValidation.productReplacementGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2122,10 +2125,13 @@ class ProductsController {
     *           required:
     *             - groupData
     *             - groupName
+    *             - comment
     *           properties:
     *             groupData:
     *               type: object
     *             groupName:
+    *               type: string
+    *             comment:
     *               type: string
     *       - name: token
     *         in: header
@@ -2142,7 +2148,7 @@ class ProductsController {
     public updateReplacementGroup(): any {
         return [
             authenticateJWT,
-            //this.productsValidation.plantAdditiveReplacementValidation(),
+            this.productsValidation.productReplacementGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2782,10 +2788,13 @@ class ProductsController {
        *           required:
        *             - groupData
        *             - formulationName
+       *             - comment
        *           properties:
        *             groupData:
        *               type: object
        *             formulationName:
+       *               type: string
+       *             comment:
        *               type: string
        *       - name: token
        *         in: header
@@ -2802,7 +2811,7 @@ class ProductsController {
     public createFormulation(): any {
         return [
             authenticateJWT,
-            this.productsValidation.formulationGroupValidation(),
+            this.productsValidation.addUpdateformulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -2857,10 +2866,13 @@ class ProductsController {
     *           required:
     *             - groupData
     *             - formulationName
+    *             - comment
     *           properties:
     *             groupData:
     *               type: object
     *             formulationName:
+    *               type: string
+    *             comment:
     *               type: string
     *       - name: token
     *         in: header
@@ -2877,7 +2889,7 @@ class ProductsController {
        public updateProductFormulation(): any {
         return [
             authenticateJWT,
-            this.productsValidation.formulationGroupValidation(),
+            this.productsValidation.addUpdateformulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -3425,6 +3437,80 @@ class ProductsController {
 
                 } catch (err) {
                     createLog(err, 'getUniqueFormulationLogTags', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+    * @swagger
+    * /products/add-feedback:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     description:
+    *       Add Feedback
+    *     parameters:
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - productId
+    *             - ingredientName
+    *             - email
+    *             - comment
+    *           properties:
+    *             productId:
+    *               type: string
+    *             ingredientName:
+    *               type: string
+    *             email:
+    *               type: string
+    *             comment:
+    *               type: string
+    *         required: true
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Feedback added Successfully.
+    */
+
+    public AddFeedbackForProductIngredient(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.feedbackValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const email = request.body.email || null;
+                        const productId = request.body.productId || null;
+                        const ingredientName = request.body.ingredientName || null;
+                        const comment = request.body.comment || null;
+                        productModel.checkIfProductExistsToUser(user_id, parseInt(productId)).then((product) => {
+                            productModel.addFeedbackForProductIngredient(email, product, ingredientName, comment, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+                } catch(err) {
+                    createLog(err, 'addFeedbackForProductIngredientLog', null, "productsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
