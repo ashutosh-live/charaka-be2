@@ -5419,14 +5419,16 @@ class productModel {
           group_id: groupId
         }
       });
-      
-      if (replacementGroupAdditiveData.length>0) {
+      console.log(replacementGroupAdditiveData)
+      console.log(replacementGroupAdditiveData.length)
+      if (replacementGroupAdditiveData.length) {
         await this.productReplacementGroupAdditives.destroy({
           where: {
             group_id: groupId
           }
         })
       }
+      console.log("replacementGroupAdditiveData")
       let additiveGroupIdObj = []
       data.additives && data.additives.forEach((data: any) => {
         let obj = {
