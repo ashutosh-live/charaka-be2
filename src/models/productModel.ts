@@ -4600,7 +4600,7 @@ class productModel {
 
         replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
        
-
+        console.log("updateProductReplacementGroupAdditives++++++++++")
         this.updateProductReplacementGroupAdditives(additiveReplacementGroup.group_id, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
         })
