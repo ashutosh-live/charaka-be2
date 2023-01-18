@@ -6805,7 +6805,6 @@ class Additives {
       let propertyObj = REPLACEMENT_FUNCTIONALITY_PROPERTIES.find((property) =>
         property.FunctionalityName.includes(functionalityName.trim().toLowerCase())
       );
-
       if (propertyObj) {
         let additivePropertyData =
           await this.additiveGroupReplacementProperties.findOne({
