@@ -1,6 +1,8 @@
 
 import * as express from 'express';
 import AdditivesController from  "../controllers/additivesController";
+import * as multer from 'multer';
+const upload = multer();
 
 
 class Additives {
@@ -90,9 +92,25 @@ class Additives {
 
         this.router.get("/list-paginate", this.additivesController.getAdditivesListWithPagination());
         this.router.put("/add-status-to-rework/:additiveId",this.additivesController.reworkStatus());
-       this.router.post("/csv-bulkupload",this.additivesController.csvBulkuploadAdditive());
-       this.router.post("/json-bulkupload",this.additivesController.jsonBulkuploadAdditives());
-
+        this.router.post("/csv-bulkupload", this.additivesController.csvBulkuploadAdditive());
+        this.router.post("/json-bulkupload", this.additivesController.jsonBulkuploadAdditives());
+        //
+        this.router.delete("/delete-plant-replacement/:additiveReplacementId", this.additivesController.deleteAdditiveReplacement());
+        this.router.post("/create-replacement-group/:additiveId", this.additivesController.createAdditiveReplacementGroup());
+        this.router.put("/update-replacement-group/:additiveId/:groupId", this.additivesController.updateAdditiveReplacementGroup());
+        this.router.delete("/delete-replacement-group/:additiveId/:groupId", this.additivesController.deleteAdditiveReplacementGroup());
+        this.router.get("/get-additive-replacement-groups/:additiveId", this.additivesController.getAdditiveReplacementGroups());
+        this.router.get("/food-categories-lookup", this.additivesController.getFoodCategories());
+        this.router.get("/product-categories-lookup", this.additivesController.getProductCategories());
+        this.router.get("/replacement-group-log-tags", this.additivesController.getReplacementGroupLogTags());
+        this.router.post("/create-replacement-group-logs/:additiveId/:additiveReplacementGroupId", upload.any(), this.additivesController.addLogForGroupReplacement());
+        this.router.post("/update-replacement-group-logs/:additiveId/:additiveReplacementGroupId/:additiveReplacementLogId", upload.any(), this.additivesController.updateAdditiveReplacementGroupLog());
+        this.router.get("/additive-replacement-group-log-details/:additiveId/:additiveReplacementGroupId", this.additivesController.getAdditiveReplacementGroupLogDetail());
+        this.router.put("/update-replacement-group-log-status/:additiveId/:additiveReplacementGroupId", this.additivesController.approveAdditiveReplacementGroup());
+        this.router.put("/update-replacement-tags/:additiveId/:additiveReplacementId", this.additivesController.updateAdditiveReplacementTags());
+        this.router.get("/get-additive-replacement-tags/:additiveId/:additiveReplacementId", this.additivesController.getAdditivePlantReplacementTags());
+        this.router.get("/replacement-group-properties/:replacementGroupId/:functionalityId",this.additivesController.getReplacementGroupProperties());
+        this.router.put("/update-replacement-group-properties/:replacementGroupId/:functionalityId",this.additivesController.updateReplacementGroupProperties());
         return this.router;
     }
 }

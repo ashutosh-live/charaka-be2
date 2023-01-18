@@ -1690,6 +1690,9 @@ class Plants {
 		this.plantsExtraction.hasOne(this.subParts, { as: 'subParts', foreignKey: 'id', sourceKey: 'plant_sub_part_id' });
 		this.subParts.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'plant_sub_part_id', targetKey: 'plant_sub_part_id' });
 
+		this.plantsExtraction.hasOne(this.plantsImages, { as: 'plantsImages1', foreignKey: 'plant_id', sourceKey: 'plant_id' });
+		this.plantsImages.belongsTo(this.plantsExtraction, { as: 'plantsExtraction', foreignKey: 'plant_id', targetKey: 'plant_id' });
+
 		this.plantsPartsForms.hasOne(this.forms, { as: 'forms', foreignKey: 'id', sourceKey: 'form_id' });
 		this.forms.belongsTo(this.plantsExtraction, { as: 'plantsPartsForms', foreignKey: 'form_id', targetKey: 'form_id' });
 
@@ -4842,7 +4845,9 @@ class Plants {
 					['status', "status"],
 					[Sequelize.col("plants.name"), "plantName"],
 					[Sequelize.col("forms.name"), "formName"],
-					[Sequelize.col("plantsParts.name"), "plantPartName"]
+					[Sequelize.col("plantsParts.name"), "plantPartName"],
+					[Sequelize.col("plantsImages1.id"), "imageId"],
+					[Sequelize.col("plantsImages1.file_path"), "plantImage"],
 				],
 				include: [{
 					model: this.plants,
@@ -4850,16 +4855,24 @@ class Plants {
 					attributes: [],
 					required: true
 				}, {
-					model: this.forms,
-					as: "forms",
-					attributes: [],
-					required: true
-				}, {
-					model: this.plantsParts,
-					as: "plantsParts",
-					attributes: [],
-					required: true
-				}],
+						model: this.forms,
+						as: "forms",
+						attributes: [],
+						required: true
+					}, {
+						model: this.plantsParts,
+						as: "plantsParts",
+						attributes: [],
+						required: true
+					},
+					{
+						model: this.plantsImages,
+						as: "plantsImages1",
+						attributes: [],
+						required: false,
+						where: { default: 1 }
+					}
+				],
 				where: { id: plantExtractionId, status: 1 }
 			});
 

@@ -331,7 +331,7 @@ class S3 {
 
         var s3 = new aws.S3();
         fileName = randomstring.generate({ length: 6, charset: 'alphabetic' }) + fileName;
-        console.log(fileName)
+        
 
         let param = {
             Bucket: mainThis.bucket,
