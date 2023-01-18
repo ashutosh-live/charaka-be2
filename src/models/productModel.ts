@@ -5421,7 +5421,7 @@ class productModel {
       });
       console.log(replacementGroupAdditiveData)
       console.log(replacementGroupAdditiveData.length)
-      if (replacementGroupAdditiveData.length) {
+      if (replacementGroupAdditiveData.length>0) {
         await this.productReplacementGroupAdditives.destroy({
           where: {
             group_id: groupId
