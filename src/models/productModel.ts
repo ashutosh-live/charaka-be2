@@ -5419,8 +5419,7 @@ class productModel {
           group_id: groupId
         }
       });
-      console.log(replacementGroupAdditiveData)
-      console.log(replacementGroupAdditiveData.length)
+      console.log(data)
       if (replacementGroupAdditiveData.length>0) {
         await this.productReplacementGroupAdditives.destroy({
           where: {
@@ -5428,7 +5427,6 @@ class productModel {
           }
         })
       }
-      console.log("replacementGroupAdditiveData")
       let additiveGroupIdObj = []
       data.additives && data.additives.forEach((data: any) => {
         let obj = {
@@ -5439,8 +5437,6 @@ class productModel {
       });
 
       let productReplacementGroup;
-      console.log("replacementGroupAdditiveData2222222")
-      console.log(additiveGroupIdObj.length)
       if (additiveGroupIdObj.length>0) {
         productReplacementGroup = await this.productReplacementGroupAdditives.bulkCreate(additiveGroupIdObj).catch(err => console.log(err))
       } else {
