@@ -4604,6 +4604,7 @@ class productModel {
         this.updateProductReplacementGroupAdditives(additiveReplacementGroup.group_id, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
         })
+        console.log("updateProductReplacementGroupAdditives======")
       } else {
         return callback(true, "PRODUCT0050", null);
       }
