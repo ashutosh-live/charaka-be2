@@ -496,6 +496,11 @@ const responseCode = {
         code: 'PLANT0061',
         msg: 'Plant marked as original successfully'
     },
+    'PLANT0062': {
+        code: 'PRODUCT0062',
+        msg: 'Plant marked as duplicate successfully.'
+    },
+
 
 
     'LABSAMPLE0001': {
@@ -707,8 +712,159 @@ const responseCode = {
         code: 'ADTIVE0050',
         msg: 'Additive lookup list display Successfully'
     },
-
-
+    'ADTIVE0051': {
+        code: 'ADTIVE0051',
+        msg: 'Plant replacement deleted Successfully'
+    },
+    'ADTIVE0052': {
+        code: 'ADTIVE0052',
+        msg: 'Error while deleting plant replacement'
+    },
+    'ADTIVE0053': {
+        code: 'ADTIVE0053',
+        msg: 'Group name not provided'
+    },
+    'ADTIVE0054': {
+        code: 'ADTIVE0054',
+        msg: 'Invalid additiveId id'
+    },
+    'ADTIVE0055': {
+        code: 'ADTIVE0055',
+        msg: 'Replacement Group name already exists'
+    },
+    'ADTIVE0056': {
+        code: 'ADTIVE0056',
+        msg: 'Error while creating replacement group'
+    },
+    'ADTIVE0057': {
+        code: 'ADTIVE0057',
+        msg: 'Please select additive plant replacement'
+    },
+    'ADTIVE0058': {
+        code: 'ADTIVE0058',
+        msg: 'Additive replacement group created successfully'
+    },
+    'ADTIVE0059': {
+        code: 'ADTIVE0059',
+        msg: 'Invalid additive id'
+    },
+    'ADTIVE0060': {
+        code: 'ADTIVE0060',
+        msg: 'Invalid additive replacement group'
+    },
+    'ADTIVE0061': {
+        code: 'ADTIVE0061',
+        msg: 'Invalid additive replacement group'
+    },
+    'ADTIVE0062': {
+        code: 'ADTIVE0062',
+        msg: 'Replacement group does not exists'
+    },
+    'ADTIVE0063': {
+        code: 'ADTIVE0063',
+        msg: 'Replacement group deleted successfully'
+    },
+    'ADTIVE0064': {
+        code: 'ADTIVE0064',
+        msg: 'Replacement Group name already exists'
+    },
+    'ADTIVE0065': {
+        code: 'ADTIVE0065',
+        msg: 'Error while updating additive replacement group'
+    },
+    'ADTIVE0066': {
+        code: 'ADTIVE0066',
+        msg: 'Additive replacement group updated successfully'
+    },
+    'ADTIVE0067': {
+        code: 'ADTIVE0067',
+        msg: 'Please select plant name.'
+    },
+    'ADTIVE0068': {
+        code: 'ADTIVE0068',
+        msg: 'Product category list displayed successfully.'
+    },
+    'ADTIVE0069': {
+        code: 'ADTIVE0069',
+        msg: 'Food category list displayed successfully.'
+    },
+    'ADTIVE0070': {
+        code: 'ADTIVE0070',
+        msg: 'Replacement log tags list display successfully.'
+    },
+    'ADTIVE0071': {
+        code: 'ADTIVE0071',
+        msg: 'Additives Replacement Details Fetched Successfully.'
+    },
+    'ADTIVE0072': {
+        code: 'ADTIVE0072',
+        msg: 'Invalid additive replacement group id.'
+    },
+    'ADTIVE0073': {
+        code: 'ADTIVE0073',
+        msg: 'Group log already created.'
+    },
+    'ADTIVE0074': {
+        code: 'ADTIVE0074',
+        msg: 'Additive replacement group log added successfully.'
+    },
+    'ADTIVE0075': {
+        code: 'ADTIVE0075',
+        msg: 'Unable to delete replacement group.'
+    },
+    'ADTIVE0076': {
+        code: 'ADTIVE0076',
+        msg: 'Additive replacement group aprpove successfully.'
+    },
+    'ADTIVE0077': {
+        code: 'ADTIVE0077',
+        msg: 'Invalid additive replacement log id'
+    },
+    'ADTIVE0078': {
+        code: 'ADTIVE0078',
+        msg: 'Additive replacement group log updated successfully.'
+    },
+    'ADTIVE0079': {
+        code: 'ADTIVE0079',
+        msg: 'Additive replacement group marked not approved.'
+    },
+    'ADTIVE0080': {
+        code: 'ADTIVE0080',
+        msg: 'Additive replacement tags fetched successfully.'
+    },
+    'ADTIVE0081': {
+        code: 'ADTIVE0081',
+        msg: 'Additive replacement tags updated successfully.'
+    },
+    'ADTIVE0082': {
+        code: 'AADTIVE0082',
+        msg: 'Error while updating additive replacement tags.'
+    },
+    'ADTIVE0083': {
+        code: 'ADTIVE0083',
+        msg: 'Additive replacement group property updated successfully.'
+    },
+    'ADTIVE0084': {
+        code: 'ADTIVE0084',
+        msg: 'Error while updating replacement group property.'
+    },
+    'ADTIVE0085': {
+        code: 'ADTIVE0085',
+        msg: "Additive Replacement used in group."
+    },
+    'ADTIVE0086': {
+        code: 'ADTIVE0086',
+        msg: "Replacement group property fetched successfully."
+    },
+    'ADTIVE0087': {
+        code: 'ADTIVE0087',
+        msg: "Property does not exists."
+    },
+    'ADTIVE0088': {
+        code: 'ADTIVE0088',
+        msg: 'Additive replacement group disaprpove successfully.'
+    },
+    //
     'REGION0001': {
         code: 'REGION0001',
         msg: 'Invalid region id'
@@ -1055,6 +1211,14 @@ const responseCode = {
         code: 'PRODUCT0086',
         msg: 'Plant marked as duplicate successfully.'
     },
+    'PRODUCT0087': {
+        code: 'PRODUCT0087',
+        msg: 'Product additive feedback added successfully.'
+    },
+    'PRODUCT0088': {
+        code: 'PRODUCT0088',
+        msg: 'Group log not provided.'
+    },
 
 
 
@@ -1212,6 +1376,18 @@ const responseCode = {
         code: 'SUPPORT0012',
         msg: 'Ticket detail fetched successfully'
     },
+
+
+
+
+    'PROJECT0001' : {
+        code: 'PROJECT0001',
+        msg: 'Project setting fetched successfully'
+    },
+    'PROJECT0002' : {
+        code: 'PROJECT0002',
+        msg: 'Unable to load project setting'
+    }
     
 }
 
