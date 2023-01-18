@@ -5427,6 +5427,7 @@ class productModel {
           }
         })
       }
+      console.log(JSON.parse(JSON.stringify(data)))
       let additiveGroupIdObj = []
       data.additives && data.additives.forEach((data: any) => {
         let obj = {
