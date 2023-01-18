@@ -5439,7 +5439,8 @@ class productModel {
       });
 
       let productReplacementGroup;
-
+      console.log("replacementGroupAdditiveData2222222")
+      console.log(additiveGroupIdObj.length)
       if (additiveGroupIdObj.length>0) {
         productReplacementGroup = await this.productReplacementGroupAdditives.bulkCreate(additiveGroupIdObj).catch(err => console.log(err))
       } else {
