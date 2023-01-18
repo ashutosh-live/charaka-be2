@@ -6798,11 +6798,12 @@ class Additives {
   public async getReplacementGroupProperties(
     replacementGroupId: number,
     functionalityId: number,
+    functionalityName: string,
     callback: Function
   ): Promise<any> {
     try {
       let propertyObj = REPLACEMENT_FUNCTIONALITY_PROPERTIES.find((property) =>
-        property.Functionality.includes(functionalityId)
+        property.FunctionalityName.includes(functionalityName.trim().toLowerCase())
       );
 
       if (propertyObj) {

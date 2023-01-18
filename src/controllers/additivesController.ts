@@ -4590,7 +4590,8 @@ class AdditivesController {
 
                         let replacementGroupId = +request.params.replacementGroupId;
                         let functionalityId = +request.params.functionalityId;
-                        additivesModel.getReplacementGroupProperties(replacementGroupId, functionalityId, function (error, data, code) {
+                        let functionalityName = request.body.functionalityName || '';
+                        additivesModel.getReplacementGroupProperties(replacementGroupId, functionalityId, functionalityName, function (error, data, code) {
                             if (error) {
                                 return apiResponse.notFoundResponse(response, code);
                             } else {
