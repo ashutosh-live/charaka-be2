@@ -114,6 +114,31 @@ class AddProduct {
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
         ]
     }
+
+    public addUpdateformulationGroupValidation() {
+        return [
+            check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+            body("comment").isLength({ min: 100 }).trim().withMessage("Formulation comment should be minimum of 100 characters."),
+
+        ]
+    }
+
+    public productReplacementGroupValidation() {
+        return [
+            body("comment").isLength({ min: 100 }).trim().withMessage("Group comment should be minimum of 100 characters."),
+
+        ]
+    }
+
+    public feedbackValidation() {
+        return [
+            body('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+            body('ingredientName').isString().trim().withMessage("Ingredient Name Should be string and can not be null."),
+            body('email').isString().isEmail().trim().withMessage("Email Should be string and can not be null."),
+            body("comment").notEmpty().isString().withMessage("Comment must be a non empty string")
+        ]
+    }
 }
 
 
