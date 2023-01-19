@@ -2863,7 +2863,7 @@ class productModel {
   ): Promise<any> {
     try {
       let error = false;
-      const findProduct = await this.product.destroy({
+      const findProduct = await this.product.findOne({
         where: {
           [Op.and]: [
             {
@@ -2874,7 +2874,7 @@ class productModel {
           ],
         },
       });
-      const findProductAdditive = await this.productAdditives.destroy({
+      const findProductAdditive = await this.productAdditives.findOne({
         where: {
           [Op.and]: [
             { id: productAdditiveId, user_product_id: productId, status: 1 },
@@ -2882,8 +2882,20 @@ class productModel {
         },
       });
 
-     
-      return callback && callback(false, null, "PRODUCT0023");
+      if (!findProduct) {
+        error = !findProduct;
+        return callback(error, null, "PRODUCT0007");
+      } else if (!findProductAdditive) {
+        error = !findProductAdditive;
+        return callback(error, null, "PRODUCT0038");
+      } else {
+        await this.productAdditives.destroy(         
+          {
+            where: { [Op.and]: [{ id: productAdditiveId,user_product_id: productId}] },
+          }
+        );
+        return callback && callback(false, null, "PRODUCT0023");
+      }
     } catch (error) {
       createLog(error, 'deleteProductAdditive', {
         "userId": user_id, "productAdditiveId": productAdditiveId, "productId": productId
