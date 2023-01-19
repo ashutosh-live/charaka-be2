@@ -2889,10 +2889,9 @@ class productModel {
         error = !findProductAdditive;
         return callback(error, null, "PRODUCT0038");
       } else {
-        await this.productAdditives.update(
-          { status: 0 },
+        await this.productAdditives.destroy(         
           {
-            where: { [Op.and]: [{ id: productAdditiveId, status: 1 }] },
+            where: { [Op.and]: [{ id: productAdditiveId,user_product_id: productId}] },
           }
         );
         return callback && callback(false, null, "PRODUCT0023");
@@ -4599,8 +4598,7 @@ class productModel {
         });
 
         replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
-       
-
+               
         this.updateProductReplacementGroupAdditives(additiveReplacementGroup.group_id, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
         })
@@ -4734,16 +4732,17 @@ class productModel {
         this.updateProductReplacementGroupAdditives(groupId, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
         })
-
         if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
+        
         return callback(false, 'PRODUCT0051', {groupData : updatingGroupDetails,
-        comment:  updatingGroupLogs.comment});
+        comment:  updatingGroupLogs?updatingGroupLogs.comment:null});
 
       } else {
         return callback(true, "PRODUCT0050", null);
       }
 
     } catch (error) {
+      console.log(error)
       createLog(error, 'updateReplacementGroup', { "productId": productId, "data": data, "groupId":groupId}, "productsModel");
       return callback(true, 'GEN0004', null);
     }
@@ -5419,14 +5418,14 @@ class productModel {
           group_id: groupId
         }
       });
-
-      if (replacementGroupAdditiveData) {
+      if (replacementGroupAdditiveData.length>0) {
         await this.productReplacementGroupAdditives.destroy({
           where: {
             group_id: groupId
           }
         })
       }
+      console.log(JSON.parse(JSON.stringify(data)))
       let additiveGroupIdObj = []
       data.additives && data.additives.forEach((data: any) => {
         let obj = {
@@ -5437,8 +5436,7 @@ class productModel {
       });
 
       let productReplacementGroup;
-
-      if (additiveGroupIdObj.length) {
+      if (additiveGroupIdObj.length>0) {
         productReplacementGroup = await this.productReplacementGroupAdditives.bulkCreate(additiveGroupIdObj).catch(err => console.log(err))
       } else {
         return callback(false, null);
