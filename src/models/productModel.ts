@@ -4737,6 +4737,7 @@ class productModel {
         console.log("updateProductReplacementGroupAdditives-------")
         if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
         console.log("updateProductReplacementGroupAdditives-------")
+        console.log(updatingGroupLogs)
         return callback(false, 'PRODUCT0051', {groupData : updatingGroupDetails,
         comment:  updatingGroupLogs.comment});
 
