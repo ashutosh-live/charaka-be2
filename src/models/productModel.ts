@@ -4736,6 +4736,7 @@ class productModel {
         })
         console.log("updateProductReplacementGroupAdditives-------")
         if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
+        console.log("updateProductReplacementGroupAdditives-------")
         return callback(false, 'PRODUCT0051', {groupData : updatingGroupDetails,
         comment:  updatingGroupLogs.comment});
 
@@ -4744,6 +4745,7 @@ class productModel {
       }
 
     } catch (error) {
+      console.log(error)
       createLog(error, 'updateReplacementGroup', { "productId": productId, "data": data, "groupId":groupId}, "productsModel");
       return callback(true, 'GEN0004', null);
     }
