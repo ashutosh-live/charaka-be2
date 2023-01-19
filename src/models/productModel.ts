@@ -2863,7 +2863,7 @@ class productModel {
   ): Promise<any> {
     try {
       let error = false;
-      const findProduct = await this.product.findOne({
+      const findProduct = await this.product.destroy({
         where: {
           [Op.and]: [
             {
@@ -2874,7 +2874,7 @@ class productModel {
           ],
         },
       });
-      const findProductAdditive = await this.productAdditives.findOne({
+      const findProductAdditive = await this.productAdditives.destroy({
         where: {
           [Op.and]: [
             { id: productAdditiveId, user_product_id: productId, status: 1 },
@@ -2882,21 +2882,8 @@ class productModel {
         },
       });
 
-      if (!findProduct) {
-        error = !findProduct;
-        return callback(error, null, "PRODUCT0007");
-      } else if (!findProductAdditive) {
-        error = !findProductAdditive;
-        return callback(error, null, "PRODUCT0038");
-      } else {
-        await this.productAdditives.update(
-          { status: 0 },
-          {
-            where: { [Op.and]: [{ id: productAdditiveId, status: 1 }] },
-          }
-        );
-        return callback && callback(false, null, "PRODUCT0023");
-      }
+     
+      return callback && callback(false, null, "PRODUCT0023");
     } catch (error) {
       createLog(error, 'deleteProductAdditive', {
         "userId": user_id, "productAdditiveId": productAdditiveId, "productId": productId
@@ -4730,14 +4717,11 @@ class productModel {
             ],
           },
         });
-        console.log("updateProductReplacementGroupAdditives++++++++++")
         this.updateProductReplacementGroupAdditives(groupId, data, function (err, data) {
           if (err) return callback(true, 'PRODUCT0052', null)
         })
-        console.log("updateProductReplacementGroupAdditives-------")
         if (!updatingGroupDetails) return callback(true, 'PRODUCT0052', null);
-        console.log("updateProductReplacementGroupAdditives-------")
-        console.log(updatingGroupLogs)
+        
         return callback(false, 'PRODUCT0051', {groupData : updatingGroupDetails,
         comment:  updatingGroupLogs?updatingGroupLogs.comment:null});
 
@@ -5422,7 +5406,6 @@ class productModel {
           group_id: groupId
         }
       });
-      console.log(data)
       if (replacementGroupAdditiveData.length>0) {
         await this.productReplacementGroupAdditives.destroy({
           where: {
