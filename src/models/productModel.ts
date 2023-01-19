@@ -5798,6 +5798,21 @@ class productModel {
         if (data.comment) {
           productFormulationLogDataObj.comment = data.comment;
         }
+
+          const findProductFormulationLog =
+        await this.productformulationLogs.findOne({
+          where: {
+            [Op.and]: [
+              {
+                user_product_id: productId,
+                user_product_formulation_id:formulationId,
+                status: 1,
+              },
+            ],
+          },
+        });
+
+      if (findProductFormulationLog) {
         updateProductFormulationLogObj =
           await this.productformulationLogs.update(
             productFormulationLogDataObj,
@@ -5813,22 +5828,19 @@ class productModel {
               },
             }
           );
-
-          const findProductFormulationLog =
-        await this.productformulationLogs.findOne({
-          where: {
-            [Op.and]: [
-              {
-                user_product_id: productId,
-                user_product_formulation_id:formulationId,
-                status: 1,
-              },
-            ],
-          },
-        });
-      if (!findProductFormulationLog) {
-        error = !findProductFormulationLog;
       }
+      else {
+        updateProductFormulationLogObj =
+        await this.productformulationLogs.create({
+          user_product_id: productId,
+          user_product_formulation_id: formulationId,
+          comment: data.comment,
+          status: 1,
+          created_by: userId,
+          updated_by: userId,
+        }).catch(err => console.log(err))
+      }
+
       
 
       await this.productFormulationDetails.destroy({
@@ -5880,7 +5892,7 @@ class productModel {
         let updatingFormulationDetails = await this.productFormulationDetails.bulkCreate(productFormuationArray);
 
         if (!updatingFormulationDetails) return callback(true, 'PRODUCT0052', null);
-        return callback(false, 'PRODUCT0068', {updatingFormulationDetails, comment: findProductFormulationLog.comment});
+        return callback(false, 'PRODUCT0068', {updatingFormulationDetails, comment: updateProductFormulationLogObj.comment});
 
       } else {
         return callback(true, "PRODUCT0077", null);
@@ -5888,7 +5900,6 @@ class productModel {
 
     } catch (error) {
       createLog(error, 'updateProductFormulation', { "productId": productId, "data": data, "groupId":formulationId}, "productsModel");
-
       return callback(true, 'GEN0004', null);
     }
   }
