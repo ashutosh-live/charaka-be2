@@ -4550,8 +4550,8 @@ class AdditivesController {
 
      /**
      * @swagger
-     * /additives/replacement-group-properties/{replacementGroupId}:
-     *   post:
+     * /additives/replacement-group-properties/{replacementGroupId}/{functionalityId}:
+     *   get:
      *     tags:
      *       - AdditivesController
      *     description:
@@ -4589,8 +4589,9 @@ class AdditivesController {
                     } else {
 
                         let replacementGroupId = +request.params.replacementGroupId;
-
-                        additivesModel.getReplacementGroupProperties(replacementGroupId, function (error, data, code) {
+                        let functionalityId = +request.params.functionalityId;
+                        let functionalityName = request.body.functionalityName || '';
+                        additivesModel.getReplacementGroupProperties(replacementGroupId, functionalityId, functionalityName, function (error, data, code) {
                             if (error) {
                                 return apiResponse.notFoundResponse(response, code);
                             } else {
@@ -4608,7 +4609,7 @@ class AdditivesController {
     }
      /**
      * @swagger
-     * /additives/update-replacement-group-properties/{replacementGroupId}:
+     * /additives/update-replacement-group-properties/{replacementGroupId}/{functionalityId}:
      *   put:
      *     tags:
      *       - AdditivesController
@@ -4643,12 +4644,9 @@ class AdditivesController {
      *         description: Data updated Successfully
      * 
      */
-
-
      public updateReplacementGroupProperties(): any {
         return [
             authenticateJWT,
-
             async (request: Request, response: Response) => {
                 try {
                     // Extract the validation errors from a request.
@@ -4660,8 +4658,9 @@ class AdditivesController {
                         
                         let replacementGroupId = +request.params.replacementGroupId;
                         let userId = +request.headers.userId;
+                        let functionalityId = +request.params.functionalityId;
 
-                        additivesModel.updateReplacementGroupProperties(request, replacementGroupId, userId, function (error: boolean, code: any) {
+                        additivesModel.updateReplacementGroupProperties(request, replacementGroupId, userId, functionalityId, function (error: boolean, code: any) {
 
                             if (!error) {
                                 return apiResponse.successResponse(response, code);

@@ -93,7 +93,8 @@ class Additives {
         this.router.get("/list-paginate", this.additivesController.getAdditivesListWithPagination());
         this.router.put("/add-status-to-rework/:additiveId",this.additivesController.reworkStatus());
         this.router.post("/csv-bulkupload", this.additivesController.csvBulkuploadAdditive());
-        this.router.post("/json-bulkupload", this.additivesController.jsonBulkuploadAdditives());////////
+        this.router.post("/json-bulkupload", this.additivesController.jsonBulkuploadAdditives());
+        //
         this.router.delete("/delete-plant-replacement/:additiveReplacementId", this.additivesController.deleteAdditiveReplacement());
         this.router.post("/create-replacement-group/:additiveId", this.additivesController.createAdditiveReplacementGroup());
         this.router.put("/update-replacement-group/:additiveId/:groupId", this.additivesController.updateAdditiveReplacementGroup());
@@ -108,8 +109,8 @@ class Additives {
         this.router.put("/update-replacement-group-log-status/:additiveId/:additiveReplacementGroupId", this.additivesController.approveAdditiveReplacementGroup());
         this.router.put("/update-replacement-tags/:additiveId/:additiveReplacementId", this.additivesController.updateAdditiveReplacementTags());
         this.router.get("/get-additive-replacement-tags/:additiveId/:additiveReplacementId", this.additivesController.getAdditivePlantReplacementTags());
-        this.router.get("/replacement-group-properties/:replacementGroupId",this.additivesController.getReplacementGroupProperties());
-        this.router.put("/update-replacement-group-properties/:replacementGroupId",this.additivesController.updateReplacementGroupProperties());
+        this.router.post("/replacement-group-properties/:replacementGroupId/:functionalityId",this.additivesController.getReplacementGroupProperties());
+        this.router.put("/update-replacement-group-properties/:replacementGroupId/:functionalityId",this.additivesController.updateReplacementGroupProperties());
         return this.router;
     }
 }

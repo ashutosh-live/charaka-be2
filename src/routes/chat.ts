@@ -49,7 +49,6 @@ class Chat {
 
       socket.on("joinRoom", function (data) {
         data.chatRoomId && socket.join(data.chatRoomId);
-        console.log("I have joined");
       });
 
       socket.on("sendMessageToChatRoom", function (data) {
@@ -72,7 +71,6 @@ class Chat {
       });
 
       socket.on("createNewGroup", function (data) {
-        console.log(data,'000000000');
         chatController.createNewGroup(io,socket, userId, data, allDbUsers, onlineUsersSocketArray);
       });
 

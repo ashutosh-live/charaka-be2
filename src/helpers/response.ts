@@ -814,7 +814,7 @@ const responseCode = {
     },
     'ADTIVE0076': {
         code: 'ADTIVE0076',
-        msg: 'Replacement group approved.'
+        msg: 'Additive replacement group aprpove successfully.'
     },
     'ADTIVE0077': {
         code: 'ADTIVE0077',
@@ -858,13 +858,13 @@ const responseCode = {
     },
     'ADTIVE0087': {
         code: 'ADTIVE0087',
-        msg: "Invalid property name."
+        msg: "Property does not exists."
     },
-
-
-
-
-
+    'ADTIVE0088': {
+        code: 'ADTIVE0088',
+        msg: 'Additive replacement group disaprpove successfully.'
+    },
+    //
     'REGION0001': {
         code: 'REGION0001',
         msg: 'Invalid region id'
@@ -1210,6 +1210,14 @@ const responseCode = {
     'PRODUCT0086': {
         code: 'PRODUCT0086',
         msg: 'Plant marked as duplicate successfully.'
+    },
+    'PRODUCT0087': {
+        code: 'PRODUCT0087',
+        msg: 'Product additive feedback added successfully.'
+    },
+    'PRODUCT0088': {
+        code: 'PRODUCT0088',
+        msg: 'Group log not provided.'
     },
 
 
