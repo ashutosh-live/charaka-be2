@@ -52,6 +52,8 @@ class AdditiveReplacement {
                 },
                 created_at: {
                     type: DataTypes.DATE,
+                    allowNull: false,
+                    defaultValue: DataTypes.NOW,
                 },
             },
             {
@@ -957,6 +959,7 @@ class AdditiveReplacement {
               where: {
                 "$additiveReplacementGroup.additive_id$": additiveId,
               },
+              order: [["created_at", "DESC"]]
             })
             .catch((err) => console.log(err));
     
@@ -1263,6 +1266,7 @@ class AdditiveReplacement {
         })
         .catch((err) => console.log(err));
 
+      console.log(additiveReplacementGroup, 'additiveReplacementGroup');
       if (!additiveReplacementGroup) {
         error = !additiveReplacementGroup;
       } else {
@@ -1304,9 +1308,8 @@ class AdditiveReplacement {
             })
             .catch((err) => console.log(err));
 
-        getAdditiveReplacementGroupData = JSON.parse(
-          JSON.stringify(getAdditiveReplacementGroupData)
-        );
+        getAdditiveReplacementGroupData = JSON.parse(JSON.stringify(getAdditiveReplacementGroupData));
+
         getAdditiveReplacementGroupData.isApproved =
           additiveReplacementGroup.is_approved;
       }
