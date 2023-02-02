@@ -29,8 +29,8 @@ class AdditiveReplacement {
         this.router.put("/update-replacement-group-log-status/:additiveId/:additiveReplacementGroupId", this.replacementController.approveAdditiveReplacementGroup());
         this.router.put("/update-replacement-tags/:additiveId/:additiveReplacementId", this.replacementController.updateAdditiveReplacementTags());
         this.router.get("/get-additive-replacement-tags/:additiveId/:additiveReplacementId", this.replacementController.getAdditivePlantReplacementTags());
-        this.router.get("/replacement-group-properties/:replacementGroupId",this.replacementController.getReplacementGroupProperties());
-        this.router.put("/update-replacement-group-properties/:replacementGroupId",this.replacementController.updateReplacementGroupProperties());
+        this.router.post("/replacement-group-properties/:replacementGroupId/:functionalityId",this.replacementController.getReplacementGroupProperties());
+        this.router.put("/update-replacement-group-properties/:replacementGroupId/:functionalityId",this.replacementController.updateReplacementGroupProperties());
         return this.router;
     }
 }

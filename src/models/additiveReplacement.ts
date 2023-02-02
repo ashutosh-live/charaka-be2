@@ -1256,12 +1256,8 @@ class AdditiveReplacement {
         .findOne({
           attributes: ["id", "is_approved"],
           where: {
-            [Op.and]: [
-              {
                 id: additiveReplacementGroupId,
                 additive_id: additiveId,
-              },
-            ],
           },
           raw: true,
         })
@@ -1802,7 +1798,7 @@ class AdditiveReplacement {
       }
 
       if (!error && approvedStatus) {
-        return callback(error, "ADTIVE0076", null);
+        return callback(error, "ADTIVE0078", null);
       } else if (!error && !approvedStatus) {
         return callback(error, "ADTIVE0078", null);
       } else {

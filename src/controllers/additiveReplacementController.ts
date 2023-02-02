@@ -7,7 +7,7 @@ import additiveReplacement from "../models/additiveReplacement";
 import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import s3 from "../helpers/S3";
-import {createLog} from "../models/loggerModel";
+import { createLog } from "../models/loggerModel";
 
 
 class AdditiveReplacementController {
@@ -17,7 +17,7 @@ class AdditiveReplacementController {
 
     /**
     * @swagger
-    * /replacements/create-replacement-group/{additiveId}:
+    * /additiveReplacements/create-replacement-group/{additiveId}:
     *   post:
     *     tags:
     *       - AdditivesReplacementController
@@ -91,7 +91,7 @@ class AdditiveReplacementController {
 
     /**
    * @swagger
-   * /replacements/update-replacement-group/{additiveId}/{groupId}:
+   * /additiveReplacements/update-replacement-group/{additiveId}/{groupId}:
    *   post:
    *     tags:
    *       - AdditivesReplacementController
@@ -173,7 +173,7 @@ class AdditiveReplacementController {
 
     /**
    * @swagger
-   * /replacements/delete-replacement-group/{additiveId}/{groupId}:
+   * /additiveReplacements/delete-replacement-group/{additiveId}/{groupId}:
    *   delete:
    *     tags:
    *       - AdditivesReplacementController
@@ -200,7 +200,7 @@ class AdditiveReplacementController {
    *         required: true
    *     responses:
    *       200:
-   *         description: Additives group deleted successfully
+   *         description: Additives replacement group deleted successfully
    * 
    */
 
@@ -235,7 +235,7 @@ class AdditiveReplacementController {
 
     /**
 * @swagger
-* /replacements/get-additive-replacement-groups/{additiveId}:
+* /additiveReplacements/get-additive-replacement-groups/{additiveId}:
 *   get:
 *     tags:
 *       - AdditivesReplacementController
@@ -291,7 +291,7 @@ class AdditiveReplacementController {
 
     /**
 * @swagger
-* /replacements/replacement-group-log-tags:
+* /additiveReplacements/replacement-group-log-tags:
 *   get:
 *     tags:
 *       - AdditivesReplacementController
@@ -339,7 +339,7 @@ class AdditiveReplacementController {
 
     /**
        * @swagger
-       * /replacements/create-replacement-group-logs/:additiveId/:additiveReplacementGroupId:
+       * /additiveReplacements/create-replacement-group-logs/:additiveId/:additiveReplacementGroupId:
        *   post:
        *     tags:
        *       - AdditivesReplacementController
@@ -360,6 +360,28 @@ class AdditiveReplacementController {
        *           type: integer
        *         required: true
        *         description: Additive replacement group id
+       *       - in: formData
+       *         name: comment
+       *         type: string
+       *         required: true
+       *         description: comment
+       *       - in: formData
+       *         name: file1
+       *         required: false
+       *         description: file1
+       *       - in: formData
+       *         name: file2
+       *         type: file
+       *         required: false
+       *         description: file2
+       *       - in: formData
+       *         name: tags
+       *         type: array
+       *         items:
+       *           type: string
+       *         example: ["str1", "str2"]
+       *         required: false
+       *         description: tags
        *       - name: token
        *         in: header
        *         type: string
@@ -452,7 +474,7 @@ class AdditiveReplacementController {
 
     /**
  * @swagger
- * /replacements/update-replacement-group-logs/{additiveId}/{additiveReplacementGroupId}/{additiveReplacementLogId}:
+ * /additiveReplacements/update-replacement-group-logs/{additiveId}/{additiveReplacementGroupId}/{additiveReplacementLogId}:
  *   post:
  *     tags:
  *       - AdditivesReplacementController
@@ -479,13 +501,36 @@ class AdditiveReplacementController {
  *           type: integer
  *         required: true
  *         description: Additive replacement log id
+ *       - in: formData
+ *         name: comment
+ *         type: string
+ *         required: true
+ *         description: comment
+ *       - in: formData
+ *         name: file1
+ *         type: file
+ *         required: false
+ *         description: file1
+ *       - in: formData
+ *         name: file2
+ *         type: file
+ *         required: false
+ *         description: file2
+ *       - in: formData
+ *         name: tags
+ *         type: array
+ *         items:
+ *           type: string
+ *         example: ["str1", "str2"]
+ *         required: false
+ *         description: tags
  *       - name: token
  *         in: header
  *         type: string
  *         required: true
  *     responses:
  *       200:
- *         description: Additives group log updated successfully
+ *         description: Additives replacement group log updated successfully
  * 
  */
 
@@ -570,7 +615,7 @@ class AdditiveReplacementController {
 
     /**
  * @swagger
- * /replacements/additive-replacement-group-log-details/:additiveId/:additiveReplacementGroupId:
+ * /additiveReplacements/additive-replacement-group-log-details/{additiveId}/{additiveReplacementGroupId}:
  *   get:
  *     tags:
  *       - AdditivesReplacementController
@@ -612,10 +657,10 @@ class AdditiveReplacementController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        let additveId = +request.params.additiveId;
+                        let additiveId = +request.params.additiveId;
                         let additiveReplacementGroupId = +request.params.additiveReplacementGroupId;
 
-                        additiveReplacement.getAdditiveReplacementGroupLogDetail(additveId, additiveReplacementGroupId, function (error: boolean, data: any, code: string) {
+                        additiveReplacement.getAdditiveReplacementGroupLogDetail(additiveId, additiveReplacementGroupId, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -636,7 +681,7 @@ class AdditiveReplacementController {
 
     /**
   * @swagger
-  * /replacements/update-replacement-group-log-status/{additiveId}/{additiveReplacementGroupId}:
+  * /additiveReplacements/update-replacement-group-log-status/{additiveId}/{additiveReplacementGroupId}:
   *   put:
   *     tags:
   *       - AdditivesReplacementController
@@ -710,7 +755,7 @@ class AdditiveReplacementController {
 
     /**
 * @swagger
-* /replacements/update-replacement-group-log-status/{additiveId}/{additiveReplacementGroupId}:
+* /additiveReplacements/update-replacement-tags/{additiveId}/{additiveReplacementId}:
 *   put:
 *     tags:
 *       - AdditivesReplacementController
@@ -790,7 +835,7 @@ class AdditiveReplacementController {
 
     /**
 * @swagger
-* /replacements/get-additive-replacement-tags/{additiveId}/{additiveReplacementId}:
+* /additiveReplacements/get-additive-replacement-tags/{additiveId}/{additiveReplacementId}:
 *   get:
 *     tags:
 *       - AdditivesReplacementController
@@ -854,7 +899,7 @@ class AdditiveReplacementController {
 
     /**
 * @swagger
-* /replacements/replacement-group-properties/{replacementGroupId}/{functionalityId}:
+* /additiveReplacements/replacement-group-properties/{replacementGroupId}/{functionalityId}:
 *   post:
 *     tags:
 *       - AdditivesReplacementController
@@ -882,7 +927,7 @@ class AdditiveReplacementController {
 *           required:
 *             - functionalityName
 *           properties:
-*             groupData:
+*             functionalityName:
 *               type: string
 *       - name: token
 *         in: header
@@ -924,43 +969,43 @@ class AdditiveReplacementController {
         ]
     }
 
-         /**
-     * @swagger
-     * /additives/update-replacement-group-properties/{replacementGroupId}/{functionalityId}:
-     *   put:
-     *     tags:
-     *       - AdditivesReplacementController
-     *     description:
-     *       Update properties
-     *     produces:
-     *       - application/json
-     *     parameters:
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: false
-     *         schema:
-     *           type: object
-     *           required:
-     *             - replacementGroupId
-     *             - propertyName
-     *             - propertyValue
-     *           properties:
-     *             replacementGroupId:
-     *               type: number
-     *             propertyName:
-     *               type: string
-     *             propertyValue:
-     *               type: string
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *     responses:
-     *       200:
-     *         description: Data updated Successfully
-     * 
-     */
+    /**
+* @swagger
+* /additiveReplacements/update-replacement-group-properties/{replacementGroupId}/{functionalityId}:
+*   put:
+*     tags:
+*       - AdditivesReplacementController
+*     description:
+*       Update properties
+*     produces:
+*       - application/json
+*     parameters:
+*       - name: body
+*         description: object
+*         in: body
+*         required: false
+*         schema:
+*           type: object
+*           required:
+*             - replacementGroupId
+*             - propertyName
+*             - propertyValue
+*           properties:
+*             replacementGroupId:
+*               type: number
+*             propertyName:
+*               type: string
+*             propertyValue:
+*               type: string
+*       - name: token
+*         in: header
+*         type: string
+*         required: true
+*     responses:
+*       200:
+*         description: Data updated Successfully
+* 
+*/
 
     public updateReplacementGroupProperties(): any {
         return [
