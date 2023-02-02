@@ -77,6 +77,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+
                         let productData = {
                             user_id: +request.headers.userId,
                             product_category_id: +request.body.product_category_id,
@@ -682,6 +683,14 @@ class ProductsController {
      *         required: true
      *         description: product ID
      *       - in: formData
+     *         name: app_name
+     *         type: string
+     *         required: false
+     *       - in: formData
+     *         name: flag_name
+     *         type: string
+     *         required: false
+     *       - in: formData
      *         name: label_image
      *         type: file
      *         required: false
@@ -719,6 +728,8 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+                        let appName = request.body.app_name || null;
+                        let flagName = request.body.flag_name || null;
                         const user_id = +request.headers.userId;
                         let FilesRequest = request.files ? request.files : [];
                         let productId: number = parseInt(request.params.productId);
@@ -740,7 +751,7 @@ class ProductsController {
                                             "label_image_path": name,
                                         });
                                     })
-                                    productModel.searchAndAddBulkProductAdditives(user_id, productId, files, ingredients, addIngredient, function (error: boolean, data: any, code: string) {
+                                    productModel.searchAndAddBulkProductAdditives(user_id, productId, appName, flagName, files, ingredients, addIngredient, function (error: boolean, data: any, code: string) {
                                         if (error) {
                                             return apiResponse.ErrorResponse(response, code);
                                         } else {
@@ -750,7 +761,7 @@ class ProductsController {
                                 }
                             });
                         } else {
-                            productModel.searchAndAddBulkProductAdditives(user_id, productId, [], ingredients, addIngredient, function (error: boolean, data: any, code: string) {
+                            productModel.searchAndAddBulkProductAdditives(user_id, productId,  appName, flagName, [], ingredients, addIngredient, function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
@@ -794,9 +805,15 @@ class ProductsController {
      *         schema:
      *           type: object
      *           required:
-     *             - additive_name
+     *             - addditive_name
+     *             - app_name
+     *             - flag_name
      *           properties:
      *             additive_name:
+     *               type: string
+     *             app_name:
+     *               type: string
+     *             flag_name:
      *               type: string
      *       - name: token
      *         in: header
@@ -821,12 +838,14 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
+                        let appName = request.body.app_name || null;
+                        let flagName = request.body.flag_name || null;
                         let productAdditiveData = {
                             id: parseInt(request.params.productAdditiveId),
                             user_product_id: parseInt(request.params.productId),
                             additive_name: request.body.additive_name ? request.body.additive_name : null,
                         }
-                        productModel.editProductAdditive(user_id, productAdditiveData, function (error: boolean, data: any, code: string) {
+                        productModel.editProductAdditive(user_id, appName, flagName, productAdditiveData, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
