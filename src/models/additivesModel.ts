@@ -6925,6 +6925,34 @@ class Additives {
       return callback(true, "GEN0007", null);
     }
   }
+
+  public async getAdditivePlantReplacementTagsForFlag(
+    additiveIds: number[], callback:Function ): Promise<any> {
+    try {
+      let error = true;
+
+      console.log("additiveIds====>", additiveIds);
+      let additiveReplacementTags = await this.additiveReplacementTags.findAll({
+            where: {
+              additive_id: { [Op.in]: additiveIds },
+            },
+          });
+      // console.log("additiveReplacementTags11111====>", additiveReplacementTags);
+
+      return callback(false, "ADTIVE0080", additiveReplacementTags);
+    } catch (error) {
+      console.log(error);
+      createLog(
+        error,
+        "getAdditivePlantReplacementTags",
+        null,
+        "additivesModel"
+      );
+
+      return callback(true, "GEN0007", null);
+    }
+  }
+
 }
 
 export default new Additives();

@@ -7,6 +7,7 @@ import emailTemplate from "../helpers/template";
 import responseCode from "../helpers/response";
 import {createLog} from "./loggerModel"
 import projectModel from "./projectModel";
+import additivesModel from "./additivesModel";
 
 class productModel {
   private product;
@@ -6789,6 +6790,204 @@ class productModel {
       }
     } catch (error) {
       createLog(error, 'addFeedbackForProductIngredient', null, "productsModel");
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async SearchProductReplacementsWithFlag(
+    user_id: number,
+    productId: number,
+    additivesId: number[],
+    callback: Function
+  ): Promise<any> {
+    try {
+      let error = false;
+      let allFunctionalityArr = []
+      let allPlantPartsArr = []
+      let allFormsArr = []
+      let allProductAdditiveArr = []
+      let allProductAdditiveReplacementArr = []
+      let additiveReplacementTagsArr = []
+      const findProduct = await this.product.findOne({
+        where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
+      });
+      if (!findProduct) {
+        error = !findProduct;
+        return callback(error, null, "PRODUCT0007");
+      } else {
+        
+        const FindAdditivesPlantsReplacements =
+          await this.additivesPlantReplacements.findAndCountAll({
+            where: { additive_id: { [Op.in]: additivesId } },
+            attributes: ["id", "additive_id","plant_functionality_id"],
+            include: [
+              {
+                model: this.plantsExtraction,
+                attributes: ["id", "plant_id","plant_part_id","form_id","status"],
+                as: "plantExtractions",
+                where: {
+                  status: 1,
+                },
+                required: true,
+              },
+            ],
+            distinct: true,
+            order: [
+              ["plant_extraction_id", "DESC"],
+            ],
+          }).catch(err => console.log(err))
+
+          const allPlantParts = await this.plantsParts.findAll({
+            attributes: ["id","name"],
+            where: {status:1}
+          })
+          const allForms = await this.forms.findAll({
+            attributes: ["id","name"],
+            where: {status:1}
+          })
+          const allFunctionality = await this.functionalities.findAll({
+            attributes:  ["id","name"],
+          }).catch(err => console.log(err))
+          const productAdditive = await this.productAdditives.findAll({
+            where: {
+              [Op.and]: [{ user_product_id: productId, status: 1 }],
+            },
+            attributes: [
+              "id",
+              "user_product_id",
+              "additive_name",
+              "additive_id",
+              "status",
+            ],
+            required: true,
+            include: [
+              {
+                model: this.additives,
+                attributes: ["id", "name","functionality_id"],
+                required: true,
+              },
+            ],
+          })
+
+          const productAdditiveReplacements = await this.productAdditiveReplacements.findAll({
+            where: {
+              [Op.and]: [{ user_product_id: productId, status: 1 }],
+            },
+            attributes: [
+              "id",
+              "user_product_id",
+              "additives_plant_replacement_id",
+              "status",
+            ],
+          })
+          let additiveReplacementTags =[];
+          await additivesModel.getAdditivePlantReplacementTagsForFlag (additivesId, async (error: boolean, code: string, responseSet: any) => {  
+            additiveReplacementTags = responseSet;
+          });
+
+          console.log("additiveReplacementTags ==========> ", additiveReplacementTags);
+          allPlantPartsArr = JSON.parse(JSON.stringify(allPlantParts))
+          allFormsArr = JSON.parse(JSON.stringify(allForms))
+          allProductAdditiveArr= JSON.parse(JSON.stringify(productAdditive))
+          allProductAdditiveReplacementArr=JSON.parse(JSON.stringify(productAdditiveReplacements))
+          additiveReplacementTagsArr= JSON.parse(JSON.stringify(additiveReplacementTags))
+          console.log("additiveReplacementTagsArr ==========> ", additiveReplacementTagsArr);
+
+          let dataArr = []
+          let functionalityIds = []
+          let plantIds = []
+          let FindAdditivesPlantsReplacements2 = []
+          let allPlantsArr = []
+          let allPlantphysicoArr = []
+          let allplantsOrganolepticArr = []
+          if (FindAdditivesPlantsReplacements) {
+            FindAdditivesPlantsReplacements.rows.forEach( data => {
+              dataArr =  JSON.parse(JSON.stringify(data))
+              plantIds.push(dataArr["plantExtractions"]["plant_id"])
+              functionalityIds.push(dataArr["plant_functionality_id"])
+            })
+         
+
+          const allPlants = await this.plants.findAll({
+            attributes: [
+              ["id", "plant_id"],
+              ["name", "plant_name"],
+              ["geo_area", "geo_area"],
+            ],
+            include: [
+              {
+                model: this.plantsImages,
+                as: "plantImages",
+                attributes: [
+                  "id",
+                  "plant_id",
+                  "file_name",
+                  "file_path",
+                  "default",
+                  "status",
+                ],
+                where: {
+                  status: 1,
+                },
+                required: false,
+              },
+            ],
+            where: { id : {[Op.in]:plantIds}}
+          }).catch(err => console.log(err)) 
+          const allPlantphysico = await this.plantsPhysico.findAll({
+            where: { plant_id : {[Op.in]:plantIds}}
+          }).catch(err => console.log(err))
+          
+          const allplantsOrganoleptic = await this.plantsOrganoleptic.findAll({
+            where: { plant_id : {[Op.in]:plantIds}}
+          }).catch(err => console.log(err));
+          allFunctionalityArr = JSON.parse(JSON.stringify(allFunctionality))
+          allPlantsArr = JSON.parse(JSON.stringify(allPlants))
+          allPlantphysicoArr = JSON.parse(JSON.stringify(allPlantphysico))
+          allplantsOrganolepticArr = JSON.parse(JSON.stringify(allplantsOrganoleptic))
+          FindAdditivesPlantsReplacements.rows.forEach( data => {
+            dataArr =  JSON.parse(JSON.stringify(data))
+            if(dataArr["additive_id"] && allProductAdditiveArr.find(e => e.additive_id === dataArr["additive_id"])){
+              dataArr["productAdditive"] = allProductAdditiveArr.find(e => e.additive_id === dataArr["additive_id"])
+            }
+            if(dataArr["id"] && allProductAdditiveReplacementArr.find(e => e.additives_plant_replacement_id === dataArr["id"])){
+              dataArr["productAdditiveReplacements"] = allProductAdditiveReplacementArr.find(e => e.additives_plant_replacement_id === dataArr["id"])
+            }
+            if(dataArr["productAdditive"] && dataArr["productAdditive"]["additive"] && dataArr["productAdditive"]["additive"]["functionality_id"]  && allFunctionalityArr.find(e => e.id === dataArr["productAdditive"]["additive"]["functionality_id"])){
+              dataArr["functionality_name"] = allFunctionalityArr.find(e => e.id === dataArr["productAdditive"]["additive"]["functionality_id"]).name
+            }
+            if(dataArr["plantExtractions"]["form_id"]){
+              dataArr["plants_form_name"] = allFormsArr.find(e => e.id === dataArr["plantExtractions"]["form_id"]).name
+            }
+            if(dataArr["plantExtractions"]["plant_part_id"]){
+              dataArr["plant_part_name"] = allPlantPartsArr.find(e => e.id === dataArr["plantExtractions"]["plant_part_id"]).name
+            }
+            if(dataArr["additive_id"] && additiveReplacementTagsArr.find(e => e.additive_id === dataArr["additive_id"])){
+              dataArr["additiveReplacementTags"] = additiveReplacementTagsArr.find(e => e.additive_id === dataArr["additive_id"])
+            } else {
+              dataArr["additiveReplacementTags"] = [];
+            }
+            
+            if(dataArr["plantExtractions"]["plant_id"]){
+              dataArr["plant"] = allPlantsArr.find(e => e.plant_id === dataArr["plantExtractions"]["plant_id"])
+
+              if(allPlantphysicoArr.find(e => e.plant_extraction_id === dataArr["plantExtractions"]["id"])){
+                dataArr["plantPhysicochemicalProperties"] = allPlantphysicoArr.find(e => e.plant_extraction_id === dataArr["plantExtractions"]["id"])
+              }
+              if(allplantsOrganolepticArr.find(e => e.plant_extraction_id === dataArr["plantExtractions"]["plant_id"])){
+                dataArr["plantOrganolepticSensoryProperties"] = allplantsOrganolepticArr.find(e => e.plant_extraction_id === dataArr["plantExtractions"]["id"])
+              }
+            }
+            FindAdditivesPlantsReplacements2.push(dataArr);
+          })
+        }
+        return callback(false, {count: FindAdditivesPlantsReplacements2.length, rows: FindAdditivesPlantsReplacements2}, "PRODUCT0032");
+      }
+    } catch (error) {
+      createLog(error, 'SearchProductReplacements', {
+        "userId": user_id, "productId": productId, "additivesId": additivesId
+      }, "productsModel");
+      console.log("error is =====> ", error)
       return callback(true, null, "GEN0004");
     }
   }
