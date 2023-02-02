@@ -3,19 +3,11 @@ import * as moment from 'moment';
 import * as randomstring from 'randomstring';
 import { validationResult } from "express-validator";
 import AdditivesValidation from "./validation/additivesValidation";
-import additivesModel from "../models/additivesModel";
+import additiveReplacement from "../models/additiveReplacement";
 import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import s3 from "../helpers/S3";
-import plantsModel from "../models/plantsModel";
-
-import bulkUpload from "../helpers/bulkUpload";
-import * as xlsx from 'xlsx';
-import * as rimraf from 'rimraf';
-import { conforms } from 'lodash';
-import responseCode from "../helpers/response";
 import {createLog} from "../models/loggerModel";
-import projectModel from 'src/models/projectModel';
 
 
 class AdditiveReplacementController {
@@ -23,36 +15,50 @@ class AdditiveReplacementController {
     constructor() {
     }
 
-
-    public deleteAdditiveReplacement(): any {
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-                        
-                        let additiveReplacementId = request.params.additiveReplacementId;
-                        
-                        additivesModel.deleteAdditiveReplacement(additiveReplacementId, function (error, data, code) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
-                    }
-
-                } catch (err) {
-                    createLog(err, 'deleteAdditiveReplacement', null, "additivesController");
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    }
+    /**
+    * @swagger
+    * /replacements/create-replacement-group/{additiveId}:
+    *   post:
+    *     tags:
+    *       - AdditivesReplacementController
+    *     description:
+    *       Additive Create additive replacement group
+    *     produces:
+    *       - application/json
+    *     parameters:
+    *       - in: path
+    *         name: additiveId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Additive id
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - groupData
+    *             - groupName
+    *             - additiveId
+    *             - functionalityId
+    *           properties:
+    *             groupData:
+    *               type: object
+    *             groupName:
+    *               type: string
+    *             additiveId:
+    *               type: integer
+    *             functionalityId:
+    *               type: integer
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: true
+    *     responses:
+    *       200:
+    *         description: Additives replacement group created successfully
+    * 
+    */
 
     public createAdditiveReplacementGroup(): any {
         return [
@@ -67,7 +73,7 @@ class AdditiveReplacementController {
                         const additiveId = +request.params.additiveId;
                         const userId = +request.headers.userId;
                         let data = request.body
-                        additivesModel.createAdditiveReplacementGroup(additiveId, userId, data, function (error: boolean, code: string, data: any) {
+                        additiveReplacement.createAdditiveReplacementGroup(additiveId, userId, data, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -77,11 +83,62 @@ class AdditiveReplacementController {
                     }
 
                 } catch (err) {
-                    createLog(err, 'createAdditiveReplacementGroup', null, "additivesController");
+                    createLog(err, 'createAdditiveReplacementGroup', null, "additiveReplacementController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
     }
+
+    /**
+   * @swagger
+   * /replacements/update-replacement-group/{additiveId}/{groupId}:
+   *   post:
+   *     tags:
+   *       - AdditivesReplacementController
+   *     description:
+   *       Additive Delete additive replacement group
+   *     produces:
+   *       - application/json
+   *     parameters:
+   *       - in: path
+   *         name: additiveId
+   *         schema:
+   *           type: integer
+   *         required: true
+   *         description: Additive id
+   *       - in: path
+   *         name: groupId
+   *         schema:
+   *           type: integer
+   *         required: true
+   *         description: Additive replacement group id
+   *       - in: body
+   *         name: body
+   *         schema:
+   *           type: object
+   *           required:
+   *             - groupData
+   *             - groupName
+   *             - additiveId
+   *             - functionalityId
+   *           properties:
+   *             groupData:
+   *               type: object
+   *             groupName:
+   *               type: string
+   *             additiveId:
+   *               type: integer
+   *             functionalityId:
+   *               type: integer
+   *       - name: token
+   *         in: header
+   *         type: string
+   *         required: true
+   *     responses:
+   *       200:
+   *         description: Additives replacement group updated successfully
+   * 
+   */
 
     public updateAdditiveReplacementGroup(): any {
         return [
@@ -98,7 +155,7 @@ class AdditiveReplacementController {
                         let userId = +request.headers.userId;
                         let data = request.body;
 
-                        additivesModel.updateAdditiveReplacementGroup(groupId, userId, additiveId, data, function (error: boolean, code: string, data: any) {
+                        additiveReplacement.updateAdditiveReplacementGroup(groupId, userId, additiveId, data, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -108,13 +165,836 @@ class AdditiveReplacementController {
                     }
 
                 } catch (err) {
-                    createLog(err, 'updateAdditiveReplacementGroup', null, "additivesController");
+                    createLog(err, 'updateAdditiveReplacementGroup', null, "additiveReplacementController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
     }
 
+    /**
+   * @swagger
+   * /replacements/delete-replacement-group/{additiveId}/{groupId}:
+   *   delete:
+   *     tags:
+   *       - AdditivesReplacementController
+   *     description:
+   *       Additive delete additive replacement group
+   *     produces:
+   *       - application/json
+   *     parameters:
+   *       - in: path
+   *         name: additiveId
+   *         schema:
+   *           type: integer
+   *         required: true
+   *         description: Additive id
+   *       - in: path
+   *         name: groupId
+   *         schema:
+   *           type: integer
+   *         required: true
+   *         description: Additive replacement group id
+   *       - name: token
+   *         in: header
+   *         type: string
+   *         required: true
+   *     responses:
+   *       200:
+   *         description: Additives group deleted successfully
+   * 
+   */
 
+    public deleteAdditiveReplacementGroup(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let additiveId = +request.params.additiveId;
+                        let groupId = +request.params.groupId;
+
+                        additiveReplacement.deleteAdditiveReplacementGroup(groupId, additiveId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'deleteAdditiveReplacementGroup', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+    /**
+* @swagger
+* /replacements/get-additive-replacement-groups/{additiveId}:
+*   get:
+*     tags:
+*       - AdditivesReplacementController
+*     description:
+*       Additive Get additive replacement group
+*     produces:
+*       - application/json
+*     parameters:
+*       - in: path
+*         name: additiveId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Additive id
+*       - name: token
+*         in: header
+*         type: string
+*         required: true
+*     responses:
+*       200:
+*         description: Additives group fetched successfully
+* 
+*/
+
+
+    public getAdditiveReplacementGroups(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let additiveId = +request.params.additiveId;
+
+                        additiveReplacement.getAdditiveReplacementGroupDetails(additiveId, request, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getAdditiveReplacementGroups', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+    /**
+* @swagger
+* /replacements/replacement-group-log-tags:
+*   get:
+*     tags:
+*       - AdditivesReplacementController
+*     description:
+*       Additive Get replacement group log tags
+*     produces:
+*       - application/json
+*     parameters:
+*       - name: token
+*         in: header
+*         type: string
+*         required: true
+*     responses:
+*       200:
+*         description: Replacement group tags fetched successfully
+* 
+*/
+
+    public getReplacementGroupLogTags(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additiveReplacement.getReplacementGroupLogTags(function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getReplacementGroupLogTags', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+    /**
+       * @swagger
+       * /replacements/create-replacement-group-logs/:additiveId/:additiveReplacementGroupId:
+       *   post:
+       *     tags:
+       *       - AdditivesReplacementController
+       *     description:
+       *       Additive Create replacement group logs
+       *     produces:
+       *       - application/json
+       *     parameters:
+       *       - in: path
+       *         name: additiveId
+       *         schema:
+       *           type: integer
+       *         required: true
+       *         description: Additive id
+       *       - in: path
+       *         name: additiveReplacementGroupId
+       *         schema:
+       *           type: integer
+       *         required: true
+       *         description: Additive replacement group id
+       *       - name: token
+       *         in: header
+       *         type: string
+       *         required: true
+       *     responses:
+       *       200:
+       *         description: Additives group log created successfully
+       * 
+       */
+
+    public addLogForGroupReplacement(): any {
+        return [
+            authenticateJWT,
+            //this.productsValidation.addLogForSingleReplacementGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id: number = +request.headers.userId || 0;
+
+                        let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+                        // Limit number of files
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                        if (request.files.length > maxFileLimit) {
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                        } else {
+
+                            let ReplacementGroupDataForLogs = {
+                                additiveId: parseInt(request.params.additiveId),
+                                additiveReplacementGroupId: parseInt(request.params.additiveReplacementGroupId),
+                                comment: request.body.comment,
+                                status: 1
+                            }
+                            additiveReplacement.AddAdditiveReplacementGroupLog(ReplacementGroupDataForLogs, user_id, function (error: boolean, replacementGroupLogData: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+
+                                    if (request.files.length > 0) {
+                                        let subFolderName = randomstring.generate({
+                                            length: 6,
+                                            charset: 'alphabetic'
+                                        });
+                                        s3.uploadFileToLocalAndSaveToS3('uploadAdditiveReplacementGroupLogDocs', 'additiveReplacementGroupLog/files', subFolderName, request, response, ['files'], replacementGroupLogData.id, async function (err: any, docName: any) {
+                                            if (err) {
+                                                return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                            } else {
+                                                let files = [];
+                                                docName.forEach(function (name, index) {
+                                                    files.push({
+                                                        "additive_replacement_group_log_id": replacementGroupLogData.id,
+                                                        "file": name,
+                                                        "status": 1
+                                                    });
+                                                });
+
+                                                additiveReplacement.saveDataForReplacementGroupFilesAndTags(replacementGroupLogData.id, files, tags, function (error: boolean, data: any, code: string) {
+                                                    if (error) {
+                                                        return apiResponse.ErrorResponse(response, code);
+                                                    } else {
+                                                        return apiResponse.successResponseWithData(response, code, { id: replacementGroupLogData.id });
+                                                    }
+                                                });
+                                            }
+                                        });
+                                    } else {
+                                        additiveReplacement.saveDataForReplacementGroupFilesAndTags(replacementGroupLogData.id, [], tags, function (error: boolean, data: any, code: string) {
+                                            if (error) {
+                                                return apiResponse.ErrorResponse(response, code);
+                                            } else {
+                                                return apiResponse.successResponseWithData(response, code, { id: replacementGroupLogData.id });
+                                            }
+                                        });
+                                    }
+                                }
+                            })
+                        }
+                    }
+                } catch (err) {
+                    createLog(err, 'addLogForGroupReplacement', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+ * @swagger
+ * /replacements/update-replacement-group-logs/{additiveId}/{additiveReplacementGroupId}/{additiveReplacementLogId}:
+ *   post:
+ *     tags:
+ *       - AdditivesReplacementController
+ *     description:
+ *       Additive Update replacement group logs
+ *     produces:
+ *       - application/json
+ *     parameters:
+ *       - in: path
+ *         name: additiveId
+ *         schema:
+ *           type: integer
+ *         required: true
+ *         description: Additive id
+ *       - in: path
+ *         name: additiveReplacementGroupId
+ *         schema:
+ *           type: integer
+ *         required: true
+ *         description: Additive replacement group id
+ *       - in: path
+ *         name: additiveReplacementLogId
+ *         schema:
+ *           type: integer
+ *         required: true
+ *         description: Additive replacement log id
+ *       - name: token
+ *         in: header
+ *         type: string
+ *         required: true
+ *     responses:
+ *       200:
+ *         description: Additives group log updated successfully
+ * 
+ */
+
+    public updateAdditiveReplacementGroupLog(): any {
+        return [
+            authenticateJWT,
+            // this.productsValidation.addLogForSingleReplacementGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id: number = +request.headers.userId;
+
+                        let ReplacementDataForLogs = {
+                            additiveId: parseInt(request.params.additiveId),
+                            additiveReplacementGroupId: parseInt(request.params.additiveReplacementGroupId),
+                            id: parseInt(request.params.additiveReplacementLogId),
+                            comment: request.body.comment,
+                        }
+                        let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
+                        let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
+                        // Limit number of files
+
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                        if (request.files.length > maxFileLimit) {
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                        } else {
+                            additiveReplacement.updateAdditiveReplacementGroupLog(ReplacementDataForLogs, user_id, function (error: boolean, replacementLogDataObj: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    if (request.files.length > 0) {
+                                        let subFolderName = randomstring.generate({
+                                            length: 6,
+                                            charset: 'alphabetic'
+                                        });
+                                        s3.uploadFileToLocalAndSaveToS3('uploadAdditiveReplacementGroupLogDocs', 'additiveReplacementGroupLog/files', subFolderName, request, response, ['files'], ReplacementDataForLogs.id, async function (err: any, docName: any) {
+                                            if (err) {
+                                                return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                            } else {
+                                                let files = [];
+                                                docName.forEach(function (name, index) {
+                                                    files.push({
+                                                        "additive_replacement_group_log_id": ReplacementDataForLogs.id,
+                                                        "file": name,
+                                                        "status": 1
+                                                    });
+                                                });
+                                                additiveReplacement.updateDataForReplacementGroupFilesAndTags(ReplacementDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                    if (error) {
+                                                        return apiResponse.ErrorResponse(response, code);
+                                                    } else {
+                                                        return apiResponse.successResponseWithData(response, code, { id: ReplacementDataForLogs.id });
+                                                    }
+                                                });
+                                            }
+                                        });
+                                    } else {
+                                        additiveReplacement.updateDataForReplacementGroupFilesAndTags(ReplacementDataForLogs.id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
+                                            if (error) {
+                                                return apiResponse.ErrorResponse(response, code);
+                                            } else {
+                                                return apiResponse.successResponseWithData(response, code, { id: ReplacementDataForLogs.id });
+                                            }
+                                        });
+                                    }
+                                }
+                            })
+                        }
+                    }
+                } catch (err) {
+                    createLog(err, 'updateAdditiveReplacementGroupLog', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+ * @swagger
+ * /replacements/additive-replacement-group-log-details/:additiveId/:additiveReplacementGroupId:
+ *   get:
+ *     tags:
+ *       - AdditivesReplacementController
+ *     description:
+ *       Additive Get replacement group log detail
+ *     produces:
+ *       - application/json
+ *     parameters:
+ *       - in: path
+ *         name: additiveId
+ *         schema:
+ *           type: integer
+ *         required: true
+ *         description: Additive id
+ *       - in: path
+ *         name: additiveReplacementGroupId
+ *         schema:
+ *           type: integer
+ *         required: true
+ *         description: Additive replacement group id
+ *       - name: token
+ *         in: header
+ *         type: string
+ *         required: true
+ *     responses:
+ *       200:
+ *         description: Replacement group log detail fetched successfully
+ * 
+ */
+
+    public getAdditiveReplacementGroupLogDetail(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        let additveId = +request.params.additiveId;
+                        let additiveReplacementGroupId = +request.params.additiveReplacementGroupId;
+
+                        additiveReplacement.getAdditiveReplacementGroupLogDetail(additveId, additiveReplacementGroupId, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getAdditiveReplacementGroupLogDetail', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+  * @swagger
+  * /replacements/update-replacement-group-log-status/{additiveId}/{additiveReplacementGroupId}:
+  *   put:
+  *     tags:
+  *       - AdditivesReplacementController
+  *     description:
+  *       Additive Update replacement group log status
+  *     produces:
+  *       - application/json
+  *     parameters:
+  *       - in: path
+  *         name: additiveId
+  *         schema:
+  *           type: integer
+  *         required: true
+  *         description: Additive id
+  *       - in: path
+  *         name: additiveReplacementGroupId
+  *         schema:
+  *           type: integer
+  *         required: true
+  *         description: Additive replacement group id
+  *       - in: body
+  *         name: body
+  *         schema:
+  *           type: object
+  *           required:
+  *             - isApproved
+  *           properties:
+  *             isApproved:
+  *               type: string
+  *       - name: token
+  *         in: header
+  *         type: string
+  *         required: true
+  *     responses:
+  *       200:
+  *         description: Replacement group status updated successfully
+  * 
+  */
+
+    public approveAdditiveReplacementGroup(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const userId = +request.headers.userId;
+                        let additveId = +request.params.additiveId;
+                        let additiveReplacementGroupId = +request.params.additiveReplacementGroupId;
+                        let approvedStatus = request.body.isApproved;
+
+                        additiveReplacement.approveAdditiveReplacementGroup(additveId, additiveReplacementGroupId, userId, approvedStatus, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'approveAdditiveReplacementGroup', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+* @swagger
+* /replacements/update-replacement-group-log-status/{additiveId}/{additiveReplacementGroupId}:
+*   put:
+*     tags:
+*       - AdditivesReplacementController
+*     description:
+*       Additive Update replacement group log status
+*     produces:
+*       - application/json
+*     parameters:
+*       - in: path
+*         name: additiveId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Additive id
+*       - in: path
+*         name: additiveReplacementGroupId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Additive replacement group id
+*       - in: body
+*         name: body
+*         schema:
+*           type: object
+*           required:
+*             - isApproved
+*           properties:
+*             isApproved:
+*               type: string
+*       - name: token
+*         in: header
+*         type: string
+*         required: true
+*     responses:
+*       200:
+*         description: Replacement group status updated successfully
+* 
+*/
+
+    public updateAdditiveReplacementTags(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const userId = +request.headers.userId;
+                        let additveId = +request.params.additiveId;
+                        let additiveReplacementId = +request.params.additiveReplacementId;
+
+                        let dataSet = {
+                            productCategory: request.body.productCategory || [],
+                            foodCategory: request.body.foodCategory || [],
+                        }
+
+                        additiveReplacement.updateAdditiveReplacementTags(additveId, additiveReplacementId, userId, dataSet, function (error: boolean, code: string, data: any) {
+
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'updateAdditiveReplacementTags', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+* @swagger
+* /replacements/get-additive-replacement-tags/{additiveId}/{additiveReplacementId}:
+*   get:
+*     tags:
+*       - AdditivesReplacementController
+*     description:
+*       Fetch plant replacement tags.
+*     produces:
+*       - application/json
+*     parameters:
+*       - in: path
+*         name: additiveId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Additive id
+*       - in: path
+*         name: additiveReplacementGroupId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Additive replacement group id
+*       - name: token
+*         in: header
+*         type: string
+*         required: true
+*     responses:
+*       200:
+*         description: Replacement tag fetched successfully
+* 
+*/
+
+    public getAdditivePlantReplacementTags(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let additveId = +request.params.additiveId;
+                        let additiveReplacementId = +request.params.additiveReplacementId;
+
+                        additiveReplacement.getAdditivePlantReplacementTags(additveId, additiveReplacementId, function (error: boolean, code: string, data: any) {
+                            console.log(error,);
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getAdditivePlantReplacementTags', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+* @swagger
+* /replacements/replacement-group-properties/{replacementGroupId}/{functionalityId}:
+*   post:
+*     tags:
+*       - AdditivesReplacementController
+*     description:
+*       Fetch replacement group properties.
+*     produces:
+*       - application/json
+*     parameters:
+*       - in: path
+*         name: functionalityId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Functionality id
+*       - in: path
+*         name: replacementGroupId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Additive replacement group id
+*       - in: body
+*         name: body
+*         schema:
+*           type: object
+*           required:
+*             - functionalityName
+*           properties:
+*             groupData:
+*               type: string
+*       - name: token
+*         in: header
+*         type: string
+*         required: true
+*     responses:
+*       200:
+*         description: Replacement group properties fetched successfully.
+* 
+*/
+    public getReplacementGroupProperties(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let replacementGroupId = +request.params.replacementGroupId;
+                        let functionalityId = +request.params.functionalityId;
+                        let functionalityName = request.body.functionalityName || '';
+                        additiveReplacement.getReplacementGroupProperties(replacementGroupId, functionalityId, functionalityName, function (error, data, code) {
+                            if (error) {
+                                return apiResponse.notFoundResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getReplacementGroupProperties', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+         /**
+     * @swagger
+     * /additives/update-replacement-group-properties/{replacementGroupId}/{functionalityId}:
+     *   put:
+     *     tags:
+     *       - AdditivesReplacementController
+     *     description:
+     *       Update properties
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: false
+     *         schema:
+     *           type: object
+     *           required:
+     *             - replacementGroupId
+     *             - propertyName
+     *             - propertyValue
+     *           properties:
+     *             replacementGroupId:
+     *               type: number
+     *             propertyName:
+     *               type: string
+     *             propertyValue:
+     *               type: string
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Data updated Successfully
+     * 
+     */
+
+    public updateReplacementGroupProperties(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let replacementGroupId = +request.params.replacementGroupId;
+                        let userId = +request.headers.userId;
+                        let functionalityId = +request.params.functionalityId;
+
+                        additiveReplacement.updateReplacementGroupProperties(request, replacementGroupId, userId, functionalityId, function (error: boolean, code: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, code);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, code);
+                        })
+                    }
+                } catch (error) {
+                    createLog(error, 'updateAdditiveProperties', null, "additiveReplacementController");
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

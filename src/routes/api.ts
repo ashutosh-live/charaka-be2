@@ -7,7 +7,7 @@ import ProductsRouter from './products';
 import SuppliersRouter from './suppliers'
 import SupportRouter from './support';
 import ProjectSettingRouter from './projectSettings';
-
+import AdditiveReplacement from './additiveReplacement';
 
 /* GET home page. */
 
@@ -20,6 +20,7 @@ class Api{
 	private suppliersRouter: SuppliersRouter;
 	private supportRouter: SupportRouter;
 	private projectSettingRouter: ProjectSettingRouter;
+	private additiveReplacementRouter : AdditiveReplacement;
 	private app: express.Application
 	constructor(){
 	 	this.authRouter = new AuthRouter();
@@ -30,6 +31,7 @@ class Api{
 		this.suppliersRouter = new SuppliersRouter();
 		this.supportRouter = new SupportRouter();
 		this.projectSettingRouter = new ProjectSettingRouter();
+		this.additiveReplacementRouter = new AdditiveReplacement();
 		this.app = express();
 	}
 	public route(): express.Application{
@@ -42,7 +44,8 @@ class Api{
 		this.app.use("/suppliers/", this.suppliersRouter.route());
 		this.app.use("/support/", this.supportRouter.route());
 		this.app.use("/project/", this.projectSettingRouter.route());
-        
+		this.app.use("/additiveReplacements/", this.additiveReplacementRouter.route());
+
 		return this.app;
 	}
 }

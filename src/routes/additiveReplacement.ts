@@ -5,7 +5,7 @@ import * as multer from 'multer';
 const upload = multer();
 
 
-class Additives {
+class AdditiveReplacement {
 
     private replacementController: AdditiveReplacementController;
     private router: express.Router;
@@ -18,13 +18,10 @@ class Additives {
 
     public route(): any {
 
-        this.router.delete("/delete-plant-replacement/:additiveReplacementId", this.replacementController.deleteAdditiveReplacement());
         this.router.post("/create-replacement-group/:additiveId", this.replacementController.createAdditiveReplacementGroup());
         this.router.put("/update-replacement-group/:additiveId/:groupId", this.replacementController.updateAdditiveReplacementGroup());
         this.router.delete("/delete-replacement-group/:additiveId/:groupId", this.replacementController.deleteAdditiveReplacementGroup());
         this.router.get("/get-additive-replacement-groups/:additiveId", this.replacementController.getAdditiveReplacementGroups());
-        this.router.get("/food-categories-lookup", this.replacementController.getFoodCategories());
-        this.router.get("/product-categories-lookup", this.replacementController.getProductCategories());
         this.router.get("/replacement-group-log-tags", this.replacementController.getReplacementGroupLogTags());
         this.router.post("/create-replacement-group-logs/:additiveId/:additiveReplacementGroupId", upload.any(), this.replacementController.addLogForGroupReplacement());
         this.router.post("/update-replacement-group-logs/:additiveId/:additiveReplacementGroupId/:additiveReplacementLogId", upload.any(), this.replacementController.updateAdditiveReplacementGroupLog());
@@ -37,3 +34,5 @@ class Additives {
         return this.router;
     }
 }
+
+export default AdditiveReplacement;
