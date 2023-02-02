@@ -3538,11 +3538,11 @@ class ProductsController {
 
     /**
     * @swagger
-    * /products/{productId}/search-replacements-with-flag:
+    * /products/{productId}/search-replacements-with-tags:
     *   post:
     *     tags:
     *       - ProductsController
-    *     summary: Search Product Replacements With Flag
+    *     summary: Search Product Replacements With Tags
     *     parameters:
     *       - in: path
     *         name: productId
@@ -3573,7 +3573,7 @@ class ProductsController {
     *         description: Product Replacements Searched Successfully.
     */
 
-    public productSearchReplacementsWithFlag(): any {
+    public productSearchReplacementsWithTags(): any {
         return [
             authenticateJWT,
             this.productsValidation.productSearchReplacements(),
@@ -3586,7 +3586,7 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
-                        productModel.SearchProductReplacementsWithFlag(user_id, parseInt(request.params.productId), additivesId, function (error: boolean, data: any, code: string) {
+                        productModel.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), additivesId, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

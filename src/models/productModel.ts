@@ -46,6 +46,8 @@ class productModel {
   private productformulationLogs;
   private productFormulationLogsFiles;
   private productFormulationLogsTags;
+  private additiveReplacementTags;
+  private productCategory ;
 
 
   constructor() {
@@ -1717,6 +1719,99 @@ class productModel {
         freezeTableName:true
       }
     );
+
+    this.additiveReplacementTags = db.define(
+      "additives_replacements_tag",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        additives_plant_replacement_id: {
+          type: DataTypes.INTEGER,
+        },
+        additives_group_replacement_id: {
+          type: DataTypes.INTEGER,
+        },
+        product_category: {
+          type: DataTypes.INTEGER,
+        },
+        food_category: {
+          type: DataTypes.INTEGER,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true,
+      }
+    );
+
+    this.productCategory = db.define(
+      "product_categories",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        name: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+  
+    this.additiveReplacementTags.belongsTo(this.foodCategory, {
+      as: "foodCategory1",
+      foreignKey: "food_category",
+    });
+
+    this.additiveReplacementTags.belongsTo(this.productCategory, {
+      as: "productCategory1",
+      foreignKey: "product_category",
+    });
 
     this.productFormulationDetails.removeAttribute('id');
     this.productReplacementGroupAdditives.removeAttribute('id');
@@ -6794,7 +6889,7 @@ class productModel {
     }
   }
 
-  public async SearchProductReplacementsWithFlag(
+  public async SearchProductReplacementsWithTags(
     user_id: number,
     productId: number,
     additivesId: number[],
@@ -6880,18 +6975,18 @@ class productModel {
               "status",
             ],
           })
-          let additiveReplacementTags =[];
-          await additivesModel.getAdditivePlantReplacementTagsForFlag (additivesId, async (error: boolean, code: string, responseSet: any) => {  
-            additiveReplacementTags = responseSet;
+          let additiveReplacementTags = await this.additiveReplacementTags.findAll({
+            where: {
+              additive_id: { [Op.in]: additivesId },
+            },
           });
 
-          console.log("additiveReplacementTags ==========> ", additiveReplacementTags);
+
           allPlantPartsArr = JSON.parse(JSON.stringify(allPlantParts))
           allFormsArr = JSON.parse(JSON.stringify(allForms))
           allProductAdditiveArr= JSON.parse(JSON.stringify(productAdditive))
           allProductAdditiveReplacementArr=JSON.parse(JSON.stringify(productAdditiveReplacements))
           additiveReplacementTagsArr= JSON.parse(JSON.stringify(additiveReplacementTags))
-          console.log("additiveReplacementTagsArr ==========> ", additiveReplacementTagsArr);
 
           let dataArr = []
           let functionalityIds = []
@@ -6987,7 +7082,6 @@ class productModel {
       createLog(error, 'SearchProductReplacements', {
         "userId": user_id, "productId": productId, "additivesId": additivesId
       }, "productsModel");
-      console.log("error is =====> ", error)
       return callback(true, null, "GEN0004");
     }
   }
