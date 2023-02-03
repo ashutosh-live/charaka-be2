@@ -1804,14 +1804,15 @@ class productModel {
     );
   
     this.additiveReplacementTags.belongsTo(this.foodCategory, {
-      as: "foodCategory1",
+      as: "foodCategory",
       foreignKey: "food_category",
     });
 
     this.additiveReplacementTags.belongsTo(this.productCategory, {
-      as: "productCategory1",
+      as: "productCategory",
       foreignKey: "product_category",
     });
+  
 
     this.productFormulationDetails.removeAttribute('id');
     this.productReplacementGroupAdditives.removeAttribute('id');
@@ -6979,6 +6980,20 @@ class productModel {
             where: {
               additive_id: { [Op.in]: additivesId },
             },
+            include: [
+              {
+                model: this.productCategory,
+                as: "productCategory",
+                attributes: ["id", "name", "status"],
+                required: false,
+              },
+              {
+                model: this.foodCategory,
+                as: "foodCategory",
+                attributes: ["id", "name", "status"],
+                required: false,
+              },
+            ],
           });
 
 
