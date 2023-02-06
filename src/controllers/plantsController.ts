@@ -2576,6 +2576,8 @@ class PlantsController {
      *               type: string
      *             impact:
      *               type: string
+     *             zetaPotential:
+     *               type: string
      *             others:
      *               type: string
      *       - name: token
@@ -2634,6 +2636,7 @@ class PlantsController {
                         request.body.impact ? plantData.tensile_strength = request.body.impact : null;
                         request.body.others ? plantData.others = request.body.others : null;
 
+                        request.body.zetaPotential ? plantData.zetaPotential = request.body.zetaPotential : null;
 
                         plantsModel.updatePhysicoChemicalPlant(plantData, function (error: boolean, data: any) {
 

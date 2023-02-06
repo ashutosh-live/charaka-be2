@@ -260,6 +260,8 @@ class AdditivesPlants {
 			body("tensileStrength").optional().isLength({ min: 1, max:250 }).withMessage("tensileStrength less than 250 char."),
 			body("shearResistance").optional().isLength({ min: 1, max:250 }).withMessage("shearResistance less than 250 char."),
 			body("others").optional().isLength({ min: 1, max:250 }).withMessage("others less than 250 char."),
+			body("zetaPotential").optional().isLength({ min: 1, max:250 }).withMessage("zeta Potential less than 250 char."),
+			body("titrableAcidity").optional().isLength({ min: 1, max:250 }).withMessage("Titrable Acidity less than 250 char."),
 
 		]
 	}
