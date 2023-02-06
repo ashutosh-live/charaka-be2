@@ -7072,8 +7072,8 @@ class productModel {
             if(dataArr["plantExtractions"]["plant_part_id"]){
               dataArr["plant_part_name"] = allPlantPartsArr.find(e => e.id === dataArr["plantExtractions"]["plant_part_id"]).name
             }
-            if(dataArr["additive_id"] && additiveReplacementTagsArr.find(e => e.additive_id === dataArr["additive_id"])){
-              dataArr["additiveReplacementTags"] = additiveReplacementTagsArr.find(e => e.additive_id === dataArr["additive_id"])
+            if(dataArr["additive_id"]){
+              dataArr["additiveReplacementTags"] = additiveReplacementTagsArr.filter(e => e.additive_id === dataArr["additive_id"]);
             } else {
               dataArr["additiveReplacementTags"] = [];
             }
