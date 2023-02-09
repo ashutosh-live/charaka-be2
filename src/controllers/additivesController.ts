@@ -1759,10 +1759,6 @@ class AdditivesController {
      *               type: string
      *             cohesiveStrength:
      *               type: string
-     *             zetaPotential:
-     *               type: string
-     *             titrableAcidity:
-     *               type: string
      *             leaveningPower:
      *               type: string
      *             micMlcMicrobial:
