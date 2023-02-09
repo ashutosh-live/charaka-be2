@@ -1831,9 +1831,7 @@ class AdditivesController {
                         request.body.tensileStrength ? additiveData.tensile_strength = request.body.tensileStrength : null;
                         request.body.shearResistance ? additiveData.shearResistance = request.body.shearResistance : null;
                         request.body.others ? additiveData.others = request.body.others : null;
-                        request.body.zetaPotential ? additiveData.zetaPotential = request.body.zetaPotential : null;
-                        request.body.titrableAcidity ? additiveData.titrableAcidity = request.body.titrableAcidity : null;
-
+                    
                         additivesModel.updatePhysicoChemicalAdditives(additiveData, function (error: boolean,data: any) {
 
                             if (!error) {
