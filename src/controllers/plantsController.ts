@@ -2636,7 +2636,7 @@ class PlantsController {
                         request.body.impact ? plantData.tensile_strength = request.body.impact : null;
                         request.body.others ? plantData.others = request.body.others : null;
 
-                        request.body.zetaPotential ? plantData.zetaPotential = request.body.zetaPotential : null;
+                        request.body.zeta_potential ? plantData.zeta_potential = request.body.zeta_potential : null;
 
                         plantsModel.updatePhysicoChemicalPlant(plantData, function (error: boolean, data: any) {
 
