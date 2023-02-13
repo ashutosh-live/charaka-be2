@@ -3355,13 +3355,11 @@ class Additives {
             ["shear_resistance", "shearResistance"],
             "emulsion_ability",
             "emulsion_stability",
-            "titrable_acidity",
             "water_holding_capacity",
             "oil_holding_capacity",
             "relative_sweetness",
             ["hlb", "hlb"],
             "glycemic_index",
-            "zeta_potential",
             ["others", "others"],
           ],
           where: { additive_id: additiveId },
@@ -5567,6 +5565,1046 @@ class Additives {
       return callback(true, "GEN0007", null);
     }
   }
+
+  public async getAdditiveReplacementGroupDetails(
+    additiveId,
+    request: Request,
+    callback: Function
+  ): Promise<any> {
+    try {
+      let page = request.body.page || 1;
+
+      let replacementGroupList = await this.additiveReplacementGroupDetails
+        .findAll({
+          attributes: [
+            "percentage",
+            ["additives_plant_replacement_id", "additivesPlantReplacementId"],
+            ["plant_extraction_id", "extractionId"],
+            ["additives_group_replacement_id", "groupId"],
+            [Sequelize.col("additiveReplacementGroup.group_name"), "groupName"],
+            [Sequelize.col("plantsExtraction.plants.name"), "plantName"],
+          ],
+          include: [
+            {
+              model: this.additiveReplacementGroup,
+              as: "additiveReplacementGroup",
+              attributes: [],
+              required: false,
+            },
+            {
+              model: this.plantsExtraction,
+              as: "plantsExtraction",
+              attributes: [],
+              include: [
+                {
+                  model: this.plants,
+                  as: "plants",
+                  attributes: [],
+                  include: [],
+                  required: false,
+                },
+              ],
+              required: false,
+            },
+          ],
+          where: {
+            "$additiveReplacementGroup.additive_id$": additiveId,
+          },
+        })
+        .catch((err) => console.log(err));
+
+      replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
+
+      let additivesCount = replacementGroupList.length;
+
+      let tempData: { [k: string]: any } = {};
+      tempData.page = page;
+      tempData.totalResultCount = additivesCount;
+      tempData.rowList = [];
+
+      let replacementGroupListOutput = [];
+
+      let groupLabelData = [];
+
+      if (replacementGroupList.length > 0) {
+        replacementGroupList.forEach((data: any) => {
+          data.percentage = parseInt(data.percentage);
+          let index =
+            replacementGroupListOutput.length > 0 &&
+            replacementGroupListOutput.findIndex((object) => {
+              return object.id == data.groupId;
+            });
+          let group: { [k: string]: any } = {
+            value: data.groupId,
+            label: data.groupName,
+          };
+
+          if (Number.isInteger(index) && index > -1) {
+            replacementGroupListOutput[index].replacement +=
+              ", " + `${data.plantName}` + ` ${data.percentage}` + "%";
+            replacementGroupListOutput[index].groupData.push(data);
+          } else {
+            let obj: { [k: string]: any } = {};
+            let groupData = [data];
+
+            obj = {
+              groupName: data.groupName,
+              id: data.groupId,
+              replacement: `${data.plantName} ` + `${data.percentage} ` + "%",
+              groupData: groupData,
+            };
+
+            replacementGroupListOutput.push(obj);
+            groupLabelData.push(group);
+          }
+        });
+      }
+
+      replacementGroupListOutput.length &&
+        replacementGroupListOutput.forEach((data, i) => {
+          let detailObj: { [k: string]: any } = {};
+          let groupDetails: { [k: string]: any } = {};
+          let replacementData: { [k: string]: any } = {};
+          groupDetails.groupData = [];
+
+          replacementData = {
+            value: data.replacement,
+            label: data.replacement,
+          };
+          detailObj.id = data.id;
+          groupDetails.group = groupLabelData[i];
+          groupDetails.replacement = replacementData;
+          groupDetails.groupData.push(...data.groupData);
+          detailObj.data = groupDetails;
+
+          tempData.rowList.push(detailObj);
+        });
+
+      return callback(false, "ADTIVE0071", tempData);
+    } catch (error) {
+      createLog(
+        error,
+        "getReplacementGroupsForProduct",
+        { additiveId: additiveId },
+        "additivesModel"
+      );
+      return callback(true, "GEN0004", null);
+    }
+  }
+
+  public async AddAdditiveReplacementGroupLog(
+    replacementGroupLogData: any,
+    userId: number,
+    callback: Function
+  ): Promise<any> {
+    try {
+      let error = false;
+      let additiveReplacementGroupLogObj: any = {};
+
+      const additiveReplacementGroup = await this.additiveReplacementGroup
+        .findOne({
+          attributes: ["id"],
+          where: {
+            id: replacementGroupLogData.additiveReplacementGroupId,
+            additive_id: replacementGroupLogData.additiveId,
+          },
+        })
+        .catch((err) => console.log(err));
+
+      const additiveReplacementGroupLog =
+        await this.additiveReplacementGroupLogs
+          .findOne({
+            where: {
+              [Op.and]: [
+                {
+                  additive_id: replacementGroupLogData.additiveId,
+                  additive_replacement_group_id:
+                    replacementGroupLogData.additiveReplacementGroupId,
+                  status: replacementGroupLogData.status,
+                },
+              ],
+            },
+          })
+          .catch((err) => console.log(err));
+      if (!additiveReplacementGroup) {
+        error = !additiveReplacementGroup;
+      } else if (additiveReplacementGroupLog) {
+        error = true;
+      } else {
+        additiveReplacementGroupLogObj = await this.additiveReplacementGroupLogs
+          .create({
+            additive_id: replacementGroupLogData.additiveId,
+            additive_replacement_group_id:
+              replacementGroupLogData.additiveReplacementGroupId,
+            comment: replacementGroupLogData.comment,
+            status: replacementGroupLogData.status,
+            created_by: userId,
+            updated_by: userId,
+          })
+          .catch((err) => console.log(err));
+      }
+      return callback(
+        error,
+        additiveReplacementGroupLogObj,
+        !additiveReplacementGroup
+          ? "ADTIVE0072"
+          : additiveReplacementGroupLog
+          ? "ADTIVE0073"
+          : "ADTIVE0074"
+      );
+    } catch (error) {
+      createLog(
+        error,
+        "AddAdditiveReplacementGroupLog",
+        {
+          replacementGroupLogData: replacementGroupLogData,
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async saveDataForReplacementGroupFilesAndTags(
+    replacementGroupLogId: number,
+    files: Array<any>,
+    tags: string[],
+    callback: Function
+  ): Promise<any> {
+    try {
+      if (files.length > 0 && tags.length > 0) {
+        await this.saveFilesDataForAdditiveReplacementGroup(files);
+        await this.saveTagsForAdditiveReplacementGroup(
+          replacementGroupLogId,
+          tags,
+          function (error: boolean, data: any, code: string) {
+            if (error) {
+              return callback(true, null, "GEN0004");
+            } else {
+              return callback(false, data, code);
+            }
+          }
+        );
+      } else {
+        if (files.length > 0) {
+          await this.saveFilesDataForAdditiveReplacementGroup(
+            files,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (replacementGroupLogId && tags.length > 0) {
+          await this.saveTagsForAdditiveReplacementGroup(
+            replacementGroupLogId,
+            tags,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else {
+          return callback(false, null, "ADTIVE0074");
+        }
+      }
+    } catch (error) {
+      createLog(
+        error,
+        "saveDataForReplacementGroupFilesAndTags",
+        {
+          replacementGroupLogId: replacementGroupLogId,
+          tags: tags,
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async saveFilesDataForAdditiveReplacementGroup(
+    files: Array<any>,
+    callback?: Function
+  ): Promise<any> {
+    try {
+      await this.additiveReplacementGroupLogsFiles.bulkCreate(files);
+      return callback && callback(false, null, "ADTIVE0074");
+    } catch (error) {
+      createLog(
+        error,
+        "saveFilesDataForAdditiveReplacementGroup",
+        {
+          files: files,
+        },
+        "additivesModel"
+      );
+      return callback && callback(true, null, "GEN0004");
+    }
+  }
+
+  public async saveTagsForAdditiveReplacementGroup(
+    replacementGroupLogId: number,
+    tags: string[],
+    callback: Function
+  ): Promise<any> {
+    try {
+      const findLogTag = await this.additiveReplacementLogTags.findAll({
+        where: {
+          [Op.and]: [
+            {
+              additives_group_replacement_id: replacementGroupLogId,
+              tag: {
+                [Op.in]: tags,
+              },
+              status: 1,
+            },
+          ],
+        },
+      });
+      const filterNewTags: string[] = tags.filter(
+        (req: string) =>
+          !findLogTag.some(
+            (res: any) => req.toLowerCase() === res.tag.toLowerCase()
+          )
+      );
+      const TagsDataObj = filterNewTags.map((tagName: string) => ({
+        additives_group_replacement_id: replacementGroupLogId,
+        tag: tagName,
+        status: 1,
+      }));
+      await this.additiveReplacementLogTags.bulkCreate(TagsDataObj);
+      return callback(false, null, "ADTIVE0074");
+    } catch (error) {
+      createLog(
+        error,
+        "saveTagsForAdditiveReplacementGroup",
+        {
+          replacementGroupLogId: replacementGroupLogId,
+          tags: tags,
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getAdditiveReplacementGroupLogDetail(
+    additiveId: number,
+    additiveReplacementGroupId: number,
+    callback: Function
+  ): Promise<any> {
+    try {
+      let error = false;
+      let getAdditiveReplacementGroupData: { [k: string]: any } = {};
+
+      let additiveReplacementGroup = await this.additiveReplacementGroup
+        .findOne({
+          attributes: ["id", "is_approved"],
+          where: {
+            [Op.and]: [
+              {
+                id: additiveReplacementGroupId,
+                additive_id: additiveId,
+              },
+            ],
+          },
+          raw: true,
+        })
+        .catch((err) => console.log(err));
+
+      if (!additiveReplacementGroup) {
+        error = !additiveReplacementGroup;
+      } else {
+        getAdditiveReplacementGroupData =
+          await this.additiveReplacementGroupLogs
+            .findOne({
+              attributes: [
+                "id",
+                ["additive_id", "additiveId"],
+                ["additive_replacement_group_id", "additiveReplacementGroupId"],
+                "comment",
+                "status",
+                ["created_at", "createdAt"],
+                ["updated_at", "updatedAt"],
+              ],
+              where: {
+                [Op.and]: [
+                  {
+                    additive_id: additiveId,
+                    additive_replacement_group_id: additiveReplacementGroupId,
+                    status: 1,
+                  },
+                ],
+              },
+              include: [
+                {
+                  model: this.additiveReplacementGroupLogsFiles,
+                  as: "additiveReplacementGroupLogsFiles",
+                  where: { status: 1 },
+                  required: false,
+                },
+                {
+                  model: this.additiveReplacementLogTags,
+                  as: "additiveReplacementGroupLogsTags",
+                  where: { status: 1 },
+                  required: false,
+                },
+              ],
+            })
+            .catch((err) => console.log(err));
+
+        getAdditiveReplacementGroupData = JSON.parse(
+          JSON.stringify(getAdditiveReplacementGroupData)
+        );
+        getAdditiveReplacementGroupData.isApproved =
+          additiveReplacementGroup.is_approved;
+      }
+      return callback(
+        error,
+        getAdditiveReplacementGroupData,
+        !additiveReplacementGroup ? "PRODUCT0053" : "PRODUCT0057"
+      );
+    } catch (error) {
+      createLog(
+        error,
+        "getAdditiveReplacementGroupLogDetail",
+        {
+          additiveId: additiveId,
+          additiveReplacementGroupId: additiveReplacementGroupId,
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async updateAdditiveReplacementGroupLog(
+    replacementGroupLogData: any,
+    userId: number,
+    callback: Function
+  ): Promise<any> {
+    try {
+      let error = false;
+      let updateAdditiveReplacementGroupLogObj: any = {};
+
+      const findAdditiveReplacementGroupLog =
+        await this.additiveReplacementGroupLogs.findOne({
+          where: {
+            [Op.and]: [
+              {
+                id: replacementGroupLogData.id,
+                additive_id: replacementGroupLogData.additiveId,
+                additive_replacement_group_id:
+                  replacementGroupLogData.additiveReplacementGroupId,
+                status: 1,
+              },
+            ],
+          },
+        });
+
+      const findAdditivesReplacementGroup = await this.additiveReplacementGroup
+        .findOne({
+          attributes: ["id"],
+          where: {
+            [Op.and]: [
+              {
+                id: replacementGroupLogData.additiveReplacementGroupId,
+                additive_id: replacementGroupLogData.additiveId,
+              },
+            ],
+          },
+        })
+        .catch((err) => console.log(err));
+      if (!findAdditiveReplacementGroupLog) {
+        error = !findAdditiveReplacementGroupLog;
+      } else if (!findAdditivesReplacementGroup) {
+        error = !findAdditivesReplacementGroup;
+      } else {
+        let productreplacementGroupLogDataObj: { [k: string]: any } = {};
+
+        if (replacementGroupLogData.comment) {
+          productreplacementGroupLogDataObj.comment =
+            replacementGroupLogData.comment;
+        }
+        updateAdditiveReplacementGroupLogObj =
+          await this.additiveReplacementGroupLogs
+            .update(
+              {
+                comment: productreplacementGroupLogDataObj.comment,
+                updated_by: userId,
+                updated_at: new Date()
+                  .toISOString()
+                  .replace("T", " ")
+                  .substring(0, 19),
+              },
+
+              {
+                where: {
+                  [Op.and]: [
+                    {
+                      id: replacementGroupLogData.id,
+                      additive_id: replacementGroupLogData.additiveId,
+                      additive_replacement_group_id:
+                        replacementGroupLogData.additiveReplacementGroupId,
+                      status: 1,
+                    },
+                  ],
+                },
+              }
+            )
+            .catch((err) => console.log(err));
+      }
+      return callback(
+        error,
+        updateAdditiveReplacementGroupLogObj,
+        !findAdditiveReplacementGroupLog
+          ? "ADTIVE0077"
+          : !findAdditivesReplacementGroup
+          ? "ADTIVE0072"
+          : "ADTIVE0078"
+      );
+    } catch (error) {
+      createLog(
+        error,
+        "updateAdditiveReplacementGroupLog",
+        {
+          replacementGroupLogData: replacementGroupLogData,
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async updateDataForReplacementGroupFilesAndTags(
+    replacementGroupLogId: number,
+    files: Array<any>,
+    tags: string[],
+    fileIds: number[],
+    callback: Function
+  ): Promise<any> {
+    try {
+      if (files.length > 0 && tags.length > 0 && fileIds.length > 0) {
+        await this.updateFilesDataForAdditiveReplacementGroup(files);
+        await this.deleteAdditiveReplacementGroupFilesOnUpdate(
+          replacementGroupLogId,
+          fileIds
+        );
+        await this.updateTagsForAdditiveReplacementGroup(
+          replacementGroupLogId,
+          tags,
+          function (error: boolean, data: any, code: string) {
+            if (error) {
+              return callback(true, null, "GEN0004");
+            } else {
+              return callback(false, data, code);
+            }
+          }
+        );
+      } else {
+        if (files.length > 0 && tags.length === 0 && fileIds.length > 0) {
+          await this.updateFilesDataForAdditiveReplacementGroup(files);
+          await this.deleteAdditiveReplacementGroupFilesOnUpdate(
+            replacementGroupLogId,
+            fileIds
+          );
+          await this.updateTagsForAdditiveReplacementGroup(
+            replacementGroupLogId,
+            tags,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (files.length > 0 && tags.length === 0) {
+          await this.updateFilesDataForAdditiveReplacementGroup(files);
+          await this.updateTagsForAdditiveReplacementGroup(
+            replacementGroupLogId,
+            tags,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (files.length > 0 && fileIds.length > 0) {
+          await this.deleteAdditiveReplacementGroupFilesOnUpdate(
+            replacementGroupLogId,
+            fileIds
+          );
+          await this.updateFilesDataForAdditiveReplacementGroup(
+            files,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (
+          replacementGroupLogId &&
+          tags.length > 0 &&
+          fileIds.length > 0
+        ) {
+          await this.deleteAdditiveReplacementGroupFilesOnUpdate(
+            replacementGroupLogId,
+            fileIds
+          );
+          await this.updateTagsForAdditiveReplacementGroup(
+            replacementGroupLogId,
+            tags,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (files.length > 0 && tags.length > 0) {
+          await this.updateFilesDataForAdditiveReplacementGroup(files);
+          await this.updateTagsForAdditiveReplacementGroup(
+            replacementGroupLogId,
+            tags,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (files.length > 0) {
+          await this.updateFilesDataForAdditiveReplacementGroup(
+            files,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (replacementGroupLogId && tags.length > 0) {
+          await this.updateTagsForAdditiveReplacementGroup(
+            replacementGroupLogId,
+            tags,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (replacementGroupLogId && tags.length === 0) {
+          await this.updateTagsForAdditiveReplacementGroup(
+            replacementGroupLogId,
+            tags,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else if (fileIds.length > 0) {
+          await this.deleteAdditiveReplacementGroupFilesOnUpdate(
+            replacementGroupLogId,
+            fileIds,
+            function (error: boolean, data: any, code: string) {
+              if (error) {
+                return callback(true, null, "GEN0004");
+              } else {
+                return callback(false, data, code);
+              }
+            }
+          );
+        } else {
+          return callback(false, null, "PRODUCT0058");
+        }
+      }
+    } catch (error) {
+      createLog(
+        error,
+        "updateDataForReplacementGroupFilesAndTags",
+        {
+          replacementGroupLogId: replacementGroupLogId,
+          fileIds: fileIds,
+          tags: tags,
+          files: files,
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async updateFilesDataForAdditiveReplacementGroup(
+    files: Array<any>,
+    callback?: Function
+  ): Promise<any> {
+    try {
+      await this.additiveReplacementGroupLogsFiles.bulkCreate(files);
+      return callback && callback(false, null, "PRODUCT0058");
+    } catch (error) {
+      createLog(
+        error,
+        "updateFilesDataForAdditiveReplacementGroup",
+        {
+          files: files,
+        },
+        "additivesModel"
+      );
+      return callback && callback(true, null, "GEN0004");
+    }
+  }
+
+  public async deleteAdditiveReplacementGroupFilesOnUpdate(
+    replacementGroupLogId: number,
+    fileIds: number[],
+    callback?: Function
+  ): Promise<any> {
+    try {
+      await this.additiveReplacementGroupLogsFiles.update(
+        { status: 0 },
+        {
+          where: {
+            [Op.and]: [
+              {
+                id: {
+                  [Op.in]: fileIds,
+                },
+                additive_replacement_group_log_id: replacementGroupLogId,
+                status: 1,
+              },
+            ],
+          },
+        }
+      );
+      return callback && callback(false, null, "PRODUCT0058");
+    } catch (error) {
+      createLog(
+        error,
+        "deleteAdditiveReplacementGroupFilesOnUpdate",
+        {
+          replacementGroupLogId: replacementGroupLogId,
+          fileIds: fileIds,
+        },
+        "additivesModel"
+      );
+      return callback && callback(true, null, "GEN0004");
+    }
+  }
+
+  public async updateTagsForAdditiveReplacementGroup(
+    replacementGroupLogId: number,
+    tags: string[],
+    callback: Function
+  ): Promise<any> {
+    try {
+      await this.additiveReplacementLogTags.update(
+        { status: 0 },
+        {
+          where: {
+            [Op.and]: [
+              {
+                tag: {
+                  [Op.notIn]: tags,
+                },
+                additives_group_replacement_id: replacementGroupLogId,
+                status: 1,
+              },
+            ],
+          },
+        }
+      );
+      await this.additiveReplacementLogTags.update(
+        { status: 1 },
+        {
+          where: {
+            [Op.and]: [
+              {
+                tag: {
+                  [Op.in]: tags,
+                },
+                additives_group_replacement_id: replacementGroupLogId,
+              },
+            ],
+          },
+        }
+      );
+      const findLogTag = await this.additiveReplacementLogTags.findAll({
+        where: {
+          [Op.and]: [
+            {
+              additives_group_replacement_id: replacementGroupLogId,
+              tag: {
+                [Op.in]: tags,
+              },
+              status: 1,
+            },
+          ],
+        },
+      });
+      const filterNewTags: string[] = tags.filter(
+        (req: string) =>
+          !findLogTag.some(
+            (res: any) => req.toLowerCase() === res.tag.toLowerCase()
+          )
+      );
+      const TagsDataObj = filterNewTags.map((tagName: string) => ({
+        additives_group_replacement_id: replacementGroupLogId,
+        tag: tagName,
+        status: 1,
+      }));
+      await this.additiveReplacementLogTags.bulkCreate(TagsDataObj);
+      return callback(false, null, "PRODUCT0058");
+    } catch (error) {
+      createLog(
+        error,
+        "updateTagsForAdditiveReplacementGroup",
+        {
+          replacementGroupLogId: replacementGroupLogId,
+          tags: tags,
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+
+  public async getReplacementGroupLogTags(callback: Function): Promise<any> {
+    try {
+      let check = false;
+
+      let uniqueTags = await this.additiveReplacementLogTags.findAll({
+        attributes: [[Sequelize.fn("DISTINCT", Sequelize.col("tag")), "tag"]],
+
+        where: { status: 1 },
+      });
+      let tags =
+        uniqueTags.length > 0
+          ? uniqueTags.map((data: any) => {
+              return data.tag;
+            })
+          : [];
+
+      return callback(check, "ADTIVE0070", tags);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReplacementGroupLogTags", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  }
+
+  public async approveAdditiveReplacementGroup(
+    additiveId: number,
+    replacementGroupId: number,
+    userId: number,
+    approvedStatus: boolean,
+    callback: Function
+  ): Promise<any> {
+    try {
+      let error = true;
+
+      if (approvedStatus != undefined) {
+        await this.additiveReplacementGroup
+          .findAll({
+            attributes: ["id"],
+            where: {
+              id: replacementGroupId,
+              additive_id: additiveId,
+            },
+          })
+          .then(async (data) => {
+            if (data) {
+              await this.additiveReplacementGroup
+                .update(
+                  {
+                    is_approved: approvedStatus,
+                    updated_by: userId,
+                  },
+                  {
+                    where: {
+                      id: replacementGroupId,
+                      additive_id: additiveId,
+                    },
+                  }
+                )
+                .catch((err) => console.log(err));
+              error = false;
+            }
+          });
+      }
+
+      if (!error && approvedStatus) {
+        return callback(error, "ADTIVE0076", null);
+      } else if (!error && !approvedStatus) {
+        return callback(error, "ADTIVE0078", null);
+      } else {
+        return callback(error, "ADTIVE0079", null);
+      }
+    } catch (error) {
+      console.log(error);
+      createLog(
+        error,
+        "approveAdditiveReplacementGroup",
+        null,
+        "additivesModel"
+      );
+
+      return callback(true, "GEN0007", null);
+    }
+  }
+
+  public async getReplacementGroupProperties(
+    replacementGroupId: number,
+    functionalityId: number,
+    functionalityName: string,
+    callback: Function
+  ): Promise<any> {
+    try {
+      let propertyObj = REPLACEMENT_FUNCTIONALITY_PROPERTIES.find((property) =>
+        property.FunctionalityName.includes(functionalityName.trim().toLowerCase())
+      );
+
+      if (propertyObj) {
+        let additivePropertyData =
+          await this.additiveGroupReplacementProperties.findOne({
+            attributes: [
+              ["melting_freezing_point", "freezingPoint"],
+              ["ph_maximum_concentration", "ph"],
+              ["emulsion_stability", "emulsionStability"],
+              ["emulsion_ability", "emulsionAbility"],
+              ["hlb", "hlb"],
+              ["zeta_potential", "zetaPotential"],
+              ["antioxidant_acitivity", "antioxidantActivity"],
+              ["viscosity", "viscosity"],
+              ["water_holding_capacity", "waterHoldingCapacity"],
+              ["oil_holding_capacity", "oilHoldingCapacity"],
+              ["relative_sweetness", "relativeSweetness"],
+              ["glycemic_index", "glycemicIndex"],
+              "moisture",
+              ["titrable_acidity", "titrableAcidity"],
+            ],
+            raw: true,
+            where: {
+              additives_group_replacement_id: replacementGroupId,
+            },
+          });
+        return callback(false, additivePropertyData, "ADTIVE0086");
+      } else {
+        return callback(true, null, "GEN0009");
+      }
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReplacementGroupProperties", null, "additivesModel");
+
+      return callback(true, "GEN0007", null);
+    }
+  }
+
+  public async updateReplacementGroupProperties(
+    request: Request,
+    replacementGroupId: Number,
+    userId: Number,
+    functionalityId,
+    callback: Function
+  ): Promise<any> {
+    try {
+      if (!request.body && !request.body.propertyName)
+        return callback(true, "GEN0007");
+
+      let propertyObj = REPLACEMENT_FUNCTIONALITY_PROPERTIES.find(
+        (property) => property.DbName == request.body.propertyName
+      );
+
+      if (propertyObj && propertyObj.Functionality.includes(functionalityId)) {
+        let additiveReplacementGroup = await this.additiveReplacementGroup
+          .findOne({
+            attributes: ["id"],
+            where: {
+              id: replacementGroupId,
+            },
+            raw: true,
+          })
+          .catch((err) => console.log(err));
+
+        if (!additiveReplacementGroup) return callback(true, "ADTIVE0072");
+
+        let propertyDetails = await this.additiveGroupReplacementProperties
+          .findOne({
+            where: {
+              additives_group_replacement_id: replacementGroupId,
+            },
+            raw: true,
+          })
+          .catch((err) => console.log(err));
+
+        if (!propertyDetails) {
+          let createAdditiveProperty =
+            await this.additiveGroupReplacementProperties
+              .create({
+                additives_group_replacement_id: replacementGroupId,
+                [request.body.propertyName]: request.body.propertyValue,
+                created_by: userId,
+                updated_by: userId,
+              })
+              .catch((err) => console.log(err));
+
+          if (!createAdditiveProperty) return callback(true, "ADTIVE0084");
+        } else {
+          let updateProperty = await this.additiveGroupReplacementProperties
+            .update(
+              {
+                [request.body.propertyName]: request.body.propertyValue,
+                updated_by: userId,
+              },
+              {
+                where: {
+                  additives_group_replacement_id: replacementGroupId,
+                },
+              }
+            )
+            .catch((err) => console.log(err));
+
+          if (!updateProperty.length) return callback(false, "ADTIVE0084");
+        }
+
+        return callback(false, "ADTIVE0083");
+      } else {
+        return callback(false, "ADTIVE0087");
+      }
+    } catch (error) {
+      console.log(error);
+      createLog(
+        error,
+        "updateReplacementGroupProperties",
+        null,
+        "additivesModel"
+      );
+
+      return callback(true, "GEN0007", null);
+    }
+  }
+
+  
+    
 
 }
 

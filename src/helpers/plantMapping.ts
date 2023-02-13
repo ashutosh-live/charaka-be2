@@ -156,6 +156,12 @@ export const PLANT_PROPERTY = [
         Label: 'Others',
     },
     {
+        ID: 'zetaPotential',
+        DbName: 'zeta_potential',
+        Label: 'Zeta Potential',
+        Type: 'decimalNegativePositive',
+    },
+    {
         ID: 'formShapeSize',
         DbName: 'form_shape_size',
         DbTable: "plants_organoleptic_sensory_properties",
