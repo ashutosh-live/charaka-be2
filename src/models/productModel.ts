@@ -5291,16 +5291,13 @@ class productModel {
       } else {
         let productreplacementGroupLogDataObj: { [k: string]: any } = {};
 
-        if (replacementGroupLogData.comment) {
-          productreplacementGroupLogDataObj.comment = replacementGroupLogData.comment;
-        }
+        if (replacementGroupLogData.comment) productreplacementGroupLogDataObj.comment = replacementGroupLogData.comment;
+        productreplacementGroupLogDataObj.updated_by = userId;
+        productreplacementGroupLogDataObj.updated_at = new Date().toISOString().replace('T', ' ').substring(0, 19);
+    
         updateProductReplacementGroupLogObj =
-          await this.productReplacementGroupLogs.update({
+          await this.productReplacementGroupLogs.update(
             productreplacementGroupLogDataObj,
-            updated_by: userId,
-            updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
-          },
-            
             {
               where: {
                 [Op.and]: [
