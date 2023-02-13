@@ -814,7 +814,7 @@ const responseCode = {
     },
     'ADTIVE0076': {
         code: 'ADTIVE0076',
-        msg: 'Additive replacement group aprpove successfully.'
+        msg: 'Additive replacement group approved successfully.'
     },
     'ADTIVE0077': {
         code: 'ADTIVE0077',
