@@ -1227,6 +1227,14 @@ const responseCode = {
         code: 'PRODUCT0090',
         msg: 'Product replacement formulation duplicate created successfully.'
     },
+    'PRODUCT0091': {
+        code: 'PRODUCT0091',
+        msg: 'Could not create Product replacement group duplicate'
+    },
+    'PRODUCT0092': {
+        code: 'PRODUCT0092',
+        msg: 'Could not create Product replacement formulation duplicate'
+    },
 
 
 

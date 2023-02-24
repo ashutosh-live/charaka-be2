@@ -1389,6 +1389,15 @@ class productModel {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
         },
+        is_from_FA:{
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: 0,
+        },
+        orig_group_id:{
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        }
       },
       {
         timestamps: false,
@@ -7130,15 +7139,18 @@ class productModel {
       const duplicateReplacementGroupArray = [];
       for (let i = 0; i < additiveReplacementGroups.length; i++) {
         const additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroups[i]));
-        delete additiveReplacementGroup.group_id;
         additiveReplacementGroup.created_by = userId;
         additiveReplacementGroup.updated_by = userId;
         additiveReplacementGroup.group_name = `duplicateOf${additiveReplacementGroup.group_name}`;
+        additiveReplacementGroup.is_from_FA = 0;
+        additiveReplacementGroup.orig_group_id = additiveReplacementGroup.group_id;
+        delete additiveReplacementGroup.group_id;
         let newAdditiveReplacementGroup = await this.additiveReplacementGroup.create(additiveReplacementGroup);
         const replacementGroupDetails = additiveReplacementGroup.replacementGroupDetails.map((replacementGroupDetail)=> {
           delete replacementGroupDetail.id;
           replacementGroupDetail.group_id = newAdditiveReplacementGroup.group_id;
           return replacementGroupDetail;
+          
         });
         const newReplacementGroupDetails = await this.replacementGroupDetails.bulkCreate(replacementGroupDetails);
         duplicateReplacementGroupArray.push({
@@ -7146,7 +7158,7 @@ class productModel {
           replacementGroupDetails: newReplacementGroupDetails
         })
       }
-      if (!duplicateReplacementGroupArray.length) return callback(true, 'PRODUCT0005', null);
+      if (!duplicateReplacementGroupArray.length) return callback(true, 'PRODUCT0091', null);
       if (duplicateReplacementGroupArray.length > 0){
         return callback(false, "PRODUCT0089", {
           groupData: duplicateReplacementGroupArray,
@@ -7198,14 +7210,13 @@ class productModel {
           productFormulationDetails: newProductFormulationDetails
         })
       }
-      if (!duplicateFormulationArray.length) return callback(true, 'PRODUCT0005', null);
+      if (!duplicateFormulationArray.length) return callback(true, 'PRODUCT0092', null);
       if (duplicateFormulationArray.length > 0){
         return callback(false, "PRODUCT0090", {
           formulationData: duplicateFormulationArray,
         });
       }
     } catch (error) {
-      console.log("error is :", error);
       return callback(true, "GEN0004", "null");
     }
   }
