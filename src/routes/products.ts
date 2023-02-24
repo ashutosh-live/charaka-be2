@@ -59,6 +59,8 @@ class Products {
         this.router.get('/:productId/product-formulation-log-tags', this.productsController.getUniqueFormulationLogTags());
         this.router.post('/add-feedback', this.productsController.AddFeedbackForProductIngredient());
         this.router.post('/:productId/search-replacements-with-tags', this.productsController.productSearchReplacementsWithTags());
+        this.router.post("/:productId/create-duplicate-replacement-groups", this.productsController.createDuplicateReplacementGroup());
+        this.router.post("/:productId/create-duplicate-product-formulation", this.productsController.createDuplicateFormulation());
 
         return this.router;
     }
