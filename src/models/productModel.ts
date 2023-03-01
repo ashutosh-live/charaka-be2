@@ -4729,7 +4729,8 @@ class productModel {
             product_id: productId,
             group_name: data.groupName,
             created_by: userId,
-            updated_by: userId
+            updated_by: userId,
+            is_from_FA : 0
           }
         ).catch(err => console.log(err))
 
@@ -4964,7 +4965,7 @@ class productModel {
     try {
 
       let [replacementGroupList, metaData] = await db.query(
-        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage, rgl.comment from user_product_replacements_groups as rg join user_product_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  left join user_product_replacement_group_logs as rgl on rgl.user_product_additive_replacement_group_id = rg.group_id  where product_id = " +
+        "Select rg.group_id as groupId, rg.group_name as groupName, rg.is_from_FA as is_from_FA, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage, rgl.comment from user_product_replacements_groups as rg join user_product_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  left join user_product_replacement_group_logs as rgl on rgl.user_product_additive_replacement_group_id = rg.group_id  where product_id = " +
         productId + " order by rg.group_id ASC "
       );
 
@@ -5016,6 +5017,7 @@ class productModel {
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
               groupData: groupData,
               comment: data.comment,
+              is_from_FA : data.is_from_FA,
               additives: replacementGroupAdditive.map(obj => {
                 if (obj.groupId == data.groupId) {
                   return obj.additiveId
