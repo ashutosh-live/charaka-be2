@@ -2725,7 +2725,7 @@ class productModel {
         let whereCondition;
         let whereSynonymsCondition;
         projectModel.getProjectSetting (appName, flagName, async (error: boolean, projectSetting: any, code: string) => {
-          if (projectSetting[0].flag_value === 1) {
+          if (projectSetting &&  projectSetting[0] && projectSetting[0].flag_value === 1) {
 
               whereCondition = {
                 [Op.or]: [
