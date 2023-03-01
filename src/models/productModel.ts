@@ -8,6 +8,7 @@ import responseCode from "../helpers/response";
 import {createLog} from "./loggerModel"
 import projectModel from "./projectModel";
 import additivesModel from "./additivesModel";
+import * as moment from 'moment';
 
 class productModel {
   private product;
@@ -7134,7 +7135,7 @@ class productModel {
           {
             model: this.replacementGroupDetails,
             as: "replacementGroupDetails",
-            required: true,
+            required: false,
           },
         ],
       });
@@ -7143,6 +7144,8 @@ class productModel {
         const additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroups[i]));
         additiveReplacementGroup.created_by = userId;
         additiveReplacementGroup.updated_by = userId;
+        additiveReplacementGroup.created_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
+        additiveReplacementGroup.updated_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
         additiveReplacementGroup.group_name = `duplicateOf${additiveReplacementGroup.group_name}`;
         additiveReplacementGroup.is_from_FA = 0;
         additiveReplacementGroup.orig_group_id = additiveReplacementGroup.group_id;
@@ -7189,7 +7192,7 @@ class productModel {
           {
             model: this.productFormulationDetails,
             as: "productFormulationDetails",
-            required: true,
+            required: false,
           },
         ],
       });
@@ -7199,6 +7202,8 @@ class productModel {
         delete productFormulation.formulation_id;
         productFormulation.created_by = userId;
         productFormulation.updated_by = userId;
+        productFormulation.created_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
+        productFormulation.updated_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
         productFormulation.formulation_name = `duplicateOf${productFormulation.formulation_name}`;
         let newProductFormulation = await this.productFormulation.create(productFormulation);
         const productFormulationDetails = productFormulation.productFormulationDetails.map((productFormulationDetail)=> {
