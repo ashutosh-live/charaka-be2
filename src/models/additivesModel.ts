@@ -1785,10 +1785,7 @@ class Additives {
     });
   }
 
-  public async updateAdditiveProperties(
-    request: Request,
-    callback: Function
-  ): Promise<any> {
+  public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
     try {
       let check = true;
 
@@ -3358,13 +3355,11 @@ class Additives {
             ["shear_resistance", "shearResistance"],
             "emulsion_ability",
             "emulsion_stability",
-            "titrable_acidity",
             "water_holding_capacity",
             "oil_holding_capacity",
             "relative_sweetness",
             ["hlb", "hlb"],
             "glycemic_index",
-            "zeta_potential",
             ["others", "others"],
           ],
           where: { additive_id: additiveId },
@@ -5327,10 +5322,7 @@ class Additives {
     }
   }
 
-  public async deleteAdditiveReplacement(
-    additiveReplacementId,
-    callback: Function
-  ): Promise<any> {
+  public async deleteAdditiveReplacement(additiveReplacementId, callback: Function): Promise<any> {
     try {
       if (additiveReplacementId) {
         let replacementGroupCheck =
@@ -5380,320 +5372,197 @@ class Additives {
     }
   }
 
-  public async createAdditiveReplacementGroup(
-    additiveId,
-    userId,
-    data,
+
+  public async getFoodCategories(callback: Function): Promise<any> {
+    try {
+      let check = false;
+
+      let foodData = await this.foodCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      foodData = JSON.parse(JSON.stringify(foodData));
+
+      if (foodData === null) {
+        check = true;
+      }
+      return callback(check, "ADTIVE0069", foodData);
+    } catch (error) {
+      createLog(error, "getFoodCategories", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  }
+
+  public async getProductCategories(callback: Function): Promise<any> {
+    try {
+      let check = false;
+
+      let productData = await this.productCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      productData = JSON.parse(JSON.stringify(productData));
+
+      if (productData === null) {
+        check = true;
+      }
+      return callback(check, "ADTIVE0068", productData);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getProductCategories", null, "additivesModel");
+      return callback(true, null, "GEN0007");
+    }
+  }
+
+  public async updateAdditiveReplacementTags(
+    additiveId: number,
+    replacementId: number,
+    userId: number,
+    dataSet,
     callback: Function
   ): Promise<any> {
     try {
       let error = true;
 
-      if (!data.groupName) return callback(true, "ADTIVE0053", null);
-
-      if (!additiveId) return callback(true, "ADTIVE0054", null);
-
-      let groupNameValidate = await this.additiveReplacementGroup
-        .findAll({
-          attributes: ["id"],
+      await this.additivesReplacements
+        .findOne({
           where: {
-            group_name: data.groupName,
+            id: replacementId,
             additive_id: additiveId,
-          },
-        })
-        .catch((err) => console.log(err));
-
-      groupNameValidate = JSON.parse(JSON.stringify(groupNameValidate));
-
-      if (groupNameValidate.length > 0)
-        return callback(true, "ADTIVE0055", null);
-
-      let replacementGroupArray = [];
-      let replacementGroupDetailsData;
-
-      if (data.groupData && typeof data.groupData === "object") {
-        let additiveReplacementGroup = await this.additiveReplacementGroup
-          .create({
-            additive_id: additiveId,
-            group_name: data.groupName,
-            created_by: userId,
-            updated_by: userId,
-          })
-          .catch((err) => console.log(err));
-
-        if (!additiveReplacementGroup)
-          return callback(true, "ADTIVE0056", null);
-
-        if (data.groupData && typeof data.groupData === "object") {
-          Object.entries(data.groupData).length &&
-            Object.entries(data.groupData).forEach(([key, value]: any) => {
-              let obj: { [k: string]: any } = {};
-              obj = {
-                additives_group_replacement_id: additiveReplacementGroup.id,
-                additives_plant_replacement_id: key,
-                plant_extraction_id: value.extractionId,
-                plant_functionality_id: data.functionalityId,
-                percentage: parseInt(value.percent),
-                created_by: userId,
-                updated_by: userId,
-              };
-
-              replacementGroupArray.push(obj);
-            });
-        } else {
-          return callback(true, "PRODUCT0050", null);
-        }
-
-        replacementGroupDetailsData = await this.additiveReplacementGroupDetails
-          .bulkCreate(replacementGroupArray)
-          .catch((err) => console.log(err));
-      } else {
-        return callback(true, "ADTIVE0057", null);
-      }
-
-      if (replacementGroupDetailsData.length > 0)
-        return callback(false, "ADTIVE0058", replacementGroupDetailsData);
-
-      return callback(error, "GEN0004", null);
-    } catch (error) {
-      createLog(
-        error,
-        "createAdditiveReplacementGroup",
-        { additiveId: additiveId, data: data },
-        "additivesModel"
-      );
-      return callback(true, "GEN0004", "null");
-    }
-  }
-
-  public async updateAdditiveReplacementGroup(
-    groupId: number,
-    userId: number,
-    additiveId: number,
-    data,
-    callback: Function
-  ): Promise<any> {
-    try {
-      if (!additiveId) return callback(true, "ADTIVE0059", null);
-
-      if (!groupId) return callback(true, "ADTIVE0061", null);
-
-      let additiveReplacementGroup = await this.additiveReplacementGroup
-        .findAll({
-          attributes: ["group_name"],
-          where: {
-            additive_id: additiveId,
-            id: groupId,
-          },
-        })
-        .catch((err) => console.log(err));
-
-      additiveReplacementGroup = JSON.parse(
-        JSON.stringify(additiveReplacementGroup)
-      );
-
-      if (additiveReplacementGroup.length == 0)
-        return callback(true, "ADTIVE0062", null);
-
-      let replacementGroupDetails = await this.additiveReplacementGroupDetails
-        .findAll({
-          where: {
-            additives_group_replacement_id: groupId,
-          },
-        })
-        .catch((err) => console.log(err));
-
-      if (!replacementGroupDetails) return callback(true, "ADTIVE0063", null);
-      let checkIfGroupNameExists = await this.additiveReplacementGroup
-        .findAll({
-          attributes: ["group_name"],
-          where: {
-            group_name: data.groupName,
-            additive_id: additiveId,
-            id: {
-              [Op.ne]: groupId,
-            },
           },
           raw: true,
         })
-        .catch((err) => console.log(err));
+        .then(async (data) => {
+          if (data && data.id) {
+            await this.additiveReplacementTags.destroy({
+              where: {
+                additive_id: additiveId,
+                additives_plant_replacement_id: replacementId,
+              },
+            });
+            if (dataSet.productCategory.length || dataSet.foodCategory.length) {
+              let output = [];
+              dataSet.productCategory.length > 0 &&
+                dataSet.productCategory.forEach((key) => {
+                  let obj: { [key: string]: any } = {};
+                  obj = {
+                    additive_id: additiveId,
+                    additives_plant_replacement_id: data.id,
+                    product_category:
+                      key.value !== undefined ? key.value : null,
+                    created_by: userId,
+                    updated_by: userId,
+                  };
+                  output.push(obj);
+                });
+              dataSet.foodCategory.length > 0 &&
+                dataSet.foodCategory.forEach((key) => {
+                  let obj: { [key: string]: any } = {};
+                  obj = {
+                    additive_id: additiveId,
+                    additives_plant_replacement_id: data.id,
+                    food_category: key.value !== undefined ? key.value : null,
+                    created_by: userId,
+                    updated_by: userId,
+                  };
+                  output.push(obj);
+                });
 
-      if (checkIfGroupNameExists.length > 0)
-        return callback(true, "ADTIVE0064", null);
+              console.log(output);
+              await this.additiveReplacementTags
+                .bulkCreate(output)
+                .then((data) => {
+                  if (!data) return callback(true, null);
+                })
+                .catch((err) => console.log(err));
+            }
 
-      let updateGroupName = await this.additiveReplacementGroup
-        .update(
-          {
-            group_name: data.groupName,
-            updated_by: userId,
-            updated_at: new Date()
-              .toISOString()
-              .replace("T", " ")
-              .substring(0, 19),
-          },
-          {
-            where: {
-              additive_id: additiveId,
-              id: groupId,
-            },
+            error = false;
           }
-        )
+        })
         .catch((err) => console.log(err));
 
-      if (!updateGroupName) return callback(true, "ADTIVE0065", null);
-
-      let deleteExistingGroupDetails =
-        await this.additiveReplacementGroupDetails.destroy({
-          where: {
-            additives_group_replacement_id: groupId,
-          },
-        });
-
-      if (!deleteExistingGroupDetails)
-        return callback(true, "ADTIVE0065", null);
-
-      let replacementGroupArray = [];
-
-      if (data.groupData && typeof data.groupData === "object") {
-        Object.entries(data.groupData).forEach(([key, value]: any) => {
-          console.log("------->", parseInt(value.percent));
-          let obj: { [k: string]: any } = {};
-          obj = {
-            additives_group_replacement_id: groupId,
-            additives_plant_replacement_id: key,
-            plant_extraction_id: value.extractionId,
-            plant_functionality_id: data.functionalityId,
-            percentage: parseInt(value.percent),
-            updated_by: userId,
-          };
-
-          replacementGroupArray.push(obj);
-        });
-
-        let updatingGroupDetails =
-          await this.additiveReplacementGroupDetails.bulkCreate(
-            replacementGroupArray
-          );
-
-        if (!updatingGroupDetails) return callback(true, "ADTIVE0066", null);
-        return callback(false, "ADTIVE0066", updatingGroupDetails);
+      if (!error) {
+        return callback(error, "ADTIVE0081", "successfull");
       } else {
-        return callback(true, "ADTIVE0067", null);
+        return callback(error, "ADTIVE0082", "successfull");
       }
     } catch (error) {
-      createLog(
-        error,
-        "updateAdditiveReplacementGroup",
-        { additiveId: additiveId, data: data, groupId: groupId },
-        "additivesModel"
-      );
+      console.log(error);
+      createLog(error, "updateAdditiveReplacementTags", null, "additivesModel");
 
-      return callback(true, "GEN0004", null);
+      return callback(true, "GEN0007", null);
     }
   }
 
-  public async deleteAdditiveReplacementGroup(
-    groupId,
-    additiveId,
+  public async getAdditivePlantReplacementTags(
+    additiveId: number,
+    replacementId: number,
     callback: Function
   ): Promise<any> {
     try {
       let error = true;
-      if (!additiveId) return callback(true, "ADTIVE0059", null);
+      console.log(additiveId, replacementId, "---");
 
-      if (!groupId) return callback(true, "ADTIVE0060", null);
-
-      let additiveReplacementGroup =
-        await this.additiveReplacementGroup.findAll({
-          attributes: ["id"],
-          where: {
-            [Op.and]: {
-              id: groupId,
-              additive_id: additiveId,
-            },
-          },
-        });
-
-      if (!additiveReplacementGroup) return callback(true, "ADTIVE0062", null);
-
-      await this.additiveReplacementGroupLogs
-        .findAll({
-          attributes: ["id"],
-          where: {
-            additive_id: additiveId,
-            additive_replacement_group_id: groupId,
-          },
-        })
-        .then(async (data) => {
-          let logIds =
-            data.length &&
-            data.map((logs) => {
-              return logs.id;
-            });
-          await this.additiveReplacementLogTags.update(
-            { status: 0 },
-            {
-              where: {
-                additives_group_replacement_id: { [Op.in]: _.uniq(logIds) },
-              },
-            }
-          );
-
-          await this.additiveReplacementGroupLogsFiles.destroy({
-            where: {
-              additive_replacement_group_log_id: { [Op.in]: _.uniq(logIds) },
-            },
-          });
-        })
-        .then(async () => {
-          await this.additiveReplacementGroupLogs.destroy({
+      let additiveReplacementTags: { [k: string]: any } =
+        await this.additiveReplacementTags
+          .findAll({
+            attributes: [
+              "id",
+              ["additive_id", "additiveId"],
+              ["additives_plant_replacement_id", "additivesPlantReplacementId"],
+              ["product_category", "productCategory"],
+              ["food_category", "foodCategory"],
+            ],
             where: {
               additive_id: additiveId,
-              additive_replacement_group_id: groupId,
+              additives_plant_replacement_id: replacementId,
             },
-          });
-        })
-        .then(async () => {
-          await this.additiveGroupReplacementProperties.destroy({
-            where: {
-              additives_group_replacement_id: groupId,
-            },
-          });
-        })
-        .then(async () => {
-          await this.additiveReplacementGroupDetails.destroy({
-            where: {
-              additives_group_replacement_id: groupId,
-            },
-          });
-        })
-        .then(async () => {
-          await this.additiveReplacementGroup.destroy({
-            where: {
-              [Op.and]: {
-                id: groupId,
-                additive_id: additiveId,
-              },
-            },
-          });
+          })
+          .catch((err) => console.log(err));
 
-          error = false;
+      let productCategory = [];
+      let foodCategory = [];
+      let responseSet: { [k: string]: any } = {};
+      additiveReplacementTags = JSON.parse(
+        JSON.stringify(additiveReplacementTags)
+      );
+
+      additiveReplacementTags.length &&
+        additiveReplacementTags.forEach((data) => {
+          responseSet.id = data.id;
+          responseSet.additiveId = data.additiveId;
+          responseSet.additivesPlantReplacementId =
+            data.additivesPlantReplacementId;
+          data.productCategory
+            ? productCategory.push(data.productCategory)
+            : null;
+          data.foodCategory ? foodCategory.push(data.foodCategory) : null;
         });
 
-      if (error != true) {
-        return callback(error, "ADTIVE0063", "Successfull");
-      } else {
-        return callback(error, "ADTIVE0075", "Failed");
-      }
+      responseSet.productCategory = productCategory;
+      responseSet.foodCategory = foodCategory;
+
+      return callback(false, "ADTIVE0080", responseSet);
     } catch (error) {
+      console.log(error);
       createLog(
         error,
-        "deleteAdditiveReplacementGroup",
-        { additiveId: additiveId, groupId: groupId },
+        "getAdditivePlantReplacementTags",
+        null,
         "additivesModel"
       );
 
-      return callback(true, "GEN0004", "null");
+      return callback(true, "GEN0007", null);
     }
   }
 
@@ -6517,55 +6386,6 @@ class Additives {
     }
   }
 
-  public async getFoodCategories(callback: Function): Promise<any> {
-    try {
-      let check = false;
-
-      let foodData = await this.foodCategory.findAll({
-        attributes: [
-          ["id", "value"],
-          ["name", "label"],
-        ],
-        where: { status: 1 },
-      });
-
-      foodData = JSON.parse(JSON.stringify(foodData));
-
-      if (foodData === null) {
-        check = true;
-      }
-      return callback(check, "ADTIVE0069", foodData);
-    } catch (error) {
-      createLog(error, "getFoodCategories", null, "additivesModel");
-
-      return callback(true, null, "GEN0007");
-    }
-  }
-
-  public async getProductCategories(callback: Function): Promise<any> {
-    try {
-      let check = false;
-
-      let productData = await this.productCategory.findAll({
-        attributes: [
-          ["id", "value"],
-          ["name", "label"],
-        ],
-        where: { status: 1 },
-      });
-
-      productData = JSON.parse(JSON.stringify(productData));
-
-      if (productData === null) {
-        check = true;
-      }
-      return callback(check, "ADTIVE0068", productData);
-    } catch (error) {
-      console.log(error);
-      createLog(error, "getProductCategories", null, "additivesModel");
-      return callback(true, null, "GEN0007");
-    }
-  }
 
   public async getReplacementGroupLogTags(callback: Function): Promise<any> {
     try {
@@ -6644,149 +6464,6 @@ class Additives {
       createLog(
         error,
         "approveAdditiveReplacementGroup",
-        null,
-        "additivesModel"
-      );
-
-      return callback(true, "GEN0007", null);
-    }
-  }
-
-  public async updateAdditiveReplacementTags(
-    additiveId: number,
-    replacementId: number,
-    userId: number,
-    dataSet,
-    callback: Function
-  ): Promise<any> {
-    try {
-      let error = true;
-
-      await this.additivesReplacements
-        .findOne({
-          where: {
-            id: replacementId,
-            additive_id: additiveId,
-          },
-          raw: true,
-        })
-        .then(async (data) => {
-          if (data && data.id) {
-            await this.additiveReplacementTags.destroy({
-              where: {
-                additive_id: additiveId,
-                additives_plant_replacement_id: replacementId,
-              },
-            });
-            if (dataSet.productCategory.length || dataSet.foodCategory.length) {
-              let output = [];
-              dataSet.productCategory.length > 0 &&
-                dataSet.productCategory.forEach((key) => {
-                  let obj: { [key: string]: any } = {};
-                  obj = {
-                    additive_id: additiveId,
-                    additives_plant_replacement_id: data.id,
-                    product_category:
-                      key.value !== undefined ? key.value : null,
-                    created_by: userId,
-                    updated_by: userId,
-                  };
-                  output.push(obj);
-                });
-              dataSet.foodCategory.length > 0 &&
-                dataSet.foodCategory.forEach((key) => {
-                  let obj: { [key: string]: any } = {};
-                  obj = {
-                    additive_id: additiveId,
-                    additives_plant_replacement_id: data.id,
-                    food_category: key.value !== undefined ? key.value : null,
-                    created_by: userId,
-                    updated_by: userId,
-                  };
-                  output.push(obj);
-                });
-
-              console.log(output);
-              await this.additiveReplacementTags
-                .bulkCreate(output)
-                .then((data) => {
-                  if (!data) return callback(true, null);
-                })
-                .catch((err) => console.log(err));
-            }
-
-            error = false;
-          }
-        })
-        .catch((err) => console.log(err));
-
-      if (!error) {
-        return callback(error, "ADTIVE0081", "successfull");
-      } else {
-        return callback(error, "ADTIVE0082", "successfull");
-      }
-    } catch (error) {
-      console.log(error);
-      createLog(error, "updateAdditiveReplacementTags", null, "additivesModel");
-
-      return callback(true, "GEN0007", null);
-    }
-  }
-
-  public async getAdditivePlantReplacementTags(
-    additiveId: number,
-    replacementGroupId: number,
-    callback: Function
-  ): Promise<any> {
-    try {
-      let error = true;
-      console.log(additiveId, replacementGroupId, "---");
-
-      let additiveReplacementTags: { [k: string]: any } =
-        await this.additiveReplacementTags
-          .findAll({
-            attributes: [
-              "id",
-              ["additive_id", "additiveId"],
-              ["additives_plant_replacement_id", "additivesPlantReplacementId"],
-              ["product_category", "productCategory"],
-              ["food_category", "foodCategory"],
-            ],
-            where: {
-              additive_id: additiveId,
-              additives_plant_replacement_id: replacementGroupId,
-            },
-          })
-          .catch((err) => console.log(err));
-
-      let productCategory = [];
-      let foodCategory = [];
-      let responseSet: { [k: string]: any } = {};
-      additiveReplacementTags = JSON.parse(
-        JSON.stringify(additiveReplacementTags)
-      );
-
-      additiveReplacementTags.length &&
-        additiveReplacementTags.forEach((data) => {
-          responseSet.id = data.id;
-          responseSet.additiveId = data.additiveId;
-          responseSet.additivesPlantReplacementId =
-            data.additivesPlantReplacementId;
-          data.productCategory
-            ? productCategory.push(data.productCategory)
-            : null;
-          data.foodCategory ? foodCategory.push(data.foodCategory) : null;
-        });
-
-      responseSet.productCategory = productCategory;
-      responseSet.foodCategory = foodCategory;
-
-      return callback(false, "ADTIVE0080", responseSet);
-    } catch (error) {
-      console.log(error);
-      createLog(
-        error,
-        "getAdditivePlantReplacementTags",
         null,
         "additivesModel"
       );
