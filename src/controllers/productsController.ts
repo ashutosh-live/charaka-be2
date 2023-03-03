@@ -3603,6 +3603,141 @@ class ProductsController {
         ]
     }
 
+      /**
+    * @swagger
+    * /products/{productId}/create-duplicate-replacement-groups:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Create duplicate replacement group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         required: true
+    *         description: product Id
+    *       - name: body
+    *         in: body
+    *         required: true
+    *         description: body
+    *         schema:
+    *           type: object 
+    *           required:
+    *             - groupIds
+    *           properties:
+    *             groupIds:
+    *               type: array
+    *               items:
+    *                 type: integer
+    *       - name: token  
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Replacement group created successfully..
+    */
+
+
+      public createDuplicateReplacementGroup(): any {
+        return [
+            authenticateJWT,
+            //this.productsValidation.productReplacementGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const productId = +request.params.productId;
+                        const groupIds = request.body?.groupIds || [];
+                        const userId = +request.headers.userId;
+                        productModel.createDuplicateReplacementGroup(productId, groupIds, userId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'createDuplicateReplacementGroup', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+    /**
+       * @swagger
+       * /products/{productId}/create-duplicate-product-formulation:
+       *   post:
+       *     tags:
+       *       - ProductsController
+       *     summary: Create new formulation group
+       *     parameters:
+       *       - in: path
+       *         name: productId
+       *         schema:
+       *           type: integer
+       *         required: true
+       *         description: product Id
+       *       - name: body
+    *         in: body
+    *         required: true
+    *         description: body
+    *         schema:
+    *           type: object 
+    *           required:
+    *             - formulationIds
+    *           properties:
+    *             formulationIds:
+    *               type: array
+    *               items:
+    *                 type: integer
+       *       - name: token
+       *         in: header
+       *         type: string
+       *         required: false
+       *         description: token
+       *     responses:
+       *       200:
+       *         description: Duplicate formulation group created successfully..
+       */
+
+
+
+    public createDuplicateFormulation(): any {
+        return [
+            authenticateJWT,
+            //this.productsValidation.addUpdateformulationGroupValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const productId = +request.params.productId;
+                        const formulationIds = request.body?.formulationIds || [];
+                        let userId :number = +request.headers.userId;
+                        productModel.createDuplicateFormulation(productId, formulationIds, userId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'createFormulation', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
 
 }
 
