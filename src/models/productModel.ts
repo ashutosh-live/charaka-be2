@@ -7,7 +7,7 @@ import emailTemplate from "../helpers/template";
 import responseCode from "../helpers/response";
 import {createLog} from "./loggerModel"
 import projectModel from "./projectModel";
-import additivesModel from "./additivesModel";
+import additiveReplacementModel from "./additiveReplacement";
 
 class productModel {
   private product;
@@ -1389,6 +1389,9 @@ class productModel {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
         },
+        is_from_FA: {
+          type: DataTypes.INTEGER
+        }
       },
       {
         timestamps: false,
@@ -2915,9 +2918,28 @@ class productModel {
               ...FilterExistSynonymInDatabase,
               ...FilterNotExistInDatabse,
             ];
-            await this.productAdditives.bulkCreate(
+            const newUserProductAdditives = await this.productAdditives.bulkCreate(
               InsertBulkNotSearchedProductAdditives
             );
+            const userProductAdditiveIds = newUserProductAdditives.filter(dd => dd.additive_id).map(obj => obj.additive_id);
+            let getAdditiveReplacementData = [];
+            if(userProductAdditiveIds.length){
+              userProductAdditiveIds.forEach(async (obj: number) => {
+                const requestBody = {body: {}}
+                getAdditiveReplacementData = await additiveReplacementModel.getAdditiveReplacementGroupDetails(obj, requestBody, function (error: boolean, code: string, data: any) {
+                  if (error) {
+                      return [];
+                  } else {
+                      return data.rowList || [];
+                  }
+              });
+              if(getAdditiveReplacementData.length){
+                getAdditiveReplacementData.forEach(async (obj) => {
+                  await this.createReplacementGroupFromFA(productId, user_id, obj.data);
+                })
+              }
+            })
+          }
             const SearchedProductAdditivesFromAdditives =
               await this.findBulkProductAdditivesUsingArray(productId, [
                 ...filterExistedNames,
@@ -7101,6 +7123,80 @@ class productModel {
     }
   }
 
+  public async getProductIdsFromAdditiveIds(additive_id: number): Promise<any> {
+    try {
+      const userProductIds = await this.productAdditives.findAll({
+        where: {
+          [Op.and]: [
+            {
+              additive_id,
+              status: 1,
+            },
+          ],
+        },
+        distinct: true,
+      });
+      let mapUserProductIds = userProductIds.length && userProductIds.map((obj) => obj.user_product_id)
+      return mapUserProductIds;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  public async createReplacementGroupFromFA(product_id:number, userId:number, existedGroupReplacementFromFa: any): Promise<any> {
+    try {
+      if (!existedGroupReplacementFromFa.group.value) return null;
+          
+          if (!product_id) return null;
+    
+          let groupNameValidate = await this.additiveReplacementGroup.findAll({
+            attributes: ["group_id"],
+            where: {
+              group_name: existedGroupReplacementFromFa.group.label,
+              product_id
+            },
+          }).catch(err => console.log(err));
+    
+          groupNameValidate = JSON.parse(JSON.stringify(groupNameValidate));
+    
+          if (groupNameValidate.length > 0) return null;
+
+        let additiveReplacementGroup = await this.additiveReplacementGroup.create(
+          {
+            product_id,
+            group_name: existedGroupReplacementFromFa.group.label,
+            is_from_FA: 1,
+            created_by: userId,
+            updated_by: userId
+          }
+        ).catch(err => console.log(err))
+
+        if (!additiveReplacementGroup) return null;
+      if(existedGroupReplacementFromFa.groupData.length){
+        let replacementGroupArray = [];
+        let replacementGroupDetailsData;
+        existedGroupReplacementFromFa.groupData.forEach(async (data) => {
+          let obj: { [k: string]: any } = {};
+          obj = {
+            group_id: additiveReplacementGroup.group_id,
+            additives_plant_replacement_id: data.additivesPlantReplacementId,
+            percentage: data.percentage,
+          };
+
+          replacementGroupArray.push(obj);
+        })
+        replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
+        if (replacementGroupDetailsData.length > 0){
+          return {
+            groupData: replacementGroupDetailsData,
+          };
+        }
+      }
+    } catch (error) {
+      createLog(error, 'createReplacementGroup', { "productId": product_id, "data": existedGroupReplacementFromFa }, "productsModel");
+      return null;
+    }
+  }
   
 }
 export default new productModel();
