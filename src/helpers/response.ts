@@ -1219,6 +1219,22 @@ const responseCode = {
         code: 'PRODUCT0088',
         msg: 'Group log not provided.'
     },
+    'PRODUCT0089': {
+        code: 'PRODUCT0089',
+        msg: 'Product replacement group duplicate created successfully.'
+    },
+    'PRODUCT0090': {
+        code: 'PRODUCT0090',
+        msg: 'Product replacement formulation duplicate created successfully.'
+    },
+    'PRODUCT0091': {
+        code: 'PRODUCT0091',
+        msg: 'Could not create Product replacement group duplicate'
+    },
+    'PRODUCT0092': {
+        code: 'PRODUCT0092',
+        msg: 'Could not create Product replacement formulation duplicate'
+    },
 
 
 
