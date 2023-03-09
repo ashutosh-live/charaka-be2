@@ -7,7 +7,8 @@ import emailTemplate from "../helpers/template";
 import responseCode from "../helpers/response";
 import {createLog} from "./loggerModel"
 import projectModel from "./projectModel";
-import additivesModel from "./additivesModel";
+import additiveReplacementModel from "./additiveReplacement";
+import * as moment from 'moment';
 
 class productModel {
   private product;
@@ -1389,6 +1390,15 @@ class productModel {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
         },
+        is_from_FA:{
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: 0,
+        },
+        orig_group_id:{
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        }
       },
       {
         timestamps: false,
@@ -1969,13 +1979,17 @@ class productModel {
     this.productReplacementGroupLogs.hasMany(this.productReplacementGroupLogsTags, { foreignKey: "user_product_replacement_group_log_id", as: "productReplacementGroupLogsTags", });
   
     this.productFormulationDetails.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id', sourceKey: 'formulation_id'});
-    this.productFormulation.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails', foreignKey: 'formulation_id', targetKey: 'formulation_id' });
+    this.productFormulation.hasMany(this.productFormulationDetails, { as: 'productFormulationDetails', foreignKey: 'formulation_id', targetKey: 'formulation_id' });
 
     // this.productFormulationDetails.hasOne(this.productAdditives, {as: 'productAdditives', foreignKey: 'id', sourceKey: 'additive_id'});
     // this.productAdditives.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails1', foreignKey: 'additive_id', targetKey: 'additive_id' });
 
     this.productFormulationDetails.hasOne(this.additiveReplacementGroup, { as: 'additiveReplacementGroup', foreignKey: 'group_id', sourceKey: 'replacement_group_id' });
-    this.additiveReplacementGroup.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'replacement_group_id', targetKey: 'replacement_group_id'});
+    this.additiveReplacementGroup.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'group_id', targetKey: 'replacement_group_id'});
+
+    this.replacementGroupDetails.hasOne(this.additiveReplacementGroup, { as: 'additiveReplacementGroup', foreignKey: 'group_id', sourceKey: 'group_id' });
+    this.additiveReplacementGroup.hasMany(this.replacementGroupDetails, {as: 'replacementGroupDetails', foreignKey: 'group_id', targetKey: 'group_id'});
+    
 
     this.productFormulationDetails.hasOne(this.additivesPlantReplacements, {as: 'additivesPlantReplacements1', foreignKey: "id", sourceKey: 'additives_plant_replacement_id'});
    // this.additivesPlantReplacements.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'additives_plant_replacement_id', targetKey: 'additives_plant_replacement_id'});
@@ -2915,9 +2929,28 @@ class productModel {
               ...FilterExistSynonymInDatabase,
               ...FilterNotExistInDatabse,
             ];
-            await this.productAdditives.bulkCreate(
+            const newUserProductAdditives = await this.productAdditives.bulkCreate(
               InsertBulkNotSearchedProductAdditives
             );
+            const userProductAdditiveIds = newUserProductAdditives.filter(dd => dd.additive_id).map(obj => obj.additive_id);
+            let getAdditiveReplacementData = [];
+            if(userProductAdditiveIds.length){
+              userProductAdditiveIds.forEach(async (obj: number) => {
+                const requestBody = {body: {}}
+                getAdditiveReplacementData = await additiveReplacementModel.getAdditiveReplacementGroupDetails(obj, requestBody, function (error: boolean, code: string, data: any) {
+                  if (error) {
+                      return [];
+                  } else {
+                      return data.rowList || [];
+                  }
+              });
+              if(getAdditiveReplacementData.length){
+                getAdditiveReplacementData.forEach(async (obj) => {
+                  await this.createReplacementGroupFromFA(productId, user_id, obj.data);
+                })
+              }
+            })
+          }
             const SearchedProductAdditivesFromAdditives =
               await this.findBulkProductAdditivesUsingArray(productId, [
                 ...filterExistedNames,
@@ -4716,7 +4749,8 @@ class productModel {
             product_id: productId,
             group_name: data.groupName,
             created_by: userId,
-            updated_by: userId
+            updated_by: userId,
+            is_from_FA : 0
           }
         ).catch(err => console.log(err))
 
@@ -4951,7 +4985,7 @@ class productModel {
     try {
 
       let [replacementGroupList, metaData] = await db.query(
-        "Select rg.group_id as groupId, rg.group_name as groupName, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage, rgl.comment from user_product_replacements_groups as rg join user_product_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  left join user_product_replacement_group_logs as rgl on rgl.user_product_additive_replacement_group_id = rg.group_id  where product_id = " +
+        "Select rg.group_id as groupId, rg.group_name as groupName, rg.is_from_FA as is_from_FA, p.name, rgd.additives_plant_replacement_id as additivesPlantReplacementId, rgd.percentage, rgl.comment from user_product_replacements_groups as rg join user_product_replacements_groups_details as rgd on rgd.group_id = rg.group_id join additives_plant_replacements apr on apr.id = rgd.additives_plant_replacement_id join plants_extractions as pe on pe.id = apr.plant_extraction_id join plants as p on p.id = pe.plant_id  left join user_product_replacement_group_logs as rgl on rgl.user_product_additive_replacement_group_id = rg.group_id  where product_id = " +
         productId + " order by rg.group_id ASC "
       );
 
@@ -5003,6 +5037,7 @@ class productModel {
               replacement: `${data.name} ` + `${data.percentage} ` + "%",
               groupData: groupData,
               comment: data.comment,
+              is_from_FA : data.is_from_FA,
               additives: replacementGroupAdditive.map(obj => {
                 if (obj.groupId == data.groupId) {
                   return obj.additiveId
@@ -7073,7 +7108,7 @@ class productModel {
               dataArr["plant_part_name"] = allPlantPartsArr.find(e => e.id === dataArr["plantExtractions"]["plant_part_id"]).name
             }
             if(dataArr["additive_id"]){
-              dataArr["additiveReplacementTags"] = additiveReplacementTagsArr.filter(e => e.additive_id === dataArr["additive_id"]);
+              dataArr["additiveReplacementTags"] = additiveReplacementTagsArr.filter(e => e.additive_id === dataArr["additive_id"] && e.additives_plant_replacement_id === dataArr["id"]);
             } else {
               dataArr["additiveReplacementTags"] = [];
             }
@@ -7101,6 +7136,189 @@ class productModel {
     }
   }
 
-  
+  public async getProductIdsFromAdditiveIds(additive_id: number): Promise<any> {
+    try {
+      const userProductIds = await this.productAdditives.findAll({
+        where: {
+          [Op.and]: [
+            {
+              additive_id,
+              status: 1,
+            },
+          ],
+        },
+        distinct: true,
+      });
+      let mapUserProductIds = userProductIds.length && userProductIds.map((obj) => obj.user_product_id)
+      return mapUserProductIds;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  public async createReplacementGroupFromFA(product_id:number, userId:number, existedGroupReplacementFromFa: any): Promise<any> {
+    try {
+      if (!existedGroupReplacementFromFa.group.value) return null;
+          
+          if (!product_id) return null;
+    
+          let groupNameValidate = await this.additiveReplacementGroup.findAll({
+            attributes: ["group_id"],
+            where: {
+              group_name: existedGroupReplacementFromFa.group.label,
+              product_id
+            },
+          }).catch(err => console.log(err));
+    
+          groupNameValidate = JSON.parse(JSON.stringify(groupNameValidate));
+    
+          if (groupNameValidate.length > 0) return null;
+
+        let additiveReplacementGroup = await this.additiveReplacementGroup.create(
+          {
+            product_id,
+            group_name: existedGroupReplacementFromFa.group.label,
+            is_from_FA: 1,
+            created_by: userId,
+            updated_by: userId
+          }
+        ).catch(err => console.log(err))
+
+        if (!additiveReplacementGroup) return null;
+      if(existedGroupReplacementFromFa.groupData.length){
+        let replacementGroupArray = [];
+        let replacementGroupDetailsData;
+        existedGroupReplacementFromFa.groupData.forEach(async (data) => {
+          let obj: { [k: string]: any } = {};
+          obj = {
+            group_id: additiveReplacementGroup.group_id,
+            additives_plant_replacement_id: data.additivesPlantReplacementId,
+            percentage: data.percentage,
+          };
+
+          replacementGroupArray.push(obj);
+        })
+        replacementGroupDetailsData = await this.replacementGroupDetails.bulkCreate(replacementGroupArray);
+        if (replacementGroupDetailsData.length > 0){
+          return {
+            groupData: replacementGroupDetailsData,
+          };
+        }
+      }
+    } catch (error) {
+      createLog(error, 'createReplacementGroup', { "productId": product_id, "data": existedGroupReplacementFromFa }, "productsModel");
+      return null;
+    }
+  }
+  public async createDuplicateReplacementGroup(productId, groupIds:number[], userId, callback: Function): Promise<any> {
+    try {
+
+      if (!productId) return callback(true, 'PRODUCT0005', null);
+
+      const additiveReplacementGroups = await this.additiveReplacementGroup.findAll({
+        where: {
+          [Op.and]: [
+            {
+              group_id: { [Op.in]: groupIds },
+              product_id: productId,
+            },
+          ],
+        },
+        include: [
+          {
+            model: this.replacementGroupDetails,
+            as: "replacementGroupDetails",
+            required: false,
+          },
+        ],
+      });
+      const duplicateReplacementGroupArray = [];
+      for (let i = 0; i < additiveReplacementGroups.length; i++) {
+        const additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroups[i]));
+        additiveReplacementGroup.created_by = userId;
+        additiveReplacementGroup.updated_by = userId;
+        additiveReplacementGroup.created_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
+        additiveReplacementGroup.updated_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
+        additiveReplacementGroup.group_name = `duplicateOf${additiveReplacementGroup.group_name}`;
+        additiveReplacementGroup.is_from_FA = 0;
+        additiveReplacementGroup.orig_group_id = additiveReplacementGroup.group_id;
+        delete additiveReplacementGroup.group_id;
+        let newAdditiveReplacementGroup = await this.additiveReplacementGroup.create(additiveReplacementGroup);
+        const replacementGroupDetails = additiveReplacementGroup.replacementGroupDetails.map((replacementGroupDetail)=> {
+          delete replacementGroupDetail.id;
+          replacementGroupDetail.group_id = newAdditiveReplacementGroup.group_id;
+          return replacementGroupDetail;
+          
+        });
+        const newReplacementGroupDetails = await this.replacementGroupDetails.bulkCreate(replacementGroupDetails);
+        duplicateReplacementGroupArray.push({
+          ...JSON.parse(JSON.stringify(newAdditiveReplacementGroup)),
+          replacementGroupDetails: newReplacementGroupDetails
+        })
+      }
+      if (!duplicateReplacementGroupArray.length) return callback(true, 'PRODUCT0091', null);
+      if (duplicateReplacementGroupArray.length > 0){
+        return callback(false, "PRODUCT0089", {
+          groupData: duplicateReplacementGroupArray,
+        });
+      }
+    } catch (error) {
+      return callback(true, "GEN0004", "null");
+    }
+  }
+
+  public async createDuplicateFormulation(productId, formulationIds: number[], userId, callback: Function): Promise<any> {
+    try {
+
+      if (!productId) return callback(true, 'PRODUCT0005', null);
+
+      const productFormulations = await this.productFormulation.findAll({
+        where: {
+          [Op.and]: [
+            {
+              formulation_id: { [Op.in]: formulationIds },
+              product_id: productId,
+            },
+          ],
+        },
+        include: [
+          {
+            model: this.productFormulationDetails,
+            as: "productFormulationDetails",
+            required: false,
+          },
+        ],
+      });
+      const duplicateFormulationArray = [];
+      for (let i = 0; i < productFormulations.length; i++) {
+        const productFormulation = JSON.parse(JSON.stringify(productFormulations[i]));
+        delete productFormulation.formulation_id;
+        productFormulation.created_by = userId;
+        productFormulation.updated_by = userId;
+        productFormulation.created_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
+        productFormulation.updated_at = moment(new Date()). format("YYYY-MM-DD HH:mm:ss");
+        productFormulation.formulation_name = `duplicateOf${productFormulation.formulation_name}`;
+        let newProductFormulation = await this.productFormulation.create(productFormulation);
+        const productFormulationDetails = productFormulation.productFormulationDetails.map((productFormulationDetail)=> {
+          delete productFormulationDetail.id;
+          productFormulationDetail.formulation_id = newProductFormulation.formulation_id;
+          return productFormulationDetail;
+        });
+        const newProductFormulationDetails = await this.productFormulationDetails.bulkCreate(productFormulationDetails);
+        duplicateFormulationArray.push({
+          ...JSON.parse(JSON.stringify(newProductFormulation)),
+          productFormulationDetails: newProductFormulationDetails
+        })
+      }
+      if (!duplicateFormulationArray.length) return callback(true, 'PRODUCT0092', null);
+      if (duplicateFormulationArray.length > 0){
+        return callback(false, "PRODUCT0090", {
+          formulationData: duplicateFormulationArray,
+        });
+      }
+    } catch (error) {
+      return callback(true, "GEN0004", "null");
+    }
+  }
 }
 export default new productModel();
