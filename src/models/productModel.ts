@@ -2739,7 +2739,7 @@ class productModel {
         let whereCondition;
         let whereSynonymsCondition;
         projectModel.getProjectSetting (appName, flagName, async (error: boolean, projectSetting: any, code: string) => {
-          if (projectSetting[0].flag_value === 1) {
+          if (flagName && projectSetting[0].flag_value === 1) {
 
               whereCondition = {
                 [Op.or]: [
@@ -2784,7 +2784,7 @@ class productModel {
                 ],
               };
             }
-            if (projectSetting[0].flag_value == 0) {
+            if (!flagName || projectSetting[0].flag_value == 0) {
 
               whereCondition = {
                 [Op.or]: [
@@ -7108,7 +7108,7 @@ class productModel {
               dataArr["plant_part_name"] = allPlantPartsArr.find(e => e.id === dataArr["plantExtractions"]["plant_part_id"]).name
             }
             if(dataArr["additive_id"]){
-              dataArr["additiveReplacementTags"] = additiveReplacementTagsArr.filter(e => e.additive_id === dataArr["additive_id"]);
+              dataArr["additiveReplacementTags"] = additiveReplacementTagsArr.filter(e => e.additive_id === dataArr["additive_id"] && e.additives_plant_replacement_id === dataArr["id"]);
             } else {
               dataArr["additiveReplacementTags"] = [];
             }
