@@ -5957,104 +5957,18 @@ class Plants {
 					error = false;
 					let labSampleValidationData = {
 						lab_sample_id: labSampleData.id,
-						observation_inputs: {
-							ph: {
-								concentration: -1,
-								sampleWeight: -1,
-								volumeMakeUp: -1,
-								pH: -1,
-								phMeter: ''
-							},
-							ohc: {
-								w0_1: -1,
-								w1_1: -1,
-								w2_1: -1,
-								ohc_1: -1,
-								w0_2: -1,
-								w1_2: -1,
-								w2_2: -1,
-								ohc_2: -1,
-								ohc: -1,
-								balance: '',
-								centrifuge: ''
-							},
-							fc: {
-								v0_1: -1,
-								v1_1: -1,
-								fc_1: -1,
-								v0_2: -1,
-								v1_2: -1,
-								fc_2: -1,
-								fc: -1,
-								balance: '',
-								equipment: ''
-							},
-							fs: {
-								v0_1: -1,
-								v1_1: -1,
-								v2_1: -1,
-								fs_1: -1,
-								v0_2: -1,
-								v1_2: -1,
-								v2_2: -1,
-								fs_2: -1,
-								fs: -1,
-								balance: '',
-								equipment: ''
-							},
-							lgc: {
-								weight: -1,
-								volumeMakeUp: -1,
-								lgc: -1,
-								balance: '',
-								waterbath: ''
-							},
-							dsg: {
-								w0: -1,
-								w1: -1,
-								w2: -1,
-								dsg: -1,
-								balance: ''
-							},
-							density: {
-								weight: -1,
-								volume: -1,
-								density: -1,
-								balance: ''
-							},
-							moisture: {
-								e0: -1,
-								e1: -1,
-								e2: -1,
-								moisture: -1,
-								balance: '',
-								Oven: ''
-							},
-							whc: {
-								w0_1: -1,
-								w1_1: -1,
-								w2_1: -1,
-								whc_1: -1,
-								w0_2: -1,
-								w1_2: -1,
-								w2_2: -1,
-								whc_2: -1,
-								whc: -1,
-								balance: '',
-								centrifuge: ''
-							}
-						},
-						ph: -1,
-						ohc: -1,
-						dsg: -1,
-						whc: -1,
-						bd: -1,
-						fc: -1,
-						fs: -1,
-						lgc: -1,
-						moisture: -1,
-						analysisStatus: 1,
-						disposalStatus: 1,
+						observation_inputs: null,
+						ph:  null,
+						ohc:  null,
+						dsg: null,
+						whc: null,
+						bd:  null,
+						fc:  null,
+						fs:  null,
+						lgc:  null,
+						moisture:  null,
+						analysisStatus: null,
+						disposalStatus: null,
 						createdBy: labSampleSet.createdBy
 					}
 
