@@ -16,6 +16,26 @@ class AddProduct {
             body("product_description").escape(),
         ]
     }
+    public addProductTeamMember() {
+        return [
+            body("user_product_id").isNumeric().withMessage("Invalid Product."),
+            body("teamMembers").isArray().notEmpty().withMessage('Please add team members'),
+
+            // Sanitize fields.
+            body("user_product_id").escape(),
+        ]
+    }
+    public editProductTeamMember() {
+        return [
+            body("id").isNumeric().withMessage("Invalid Product."),
+            body("team_member_role_id").isNumeric().withMessage("Invalid Role."),
+            body("user_id").isNumeric().withMessage("Invalid User."),
+            // Sanitize fields.
+            body("id").escape(),
+            body("user_id").escape(),
+            body("team_member_role_id").escape(),
+        ]
+    }
 
     public deleteProductImages() {
         return [

@@ -187,6 +187,320 @@ class ProductsController {
             }
         ]
     }
+
+    /**
+     * @swagger
+     * /products/team-members:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get all team members of a product
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *       - name: product_id 
+     *         in: query
+     *         type: string
+     *         required: false
+     *         description: the product_id for which team members to fetch
+     *     responses:
+     *       200:
+     *         description: Get products team members list Successfully.
+     * 
+     */
+
+    public productTeamMemberList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const productId: number | null = request.query.product_id ? +request.query.product_id.toString() : null;
+                        console.log(1, productId)
+                        productModel.getProductTeamMembers(productId, function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                console.log(2, data);
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'productsTeamMembersList', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/add-team-members:
+     *   post:
+     *      tags:
+     *        - ProductsController
+     *      description:
+     *        add team members to product
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - in: body
+     *          name: body
+     *          required: true
+     *          schema:
+     *            type: object
+     *            properties:
+     *               teamMembers:
+     *                   type: array
+     *                   items:
+     *                       type: object
+     *                       properties:
+     *                           team_member_role_id:
+     *                               type: number
+     *                           user_id:
+     *                               type: number
+     *                       example: {team_member_role_id: 1, user_id: 1}
+     *               user_product_id:
+     *                   type: number
+     *        - name: token
+     *          in: header
+     *          type: string
+     *          required: false
+     *          description: token
+     * responses:
+     *   200:
+     *     description: Team member added successfully.
+     */
+
+    public addTeamMembersToProduct(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addProductTeamMember(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let productTeamMemberData = request.body.teamMembers;
+                        productTeamMemberData = productTeamMemberData.map((val) => {
+                            return {
+                                team_member_role_id: parseInt(val.team_member_role_id),
+                                user_id: parseInt(val.user_id),
+                                user_product_id: parseInt(request.body.user_product_id),
+                                createdBy: request.headers.userId,
+                                createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                            }
+                        })
+                        console.log(productTeamMemberData)
+                        productModel.addTeamMembersToProduct(productTeamMemberData, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                console.log('return data', data)
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    };
+                } catch (error) {
+                    createLog(error, 'addTeamMembersToProduct', null, "productsController");
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+
+    /**
+     * @swagger
+     * /products/edit-team-member:
+     *   put:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *       Edit Product Team Member Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - id
+     *             - user_id
+     *             - team_member_role_id
+     *           properties:
+     *             id:
+     *               type: number
+     *             user_id:
+     *               type: number
+     *             team_member_role_id:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Product updated Successfully
+     * 
+     */
+
+
+    public editProductTeamMember(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.editProductTeamMember(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const {team_member_role_id, user_id} = request.body;
+                        const id = parseInt(request.body.id);
+                        let productData = {
+                            team_member_role_id: parseInt(team_member_role_id),
+                            user_id: parseInt(user_id),
+                            updatedBy: request.headers.userId,
+                            updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                        }
+                        productModel.editTeamMembersOfProduct(productData, id, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    };
+                } catch (error) {
+                    createLog(error, 'editProduct', null, "productsController");
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+    /**
+     * @swagger
+     * /products/delete-team-member:
+     *   delete:
+     *     tags:
+     *       - ProductsController
+     *     summary: Delete product team member by ID
+     *     parameters:
+     *       - in: query
+     *         name: teamMemberId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: team member ID
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Product Deleted Successfully.
+     * 
+     */
+
+    public deleteProductTeamMember(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const id = +request.query.teamMemberId;
+                        productModel.deleteTeamMember(id, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponse(response, code);
+                            }
+                        })
+                    }
+                } catch (err: any) {
+                    createLog(err, 'deleteTeamMember', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/team-member-roles:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get all team members roles
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get products team members roles list Successfully.
+     * 
+     */
+
+    public productTeamMemberRolesList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productModel.getTeamMemberRoles(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'productsTeamMembersRolesList', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
     /**
      * @swagger
      * /food/categories/list:
@@ -333,11 +647,15 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.deleteProduct(user_id, parseInt(request.params.productId), function (error: boolean, data: any, code: string) {
+                        const id = parseInt(request.params.productId)
+                        productModel.deleteProduct(user_id, id, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                return apiResponse.successResponse(response, code);
+                                // delete the team members
+                                productModel.deleteTeamMemberByProductId(id, () => {
+                                    return apiResponse.successResponse(response, code);
+                                })
                             }
                         })
                     }
