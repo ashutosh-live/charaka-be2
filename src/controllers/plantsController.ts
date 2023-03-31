@@ -5152,6 +5152,8 @@ class PlantsController {
                         fc: request.body.labValidation.fc,
                         fs: request.body.labValidation.fs,
                         lgc: request.body.labValidation.lgc,
+                        ec: request.body.labValidation.ec,
+                        es: request.body.labValidation.es,
                         moisture: request.body.labValidation.moisture,
                         analysisStatus: request.body.labValidation.analysis_status,
                         disposalStatus: request.body.labValidation.disposal_status,

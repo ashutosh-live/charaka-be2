@@ -1419,6 +1419,14 @@ class Plants {
 				type: DataTypes.FLOAT,
 				allowNull: true,
 			},
+			ec: {
+				type: DataTypes.FLOAT,
+				allowNull: true,
+			},
+			es: {
+				type: DataTypes.FLOAT,
+				allowNull: true,
+			},
 			moisture: {
 				type: DataTypes.FLOAT,
 				allowNull: true,
@@ -5911,6 +5919,14 @@ class Plants {
 					tempData.fs = {
 						label: data?.lab_samples_validation?.fs >= 0 ? String(data.lab_samples_validation.fs) : '',
 					}
+
+					tempData.ec = {
+						label: data?.lab_samples_validation?.ec >= 0 ? String(data.lab_samples_validation.ec) : '',
+					}
+
+					tempData.es = {
+						label: data?.lab_samples_validation?.es >= 0 ? String(data.lab_samples_validation.es) : '',
+					}
 					tempData.moisture = {
 						label: data?.lab_samples_validation?.moisture >= 0 ? String(data.lab_samples_validation.moisture) : '',
 					}
@@ -6142,6 +6158,13 @@ class Plants {
 				dbSet.bd = labSampleValidationSet.bd;
 			}
 
+			if (labSampleValidationSet.ec !== null) {
+				dbSet.ec = labSampleValidationSet.ec;
+			}
+
+			if (labSampleValidationSet.es !== null) {
+				dbSet.es = labSampleValidationSet.es;
+			}
 
 			let labSampleValidationData = await this.labSamplesValidation.update(dbSet, {
 				where: {

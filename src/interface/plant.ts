@@ -144,6 +144,8 @@ interface UpdateLabSampleValidation {
     fc: number | string,
     fs: number | string,
     lgc: number | string,
+    ec: number | string,
+    es: number | string,
     moisture: number | string,
     analysisStatus: number | string,
     disposalStatus: number | string,
