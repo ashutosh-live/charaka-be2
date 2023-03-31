@@ -5889,46 +5889,46 @@ class Plants {
 					}
 
 					tempData.ph = {
-						label: data?.lab_samples_validation?.ph >= 0 ? String(data?.lab_samples_validation?.ph) : '',
+						label: data?.lab_samples_validation?.ph >= 0 && data?.lab_samples_validation?.ph !==null ? String(data?.lab_samples_validation?.ph) : '',
 					}
 
 					tempData.ohc = {
-						label: data?.lab_samples_validation?.ohc >= 0 ? String(data.lab_samples_validation.ohc) : '',
+						label: data?.lab_samples_validation?.ohc >= 0 && data?.lab_samples_validation?.ohc !== null ? String(data.lab_samples_validation.ohc) : '',
 					}
 
 					tempData.lgc = {
-						label: data?.lab_samples_validation?.lgc >= 0 ? String(data.lab_samples_validation.lgc) : '',
+						label: data?.lab_samples_validation?.lgc >= 0 && data?.lab_samples_validation?.lgc !== null ? String(data.lab_samples_validation.lgc) : '',
 					}
 
 					tempData.dsg = {
-						label: data?.lab_samples_validation?.dsg >= 0 ? String(data.lab_samples_validation.dsg) : '',
+						label: data?.lab_samples_validation?.dsg >= 0 && data?.lab_samples_validation?.dsg !== null ? String(data.lab_samples_validation.dsg) : '',
 					}
 
 					tempData.whc = {
-						label: data?.lab_samples_validation?.whc >= 0 ? String(data.lab_samples_validation.whc) : '',
+						label: data?.lab_samples_validation?.whc >= 0 && data?.lab_samples_validation?.whc !== null ? String(data.lab_samples_validation.whc) : '',
 					}
 
 					tempData.bd = {
-						label: data?.lab_samples_validation?.bd >= 0 ? String(data.lab_samples_validation.bd) : '',
+						label: data?.lab_samples_validation?.bd >= 0 && data?.lab_samples_validation?.bd !== null ? String(data.lab_samples_validation.bd) : '',
 					}
 
 					tempData.fc = {
-						label: data?.lab_samples_validation?.fc >= 0 ? String(data.lab_samples_validation.fc) : '',
+						label: data?.lab_samples_validation?.fc >= 0 && data?.lab_samples_validation?.fc !== null ? String(data.lab_samples_validation.fc) : '',
 					}
 
 					tempData.fs = {
-						label: data?.lab_samples_validation?.fs >= 0 ? String(data.lab_samples_validation.fs) : '',
+						label: data?.lab_samples_validation?.fs >= 0 && data?.lab_samples_validation?.fs !== null ? String(data.lab_samples_validation.fs) : '',
 					}
 
 					tempData.ec = {
-						label: data?.lab_samples_validation?.ec >= 0 ? String(data.lab_samples_validation.ec) : '',
+						label: data?.lab_samples_validation?.ec >= 0 && data?.lab_samples_validation?.ec !== null ? String(data.lab_samples_validation.ec) : '',
 					}
 
 					tempData.es = {
-						label: data?.lab_samples_validation?.es >= 0 ? String(data.lab_samples_validation.es) : '',
+						label: data?.lab_samples_validation?.es >= 0 && data?.lab_samples_validation?.es !== null ? String(data.lab_samples_validation.es) : '',
 					}
 					tempData.moisture = {
-						label: data?.lab_samples_validation?.moisture >= 0 ? String(data.lab_samples_validation.moisture) : '',
+						label: data?.lab_samples_validation?.moisture >= 0 && data?.lab_samples_validation?.moisture !== null ? String(data.lab_samples_validation.moisture) : '',
 					}
 					tempData.sampleNo = {
 						label: String(data.sample_no),
@@ -5944,7 +5944,7 @@ class Plants {
 				})
 			}
 
-			return callback(check, dataSet, "PLANT0049")
+			return callback(check, dataSet, "PLANT0063")
 
 		} catch (error) {
 			console.log(error);
