@@ -1272,6 +1272,10 @@ const responseCode = {
         code: 'PRODUCT00100',
         msg: 'Member doesnt exists'
     },
+    'PRODUCT0101': {
+        code: 'PRODUCT00101',
+        msg: 'KPI Listing list Successfully'
+    },
 
 
 

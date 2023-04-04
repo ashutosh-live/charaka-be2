@@ -4,6 +4,7 @@ import * as randomstring from 'randomstring';
 import { validationResult } from "express-validator";
 import productsValidation from "./validation/productsValidation";
 import productModel from "../models/productModel";
+import productKPIModel from "../models/productKpi";
 import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import productCategoryModel from '../models/productCategoryModel';
@@ -322,8 +323,6 @@ class ProductsController {
         ]
     }
 
-
-
     /**
      * @swagger
      * /products/edit-team-member:
@@ -494,6 +493,268 @@ class ProductsController {
 
                 } catch (err) {
                     createLog(err, 'productsTeamMembersRolesList', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+
+    /**
+     * @swagger
+     * /products/kpi/{product_id}:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get all kpis of a product
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *       - name: product_id 
+     *         in: path
+     *         schema:
+     *           type: integer
+     *         required: false
+     *         description: the product_id for which kpis to fetch
+     *     responses:
+     *       200:
+     *         description: Get products kpi list Successfully.
+     * 
+     */
+
+    public productKPIList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const productId: number | null = request.params.product_id ? +request.params.product_id : null;
+                        productKPIModel.getProductKPI(productId, function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                console.log(2, data);
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'productsKPIList', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/kpi-listing:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get all kpis-listing
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get kpi list Successfully.
+     * 
+     */
+
+    public productKPIListing(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        productKPIModel.getProductKPIListing(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                console.log(2, data);
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'productsKPIList', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+    /**
+     * @swagger
+     * /products/add-product-kpi:
+     *   post:
+     *      tags:
+     *        - ProductsController
+     *      description:
+     *        add kpi to a product
+     *      produces:
+     *        - application/json
+     * 
+     * 
+     *      parameters:
+     *      - in: body
+     *        name: body
+     *        required: true
+     *        schema:
+     *          type: object
+     *          properties:
+     *             kpi:
+     *                 type: array
+     *                 items:
+     *                     type: object
+     *                     properties:
+     *                         user_product_kpi_lookup_id:
+     *                             type: number
+     *                         kpi_level:
+     *                             type: number
+     *                         kpi_value:
+     *                             type: string
+     *                     example: {user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string'}
+     *             user_product_id:
+     *                 type: number
+     *      - name: token
+     *        in: header
+     *        type: string
+     *        required: false
+     *        description: token
+     * responses:
+     *   200:
+     *     description: Product KPI added successfully.
+     */
+
+    public addProductKPI(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addProductKPI(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const {user_product_id, kpi} = request.body;
+                        const kpiData = kpi.map((val) => {
+                            return {
+                                user_product_id: parseInt(user_product_id),
+                                user_product_kpi_lookup_id: parseInt(val.user_product_kpi_lookup_id),
+                                kpi_level: parseInt(val.kpi_level),
+                                kpi_value: val.kpi_value,
+                                createdBy: request.headers.userId,
+                                createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                            }
+                        })
+                        productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                console.log(error)
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                console.log('return data', data)
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    };
+                } catch (error) {
+                    createLog(error, 'addTeamMembersToProduct', null, "productsController");
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/edit-product-kpi:
+     *   put:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *       Edit Product KPI Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *      - in: body
+     *        name: body
+     *        required: true
+     *        schema:
+     *          type: object
+     *          properties:
+     *             id:
+     *                 type: number
+     *             user_product_id:
+     *                 type: number
+     *             user_product_kpi_lookup_id:
+     *                 type: number
+     *             kpi_level:
+     *                 type: number
+     *             kpi_value:
+     *                 type: string
+     *      - name: token
+     *        in: header
+     *        type: string
+     *        required: false
+     *        description: token
+     *     responses:
+     *       200:
+     *         description: Product KPI updated Successfully
+     * 
+     */
+    public editProductKPIByID(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.editProductKPI(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const {id, user_product_id, user_product_kpi_lookup_id, kpi_level, kpi_value} = request.body;
+                        const data = {
+                            user_product_id: +user_product_id, 
+                            user_product_kpi_lookup_id: +user_product_kpi_lookup_id, 
+                            kpi_level: +kpi_level, 
+                            kpi_value,
+                            updated_by: +request.headers.userId,
+                            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                        }
+                        productKPIModel.editProductKPI(data, +id, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    };
+                } catch (error) {
+                    createLog(error, 'editProduct', null, "productsController");
+                    //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

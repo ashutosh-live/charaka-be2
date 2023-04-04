@@ -7456,7 +7456,6 @@ class productModel {
 			if (productTeamMembersData === null) {
 				check = true;
 			}
-            console.log(1, check, productTeamMembersData)
 			return callback(check, productTeamMembersData, "PRODUCT0094")
 
 		} catch (error) {
