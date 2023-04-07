@@ -3387,6 +3387,12 @@ class ProductsController {
        *             - groupData
        *             - formulationName
        *             - comment
+       *             - preparedByUserId
+       *             - conductedByUserId
+       *             - preparationSteps
+       *             - approvedByUserId
+       *             - formulationResult
+       *             - formulationKPIData
        *           properties:
        *             groupData:
        *               type: object
@@ -3394,6 +3400,21 @@ class ProductsController {
        *               type: string
        *             comment:
        *               type: string
+       *             preparedByUserId:
+       *                type: number
+       *             conductedByUserId:
+       *                type: number
+       *             preparationSteps:
+       *                type: string
+       *             approvedByUserId:
+       *                type: number
+       *             formulationResult:
+       *                type: string
+       *             formulationKPIData:
+       *                type: array
+       *                items:
+       *                  type: string
+       *                example: [1]   
        *       - name: token
        *         in: header
        *         type: string
@@ -3465,6 +3486,11 @@ class ProductsController {
     *             - groupData
     *             - formulationName
     *             - comment
+    *             - preparedByUserId
+    *             - conductedByUserId
+    *             - preparationSteps
+    *             - approvedByUserId
+    *             - formulationResult
     *           properties:
     *             groupData:
     *               type: object
@@ -3472,6 +3498,16 @@ class ProductsController {
     *               type: string
     *             comment:
     *               type: string
+    *             preparedByUserId:
+    *                type: number
+    *             conductedByUserId:
+    *                type: number
+    *             preparationSteps:
+    *                type: string
+    *             approvedByUserId:
+    *                type: number
+    *             formulationResult:
+    *                type: string
     *       - name: token
     *         in: header
     *         type: string
