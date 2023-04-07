@@ -6498,7 +6498,7 @@ class productModel {
       //   }
       // })
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})`
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
       ).catch(err =>  console.log(err))
       
       let productFormulationOutput = []
