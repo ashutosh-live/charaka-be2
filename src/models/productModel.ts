@@ -52,6 +52,7 @@ class productModel {
 
   private productTeamMembers;
   private teamMemberRoles;
+  private productformulationkpi;
 
 
   constructor() {
@@ -1578,12 +1579,76 @@ class productModel {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
         },
+        prepared_by_user_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,          
+        },
+        conducted_by_user_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,          
+        },
+        approved_by_user_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,          
+        },
+        prepration_steps: {
+          type: DataTypes.STRING,
+          allowNull: true,          
+        },
+        formulation_result: {
+          type: DataTypes.TINYINT,
+          allowNull: true,          
+        },
       },
       {
         timestamps: false,
         freezeTableName:true
       }
     );
+
+    this.productformulationkpi = db.define("user_product_formulation_kpi", {
+      id: {
+        autoIncrement: true,
+        primaryKey: true,
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      user_product_formulation_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      user_product_kpi_lookup_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      user_product_kpi_lookup_value: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      user_product_kpi_lookup_result: {
+        type: DataTypes.TINYINT,
+        allowNull: true,
+      },
+      created_by: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      updated_by: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      created_at: {
+        type: DataTypes.DATE,
+        defaultValue: DataTypes.NOW,
+      },
+      updated_at: {
+        type: DataTypes.DATE,
+        defaultValue: DataTypes.NOW,
+      },
+    }, {
+      timestamps: false,
+      freezeTableName: true
+    })
 
 
     this.productFormulationDetails = db.define(
@@ -5974,14 +6039,19 @@ class productModel {
       if (formulationNameValidate.length > 0) return callback(true, "PRODUCT0063", null);
 
       let productFormulationArray = [];
-      let formulationDetailsData;
-
+      let formulationDetailsData, productFormulationKPI;
+ 
       if (data.formulationData && typeof data.formulationData === "object") {
 
         let additiveReplacementGroup = await this.productFormulation.create(
           {
             product_id: productId,
             formulation_name: data.formulationName,
+            prepared_by_user_id: data.preparedByUserId,
+            conducted_by_user_id: data.conductedByUserId,
+            prepration_steps: data.preparationSteps,
+            approved_by_user_id: data.approvedByUserId,
+            formulation_result: data.formulationResult,
             created_by: userId,
             updated_by: userId
           }
@@ -5996,6 +6066,11 @@ class productModel {
         created_by: userId,
         updated_by: userId,
       }).catch(err => console.log(err))
+      const kpisSelected = data.formulationKPIData.map(val => {
+        return {user_product_kpi_lookup_id: val, user_product_formulation_id: additiveReplacementGroup.formulation_id, created_by: userId,
+          updated_by: userId}
+      })
+      productFormulationKPI = await this.productformulationkpi.bulkCreate(kpisSelected).catch(err => console.log(err))
 
 
         Object.entries(data.formulationData).forEach(([key, value]: any) => {
@@ -6048,6 +6123,7 @@ class productModel {
       return callback(error, "GEN0004", null);
      
     } catch (error) {
+      console.log(error)
       createLog(error, 'createFormulation', { "productId": productId, "data": data }, "productsModel");
       return callback(true, "GEN0004", "null");
     }
@@ -6086,6 +6162,11 @@ class productModel {
 
       let updateFormulationName = await this.productFormulation.update({
         formulation_name: data.formulationName,
+        prepared_by_user_id: data.preparedByUserId,
+        conducted_by_user_id: data.conductedByUserId,
+        prepration_steps: data.preparationSteps,
+        approved_by_user_id: data.approvedByUserId,
+        formulation_result: data.formulationResult,
         updated_by: userId,
         updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
       },
@@ -6098,8 +6179,28 @@ class productModel {
 
       if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
 
-      let updateProductFormulationLogObj: any = {};
-
+      let updateProductFormulationLogObj: any = {}, productFormulationKPI;
+      const kpisUpdate = data.formulationKPIData.map(val => {
+        return db.query(
+          
+          `
+          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
+          `)
+          
+          
+          // {user_product_kpi_lookup_id: val.user_product_kpi_lookup_id, user_product_kpi_lookup_value: val.user_product_kpi_lookup_value, user_product_kpi_lookup_result: val.user_product_kpi_lookup_result, updated_by: userId,
+          // updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)},
+          // {
+          //   where: {
+          //     [Op.and]: [
+          //       {
+          //         id: val.id
+          //       },
+          //     ],
+          //   }
+          // })
+        })
+      productFormulationKPI = await Promise.all(kpisUpdate).catch(err => console.log(err))
       
         let productFormulationLogDataObj: { [k: string]: any } = {};
 
@@ -6290,6 +6391,11 @@ class productModel {
         attributes: [
           ["formulation_id", "formulationId"],
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
+          [Sequelize.col("productFormulation.prepared_by_user_id"), "preparedByUserId"],
+          [Sequelize.col("productFormulation.conducted_by_user_id"), "conductedByUserId"],
+          [Sequelize.col("productFormulation.prepration_steps"), "preparationSteps"],
+          [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
+          [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
           [Sequelize.col("productFormulationLogs.comment"),
           "comment"],
           ["additive_id", "additiveId"],
@@ -6382,9 +6488,19 @@ class productModel {
         ],
         
       }).catch(err =>  console.log(err))
-
       productFormulationList = JSON.parse(JSON.stringify(productFormulationList));
-
+      // console.log(productFormulationList)
+      // const kpis = await this.productformulationkpi.findAll({
+      //   where: {
+      //     'user_product_formulation_id': {
+      //       [Op.in]: productFormulationList.map(val => val.formulationId)
+      //     }
+      //   }
+      // })
+      let [kpis]: any = await db.query(
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
+      ).catch(err =>  console.log(err))
+      
       let productFormulationOutput = []
 
       if (productFormulationList.length > 0) {
@@ -6435,9 +6551,10 @@ class productModel {
               isNonReplacedAdditiveExist: !!data.additiveName,
               replacement:  name + " " + data.percentage+ "%",
               comment : data.comment,
+              kpiData: kpis.filter(kp => {
+                return kp.user_product_formulation_id === data.formulationId}),
               formulationData: groupData,
             }
-
             productFormulationOutput.push(obj);
           }
         })  
