@@ -70,7 +70,9 @@ class Products {
         this.router.post('/:productId/search-replacements-with-tags', this.productsController.productSearchReplacementsWithTags());
         this.router.post("/:productId/create-duplicate-replacement-groups", this.productsController.createDuplicateReplacementGroup());
         this.router.post("/:productId/create-duplicate-product-formulation", this.productsController.createDuplicateFormulation());
-
+        this.router.post("/create-sensory-evaluation", this.productsController.createUserProductSensoryEvaluationKpi());
+        this.router.get("/get-sensory-evaluation/:productId", this.productsController.getUserProductSensoryEvaluationKpi());
+        this.router.put("/edit-sensory-evaluation", this.productsController.editUserProductSensoryEvaluationKpi());
         return this.router;
     }
 }

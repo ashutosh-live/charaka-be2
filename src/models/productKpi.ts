@@ -5,7 +5,7 @@ class productKPI {
 
     private productKpiLookup;
     private productKpi;
-
+    private productEvalutionary;
     constructor() {
         this.productKpiLookup = db.define("user_product_kpi_lookup", {
             id: {
@@ -86,12 +86,57 @@ class productKPI {
             freezeTableName: true
         });
 
+        this.productEvalutionary = db.define('user_product_sensory_evaluation_kpi', {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            sensory_evaluation_kpi: {
+                type: DataTypes.STRING(100),
+                allowNull: true,
+                // comment: 'This column will contain names of KPI like "creaminess" etc.'
+            },
+            user_product_kpi_lookup_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true
+            },
+            description: {
+                type: DataTypes.JSON,
+                // allowNull: true
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        },{
+            timestamps: false,
+            freezeTableName: true
+        })
+
         this.productKpi.hasOne(this.productKpiLookup, {
             foreignKey: "id",
             sourceKey: "user_product_kpi_lookup_id",
             as: "productKPIDetails",
         });
         this.productKpiLookup.belongsTo(this.productKpi, { foreignKey: "id" });
+
     }
 
     public async getProductKPIListing(callback: Function): Promise<any> {
@@ -150,6 +195,40 @@ class productKPI {
         }
     }
 
+
+
+    public async createSensoryEvaluation(user_product_id: number,
+        user_product_kpi_lookup_id: number, sensory_evaluation_kpi: string,
+        description: string[],created_by:number,
+        callback: Function): Promise<any> {
+        try {
+            
+            let check = false;
+            
+               let createObj = {
+                user_product_id,
+                user_product_kpi_lookup_id,
+                sensory_evaluation_kpi,
+                description,
+                created_by
+               }
+              
+            let descriptiveData = await this.productEvalutionary.crea
+
+            if (!descriptiveData) {
+                      check = true
+                return callback(check, null, "PRODUCT00400");
+            }
+            return callback(check, "PRODUCT0102",descriptiveData)
+
+        } catch (error) {
+            console.log(error)
+            return callback(true, null, "GEN0004")
+        }
+    }
+
+
+
     public async editProductKPI(kpiData: any, id: number, callback: Function): Promise<any> {
         try {
             let check = false;
@@ -177,8 +256,57 @@ class productKPI {
         }
     }
 
+    public async getSensoryEvaluation(id: number, callback: Function): Promise<any> {
+        try {
+                 let check = false;
+           const checkSensoryEvaluation = await this.productEvalutionary.findAll({
+                where: { user_product_id:id }
+            })
+                if(!checkSensoryEvaluation)
+                {   check = true
+                    return callback(check, null, "PRODUCT0104");
+                }
+                return callback(check, checkSensoryEvaluation, "PRODUCT00103")
+
+        } catch (error) {
+            return callback(true, error, "GEN0004")
+        }
+    }
+    
+
+    public async editSensoryEvaluation(senSoryData: any, id: number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+            const checkSensoryEvaluationExists = await this.productEvalutionary.findOne({
+                where: { id },
+            });
+            if (!checkSensoryEvaluationExists) {
+                check = !checkSensoryEvaluationExists;
+                return callback(check, null, "PRODUCT0105");
+            }
+       
+            let sensoryUpdate = await this.productEvalutionary.update(senSoryData, {
+                where: {
+                    id: id,
+                }
+            })
+ 
+            sensoryUpdate = JSON.parse(JSON.stringify(sensoryUpdate));
+            if (sensoryUpdate === null) {
+                check = true;
+            }
+            return callback(check, sensoryUpdate, "PRODUCT00106")
+    
+        } catch (error) {
+               console.log(error)
+            return callback(true, null, "GEN0004")
+        }
+    }
 
 }
+
+
+
 
 
 

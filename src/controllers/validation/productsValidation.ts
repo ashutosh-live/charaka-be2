@@ -182,6 +182,27 @@ class AddProduct {
             body("comment").notEmpty().isString().withMessage("Comment must be a non empty string")
         ]
     }
+    public addSensoryEvaluation() {
+        return [
+            body('user_product_id').isNumeric().trim().withMessage("Product Id can not be null."),
+           // Sanitize fields.
+           body("user_product_id").escape(),
+           body("user_product_kpi_lookup_id").escape(),
+        ]
+    }
+
+    public editSensoryEvaluation() {
+        return [
+            body("id").isNumeric().withMessage("Invalid KPI id."),
+            body("user_product_id").isNumeric().withMessage("Invalid Product."),
+            body("user_product_kpi_lookup_id").isNumeric().withMessage("Invalid KPI lookup id."),        
+            // Sanitize fields.
+            body("id").escape(),
+            body("user_product_id").escape(),
+            body("user_product_kpi_lookup_id").escape(),
+        ]
+    }
+
 }
 
 
