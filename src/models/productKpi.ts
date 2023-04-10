@@ -213,7 +213,7 @@ class productKPI {
                 created_by
                }
               
-            let descriptiveData = await this.productEvalutionary.crea
+            let descriptiveData = await this.productEvalutionary.create(createObj)
 
             if (!descriptiveData) {
                       check = true
