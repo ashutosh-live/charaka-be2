@@ -7616,27 +7616,16 @@ class productModel {
     public async editTeamMembersOfProduct(teamMembersData: any, id: number, callback: Function): Promise<any> {
 		try {
 			let check = false;
-      const teamMember = await this.productTeamMembers.findOne({
-        where: { id },
-      });
-      if (!teamMember) {
-        check = !teamMember;
-        return callback(check, null, "PRODUCT0100");
-      }
-      const teamMembers = await this.productTeamMembers.findAll({
-        where: { user_product_id: teamMember.user_product_id },
-      });
-			let productTeamMemberRolesData = await this.productTeamMembers.update(teamMembersData, {where: {id: id, 
-        [Op.or]: [
-          {user_id: {[Op.in]: Sequelize.literal(
-            `(SELECT user_id FROM user_products where id=${teamMember.user_product_id})`
-          )}},
-          {user_id: {
-            [Op.in]:  teamMembers.map(val => val.user_id)
-          },
-        }
-      ],
-      }})
+      const dataPromise = teamMembersData.map(val => {
+        return this.productTeamMembers.update({
+          team_member_role_id: parseInt(val.team_member_role_id),
+          user_id: parseInt(val.user_id),
+          updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        }, {
+          where: {id: val.id}
+        })
+      })
+      let productTeamMemberRolesData = await Promise.all(dataPromise);
 			productTeamMemberRolesData = JSON.parse(JSON.stringify(productTeamMemberRolesData));
 			if (productTeamMemberRolesData === null) {
 				check = true;

@@ -375,16 +375,10 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const {team_member_role_id, user_id} = request.body;
-                        const id = parseInt(request.body.id);
-                        let productData = {
-                            team_member_role_id: parseInt(team_member_role_id),
-                            user_id: parseInt(user_id),
-                            updatedBy: request.headers.userId,
-                            updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
-                        }
-                        productModel.editTeamMembersOfProduct(productData, id, function (error: boolean, data: any, code: string) {
+                        const {teamMembers} = request.body;
+                        productModel.editTeamMembersOfProduct(teamMembers, +request.headers.userId, function (error: boolean, data: any, code: string) {
                             if (error) {
+                                console.log(456, error)
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
                                 return apiResponse.successResponseWithData(response, code, data);

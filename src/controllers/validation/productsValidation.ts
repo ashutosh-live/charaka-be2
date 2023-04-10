@@ -35,13 +35,7 @@ class AddProduct {
     }
     public editProductTeamMember() {
         return [
-            body("id").isNumeric().withMessage("Invalid Product id."),
-            body("team_member_role_id").isNumeric().withMessage("Invalid Role."),
-            body("user_id").isNumeric().withMessage("Invalid User."),
-            // Sanitize fields.
-            body("id").escape(),
-            body("user_id").escape(),
-            body("team_member_role_id").escape(),
+            body("teamMembers").isArray().notEmpty().withMessage('Please add team members'),
         ]
     }
     public editProductKPI() {
