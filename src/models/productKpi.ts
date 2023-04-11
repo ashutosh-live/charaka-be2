@@ -302,7 +302,33 @@ class productKPI {
             return callback(true, null, "GEN0004")
         }
     }
+    
 
+    public async deleteUserSensoryEvaluation(
+        id: number,
+        callback: Function
+      ): Promise<any> {
+        try {
+          let check = false;
+          const checkSensoryEvaluation = await this.productEvalutionary.findOne({
+            where: { id },
+          });
+         
+          if (!checkSensoryEvaluation) {
+            check = !checkSensoryEvaluation;
+  
+            return callback(check, null, "PRODUCT00108");
+          }
+         
+         let checkData = await  this.productEvalutionary.destroy({
+            where: { id: id },
+          });
+          console.log(checkData)
+          return callback(check, null, "PRODUCT00107");
+        } catch (error) {
+          return callback(true, null, "GEN0004");
+        }
+      }
 }
 
 

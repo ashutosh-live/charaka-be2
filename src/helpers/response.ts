@@ -1301,6 +1301,14 @@ const responseCode = {
         code: 'PRODUCT00106',
         msg: 'Sensory Eavluation edited Successfully'
     },
+    'PRODUCT00107': {
+        code: 'PRODUCT00107',
+        msg: 'Sensory Evaluation deleted Successfully'
+    },
+    'PRODUCT0108': {
+        code: 'PRODUCT00108',
+        msg: 'Sensory Evaluation doesnt exists'
+    },
 
 
     // for chat response code

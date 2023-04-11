@@ -73,6 +73,10 @@ class Products {
         this.router.post("/create-sensory-evaluation", this.productsController.createUserProductSensoryEvaluationKpi());
         this.router.get("/get-sensory-evaluation/:productId", this.productsController.getUserProductSensoryEvaluationKpi());
         this.router.put("/edit-sensory-evaluation", this.productsController.editUserProductSensoryEvaluationKpi());
+        this.router.delete("/delete-sensory-evaluation/:sensoryId", this.productsController.deleteSensoryEvaluation());
+
+
+
         return this.router;
     }
 }

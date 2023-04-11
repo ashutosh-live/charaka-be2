@@ -194,8 +194,7 @@ class AddProduct {
     public editSensoryEvaluation() {
         return [
             body("id").isNumeric().withMessage("Invalid KPI id."),
-            body("user_product_id").isNumeric().withMessage("Invalid Product."),
-            body("user_product_kpi_lookup_id").isNumeric().withMessage("Invalid KPI lookup id."),        
+            body("user_product_id").isNumeric().withMessage("Invalid Product."),        
             // Sanitize fields.
             body("id").escape(),
             body("user_product_id").escape(),

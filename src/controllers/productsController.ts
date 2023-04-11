@@ -4415,7 +4415,7 @@ class ProductsController {
      *         description: the product_id for which kpis to fetch
      *     responses:
      *       200:
-     *         description: Get products kpi list Successfully.
+     *         description: Get Sensory api  list Successfully.
      * 
      */
 
@@ -4485,7 +4485,7 @@ class ProductsController {
      *        description: token
      *     responses:
      *       200:
-     *         description: Product KPI updated Successfully
+     *         description: Sensory Evaluation updated Successfully
      * 
      */
     public editUserProductSensoryEvaluationKpi(): any {
@@ -4502,7 +4502,7 @@ class ProductsController {
                     } else {
                       
                         const {id, user_product_id, user_product_kpi_lookup_id,  sensory_evaluation_kpi,
-                            description,} = request.body;
+                            description} = request.body;
                         const data = {
                             user_product_id: +user_product_id,
                             user_product_kpi_lookup_id: +user_product_kpi_lookup_id,
@@ -4529,6 +4529,60 @@ class ProductsController {
             }
         ]
     }
+
+
+
+        /**
+     * @swagger
+     * /products/delete-sensory-evaluation/{deleteId}:
+     *   delete:
+     *     tags:
+     *       - ProductsController
+     *     summary: Delete Sensory Evaluation byId
+     *     parameters:
+     *       - in: query
+     *         name: sensoryId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: Sensory Evaluation Id
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Sensory Evaluation Deleted Successfully.
+     * 
+     */
+
+        public deleteSensoryEvaluation(): any {
+            return [
+                authenticateJWT,
+                async (request: Request, response: Response) => {
+                    try {
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            const id = +request.params.sensoryId;
+                            productKPIModel.deleteUserSensoryEvaluation(id, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponse(response, code);
+                                }
+                            })
+                        }
+                    } catch (err: any) {
+                        createLog(err, 'deleteTeamMember', null, "productsController");
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
     
 
 }
