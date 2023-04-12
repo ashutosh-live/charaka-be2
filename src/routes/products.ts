@@ -16,6 +16,15 @@ class Products {
         this.router.get("/food-categories/list", this.productsController.foodCategoriesList());
         this.router.post("/add", upload.any(), this.productsController.addProduct());
         this.router.get("/list", this.productsController.listProducts());
+        this.router.get("/team-members", this.productsController.productTeamMemberList());
+        this.router.get("/kpi/:product_id", this.productsController.productKPIList());
+        this.router.get("/kpi-listing/", this.productsController.productKPIListing());
+        this.router.post("/add-team-members", this.productsController.addTeamMembersToProduct());
+        this.router.post("/add-product-kpi", this.productsController.addProductKPI());
+        this.router.put("/edit-product-kpi", this.productsController.editProductKPIByID());
+        this.router.put("/edit-team-member", this.productsController.editProductTeamMember());
+        this.router.delete("/delete-team-member", this.productsController.deleteProductTeamMember());
+        this.router.get("/team-member-roles", this.productsController.productTeamMemberRolesList());
         this.router.delete("/delete/:productId", this.productsController.deleteProduct());
         this.router.put("/edit/:productId", this.productsController.editProduct());
         this.router.post("/add-image/:productId", upload.any(), this.productsController.addImageProduct());

@@ -497,9 +497,14 @@ const responseCode = {
         msg: 'Plant marked as original successfully'
     },
     'PLANT0062': {
-        code: 'PRODUCT0062',
+        code: 'PLANT0062',
         msg: 'Plant marked as duplicate successfully.'
     },
+    'PLANT0063': {
+        code: 'PLANT0063',
+        msg: 'Plant lab samples displayed successfully.'
+    },
+
 
 
 
@@ -1234,6 +1239,42 @@ const responseCode = {
     'PRODUCT0092': {
         code: 'PRODUCT0092',
         msg: 'Could not create Product replacement formulation duplicate'
+    },
+    'PRODUCT0093': {
+        code: 'PRODUCT0093',
+        msg: 'Products team members roles list Successfully'
+    },
+    'PRODUCT0094': {
+        code: 'PRODUCT0094',
+        msg: 'Products team members list Successfully'
+    },
+    'PRODUCT0095': {
+        code: 'PRODUCT0095',
+        msg: 'Products team members added Successfully'
+    },
+    'PRODUCT0096': {
+        code: 'PRODUCT0096',
+        msg: 'Products team members edited Successfully'
+    },
+    'PRODUCT0097': {
+        code: 'PRODUCT0097',
+        msg: 'Products team member deleted Successfully'
+    },
+    'PRODUCT0098': {
+        code: 'PRODUCT0098',
+        msg: 'Products team member not found'
+    },
+    'PRODUCT0099': {
+        code: 'PRODUCT0099',
+        msg: 'Products team members deleted Successfully'
+    },
+    'PRODUCT0100': {
+        code: 'PRODUCT00100',
+        msg: 'Member doesnt exists'
+    },
+    'PRODUCT0101': {
+        code: 'PRODUCT00101',
+        msg: 'KPI Listing list Successfully'
     },
 
 

@@ -1419,6 +1419,14 @@ class Plants {
 				type: DataTypes.FLOAT,
 				allowNull: true,
 			},
+			ec: {
+				type: DataTypes.FLOAT,
+				allowNull: true,
+			},
+			es: {
+				type: DataTypes.FLOAT,
+				allowNull: true,
+			},
 			moisture: {
 				type: DataTypes.FLOAT,
 				allowNull: true,
@@ -5881,38 +5889,46 @@ class Plants {
 					}
 
 					tempData.ph = {
-						label: data?.lab_samples_validation?.ph >= 0 ? String(data?.lab_samples_validation?.ph) : '',
+						label: data?.lab_samples_validation?.ph >= 0 && data?.lab_samples_validation?.ph !==null ? String(data?.lab_samples_validation?.ph) : '',
 					}
 
 					tempData.ohc = {
-						label: data?.lab_samples_validation?.ohc >= 0 ? String(data.lab_samples_validation.ohc) : '',
+						label: data?.lab_samples_validation?.ohc >= 0 && data?.lab_samples_validation?.ohc !== null ? String(data.lab_samples_validation.ohc) : '',
 					}
 
 					tempData.lgc = {
-						label: data?.lab_samples_validation?.lgc >= 0 ? String(data.lab_samples_validation.lgc) : '',
+						label: data?.lab_samples_validation?.lgc >= 0 && data?.lab_samples_validation?.lgc !== null ? String(data.lab_samples_validation.lgc) : '',
 					}
 
 					tempData.dsg = {
-						label: data?.lab_samples_validation?.dsg >= 0 ? String(data.lab_samples_validation.dsg) : '',
+						label: data?.lab_samples_validation?.dsg >= 0 && data?.lab_samples_validation?.dsg !== null ? String(data.lab_samples_validation.dsg) : '',
 					}
 
 					tempData.whc = {
-						label: data?.lab_samples_validation?.whc >= 0 ? String(data.lab_samples_validation.whc) : '',
+						label: data?.lab_samples_validation?.whc >= 0 && data?.lab_samples_validation?.whc !== null ? String(data.lab_samples_validation.whc) : '',
 					}
 
 					tempData.bd = {
-						label: data?.lab_samples_validation?.bd >= 0 ? String(data.lab_samples_validation.bd) : '',
+						label: data?.lab_samples_validation?.bd >= 0 && data?.lab_samples_validation?.bd !== null ? String(data.lab_samples_validation.bd) : '',
 					}
 
 					tempData.fc = {
-						label: data?.lab_samples_validation?.fc >= 0 ? String(data.lab_samples_validation.fc) : '',
+						label: data?.lab_samples_validation?.fc >= 0 && data?.lab_samples_validation?.fc !== null ? String(data.lab_samples_validation.fc) : '',
 					}
 
 					tempData.fs = {
-						label: data?.lab_samples_validation?.fs >= 0 ? String(data.lab_samples_validation.fs) : '',
+						label: data?.lab_samples_validation?.fs >= 0 && data?.lab_samples_validation?.fs !== null ? String(data.lab_samples_validation.fs) : '',
+					}
+
+					tempData.ec = {
+						label: data?.lab_samples_validation?.ec >= 0 && data?.lab_samples_validation?.ec !== null ? String(data.lab_samples_validation.ec) : '',
+					}
+
+					tempData.es = {
+						label: data?.lab_samples_validation?.es >= 0 && data?.lab_samples_validation?.es !== null ? String(data.lab_samples_validation.es) : '',
 					}
 					tempData.moisture = {
-						label: data?.lab_samples_validation?.moisture >= 0 ? String(data.lab_samples_validation.moisture) : '',
+						label: data?.lab_samples_validation?.moisture >= 0 && data?.lab_samples_validation?.moisture !== null ? String(data.lab_samples_validation.moisture) : '',
 					}
 					tempData.sampleNo = {
 						label: String(data.sample_no),
@@ -5928,7 +5944,7 @@ class Plants {
 				})
 			}
 
-			return callback(check, dataSet, "PLANT0049")
+			return callback(check, dataSet, "PLANT0063")
 
 		} catch (error) {
 			console.log(error);
@@ -5957,104 +5973,18 @@ class Plants {
 					error = false;
 					let labSampleValidationData = {
 						lab_sample_id: labSampleData.id,
-						observation_inputs: {
-							ph: {
-								concentration: -1,
-								sampleWeight: -1,
-								volumeMakeUp: -1,
-								pH: -1,
-								phMeter: ''
-							},
-							ohc: {
-								w0_1: -1,
-								w1_1: -1,
-								w2_1: -1,
-								ohc_1: -1,
-								w0_2: -1,
-								w1_2: -1,
-								w2_2: -1,
-								ohc_2: -1,
-								ohc: -1,
-								balance: '',
-								centrifuge: ''
-							},
-							fc: {
-								v0_1: -1,
-								v1_1: -1,
-								fc_1: -1,
-								v0_2: -1,
-								v1_2: -1,
-								fc_2: -1,
-								fc: -1,
-								balance: '',
-								equipment: ''
-							},
-							fs: {
-								v0_1: -1,
-								v1_1: -1,
-								v2_1: -1,
-								fs_1: -1,
-								v0_2: -1,
-								v1_2: -1,
-								v2_2: -1,
-								fs_2: -1,
-								fs: -1,
-								balance: '',
-								equipment: ''
-							},
-							lgc: {
-								weight: -1,
-								volumeMakeUp: -1,
-								lgc: -1,
-								balance: '',
-								waterbath: ''
-							},
-							dsg: {
-								w0: -1,
-								w1: -1,
-								w2: -1,
-								dsg: -1,
-								balance: ''
-							},
-							density: {
-								weight: -1,
-								volume: -1,
-								density: -1,
-								balance: ''
-							},
-							moisture: {
-								e0: -1,
-								e1: -1,
-								e2: -1,
-								moisture: -1,
-								balance: '',
-								Oven: ''
-							},
-							whc: {
-								w0_1: -1,
-								w1_1: -1,
-								w2_1: -1,
-								whc_1: -1,
-								w0_2: -1,
-								w1_2: -1,
-								w2_2: -1,
-								whc_2: -1,
-								whc: -1,
-								balance: '',
-								centrifuge: ''
-							}
-						},
-						ph: -1,
-						ohc: -1,
-						dsg: -1,
-						whc: -1,
-						bd: -1,
-						fc: -1,
-						fs: -1,
-						lgc: -1,
-						moisture: -1,
-						analysisStatus: 1,
-						disposalStatus: 1,
+						observation_inputs: null,
+						ph:  null,
+						ohc:  null,
+						dsg: null,
+						whc: null,
+						bd:  null,
+						fc:  null,
+						fs:  null,
+						lgc:  null,
+						moisture:  null,
+						analysisStatus: null,
+						disposalStatus: null,
 						createdBy: labSampleSet.createdBy
 					}
 
@@ -6228,6 +6158,13 @@ class Plants {
 				dbSet.bd = labSampleValidationSet.bd;
 			}
 
+			if (labSampleValidationSet.ec !== null) {
+				dbSet.ec = labSampleValidationSet.ec;
+			}
+
+			if (labSampleValidationSet.es !== null) {
+				dbSet.es = labSampleValidationSet.es;
+			}
 
 			let labSampleValidationData = await this.labSamplesValidation.update(dbSet, {
 				where: {

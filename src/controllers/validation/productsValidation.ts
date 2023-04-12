@@ -16,6 +16,43 @@ class AddProduct {
             body("product_description").escape(),
         ]
     }
+    public addProductTeamMember() {
+        return [
+            body("user_product_id").isNumeric().withMessage("Invalid Product."),
+            body("teamMembers").isArray().notEmpty().withMessage('Please add team members'),
+
+            // Sanitize fields.
+            body("user_product_id").escape(),
+        ]
+    }
+    public addProductKPI() {
+        return [
+            body("kpi").isArray().notEmpty().withMessage('Please add kpis'),
+            body("user_product_id").isNumeric().withMessage("Invalid Product."),
+            // Sanitize fields.
+            body("user_product_id").escape(),
+        ]
+    }
+    public editProductTeamMember() {
+        return [
+            body("teamMembers").isArray().notEmpty().withMessage('Please add team members'),
+        ]
+    }
+    public editProductKPI() {
+        return [
+            body("id").isNumeric().withMessage("Invalid KPI id."),
+            body("user_product_id").isNumeric().withMessage("Invalid Product."),
+            body("user_product_kpi_lookup_id").isNumeric().withMessage("Invalid KPI lookup id."),
+            body("kpi_level").isNumeric().withMessage("Invalid KPI level."),
+            body("kpi_value").isString().withMessage("kpi value must be a non-empty string."),
+            // Sanitize fields.
+            body("id").escape(),
+            body("user_product_id").escape(),
+            body("user_product_kpi_lookup_id").escape(),
+            body("kpi_level").escape(),
+            body("kpi_value").escape(),
+        ]
+    }
 
     public deleteProductImages() {
         return [
