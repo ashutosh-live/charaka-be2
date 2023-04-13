@@ -176,6 +176,18 @@ class AddProduct {
             body("comment").notEmpty().isString().withMessage("Comment must be a non empty string")
         ]
     }
+    public addSensoryEvaluation() {
+        return [
+            body("sensoryEvaluations").isArray().notEmpty().withMessage('Please add sensory evaluations')
+        ]
+    }
+
+    public editSensoryEvaluation() {
+        return [
+            body("sensroyEvaluationData").isArray().notEmpty().withMessage('Please add sensory evaluations')
+        ]
+    }
+
 }
 
 
