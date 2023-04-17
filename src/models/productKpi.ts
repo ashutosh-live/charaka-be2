@@ -1,5 +1,6 @@
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
+import * as moment from 'moment';
 
 class productKPI {
 
@@ -190,36 +191,22 @@ class productKPI {
             return callback(check, productKPIData, "PRODUCT0095")
 
         } catch (error) {
-            console.log(error)
             return callback(true, null, "GEN0004")
         }
     }
 
 
 
-    public async createSensoryEvaluation(user_product_id: number,
-        user_product_kpi_lookup_id: number, sensory_evaluation_kpi: string,
-        description: string[],created_by:number,
-        callback: Function): Promise<any> {
+    public async createSensoryEvaluation(data: any, callback: Function): Promise<any> {
         try {
-            
             let check = false;
-            
-               let createObj = {
-                user_product_id,
-                user_product_kpi_lookup_id,
-                sensory_evaluation_kpi,
-                description,
-                created_by
-               }
-              
-            let descriptiveData = await this.productEvalutionary.create(createObj)
+            let descriptiveData = await this.productEvalutionary.bulkCreate(data);
+            descriptiveData = JSON.parse(JSON.stringify(descriptiveData));
 
-            if (!descriptiveData) {
-                      check = true
-                return callback(check, null, "PRODUCT00400");
+            if (descriptiveData === null) {
+                check = true;
             }
-            return callback(check, "PRODUCT0102",descriptiveData)
+            return callback(check, descriptiveData, "PRODUCT0095")
 
         } catch (error) {
             console.log(error)
@@ -274,56 +261,84 @@ class productKPI {
     }
     
 
-    public async editSensoryEvaluation(senSoryData: any, id: number, callback: Function): Promise<any> {
-        try {
-            let check = false;
-            const checkSensoryEvaluationExists = await this.productEvalutionary.findOne({
-                where: { id },
-            });
-            if (!checkSensoryEvaluationExists) {
-                check = !checkSensoryEvaluationExists;
-                return callback(check, null, "PRODUCT0105");
-            }
+    // public async editSensoryEvaluation(senSoryData: any, id: number, callback: Function): Promise<any> {
+    //     try {
+    //         let check = false;
+    //         const checkSensoryEvaluationExists = await this.productEvalutionary.findOne({
+    //             where: { id },
+    //         });
+    //         if (!checkSensoryEvaluationExists) {
+    //             check = !checkSensoryEvaluationExists;
+    //             return callback(check, null, "PRODUCT0105");
+    //         }
        
-            let sensoryUpdate = await this.productEvalutionary.update(senSoryData, {
-                where: {
-                    id: id,
-                }
-            })
+    //         let sensoryUpdate = await this.productEvalutionary.update(senSoryData, {
+    //             where: {
+    //                 id: id,
+    //             }
+    //         })
  
-            sensoryUpdate = JSON.parse(JSON.stringify(sensoryUpdate));
-            if (sensoryUpdate === null) {
-                check = true;
-            }
-            return callback(check, sensoryUpdate, "PRODUCT00106")
+    //         sensoryUpdate = JSON.parse(JSON.stringify(sensoryUpdate));
+    //         if (sensoryUpdate === null) {
+    //             check = true;
+    //         }
+    //         return callback(check, sensoryUpdate, "PRODUCT00106")
     
-        } catch (error) {
-               console.log(error)
-            return callback(true, null, "GEN0004")
-        }
-    }
+    //     } catch (error) {
+    //            console.log(error)
+    //         return callback(true, null, "GEN0004")
+    //     }
+    // }
+
+
+    public async editSensoryEvaluation(sensoryEvaluationData: any, updatedBy: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+      const dataPromise = sensoryEvaluationData.map(val => {
+        return this.productEvalutionary.update({
+            user_product_id: +val.user_product_id,
+            user_product_kpi_lookup_id: +val.user_product_kpi_lookup_id,
+            sensory_evaluation_kpi: val.sensory_evaluation_kpi,
+            description: val.description,
+            updated_by: updatedBy,
+            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        }, {
+          where: {id: val.id}
+        })
+      })
+      let productSensoryEvaluationData = await Promise.all(dataPromise);
+			productSensoryEvaluationData = JSON.parse(JSON.stringify(productSensoryEvaluationData));
+			if (productSensoryEvaluationData === null) {
+				check = true;
+			}
+			return callback(check, productSensoryEvaluationData, "PRODUCT0096")
+
+		} catch (error) {
+
+			return callback(true, null, "GEN0004")
+		}
+	}
     
 
     public async deleteUserSensoryEvaluation(
-        id: number,
+        ids: number[],
         callback: Function
       ): Promise<any> {
         try {
           let check = false;
-          const checkSensoryEvaluation = await this.productEvalutionary.findOne({
-            where: { id },
-          });
          
-          if (!checkSensoryEvaluation) {
-            check = !checkSensoryEvaluation;
+         let checkData = await  this.productEvalutionary.destroy({
+            where: { 
+                id: {
+                    [Op.in]: ids
+                }
+            },
+          });
+          if (!checkData) {
+            check = !checkData;
   
             return callback(check, null, "PRODUCT00108");
           }
-         
-         let checkData = await  this.productEvalutionary.destroy({
-            where: { id: id },
-          });
-          console.log(checkData)
           return callback(check, null, "PRODUCT00107");
         } catch (error) {
           return callback(true, null, "GEN0004");

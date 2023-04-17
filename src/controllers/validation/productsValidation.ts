@@ -35,13 +35,7 @@ class AddProduct {
     }
     public editProductTeamMember() {
         return [
-            body("id").isNumeric().withMessage("Invalid Product id."),
-            body("team_member_role_id").isNumeric().withMessage("Invalid Role."),
-            body("user_id").isNumeric().withMessage("Invalid User."),
-            // Sanitize fields.
-            body("id").escape(),
-            body("user_id").escape(),
-            body("team_member_role_id").escape(),
+            body("teamMembers").isArray().notEmpty().withMessage('Please add team members'),
         ]
     }
     public editProductKPI() {
@@ -184,21 +178,13 @@ class AddProduct {
     }
     public addSensoryEvaluation() {
         return [
-            body('user_product_id').isNumeric().trim().withMessage("Product Id can not be null."),
-           // Sanitize fields.
-           body("user_product_id").escape(),
-           body("user_product_kpi_lookup_id").escape(),
+            body("sensoryEvaluations").isArray().notEmpty().withMessage('Please add sensory evaluations')
         ]
     }
 
     public editSensoryEvaluation() {
         return [
-            body("id").isNumeric().withMessage("Invalid KPI id."),
-            body("user_product_id").isNumeric().withMessage("Invalid Product."),        
-            // Sanitize fields.
-            body("id").escape(),
-            body("user_product_id").escape(),
-            body("user_product_kpi_lookup_id").escape(),
+            body("sensroyEvaluationData").isArray().notEmpty().withMessage('Please add sensory evaluations')
         ]
     }
 
