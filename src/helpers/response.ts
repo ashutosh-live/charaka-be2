@@ -1309,6 +1309,10 @@ const responseCode = {
         code: 'PRODUCT00108',
         msg: 'Sensory Evaluation doesnt exists'
     },
+    'PRODUCT00109': {
+        code: 'PRODUCT00109',
+        msg: 'Formulation trial deleted Successfully'
+    },
 
 
     // for chat response code

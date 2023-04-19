@@ -178,13 +178,25 @@ class AddProduct {
     }
     public addSensoryEvaluation() {
         return [
-            body("sensoryEvaluations").isArray().notEmpty().withMessage('Please add sensory evaluations')
+            body("sensoryEvaluations").isArray().notEmpty().withMessage('Please add sensory evaluations.')
+        ]
+    }
+
+    public addFormulationTrials() {
+        return [
+            body("formulationTrials").isArray().notEmpty().withMessage('Please add formulation trials.')
         ]
     }
 
     public editSensoryEvaluation() {
         return [
             body("sensroyEvaluationData").isArray().notEmpty().withMessage('Please add sensory evaluations')
+        ]
+    }
+
+    public editFormulationTrial() {
+        return [
+            body("formulationTrials").isArray().notEmpty().withMessage('Please add sensory evaluations')
         ]
     }
 

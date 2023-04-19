@@ -6384,6 +6384,30 @@ class productModel {
     }
   }
 
+
+  public async getProductFormulationDetailById(id: number, callback: Function): Promise<any> {
+    try {
+        let check = false;
+        const productKPIData = await this.productFormulation.findOne({
+            where: { formulation_id: id },
+        });
+
+        let [kpis]: any = await db.query(
+          `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
+        ).catch(err =>  console.log(err))
+        //   let productKPIData = JSON.parse(JSON.stringify(results));
+        if (productKPIData === null) {
+            check = true;
+        }
+        return callback(check, {formulationDataForProduct: productKPIData, kpis}, "PRODUCT0094")
+
+    } catch (error) {
+        return callback(true, error, "GEN0004")
+    }
+}
+
+  
+
   public async getFormulationForProduct(productId, callback: Function): Promise<any> {
     try {
 
