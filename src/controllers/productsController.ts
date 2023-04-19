@@ -493,6 +493,53 @@ class ProductsController {
         ]
     }
 
+    /**
+     * @swagger
+     * /products/team-member-roles:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get all team members roles
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get products team members roles list Successfully.
+     * 
+     */
+
+    public productFormulationByFormulationId(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const id = request.params.id;
+                        productModel.getProductFormulationDetailById(+id, function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'productFormulationDetailByProductId', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
 
     /**
@@ -4423,6 +4470,159 @@ class ProductsController {
     }
 
 
+
+
+
+
+
+
+    /**
+     * @swagger
+     * /products/add-product-sensory-trials:
+     *   post:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *      create product sensory trials
+     *     parameters:
+     *       - in: body
+     *         name: body
+     *         schema:
+     *           type: object
+     *           required:
+     *           properties:
+     *             user_product_id:
+     *               type: number
+     *             user_product_kpi_lookup_id:
+     *               type: number
+     *             sensory_evaluation_kpi:
+     *               type: string
+     *             description:
+     *               type: object
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Create Formulation Trial Successfully.
+     */
+  
+
+    public createUserProductSensoryTrials(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addFormulationTrials(),
+            async (request: Request, response: Response) => {
+                try {
+
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        const { formulationTrials } = request.body
+                        const created_by= +request.headers.userId
+                        const data = formulationTrials.map((val) => {
+                            return {...val,
+                                    created_by,
+                                    created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                            }
+                        })
+
+
+                        productKPIModel.createFormulationTrials(data,
+                            function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'productFormulationTrials', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+
+      /**
+     * @swagger
+     * /products/edit-product-sensory-trial:
+     *   put:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *       Edit Sensory  Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *      - in: body
+     *        name: body
+     *        required: true
+     *        schema:
+     *          type: object
+     *          properties:
+     *             id:
+     *                 type: number
+     *             user_product_id:
+     *                 type: number
+     *             user_product_kpi_lookup_id:
+     *                 type: number
+     *             sensory_evaluation_kpi:
+     *                 type: string
+     *             description:
+     *                 type: string
+     *      - name: token
+     *        in: header
+     *        type: string
+     *        required: false
+     *        description: token
+     *     responses:
+     *       200:
+     *         description: Formulation Trial updated Successfully
+     * 
+     */
+      public editUserProductFormulationTrial(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.editFormulationTrial(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                      
+                        const { formulationTrials } = request.body;
+
+                        productKPIModel.editFormulationTrials(formulationTrials, +request.headers.userId, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    };
+                } catch (error) {
+                    createLog(error, 'editProductSensoryEvalution', null, "productsController");
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+
    /**
      * @swagger
      * /products/get-sensory-evaluation/{sensoryId"}:
@@ -4474,6 +4674,63 @@ class ProductsController {
     
                     } catch (err) {
                         createLog(err, 'getSensoryEvavalution', null, "productsController");
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }]
+        }
+
+
+        /**
+     * @swagger
+     * /products/get-product-sensory-trial/{formulation_id"}:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get sensory Evaluation By Id
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *       - name: sensoryId
+     *         in: path
+     *         schema:
+     *           type: integer
+     *         required: false
+     *         description: the product_id for which kpis to fetch
+     *     responses:
+     *       200:
+     *         description: Get Sensory api  list Successfully.
+     * 
+     */
+
+        public getUserProductFormulationTrial(): any {
+            return [
+                authenticateJWT,
+                // this.productsValidation.addSensoryEvaluation(),
+                async (request: Request, response: Response) => {
+                    try {
+    
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+
+                            const formulationId: number | null = request.params.formulation_id ? +request.params.formulation_id : null
+                            
+                            productKPIModel.getFormulationTrials(formulationId, function (error, data, code) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }
+    
+                    } catch (err) {
+                        createLog(err, 'getSensoryTrial', null, "productsController");
                         return apiResponse.ErrorResponse(response, "GEN0004");
                     }
                 }]
@@ -4597,6 +4854,61 @@ class ProductsController {
                         }
                     } catch (err: any) {
                         createLog(err, 'deleteTeamMember', null, "productsController");
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }
+            ]
+        }
+
+
+
+        
+        /**
+     * @swagger
+     * /products/delete-formulation-trials:
+     *   delete:
+     *     tags:
+     *       - ProductsController
+     *     summary: Delete Formulation Trials by Id
+     *     parameters:
+     *       - in: query
+     *         name: sensoryId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: Sensory Evaluation Id
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Sensory Evaluation Deleted Successfully.
+     * 
+     */
+
+        public deleteFormulationTrial(): any {
+            return [
+                authenticateJWT,
+                async (request: Request, response: Response) => {
+                    try {
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            const ids = request.body.formulationTrialIds;
+                            productKPIModel.deleteFormulationTrial(ids, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponse(response, code);
+                                }
+                            })
+                        }
+                    } catch (err: any) {
+                        createLog(err, 'deleteFormulationTrial', null, "productsController");
                         return apiResponse.ErrorResponse(response, "GEN0004");
                     }
                 }

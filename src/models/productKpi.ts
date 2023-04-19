@@ -7,6 +7,7 @@ class productKPI {
     private productKpiLookup;
     private productKpi;
     private productEvalutionary;
+    private productFormulationTrials;
     constructor() {
         this.productKpiLookup = db.define("user_product_kpi_lookup", {
             id: {
@@ -138,6 +139,53 @@ class productKPI {
         });
         this.productKpiLookup.belongsTo(this.productKpi, { foreignKey: "id" });
 
+        this.productFormulationTrials = db.define('user_product_sensory_trials', {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            user_product_sensory_evaluation_kpi_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            user_product_formulation_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false
+            },
+            sensory_evaluation_kpi_value: {
+                type: DataTypes.STRING,
+                allowNull: true,
+            },
+            sensory_evaluation_kpi_user_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true
+            },
+            sensory_evaluation_kpi_user_name: {
+                type: DataTypes.STRING,
+                allowNull: true,
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        },{
+            timestamps: false,
+            freezeTableName: true
+        })
+
     }
 
     public async getProductKPIListing(callback: Function): Promise<any> {
@@ -213,6 +261,97 @@ class productKPI {
             return callback(true, null, "GEN0004")
         }
     }
+
+
+    public async createFormulationTrials(data: any, callback: Function): Promise<any> {
+        try {
+            let check = false;
+            let descriptiveData = await this.productFormulationTrials.bulkCreate(data);
+            descriptiveData = JSON.parse(JSON.stringify(descriptiveData));
+
+            if (descriptiveData === null) {
+                check = true;
+            }
+            return callback(check, descriptiveData, "PRODUCT0095")
+
+        } catch (error) {
+            console.log(error)
+            return callback(true, null, "GEN0004")
+        }
+    }
+
+    public async getFormulationTrials(id: number, callback: Function): Promise<any> {
+        try {
+                 let check = false;
+        //    const checkSensoryEvaluation = await this.productFormulationTrials.findAll({
+        //         where: { user_product_formulation_id: id }
+        //     })
+
+        const [checkSensoryEvaluation] = await db.query(`SELECT f.id, f.user_product_sensory_evaluation_kpi_id, f.user_product_formulation_id, f.sensory_evaluation_kpi_value, f.sensory_evaluation_kpi_user_id, f.sensory_evaluation_kpi_user_name, f.updated_at, f.updated_by, f.created_by, f.created_at, u.first_name, u.last_name, kp.sensory_evaluation_kpi FROM user_product_sensory_trials f JOIN users u ON f.sensory_evaluation_kpi_user_id = u.id JOIN user_product_sensory_evaluation_kpi kp ON f.user_product_sensory_evaluation_kpi_id = kp.id where user_product_formulation_id = ${id}`)
+                if(!checkSensoryEvaluation)
+                {   check = true
+                    return callback(check, null, "PRODUCT0104");
+                }
+                return callback(check, checkSensoryEvaluation, "PRODUCT00103")
+
+        } catch (error) {
+            console.log(error)
+            return callback(true, error, "GEN0004")
+        }
+    }
+
+    public async editFormulationTrials(sensoryEvaluationData: any, updatedBy: number, callback: Function): Promise<any> {
+		try {
+			let check = false;
+      const dataPromise = sensoryEvaluationData.map(val => {
+        return this.productFormulationTrials.update({
+            user_product_sensory_evaluation_kpi_id: +val.user_product_sensory_evaluation_kpi_id,
+            sensory_evaluation_kpi_value: val.sensory_evaluation_kpi_value,
+            sensory_evaluation_kpi_user_id: val.sensory_evaluation_kpi_user_id,
+            sensory_evaluation_kpi_user_name: val.sensory_evaluation_kpi_user_name,
+            updated_by: updatedBy,
+            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        }, {
+          where: {id: val.id}
+        })
+      })
+      let productSensoryEvaluationData = await Promise.all(dataPromise);
+			productSensoryEvaluationData = JSON.parse(JSON.stringify(productSensoryEvaluationData));
+			if (productSensoryEvaluationData === null) {
+				check = true;
+			}
+			return callback(check, productSensoryEvaluationData, "PRODUCT0096")
+
+		} catch (error) {
+            console.log(error);
+			return callback(true, null, "GEN0004")
+		}
+	}
+
+    public async deleteFormulationTrial(
+        ids: number[],
+        callback: Function
+      ): Promise<any> {
+        try {
+          let check = false;
+         
+         let checkData = await  this.productFormulationTrials.destroy({
+            where: { 
+                id: {
+                    [Op.in]: ids
+                }
+            },
+          });
+          if (!checkData) {
+            check = !checkData;
+  
+            return callback(check, null, "PRODUCT00108");
+          }
+          return callback(check, null, "PRODUCT00109");
+        } catch (error) {
+          return callback(true, null, "GEN0004");
+        }
+      }
 
 
 
