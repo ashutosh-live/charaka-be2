@@ -545,8 +545,6 @@ class ProductsController {
         ]
     }
 
-
-
     /**
      * @swagger
      * /products/kpi/{product_id}:
@@ -4834,7 +4832,6 @@ class ProductsController {
             }
         ]
     }
-
 
     /**
        * @swagger
