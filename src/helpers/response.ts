@@ -1277,9 +1277,42 @@ const responseCode = {
         msg: 'KPI Listing list Successfully'
     },
 
-
-
-
+    'PRODUCT0102': {
+        code: 'PRODUCT00101',
+        msg: 'Create SensoryEvaluation Successfully '
+    },
+    'PRODUCT00400': {
+        code: 'PRODUCT00400',
+        msg: 'Invalid to SensoryEvaluation'
+    },
+    'PRODUCT00103': {
+        code: 'PRODUCT00103',
+        msg: 'get sensory evaluation Successfully'
+    },
+    'PRODUCT0104': {
+        code: 'PRODUCT00104',
+        msg: 'product doesnt exists'
+    },
+    'PRODUCT0105': {
+        code: 'PRODUCT00100',
+        msg: 'Sensory Evaluation does not exists'
+    },
+    'PRODUCT00106': {
+        code: 'PRODUCT00106',
+        msg: 'Sensory Eavluation edited Successfully'
+    },
+    'PRODUCT00107': {
+        code: 'PRODUCT00107',
+        msg: 'Sensory Evaluation deleted Successfully'
+    },
+    'PRODUCT0108': {
+        code: 'PRODUCT00108',
+        msg: 'Sensory Evaluation doesnt exists'
+    },
+    'PRODUCT00109': {
+        code: 'PRODUCT00109',
+        msg: 'Formulation trial deleted Successfully'
+    },
 
 
     // for chat response code
