@@ -46,6 +46,10 @@ class ProductsController {
      *         type: integer
      *         required: true
      *       - in: formData
+     *         name: is_test
+     *         type: boolean
+     *         required: true
+     *       - in: formData
      *         name: food_category_id
      *         type: integer
      *         required: true
@@ -85,6 +89,7 @@ class ProductsController {
                             food_category_id: +request.body.food_category_id,
                             product_name: request.body.product_name,
                             description: request.body.product_description,
+                            is_test: request.body.is_test ? JSON.parse(request.body.is_test) : false,
                             status: 1
                         };
 
@@ -859,6 +864,11 @@ class ProductsController {
      *         type: string
      *         required: false
      *         description: search product by keyword name
+     *       - name: isTest
+     *         in: query
+     *         type: string
+     *         required: false
+     *         description: get isTest product
      *       - name: page
      *         in: query
      *         type: integer
@@ -891,11 +901,13 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
                         const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
                         const page: number = request.query.page ? +request.query.page : null;
                         const limit: number = request.query.limit ? +request.query.limit : null;
+                        const isTest: boolean = request.query.isTest ? JSON.parse(request.query.isTest as string) : false
 
-                        productModel.getProductsList(user_id, keyword, page, limit, function (error: boolean, data: any, code: string) {
+                        productModel.getProductsList(user_id, roleId, keyword, isTest, page, limit, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -997,6 +1009,7 @@ class ProductsController {
      *             - product_category_id
      *             - food_category_id
      *             - product_description
+     *             - is_test
      *           properties:
      *             product_name:
      *               type: string
@@ -1006,6 +1019,8 @@ class ProductsController {
      *               type: number
      *             product_description:
      *               type: string
+     *             is_test:
+     *               type: boolean
      *       - name: token
      *         in: header
      *         type: string
@@ -1038,6 +1053,7 @@ class ProductsController {
                             product_name: request.body.product_name ? request.body.product_name : null,
                             description: request.body.product_description ? request.body.product_description : null,
                             status: request.body.status ? parseInt(request.body.status) : null,
+                            is_test: request.body.is_test ? 1 : 0,
                             updatedBy: request.headers.userId,
                             updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         }
