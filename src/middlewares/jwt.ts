@@ -18,8 +18,8 @@ const authenticateJWT = (request: Request, response: Response, next: NextFunctio
             if (err) {
                 return apiResponse.unauthorizedResponse(response, "GEN0005");
             }
-
             request.headers.userId = user.id;
+            request.headers.userRole = user.roleIds;
             
             
             next();

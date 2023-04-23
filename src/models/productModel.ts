@@ -101,6 +101,10 @@ class productModel {
           allowNull: false,
           defaultValue: 1,
         },
+        is_test: {
+          type: DataTypes.TINYINT,
+          allowNull: true,
+        },
       },
       {
         timestamps: false,
@@ -2240,13 +2244,16 @@ class productModel {
 
   public async getProductsList(
     user_id: number,
+    roleId: number[],
     keyword: string,
+    isTest: boolean,
     page: number,
     size: number,
     callback: Function
   ): Promise<any> {
     try {
       let check = false;
+      const isCharakaAdmin = roleId.includes(+process.env.USERS_ROLES_CHARAKA_ADMIN)
       const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
       const offset =
         page > 1
@@ -2256,13 +2263,18 @@ class productModel {
         ? {
             where: {
               [Op.or]: [
-                {user_id},
+                ...(isCharakaAdmin ? [{
+                  [Op.or]: [
+                    {is_test: null},
+                    {is_test: 0}
+                  ]
+                }] : [{user_id},
                 {id: {
                   [Op.in]:  Sequelize.literal(
                     `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
                   )
                 },
-              }
+              }])
             ],
               [Op.and]: [
                 {
@@ -2270,6 +2282,7 @@ class productModel {
                     [Op.like]: `%${keyword}%`,
                   },
                   status: 1,
+                  ...(isTest ? {is_test: 1} : null)
                 },
               ],
             },
@@ -2292,15 +2305,21 @@ class productModel {
         : {
             where: {
               [Op.or]: [
-                  {user_id},
-                  {id: {
-                    [Op.in]:  Sequelize.literal(
-                      `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
-                    )
-                  },
-                }
+                  ...(isCharakaAdmin ? [{
+                    [Op.or]: [
+                      {is_test: null},
+                      {is_test: 0}
+                    ]
+                  }]  : [{user_id},
+                    {id: {
+                      [Op.in]:  Sequelize.literal(
+                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                      )
+                    },
+                  }])
               ],
               status: 1,
+              ...(isTest ? {is_test: 1} : null)
             },
             include: [
               {
@@ -2433,6 +2452,7 @@ class productModel {
         if (product.status) {
           productObj.status = product.status;
         }
+        productObj.is_test = product.is_test
 
         await this.product.update(productObj, {
           where: {
