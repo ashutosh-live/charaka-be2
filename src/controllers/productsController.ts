@@ -12,6 +12,7 @@ import foodCategoryModel from '../models/foodCategoryModel';
 import s3 from "../helpers/S3";
 import responseCode from "../helpers/response";
 import {createLog} from "../models/loggerModel";
+import product from '../services/product.services'
 
 class ProductsController {
     private productsValidation: productsValidation;
@@ -103,7 +104,7 @@ class ProductsController {
                             }
                         }
 
-                        productModel.addProduct(productData, function (error: boolean, productObj: any, code: string) {
+                        product.addProduct(productData, function (error: boolean, productObj: any, code: string) {
                             if (!error) {
                                 let subFolderName = randomstring.generate({
                                     length: 6,
@@ -123,7 +124,7 @@ class ProductsController {
                                                 "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
                                             });
                                         });
-                                        productModel.saveFileData(productObj.user_id, productObj.id, files, function (error: boolean, filesData: any, fileCode: string) {
+                                        product.saveFileData(productObj.user_id, productObj.id, files, function (error: boolean, filesData: any, fileCode: string) {
                                             if (!error) {
                                                 return apiResponse.successResponseWithData(response, code, productObj);
                                             } else {
@@ -907,7 +908,7 @@ class ProductsController {
                         const limit: number = request.query.limit ? +request.query.limit : null;
                         const isTest: boolean = request.query.isTest ? JSON.parse(request.query.isTest as string) : false
 
-                        productModel.getProductsList(user_id, roleId, keyword, isTest, page, limit, function (error: boolean, data: any, code: string) {
+                        product.getProductsList(user_id, roleId, keyword, isTest, page, limit, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -962,12 +963,12 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         const id = parseInt(request.params.productId)
-                        productModel.deleteProduct(user_id, id, function (error: boolean, data: any, code: string) {
+                        product.deleteProduct(user_id, id, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
                                 // delete the team members
-                                productModel.deleteTeamMemberByProductId(id, () => {
+                                product.deleteTeamMemberByProductId(id, () => {
                                     return apiResponse.successResponse(response, code);
                                 })
                             }
@@ -1057,7 +1058,7 @@ class ProductsController {
                             updatedBy: request.headers.userId,
                             updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         }
-                        productModel.editProduct(productData, function (error: boolean, data: any, code: string) {
+                        product.editProduct(productData, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -1173,8 +1174,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
-                            productModel.getproductDetail(product.id, function (error, data, code) {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((productDetail) => {
+                            product.getproductDetail(productDetail.id, function (error, data, code) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
@@ -1270,7 +1271,7 @@ class ProductsController {
 
                                 });
 
-                                productModel.saveFileData(user_id, productId, files, function (error: boolean, filesData: Array<any>, fileCode: string) {
+                                product.saveFileData(user_id, productId, files, function (error: boolean, filesData: Array<any>, fileCode: string) {
                                     if (!error) {
                                         let newDefaultImageObj = files.find(x => x.default_image);
                                         if (newDefaultImageObj) {
@@ -2214,7 +2215,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             let ReplacementDataForLogs = {
                                 productId: product.id,
                                 productAdditiveReplacementId: parseInt(request.params.productAdditiveReplacementId),
@@ -2327,7 +2328,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             productModel.getProductReplacementLogDetail(product.id, parseInt(request.params.productAdditiveReplacementId), parseInt(request.params.productReplacementLogId), function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -2427,7 +2428,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             let ReplacementDataForLogs = {
                                 productId: product.id,
                                 productAdditiveReplacementId: parseInt(request.params.productAdditiveReplacementId),
@@ -2599,7 +2600,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        productModel.checkIfProductExistsToUser(+request.headers.userId, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(+request.headers.userId, parseInt(request.params.productId)).then((product) => {
                             let productData = {
                                 user_product_id: product.id,
                                 comment: request.body.comment,
@@ -2660,7 +2661,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             productModel.getUniqueReplacementLogTags(function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -3010,7 +3011,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id :number = +request.headers.userId || 0;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             let ReplacementGroupDataForLogs = {
                                 productId: product.id,
                                 productReplacementGroupId: parseInt(request.params.productReplacementGroupId),
@@ -3123,7 +3124,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             productModel.getProductReplacementGroupLogDetail(product.id, parseInt(request.params.productReplacementGroupId), function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -3226,7 +3227,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id :number = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             let ReplacementDataForLogs = {
                                 productId: product.id,
                                 productAdditiveReplacementId: parseInt(request.params.productReplacementGroupId),
@@ -3332,7 +3333,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             productModel.getUniqueReplacementGroupLogTags(function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -3790,7 +3791,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const userId:number = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(userId, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(userId, parseInt(request.params.productId)).then((product) => {
 
                             let formulationDataForLogs = {
                                 productId: product.id,
@@ -3904,7 +3905,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             productModel.getProductFormulationLogDetails(product.id, parseInt(request.params.formulationId), function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -4007,7 +4008,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id: number = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             let formulationDataForLogs = {
                                 productId: product.id,
                                 formulationId: parseInt(request.params.formulationId),
@@ -4113,7 +4114,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             productModel.getUniqueFormulationLogTags(function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -4188,7 +4189,7 @@ class ProductsController {
                         const productId = request.body.productId || null;
                         const ingredientName = request.body.ingredientName || null;
                         const comment = request.body.comment || null;
-                        productModel.checkIfProductExistsToUser(user_id, parseInt(productId)).then((product) => {
+                        product.checkIfProductExistsToUser(user_id, parseInt(productId)).then((product) => {
                             productModel.addFeedbackForProductIngredient(email, product, ingredientName, comment, function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
