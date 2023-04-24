@@ -11,7 +11,7 @@ import productCategoryModel from '../models/productCategoryModel';
 import foodCategoryModel from '../models/foodCategoryModel';
 import s3 from "../helpers/S3";
 import responseCode from "../helpers/response";
-import { createLog } from "../models/loggerModel";
+import {createLog} from "../models/loggerModel";
 
 class ProductsController {
     private productsValidation: productsValidation;
@@ -44,6 +44,10 @@ class ProductsController {
      *       - in: formData
      *         name: product_category_id
      *         type: integer
+     *         required: true
+     *       - in: formData
+     *         name: is_test
+     *         type: boolean
      *         required: true
      *       - in: formData
      *         name: food_category_id
@@ -85,6 +89,7 @@ class ProductsController {
                             food_category_id: +request.body.food_category_id,
                             product_name: request.body.product_name,
                             description: request.body.product_description,
+                            is_test: request.body.is_test ? JSON.parse(request.body.is_test) : false,
                             status: 1
                         };
 
@@ -304,6 +309,7 @@ class ProductsController {
                                 createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                             }
                         })
+                        console.log(productTeamMemberData)
                         productModel.addTeamMembersToProduct(productTeamMemberData, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
@@ -374,7 +380,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const { teamMembers } = request.body;
+                        const {teamMembers} = request.body;
                         productModel.editTeamMembersOfProduct(teamMembers, +request.headers.userId, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 console.log(456, error)
@@ -492,30 +498,24 @@ class ProductsController {
         ]
     }
 
-/**
- * @swagger
- * /products/get-product-formulation-by-id/{id}:
- *   get:
- *     tags:
- *       - ProductsController
- *     summary: Get Formulation Trials
- *     parameters:
- *       - name: token
- *         in: header
- *         type: string
- *         required: false
- *         description: Token
- *       - name: id
- *         in: path
- *         required: true
- *         schema:
- *           type: integer
- *         description: Fetch Data ProductFormulation By Id
- *     responses:
- *       200:
- *         description: Get Data ProductFormulation By Id
- * 
- */
+    /**
+     * @swagger
+     * /products/team-member-roles:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get all team members roles
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get products team members roles list Successfully.
+     * 
+     */
 
     public productFormulationByFormulationId(): any {
         return [
@@ -544,6 +544,8 @@ class ProductsController {
             }
         ]
     }
+
+
 
     /**
      * @swagger
@@ -655,6 +657,8 @@ class ProductsController {
      *        add kpi to a product
      *      produces:
      *        - application/json
+     * 
+     * 
      *      parameters:
      *      - in: body
      *        name: body
@@ -698,7 +702,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const { user_product_id, kpi } = request.body;
+                        const {user_product_id, kpi} = request.body;
                         const kpiData = kpi.map((val) => {
                             return {
                                 user_product_id: parseInt(user_product_id),
@@ -714,7 +718,7 @@ class ProductsController {
                                 console.log(error)
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-
+                                console.log('return data', data)
                                 return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
@@ -777,7 +781,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const { id, user_product_id, user_product_kpi_lookup_id, kpi_level, kpi_value } = request.body;
+                        const {id, user_product_id, user_product_kpi_lookup_id, kpi_level, kpi_value} = request.body;
                         const data = {
                             user_product_id: +user_product_id,
                             user_product_kpi_lookup_id: +user_product_kpi_lookup_id,
@@ -860,6 +864,11 @@ class ProductsController {
      *         type: string
      *         required: false
      *         description: search product by keyword name
+     *       - name: isTest
+     *         in: query
+     *         type: string
+     *         required: false
+     *         description: get isTest product
      *       - name: page
      *         in: query
      *         type: integer
@@ -892,11 +901,13 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
                         const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
                         const page: number = request.query.page ? +request.query.page : null;
                         const limit: number = request.query.limit ? +request.query.limit : null;
+                        const isTest: boolean = request.query.isTest ? JSON.parse(request.query.isTest as string) : false
 
-                        productModel.getProductsList(user_id, keyword, page, limit, function (error: boolean, data: any, code: string) {
+                        productModel.getProductsList(user_id, roleId, keyword, isTest, page, limit, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -998,6 +1009,7 @@ class ProductsController {
      *             - product_category_id
      *             - food_category_id
      *             - product_description
+     *             - is_test
      *           properties:
      *             product_name:
      *               type: string
@@ -1007,6 +1019,8 @@ class ProductsController {
      *               type: number
      *             product_description:
      *               type: string
+     *             is_test:
+     *               type: boolean
      *       - name: token
      *         in: header
      *         type: string
@@ -1039,6 +1053,7 @@ class ProductsController {
                             product_name: request.body.product_name ? request.body.product_name : null,
                             description: request.body.product_description ? request.body.product_description : null,
                             status: request.body.status ? parseInt(request.body.status) : null,
+                            is_test: request.body.is_test ? 1 : 0,
                             updatedBy: request.headers.userId,
                             updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                         }
@@ -1382,7 +1397,7 @@ class ProductsController {
                                 }
                             });
                         } else {
-                            productModel.searchAndAddBulkProductAdditives(user_id, productId, appName, flagName, [], ingredients, addIngredient, function (error: boolean, data: any, code: string) {
+                            productModel.searchAndAddBulkProductAdditives(user_id, productId,  appName, flagName, [], ingredients, addIngredient, function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
@@ -2233,7 +2248,7 @@ class ProductsController {
                                                             "status": 1
                                                         });
                                                     });
-                                                    productModel.saveDataForFilesAndTags(replacementLogDataObj.id, files, tags, function (error: boolean, data: any, code: string) {
+                                                     productModel.saveDataForFilesAndTags(replacementLogDataObj.id, files, tags,  function (error: boolean, data: any, code: string) {
                                                         if (error) {
                                                             return apiResponse.ErrorResponse(response, code);
                                                         } else {
@@ -2994,7 +3009,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const user_id: number = +request.headers.userId || 0;
+                        const user_id :number = +request.headers.userId || 0;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             let ReplacementGroupDataForLogs = {
                                 productId: product.id,
@@ -3210,7 +3225,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const user_id: number = +request.headers.userId;
+                        const user_id :number = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
                             let ReplacementDataForLogs = {
                                 productId: product.id,
@@ -3408,72 +3423,65 @@ class ProductsController {
     }
 
     /**
-    * @swagger
-    * /products/{productId}/create-product-formulation:
-    *   post:
-    *     tags:
-    *       - ProductsController
-    *     summary: Create new formulation group
-    *     parameters:
-    *       - in: path
-    *         name: productId
-    *         schema:
-    *           type: integer
-    *         required: true
-    *         description: product Id
-    *       - in: body
-    *         name: body
-    *         schema:
-    *           type: object
-    *           required:
-    *             - formulationName
-    *             - comment
-    *             - preparedByUserId
-    *             - conductedByUserId
-    *             - preparationSteps
-    *             - approvedByUserId
-    *             - formulationResult
-    *             - formulationKPIData
-    *             - formulationId
-    *           properties:
-    *             formulationName:
-    *               type: string
-    *             comment:
-    *               type: string
-    *             preparedByUserId:
-    *                type: number
-    *             conductedByUserId:
-    *                type: number
-    *             preparationSteps:
-    *                type: string
-    *             approvedByUserId:
-    *                type: number
-    *             formulationResult:
-    *                type: string
-    *             formulationKPIData:
-    *                type: object
-    *                properties:
-    *                  additivePlantReplacementIds:
-    *                    type: object
-    *                  groupIds:
-    *                    type: object
-    *                  userProductadditiveIds:
-    *                    type: object
-    *                example:
-    *                  groupIds: {}
-    *                  additivePlantReplacementIds: {}
-    *                  userProductadditiveIds: {}
-    *             formulationId:
-    *                type: number
-    *       - name: token
-    *         in: header
-    *         type: string
-    *         required: false
-    *         description: token
-    *     responses:
-    *       200:
-    *         description: Formulation group created successfully..
-    */
+       * @swagger
+       * /products/{productId}/create-product-formulation:
+       *   post:
+       *     tags:
+       *       - ProductsController
+       *     summary: Create new formulation group
+       *     parameters:
+       *       - in: path
+       *         name: productId
+       *         schema:
+       *           type: integer
+       *         required: true
+       *         description: product Id
+       *       - in: body
+       *         name: body
+       *         schema:
+       *           type: object
+       *           required:
+       *             - groupData
+       *             - formulationName
+       *             - comment
+       *             - preparedByUserId
+       *             - conductedByUserId
+       *             - preparationSteps
+       *             - approvedByUserId
+       *             - formulationResult
+       *             - formulationKPIData
+       *           properties:
+       *             groupData:
+       *               type: object
+       *             formulationName:
+       *               type: string
+       *             comment:
+       *               type: string
+       *             preparedByUserId:
+       *                type: number
+       *             conductedByUserId:
+       *                type: number
+       *             preparationSteps:
+       *                type: string
+       *             approvedByUserId:
+       *                type: number
+       *             formulationResult:
+       *                type: string
+       *             formulationKPIData:
+       *                type: array
+       *                items:
+       *                  type: string
+       *                example: [1]   
+       *       - name: token
+       *         in: header
+       *         type: string
+       *         required: false
+       *         description: token
+       *     responses:
+       *       200:
+       *         description: Formulation group created successfully..
+       */
+
 
 
     public createFormulation(): any {
@@ -3488,7 +3496,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const productId = +request.params.productId;
-                        let userId: number = +request.headers.userId || 0
+                        let userId :number = +request.headers.userId || 0
                         let data = request.body
                         productModel.createFormulation(productId, userId, data, function (error: boolean, code: string, data: any) {
                             if (error) {
@@ -3508,69 +3516,65 @@ class ProductsController {
 
 
       /**
- * @swagger
- * /products/{productId}/{formulationId}/update-product-formulation:
- *   put:
- *     tags:
- *       - ProductsController
- *     summary: Update formulation group
- *     parameters:
- *       - in: path
- *         name: productId
- *         schema:
- *           type: integer
- *         required: true
- *         description: Product Id
- *       - in: path
- *         name: formulationId
- *         schema:
- *           type: integer
- *         required: true
- *         description: Formulation Id
- *       - in: body
- *         name: body
- *         schema:
- *           type: object
- *           required:
- *             - formulationData
- *             - formulationName
- *             - comment
- *             - preparedByUserId
- *             - conductedByUserId
- *             - preparationSteps
- *             - approvedByUserId
- *             - formulationResult
- *           properties:
- *             formulationData:
- *               type: object
- *               properties:
- *                 additivePlantReplacementIds:
- *                   type: object
- *                 groupIds:
- *                   type: object
- *             formulationName:
- *               type: string
- *             comment:
- *               type: string
- *             preparedByUserId:
- *                type: number
- *             conductedByUserId:
- *                type: number
- *             preparationSteps:
- *                type: string
- *             approvedByUserId:
- *                type: number
- *             formulationResult:
- *                type: string
- *       - name: token
- *         in: header
- *         type: string
- *         required: false
- *         description: token
- *     responses:
- *       200:
- *         description: Product formulation updated successfully.
- */
+    * @swagger
+    * /products/{productId}/{formulationId}/update-product-formulation:
+    *   put:
+    *     tags:
+    *       - ProductsController
+    *     summary: Update formulation group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product Id
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Formulation Id
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - groupData
+    *             - formulationName
+    *             - comment
+    *             - preparedByUserId
+    *             - conductedByUserId
+    *             - preparationSteps
+    *             - approvedByUserId
+    *             - formulationResult
+    *           properties:
+    *             groupData:
+    *               type: object
+    *             formulationName:
+    *               type: string
+    *             comment:
+    *               type: string
+    *             preparedByUserId:
+    *                type: number
+    *             conductedByUserId:
+    *                type: number
+    *             preparationSteps:
+    *                type: string
+    *             approvedByUserId:
+    *                type: number
+    *             formulationResult:
+    *                type: string
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product formulation updated successfully.
+    */
+
 
 
     public updateProductFormulation(): any {
@@ -3588,7 +3592,8 @@ class ProductsController {
                         const productId = +request.params.productId;
                         const userId: number = +request.headers.userId;
                         let data = request.body
-                        productModel.updateProductFormulation(formulationId, userId, productId, data, function (error: boolean, code: string, data: any) {
+
+                      productModel.updateProductFormulation(formulationId,userId, productId, data, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -3784,7 +3789,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const userId: number = +request.headers.userId;
+                        const userId:number = +request.headers.userId;
                         productModel.checkIfProductExistsToUser(userId, parseInt(request.params.productId)).then((product) => {
 
                             let formulationDataForLogs = {
@@ -3800,7 +3805,7 @@ class ProductsController {
                             if (request.files && request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
-                                productModel.AddProductFormulationLog(formulationDataForLogs, userId, function (error: boolean, formulationLogData: any, code: string) {
+                                productModel.AddProductFormulationLog(formulationDataForLogs, userId,function (error: boolean, formulationLogData: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
@@ -4195,7 +4200,7 @@ class ProductsController {
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                         });
                     }
-                } catch (err) {
+                } catch(err) {
                     createLog(err, 'addFeedbackForProductIngredientLog', null, "productsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -4388,7 +4393,7 @@ class ProductsController {
                     } else {
                         const productId = +request.params.productId;
                         const formulationIds = request.body?.formulationIds || [];
-                        let userId: number = +request.headers.userId;
+                        let userId :number = +request.headers.userId;
                         productModel.createDuplicateFormulation(productId, formulationIds, userId, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
@@ -4406,41 +4411,39 @@ class ProductsController {
     }
 
     /**
-  * @swagger
-  * /products/add-sensory-evaluation:
-  *   post:
-  *     tags:
-  *       - ProductsController
-  *     description: createUserProductSensoryEvaluationKpi
-  *     parameters:
-  *       - name: body
-  *         description: object
-  *         in: body
-  *         required: true
-  *         schema:
-  *           type: object
-  *           required:
-  *             - sensoryEvaluations
-  *           properties:
-  *             sensoryEvaluations:
-  *               type: object
-  *               description: sensory evaluation object
-  *             sensory_evaluation_kpi:
-  *               type: string
-  *               description: sensory evaluation KPI
-  *             user_product_id:
-  *               type: number
-  *               description: user product ID
-  *       - name: token
-  *         in: header
-  *         type: string
-  *         required: false
-  *         description: token
-  *     responses:
-  *       200:
-  *         description: Sensory Evaluation added Successfully.
-  *
-  */
+     * @swagger
+     * /products/add-sensory-evaluation:
+     *   post:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *      createUserProductSensoryEvaluationKpi
+     *     parameters:
+     *       - in: body
+     *         name: body
+     *         schema:
+     *           type: object
+     *           required:
+     *           properties:
+     *             user_product_id:
+     *               type: number
+     *             user_product_kpi_lookup_id:
+     *               type: number
+     *             sensory_evaluation_kpi:
+     *               type: string
+     *             description:
+     *               type: object
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Create SensoryEvaluation Successfully.
+     */
+  
 
     public createUserProductSensoryEvaluationKpi(): any {
         return [
@@ -4456,12 +4459,11 @@ class ProductsController {
                     } else {
 
                         const { sensoryEvaluations } = request.body
-                        const created_by = +request.headers.userId
+                        const created_by= +request.headers.userId
                         const data = sensoryEvaluations.map((val) => {
-                            return {
-                                ...val, sensory_evaluation_kpi: val.sensory_evaluation_kpi || null,
-                                created_by,
-                                created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                            return {...val, sensory_evaluation_kpi : val.sensory_evaluation_kpi || null,
+                                    created_by,
+                                    created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                             }
                         })
 
@@ -4483,47 +4485,47 @@ class ProductsController {
             }]
     }
 
-/**
- * @swagger
- * /products/add-product-sensory-trials:
- *   post:
- *     tags:
- *       - ProductsController
- *     description: Create product sensory trials
- *     parameters:
- *       - in: body
- *         name: body
- *         schema:
- *           type: object
- *           required:
- *             - formulationTrials
- *           properties:
- *             formulationTrials:
- *               type: array
- *               items:
- *                 type: object
- *                 properties:
- *                   sensory_evaluation_kpi_value:
- *                     type: string
- *                   user_product_sensory_evaluation_kpi_id:
- *                     type: number
- *                   sensory_evaluation_kpi_user_id:
- *                     type: number
- *                   sensory_evaluation_kpi_user_name:
- *                     type: string
- *                   user_product_formulation_id:
- *                     type: number
- *       - name: token
- *         in: header
- *         type: string
- *         required: false
- *         description: token
- *     responses:
- *       200:
- *         description: Create Formulation Trial Successfully.
- */
 
 
+
+
+
+
+
+    /**
+     * @swagger
+     * /products/add-product-sensory-trials:
+     *   post:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *      create product sensory trials
+     *     parameters:
+     *       - in: body
+     *         name: body
+     *         schema:
+     *           type: object
+     *           required:
+     *           properties:
+     *             user_product_id:
+     *               type: number
+     *             user_product_kpi_lookup_id:
+     *               type: number
+     *             sensory_evaluation_kpi:
+     *               type: string
+     *             description:
+     *               type: object
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Create Formulation Trial Successfully.
+     */
+  
 
     public createUserProductSensoryTrials(): any {
         return [
@@ -4539,12 +4541,11 @@ class ProductsController {
                     } else {
 
                         const { formulationTrials } = request.body
-                        const created_by = +request.headers.userId
+                        const created_by= +request.headers.userId
                         const data = formulationTrials.map((val) => {
-                            return {
-                                ...val,
-                                created_by,
-                                created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                            return {...val,
+                                    created_by,
+                                    created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                             }
                         })
 
@@ -4567,55 +4568,44 @@ class ProductsController {
     }
 
 
-    
-
-/**
- * @swagger
- * /products/edit-product-sensory-trial:
- *   put:
- *     tags:
- *       - ProductsController
- *     description: update product sensory trials
- *     produces:
- *       - application/json
- *     parameters:
- *       - in: body
- *         name: body
- *         schema:
- *           type: object
- *           required:
- *             - formulationTrials
- *           properties:
- *             formulationTrials:
- *               type: array
- *               items:
- *                 type: object
- *                 properties:
- *                   id:
- *                     type: number
- *                   sensory_evaluation_kpi_value:
- *                     type: string
- *                   user_product_sensory_evaluation_kpi_id:
- *                     type: number
- *                   sensory_evaluation_kpi_user_id:
- *                     type: number
- *                   sensory_evaluation_kpi_user_name:
- *                     type: string
- *                   user_product_formulation_id:
- *                     type: number
- *       - name: token
- *         in: header
- *         type: string
- *         required: false
- *         description: token
- *     responses:
- *       200:
- *         description:  Formulation Trial updated Successfully
- */
-
-
-
-    public editUserProductFormulationTrial(): any {
+      /**
+     * @swagger
+     * /products/edit-product-sensory-trial:
+     *   put:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *       Edit Sensory  Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *      - in: body
+     *        name: body
+     *        required: true
+     *        schema:
+     *          type: object
+     *          properties:
+     *             id:
+     *                 type: number
+     *             user_product_id:
+     *                 type: number
+     *             user_product_kpi_lookup_id:
+     *                 type: number
+     *             sensory_evaluation_kpi:
+     *                 type: string
+     *             description:
+     *                 type: string
+     *      - name: token
+     *        in: header
+     *        type: string
+     *        required: false
+     *        description: token
+     *     responses:
+     *       200:
+     *         description: Formulation Trial updated Successfully
+     * 
+     */
+      public editUserProductFormulationTrial(): any {
         return [
             authenticateJWT,
             this.productsValidation.editFormulationTrial(),
@@ -4627,7 +4617,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
+                      
                         const { formulationTrials } = request.body;
 
                         productKPIModel.editFormulationTrials(formulationTrials, +request.headers.userId, function (error: boolean, data: any, code: string) {
@@ -4649,158 +4639,157 @@ class ProductsController {
 
 
 
-/**
- * @swagger
- * /products/get-sensory-evaluation/{productId}:
- *   get:
- *     tags:
- *       - ProductsController
- *     summary: Get sensory Evaluation By Id
- *     parameters:
- *       - name: token
- *         in: header
- *         type: string
- *         required: false
- *         description: token
- *       - name: productId
- *         in: path
- *         required: true
- *         schema:
- *           type: integer
- *         description: the productId for which kpis to fetch
- *     responses:
- *       200:
- *         description: Get Sensory api list Successfully.
- * 
- */
+   /**
+     * @swagger
+     * /products/get-sensory-evaluation/{sensoryId"}:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get sensory Evaluation By Id
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *       - name: sensoryId
+     *         in: path
+     *         schema:
+     *           type: integer
+     *         required: false
+     *         description: the product_id for which kpis to fetch
+     *     responses:
+     *       200:
+     *         description: Get Sensory api  list Successfully.
+     * 
+     */
 
+        public getUserProductSensoryEvaluationKpi(): any {
+            return [
+                authenticateJWT,
+                // this.productsValidation.addSensoryEvaluation(),
+                async (request: Request, response: Response) => {
+                    try {
+    
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
 
-    public getUserProductSensoryEvaluationKpi(): any {
-        return [
-            authenticateJWT,
-            // this.productsValidation.addSensoryEvaluation(),
-            async (request: Request, response: Response) => {
-                try {
-
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        const productId: number | null = request.params.productId ? +request.params.productId : null
-
-                        productKPIModel.getSensoryEvaluation(productId, function (error, data, code) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
+                            const productId: number | null = request.params.productId ? +request.params.productId : null
+                            
+                            productKPIModel.getSensoryEvaluation(productId, function (error, data, code) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }
+    
+                    } catch (err) {
+                        createLog(err, 'getSensoryEvavalution', null, "productsController");
+                        return apiResponse.ErrorResponse(response, "GEN0004");
                     }
-
-                } catch (err) {
-                    createLog(err, 'getSensoryEvavalution', null, "productsController");
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }]
-    }
-/**
- * @swagger
- * /products/get-product-sensory-trial/{formulation_id}:
- *   get:
- *     tags:
- *       - ProductsController
- *     summary: Get Formulation Trials
- *     parameters:
- *       - name: token
- *         in: header
- *         type: string
- *         required: false
- *         description: Token
- *       - name: formulation_id
- *         in: path
- *         required: true
- *         schema:
- *           type: integer
- *         description: The formulation_id for which KPIs to fetch
- *     responses:
- *       200:
- *         description: Get Formulation Trials.
- * 
- */
+                }]
+        }
 
 
-    public getUserProductFormulationTrial(): any {
-        return [
-            authenticateJWT,
-            // this.productsValidation.addSensoryEvaluation(),
-            async (request: Request, response: Response) => {
-                try {
+        /**
+     * @swagger
+     * /products/get-product-sensory-trial/{formulation_id"}:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get sensory Evaluation By Id
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *       - name: sensoryId
+     *         in: path
+     *         schema:
+     *           type: integer
+     *         required: false
+     *         description: the product_id for which kpis to fetch
+     *     responses:
+     *       200:
+     *         description: Get Sensory api  list Successfully.
+     * 
+     */
 
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-                         console.log("type",request.params.formulation_id)
-                        const formulationId: number | null = request.params.formulation_id ? +request.params.formulation_id : null
+        public getUserProductFormulationTrial(): any {
+            return [
+                authenticateJWT,
+                // this.productsValidation.addSensoryEvaluation(),
+                async (request: Request, response: Response) => {
+                    try {
+    
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
 
-                        productKPIModel.getFormulationTrials(formulationId, function (error, data, code) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
+                            const formulationId: number | null = request.params.formulation_id ? +request.params.formulation_id : null
+                            
+                            productKPIModel.getFormulationTrials(formulationId, function (error, data, code) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }
+    
+                    } catch (err) {
+                        createLog(err, 'getSensoryTrial', null, "productsController");
+                        return apiResponse.ErrorResponse(response, "GEN0004");
                     }
-
-                } catch (err) {
-                    createLog(err, 'getSensoryTrial', null, "productsController");
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }]
-    }
+                }]
+        }
 
 
-
-    /**
-   * @swagger
-   * /products/edit-sensory-evaluation:
-   *   put:
-   *     tags:
-   *       - ProductsController
-   *     description: editUserProductSensoryEvaluationKpi
-   *     parameters:
-   *       - name: body
-   *         description: object
-   *         in: body
-   *         required: true
-   *         schema:
-   *           type: object
-   *           required:
-   *             - sensoryEvaluations
-   *           properties:
-   *             sensoryEvaluations:
-   *               type: object
-   *               description: sensory evaluation object
-   *             sensory_evaluation_kpi:
-   *               type: string
-   *               description: sensory evaluation KPI
-   *             user_product_id:
-   *               type: number
-   *               description: user product ID
-   *       - name: token
-   *         in: header
-   *         type: string
-   *         required: false
-   *         description: token
-   *     responses:
-   *       200:
-   *         description: Sensory Evaluation updated Successfully.
-   *
-   */
-
+            /**
+     * @swagger
+     * /products/edit-sensory-evaluation:
+     *   put:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *       Edit Sensory  Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *      - in: body
+     *        name: body
+     *        required: true
+     *        schema:
+     *          type: object
+     *          properties:
+     *             id:
+     *                 type: number
+     *             user_product_id:
+     *                 type: number
+     *             user_product_kpi_lookup_id:
+     *                 type: number
+     *             sensory_evaluation_kpi:
+     *                 type: string
+     *             description:
+     *                 type: string
+     *      - name: token
+     *        in: header
+     *        type: string
+     *        required: false
+     *        description: token
+     *     responses:
+     *       200:
+     *         description: Sensory Evaluation updated Successfully
+     * 
+     */
     public editUserProductSensoryEvaluationKpi(): any {
         return [
             authenticateJWT,
@@ -4813,7 +4802,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
+                      
                         const { sensroyEvaluationData } = request.body;
 
                         productKPIModel.editSensoryEvaluation(sensroyEvaluationData, +request.headers.userId, function (error: boolean, data: any, code: string) {
@@ -4833,127 +4822,115 @@ class ProductsController {
         ]
     }
 
-    /**
-       * @swagger
-       * /products/delete-sensory-evaluation:
-       *   delete:
-       *     tags:
-       *       - ProductsController
-       *     summary: Delete Sensory Evaluation 
-       *     parameters:
-       *       - name: body
-       *         description: object
-       *         in: body
-       *         required: true
-       *         schema:
-       *           type: object
-       *           required:
-       *             - sensoryIds
-       *           properties:
-       *             sensoryIds:
-       *               type: array
-       *               items:
-       *                  type: number
-       *       - name: token
-       *         in: header
-       *         type: string
-       *         required: false
-       *         description: token
-       *     responses:
-       *       200:
-       *         description:  Sensory Evaluation Delete Successfully.
-       *
-       */
 
-    public deleteSensoryEvaluation(): any {
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-                        const ids = request.body.sensoryIds;
-                        productKPIModel.deleteUserSensoryEvaluation(ids, function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponse(response, code);
-                            }
-                        })
+
+        /**
+     * @swagger
+     * /products/delete-sensory-evaluation/{deleteId}:
+     *   delete:
+     *     tags:
+     *       - ProductsController
+     *     summary: Delete Sensory Evaluation byId
+     *     parameters:
+     *       - in: query
+     *         name: sensoryId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: Sensory Evaluation Id
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Sensory Evaluation Deleted Successfully.
+     * 
+     */
+
+        public deleteSensoryEvaluation(): any {
+            return [
+                authenticateJWT,
+                async (request: Request, response: Response) => {
+                    try {
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            const ids = request.body.sensoryIds;
+                            productKPIModel.deleteUserSensoryEvaluation(ids, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponse(response, code);
+                                }
+                            })
+                        }
+                    } catch (err: any) {
+                        createLog(err, 'deleteTeamMember', null, "productsController");
+                        return apiResponse.ErrorResponse(response, "GEN0004");
                     }
-                } catch (err: any) {
-                    createLog(err, 'deleteTeamMember', null, "productsController");
-                    return apiResponse.ErrorResponse(response, "GEN0004");
                 }
-            }
-        ]
-    }
+            ]
+        }
 
 
 
+        
+        /**
+     * @swagger
+     * /products/delete-formulation-trials:
+     *   delete:
+     *     tags:
+     *       - ProductsController
+     *     summary: Delete Formulation Trials by Id
+     *     parameters:
+     *       - in: query
+     *         name: sensoryId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *         description: Sensory Evaluation Id
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Sensory Evaluation Deleted Successfully.
+     * 
+     */
 
-  /**
-       * @swagger
-       * /products/delete-formulation-trials:
-       *   delete:
-       *     tags:
-       *       - ProductsController
-       *     summary: Delete  formulation trials
-       *     parameters:
-       *       - name: body
-       *         description: object
-       *         in: body
-       *         required: true
-       *         schema:
-       *           type: object
-       *           required:
-       *             - formulationTrialIds
-       *           properties:
-       *             formulationTrialIds:
-       *               type: array
-       *               items:
-       *                  type: number
-       *       - name: token
-       *         in: header
-       *         type: string
-       *         required: false
-       *         description: token
-       *     responses:
-       *       200:
-       *         description:  Delete Formulation Trails Successfully.
-       *
-       */
-
-    public deleteFormulationTrial(): any {
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-                        const ids = request.body.formulationTrialIds;
-                        productKPIModel.deleteFormulationTrial(ids, function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponse(response, code);
-                            }
-                        })
+        public deleteFormulationTrial(): any {
+            return [
+                authenticateJWT,
+                async (request: Request, response: Response) => {
+                    try {
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+                            const ids = request.body.formulationTrialIds;
+                            productKPIModel.deleteFormulationTrial(ids, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponse(response, code);
+                                }
+                            })
+                        }
+                    } catch (err: any) {
+                        createLog(err, 'deleteFormulationTrial', null, "productsController");
+                        return apiResponse.ErrorResponse(response, "GEN0004");
                     }
-                } catch (err: any) {
-                    createLog(err, 'deleteFormulationTrial', null, "productsController");
-                    return apiResponse.ErrorResponse(response, "GEN0004");
                 }
-            }
-        ]
-    }
-
+            ]
+        }
+    
 
 }
 
