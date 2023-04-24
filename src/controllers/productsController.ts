@@ -12,7 +12,7 @@ import foodCategoryModel from '../models/foodCategoryModel';
 import s3 from "../helpers/S3";
 import responseCode from "../helpers/response";
 import {createLog} from "../models/loggerModel";
-import product from '../services/product.services'
+import product from '../services/product.service'
 
 class ProductsController {
     private productsValidation: productsValidation;
