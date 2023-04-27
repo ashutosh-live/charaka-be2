@@ -2268,13 +2268,38 @@ class productModel {
                     {is_test: null},
                     {is_test: 0}
                   ]
-                }] : [{user_id},
-                {id: {
-                  [Op.in]:  Sequelize.literal(
-                    `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
-                  )
-                },
-              }])
+                }] : [
+                  ...(isTest === false ? [{
+                    [Op.and]: [
+                      {
+                        [Op.or]: [
+                          {user_id},
+                    {id: {
+                      [Op.in]:  Sequelize.literal(
+                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                      )
+                    },
+                  }
+                        ]
+                      },
+                      {[Op.or]: [
+                        {is_test: null},
+                      {is_test: 0}
+                      ]}
+                    ]
+                  }]: [{user_id},
+                    {id: {
+                      [Op.in]:  Sequelize.literal(
+                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                      )
+                    },
+                  }]),
+                  ]),
+              // ...(isTest === false ? [{
+              //   is_test: {
+              //     [Op.ne]: 1,
+              //   }
+              // }]: [])
             ],
               [Op.and]: [
                 {
@@ -2282,7 +2307,6 @@ class productModel {
                     [Op.like]: `%${keyword}%`,
                   },
                   status: 1,
-                  ...(isTest ? {is_test: 1} : null)
                 },
               ],
             },
@@ -2310,16 +2334,37 @@ class productModel {
                       {is_test: null},
                       {is_test: 0}
                     ]
-                  }]  : [{user_id},
-                    {id: {
-                      [Op.in]:  Sequelize.literal(
-                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
-                      )
-                    },
-                  }])
+                  }]  : 
+                  
+                  [
+                    ...(isTest === false ? [{
+                      [Op.and]: [
+                        {
+                          [Op.or]: [
+                            {user_id},
+                      {id: {
+                        [Op.in]:  Sequelize.literal(
+                          `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                        )
+                      },
+                    }
+                          ]
+                        },
+                        {[Op.or]: [
+                          {is_test: null},
+                        {is_test: 0}
+                        ]}
+                      ]
+                    }]: [{user_id},
+                      {id: {
+                        [Op.in]:  Sequelize.literal(
+                          `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                        )
+                      },
+                    }]),
+                    ]),
               ],
               status: 1,
-              ...(isTest ? {is_test: 1} : null)
             },
             include: [
               {

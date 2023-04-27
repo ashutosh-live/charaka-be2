@@ -905,7 +905,7 @@ class ProductsController {
                         const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
                         const page: number = request.query.page ? +request.query.page : null;
                         const limit: number = request.query.limit ? +request.query.limit : null;
-                        const isTest: boolean = request.query.isTest ? JSON.parse(request.query.isTest as string) : false
+                        const isTest: boolean = request.query.isTest ? JSON.parse(request.query.isTest as string) : null
 
                         productModel.getProductsList(user_id, roleId, keyword, isTest, page, limit, function (error: boolean, data: any, code: string) {
                             if (error) {
