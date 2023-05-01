@@ -597,84 +597,82 @@ class product {
           : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
       const queryCheck = keyword
         ? {
-          where: {
-            [Op.or]: [
-              ...(isCharakaAdmin ? [{
-                [Op.or]: [
-                  { is_test: null },
-                  { is_test: 0 }
-                ]
-              }] : [{ user_id },
-              {
-                id: {
-                  [Op.in]: Sequelize.literal(
+            where: {
+              [Op.or]: [
+                ...(isCharakaAdmin ? [{
+                  [Op.or]: [
+                    {is_test: null},
+                    {is_test: 0}
+                  ]
+                }] : [{user_id},
+                {id: {
+                  [Op.in]:  Sequelize.literal(
                     `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
                   )
                 },
               }])
             ],
-            [Op.and]: [
-              {
-                product_name: {
-                  [Op.like]: `%${keyword}%`,
+              [Op.and]: [
+                {
+                  product_name: {
+                    [Op.like]: `%${keyword}%`,
+                  },
+                  status: 1,
+                  ...(isTest ? {is_test: 1} : null)
                 },
-                status: 1,
-                ...(isTest ? { is_test: 1 } : null)
+              ],
+            },
+            include: [
+              {
+                model: this.productPhoto,
+                as: "product_photos",
+                where: { status: 1 },
+                required: false,
               },
             ],
-          },
-          include: [
-            {
-              model: this.productPhoto,
-              as: "product_photos",
-              where: { status: 1 },
-              required: false,
-            },
-          ],
-          distinct: true,
-          order: [
-            ["id", "DESC"],
-            ["product_photos", "default_image", "DESC"],
-          ],
-          limit,
-          offset,
-        }
-        : {
-          where: {
-            [Op.or]: [
-              ...(isCharakaAdmin ? [{
-                [Op.or]: [
-                  { is_test: null },
-                  { is_test: 0 }
-                ]
-              }] : [{ user_id },
-              {
-                id: {
-                  [Op.in]: Sequelize.literal(
-                    `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
-                  )
-                },
-              }])
+            distinct: true,
+            order: [
+              ["id", "DESC"],
+              ["product_photos", "default_image", "DESC"],
             ],
-            status: 1,
-            ...(isTest ? { is_test: 1 } : null)
-          },
-          include: [
-            {
-              model: this.productPhoto,
-              as: "product_photos",
-              where: { status: 1 },
-              required: false,
+            limit,
+            offset,
+          }
+        : {
+            where: {
+              [Op.or]: [
+                  ...(isCharakaAdmin ? [{
+                    [Op.or]: [
+                      {is_test: null},
+                      {is_test: 0}
+                    ]
+                  }]  : [{user_id},
+                    {id: {
+                      [Op.in]:  Sequelize.literal(
+                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                      )
+                    },
+                  }])
+              ],
+              status: 1,
+              ...(isTest ? {is_test: 1} : null)
             },
-          ],
-          distinct: true,
-          order: [
-            ["id", "DESC"],
-            ["product_photos", "default_image", "DESC"],
-          ],
-          limit,
-          offset,
-        };
+            include: [
+              {
+                model: this.productPhoto,
+                as: "product_photos",
+                where: { status: 1 },
+                required: false,
+              },
+            ],
+            distinct: true,
+            order: [
+              ["id", "DESC"],
+              ["product_photos", "default_image", "DESC"],
+            ],
+            limit,
+            offset,
+          };
       let productsData = await this.product.findAndCountAll(queryCheck);
       productsData = JSON.parse(JSON.stringify(productsData));
 

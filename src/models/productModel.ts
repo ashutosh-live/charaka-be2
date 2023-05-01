@@ -2180,14 +2180,6 @@ class productModel {
     }
   }
 
-
-
- 
-
-  
-
- 
-
   public async findProductAdditivesByProductId(
     productId: number
   ): Promise<any> {
