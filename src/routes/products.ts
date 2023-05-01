@@ -24,7 +24,7 @@ class Products {
         this.router.put("/edit-product-sensory-trial", this.productsController.editUserProductFormulationTrial());
         this.router.delete("/delete-formulation-trials", this.productsController.deleteFormulationTrial());
         this.router.get("/get-product-sensory-trial/:formulation_id", this.productsController.getUserProductFormulationTrial());
-        this.router.delete("/delete-team-member", this.productsController.deleteProductTeamMember());
+        // this.router.delete("/delete-team-member", this.productsController.deleteProductTeamMember());
         this.router.post("/add-product-kpi", this.productsController.addProductKPI());
         this.router.put("/edit-product-kpi", this.productsController.editProductKPIByID());
         this.router.put("/edit-team-member", this.productsController.editProductTeamMember());
@@ -69,7 +69,6 @@ class Products {
         this.router.post("/:productId/product-formulation-log-add/:formulationId", upload.any(), this.productsController.addLogForProductFormulation());
         this.router.get('/:productId/:formulationId/product-formulation-log-details', this.productsController.getProductFormulationLogDetail());
         this.router.get('/get-product-formulation-by-id/:id', this.productsController.productFormulationByFormulationId());
-
         this.router.put("/:productId/:formulationId/product-formulation-log-edit/:formulationLogId", upload.any(), this.productsController.updateSingleProductFormulationLog());
         this.router.get('/:productId/replacement-group-log-tags', this.productsController.getUniqueReplacementGroupLogTags());
         this.router.get('/:productId/product-formulation-log-tags', this.productsController.getUniqueFormulationLogTags());
