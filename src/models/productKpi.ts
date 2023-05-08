@@ -358,22 +358,41 @@ class productKPI {
     public async editProductKPI(kpiData: any, id: number, callback: Function): Promise<any> {
         try {
             let check = false;
-            const productKPIExists = await this.productKpi.findOne({
-                where: { id },
-            });
-            if (!productKPIExists) {
-                check = !productKPIExists;
-                return callback(check, null, "PRODUCT0100");
-            }
-            let productKPIUpdate = await this.productKpi.update(kpiData, {
-                where: {
-                    id: id,
-                }
-            })
-            productKPIUpdate = JSON.parse(JSON.stringify(productKPIUpdate));
-            if (productKPIUpdate === null) {
+            // const productKPIExists = await this.productKpi.findOne({
+            //     where: { id },
+            // });
+            // if (!productKPIExists) {
+            //     check = !productKPIExists;
+            //     return callback(check, null, "PRODUCT0100");
+            // }
+            // let productKPIUpdate = await this.productKpi.update(kpiData, {
+            //     where: {
+            //         id: id,
+            //     }
+            // })
+            // productKPIUpdate = JSON.parse(JSON.stringify(productKPIUpdate));
+            // if (productKPIUpdate === null) {
+            //     check = true;
+            // }
+            const dataPromise = kpiData.map(val => {
+               
+                return this.productKpi.update({
+                  user_product_id: +val.user_product_id,
+                  user_product_kpi_lookup_id: +val.user_product_kpi_lookup_id,
+                  kpi_level: +val.kpi_level,
+                  kpi_value: val.kpi_value,
+                  updated_by: +id,
+                  updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                }, {
+                  where: { id: val.id }
+                })
+              })
+             
+              let productKPIUpdate = await Promise.all(dataPromise);
+              productKPIUpdate = JSON.parse(JSON.stringify(productKPIUpdate));
+              if (productKPIUpdate === null) {
                 check = true;
-            }
+              }
             return callback(check, productKPIUpdate, "PRODUCT0096")
 
         } catch (error) {

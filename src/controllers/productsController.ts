@@ -235,12 +235,12 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const productId: number | null = request.query.product_id ? +request.query.product_id.toString() : null;
-                        console.log(1, productId)
+                 
                         productTeamMemberService.getProductTeamMembers(productId, function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                console.log(2, data);
+                           
                                 return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
@@ -315,12 +315,12 @@ class ProductsController {
                                 createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                             }
                         })
-                        console.log(productTeamMemberData)
+                      
                         productTeamMemberService.addTeamMembersToProduct(productTeamMemberData, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                console.log('return data', data)
+                               
                                 return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
@@ -389,7 +389,6 @@ class ProductsController {
                         const { teamMembers } = request.body;
                         productTeamMemberService.editTeamMembersOfProduct(teamMembers, +request.headers.userId, function (error: boolean, data: any, code: string) {
                             if (error) {
-                                console.log(456, error)
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
                                 return apiResponse.successResponseWithData(response, code, data);
@@ -599,7 +598,7 @@ class ProductsController {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                console.log(2, data);
+                            
                                 return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
@@ -646,7 +645,7 @@ class ProductsController {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                console.log(2, data);
+                     
                                 return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
@@ -727,10 +726,10 @@ class ProductsController {
                         })
                         productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
                             if (error) {
-                                console.log(error)
+                           
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                console.log('return data', data)
+                          
                                 return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
@@ -793,16 +792,9 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const { id, user_product_id, user_product_kpi_lookup_id, kpi_level, kpi_value } = request.body;
-                        const data = {
-                            user_product_id: +user_product_id,
-                            user_product_kpi_lookup_id: +user_product_kpi_lookup_id,
-                            kpi_level: +kpi_level,
-                            kpi_value,
-                            updated_by: +request.headers.userId,
-                            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
-                        }
-                        productKPIModel.editProductKPI(data, +id, function (error: boolean, data: any, code: string) {
+
+                        const { kpiUpdate} = request.body;
+                        productKPIModel.editProductKPI(kpiUpdate, +request.headers.userId, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -3876,7 +3868,7 @@ class ProductsController {
                                 })
                             }
                         }).catch((err) => {
-                            console.log(err);
+                        
                             createLog(err, 'addLogForProductFormulation', null, "productsController");
                             return apiResponse.ErrorResponse(response, "PRODUCT0007");
                         });
