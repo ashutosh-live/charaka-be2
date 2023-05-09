@@ -386,6 +386,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+
                         const { teamMembers } = request.body;
                         productTeamMemberService.editTeamMembersOfProduct(teamMembers, +request.headers.userId, function (error: boolean, data: any, code: string) {
                             if (error) {
@@ -743,43 +744,49 @@ class ProductsController {
         ]
     }
 
-    /**
-     * @swagger
-     * /products/edit-product-kpi:
-     *   put:
-     *     tags:
-     *       - ProductsController
-     *     description:
-     *       Edit Product KPI Api
-     *     produces:
-     *       - application/json
-     *     parameters:
-     *      - in: body
-     *        name: body
-     *        required: true
-     *        schema:
-     *          type: object
-     *          properties:
-     *             id:
-     *                 type: number
-     *             user_product_id:
-     *                 type: number
-     *             user_product_kpi_lookup_id:
-     *                 type: number
-     *             kpi_level:
-     *                 type: number
-     *             kpi_value:
-     *                 type: string
-     *      - name: token
-     *        in: header
-     *        type: string
-     *        required: false
-     *        description: token
-     *     responses:
-     *       200:
-     *         description: Product KPI updated Successfully
-     * 
-     */
+  
+ /**
+ * @swagger
+ * /products/edit-product-kpi:
+ *   put:
+ *      tags:
+ *        - ProductsController
+ *      description: Edit Product KPI Api
+ *      produces:
+ *        - application/json
+ *      parameters:
+ *      - in: body
+ *        name: body
+ *        required: true
+ *        schema:
+ *          type: object
+ *          properties:
+ *             kpiUpdate:
+ *                 type: array
+ *                 items:
+ *                     type: object
+ *                     properties:
+ *                         id :
+ *                             type: number
+ *                             required: true
+ *                         user_product_kpi_lookup_id:
+ *                             type: number
+ *                         user_product_id:
+ *                             type: number
+ *                         kpi_level:
+ *                             type: number
+ *                         kpi_value:
+ *                             type: string
+ *      - in: header
+ *        name: token
+ *        type: string
+ *        required: false
+ *        description: token
+ *      responses:
+ *         200:
+ *           description: Product KPI edited successfully.
+ */
+
     public editProductKPIByID(): any {
         return [
             authenticateJWT,
