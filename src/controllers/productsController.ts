@@ -235,7 +235,6 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const productId: number | null = request.query.product_id ? +request.query.product_id.toString() : null;
-                 
                         productTeamMemberService.getProductTeamMembers(productId, function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
@@ -386,7 +385,6 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
                         const { teamMembers } = request.body;
                         productTeamMemberService.editTeamMembersOfProduct(teamMembers, +request.headers.userId, function (error: boolean, data: any, code: string) {
                             if (error) {
@@ -744,8 +742,7 @@ class ProductsController {
         ]
     }
 
-  
- /**
+    /**
  * @swagger
  * /products/edit-product-kpi:
  *   put:
@@ -786,7 +783,6 @@ class ProductsController {
  *         200:
  *           description: Product KPI edited successfully.
  */
-
     public editProductKPIByID(): any {
         return [
             authenticateJWT,
