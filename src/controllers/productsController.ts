@@ -795,7 +795,6 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
                         const { kpiUpdate} = request.body;
                         productKPIModel.editProductKPI(kpiUpdate, +request.headers.userId, function (error: boolean, data: any, code: string) {
                             if (error) {
