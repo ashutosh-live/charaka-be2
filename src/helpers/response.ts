@@ -504,6 +504,10 @@ const responseCode = {
         code: 'PLANT0063',
         msg: 'Plant lab samples displayed successfully.'
     },
+    'PLANT0064': {
+        code: 'PLANT0064',
+        msg: 'Lab sample latest id fetched successfully.'
+    },
 
 
 

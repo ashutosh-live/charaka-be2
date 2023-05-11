@@ -5970,6 +5970,13 @@ class Plants {
 			this.labSamples.create(dbSet).then(async (labSampleData) => {
 				let error = true;
 				if (labSampleData.id) {
+					let currentYear = new Date().getFullYear();
+					let sampleNo = `LGC/LABVAL/${currentYear}/0` + labSampleData.id;
+					await this.labSamples.update({
+						sample_no: sampleNo
+					}, {
+						where: { id: labSampleData.id }
+					});
 					error = false;
 					let labSampleValidationData = {
 						lab_sample_id: labSampleData.id,
@@ -6259,6 +6266,25 @@ class Plants {
 			createLog(error, 'getDuplicatePlants', { "plantId": plantId }, "plantModel");
 
 			return callback(true, error)
+		}
+	}
+
+	public async getLatestLabSampleId(callback: Function): Promise<any> {
+		try {
+
+			let labId = await this.labSamples.findOne({
+				attributes: ["id", ["sample_no", "sampleNo"]],
+				limit: 1,
+				order: [['id', 'DESC']],
+			})
+
+			labId = JSON.parse(JSON.stringify(labId));
+
+			return callback(false, 'PLANT0064', labId);
+
+		} catch (error) {
+			createLog(error, 'getLatestLabSampleId', null, "plantModel");
+			return callback(true, "GEN0004", null);
 		}
 	}
 
