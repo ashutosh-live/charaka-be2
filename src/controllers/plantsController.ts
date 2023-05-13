@@ -5366,7 +5366,7 @@ class PlantsController {
         ]
     }
 
-        /**
+    /**
     * @swagger
     * /plants/get-latest-lab-sample-id:
     *   post:
