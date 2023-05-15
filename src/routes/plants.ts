@@ -128,6 +128,7 @@ class Plants {
         this.router.post("/add-lab-sample", this.plantsController.addLabSample());
         this.router.post("/get-lab-sample/:plantId", this.plantsController.getLabSampleByPlantId());
         this.router.post("/update-lab-sample", this.plantsController.updateLabSample());
+        this.router.get("/get-latest-lab-sample-id", this.plantsController.getLatestLabSampleId());
 
         return this.router;
     }
