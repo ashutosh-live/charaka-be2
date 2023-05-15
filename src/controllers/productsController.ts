@@ -4429,49 +4429,41 @@ class ProductsController {
     }
 
 
-    /**
-     * @swagger
-     * /products/add-sensory-evaluation:
-     *   post:
-     *     tags:
-     *       - ProductsController
-     *     description: createUserProductSensoryEvaluationKpi
-     *     parameters:
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: true
-     *         schema:
-     *           type: object
-     *           required:
-     *             - sensoryEvaluations
-     *           properties:
-     *             sensoryEvaluations:
-     *               type: array
-     *               description: sensory evaluation object
-     *               items:
-     *                 type: object
-     *                 properties:
-     *                   key:
-     *                     type: string
-     *                   value:
-     *                     type: string
-     *             sensory_evaluation_kpi:
-     *               type: string
-     *               description: sensory evaluation KPI
-     *             user_product_id:
-     *               type: number
-     *               description: user product ID
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: false
-     *         description: token
-     *     responses:
-     *       200:
-     *         description: Sensory Evaluation added Successfully.
-     *
-     */
+/**
+ * @swagger
+ * /products/add-sensory-evaluation:
+ *   post:
+ *     tags:
+ *       - ProductsController
+ *     description: create user product sensory evaluation KPI
+ *     parameters:
+ *       - name: body
+ *         description: request body containing an array of sensory evaluations
+ *         in: body
+ *         required: true
+ *         schema:
+ *           type: object
+ *           required:
+ *             - sensoryEvaluations
+ *           properties:
+ *             sensoryEvaluations:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   user_product_id:
+ *                     type: number
+ *                   sensory_evaluation_kpi_id:
+ *                     type: number
+ *       - name: token
+ *         in: header
+ *         type: string
+ *         required: false
+ *         description: token description
+ *     responses:
+ *       200:
+ *         description: Sensory Evaluation added successfully.
+ */
 
 
     public createUserProductSensoryEvaluationKpi(): any {
@@ -4491,12 +4483,12 @@ class ProductsController {
                         const created_by = +request.headers.userId
                         const data = sensoryEvaluations.map((val) => {
                             return {
-                                ...val, sensory_evaluation_kpi: val.sensory_evaluation_kpi || null,
+                                ...val, sensory_evaluation_kpi_id: val.sensory_evaluation_kpi_id ,
                                 created_by,
                                 created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                             }
                         })
-
+                  
 
                         productKPIModel.createSensoryEvaluation(data,
                             function (error: boolean, data: any, code: string) {
@@ -4734,6 +4726,57 @@ class ProductsController {
             }]
     }
 
+
+   /**
+   * @swagger
+   * /products/get-sensory-evaluation-kpi:
+   *   get:
+   *     tags:
+   *       - ProductsController
+   *     parameters:
+   *       - name: token
+   *         in: header
+   *         type: string
+   *         required: false
+   *         description: token
+   *         schema:
+   *           type: integer
+   *         description: the productId for which kpis to fetch
+   *     responses:
+   *       200:
+   *         description: Get Sensory api list Successfully.
+   * 
+   */
+        public getSensoryEvaluationKpi(): any {
+            return [
+                authenticateJWT,
+                // this.productsValidation.addSensoryEvaluation(),
+                async (request: Request, response: Response) => {
+                    try {
+    
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+    
+                            // const productId: number | null = request.params.productId ? +request.params.productId : null
+    
+                            productKPIModel.getSensoryEvaluationKpi( function (error, data, code) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }
+    
+                    } catch (err) {
+                        createLog(err, 'getSensoryEvavalution', null, "productsController");
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }]
+        }
 
     /**
   * @swagger
