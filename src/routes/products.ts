@@ -80,7 +80,7 @@ class Products {
         this.router.get("/get-sensory-evaluation/:productId", this.productsController.getUserProductSensoryEvaluationKpi());
         this.router.put("/edit-sensory-evaluation", this.productsController.editUserProductSensoryEvaluationKpi());
         this.router.delete("/delete-sensory-evaluation", this.productsController.deleteSensoryEvaluation());
-
+        this.router.get("/get-sensory-evaluation-kpi", this.productsController.getSensoryEvaluationKpi());
 
 
         return this.router;
