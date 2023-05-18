@@ -8,6 +8,7 @@ class productKPI {
     private productKpi;
     private productEvalutionary;
     private productFormulationTrials;
+    private sensoryEvaluationKpi;
     constructor() {
         this.productKpiLookup = db.define("user_product_kpi_lookup", {
             id: {
@@ -99,19 +100,60 @@ class productKPI {
                 type: DataTypes.INTEGER,
                 allowNull: false
             },
+            sensory_evaluation_kpi_id: {
+                // type: DataTypes.STRING(100),
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                // comment: 'This column will contain names of KPI like "creaminess" etc.'
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        },{
+            timestamps: false,
+            freezeTableName: true
+        })
+
+        this.sensoryEvaluationKpi = db.define('sensory_evaluation_kpi', {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
             sensory_evaluation_kpi: {
                 type: DataTypes.STRING(100),
                 allowNull: true,
                 // comment: 'This column will contain names of KPI like "creaminess" etc.'
             },
-            user_product_kpi_lookup_id: {
-                type: DataTypes.INTEGER,
-                allowNull: true
-            },
             description: {
                 type: DataTypes.JSON,
                 // allowNull: true
             },
+            low: {
+                type: DataTypes.STRING(100),
+                allowNull: true,
+              },
+              mid: {
+                type: DataTypes.STRING(100),
+                allowNull: true,
+              },
+              high: {
+                type: DataTypes.STRING(100),
+                allowNull: true,
+              },
             created_at: {
                 type: DataTypes.DATE,
                 allowNull: false,
@@ -138,6 +180,9 @@ class productKPI {
             as: "productKPIDetails",
         });
         this.productKpiLookup.belongsTo(this.productKpi, { foreignKey: "id" });
+
+this.productEvalutionary.belongsTo(this.sensoryEvaluationKpi, { foreignKey: 'sensory_evaluation_kpi_id' });
+this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'sensory_evaluation_kpi_id' });
 
         this.productFormulationTrials = db.define('user_product_sensory_trials', {
             id: {
@@ -287,7 +332,9 @@ class productKPI {
         //         where: { user_product_formulation_id: id }
         //     })
 
-        const [checkSensoryEvaluation] = await db.query(`SELECT f.id, f.user_product_sensory_evaluation_kpi_id, f.user_product_formulation_id, f.sensory_evaluation_kpi_value, f.sensory_evaluation_kpi_user_id, f.sensory_evaluation_kpi_user_name, f.updated_at, f.updated_by, f.created_by, f.created_at, u.first_name, u.last_name, kp.sensory_evaluation_kpi FROM user_product_sensory_trials f LEFT JOIN users u ON f.sensory_evaluation_kpi_user_id = u.id JOIN user_product_sensory_evaluation_kpi kp ON f.user_product_sensory_evaluation_kpi_id = kp.id where user_product_formulation_id = ${id}`)
+        const [checkSensoryEvaluation] = await db.query(`SELECT f.id, f.user_product_sensory_evaluation_kpi_id, f.user_product_formulation_id, f.sensory_evaluation_kpi_value, f.sensory_evaluation_kpi_user_id, f.sensory_evaluation_kpi_user_name, f.updated_at, f.updated_by, f.created_by, f.created_at, u.first_name, u.last_name, kp.sensory_evaluation_kpi_id,s.sensory_evaluation_kpi FROM user_product_sensory_trials f LEFT JOIN users u ON f.sensory_evaluation_kpi_user_id = u.id JOIN user_product_sensory_evaluation_kpi kp ON f.user_product_sensory_evaluation_kpi_id = kp.id
+        LEFT JOIN sensory_evaluation_kpi s ON f.user_product_sensory_evaluation_kpi_id = s.id  where user_product_formulation_id = ${id}`);
+        
                 if(!checkSensoryEvaluation)
                 {   check = true
                     return callback(check, null, "PRODUCT0104");
@@ -358,22 +405,41 @@ class productKPI {
     public async editProductKPI(kpiData: any, id: number, callback: Function): Promise<any> {
         try {
             let check = false;
-            const productKPIExists = await this.productKpi.findOne({
-                where: { id },
-            });
-            if (!productKPIExists) {
-                check = !productKPIExists;
-                return callback(check, null, "PRODUCT0100");
-            }
-            let productKPIUpdate = await this.productKpi.update(kpiData, {
-                where: {
-                    id: id,
-                }
-            })
-            productKPIUpdate = JSON.parse(JSON.stringify(productKPIUpdate));
-            if (productKPIUpdate === null) {
+            // const productKPIExists = await this.productKpi.findOne({
+            //     where: { id },
+            // });
+            // if (!productKPIExists) {
+            //     check = !productKPIExists;
+            //     return callback(check, null, "PRODUCT0100");
+            // }
+            // let productKPIUpdate = await this.productKpi.update(kpiData, {
+            //     where: {
+            //         id: id,
+            //     }
+            // })
+            // productKPIUpdate = JSON.parse(JSON.stringify(productKPIUpdate));
+            // if (productKPIUpdate === null) {
+            //     check = true;
+            // }
+            const dataPromise = kpiData.map(val => {
+               
+                return this.productKpi.update({
+                  user_product_id: +val.user_product_id,
+                  user_product_kpi_lookup_id: +val.user_product_kpi_lookup_id,
+                  kpi_level: +val.kpi_level,
+                  kpi_value: val.kpi_value,
+                  updated_by: +id,
+                  updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                }, {
+                  where: { id: val.id }
+                })
+              })
+             
+              let productKPIUpdate = await Promise.all(dataPromise);
+              productKPIUpdate = JSON.parse(JSON.stringify(productKPIUpdate));
+              if (productKPIUpdate === null) {
                 check = true;
-            }
+              }
             return callback(check, productKPIUpdate, "PRODUCT0096")
 
         } catch (error) {
@@ -385,9 +451,39 @@ class productKPI {
     public async getSensoryEvaluation(id: number, callback: Function): Promise<any> {
         try {
                  let check = false;
-           const checkSensoryEvaluation = await this.productEvalutionary.findAll({
-                where: { user_product_id:id }
-            })
+            //                 const checkSensoryEvaluation = await this.productEvalutionary.findAll({
+            //     where: { user_product_id:id }
+            // })
+
+
+        const checkSensoryEvaluation = await this.productEvalutionary.findAll({
+            where: { user_product_id: id },
+            include: [{ model: this.sensoryEvaluationKpi }]
+          });
+          const sensory_evaluation_kpis = checkSensoryEvaluation.map(item => ({
+            id:item.id,
+            sensory_evaluation_kpi_id: item.sensory_evaluation_kpi.id,
+            user_product_id: item.user_product_id,
+            sensory_evaluation_kpi: item.sensory_evaluation_kpi.sensory_evaluation_kpi,
+            low: item.sensory_evaluation_kpi.low,
+            mid: item.sensory_evaluation_kpi.mid,
+            high: item.sensory_evaluation_kpi.high,
+          }));
+                if(!checkSensoryEvaluation)
+                {   check = true
+                    return callback(check, null, "PRODUCT0104");
+                }
+                return callback(check, sensory_evaluation_kpis, "PRODUCT00103")
+
+        } catch (error) {
+            return callback(true, error, "GEN0004")
+        }
+    }
+
+    public async getSensoryEvaluationKpi( callback: Function): Promise<any> {
+        try {
+                 let check = false;
+           const checkSensoryEvaluation = await this.sensoryEvaluationKpi.findAll();
                 if(!checkSensoryEvaluation)
                 {   check = true
                     return callback(check, null, "PRODUCT0104");
@@ -398,7 +494,6 @@ class productKPI {
             return callback(true, error, "GEN0004")
         }
     }
-    
 
     // public async editSensoryEvaluation(senSoryData: any, id: number, callback: Function): Promise<any> {
     //     try {
@@ -436,9 +531,7 @@ class productKPI {
       const dataPromise = sensoryEvaluationData.map(val => {
         return this.productEvalutionary.update({
             user_product_id: +val.user_product_id,
-            user_product_kpi_lookup_id: +val.user_product_kpi_lookup_id,
-            sensory_evaluation_kpi: val.sensory_evaluation_kpi,
-            description: val.description,
+            sensory_evaluation_kpi_id: val.sensory_evaluation_kpi_id,
             updated_by: updatedBy,
             updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
         }, {

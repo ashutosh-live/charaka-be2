@@ -577,7 +577,7 @@ class product {
       return callback(true, null, "GEN0004");
     }
   }
-
+  
   public async getProductsList(
     user_id: number,
     roleId: number[],
@@ -604,13 +604,38 @@ class product {
                     {is_test: null},
                     {is_test: 0}
                   ]
-                }] : [{user_id},
-                {id: {
-                  [Op.in]:  Sequelize.literal(
-                    `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
-                  )
-                },
-              }])
+                }] : [
+                  ...(isTest === false ? [{
+                    [Op.and]: [
+                      {
+                        [Op.or]: [
+                          {user_id},
+                    {id: {
+                      [Op.in]:  Sequelize.literal(
+                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                      )
+                    },
+                  }
+                        ]
+                      },
+                      {[Op.or]: [
+                        {is_test: null},
+                      {is_test: 0}
+                      ]}
+                    ]
+                  }]: [{user_id},
+                    {id: {
+                      [Op.in]:  Sequelize.literal(
+                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                      )
+                    },
+                  }]),
+                  ]),
+              // ...(isTest === false ? [{
+              //   is_test: {
+              //     [Op.ne]: 1,
+              //   }
+              // }]: [])
             ],
               [Op.and]: [
                 {
@@ -618,7 +643,6 @@ class product {
                     [Op.like]: `%${keyword}%`,
                   },
                   status: 1,
-                  ...(isTest ? {is_test: 1} : null)
                 },
               ],
             },
@@ -646,16 +670,37 @@ class product {
                       {is_test: null},
                       {is_test: 0}
                     ]
-                  }]  : [{user_id},
-                    {id: {
-                      [Op.in]:  Sequelize.literal(
-                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
-                      )
-                    },
-                  }])
+                  }]  : 
+                  
+                  [
+                    ...(isTest === false ? [{
+                      [Op.and]: [
+                        {
+                          [Op.or]: [
+                            {user_id},
+                      {id: {
+                        [Op.in]:  Sequelize.literal(
+                          `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                        )
+                      },
+                    }
+                          ]
+                        },
+                        {[Op.or]: [
+                          {is_test: null},
+                        {is_test: 0}
+                        ]}
+                      ]
+                    }]: [{user_id},
+                      {id: {
+                        [Op.in]:  Sequelize.literal(
+                          `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                        )
+                      },
+                    }]),
+                    ]),
               ],
               status: 1,
-              ...(isTest ? {is_test: 1} : null)
             },
             include: [
               {
@@ -681,7 +726,7 @@ class product {
       }
       return callback(check, productsData, "PRODUCT0012");
     } catch (error) {
-      createLog(error, 'getProductsList', { "userId": user_id, "keyword": keyword }, "productsModel");
+      createLog(error, 'getProductsList', { "userId" :user_id, "keyword": keyword}, "productsModel");
       return callback(true, null, "GEN0004");
     }
   }

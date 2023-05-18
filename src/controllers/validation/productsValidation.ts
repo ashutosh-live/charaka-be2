@@ -40,17 +40,7 @@ class AddProduct {
     }
     public editProductKPI() {
         return [
-            body("id").isNumeric().withMessage("Invalid KPI id."),
-            body("user_product_id").isNumeric().withMessage("Invalid Product."),
-            body("user_product_kpi_lookup_id").isNumeric().withMessage("Invalid KPI lookup id."),
-            body("kpi_level").isNumeric().withMessage("Invalid KPI level."),
-            body("kpi_value").isString().withMessage("kpi value must be a non-empty string."),
-            // Sanitize fields.
-            body("id").escape(),
-            body("user_product_id").escape(),
-            body("user_product_kpi_lookup_id").escape(),
-            body("kpi_level").escape(),
-            body("kpi_value").escape(),
+            body("kpiUpdate").isArray().notEmpty().withMessage('Please add product kpi'),
         ]
     }
 
