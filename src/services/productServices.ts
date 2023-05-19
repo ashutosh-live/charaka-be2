@@ -247,7 +247,9 @@ class product {
               { user_id: userId },
               {
                 id: {
-                  [Op.in]: teamMemberUserId
+                  [Op.in]: Sequelize.literal(
+                    `( SELECT user_product_id FROM user_product_team_members where user_id=${userId})`
+                  )
                 },
 
               }
@@ -260,7 +262,8 @@ class product {
           attributes: ["id", "product_name"],
           where: { ...whereQuery, },
         });
-        if (!productData) reject("Product Not found");
+       
+        if (!productData) reject("Product Not founde");
         resolve(productData);
       } catch (error) {
         createLog(error, 'checkIfProductExistsToUser', { "userId": userId, "product": productId }, "productsModel");
@@ -468,7 +471,7 @@ class product {
       });
 
       let productData = await this.product.findOne({
-        where: {
+            where: {
           id: productId,
           status: 1,
         },
