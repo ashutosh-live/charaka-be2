@@ -263,7 +263,7 @@ class product {
           where: { ...whereQuery, },
         });
        
-        if (!productData) reject("Product Not founde");
+        if (!productData) reject("Product Not found");
         resolve(productData);
       } catch (error) {
         createLog(error, 'checkIfProductExistsToUser', { "userId": userId, "product": productId }, "productsModel");
