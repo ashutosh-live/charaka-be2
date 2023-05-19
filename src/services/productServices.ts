@@ -1,7 +1,7 @@
 import { json } from "body-parser";
 import { keys, replace } from "lodash";
 import _ = require("lodash");
-import { DataTypes, Op, or, Sequelize } from "sequelize";
+import { DataTypes, Op, or, Sequelize ,QueryTypes} from "sequelize";
 import db from "../helpers/databaseConfig";
 
 import { createLog } from "../models/loggerModel"
@@ -217,8 +217,13 @@ class product {
             status: 1,
           },
         });
+ 
+        const teamMemberUserId = await db.query(
+          `( SELECT user_product_id FROM user_product_team_members where user_id=${userId} ) `,
+          {type: QueryTypes.SELECT})
+    
         if (sharedProducts && sharedProducts.length) {
-          let sharedProductId = sharedProducts.map((product) => {
+          let sharedProductId = [...sharedProducts, ...teamMemberUserId].map((product) => {
             return product.user_product_id;
           });
           whereQuery = {
@@ -242,9 +247,7 @@ class product {
               { user_id: userId },
               {
                 id: {
-                  [Op.in]: Sequelize.literal(
-                    `( SELECT user_product_id FROM user_product_team_members where user_id=${userId})`
-                  )
+                  [Op.in]: teamMemberUserId
                 },
 
               }

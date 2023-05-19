@@ -4739,9 +4739,6 @@ class ProductsController {
    *         type: string
    *         required: false
    *         description: token
-   *         schema:
-   *           type: integer
-   *         description: the productId for which kpis to fetch
    *     responses:
    *       200:
    *         description: Get Sensory api list Successfully.
@@ -4835,6 +4832,8 @@ class ProductsController {
     }
 
 
+  
+
     /**
  * @swagger
  * /products/edit-sensory-evaluation:
@@ -4844,32 +4843,33 @@ class ProductsController {
  *     description: editUserProductSensoryEvaluationKpi
  *     parameters:
  *       - name: body
- *         description: object
+ *         description: request body containing an array of sensory evaluations
  *         in: body
  *         required: true
  *         schema:
  *           type: object
  *           required:
- *             - sensoryEvaluations
+ *             - sensroyEvaluationData
  *           properties:
- *             sensoryEvaluations:
- *               type: object
- *               description: sensory evaluation object
- *             sensory_evaluation_kpi:
- *               type: string
- *               description: sensory evaluation KPI
- *             user_product_id:
- *               type: number
- *               description: user product ID
+ *             sensroyEvaluationData:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: number
+ *                   user_product_id:
+ *                     type: number
+ *                   sensory_evaluation_kpi_id:
+ *                     type: number
  *       - name: token
  *         in: header
  *         type: string
  *         required: false
- *         description: token
+ *         description: token description
  *     responses:
  *       200:
- *         description: Sensory Evaluation updated Successfully.
- *
+ *         description: Sensory Evaluation edit successfully.
  */
 
     public editUserProductSensoryEvaluationKpi(): any {
