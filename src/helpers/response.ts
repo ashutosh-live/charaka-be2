@@ -1317,7 +1317,14 @@ const responseCode = {
         code: 'PRODUCT00109',
         msg: 'Formulation trial deleted Successfully'
     },
-
+    'PRODUCT00110': {
+        code: 'PRODUCT00110',
+        msg: 'kpi deleted Successfully'
+    },
+    'PRODUCT00111': {
+        code: 'PRODUCT00111',
+        msg: 'Kpi doesnt exists'
+    },
 
     // for chat response code
     'CHAT0001': {

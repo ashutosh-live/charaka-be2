@@ -421,6 +421,7 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
             // if (productKPIUpdate === null) {
             //     check = true;
             // }
+      
             const dataPromise = kpiData.map(val => {
                
                 return this.productKpi.update({
@@ -447,7 +448,29 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
             return callback(true, null, "GEN0004")
         }
     }
+    public async deleteProductKPI( ids: number[], id: number, callback: Function): Promise<any> {
+        try {
+         
+            let check = false;
+            let checkData = await  this.productKpi.destroy({
+               where: { 
+                   id: {
+                       [Op.in]: ids
+                   }
+               },
+             });
+             if (!checkData) {
+               check = !checkData;
+     
+               return callback(check, null, "PRODUCT00111");
+             }
+             return callback(check, null, "PRODUCT00110");
 
+        } catch (error) {
+
+            return callback(true, null, "GEN0004")
+        }
+    }
     public async getSensoryEvaluation(id: number, callback: Function): Promise<any> {
         try {
                  let check = false;

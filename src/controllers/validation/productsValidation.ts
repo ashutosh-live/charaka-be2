@@ -189,6 +189,12 @@ class AddProduct {
             body("formulationTrials").isArray().notEmpty().withMessage('Please add sensory evaluations')
         ]
     }
+    public deleteProductKpi() {
+        return [
+            body("kpisIds").isArray().notEmpty().withMessage("KPIs IDs must be a non-empty array.")
+        ];
+    }
+    
 
 }
 

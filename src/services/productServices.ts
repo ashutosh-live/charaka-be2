@@ -247,7 +247,9 @@ class product {
               { user_id: userId },
               {
                 id: {
-                  [Op.in]: teamMemberUserId
+                  [Op.in]: Sequelize.literal(
+                    `( SELECT user_product_id FROM user_product_team_members where user_id=${userId})`
+                  )
                 },
 
               }
