@@ -854,13 +854,14 @@ class productFormulation {
                     user_product_formulation_id:
                       formulationLogData.formulationId,
                     status: 1,
-                    updated_by: userId,
-                    updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
+                    updated_by: userId
+                    // updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
                   },
                 ],
               },
             }
           );
+         
       }
       return callback(
         error,

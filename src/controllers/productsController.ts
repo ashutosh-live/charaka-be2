@@ -811,6 +811,70 @@ class ProductsController {
         ]
     }
 
+ 
+    /**
+   * @swagger
+   * /products/delete-sensory-evaluation:
+   *   delete:
+   *     tags:
+   *       - ProductsController
+   *     summary: Delete Sensory Evaluation 
+   *     parameters:
+   *       - name: body
+   *         description: object
+   *         in: body
+   *         required: true
+   *         schema:
+   *           type: object
+   *           required:
+   *             - kpisIds
+   *           properties:
+   *             kpisIds:
+   *               type: array
+   *               items:
+   *                  type: number
+   *       - name: token
+   *         in: header
+   *         type: string
+   *         required: false
+   *         description: token
+   *     responses:
+   *       200:
+   *         description:  Sensory Evaluation Delete Successfully.
+   *
+   */
+      public deleteProductKpiBydID(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.deleteProductKpi(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                    
+                        const ids = request.body.kpisIds
+                        productKPIModel.deleteProductKPI(ids, +request.headers.userId, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    };
+                } catch (error) {
+                    createLog(error, 'editProduct', null, "productsController");
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
 
     /**
      * @swagger
@@ -4739,9 +4803,6 @@ class ProductsController {
    *         type: string
    *         required: false
    *         description: token
-   *         schema:
-   *           type: integer
-   *         description: the productId for which kpis to fetch
    *     responses:
    *       200:
    *         description: Get Sensory api list Successfully.
@@ -4835,6 +4896,8 @@ class ProductsController {
     }
 
 
+  
+
     /**
  * @swagger
  * /products/edit-sensory-evaluation:
@@ -4844,32 +4907,33 @@ class ProductsController {
  *     description: editUserProductSensoryEvaluationKpi
  *     parameters:
  *       - name: body
- *         description: object
+ *         description: request body containing an array of sensory evaluations
  *         in: body
  *         required: true
  *         schema:
  *           type: object
  *           required:
- *             - sensoryEvaluations
+ *             - sensroyEvaluationData
  *           properties:
- *             sensoryEvaluations:
- *               type: object
- *               description: sensory evaluation object
- *             sensory_evaluation_kpi:
- *               type: string
- *               description: sensory evaluation KPI
- *             user_product_id:
- *               type: number
- *               description: user product ID
+ *             sensroyEvaluationData:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: number
+ *                   user_product_id:
+ *                     type: number
+ *                   sensory_evaluation_kpi_id:
+ *                     type: number
  *       - name: token
  *         in: header
  *         type: string
  *         required: false
- *         description: token
+ *         description: token description
  *     responses:
  *       200:
- *         description: Sensory Evaluation updated Successfully.
- *
+ *         description: Sensory Evaluation edit successfully.
  */
 
     public editUserProductSensoryEvaluationKpi(): any {

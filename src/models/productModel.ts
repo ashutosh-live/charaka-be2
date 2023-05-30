@@ -2708,17 +2708,22 @@ class productModel {
   ) {
     try {
       let error = false;
-      const findProduct = await this.product.findOne({
-        where: {
-          [Op.and]: [
-            {
-              id: productId,
-              user_id,
-              status: 1,
+ 	   const findProduct = await this.product.findOne({
+      where: {
+        [Op.or]: [
+          { user_id },
+          {
+            id: {
+              [Op.in]: Sequelize.literal(
+                `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+              )
             },
-          ],
-        },
-      });
+
+          }
+        ], [Op.and]: [{ id: productId, status: 1 }]
+      },
+    });
+  
       if (!findProduct) {
         error = !findProduct;
         return callback(error, null, "PRODUCT0007");
@@ -2819,9 +2824,24 @@ class productModel {
   ): Promise<any> {
     try {
       let error = false;
-      const findProduct = await this.product.findOne({
-        where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
-      });
+     
+  const findProduct = await this.product.findOne({
+    where: {
+      id: productId,
+      [Op.or]: [
+        { user_id: user_id },
+        {
+          id: {
+            [Op.in]: Sequelize.literal(
+              `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+            )
+          },
+
+        }
+      ],
+      status: 1,
+    },
+  });
       if (!findProduct) {
         error = !findProduct;
         return callback(error, null, "PRODUCT0007");
@@ -3026,8 +3046,23 @@ class productModel {
   ): Promise<any> {
     try {
       let error = false;
+      
       const findProduct = await this.product.findOne({
-        where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
+        where: {
+          id: productId,
+          [Op.or]: [
+            { user_id: user_id },
+            {
+              id: {
+                [Op.in]: Sequelize.literal(
+                  `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                )
+              },
+
+            }
+          ],
+          status: 1,
+        },
       });
       if (!findProduct) {
         error = !findProduct;

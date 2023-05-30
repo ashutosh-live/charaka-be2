@@ -27,6 +27,7 @@ class Products {
         // this.router.delete("/delete-team-member", this.productsController.deleteProductTeamMember());
         this.router.post("/add-product-kpi", this.productsController.addProductKPI());
         this.router.put("/edit-product-kpi", this.productsController.editProductKPIByID());
+        this.router.delete("/delete-product-kpi", this.productsController.deleteProductKpiBydID());
         this.router.put("/edit-team-member", this.productsController.editProductTeamMember());
         this.router.delete("/delete-team-member", this.productsController.deleteProductTeamMember());
         this.router.get("/team-member-roles", this.productsController.productTeamMemberRolesList());
