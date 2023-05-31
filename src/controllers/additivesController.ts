@@ -3855,7 +3855,7 @@ class AdditivesController {
       /**
      * @swagger
      * /additives/assign-with-categories:
-     *   put:
+     *   post:
      *     tags:
      *       - AdditivesController
      *     description:
