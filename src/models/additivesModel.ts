@@ -6684,7 +6684,7 @@ class Additives {
 
         } else {
           let tempDataSet: { [k: string]: any } = {
-            additive_task_id: element.additiveTaskId ? element.additiveTaskId : null,
+            additive_task_id: additiveData.additiveTaskId ? additiveData.additiveTaskId : null,
             updated_by: request.headers.userId ? request.headers.userId : 0,
           };
           if (element.assignedTo) {
