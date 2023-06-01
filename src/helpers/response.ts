@@ -873,6 +873,11 @@ const responseCode = {
         code: 'ADTIVE0088',
         msg: 'Additive replacement group disaprpove successfully.'
     },
+    'ADTIVE0089': {
+        code: 'ADTIVE0089',
+        msg: 'Task list displayed successfully.'
+    },
+
     //
     'REGION0001': {
         code: 'REGION0001',

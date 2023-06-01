@@ -1,4 +1,4 @@
-import { body,check }  from  "express-validator";
+import { body,check ,param}  from  "express-validator";
 import foodCategoryModel from  "../../models/foodCategoryModel";
 import additivesModel from  "../../models/additivesModel";
 import plantsModel from  "../../models/plantsModel";
@@ -472,6 +472,24 @@ class AdditivesPlants {
 				});
 			}),
 			body("*.comment").optional().isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
+		]
+	}
+
+
+	public additiveTaskWithCategoryList() {
+		return [
+			param("*.additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					additivesModel.additiveIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['ADTIVE0007'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+
 		]
 	}
 

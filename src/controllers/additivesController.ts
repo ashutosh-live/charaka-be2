@@ -3897,7 +3897,7 @@ class AdditivesController {
       public assignTaskWithCategory(): any{
         return [
             authenticateJWT,
-            this.additivesValidation.additiveTaskWithCategory(),
+            this.additivesValidation.additiveTaskWithCategoryList(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -3918,6 +3918,67 @@ class AdditivesController {
 
                 } catch (err) {
                     createLog(err, 'assignTaskWithCategory', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+    
+     /**
+     * @swagger
+     * /additives/assign-with-categories-list/{additiveId}:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update Assign task with categories
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: body
+     *         required: false
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Task List Displayed Successfully.
+     * 
+     */
+
+     public assignTaskWithCategoryList(): any{
+        return [
+            authenticateJWT,
+            //this.additivesValidation.additiveTaskWithCategory(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let additiveId = +request.params.additiveId;
+
+                        additivesModel.assignTaskWithCategoryList(additiveId, request, function (error: boolean, code: string, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");   
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'assignTaskWithCategoryList', null, "additivesController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

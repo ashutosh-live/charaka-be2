@@ -46,6 +46,7 @@ class Additives {
         this.router.get("/search",this.additivesController.seachAdditives());
 
         this.router.post("/assign-with-categories",this.additivesController.assignTaskWithCategory());
+        this.router.post("/assign-with-categories-list/:additiveId",this.additivesController.assignTaskWithCategoryList());
 
         this.router.post("/add-regions",this.additivesController.addAdditivesRegions());
         this.router.get("/get-regions-list/:additiveId",this.additivesController.getAdditivesRegionsList());
