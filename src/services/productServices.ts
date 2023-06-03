@@ -546,7 +546,7 @@ class product {
 
       if (productData.product_additives) {
         productData.product_additives.forEach(data => {
-          if ((data.additive && data.additive.enumber == '') || !data.additive) {
+          if ((data.additive && (!data.additive.enumber || data.additive.enumber == '')) || !data.additive) {
 
             let foodCategoryName = data.additive && data.additive.food_category ? data.additive.food_category.name : "N/A";
             let functionalityName = data.additive && data.functionalities.length > 0 ? data.functionalities[0].name : "N/A"
