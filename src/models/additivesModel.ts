@@ -1604,6 +1604,9 @@ class Additives {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
+        additive_id:{
+          type: DataTypes.INTEGER,
+        },
         product_category_id: {
           type: DataTypes.INTEGER,
         },
@@ -6679,13 +6682,14 @@ class Additives {
 
         additiveData = JSON.parse(JSON.stringify(additiveData));
 
-       let categoryAssignedData = await this.additiveTaskAssignee.findOne({
-          where: { additive_tasks_Id:  additiveData.additiveTaskId}
-        });
+      //  let categoryAssignedData = await this.additiveTaskAssignee.findOne({
+      //     where: { additive_tasks_Id:  additiveData.additiveTaskId}
+      //   });
 
-        if (!categoryAssignedData) {
+        if (additiveData) {
           insertData.push({
             additive_tasks_Id: additiveData.additiveTaskId,
+            additive_id: element.additiveId,
             product_category_id: element.productCategory ? element.productCategory : null,
             food_category_id: element.foodCategory ? element.foodCategory : null,
             assigned_to: element.assignedTo,
@@ -6694,58 +6698,33 @@ class Additives {
             updated_by: request.headers.userId
           });
 
-        } else {
-          let tempDataSet: { [k: string]: any } = {
-            additive_task_id: additiveData.additiveTaskId ? additiveData.additiveTaskId : null,
-            updated_by: request.headers.userId ? request.headers.userId : 0,
+
+          let activityLog: { [key: string]: any } = {
+            apiCall: "Additive List Page",
+            taskAssigner: request.headers.userId,
+            taskAssignedTo: element.assignedTo ? element.assignedTo : "",
+            taskAssignedAt: element.assignedTo
+              ? moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+              : "",
+            taskComment: element.comment ? element.comment : "",
+            createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            createdBy: request.headers.userId || 0,
           };
-          if (element.assignedTo) {
-            tempDataSet.assigned_to = element.assignedTo;
-          }
-
-          if (element.productCategory) {
-            tempDataSet.product_category_id = element.productCategory;
+  
+          let logSet = {
+            additive_id: element.additiveId ? element.additiveId : '',
+            user_id: request.headers.userId || 0,
+            activity_log: activityLog,
+            ip:
+              request.headers["x-forwarded-for"] ||
+              request.connection.remoteAddress,
+            user_agent: request.headers["user-agent"].replace(/\//g, " "),
+            header_request: request.headers,
           };
-
-          if (element.foodCategory) {
-            tempDataSet.food_category_id = element.foodCategory;
-          }
-
-          if (element.comment) {
-            tempDataSet.comments = element.comment;
-          }
-
-          await this.additiveTaskAssignee.update(tempDataSet, {
-            where: {
-              additive_tasks_Id: additiveData.additiveTaskId,
-            },
-          });
-        }
-
-        let activityLog: { [key: string]: any } = {
-          apiCall: "Additive List Page",
-          taskAssigner: request.headers.userId,
-          taskAssignedTo: element.assignedTo ? element.assignedTo : "",
-          taskAssignedAt: element.assignedTo
-            ? moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
-            : "",
-          taskComment: element.comment ? element.comment : "",
-          createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
-          createdBy: request.headers.userId || 0,
+  
+          await this.additivesActivityLog.create(logSet).catch(err => console.log(err));
+  
         };
-
-        let logSet = {
-          additive_id: element.additiveId ? element.additiveId : '',
-          user_id: request.headers.userId || 0,
-          activity_log: activityLog,
-          ip:
-            request.headers["x-forwarded-for"] ||
-            request.connection.remoteAddress,
-          user_agent: request.headers["user-agent"].replace(/\//g, " "),
-          header_request: request.headers,
-        };
-
-        await this.additivesActivityLog.create(logSet).catch(err => console.log(err));
 
         if (count == request.body.length) {
           if (insertData.length > 0) {
@@ -6775,20 +6754,6 @@ class Additives {
       let condition: { [k: string]: any } = {};
       let additiveWhereCondition : { [k: string]: any } = {};
 
-      let additiveTasks = await this.additivesTasks.findAll({
-        attributes: ["id"],
-        where: {
-          additive_id: additiveId
-        }
-      });
-
-      additiveTasks = JSON.parse(JSON.stringify(additiveTasks));
-
-      let additiveTaskIds = [];
-      additiveTasks.length && additiveTasks.forEach((data:any) => {
-        additiveTaskIds.push(data.id)
-      });
-
       condition.attributes = [
         ["additive_tasks_Id", "taskId"],
         ["product_category_id", "productCategoryId"],
@@ -6817,29 +6782,26 @@ class Additives {
         },
       ];
 
-      if (additiveTaskIds.length) {
-        additiveWhereCondition.additive_tasks_Id = additiveTaskIds
-      }
+      additiveWhereCondition.additive_id = additiveId
 
       condition.offset = offset;
       condition.limit = limit;
       condition.where = additiveWhereCondition
-     // condition.order = [["id"," DESC"]];
+      condition.order = [['created_at', 'DESC']];
 
       let additiveAssineData
       let taskCount = 0;
 
-      if (additiveTaskIds.length) {
-        additiveAssineData = await this.additiveTaskAssignee.findAll(condition).catch(err => console.log(err));
-        additiveAssineData = JSON.parse(JSON.stringify(additiveAssineData));
+      additiveAssineData = await this.additiveTaskAssignee.findAll(condition).catch(err => console.log(err));
+      additiveAssineData = JSON.parse(JSON.stringify(additiveAssineData));
 
-        delete condition.attributes;
-        delete condition.offset;
-        delete condition.limit;
-        delete condition.order;
-        taskCount = await this.additiveTaskAssignee.count(condition);
-      }
-  
+      delete condition.attributes;
+      delete condition.offset;
+      delete condition.limit;
+      delete condition.order;
+      taskCount = await this.additiveTaskAssignee.count(condition);
+
+
       let userIds = [];
       additiveAssineData && additiveAssineData.length && additiveAssineData.forEach((dataSet) => {
         userIds.push(dataSet.taskUpdatedBy, dataSet.taskAssignedTo);
