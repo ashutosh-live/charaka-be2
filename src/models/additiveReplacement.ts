@@ -1246,11 +1246,7 @@ class AdditiveReplacement {
     }
   }
 
-  public async getAdditiveReplacementGroupLogDetail(
-    additiveId: number,
-    additiveReplacementGroupId: number,
-    callback: Function
-  ): Promise<any> {
+  public async getAdditiveReplacementGroupLogDetail(additiveId: number, additiveReplacementGroupId: number, callback: Function): Promise<any> {
     try {
       let error = false;
       let getAdditiveReplacementGroupData: { [k: string]: any } = {};
@@ -1266,7 +1262,6 @@ class AdditiveReplacement {
         })
         .catch((err) => console.log(err));
 
-      console.log(additiveReplacementGroup, 'additiveReplacementGroup');
       if (!additiveReplacementGroup) {
         error = !additiveReplacementGroup;
       } else {
