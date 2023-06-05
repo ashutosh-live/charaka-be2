@@ -6756,7 +6756,7 @@ class Additives {
         [Sequelize.col("productCategory2.name"), "productCategory"],
         [Sequelize.col("foodCategory2.name"), "foodCategory"],
         ["assigned_to", "taskAssignedTo"],
-        ["comments", "commnent"],
+        ["comments", "comment"],
         ["created_at", "taskcreatedAt"],
         ["updated_by", "taskUpdatedBy"],
         ["updated_at", "taskUpdatedAt"]
@@ -6848,10 +6848,12 @@ class Additives {
           value: data.foodCategoryId ? data.foodCategoryId : 0,
           label: data.foodCategory ? data.foodCategory : ''
         };
-
+        console.log(data)
         dataSet.currentComment = {
           label: data.comment ? data.comment : '',
         };
+
+        console.log(data.comment,'-->>')
 
         dataSet.assignedTo = {
           label: userObj[data.taskAssignedTo] ? userObj[data.taskAssignedTo].first_name + (userObj[data.taskAssignedTo].last_name
