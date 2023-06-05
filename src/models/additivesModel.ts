@@ -6682,10 +6682,6 @@ class Additives {
 
         additiveData = JSON.parse(JSON.stringify(additiveData));
 
-      //  let categoryAssignedData = await this.additiveTaskAssignee.findOne({
-      //     where: { additive_tasks_Id:  additiveData.additiveTaskId}
-      //   });
-
         if (additiveData) {
           insertData.push({
             additive_tasks_Id: additiveData.additiveTaskId,
@@ -6697,7 +6693,6 @@ class Additives {
             created_by: request.headers.userId,
             updated_by: request.headers.userId
           });
-
 
           let activityLog: { [key: string]: any } = {
             apiCall: "Additive List Page",
