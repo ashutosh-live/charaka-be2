@@ -1261,6 +1261,7 @@ class AdditiveReplacement {
           raw: true,
         })
         .catch((err) => console.log(err));
+        additiveReplacementGroup = JSON.parse(JSON.stringify(additiveReplacementGroup));
 
       if (!additiveReplacementGroup) {
         error = !additiveReplacementGroup;
@@ -1304,10 +1305,14 @@ class AdditiveReplacement {
             .catch((err) => console.log(err));
 
         getAdditiveReplacementGroupData = JSON.parse(JSON.stringify(getAdditiveReplacementGroupData));
+          
+        if (getAdditiveReplacementGroupData) {
+          getAdditiveReplacementGroupData.isApproved =
+            additiveReplacementGroup.is_approved;
+        }
 
-        getAdditiveReplacementGroupData.isApproved =
-          additiveReplacementGroup.is_approved;
       }
+
       return callback(
         error,
         getAdditiveReplacementGroupData,
