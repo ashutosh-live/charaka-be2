@@ -1250,7 +1250,6 @@ class AdditiveReplacement {
     try {
       let error = false;
       let getAdditiveReplacementGroupData: { [k: string]: any } = {};
-      let responseData: { [k: string]: any } = {};
 
       let additiveReplacementGroup = await this.additiveReplacementGroup
         .findOne({
@@ -1306,15 +1305,15 @@ class AdditiveReplacement {
             .catch((err) => console.log(err));
 
         getAdditiveReplacementGroupData = JSON.parse(JSON.stringify(getAdditiveReplacementGroupData));
-          
-        getAdditiveReplacementGroupData ? getAdditiveReplacementGroupData.isApproved =
-        additiveReplacementGroup.is_approved : responseData.isApproved = additiveReplacementGroup.is_approved
+
+        getAdditiveReplacementGroupData.isApproved =
+          additiveReplacementGroup.is_approved;
 
       }
 
       return callback(
         error,
-        getAdditiveReplacementGroupData ? getAdditiveReplacementGroupData : responseData,
+        getAdditiveReplacementGroupData,
         !additiveReplacementGroup ? "PRODUCT0053" : "PRODUCT0057"
       );
     } catch (error) {
