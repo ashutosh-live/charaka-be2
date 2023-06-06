@@ -1848,8 +1848,8 @@ class Additives {
       targetKey: 'id',
     });
 
-    this.additivesReplacements.hasMany(this.additiveReplacementTags, {foreignKey: 'additives_plant_replacement_id', sourceKey: 'id',as: 'additiveReplacementProduct' });
-    this.additiveReplacementTags.belongsTo(this.additivesReplacements, {foreignKey: 'additives_plant_replacement_id',targetKey: 'id',as: 'additiveReplacementTags1'});
+    this.additiveReplacementTags.belongsTo(this.foodCategory, {foreignKey: 'food_category',as: 'additiveReplacementFood' });
+    this.additiveReplacementTags.belongsTo(this.productCategory, {foreignKey: 'product_category',as: 'additiveReplacementProduct'});
 
   }
 
@@ -4598,10 +4598,6 @@ class Additives {
               additiveReplacement[key].plant_functionality_id
             );
           functionalityData = JSON.parse(JSON.stringify(functionalityData));
-
-          let productAndFoodData = await this.getFoodAndProductcatFromReplacement(
-            additiveReplacement[key].id, additiveReplacement[key].additive_id
-          );
           
           responseData.rowList.push({
             id: additiveReplacement[key].id,
@@ -4693,26 +4689,6 @@ class Additives {
                 label:
                   replacementData && replacementData.plantImage
                     ? replacementData.plantImage
-                    : null,
-              },
-              foodCategory: {
-                value:
-                productAndFoodData && productAndFoodData.foodCategoryId
-                    ? productAndFoodData.foodCategoryId
-                    : null,
-                label:
-                productAndFoodData && productAndFoodData.foodCategoryLabel
-                    ? productAndFoodData.foodCategoryLabel
-                    : null,
-              },
-              productCategory: {
-                value:
-                productAndFoodData && productAndFoodData.productCategoryId
-                    ? productAndFoodData.productCategoryId
-                    : null,
-                label:
-                productAndFoodData && productAndFoodData.productCategoryLabel
-                    ? productAndFoodData.productCategoryLabel
                     : null,
               },
             },
@@ -6925,63 +6901,95 @@ class Additives {
     }
   }
 
-  public async getFoodAndProductcatFromReplacement(replacementId: number, additiveId: number): Promise<any> {
+  public async getFoodAndProductcatFromReplacement(replacementIds, additiveId: number): Promise<any> {
     let returnSet: {[k:string]: any} = {};
     try {
       let foodCategoryData
       let productData
       let foodCategoryIds = [];
       let productCategoryIds = [];
+      console.log(replacementIds,'replacementIds')
 
-      let replacementData = await this.additivesReplacements.findOne({
-        attributes: [
-          ["id", "id"]
-        ],
-        include: [
-          {
-            model: this.additiveReplacementTags,
-            as: "additiveReplacementProduct",
-            attributes: ["product_category", "food_category"],
-            required: true,
-          },
-        ],
-        where: { id: replacementId, additive_id: additiveId },
-      }).catch(err => console.log(err));
-      replacementData = JSON.parse(JSON.stringify(replacementData));
-
-      replacementData.additiveReplacementProduct && replacementData.additiveReplacementProduct.forEach(data => {
-        productCategoryIds.push(data.product_category);
-        foodCategoryIds.push(data.food_category);
-      });
-
-      productData = await this.productCategory.findAll({
-        attributes: ["id", "name"],
+     let testData =  await this.additiveReplacementTags.findAll({
+      attributes: [
+        ["additives_plant_replacement_id","additivePlantReplacementId"],
+        ["food_category", "foodCategory"],
+        ["product_category", "productCategory"],
+        [Sequelize.col("additiveReplacementFood.name"), "foodcategoryName"],
+        [Sequelize.col("additiveReplacementProduct.name"), "productcategoryName"]
+      ],
+      include: [
+        {
+          model: this.foodCategory,
+          as: "additiveReplacementFood",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.productCategory,
+          as: "additiveReplacementProduct",
+          attributes: [],
+          required: false,
+        },
+      ],
         where: {
-          id: productCategoryIds
+          additives_plant_replacement_id: _.uniq(replacementIds),
+          additive_id: additiveId
         },
         raw: true
       }).catch(err => console.log(err));
 
-      foodCategoryData = await this.foodCategory.findAll({
-        attributes: ["id", "name"],
-        where: {
-          id: foodCategoryIds
-        },
-        raw: true
-      }).catch(err => console.log(err));
 
-      returnSet.productCategoryId = productData && productData[0].id ? productData[0].id : 0
-      returnSet.productCategoryLabel = productData && productData[0].name ? productData[0].name : '';
+      return testData;
+      // let replacementData = await this.additivesReplacements.findOne({
+      //   attributes: [
+      //     ["id", "id"]
+      //   ],
+      //   include: [
+      //     {
+      //       model: this.additiveReplacementTags,
+      //       as: "additiveReplacementProduct",
+      //       attributes: ["product_category", "food_category"],
+      //       required: true,
+      //     },
+      //   ],
+      //   where: { id: replacementIds, additive_id: additiveId },
+      // }).catch(err => console.log(err));
+      // replacementData = JSON.parse(JSON.stringify(replacementData));
 
-      returnSet.foodCategoryId = foodCategoryData ? foodCategoryData[0].id : 0;
-      returnSet.foodCategoryLabel = foodCategoryData ? foodCategoryData[0].name : '';
+      // replacementData.additiveReplacementProduct && replacementData.additiveReplacementProduct.forEach(data => {
+      //   productCategoryIds.push(data.product_category);
+      //   foodCategoryIds.push(data.food_category);
+      // });
 
-      return returnSet;
+      // productData = await this.productCategory.findAll({
+      //   attributes: ["id", "name"],
+      //   where: {
+      //     id: productCategoryIds
+      //   },
+      //   raw: true
+      // }).catch(err => console.log(err));
+
+      // foodCategoryData = await this.foodCategory.findAll({
+      //   attributes: ["id", "name"],
+      //   where: {
+      //     id: foodCategoryIds
+      //   },
+      //   raw: true
+      // }).catch(err => console.log(err));
+
+      // returnSet.productCategoryId = productData && productData[0].id ? productData[0].id : 0
+      // returnSet.productCategoryLabel = productData && productData[0].name ? productData[0].name : '';
+
+      // returnSet.foodCategoryId = foodCategoryData ? foodCategoryData[0].id : 0;
+      // returnSet.foodCategoryLabel = foodCategoryData ? foodCategoryData[0].name : '';
+
+      // return returnSet;
     } catch (error) {
       createLog(
         error,
         "getFoodAndProductcatFromReplacement",
-        { replacementId: replacementId },
+        { replacementIds: replacementIds },
         "additivesModel"
       );
       return returnSet;

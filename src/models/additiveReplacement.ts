@@ -5,6 +5,7 @@ import { createLog } from "./loggerModel";
 import * as _ from "lodash";
 import { Request, Response } from "express";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
+import additivesModel from "./additivesModel";
 
 
 class AdditiveReplacement {
@@ -975,7 +976,8 @@ class AdditiveReplacement {
           let replacementGroupListOutput = [];
     
           let groupLabelData = [];
-    
+          let additiveReplacementIds = [];
+
           if (replacementGroupList.length > 0) {
             replacementGroupList.forEach((data: any) => {
               data.percentage = parseInt(data.percentage);
@@ -988,7 +990,9 @@ class AdditiveReplacement {
                 value: data.groupId,
                 label: data.groupName,
               };
-    
+              
+              additiveReplacementIds.push(data.additivesPlantReplacementId);
+
               if (Number.isInteger(index) && index > -1) {
                 replacementGroupListOutput[index].replacement +=
                   ", " + `${data.plantName}` + ` ${data.percentage}` + "%";
@@ -1010,13 +1014,31 @@ class AdditiveReplacement {
             });
           }
     
+         let foodAndProductCategory = await additivesModel.getFoodAndProductcatFromReplacement(additiveReplacementIds, additiveId);
+
           replacementGroupListOutput.length &&
             replacementGroupListOutput.forEach((data, i) => {
               let detailObj: { [k: string]: any } = {};
               let groupDetails: { [k: string]: any } = {};
               let replacementData: { [k: string]: any } = {};
               groupDetails.groupData = [];
-    
+             
+              data && data.groupData.length && data.groupData.forEach((group: any) => {
+                let foodAndCategoryData = foodAndProductCategory.length && foodAndProductCategory.filter((dataValue: any) => {
+                  if (dataValue.additivePlantReplacementId == group.additivesPlantReplacementId) {
+                    return dataValue
+                  }
+                });
+
+                group.additivePlantReplacementFoodCategory = '';
+                group.additivePlantReplacementProductCategory = '';
+                
+                foodAndCategoryData.length && foodAndCategoryData.forEach((dataValue: any) => {
+                  if (dataValue.foodCategory) group.additivePlantReplacementFoodCategory = dataValue.foodcategoryName;
+                  if (dataValue.productCategory) group.additivePlantReplacementProductCategory = dataValue.productcategoryName;
+                });
+              });
+
               replacementData = {
                 value: data.replacement,
                 label: data.replacement,
