@@ -1033,7 +1033,7 @@ class AdditiveReplacement {
 
             //make the array of the additives_plant_replacement_id's and then run a single query to get the data from addititve_replacements_tag and join look of product and food
             //additives_plant_replacement_id in [] and additiveId = additiveId
-            //loop the result 
+            //loop the result and the make the string for the product and food category
     
           return callback(false, "ADTIVE0071", tempData);
         } catch (error) {
