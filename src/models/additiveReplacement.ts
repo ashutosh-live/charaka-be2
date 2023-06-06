@@ -1051,6 +1051,11 @@ class AdditiveReplacement {
     
               tempData.rowList.push(detailObj);
             });
+
+
+            //make the array of the additives_plant_replacement_id's and then run a single query to get the data from addititve_replacements_tag and join look of product and food
+            //additives_plant_replacement_id in [] and additiveId = additiveId
+            //loop the result and the make the string for the product and food category
     
           return callback(false, "ADTIVE0071", tempData);
         } catch (error) {
@@ -1271,8 +1276,8 @@ class AdditiveReplacement {
   public async getAdditiveReplacementGroupLogDetail(additiveId: number, additiveReplacementGroupId: number, callback: Function): Promise<any> {
     try {
       let error = false;
-      let getAdditiveReplacementGroupData: { [k: string]: any } = {};
-
+      let getAdditiveReplacementGroupRecords: { [k: string]: any } = {};
+      let getAdditiveReplacementGroupData : { [k: string]: any } = {};
       let additiveReplacementGroup = await this.additiveReplacementGroup
         .findOne({
           attributes: ["id", "is_approved"],
@@ -1288,7 +1293,7 @@ class AdditiveReplacement {
       if (!additiveReplacementGroup) {
         error = !additiveReplacementGroup;
       } else {
-        getAdditiveReplacementGroupData =
+        getAdditiveReplacementGroupRecords =
           await this.additiveReplacementGroupLogs
             .findOne({
               attributes: [
@@ -1326,10 +1331,19 @@ class AdditiveReplacement {
             })
             .catch((err) => console.log(err));
 
-        getAdditiveReplacementGroupData = JSON.parse(JSON.stringify(getAdditiveReplacementGroupData));
-
+            getAdditiveReplacementGroupRecords = JSON.parse(JSON.stringify(getAdditiveReplacementGroupRecords));
+            if (getAdditiveReplacementGroupRecords) {
+              getAdditiveReplacementGroupData.id = getAdditiveReplacementGroupRecords.id; 
+              getAdditiveReplacementGroupData.additiveId = getAdditiveReplacementGroupRecords.additiveId;
+              getAdditiveReplacementGroupData.additiveReplacementGroupId = getAdditiveReplacementGroupRecords.additiveReplacementGroupId;
+              getAdditiveReplacementGroupData.comment = getAdditiveReplacementGroupRecords.comment;
+              getAdditiveReplacementGroupData.status = getAdditiveReplacementGroupRecords.status;
+              getAdditiveReplacementGroupData.createdAt = getAdditiveReplacementGroupRecords.createdAt;
+              getAdditiveReplacementGroupData.updatedAt = getAdditiveReplacementGroupRecords.updatedAt;            
+            }
+               
         getAdditiveReplacementGroupData.isApproved =
-          additiveReplacementGroup.is_approved;
+          additiveReplacementGroup.is_approved ? additiveReplacementGroup.is_approved : 0;
 
       }
 
@@ -1339,6 +1353,7 @@ class AdditiveReplacement {
         !additiveReplacementGroup ? "PRODUCT0053" : "PRODUCT0057"
       );
     } catch (error) {
+      console.log(error);
       createLog(
         error,
         "getAdditiveReplacementGroupLogDetail",
