@@ -1029,6 +1029,11 @@ class AdditiveReplacement {
     
               tempData.rowList.push(detailObj);
             });
+
+
+            //make the array of the additives_plant_replacement_id's and then run a single query to get the data from addititve_replacements_tag and join look of product and food
+            //additives_plant_replacement_id in [] and additiveId = additiveId
+            //loop the result 
     
           return callback(false, "ADTIVE0071", tempData);
         } catch (error) {
