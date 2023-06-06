@@ -1325,7 +1325,10 @@ const responseCode = {
         code: 'PRODUCT00111',
         msg: 'Kpi doesnt exists'
     },
-
+    'PRODUCT00112': {
+        code: 'PRODUCT0011',
+        msg: 'Product doesnt edit'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
