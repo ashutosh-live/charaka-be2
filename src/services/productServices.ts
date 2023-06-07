@@ -140,7 +140,7 @@ class product {
             { id: product.productId, status: 1 },
           ],
         },
-      });
+      }); 
       const findDuplicateProduct = await this.product.findOne({
         where: {
           [Op.and]: [
@@ -185,19 +185,24 @@ class product {
         if (product.status) {
           productObj.status = product.status;
         }
-        productObj.is_test = product.is_test
-
-        await this.product.update(productObj, {
-          where: {
-            [Op.and]: [
-              {
-                id: product.productId,
-                user_id: product.user_id,
-                status: 1,
-              },
-            ],
-          },
-        });
+        productObj.is_test = product.is_test;
+       
+        if(findProduct)
+        {
+          await this.product.update(productObj, {
+            where: {
+              [Op.and]: [
+                {
+                  id: product.productId,
+                  status: 1,
+                },
+              ],
+            },
+          });
+        }else{
+          return callback(true, null, "PRODUCT00112");
+        }
+     
         return callback(false, productObj, "PRODUCT0018");
       }
     } catch (error) {
@@ -221,8 +226,8 @@ class product {
         const teamMemberUserId = await db.query(
           `( SELECT user_product_id FROM user_product_team_members where user_id=${userId} ) `,
           {type: QueryTypes.SELECT})
-    
-        if (sharedProducts && sharedProducts.length) {
+      
+          if (sharedProducts && sharedProducts.length) {
           let sharedProductId = [...sharedProducts, ...teamMemberUserId].map((product) => {
             return product.user_product_id;
           });

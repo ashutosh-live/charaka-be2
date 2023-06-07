@@ -873,6 +873,11 @@ const responseCode = {
         code: 'ADTIVE0088',
         msg: 'Additive replacement group disaprpove successfully.'
     },
+    'ADTIVE0089': {
+        code: 'ADTIVE0089',
+        msg: 'Task list displayed successfully.'
+    },
+
     //
     'REGION0001': {
         code: 'REGION0001',
@@ -1325,7 +1330,10 @@ const responseCode = {
         code: 'PRODUCT00111',
         msg: 'Kpi doesnt exists'
     },
-
+    'PRODUCT00112': {
+        code: 'PRODUCT0011',
+        msg: 'Product doesnt edit'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',

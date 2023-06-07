@@ -21,6 +21,8 @@ import plantsModel from "./plantsModel";
 import responseCode from "../helpers/response";
 import { createLog } from "./loggerModel";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
+import { json } from "body-parser";
+import { off } from "process";
 
 class Additives {
   private additives;
@@ -57,6 +59,7 @@ class Additives {
   private plantsExtraction;
   private additiveReplacementLogTags;
   private additiveGroupReplacementProperties;
+  private additiveTaskAssignee;
 
   constructor() {
     this.additives = db.define(
@@ -1587,6 +1590,57 @@ class Additives {
       }
     );
 
+
+    this.additiveTaskAssignee = db.define(
+      "additives_tasks_assignee",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        additive_tasks_Id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        additive_id:{
+          type: DataTypes.INTEGER,
+        },
+        product_category_id: {
+          type: DataTypes.INTEGER,
+        },
+        food_category_id: {
+          type: DataTypes.INTEGER,
+        },
+        assigned_to: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        comments: {
+          type: DataTypes.TEXT,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true,
+      }
+    );
+
     this.users.hasOne(this.usersProfiles, {
       as: "usersProfiles",
       foreignKey: "user_id",
@@ -1783,6 +1837,20 @@ class Additives {
       as: "productCategory1",
       foreignKey: "product_category",
     });
+
+    this.additiveTaskAssignee.belongsTo(this.productCategory, { as: "productCategory2",
+      foreignKey: 'product_category_id',
+      targetKey: 'id',
+    });
+
+    this.additiveTaskAssignee.belongsTo(this.foodCategory, { as: "foodCategory2",
+      foreignKey: 'food_category_id',
+      targetKey: 'id',
+    });
+
+    this.additiveReplacementTags.belongsTo(this.foodCategory, {foreignKey: 'food_category',as: 'additiveReplacementFood' });
+    this.additiveReplacementTags.belongsTo(this.productCategory, {foreignKey: 'product_category',as: 'additiveReplacementProduct'});
+
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -2164,7 +2232,7 @@ class Additives {
       let limit = request.body.limit
         ? request.body.limit
         : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
-      let page = request.body.page || 1;
+      let page = request.body.page || 1; 
       let offset = 0 + (page - 1) * limit;
       let condition: { [k: string]: any } = {};
 
@@ -2526,9 +2594,9 @@ class Additives {
         data.assignedTo = {
           label: userObj[dataSet.assignedTo]
             ? userObj[dataSet.assignedTo].first_name +
-              (userObj[dataSet.assignedTo].last_name
-                ? " " + userObj[dataSet.assignedTo].last_name
-                : "")
+            (userObj[dataSet.assignedTo].last_name
+              ? " " + userObj[dataSet.assignedTo].last_name
+              : "")
             : null,
           date: dataSet.taskAssignedAt
             ? moment(dataSet.taskAssignedAt).format("x")
@@ -2542,16 +2610,16 @@ class Additives {
         data.lastUpdatedBy = {
           label: userObj[dataSet.taskUpdatedBy]
             ? userObj[dataSet.taskUpdatedBy].first_name +
-              (userObj[dataSet.taskUpdatedBy].last_name
-                ? " " + userObj[dataSet.taskUpdatedBy].last_name
-                : "")
+            (userObj[dataSet.taskUpdatedBy].last_name
+              ? " " + userObj[dataSet.taskUpdatedBy].last_name
+              : "")
             : null,
           date: dataSet.taskUpdatedAt
             ? moment(dataSet.taskUpdatedAt).format("x")
             : dataSet.taskUpdatedAt,
           avatar:
             userObj[dataSet.taskUpdatedBy] &&
-            userObj[dataSet.taskUpdatedBy].avatar
+              userObj[dataSet.taskUpdatedBy].avatar
               ? userObj[dataSet.taskUpdatedBy].avatar
               : null,
         };
@@ -2907,8 +2975,8 @@ class Additives {
                 : null,
             label:
               activityLog.taskAssigner &&
-              activityLog.taskAssigner != "" &&
-              userObj[activityLog.taskAssigner]
+                activityLog.taskAssigner != "" &&
+                userObj[activityLog.taskAssigner]
                 ? userObj[activityLog.taskAssigner].name
                 : null,
             date:
@@ -2917,8 +2985,8 @@ class Additives {
                 : null,
             avatar:
               activityLog.taskAssigner &&
-              activityLog.taskAssigner != "" &&
-              userObj[activityLog.taskAssigner]
+                activityLog.taskAssigner != "" &&
+                userObj[activityLog.taskAssigner]
                 ? userObj[activityLog.taskAssigner].avatar
                 : null,
           };
@@ -2938,8 +3006,8 @@ class Additives {
                 : null,
             avatar:
               activityLog.taskAssignedTo &&
-              activityLog.taskAssignedTo != "" &&
-              userObj[activityLog.taskAssignedTo]
+                activityLog.taskAssignedTo != "" &&
+                userObj[activityLog.taskAssignedTo]
                 ? userObj[activityLog.taskAssignedTo].avatar
                 : null,
           };
@@ -2995,8 +3063,8 @@ class Additives {
                 : null,
             avatar:
               activityLog.createdBy &&
-              activityLog.createdBy != "" &&
-              userObj[activityLog.createdBy]
+                activityLog.createdBy != "" &&
+                userObj[activityLog.createdBy]
                 ? userObj[activityLog.createdBy].avatar
                 : null,
           };
@@ -3249,7 +3317,7 @@ class Additives {
         : null;
       additivesData && additivesData.functionalityName
         ? (responsedata.additiveFunctionalityName =
-            additivesData.functionalityName)
+          additivesData.functionalityName)
         : null;
       additivesData && additivesData.status
         ? (responsedata.additiveStatus = additivesData.status)
@@ -4487,10 +4555,7 @@ class Additives {
     }
   }
 
-  public async getAdditiveReplacement(
-    additiveId: number,
-    request: Request,
-    callback: Function
+  public async getAdditiveReplacement(additiveId: number,request: Request,callback: Function
   ): Promise<any> {
     try {
       let limit = request.body.limit ? request.body.limit : 0;
@@ -4533,7 +4598,7 @@ class Additives {
               additiveReplacement[key].plant_functionality_id
             );
           functionalityData = JSON.parse(JSON.stringify(functionalityData));
-
+          
           responseData.rowList.push({
             id: additiveReplacement[key].id,
             data: {
@@ -4757,62 +4822,62 @@ class Additives {
           : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
       const queryCheck = keyword
         ? {
-            attributes: [
-              "id",
-              "name",
-              "functionality_id",
-              "product_category_id",
-              "food_category_id",
-              "public_id",
-              "enumber",
-              "prior_research_ids",
-              "max_level",
-              "remarks",
-              "comments",
-            ],
-            where: {
-              name: {
-                [Op.like]: `%${keyword}%`,
-              },
+          attributes: [
+            "id",
+            "name",
+            "functionality_id",
+            "product_category_id",
+            "food_category_id",
+            "public_id",
+            "enumber",
+            "prior_research_ids",
+            "max_level",
+            "remarks",
+            "comments",
+          ],
+          where: {
+            name: {
+              [Op.like]: `%${keyword}%`,
             },
-            include: [
-              {
-                model: this.foodCategory,
-                as: "foodCategory",
-                attributes: ["id", "name", "description", "status"],
-                required: false,
-              },
-            ],
-            order: [["id", "DESC"]],
-            limit,
-            offset,
-          }
+          },
+          include: [
+            {
+              model: this.foodCategory,
+              as: "foodCategory",
+              attributes: ["id", "name", "description", "status"],
+              required: false,
+            },
+          ],
+          order: [["id", "DESC"]],
+          limit,
+          offset,
+        }
         : {
-            attributes: [
-              "id",
-              "name",
-              "functionality_id",
-              "product_category_id",
-              "food_category_id",
-              "public_id",
-              "enumber",
-              "prior_research_ids",
-              "max_level",
-              "remarks",
-              "comments",
-            ],
-            include: [
-              {
-                model: this.foodCategory,
-                as: "foodCategory",
-                attributes: ["id", "name", "description", "status"],
-                required: false,
-              },
-            ],
-            order: [["id", "DESC"]],
-            limit,
-            offset,
-          };
+          attributes: [
+            "id",
+            "name",
+            "functionality_id",
+            "product_category_id",
+            "food_category_id",
+            "public_id",
+            "enumber",
+            "prior_research_ids",
+            "max_level",
+            "remarks",
+            "comments",
+          ],
+          include: [
+            {
+              model: this.foodCategory,
+              as: "foodCategory",
+              attributes: ["id", "name", "description", "status"],
+              required: false,
+            },
+          ],
+          order: [["id", "DESC"]],
+          limit,
+          offset,
+        };
       let additivesData = await this.additives.findAndCountAll(queryCheck);
       additivesData = JSON.parse(JSON.stringify(additivesData));
       if (additivesData === null) {
@@ -4909,7 +4974,7 @@ class Additives {
         }
         if (
           !objData[moment(element.reportingDate).format("DD-MM-YYYY")][
-            element.userId
+          element.userId
           ]
         ) {
           objData[moment(element.reportingDate).format("DD-MM-YYYY")][
@@ -4918,7 +4983,7 @@ class Additives {
         }
         if (
           !objData[moment(element.reportingDate).format("DD-MM-YYYY")][
-            element.userId
+          element.userId
           ]["additives"]
         ) {
           objData[moment(element.reportingDate).format("DD-MM-YYYY")][
@@ -4940,8 +5005,8 @@ class Additives {
           moment(element.reportingDate).format("DD-MM-YYYY")
         ][element.userId]["additives"]["reviewed"]
           ? objData[moment(element.reportingDate).format("DD-MM-YYYY")][
-              element.userId
-            ]["additives"]["reviewed"]
+          element.userId
+          ]["additives"]["reviewed"]
           : 0;
         objData[moment(element.reportingDate).format("DD-MM-YYYY")][
           element.userId
@@ -5195,7 +5260,7 @@ class Additives {
               validationObj.functionality =
               validationObj.productCategory =
               validationObj.foodCategory =
-                "Combination of name, functionality, product category, food category already exist.";
+              "Combination of name, functionality, product category, food category already exist.";
             fieldSet.push(
               "name",
               "functionality",
@@ -5214,18 +5279,18 @@ class Additives {
 
           bulkDataList[index].functionality
             ? (tempSet.functionality_id = functionalitityId
-                ? functionalitiesIndex.id
-                : null)
+              ? functionalitiesIndex.id
+              : null)
             : null;
           bulkDataList[index].productCategory
             ? (tempSet.product_category_id = productCategoryId
-                ? productCategoryIndex.id
-                : null)
+              ? productCategoryIndex.id
+              : null)
             : null;
           bulkDataList[index].foodCategory
             ? (tempSet.food_category_id = foodCategoryId
-                ? foodCategoryIndex.id
-                : null)
+              ? foodCategoryIndex.id
+              : null)
             : null,
             bulkDataList[index].comments
               ? (tempSet.comments = bulkDataList[index].comments)
@@ -5749,8 +5814,8 @@ class Additives {
         !additiveReplacementGroup
           ? "ADTIVE0072"
           : additiveReplacementGroupLog
-          ? "ADTIVE0073"
-          : "ADTIVE0074"
+            ? "ADTIVE0073"
+            : "ADTIVE0074"
       );
     } catch (error) {
       createLog(
@@ -6065,8 +6130,8 @@ class Additives {
         !findAdditiveReplacementGroupLog
           ? "ADTIVE0077"
           : !findAdditivesReplacementGroup
-          ? "ADTIVE0072"
-          : "ADTIVE0078"
+            ? "ADTIVE0072"
+            : "ADTIVE0078"
       );
     } catch (error) {
       createLog(
@@ -6399,8 +6464,8 @@ class Additives {
       let tags =
         uniqueTags.length > 0
           ? uniqueTags.map((data: any) => {
-              return data.tag;
-            })
+            return data.tag;
+          })
           : [];
 
       return callback(check, "ADTIVE0070", tags);
@@ -6603,8 +6668,286 @@ class Additives {
     }
   }
 
+
+  public async assignTaskWithCategory(request: Request, callback: Function): Promise<any> {
+    try {
+      let insertData = [];
+      let count = 1;
+      request.body.forEach(async (element) => {
+
+        let additiveData = await this.additivesTasks.findOne({
+          attributes: [["id", "additiveTaskId"]],
+          order: [['created_at', 'DESC']], 
+          where: { additive_id: element.additiveId }
+        });
+
+        additiveData = JSON.parse(JSON.stringify(additiveData));
+
+        if (additiveData) {
+          insertData.push({
+            additive_tasks_Id: additiveData.additiveTaskId,
+            additive_id: element.additiveId,
+            product_category_id: element.productCategory ? element.productCategory : null,
+            food_category_id: element.foodCategory ? element.foodCategory : null,
+            assigned_to: element.assignedTo,
+            comments: element.comment ? element.comment : null,
+            created_by: request.headers.userId,
+            updated_by: request.headers.userId
+          });
+
+          let activityLog: { [key: string]: any } = {
+            apiCall: "Additive List Page",
+            taskAssigner: request.headers.userId,
+            taskAssignedTo: element.assignedTo ? element.assignedTo : "",
+            taskAssignedAt: element.assignedTo
+              ? moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+              : "",
+            taskComment: element.comment ? element.comment : "",
+            createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            createdBy: request.headers.userId || 0,
+          };
   
+          let logSet = {
+            additive_id: element.additiveId ? element.additiveId : '',
+            user_id: request.headers.userId || 0,
+            activity_log: activityLog,
+            ip:
+              request.headers["x-forwarded-for"] ||
+              request.connection.remoteAddress,
+            user_agent: request.headers["user-agent"].replace(/\//g, " "),
+            header_request: request.headers,
+          };
+  
+          await this.additivesActivityLog.create(logSet).catch(err => console.log(err));
+  
+        };
+
+        if (count == request.body.length) {
+          if (insertData.length > 0) {
+            await this.additiveTaskAssignee.bulkCreate(insertData).catch(err => console.log(err));
+          }
+
+          return callback(false);
+        }
+        count++;
+      });
+    } catch (error) {
+      createLog(error, "assignTaskWithCategory", request.body, "additivesModel");
+
+      return callback(true, error);
+    }
+  }
+
+
+  public async assignTaskWithCategoryList(additiveId: number, request: Request, callback: Function): Promise<any> {
+    try {
+
+      let limit = request.body.limit
+        ? request.body.limit
+        : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+      let page = request.body.page || 1;
+      let offset = 0 + (page - 1) * limit;
+      let condition: { [k: string]: any } = {};
+      let additiveWhereCondition : { [k: string]: any } = {};
+
+      condition.attributes = [
+        ["additive_tasks_Id", "taskId"],
+        ["product_category_id", "productCategoryId"],
+        ["food_category_id", "foodCategoryId"],
+        [Sequelize.col("productCategory2.name"), "productCategory"],
+        [Sequelize.col("foodCategory2.name"), "foodCategory"],
+        ["assigned_to", "taskAssignedTo"],
+        ["comments", "comment"],
+        ["created_at", "taskcreatedAt"],
+        ["updated_by", "taskUpdatedBy"],
+        ["updated_at", "taskUpdatedAt"]
+      ];
+
+      condition.include = [
+        {
+          model: this.productCategory,
+          as: "productCategory2",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.foodCategory,
+          as: "foodCategory2",
+          attributes: [],
+          required: false,
+        },
+      ];
+
+      additiveWhereCondition.additive_id = additiveId
+
+      condition.offset = offset;
+      condition.limit = limit;
+      condition.where = additiveWhereCondition
+      condition.order = [['created_at', 'DESC']];
+
+      let additiveAssineData
+      let taskCount = 0;
+
+      additiveAssineData = await this.additiveTaskAssignee.findAll(condition).catch(err => console.log(err));
+      additiveAssineData = JSON.parse(JSON.stringify(additiveAssineData));
+
+      delete condition.attributes;
+      delete condition.offset;
+      delete condition.limit;
+      delete condition.order;
+      taskCount = await this.additiveTaskAssignee.count(condition);
+
+
+      let userIds = [];
+      additiveAssineData && additiveAssineData.length && additiveAssineData.forEach((dataSet) => {
+        userIds.push(dataSet.taskUpdatedBy, dataSet.taskAssignedTo);
+      });
+
+      let usersDetail = await this.users.findAll({
+        attributes: [
+          "id",
+          "first_name",
+          "last_name",
+          [Sequelize.col("usersProfiles.avatar"), "avatar"],
+        ],
+        include: [
+          {
+            model: this.usersProfiles,
+            as: "usersProfiles",
+            attributes: [],
+            required: false,
+          },
+        ],
+        where: {
+          id: {
+            [Op.in]: _.uniq(userIds),
+          },
+        },
+      });
+      let userObj = {};
+
+      usersDetail = JSON.parse(JSON.stringify(usersDetail));
+
+      usersDetail.forEach((data) => {
+        userObj[data.id] = data;
+      });
+
+      let tempData: { [k: string]: any } = {};
+      tempData.page = page;
+      tempData.totalResultCount = taskCount;
+      tempData.rowList = [];
+
+      additiveAssineData && additiveAssineData.forEach(data => {
+        let dataSet: { [k: string]: any } = {};
+
+        dataSet.productCategory = {
+          value: data.productCategoryId ? data.productCategoryId : 0,
+          label: data.productCategory ? data.productCategory : ''
+        };
+
+        dataSet.foodCategory = {
+          value: data.foodCategoryId ? data.foodCategoryId : 0,
+          label: data.foodCategory ? data.foodCategory : ''
+        };
+
+        dataSet.currentComment = {
+          label: data.comment ? data.comment : '',
+        };
+
+        dataSet.assignedTo = {
+          label: userObj[data.taskAssignedTo] ? userObj[data.taskAssignedTo].first_name + (userObj[data.taskAssignedTo].last_name
+              ? " " + userObj[data.taskAssignedTo].last_name
+              : "")
+            : '',
+          date: data.taskcreatedAt
+            ? moment(data.taskcreatedAt).format("x")
+            : data.taskcreatedAt,
+          avatar:
+            userObj[data.taskAssignedTo] && userObj[data.taskAssignedTo].avatar
+              ? userObj[data.taskAssignedTo].avatar
+              : '',
+        };
+
+
+        dataSet.lastUpdatedBy = {
+          label: userObj[data.taskUpdatedBy]
+            ? userObj[data.taskUpdatedBy].first_name +
+            (userObj[data.taskUpdatedBy].last_name
+              ? " " + userObj[data.taskUpdatedBy].last_name
+              : "")
+            : null,
+          date: data.taskUpdatedAt
+            ? moment(data.taskUpdatedAt).format("x")
+            : data.taskUpdatedAt,
+          avatar:
+            userObj[dataSet.taskUpdatedBy] &&
+              userObj[dataSet.taskUpdatedBy].avatar
+              ? userObj[dataSet.taskUpdatedBy].avatar
+              : '',
+        };
+
+        tempData.rowList.push({
+          id: data.taskId,
+          data: dataSet,
+        })
+      });
+
+      return callback(false, "ADTIVE0089", tempData);
+
+    } catch (error) {
+      createLog(error, "assignTaskWithCategoryList", request.body, "additivesModel");
+
+      return callback(true, error);
+    }
+  }
+
+  public async getFoodAndProductcatFromReplacement(replacementIds, additiveId: number): Promise<any> {
+
+    try {
+  
+      console.log(replacementIds,'replacementIds')
+
+     let returnSet =  await this.additiveReplacementTags.findAll({
+      attributes: [
+        ["additives_plant_replacement_id","additivePlantReplacementId"],
+        ["food_category", "foodCategory"],
+        ["product_category", "productCategory"],
+        [Sequelize.col("additiveReplacementFood.name"), "foodcategoryName"],
+        [Sequelize.col("additiveReplacementProduct.name"), "productcategoryName"]
+      ],
+      include: [
+        {
+          model: this.foodCategory,
+          as: "additiveReplacementFood",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.productCategory,
+          as: "additiveReplacementProduct",
+          attributes: [],
+          required: false,
+        },
+      ],
+        where: {
+          additives_plant_replacement_id: _.uniq(replacementIds),
+          additive_id: additiveId
+        },
+        raw: true
+      }).catch(err => console.log(err));
+
+      return returnSet;
     
+    } catch (error) {
+      createLog(
+        error,
+        "getFoodAndProductcatFromReplacement",
+        { replacementIds: replacementIds },
+        "additivesModel"
+      );
+      return error;
+    }
+  }
 
 }
 
