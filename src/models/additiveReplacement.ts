@@ -1034,8 +1034,20 @@ class AdditiveReplacement {
                 group.additivePlantReplacementProductCategory = '';
                 
                 foodAndCategoryData.length && foodAndCategoryData.forEach((dataValue: any) => {
-                  if (dataValue.foodCategory) group.additivePlantReplacementFoodCategory = dataValue.foodcategoryName;
-                  if (dataValue.productCategory) group.additivePlantReplacementProductCategory = dataValue.productcategoryName;
+                  if (dataValue.foodCategory) {
+                    if (group.additivePlantReplacementFoodCategory !== '') {
+                      group.additivePlantReplacementFoodCategory + ', ' + dataValue.foodcategoryName;
+                    } else {
+                      group.additivePlantReplacementFoodCategory = dataValue.foodcategoryName
+                    }
+                  };
+                  if (dataValue.productCategory) {
+                    if (group.additivePlantReplacementProductCategory !==  '') {
+                      group.additivePlantReplacementProductCategory + ', ' + dataValue.productcategoryName;
+                    } else {
+                      group.additivePlantReplacementProductCategory = dataValue.productcategoryName
+                    }
+                  };
                 });
               });
 
