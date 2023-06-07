@@ -6902,15 +6902,12 @@ class Additives {
   }
 
   public async getFoodAndProductcatFromReplacement(replacementIds, additiveId: number): Promise<any> {
-    let returnSet: {[k:string]: any} = {};
+
     try {
-      let foodCategoryData
-      let productData
-      let foodCategoryIds = [];
-      let productCategoryIds = [];
+  
       console.log(replacementIds,'replacementIds')
 
-     let testData =  await this.additiveReplacementTags.findAll({
+     let returnSet =  await this.additiveReplacementTags.findAll({
       attributes: [
         ["additives_plant_replacement_id","additivePlantReplacementId"],
         ["food_category", "foodCategory"],
@@ -6939,52 +6936,8 @@ class Additives {
         raw: true
       }).catch(err => console.log(err));
 
-
-      return testData;
-      // let replacementData = await this.additivesReplacements.findOne({
-      //   attributes: [
-      //     ["id", "id"]
-      //   ],
-      //   include: [
-      //     {
-      //       model: this.additiveReplacementTags,
-      //       as: "additiveReplacementProduct",
-      //       attributes: ["product_category", "food_category"],
-      //       required: true,
-      //     },
-      //   ],
-      //   where: { id: replacementIds, additive_id: additiveId },
-      // }).catch(err => console.log(err));
-      // replacementData = JSON.parse(JSON.stringify(replacementData));
-
-      // replacementData.additiveReplacementProduct && replacementData.additiveReplacementProduct.forEach(data => {
-      //   productCategoryIds.push(data.product_category);
-      //   foodCategoryIds.push(data.food_category);
-      // });
-
-      // productData = await this.productCategory.findAll({
-      //   attributes: ["id", "name"],
-      //   where: {
-      //     id: productCategoryIds
-      //   },
-      //   raw: true
-      // }).catch(err => console.log(err));
-
-      // foodCategoryData = await this.foodCategory.findAll({
-      //   attributes: ["id", "name"],
-      //   where: {
-      //     id: foodCategoryIds
-      //   },
-      //   raw: true
-      // }).catch(err => console.log(err));
-
-      // returnSet.productCategoryId = productData && productData[0].id ? productData[0].id : 0
-      // returnSet.productCategoryLabel = productData && productData[0].name ? productData[0].name : '';
-
-      // returnSet.foodCategoryId = foodCategoryData ? foodCategoryData[0].id : 0;
-      // returnSet.foodCategoryLabel = foodCategoryData ? foodCategoryData[0].name : '';
-
-      // return returnSet;
+      return returnSet;
+    
     } catch (error) {
       createLog(
         error,
@@ -6992,7 +6945,7 @@ class Additives {
         { replacementIds: replacementIds },
         "additivesModel"
       );
-      return returnSet;
+      return error;
     }
   }
 
