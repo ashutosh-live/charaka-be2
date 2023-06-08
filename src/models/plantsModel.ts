@@ -7541,15 +7541,27 @@ class Plants {
 
   public async getLatestLabSampleId(callback: Function): Promise<any> {
     try {
+      let currentYear = new Date().getFullYear();
+      let latestSampleId;
       let labId = await this.labSamples.findOne({
         attributes: ["id", ["sample_no", "sampleNo"]],
+        where: {
+          sample_no: {
+          [Op.like]: "%" + currentYear + "%"
+          }
+        },
         limit: 1,
         order: [["id", "DESC"]],
       });
 
-      labId = JSON.parse(JSON.stringify(labId));
-      const latestSampleId = labId.id + 1;
-      let currentYear = new Date().getFullYear();
+      if(labId){
+        labId = JSON.parse(JSON.stringify(labId));
+         latestSampleId = parseInt(labId.sampleNo.split('/')[3]) + 1;
+      }else{
+         latestSampleId =1;
+      }
+     
+      
       let sampleNo = `TLGC/LABVAL/${currentYear}/` + latestSampleId;
 
       return callback(false, "PLANT0064", {
