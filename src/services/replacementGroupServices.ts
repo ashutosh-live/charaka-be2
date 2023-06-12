@@ -375,7 +375,7 @@ class replacementGroups {
       );
 
       replacementGroupList = JSON.parse(JSON.stringify(replacementGroupList));
-
+     
       let replacementGroupListOutput = [];
       let replacementGroupAdditiveIds = [];
       let replacementGroupAdditive;
@@ -505,6 +505,7 @@ class replacementGroups {
     user_id: number,
     productId: number,
     additivesId: number[],
+    orderBy:any,
     callback: Function
   ): Promise<any> {
     try {
@@ -540,7 +541,7 @@ class replacementGroups {
             ],
             distinct: true,
             order: [
-              ["plant_extraction_id", "DESC"],
+              [orderBy, "DESC"],
             ],
           }).catch(err => console.log(err))
 
