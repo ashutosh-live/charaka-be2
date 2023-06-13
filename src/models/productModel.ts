@@ -10,6 +10,8 @@ import projectModel from "./projectModel";
 import additiveReplacementModel from "./additiveReplacement";
 import * as moment from 'moment';
 import additivesModel from "./additivesModel";
+import productFormulationService from '../../src/services/formulationsServices';
+
 class productModel {
   public product;
   public productPhoto;
@@ -19,7 +21,7 @@ class productModel {
   public productReplacementLogs;
   public productReplacementLogsFiles;
   public productReplacementLogsTags;
-  private users;
+  public users;
   public additives;
   private additivesFunctionalities;
   public additivesPlantReplacements;
@@ -49,6 +51,7 @@ class productModel {
   public productFormulationLogsTags;
   public additiveReplacementTags;
   public productCategory ;
+  public usersProfiles;
 
   public productTeamMembers;
   public teamMemberRoles;
@@ -56,6 +59,7 @@ class productModel {
 
 
   constructor() {
+
     this.product = db.define(
       "user_product",
       {
@@ -1957,6 +1961,53 @@ class productModel {
 		}, {
 				timestamps: false
 		});
+
+
+    this.usersProfiles = db.define(
+      "users_profiles",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        profile_image: {
+          type: DataTypes.STRING,
+        },
+        avatar: {
+          type: DataTypes.STRING,
+        },
+        phone: {
+          type: DataTypes.INTEGER,
+        },
+        address: {
+          type: DataTypes.STRING,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
   
     this.additiveReplacementTags.belongsTo(this.foodCategory, {
       as: "foodCategory",
@@ -2152,9 +2203,26 @@ class productModel {
       as: "productAdditiveName",
       foreignKey: "additive_id",
     });
+
+     
+    this.productFormulation.belongsTo(this.product, {
+      as: "formulationProductName",
+      foreignKey: "product_id",
+    });
+
+    this.productFormulation.belongsTo(this.users, {
+      as: "formulationCreatedBy",
+      foreignKey: "created_by",
+    });
+
+    this.productFormulation.belongsTo(this.usersProfiles, {
+      as: "formulationUserProfile",
+      foreignKey: "created_by",
+      targetKey: "user_id"
+    });
   }
 
- 
+
   public async deleteImageProduct(
     productId: number,
     imageIds: Array<number>,
@@ -3800,8 +3868,7 @@ class productModel {
     } catch (error) {
       return null;
     }
-  }
-
+  };
 }
 
 
