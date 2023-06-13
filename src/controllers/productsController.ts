@@ -101,7 +101,7 @@ class ProductsController {
 
                         // Limit number of files
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if (request.files.length > maxFileLimit) {
+                        if (+request.files.length > maxFileLimit) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
                             if (!request.files.length) {
@@ -1314,7 +1314,7 @@ class ProductsController {
                         });
                         // Limit number of files
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if (request.files.length > maxFileLimit) {
+                        if (+request.files.length > maxFileLimit) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
                             if (!request.files.length) {
@@ -1443,7 +1443,7 @@ class ProductsController {
                             length: 6,
                             charset: 'alphabetic'
                         });
-                        if (FilesRequest.length > 0) {
+                        if (+FilesRequest.length > 0) {
                             s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productId, function (err: any, docName: any) {
                                 if (err) {
                                     return apiResponse.ErrorResponse(response, "PRODUCT0010");
@@ -2292,14 +2292,14 @@ class ProductsController {
                             let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files.length > maxFileLimit) {
+                            if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
                                 productReplacementService.AddProductReplacementLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
-                                        if (request.files.length > 0) {
+                                        if (+request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -2506,14 +2506,14 @@ class ProductsController {
                             let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files.length > maxFileLimit) {
+                            if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
                                 productReplacementService.updateProductReplacementLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
-                                        if (request.files.length > 0) {
+                                        if (+request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -3089,7 +3089,7 @@ class ProductsController {
                             let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files.length > maxFileLimit) {
+                            if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
 
@@ -3098,7 +3098,7 @@ class ProductsController {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
 
-                                        if (request.files.length > 0) {
+                                        if (+request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -3306,14 +3306,14 @@ class ProductsController {
                             let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files.length > maxFileLimit) {
+                            if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
                                 replacementGroupLogsService.updateProductReplacementGroupLog(ReplacementDataForLogs, user_id, function (error: boolean, replacementLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
-                                        if (request.files.length > 0) {
+                                        if (+request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -3884,7 +3884,7 @@ class ProductsController {
                             let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files && request.files.length > maxFileLimit) {
+                            if (request.files && +request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
                                 productFormulationService.AddProductFormulationLog(formulationDataForLogs, userId, function (error: boolean, formulationLogData: any, code: string) {
@@ -3892,7 +3892,7 @@ class ProductsController {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
 
-                                        if (request.files && request.files.length > 0) {
+                                        if (request.files && +request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -4101,14 +4101,14 @@ class ProductsController {
                             let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files.length > maxFileLimit) {
+                            if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
                                 productFormulationService.updateProductFormulationLogs(formulationDataForLogs, user_id, function (error: boolean, formulationLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
-                                        if (request.files.length > 0) {
+                                        if (+request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'

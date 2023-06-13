@@ -9,6 +9,8 @@ import {createLog} from "./loggerModel"
 import projectModel from "./projectModel";
 import additiveReplacementModel from "./additiveReplacement";
 import * as moment from 'moment';
+import additivesModel from "./additivesModel";
+import productFormulationService from '../../src/services/formulationsServices';
 
 class productModel {
   public product;
@@ -19,7 +21,7 @@ class productModel {
   public productReplacementLogs;
   public productReplacementLogsFiles;
   public productReplacementLogsTags;
-  private users;
+  public users;
   public additives;
   private additivesFunctionalities;
   public additivesPlantReplacements;
@@ -49,6 +51,7 @@ class productModel {
   public productFormulationLogsTags;
   public additiveReplacementTags;
   public productCategory ;
+  public usersProfiles;
 
   public productTeamMembers;
   public teamMemberRoles;
@@ -56,6 +59,7 @@ class productModel {
 
 
   constructor() {
+
     this.product = db.define(
       "user_product",
       {
@@ -1957,6 +1961,53 @@ class productModel {
 		}, {
 				timestamps: false
 		});
+
+
+    this.usersProfiles = db.define(
+      "users_profiles",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        profile_image: {
+          type: DataTypes.STRING,
+        },
+        avatar: {
+          type: DataTypes.STRING,
+        },
+        phone: {
+          type: DataTypes.INTEGER,
+        },
+        address: {
+          type: DataTypes.STRING,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
   
     this.additiveReplacementTags.belongsTo(this.foodCategory, {
       as: "foodCategory",
@@ -2148,12 +2199,30 @@ class productModel {
     this.productformulationLogs.hasMany(this.productFormulationLogsFiles, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsFiles", });
     this.productformulationLogs.hasMany(this.productFormulationLogsTags, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsTags", });
   
+    this.additiveReplacementTags.belongsTo(this.additives, {
+      as: "productAdditiveName",
+      foreignKey: "additive_id",
+    });
+
+     
+    this.productFormulation.belongsTo(this.product, {
+      as: "formulationProductName",
+      foreignKey: "product_id",
+    });
+
+    this.productFormulation.belongsTo(this.users, {
+      as: "formulationCreatedBy",
+      foreignKey: "created_by",
+    });
+
+    this.productFormulation.belongsTo(this.usersProfiles, {
+      as: "formulationUserProfile",
+      foreignKey: "created_by",
+      targetKey: "user_id"
+    });
   }
 
 
-  
-
- 
   public async deleteImageProduct(
     productId: number,
     imageIds: Array<number>,
@@ -3703,7 +3772,103 @@ class productModel {
       return null;
     }
   }
-    
+
+  public async getEnergyDrinkWeeklyReport(additive_id, request, callback: Function): Promise<any> {
+    try {
+
+      let productCategoryId = await this.productCategory.findOne({
+        attributes: ["id"],
+        where: {
+          name: {
+            [Op.like]: '%Energy drink%'.toLowerCase()
+          }
+        }
+      }).catch(err=> console.log(err))
+
+      productCategoryId = JSON.parse(JSON.stringify(productCategoryId));
+      const startDate = moment().subtract(1, 'week').startOf('week').toDate();
+      const endDate = moment().subtract(1, 'week').endOf('week').toDate();
+
+      let additiveTagsData = await this.additiveReplacementTags.findAll({
+        attributes: [
+          ["additive_id", "additiveId"],
+          ["product_category", "productCategory"],
+          ["additives_plant_replacement_id", "additivesPlantReplacementId"],
+          [Sequelize.col("productAdditiveName.name"), "additiveName"]
+        ],
+        where: {
+          product_category: productCategoryId.id,
+          [Op.or]: {
+            created_at: {
+              [Op.gte]: startDate,
+              [Op.lt]: endDate
+            }
+          }
+        },
+        include: {
+          model: this.additives,
+          as: "productAdditiveName",
+          required: false,
+          attributes: []
+        },
+      }).catch(err => console.log(err))
+
+      additiveTagsData = JSON.parse(JSON.stringify(additiveTagsData));
+      console.log(additiveTagsData, 'additiveTagsData')
+
+      let tagDataList = []
+      let responseData = [];
+      let additiveIds = [];
+
+      const promises = additiveTagsData.length && additiveTagsData.map(tagData => {
+        return additivesModel.getAdditivePlantReplacementTags(tagData.additiveId, tagData.additivesPlantReplacementId, function (err, code, data) {
+          tagDataList.push(data)
+        });
+      });
+
+
+      Promise.all(promises)
+        .then(async () => {
+          if (additiveTagsData.length) {
+            for (const additiveTagList of additiveTagsData) {
+              await new Promise<void>((resolve, reject) => {
+                additivesModel.getAdditiveReplacement(additiveTagList.additiveId, null, function (error, additiveData) {
+                  if (!error) {
+                    if (additiveData.rowList.length) {
+                      for (const replacemnetData of additiveData.rowList) {
+                        let tagData = tagDataList.filter(item => replacemnetData.id == item.additivesPlantReplacementId);
+                        if (tagData.length && tagData[0].productCategory.includes(productCategoryId.id)) {
+                          let check = responseData.filter(data => data.id == replacemnetData.id);
+                          if (!check.length) {
+                            replacemnetData.data.additiveName = additiveTagList.additiveName
+                            replacemnetData.data.additiveId = tagData[0].additiveId;
+                            additiveIds.push(tagData[0].additiveId);
+                            responseData.push(replacemnetData);
+                          }
+                        }
+                      }
+                    }
+                    resolve(); // Resolve the promise after processing additiveData
+                  } else {
+                    reject(error); // Reject the promise if there is an error
+                  }
+                });
+              });
+            }
+          }
+          return responseData;
+        })
+        .then(response => {
+          return callback(false, response) // Access the final response after all the data is collected
+        })
+        .catch(error => {
+          console.error('An error occurred:', error);
+        });
+
+    } catch (error) {
+      return null;
+    }
+  };
 }
 
 

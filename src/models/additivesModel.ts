@@ -4544,13 +4544,13 @@ class Additives {
   public async getAdditiveReplacement(additiveId: number,request: Request,callback: Function
   ): Promise<any> {
     try {
-      let limit = request.body.limit ? request.body.limit : 0;
-      let page = request.body.page || 1;
+      let limit =  request && request.body.limit ? request.body.limit : 0;
+      let page = request && request.body.page || 1;
       let offset = 0 + (page - 1) * limit;
 
       let responseData: { [key: string]: any } = {};
       let additiveReplacement;
-      if (limit) {
+      if (limit) { 
         additiveReplacement = await this.additivesReplacements.findAll({
           where: { additive_id: additiveId },
           offset: offset,
@@ -6914,7 +6914,7 @@ class Additives {
       );
       return error;
     }
-  }
+  };
 
 }
 
