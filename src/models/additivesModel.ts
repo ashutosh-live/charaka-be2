@@ -1845,18 +1845,19 @@ class Additives {
     //   foreignKey: 'product_category_id',
     //   targetKey: 'id',
     // });
+
+    this.additiveReplacementTags.belongsTo(this.foodCategory, {foreignKey: 'food_category',as: 'additiveReplacementFood' });
+    this.additiveReplacementTags.belongsTo(this.productCategory, {foreignKey: 'product_category',as: 'additiveReplacementProduct'});
+
     this.additiveTaskAssignee.hasOne(this.researchStages, {
       as: "researchStages2",
       foreignKey: "id",
-      sourceKey: "status",
+      sourceKey: 'workStatus'
     });
     this.additiveTaskAssignee.belongsTo(this.foodCategory, { as: "foodCategory2",
       foreignKey: 'food_category_id',
       targetKey: 'id',
     });
-
-    this.additiveReplacementTags.belongsTo(this.foodCategory, {foreignKey: 'food_category',as: 'additiveReplacementFood' });
-    this.additiveReplacementTags.belongsTo(this.productCategory, {foreignKey: 'product_category',as: 'additiveReplacementProduct'});
 
   }
 
@@ -6734,10 +6735,9 @@ class Additives {
       let additiveWhereCondition : { [k: string]: any } = {};
 
       condition.attributes = [
-        ["additive_tasks_Id", "taskId"],
-        ["workStatus", "workStatusId"],
+        ["workStatus", "workStatus"],
         ["food_category_id", "foodCategoryId"],
-        ["status", "userStatus"]
+        ["status", "userStatus"],
         [Sequelize.col("researchStages2.name"), "workStatusName"],
         [Sequelize.col("foodCategory2.name"), "foodCategory"],
         ["assigned_to", "taskAssignedTo"],
@@ -6826,12 +6826,12 @@ class Additives {
 
         dataSet.workStatus = {
           value: data.workStatus ? data.workStatus : 0,
-          label: data.workStatus ? data.workStatus : ''
+          label: data.workStatusName ? data.workStatusName : ''
         };
 
-        dataSet.status = {
-          value: data.status ? data.status : 0,
-          label: data.status ? data.status : ''
+        dataSet.userStatus = {
+          value: data.userStatus ? data.userStatus : 0,
+          label: data.userStatus == 1 ? 'Active' : 'Inactive'
         };
 
         dataSet.foodCategory = {
