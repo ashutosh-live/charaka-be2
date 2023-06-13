@@ -166,7 +166,7 @@ class CronController {
             fs.mkdirSync(dir);
           }
         
-          let fileName = process.env.REVIEW_PRODUCT_CATEGORY_REPORT;
+          let fileName = process.env.REVIEW_PRODUCT_FORMULATION_REPORT;
           let path = dir + "/" + fileName;
         
           const header = "Product Id\tProduct Name\tFormulation Name\tReplacements\tUser Name\tEmail\tPhone\n";
