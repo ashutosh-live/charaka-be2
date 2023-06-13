@@ -16,6 +16,21 @@ class Products {
         this.router.get("/food-categories/list", this.productsController.foodCategoriesList());
         this.router.post("/add", upload.any(), this.productsController.addProduct());
         this.router.get("/list", this.productsController.listProducts());
+        this.router.get("/team-members", this.productsController.productTeamMemberList());
+        this.router.get("/kpi/:product_id", this.productsController.productKPIList());
+        this.router.get("/kpi-listing/", this.productsController.productKPIListing());
+        this.router.post("/add-team-members", this.productsController.addTeamMembersToProduct());
+        this.router.post("/add-product-sensory-trials", this.productsController.createUserProductSensoryTrials());
+        this.router.put("/edit-product-sensory-trial", this.productsController.editUserProductFormulationTrial());
+        this.router.delete("/delete-formulation-trials", this.productsController.deleteFormulationTrial());
+        this.router.get("/get-product-sensory-trial/:formulation_id", this.productsController.getUserProductFormulationTrial());
+        // this.router.delete("/delete-team-member", this.productsController.deleteProductTeamMember());
+        this.router.post("/add-product-kpi", this.productsController.addProductKPI());
+        this.router.put("/edit-product-kpi", this.productsController.editProductKPIByID());
+        this.router.delete("/delete-product-kpi", this.productsController.deleteProductKpiBydID());
+        this.router.put("/edit-team-member", this.productsController.editProductTeamMember());
+        this.router.delete("/delete-team-member", this.productsController.deleteProductTeamMember());
+        this.router.get("/team-member-roles", this.productsController.productTeamMemberRolesList());
         this.router.delete("/delete/:productId", this.productsController.deleteProduct());
         this.router.put("/edit/:productId", this.productsController.editProduct());
         this.router.post("/add-image/:productId", upload.any(), this.productsController.addImageProduct());
@@ -54,6 +69,7 @@ class Products {
         this.router.get('/:productId/get-product-formulation', this.productsController.getFormulationForProduct());
         this.router.post("/:productId/product-formulation-log-add/:formulationId", upload.any(), this.productsController.addLogForProductFormulation());
         this.router.get('/:productId/:formulationId/product-formulation-log-details', this.productsController.getProductFormulationLogDetail());
+        this.router.get('/get-product-formulation-by-id/:id', this.productsController.productFormulationByFormulationId());
         this.router.put("/:productId/:formulationId/product-formulation-log-edit/:formulationLogId", upload.any(), this.productsController.updateSingleProductFormulationLog());
         this.router.get('/:productId/replacement-group-log-tags', this.productsController.getUniqueReplacementGroupLogTags());
         this.router.get('/:productId/product-formulation-log-tags', this.productsController.getUniqueFormulationLogTags());
@@ -61,6 +77,12 @@ class Products {
         this.router.post('/:productId/search-replacements-with-tags', this.productsController.productSearchReplacementsWithTags());
         this.router.post("/:productId/create-duplicate-replacement-groups", this.productsController.createDuplicateReplacementGroup());
         this.router.post("/:productId/create-duplicate-product-formulation", this.productsController.createDuplicateFormulation());
+        this.router.post("/add-sensory-evaluation", this.productsController.createUserProductSensoryEvaluationKpi());
+        this.router.get("/get-sensory-evaluation/:productId", this.productsController.getUserProductSensoryEvaluationKpi());
+        this.router.put("/edit-sensory-evaluation", this.productsController.editUserProductSensoryEvaluationKpi());
+        this.router.delete("/delete-sensory-evaluation", this.productsController.deleteSensoryEvaluation());
+        this.router.get("/get-sensory-evaluation-kpi", this.productsController.getSensoryEvaluationKpi());
+
 
         return this.router;
     }

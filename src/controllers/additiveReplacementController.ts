@@ -408,7 +408,7 @@ class AdditiveReplacementController {
                         let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
                         // Limit number of files
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if (request.files.length > maxFileLimit) {
+                        if (+request.files.length > maxFileLimit) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
 
@@ -423,7 +423,7 @@ class AdditiveReplacementController {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
 
-                                    if (request.files.length > 0) {
+                                    if (+request.files.length > 0) {
                                         let subFolderName = randomstring.generate({
                                             length: 6,
                                             charset: 'alphabetic'
@@ -559,14 +559,14 @@ class AdditiveReplacementController {
                         // Limit number of files
 
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if (request.files.length > maxFileLimit) {
+                        if (+request.files.length > maxFileLimit) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
                             additiveReplacement.updateAdditiveReplacementGroupLog(ReplacementDataForLogs, user_id, function (error: boolean, replacementLogDataObj: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
-                                    if (request.files.length > 0) {
+                                    if (+request.files.length > 0) {
                                         let subFolderName = randomstring.generate({
                                             length: 6,
                                             charset: 'alphabetic'

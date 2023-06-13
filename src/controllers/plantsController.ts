@@ -5152,6 +5152,8 @@ class PlantsController {
                         fc: request.body.labValidation.fc,
                         fs: request.body.labValidation.fs,
                         lgc: request.body.labValidation.lgc,
+                        ec: request.body.labValidation.ec,
+                        es: request.body.labValidation.es,
                         moisture: request.body.labValidation.moisture,
                         analysisStatus: request.body.labValidation.analysis_status,
                         disposalStatus: request.body.labValidation.disposal_status,
@@ -5412,6 +5414,53 @@ class PlantsController {
         ]
     }
 
+
+    /**
+    * @swagger
+    * /plants/get-latest-lab-sample-id:
+    *   post:
+    *     tags:
+    *       - PlantsController
+    *     summary: Get lab sample latest id
+    *     parameters:
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: true
+    *         description: Get lab sample latest id.
+    *     responses:
+    *       200:
+    *         description: Lab sample latest id fetched successfully.
+    * 
+    */
+
+    public getLatestLabSampleId(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        plantsModel.getLatestLabSampleId(function (error: boolean, code: string, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, code);
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getLatestLabSampleId', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

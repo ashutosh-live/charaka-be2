@@ -497,9 +497,18 @@ const responseCode = {
         msg: 'Plant marked as original successfully'
     },
     'PLANT0062': {
-        code: 'PRODUCT0062',
+        code: 'PLANT0062',
         msg: 'Plant marked as duplicate successfully.'
     },
+    'PLANT0063': {
+        code: 'PLANT0063',
+        msg: 'Plant lab samples displayed successfully.'
+    },
+    'PLANT0064': {
+        code: 'PLANT0064',
+        msg: 'Lab sample latest id fetched successfully.'
+    },
+
 
 
 
@@ -864,6 +873,11 @@ const responseCode = {
         code: 'ADTIVE0088',
         msg: 'Additive replacement group disaprpove successfully.'
     },
+    'ADTIVE0089': {
+        code: 'ADTIVE0089',
+        msg: 'Task list displayed successfully.'
+    },
+
     //
     'REGION0001': {
         code: 'REGION0001',
@@ -1235,12 +1249,91 @@ const responseCode = {
         code: 'PRODUCT0092',
         msg: 'Could not create Product replacement formulation duplicate'
     },
+    'PRODUCT0093': {
+        code: 'PRODUCT0093',
+        msg: 'Products team members roles list Successfully'
+    },
+    'PRODUCT0094': {
+        code: 'PRODUCT0094',
+        msg: 'Products team members list Successfully'
+    },
+    'PRODUCT0095': {
+        code: 'PRODUCT0095',
+        msg: 'Products team members added Successfully'
+    },
+    'PRODUCT0096': {
+        code: 'PRODUCT0096',
+        msg: 'Products team members edited Successfully'
+    },
+    'PRODUCT0097': {
+        code: 'PRODUCT0097',
+        msg: 'Products team member deleted Successfully'
+    },
+    'PRODUCT0098': {
+        code: 'PRODUCT0098',
+        msg: 'Products team member not found'
+    },
+    'PRODUCT0099': {
+        code: 'PRODUCT0099',
+        msg: 'Products team members deleted Successfully'
+    },
+    'PRODUCT0100': {
+        code: 'PRODUCT00100',
+        msg: 'Member doesnt exists'
+    },
+    'PRODUCT0101': {
+        code: 'PRODUCT00101',
+        msg: 'KPI Listing list Successfully'
+    },
 
-
-
-
-
-
+    'PRODUCT0102': {
+        code: 'PRODUCT00101',
+        msg: 'Create SensoryEvaluation Successfully '
+    },
+    'PRODUCT00400': {
+        code: 'PRODUCT00400',
+        msg: 'Invalid to SensoryEvaluation'
+    },
+    'PRODUCT00103': {
+        code: 'PRODUCT00103',
+        msg: 'get sensory evaluation Successfully'
+    },
+    'PRODUCT0104': {
+        code: 'PRODUCT00104',
+        msg: 'product doesnt exists'
+    },
+    'PRODUCT0105': {
+        code: 'PRODUCT00100',
+        msg: 'Sensory Evaluation does not exists'
+    },
+    'PRODUCT00106': {
+        code: 'PRODUCT00106',
+        msg: 'Sensory Eavluation edited Successfully'
+    },
+    'PRODUCT00107': {
+        code: 'PRODUCT00107',
+        msg: 'Sensory Evaluation deleted Successfully'
+    },
+    'PRODUCT0108': {
+        code: 'PRODUCT00108',
+        msg: 'Sensory Evaluation doesnt exists'
+    },
+    'PRODUCT00109': {
+        code: 'PRODUCT00109',
+        msg: 'Formulation trial deleted Successfully'
+    },
+    'PRODUCT00110': {
+        code: 'PRODUCT00110',
+        msg: 'kpi deleted Successfully'
+    },
+    'PRODUCT00111': {
+        code: 'PRODUCT00111',
+        msg: 'Kpi doesnt exists'
+    },
+    'PRODUCT00112': {
+        code: 'PRODUCT0011',
+        msg: 'Product doesnt edit'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',

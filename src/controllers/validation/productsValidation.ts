@@ -16,6 +16,33 @@ class AddProduct {
             body("product_description").escape(),
         ]
     }
+    public addProductTeamMember() {
+        return [
+            body("user_product_id").isNumeric().withMessage("Invalid Product."),
+            body("teamMembers").isArray().notEmpty().withMessage('Please add team members'),
+
+            // Sanitize fields.
+            body("user_product_id").escape(),
+        ]
+    }
+    public addProductKPI() {
+        return [
+            body("kpi").isArray().notEmpty().withMessage('Please add kpis'),
+            body("user_product_id").isNumeric().withMessage("Invalid Product."),
+            // Sanitize fields.
+            body("user_product_id").escape(),
+        ]
+    }
+    public editProductTeamMember() {
+        return [
+            body("teamMembers").isArray().notEmpty().withMessage('Please add team members'),
+        ]
+    }
+    public editProductKPI() {
+        return [
+            body("kpiUpdate").isArray().notEmpty().withMessage('Please add product kpi'),
+        ]
+    }
 
     public deleteProductImages() {
         return [
@@ -139,6 +166,36 @@ class AddProduct {
             body("comment").notEmpty().isString().withMessage("Comment must be a non empty string")
         ]
     }
+    public addSensoryEvaluation() {
+        return [
+            body("sensoryEvaluations").isArray().notEmpty().withMessage('Please add sensory evaluations.')
+        ]
+    }
+
+    public addFormulationTrials() {
+        return [
+            body("formulationTrials").isArray().notEmpty().withMessage('Please add formulation trials.')
+        ]
+    }
+
+    public editSensoryEvaluation() {
+        return [
+            body("sensroyEvaluationData").isArray().notEmpty().withMessage('Please add sensory evaluations')
+        ]
+    }
+
+    public editFormulationTrial() {
+        return [
+            body("formulationTrials").isArray().notEmpty().withMessage('Please add sensory evaluations')
+        ]
+    }
+    public deleteProductKpi() {
+        return [
+            body("kpisIds").isArray().notEmpty().withMessage("KPIs IDs must be a non-empty array.")
+        ];
+    }
+    
+
 }
 
 
