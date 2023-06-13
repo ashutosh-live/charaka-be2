@@ -2449,7 +2449,7 @@ class Additives {
       }
     
       if (Object.keys(assignmentWhereCondition).length > 0) {
-  
+        assignmentWhereCondition.status = 1;
         let multipleAssignment = await this.additiveTaskAssignee.findAll({
           attributes: ["additive_id"],
           where: assignmentWhereCondition
@@ -3108,11 +3108,7 @@ class Additives {
         where: {
           status: 1,
           "$usersRoles.role_id$": {
-            [Op.in]: [
-              process.env.USERS_ROLES_RESEARCHER,
-              process.env.USERS_ROLES_USERS,
-              process.env.USERS_ROLES_SUPERVISOR,
-            ],
+            [Op.ne]: process.env.DEFAULT_ROLE_ID,
           },
         },
         group: [`users.id`],
