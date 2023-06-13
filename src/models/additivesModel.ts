@@ -2254,14 +2254,6 @@ class Additives {
           sortingSet = ["enumber", request.body.sortOrder];
         }
 
-        if (request.body.sortKey == "productCategory") {
-          sortingSet = ["productCategory.name", request.body.sortOrder];
-        }
-
-        if (request.body.sortKey == "foodCategory") {
-          sortingSet = ["foodCategory.name", request.body.sortOrder];
-        }
-
         if (request.body.sortKey == "function") {
           sortingSet = ["functionalities.name", request.body.sortOrder];
         }
@@ -2304,13 +2296,9 @@ class Additives {
           ["enumber", "enumber"],
           ["status", "currentStatus"],
           ["functionality_id", "functionalityId"],
-          ["product_category_id", "productCategoryId"],
-          ["food_category_id", "foodCategoryId"],
           ["created_by", "createdBy"],
           ["created_at", "createdAt"],
           ["updated_by", "updatedBy"],
-          [Sequelize.col("productCategory.name"), "productCategoryName"],
-          [Sequelize.col("foodCategory.name"), "foodCategoryName"],
           [Sequelize.col("functionalities.name"), "functionalityName"],
           [Sequelize.col("researchStages.name"), "statusName"],
           [Sequelize.col("additives_task.assigned_to"), "assignedTo"],
@@ -2332,18 +2320,6 @@ class Additives {
             required: false,
           },
           {
-            model: this.productCategory,
-            as: "productCategory",
-            attributes: [],
-            required: false,
-          },
-          {
-            model: this.foodCategory,
-            as: "foodCategory",
-            attributes: [],
-            required: false,
-          },
-          {
             model: this.functionalities,
             as: "functionalities",
             attributes: [],
@@ -2358,21 +2334,10 @@ class Additives {
       let additiveWhereCondition: { [k: string]: any } = {};
       let conditionCheck = false;
 
-      //----------------------------------------------------------
-      // const [addituveTaskIdObj,mataData] = await db.query("select a.id as id from additives_tasks a, (select additive_id, max(id) as id  from additives_tasks group by additive_id) b where a.additive_id = b.additive_id and a.id = b.id");
-      // let addituveTaskIds = addituveTaskIdObj.map((data: { [k: string]: any }) => data.id);
-      // if(addituveTaskIds.length){
-      // 	additiveWhereCondition["$additives_task.id$"] = {
-      // 		[Op.in]: addituveTaskIds
-      // 	  }
-      // }
-      //----------------------------------------------------------
-
       if (request.body.searchColumnList && request.body.searchString) {
         let tempArSet = [];
         request.body.searchColumnList.forEach((columnName) => {
-          console.log("--->", columnName);
-
+         
           let tempData: { [k: string]: any } = {};
           if (columnName == "additiveName") {
             tempData.name = {
@@ -2396,15 +2361,6 @@ class Additives {
 
       if (request.body.currentStatus) {
         additiveWhereCondition.status = request.body.currentStatus;
-      }
-
-      if (request.body.productCategory) {
-        additiveWhereCondition.product_category_id =
-          request.body.productCategory;
-      }
-
-      if (request.body.foodCategory) {
-        additiveWhereCondition.food_category_id = request.body.foodCategory;
       }
 
       if (request.body.function) {
@@ -2481,11 +2437,42 @@ class Additives {
         }
       }
 
+      // Need to add the filter for the food category and assign To as per the food category 
+      let assignmentWhereCondition: { [k: string]: any } = {};
+      if (request.body.foodCategory) {
+        assignmentWhereCondition.food_category_id = request.body.foodCategory;
+        console.log('food category', request.body.foodCategory)
+      }
+      if (request.body.foodCategoryAssignedTo) {
+        assignmentWhereCondition.assigned_to = request.body.foodCategoryAssignedTo;
+        console.log('food category assign to', request.body.foodCategoryAssignedTo)
+      }
+    
+      if (Object.keys(assignmentWhereCondition).length > 0) {
+  
+        let multipleAssignment = await this.additiveTaskAssignee.findAll({
+          attributes: ["additive_id"],
+          where: assignmentWhereCondition
+        })
+        multipleAssignment = JSON.parse(JSON.stringify(multipleAssignment));
+        let assignmentAdditives: number[] = [];
+        multipleAssignment && multipleAssignment.forEach((dataSet) => {
+          assignmentAdditives.push(dataSet.additive_id);
+        });
+        console.log('assignmentAdditives--->', assignmentAdditives)
+      
+          additiveWhereCondition["$additives_task.additive_id$"] = {
+            [Op.in]: assignmentAdditives,
+          };
+        
+        
+      }
+
+
+
       if (Object.keys(additiveWhereCondition).length || conditionCheck) {
         condition.where = additiveWhereCondition;
       }
-
-      // console.log("condition ==>",JSON.stringify(condition));
 
       let additivesData = await this.additives.findAll(condition);
 
@@ -2497,7 +2484,7 @@ class Additives {
       let additivesCount = await this.additives.count(condition);
 
       additivesData = JSON.parse(JSON.stringify(additivesData));
-      // console.log("plantsData ==>",plantsData);
+
       let replacementCountSet: { [key: string]: any } = {};
       let replacementCounts = await this.additivesReplacements.findAll({
         attributes: [
@@ -2568,16 +2555,6 @@ class Additives {
 
         data.enumber = {
           label: dataSet.enumber,
-        };
-
-        data.productCategory = {
-          value: dataSet.productCategoryId,
-          label: dataSet.productCategoryName,
-        };
-
-        data.foodCategory = {
-          value: dataSet.foodCategoryId,
-          label: dataSet.foodCategoryName,
         };
 
         data.function = {
@@ -3251,6 +3228,7 @@ class Additives {
       if (userData !== null) {
         filterOptionsMap.assignedTo = { options: userData };
         filterOptionsMap.lastUpdatedBy = { options: userData };
+        filterOptionsMap.foodCategoryAssignedTo = { options: userData };
       }
 
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
