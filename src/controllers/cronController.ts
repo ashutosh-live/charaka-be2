@@ -105,16 +105,16 @@ class CronController {
             const header = "Additive Id\tadditiveName\tReplacement ID\tPlant Name\tFunctionality\tPlant Part\tPlant Form\tPreparation\n";
           
             const worksheetData = dataAdd.map(item => [
-              item.data.additiveId.toString(),
-              item.additiveName,
-              item.id,
-              item.data.plantName.label,
-              item.data.functionality.label,
-              item.data.plantPart.label,
-              item.data.plantForm.label,
-              item.data.preparation.label,
+                item.data.additiveId.toString(),
+                item.data.additiveName,
+                item.id,
+                item.data.plantName.label,
+                item.data.functionality.label,
+                item.data.plantPart.label,
+                item.data.plantForm.label,
+                item.data.preparation.label,
             ]);
-          
+
             const worksheet = xlsx.utils.aoa_to_sheet([header.split('\t'), ...worksheetData]);
             const workbook = xlsx.utils.book_new();
             xlsx.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
