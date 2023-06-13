@@ -83,7 +83,7 @@ class CronController {
 
     public emailReportCronEnergyDrinks(): any {
 
-        let listOfEmailId = "mohit.punia.372@gmail.com";
+        let listOfEmailId = process.env.REPORTING_EMAIL_LIST;
         let subject = "Weekly Report sheet";
         let body = "";
 
