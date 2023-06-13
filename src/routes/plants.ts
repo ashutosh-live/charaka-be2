@@ -109,6 +109,7 @@ class Plants {
 
         this.router.get("/get-functionalities-list", this.plantsController.getFunctionalitiesList());
         this.router.get("/get-plants-parts-list", this.plantsController.getPlantFormWithPlantPart());
+        this.router.get("/get-plants-sub-parts-list", this.plantsController.getPlantSubParts());
 
 
         this.router.post("/add-plant-extraction", this.plantsController.addPlantExtraction());

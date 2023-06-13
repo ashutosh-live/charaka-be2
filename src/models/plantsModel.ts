@@ -6325,6 +6325,30 @@ class Plants {
 		}
 	}
 
+	public async getPlantSubParts(callback: Function): Promise<any> {
+		try {
+			let check = false;
+		
+			let subParts = await this.subParts.findAll({
+				attributes: [
+					['id', "value"],
+					['name', "label"],
+				],
+				where: {
+					status: 1
+				}
+			});
+			subParts = JSON.parse(JSON.stringify(subParts));
+			return callback(check, subParts, "PLANT0046")
+
+		} catch (error) {
+			console.log(error);
+			createLog(error, 'getPlantFormWithPlantPart', null, "plantModel");
+			return callback(true, null, "PLANT0002")
+		}
+	}
+
+
 }
 
 export default new Plants();
