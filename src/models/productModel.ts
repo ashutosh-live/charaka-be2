@@ -3773,7 +3773,7 @@ class productModel {
     }
   }
 
-  public async getEnergyDrinkWeeklyReport(additive_id, request, callback: Function): Promise<any> {
+  public async getEnergyDrinkWeeklyReport(callback: Function): Promise<any> {
     try {
 
       let productCategoryId = await this.productCategory.findOne({

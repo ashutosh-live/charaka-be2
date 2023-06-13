@@ -2441,11 +2441,11 @@ class Additives {
       let assignmentWhereCondition: { [k: string]: any } = {};
       if (request.body.foodCategory) {
         assignmentWhereCondition.food_category_id = request.body.foodCategory;
-        console.log('food category', request.body.foodCategory)
+        //console.log('food category', request.body.foodCategory)
       }
       if (request.body.foodCategoryAssignedTo) {
         assignmentWhereCondition.assigned_to = request.body.foodCategoryAssignedTo;
-        console.log('food category assign to', request.body.foodCategoryAssignedTo)
+        //console.log('food category assign to', request.body.foodCategoryAssignedTo)
       }
     
       if (Object.keys(assignmentWhereCondition).length > 0) {
@@ -2459,17 +2459,13 @@ class Additives {
         multipleAssignment && multipleAssignment.forEach((dataSet) => {
           assignmentAdditives.push(dataSet.additive_id);
         });
-        console.log('assignmentAdditives--->', assignmentAdditives)
+        //console.log('assignmentAdditives--->', assignmentAdditives)
       
           additiveWhereCondition["$additives_task.additive_id$"] = {
             [Op.in]: assignmentAdditives,
-          };
-        
-        
+          };        
       }
-
-
-
+      
       if (Object.keys(additiveWhereCondition).length || conditionCheck) {
         condition.where = additiveWhereCondition;
       }
