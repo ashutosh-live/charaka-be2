@@ -3,6 +3,8 @@ import * as moment from 'moment';
 import plantsModel from "../models/plantsModel";
 import additivesModel from "../models/additivesModel";
 import * as mailer from "../helpers/mailer";
+import productModel from "../models/productModel";
+import * as xlsx from 'xlsx';
 
 class CronController {
 
@@ -76,6 +78,71 @@ class CronController {
             })
         })
 
+    };
+
+
+    public emailReportCronEnergyDrinks(): any {
+
+        let listOfEmailId = "mohit.punia.372@gmail.com";
+        let subject = "Weekly Report sheet";
+        let body = "";
+
+        productModel.getEnergyDrinkWeeklyReport(null, null, function (error: boolean, dataAdd: any) {
+            console.log(JSON.stringify(dataAdd), '-->>');
+            var dir = './reports';
+            if (!fs.existsSync(dir)) {
+              fs.mkdirSync(dir);
+            }
+          
+            dir = './reports/' + moment(new Date()).format("YYYY-MM-DD");
+            if (!fs.existsSync(dir)) {
+              fs.mkdirSync(dir);
+            }
+          
+            let fileName = process.env.REVIEW_PRODUCT_CATEGORY_REPORT;
+            let path = dir + "/" + fileName;
+          
+            const header = "Additive Id\tadditiveName\tReplacement ID\tPlant Name\tFunctionality\tPlant Part\tPlant Form\tPreparation\n";
+          
+            const worksheetData = dataAdd.map(item => [
+              item.data.additiveId.toString(),
+              item.additiveName,
+              item.id,
+              item.data.plantName.label,
+              item.data.functionality.label,
+              item.data.plantPart.label,
+              item.data.plantForm.label,
+              item.data.preparation.label,
+            ]);
+          
+            const worksheet = xlsx.utils.aoa_to_sheet([header.split('\t'), ...worksheetData]);
+            const workbook = xlsx.utils.book_new();
+            xlsx.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+            const buffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xls' });
+          
+            fs.writeFile(path, buffer, (err) => {
+              if (err) {
+                console.error('Error writing file:', err);
+              } else {
+                console.log('Data saved to data.xls');
+          
+                mailer.sendWithAttachment(process.env.EMAIL_ADDRESS, listOfEmailId, subject, body, fileName, path, (err, result) => {
+                  if (err) {
+                    console.log(err);
+                    console.log("Something went wrong: Daily Report cron");
+                  } else {
+                    console.log("Daily Report sent Successfully");
+                  }
+          
+                  if (fs.existsSync(path)) {
+                    fs.unlinkSync(path);
+                    fs.rmdirSync(dir);
+                  }
+                  return false;
+                });
+              }
+            });
+          });
     }
 
 }

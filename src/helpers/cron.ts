@@ -13,5 +13,10 @@ const dailyReportCron = () => {
   //}
 };
 
+const weeklyEnergyDrinkReport = () => {
+ cron.schedule('0 0 * * 1', () => {
+    cronController.emailReportCronEnergyDrinks();
+ });
+}
 
-export default { dailyReportCron };
+export default { dailyReportCron, weeklyEnergyDrinkReport };
