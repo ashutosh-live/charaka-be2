@@ -5365,6 +5365,55 @@ class PlantsController {
             }
         ]
     }
+    /**
+     * @swagger
+     * /plants/get-plants-sub-parts-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get plants sub parts 
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get plants sub parts
+     *     responses:
+     *       200:
+     *         description: Plants Sub Parts list display Successfully.
+     * 
+     */
+
+    public getPlantSubParts(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantSubParts(function (error: boolean, data: any, code: string) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        })
+
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getPlantFormWithPlantPart', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
     /**
     * @swagger
