@@ -1236,7 +1236,8 @@ class productFormulation {
           created_at: {
             [Op.gte]: yesterdayStart,
             [Op.lt]: yesterdayEnd,
-          }
+          },
+          status: 1
         },
         include: [
           {

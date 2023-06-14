@@ -189,7 +189,7 @@ class CronController {
         const buffer = xlsx.write(workbook, { type: "buffer", bookType: "xlsx" });
 
         let content = templateData.content ? templateData.content : '';
-        let body = content.toString().replaceAll('{Content}', `Please find the attached report from ${lastWeekStart} to ${lastWeekEnd} !!`)
+        let body = content.replaceAll('{Content}', `Please find the attached report from ${lastWeekStart} to ${lastWeekEnd} !!`)
 
         fs.writeFile(path, buffer,{ encoding: "binary" }, (err) => {
           if (err) {
@@ -295,7 +295,7 @@ class CronController {
         const buffer = xlsx.write(workbook, { type: "buffer", bookType: "xlsx" });
 
         let content = templateData.content ? templateData.content : '';
-        let body = content.toString().replaceAll('{Content}', `Please find the attached report for date: ${new Date().toLocaleDateString()} !!`)
+        let body = content.replaceAll('{Content}', `Please find the attached report for date: ${new Date().toLocaleDateString()} !!`)
 
         fs.writeFile(path, buffer, (err) => {
           if (err) {

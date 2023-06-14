@@ -3780,7 +3780,8 @@ class productModel {
         attributes: ["id"],
         where: {
           name: {
-            [Op.like]: '%Energy drink%'.toLowerCase()
+            [Op.like]: '%Energy drink%'.toLowerCase(),
+            status: 1
           }
         }
       }).catch(err=> console.log(err))
