@@ -2441,15 +2441,15 @@ class Additives {
       let assignmentWhereCondition: { [k: string]: any } = {};
       if (request.body.foodCategory) {
         assignmentWhereCondition.food_category_id = request.body.foodCategory;
-        console.log('food category', request.body.foodCategory)
+        //console.log('food category', request.body.foodCategory)
       }
       if (request.body.foodCategoryAssignedTo) {
         assignmentWhereCondition.assigned_to = request.body.foodCategoryAssignedTo;
-        console.log('food category assign to', request.body.foodCategoryAssignedTo)
+        //console.log('food category assign to', request.body.foodCategoryAssignedTo)
       }
     
       if (Object.keys(assignmentWhereCondition).length > 0) {
-  
+        assignmentWhereCondition.status = 1;
         let multipleAssignment = await this.additiveTaskAssignee.findAll({
           attributes: ["additive_id"],
           where: assignmentWhereCondition
@@ -2459,17 +2459,13 @@ class Additives {
         multipleAssignment && multipleAssignment.forEach((dataSet) => {
           assignmentAdditives.push(dataSet.additive_id);
         });
-        console.log('assignmentAdditives--->', assignmentAdditives)
+        //console.log('assignmentAdditives--->', assignmentAdditives)
       
           additiveWhereCondition["$additives_task.additive_id$"] = {
             [Op.in]: assignmentAdditives,
-          };
-        
-        
+          };        
       }
-
-
-
+      
       if (Object.keys(additiveWhereCondition).length || conditionCheck) {
         condition.where = additiveWhereCondition;
       }
@@ -3108,11 +3104,7 @@ class Additives {
         where: {
           status: 1,
           "$usersRoles.role_id$": {
-            [Op.in]: [
-              process.env.USERS_ROLES_RESEARCHER,
-              process.env.USERS_ROLES_USERS,
-              process.env.USERS_ROLES_SUPERVISOR,
-            ],
+            [Op.ne]: process.env.DEFAULT_ROLE_ID,
           },
         },
         group: [`users.id`],
@@ -4544,13 +4536,13 @@ class Additives {
   public async getAdditiveReplacement(additiveId: number,request: Request,callback: Function
   ): Promise<any> {
     try {
-      let limit = request.body.limit ? request.body.limit : 0;
-      let page = request.body.page || 1;
+      let limit =  request && request.body.limit ? request.body.limit : 0;
+      let page = request && request.body.page || 1;
       let offset = 0 + (page - 1) * limit;
 
       let responseData: { [key: string]: any } = {};
       let additiveReplacement;
-      if (limit) {
+      if (limit) { 
         additiveReplacement = await this.additivesReplacements.findAll({
           where: { additive_id: additiveId },
           offset: offset,
@@ -6914,7 +6906,7 @@ class Additives {
       );
       return error;
     }
-  }
+  };
 
 }
 
