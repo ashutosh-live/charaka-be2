@@ -5,7 +5,7 @@ import additivesModel from "../models/additivesModel";
 import * as mailer from "../helpers/mailer";
 import productModel from "../models/productModel";
 import * as xlsx from "xlsx";
-import productFormulationService from "../services/formulationsServices";
+import productFormulationService from "../nservices/formulationsServices";
 
 class CronController {
   constructor() {}
@@ -119,7 +119,7 @@ class CronController {
 
   /**
    * Cron Job to send the reports related to the Product category = Energy Drink
-   * Related to the JIRA ID (TLGC - 139)
+   * Related to the JIRA ID (TLGC - 140)
    */
   public emailReportCronEnergyDrinks(): any {
     let listOfEmailId = process.env.REPORTING_EMAIL_LIST;
