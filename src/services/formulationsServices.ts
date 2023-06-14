@@ -1274,8 +1274,17 @@ class productFormulation {
               data.length && data.forEach((item:any) => {
                 resposneData.formulationId = item.formulationId;
                 resposneData.replacement = item.replacement;
+
+               if (formulationList.length) {
+                let check = formulationList.filter(data=> data.formulationId == item.formulationId)
+                if (check) {
+                  formulationList.push(resposneData);
+                }
+               } else {
+                formulationList.push(resposneData);
+               }
+
               });
-              formulationList.push(resposneData);
               resolve(); // Resolve the promise after pushing data to the list
             } else {
               reject(err); // Reject the promise if there is an error
