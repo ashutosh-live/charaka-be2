@@ -173,6 +173,7 @@ class productFormulation {
           ["formulation_id", "formulationId"],
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
           [Sequelize.col("productFormulation.prepared_by_user_id"), "preparedByUserId"],
+          [Sequelize.col("productFormulation.created_at"), "createAt"],
           [Sequelize.col("productFormulation.conducted_by_user_id"), "conductedByUserId"],
           [Sequelize.col("productFormulation.prepration_steps"), "preparationSteps"],
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
@@ -329,6 +330,7 @@ class productFormulation {
               isReplacementGroupExist: !!data.replacementGroupName,
               isReplacementExist: !!data.plantReplacementName,
               isNonReplacedAdditiveExist: !!data.additiveName,
+              createAt: data.createAt,
               replacement: name + " " + data.percentage + "%",
               comment: data.comment,
               kpiData: kpis.filter(kp => {
