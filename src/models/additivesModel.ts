@@ -6705,6 +6705,7 @@ class Additives {
       let additiveWhereCondition : { [k: string]: any } = {};
 
       condition.attributes = [
+        ["id", "assignmentId"],
         ["workStatus", "workStatus"],
         ["food_category_id", "foodCategoryId"],
         ["status", "userStatus"],
@@ -6846,7 +6847,7 @@ class Additives {
         };
 
         tempData.rowList.push({
-          id: data.taskId,
+          id: data.assignmentId,
           data: dataSet,
         })
       });
