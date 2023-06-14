@@ -1283,22 +1283,25 @@ class productFormulation {
         });
       });
 
-      Promise.all(promises)
-        .then(() => {
-          formulationData.length && formulationData.forEach(formulation => {
-            let check = formulationList.length && formulationList.filter(item => item.formulationId == formulation.formulationId);
-            if (check) {
-              formulation = { ...formulation, ...check[0]}
-              responseSet.push(formulation);
-            }
+
+      if (promises) {
+        Promise.all(promises)
+          .then(() => {
+            formulationData.length && formulationData.forEach(formulation => {
+              let check = formulationList.length && formulationList.filter(item => item.formulationId == formulation.formulationId);
+              if (check) {
+                formulation = { ...formulation, ...check[0] }
+                responseSet.push(formulation);
+              }
+            });
+            return callback(false, responseSet);
+          })
+          .catch(error => {
+            console.error('An error occurred:', error);
           });
-
-          return callback(false, responseSet)
-
-        })
-  .catch(error => {
-    console.error('An error occurred:', error);
-  });
+      } else {
+        return callback(false, null);
+      }
 
     } catch (error) {
       createLog(error, 'getProductFormulationDailyReport', null, "productsModel");
