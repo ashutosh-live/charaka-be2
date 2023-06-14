@@ -6653,7 +6653,6 @@ class Additives {
       let additiveIds = [];
       let foodCategory = 0;
       request.body.forEach(async (element) => {
-
         if (element.additiveId) {
           insertData.push({
             additive_id: element.additiveId,
@@ -6668,9 +6667,6 @@ class Additives {
           additiveIds.push(element.additiveId)
           foodCategory = element.foodCategory
         };
-        
-        
-
       });
       if (insertData.length > 0) {
         //Need to update the status as 0 for older assigneement for the same food category
@@ -6687,7 +6683,6 @@ class Additives {
       }
     } catch (error) {
       createLog(error, "assignTaskWithCategory", request.body, "additivesModel");
-
       return callback(true, error);
     }
   }
