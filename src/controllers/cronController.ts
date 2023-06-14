@@ -5,7 +5,7 @@ import additivesModel from "../models/additivesModel";
 import * as mailer from "../helpers/mailer";
 import productModel from "../models/productModel";
 import * as xlsx from "xlsx";
-import productFormulationService from "../../src/services/formulationsServices";
+import productFormulationService from "../services/formulationsServices";
 
 class CronController {
   constructor() {}
