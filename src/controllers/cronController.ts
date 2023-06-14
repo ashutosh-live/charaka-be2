@@ -146,8 +146,7 @@ class CronController {
         moment(new Date()).format("YYYY-MM-DD");
       let path = dir + "/" + fileName;
 
-      //const header = "Additive Id\tadditiveName\tReplacement ID\tPlant Name\tFunctionality\tPlant Part\tPlant Form\tPreparation\n";
-      const header = process.env.ENERGY_DRINK_REPORT_HEADERS;
+      const header = "Additive Id\tadditiveName\tReplacement ID\tPlant Name\tFunctionality\tPlant Part\tPlant Form\tPreparation\n";
       const worksheetData = dataAdd.map((item) => [
         item.data.additiveId.toString(),
         item.data.additiveName,
@@ -230,8 +229,7 @@ class CronController {
         moment(new Date()).format("YYYY-MM-DD");
       let path = dir + "/" + fileName;
 
-      //const header = "Product Id\tProduct Name\tFormulation Name\tReplacements\tUser Name\tEmail\tPhone\n";
-      const header = process.env.PRODUCT_FORMULATION_REPORT_HEADERS;
+      const header = "Product Id\tProduct Name\tFormulation Name\tReplacements\tUser Name\tEmail\tPhone\n";
       const worksheetData = dataAdd.map((item) => [
         item.productId,
         item.productName,
