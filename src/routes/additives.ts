@@ -47,7 +47,7 @@ class Additives {
 
         this.router.post("/assign-with-categories",this.additivesController.assignTaskWithCategory());
         this.router.post("/assign-with-categories-list/:additiveId",this.additivesController.assignTaskWithCategoryList());
-        this.router.put("/updated-work-status-assign-with-categories/:taskId",this.additivesController.updateWorkStatusForAssignedWithCategories());
+        this.router.put("/update-work-status/:taskId",this.additivesController.updateWorkStatusForAssignedWithCategories());
 
         this.router.post("/add-regions",this.additivesController.addAdditivesRegions());
         this.router.get("/get-regions-list/:additiveId",this.additivesController.getAdditivesRegionsList());
