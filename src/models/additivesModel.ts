@@ -6904,6 +6904,34 @@ class Additives {
     }
   };
 
+
+  public async updateWorkStatusForAssignedWithCategories(taskId: number, workStatus: number, callback: Function): Promise<any> {
+    try {
+
+      let additiveTaskAssigneeData = await this.additiveTaskAssignee.findOne({
+        where: {
+          id: taskId
+        }
+      }).catch(err=> console.log(err));
+
+      additiveTaskAssigneeData = JSON.parse(JSON.stringify(additiveTaskAssigneeData));
+
+      if (!additiveTaskAssigneeData) return callback(true, 'ADTIVE0090');
+      await this.additiveTaskAssignee.update({
+        workStatus: workStatus
+      }, {
+        where: {
+          id: taskId
+        }
+      }).catch(err=> console.log(err));
+
+      return callback(false, 'ADTIVE0091');
+    } catch (error) {
+      createLog(error, "updateWorkStatusForAssignedWithCategories", {workStatusId: taskId, workStatus: workStatus}, "additivesModel");
+      return callback(true, error);
+    }
+  }
+
 }
 
 export default new Additives();
