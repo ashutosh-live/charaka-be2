@@ -1219,9 +1219,13 @@ class productFormulation {
   public async getProductFormulationDailyReport(callback: Function): Promise<any> {
     try {
 
-      const yesterdayStart = moment().subtract(1, 'day').startOf('day').toDate();
-      const yesterdayEnd = moment().subtract(1, 'day').endOf('day').toDate();
-
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(today.getDate() - 1);
+      
+      const yesterdayStart = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0);
+      const yesterdayEnd = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
+      
       let formulationData = await this.productFormulation.findAll({
         attributes: [
           ["product_id", "productId"],
@@ -1270,12 +1274,20 @@ class productFormulation {
         return new Promise<void>((resolve, reject) => {
           this.getFormulationForProduct(formulation.productId, function (err: boolean, code: string, data: any) {
             if (!err) {
-              let resposneData: { [k: string]: any } = {};
               data.length && data.forEach((item:any) => {
-                resposneData.formulationId = item.formulationId;
-                resposneData.replacement = item.replacement;
+                let responseData: { [k: string]: any } = {};
+
+                responseData.formulationId = item.formulationId;
+                responseData.replacement = item.replacement;
+                if (formulationList.length) {
+                  if (!formulationList.some((dataValue) => dataValue.formulationId === responseData.formulationId)) {
+                    formulationList.push(responseData);
+                  }
+                } else {
+                  formulationList.push(responseData);
+                }
+             
               });
-              formulationList.push(resposneData);
               resolve(); // Resolve the promise after pushing data to the list
             } else {
               reject(err); // Reject the promise if there is an error
@@ -1288,19 +1300,22 @@ class productFormulation {
       if (promises) {
         Promise.all(promises)
           .then(() => {
-            formulationData.length && formulationData.forEach(formulation => {
-              let check = formulationList.length && formulationList.filter(item => item.formulationId == formulation.formulationId);
-              if (check) {
-                formulation = { ...formulation, ...check[0] }
+            formulationData.length && formulationData.forEach((formulation) => {
+              let check =  formulationList.filter((item) => item.formulationId == formulation.formulationId);
+              if (check.length) {
+                let { formulationId, replacement } = check[0];
+                formulation = { ...formulation, formulationId, replacement };      
                 responseSet.push(formulation);
               }
             });
+
             return callback(false, responseSet);
           })
-          .catch(error => {
+          .catch((error) => {
             console.error('An error occurred:', error);
           });
-      } else {
+      }
+       else {
         return callback(false, null);
       }
 
