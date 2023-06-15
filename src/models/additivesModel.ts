@@ -6690,7 +6690,6 @@ class Additives {
 
   public async assignTaskWithCategoryList(additiveId: number, request: Request, callback: Function): Promise<any> {
     try {
-
       let limit = request.body.limit
         ? request.body.limit
         : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
@@ -6733,7 +6732,7 @@ class Additives {
       condition.offset = offset;
       condition.limit = limit;
       condition.where = additiveWhereCondition
-      condition.order = [['created_at', 'DESC']];
+      condition.order = [['updated_at', 'DESC']];
 
       let additiveAssineData
       let taskCount = 0;
