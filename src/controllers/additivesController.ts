@@ -3983,7 +3983,67 @@ class AdditivesController {
                 }
             }
         ]
+    };
+    
+     /**
+     * @swagger
+     * /additives/updated-work-status-assign-with-categories/{taskId}:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update Update work status for assigned with categories
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: body
+     *         required: false
+     *         schema:
+     *           type: object
+     *           properties:
+     *             workStatus:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Work status updated Successfully.
+     * 
+     */
+
+     public updateWorkStatusForAssignedWithCategories(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let taskId = +request.params.taskId;
+                        let workStatus = +request.body.workStatus;
+
+                        additivesModel.updateWorkStatusForAssignedWithCategories(taskId, workStatus, function (error: boolean, code: string) {
+                            console.log(error, code)
+                            if (!error) {
+                                return apiResponse.successResponse(response, code);
+                            }
+
+                            return apiResponse.ErrorResponse(response, code);   
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'updateWorkStatusForAssignedWithCategories', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
     }   
+
 
 }
 

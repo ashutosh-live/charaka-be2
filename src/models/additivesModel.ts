@@ -6690,7 +6690,6 @@ class Additives {
 
   public async assignTaskWithCategoryList(additiveId: number, request: Request, callback: Function): Promise<any> {
     try {
-
       let limit = request.body.limit
         ? request.body.limit
         : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
@@ -6733,7 +6732,7 @@ class Additives {
       condition.offset = offset;
       condition.limit = limit;
       condition.where = additiveWhereCondition
-      condition.order = [['created_at', 'DESC']];
+      condition.order = [['updated_at', 'DESC']];
 
       let additiveAssineData
       let taskCount = 0;
@@ -6903,6 +6902,34 @@ class Additives {
       return error;
     }
   };
+
+
+  public async updateWorkStatusForAssignedWithCategories(taskId: number, workStatus: number, callback: Function): Promise<any> {
+    try {
+
+      let additiveTaskAssigneeData = await this.additiveTaskAssignee.findOne({
+        where: {
+          id: taskId
+        }
+      }).catch(err=> console.log(err));
+
+      additiveTaskAssigneeData = JSON.parse(JSON.stringify(additiveTaskAssigneeData));
+
+      if (!additiveTaskAssigneeData) return callback(true, 'ADTIVE0090');
+      await this.additiveTaskAssignee.update({
+        workStatus: workStatus
+      }, {
+        where: {
+          id: taskId
+        }
+      }).catch(err=> console.log(err));
+
+      return callback(false, 'ADTIVE0091');
+    } catch (error) {
+      createLog(error, "updateWorkStatusForAssignedWithCategories", {workStatusId: taskId, workStatus: workStatus}, "additivesModel");
+      return callback(true, error);
+    }
+  }
 
 }
 

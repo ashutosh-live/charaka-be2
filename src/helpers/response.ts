@@ -877,6 +877,14 @@ const responseCode = {
         code: 'ADTIVE0089',
         msg: 'Task list displayed successfully.'
     },
+    'ADTIVE0090': {
+        code: 'ADTIVE0090',
+        msg: 'Additive task assigned does not exists.'
+    },
+    'ADTIVE0091': {
+        code: 'ADTIVE0091',
+        msg: 'Status updated successfully.'
+    },
 
     //
     'REGION0001': {
