@@ -6904,29 +6904,38 @@ class Additives {
   };
 
 
-  public async updateWorkStatusForAssignedWithCategories(taskId: number, workStatus: number, callback: Function): Promise<any> {
+  public async updateWorkStatusForAssignedWithCategories(additiveAssignmentId: number, assignData, callback: Function): Promise<any> {
     try {
+
+      let assignDataUpdate: { [k: string]: any } = {};
 
       let additiveTaskAssigneeData = await this.additiveTaskAssignee.findOne({
         where: {
-          id: taskId
+          id: additiveAssignmentId
         }
       }).catch(err=> console.log(err));
 
       additiveTaskAssigneeData = JSON.parse(JSON.stringify(additiveTaskAssigneeData));
 
+      if (assignData.comment !== '') {
+        assignDataUpdate.comments = assignData.comment
+      };
+
+      if (assignData.workStatus) {
+        assignDataUpdate.workStatus = assignData.workStatus
+      };
+
       if (!additiveTaskAssigneeData) return callback(true, 'ADTIVE0090');
-      await this.additiveTaskAssignee.update({
-        workStatus: workStatus
-      }, {
+      await this.additiveTaskAssignee.update(assignDataUpdate, {
         where: {
-          id: taskId
+          id: additiveAssignmentId,
+          additive_id: assignData.additiveId
         }
-      }).catch(err=> console.log(err));
+      }).catch(err => console.log(err));
 
       return callback(false, 'ADTIVE0091');
     } catch (error) {
-      createLog(error, "updateWorkStatusForAssignedWithCategories", {workStatusId: taskId, workStatus: workStatus}, "additivesModel");
+      createLog(error, "updateWorkStatusForAssignedWithCategories", {additiveAssignmentId: additiveAssignmentId, workStatus: assignData.workStatus}, "additivesModel");
       return callback(true, error);
     }
   }

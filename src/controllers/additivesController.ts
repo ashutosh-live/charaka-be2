@@ -3987,7 +3987,7 @@ class AdditivesController {
     
      /**
      * @swagger
-     * /additives/updated-work-status-assign-with-categories/{taskId}:
+     * /additives/update-work-status/{additiveAssignmentId}:
      *   put:
      *     tags:
      *       - AdditivesController
@@ -4023,15 +4023,18 @@ class AdditivesController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        let taskId = +request.params.taskId;
-                        let workStatus = +request.body.workStatus;
+                        let additiveAssignmentId = +request.params.additiveAssignmentId;
+                        let assignData: { [k: string]: any } = {};
 
-                        additivesModel.updateWorkStatusForAssignedWithCategories(taskId, workStatus, function (error: boolean, code: string) {
+                        assignData.workStatus = +request.body.workStatus;
+                        assignData.additiveId = +request.body.additiveId ? +request.body.additiveId : 0;
+                        assignData.comment = request.body.comment ? request.body.comment : '';
+
+                        additivesModel.updateWorkStatusForAssignedWithCategories(additiveAssignmentId, assignData, function (error: boolean, code: string) {
                             console.log(error, code)
                             if (!error) {
                                 return apiResponse.successResponse(response, code);
                             }
-
                             return apiResponse.ErrorResponse(response, code);   
                         })
                     }
