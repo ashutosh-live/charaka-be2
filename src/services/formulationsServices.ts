@@ -320,7 +320,7 @@ class productFormulation {
           }
           else {
             let obj: { [k: string]: any } = {};
-            let groupData = [data];
+            let groupData = [data]; 
             //let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.additiveFoodCategoryName+ ']' + ' [' + data.additiveFunctionalityName+ ']': data.replacementGroupName;
 
             obj = {
@@ -404,7 +404,7 @@ class productFormulation {
         return db.query(
 
           `
-              UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
+          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
               `)
 
 
@@ -470,13 +470,13 @@ class productFormulation {
           }).catch(err => console.log(err))
       }
 
+    
 
-
-      await this.productFormulationDetails.destroy({
-        where: {
-          formulation_id: formulationId
-        }
-      }).catch(err => console.log(err))
+      // await this.productFormulationDetails.destroy({
+      //   where: {
+      //     formulation_id: formulationId
+      //   }
+      // }).catch(err => console.log(err))
 
       let productFormuationArray = [];
 
