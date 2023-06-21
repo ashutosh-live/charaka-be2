@@ -27,6 +27,7 @@ class Products {
         // this.router.delete("/delete-team-member", this.productsController.deleteProductTeamMember());
         this.router.post("/add-product-kpi", this.productsController.addProductKPI());
         this.router.put("/edit-product-kpi", this.productsController.editProductKPIByID());
+        this.router.delete("/delete-product-kpi", this.productsController.deleteProductKpiBydID());
         this.router.put("/edit-team-member", this.productsController.editProductTeamMember());
         this.router.delete("/delete-team-member", this.productsController.deleteProductTeamMember());
         this.router.get("/team-member-roles", this.productsController.productTeamMemberRolesList());
@@ -80,7 +81,7 @@ class Products {
         this.router.get("/get-sensory-evaluation/:productId", this.productsController.getUserProductSensoryEvaluationKpi());
         this.router.put("/edit-sensory-evaluation", this.productsController.editUserProductSensoryEvaluationKpi());
         this.router.delete("/delete-sensory-evaluation", this.productsController.deleteSensoryEvaluation());
-
+        this.router.get("/get-sensory-evaluation-kpi", this.productsController.getSensoryEvaluationKpi());
 
 
         return this.router;

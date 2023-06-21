@@ -101,7 +101,7 @@ class ProductsController {
 
                         // Limit number of files
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if (request.files.length > maxFileLimit) {
+                        if (+request.files.length > maxFileLimit) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
                             if (!request.files.length) {
@@ -811,6 +811,70 @@ class ProductsController {
         ]
     }
 
+ 
+    /**
+   * @swagger
+   * /products/delete-sensory-evaluation:
+   *   delete:
+   *     tags:
+   *       - ProductsController
+   *     summary: Delete Sensory Evaluation 
+   *     parameters:
+   *       - name: body
+   *         description: object
+   *         in: body
+   *         required: true
+   *         schema:
+   *           type: object
+   *           required:
+   *             - kpisIds
+   *           properties:
+   *             kpisIds:
+   *               type: array
+   *               items:
+   *                  type: number
+   *       - name: token
+   *         in: header
+   *         type: string
+   *         required: false
+   *         description: token
+   *     responses:
+   *       200:
+   *         description:  Sensory Evaluation Delete Successfully.
+   *
+   */
+      public deleteProductKpiBydID(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.deleteProductKpi(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                    
+                        const ids = request.body.kpisIds
+                        productKPIModel.deleteProductKPI(ids, +request.headers.userId, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    };
+                } catch (error) {
+                    createLog(error, 'editProduct', null, "productsController");
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
 
     /**
      * @swagger
@@ -1250,7 +1314,7 @@ class ProductsController {
                         });
                         // Limit number of files
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if (request.files.length > maxFileLimit) {
+                        if (+request.files.length > maxFileLimit) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
                             if (!request.files.length) {
@@ -1379,7 +1443,7 @@ class ProductsController {
                             length: 6,
                             charset: 'alphabetic'
                         });
-                        if (FilesRequest.length > 0) {
+                        if (+FilesRequest.length > 0) {
                             s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productId, function (err: any, docName: any) {
                                 if (err) {
                                     return apiResponse.ErrorResponse(response, "PRODUCT0010");
@@ -2228,14 +2292,14 @@ class ProductsController {
                             let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files.length > maxFileLimit) {
+                            if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
                                 productReplacementService.AddProductReplacementLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
-                                        if (request.files.length > 0) {
+                                        if (+request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -2442,14 +2506,14 @@ class ProductsController {
                             let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files.length > maxFileLimit) {
+                            if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
                                 productReplacementService.updateProductReplacementLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
-                                        if (request.files.length > 0) {
+                                        if (+request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -3025,7 +3089,7 @@ class ProductsController {
                             let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files.length > maxFileLimit) {
+                            if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
 
@@ -3034,7 +3098,7 @@ class ProductsController {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
 
-                                        if (request.files.length > 0) {
+                                        if (+request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -3242,14 +3306,14 @@ class ProductsController {
                             let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files.length > maxFileLimit) {
+                            if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
                                 replacementGroupLogsService.updateProductReplacementGroupLog(ReplacementDataForLogs, user_id, function (error: boolean, replacementLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
-                                        if (request.files.length > 0) {
+                                        if (+request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -3820,7 +3884,7 @@ class ProductsController {
                             let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files && request.files.length > maxFileLimit) {
+                            if (request.files && +request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
                                 productFormulationService.AddProductFormulationLog(formulationDataForLogs, userId, function (error: boolean, formulationLogData: any, code: string) {
@@ -3828,7 +3892,7 @@ class ProductsController {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
 
-                                        if (request.files && request.files.length > 0) {
+                                        if (request.files && +request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -4037,14 +4101,14 @@ class ProductsController {
                             let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
                             // Limit number of files
                             const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                            if (request.files.length > maxFileLimit) {
+                            if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
                                 productFormulationService.updateProductFormulationLogs(formulationDataForLogs, user_id, function (error: boolean, formulationLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
-                                        if (request.files.length > 0) {
+                                        if (+request.files.length > 0) {
                                             let subFolderName = randomstring.generate({
                                                 length: 6,
                                                 charset: 'alphabetic'
@@ -4429,49 +4493,41 @@ class ProductsController {
     }
 
 
-    /**
-     * @swagger
-     * /products/add-sensory-evaluation:
-     *   post:
-     *     tags:
-     *       - ProductsController
-     *     description: createUserProductSensoryEvaluationKpi
-     *     parameters:
-     *       - name: body
-     *         description: object
-     *         in: body
-     *         required: true
-     *         schema:
-     *           type: object
-     *           required:
-     *             - sensoryEvaluations
-     *           properties:
-     *             sensoryEvaluations:
-     *               type: array
-     *               description: sensory evaluation object
-     *               items:
-     *                 type: object
-     *                 properties:
-     *                   key:
-     *                     type: string
-     *                   value:
-     *                     type: string
-     *             sensory_evaluation_kpi:
-     *               type: string
-     *               description: sensory evaluation KPI
-     *             user_product_id:
-     *               type: number
-     *               description: user product ID
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: false
-     *         description: token
-     *     responses:
-     *       200:
-     *         description: Sensory Evaluation added Successfully.
-     *
-     */
+/**
+ * @swagger
+ * /products/add-sensory-evaluation:
+ *   post:
+ *     tags:
+ *       - ProductsController
+ *     description: create user product sensory evaluation KPI
+ *     parameters:
+ *       - name: body
+ *         description: request body containing an array of sensory evaluations
+ *         in: body
+ *         required: true
+ *         schema:
+ *           type: object
+ *           required:
+ *             - sensoryEvaluations
+ *           properties:
+ *             sensoryEvaluations:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   user_product_id:
+ *                     type: number
+ *                   sensory_evaluation_kpi_id:
+ *                     type: number
+ *       - name: token
+ *         in: header
+ *         type: string
+ *         required: false
+ *         description: token description
+ *     responses:
+ *       200:
+ *         description: Sensory Evaluation added successfully.
+ */
 
 
     public createUserProductSensoryEvaluationKpi(): any {
@@ -4491,12 +4547,12 @@ class ProductsController {
                         const created_by = +request.headers.userId
                         const data = sensoryEvaluations.map((val) => {
                             return {
-                                ...val, sensory_evaluation_kpi: val.sensory_evaluation_kpi || null,
+                                ...val, sensory_evaluation_kpi_id: val.sensory_evaluation_kpi_id ,
                                 created_by,
                                 created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                             }
                         })
-
+                  
 
                         productKPIModel.createSensoryEvaluation(data,
                             function (error: boolean, data: any, code: string) {
@@ -4735,6 +4791,54 @@ class ProductsController {
     }
 
 
+   /**
+   * @swagger
+   * /products/get-sensory-evaluation-kpi:
+   *   get:
+   *     tags:
+   *       - ProductsController
+   *     parameters:
+   *       - name: token
+   *         in: header
+   *         type: string
+   *         required: false
+   *         description: token
+   *     responses:
+   *       200:
+   *         description: Get Sensory api list Successfully.
+   * 
+   */
+        public getSensoryEvaluationKpi(): any {
+            return [
+                authenticateJWT,
+                // this.productsValidation.addSensoryEvaluation(),
+                async (request: Request, response: Response) => {
+                    try {
+    
+                        const errors = validationResult(request);
+                        if (!errors.isEmpty()) {
+                            // Display sanitized values/errors messages.
+                            return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                        } else {
+    
+                            // const productId: number | null = request.params.productId ? +request.params.productId : null
+    
+                            productKPIModel.getSensoryEvaluationKpi( function (error, data, code) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }
+    
+                    } catch (err) {
+                        createLog(err, 'getSensoryEvavalution', null, "productsController");
+                        return apiResponse.ErrorResponse(response, "GEN0004");
+                    }
+                }]
+        }
+
     /**
   * @swagger
   * /products/get-product-sensory-trial/{formulation_id}:
@@ -4792,6 +4896,8 @@ class ProductsController {
     }
 
 
+  
+
     /**
  * @swagger
  * /products/edit-sensory-evaluation:
@@ -4801,32 +4907,33 @@ class ProductsController {
  *     description: editUserProductSensoryEvaluationKpi
  *     parameters:
  *       - name: body
- *         description: object
+ *         description: request body containing an array of sensory evaluations
  *         in: body
  *         required: true
  *         schema:
  *           type: object
  *           required:
- *             - sensoryEvaluations
+ *             - sensroyEvaluationData
  *           properties:
- *             sensoryEvaluations:
- *               type: object
- *               description: sensory evaluation object
- *             sensory_evaluation_kpi:
- *               type: string
- *               description: sensory evaluation KPI
- *             user_product_id:
- *               type: number
- *               description: user product ID
+ *             sensroyEvaluationData:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: number
+ *                   user_product_id:
+ *                     type: number
+ *                   sensory_evaluation_kpi_id:
+ *                     type: number
  *       - name: token
  *         in: header
  *         type: string
  *         required: false
- *         description: token
+ *         description: token description
  *     responses:
  *       200:
- *         description: Sensory Evaluation updated Successfully.
- *
+ *         description: Sensory Evaluation edit successfully.
  */
 
     public editUserProductSensoryEvaluationKpi(): any {

@@ -28,6 +28,9 @@ class productFormulation {
   private plants;
   private productFormulationLogsFiles;
   private productFormulationLogsTags
+  private product;
+  private users;
+  private usersProfiles;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -43,7 +46,10 @@ class productFormulation {
     this.additiveReplacementGroup = productModel.additiveReplacementGroup;
     this.plants = productModel.plants;
     this.productFormulationLogsFiles = productModel.productFormulationLogsFiles;
-    this.productFormulationLogsTags = productModel.productFormulationLogsTags
+    this.productFormulationLogsTags = productModel.productFormulationLogsTags;
+    this.product = productModel.product;
+    this.users = productModel.users;
+    this.usersProfiles = productModel.usersProfiles;
 
   }
   public async createFormulation(productId, userId: number, data, callback: Function): Promise<any> {
@@ -314,7 +320,7 @@ class productFormulation {
           }
           else {
             let obj: { [k: string]: any } = {};
-            let groupData = [data];
+            let groupData = [data]; 
             //let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.additiveFoodCategoryName+ ']' + ' [' + data.additiveFunctionalityName+ ']': data.replacementGroupName;
 
             obj = {
@@ -398,7 +404,7 @@ class productFormulation {
         return db.query(
 
           `
-              UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
+          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
               `)
 
 
@@ -464,13 +470,13 @@ class productFormulation {
           }).catch(err => console.log(err))
       }
 
+    
 
-
-      await this.productFormulationDetails.destroy({
-        where: {
-          formulation_id: formulationId
-        }
-      }).catch(err => console.log(err))
+      // await this.productFormulationDetails.destroy({
+      //   where: {
+      //     formulation_id: formulationId
+      //   }
+      // }).catch(err => console.log(err))
 
       let productFormuationArray = [];
 
@@ -617,6 +623,11 @@ class productFormulation {
             as: "productFormulationDetails",
             required: false,
           },
+          {
+            model: this.productformulationkpi,
+            as: "productformulationkpi",
+            required: false,
+          },
         ],
       });
       const duplicateFormulationArray = [];
@@ -629,6 +640,7 @@ class productFormulation {
         productFormulation.updated_at = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
         productFormulation.formulation_name = `duplicateOf${productFormulation.formulation_name}`;
         let newProductFormulation = await this.productFormulation.create(productFormulation);
+        console.log(productFormulation.productformulationkpi);
         const productFormulationDetails = productFormulation.productFormulationDetails.map((productFormulationDetail) => {
           delete productFormulationDetail.id;
           productFormulationDetail.formulation_id = newProductFormulation.formulation_id;
@@ -638,6 +650,21 @@ class productFormulation {
         duplicateFormulationArray.push({
           ...JSON.parse(JSON.stringify(newProductFormulation)),
           productFormulationDetails: newProductFormulationDetails
+        })
+        
+
+
+        const productformulationkpi = productFormulation.productformulationkpi.map((productformulationkpi) => {
+          delete productformulationkpi.id;
+          delete productformulationkpi.user_product_kpi_lookup_value;
+          delete productformulationkpi.user_product_kpi_lookup_result;
+          productformulationkpi.user_product_formulation_id = newProductFormulation.formulation_id;
+          return productformulationkpi;
+        });
+        const newProductformulationkpi = await this.productformulationkpi.bulkCreate(productformulationkpi);
+        duplicateFormulationArray.push({
+          ...JSON.parse(JSON.stringify(newProductformulationkpi)),
+          productformulationkpi: newProductformulationkpi
         })
       }
       if (!duplicateFormulationArray.length) return callback(true, 'PRODUCT0092', null);
@@ -854,13 +881,14 @@ class productFormulation {
                     user_product_formulation_id:
                       formulationLogData.formulationId,
                     status: 1,
-                    updated_by: userId,
-                    updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
+                    updated_by: userId
+                    // updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
                   },
                 ],
               },
             }
           );
+         
       }
       return callback(
         error,
@@ -1208,6 +1236,115 @@ class productFormulation {
     }
   }
 
+
+  public async getProductFormulationDailyReport(callback: Function): Promise<any> {
+    try {
+
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(today.getDate() - 1);
+      
+      const yesterdayStart = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0);
+      const yesterdayEnd = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
+      
+      let formulationData = await this.productFormulation.findAll({
+        attributes: [
+          ["product_id", "productId"],
+          ["formulation_id", "formulationId"],
+          ["formulation_name", "formulationName"],
+          [Sequelize.col("formulationProductName.product_name"), "productName"],
+          [Sequelize.literal("CONCAT(`formulationCreatedBy`.`first_name`, ' ', `formulationCreatedBy`.`last_name`)"), 'userName'],
+          [Sequelize.col("formulationCreatedBy.email"), "userEmail"],
+          [Sequelize.col("formulationUserProfile.phone"), "phones"],
+        ],
+        where: {
+          created_at: {
+            [Op.gte]: yesterdayStart,
+            [Op.lt]: yesterdayEnd,
+          },
+          status: 1
+        },
+        include: [
+          {
+            model: this.product,
+            as: "formulationProductName",
+            attributes: [],
+            required: false
+          },
+          {
+            model: this.users,
+            as: "formulationCreatedBy",
+            attributes: [],
+            required: false
+          },
+          {
+            model: this.usersProfiles,
+            as: "formulationUserProfile",
+            attributes: [],
+            required: false
+          }
+        ]
+      }).catch(err => console.log(err));
+
+      formulationData = JSON.parse(JSON.stringify(formulationData));
+
+      let formulationList = [];
+      let responseSet = [];
+      
+      const promises = formulationData.length && formulationData.map((formulation: any) => {
+        return new Promise<void>((resolve, reject) => {
+          this.getFormulationForProduct(formulation.productId, function (err: boolean, code: string, data: any) {
+            if (!err) {
+              data.length && data.forEach((item:any) => {
+                let responseData: { [k: string]: any } = {};
+
+                responseData.formulationId = item.formulationId;
+                responseData.replacement = item.replacement;
+                if (formulationList.length) {
+                  if (!formulationList.some((dataValue) => dataValue.formulationId === responseData.formulationId)) {
+                    formulationList.push(responseData);
+                  }
+                } else {
+                  formulationList.push(responseData);
+                }
+             
+              });
+              resolve(); // Resolve the promise after pushing data to the list
+            } else {
+              reject(err); // Reject the promise if there is an error
+            }
+          });
+        });
+      });
+
+
+      if (promises) {
+        Promise.all(promises)
+          .then(() => {
+            formulationData.length && formulationData.forEach((formulation) => {
+              let check =  formulationList.filter((item) => item.formulationId == formulation.formulationId);
+              if (check.length) {
+                let { formulationId, replacement } = check[0];
+                formulation = { ...formulation, formulationId, replacement };      
+                responseSet.push(formulation);
+              }
+            });
+
+            return callback(false, responseSet);
+          })
+          .catch((error) => {
+            console.error('An error occurred:', error);
+          });
+      }
+       else {
+        return callback(false, null);
+      }
+
+    } catch (error) {
+      createLog(error, 'getProductFormulationDailyReport', null, "productsModel");
+      return null;
+    }
+  }
 
 }
 

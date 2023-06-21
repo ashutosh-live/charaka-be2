@@ -30,6 +30,8 @@ class App {
 		this.swaggerDocs = swaggerJSDoc(Options);	
 		this.config();
 		cron.dailyReportCron();
+		cron.dailyFormulationReports();
+		cron.weeklyEnergyDrinkReport();
 	}
 
 	private config(): void | any{

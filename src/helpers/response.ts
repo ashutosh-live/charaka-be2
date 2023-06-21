@@ -504,6 +504,10 @@ const responseCode = {
         code: 'PLANT0063',
         msg: 'Plant lab samples displayed successfully.'
     },
+    'PLANT0064': {
+        code: 'PLANT0064',
+        msg: 'Lab sample latest id fetched successfully.'
+    },
 
 
 
@@ -869,6 +873,19 @@ const responseCode = {
         code: 'ADTIVE0088',
         msg: 'Additive replacement group disaprpove successfully.'
     },
+    'ADTIVE0089': {
+        code: 'ADTIVE0089',
+        msg: 'Task list displayed successfully.'
+    },
+    'ADTIVE0090': {
+        code: 'ADTIVE0090',
+        msg: 'Additive task assigned does not exists.'
+    },
+    'ADTIVE0091': {
+        code: 'ADTIVE0091',
+        msg: 'Status updated successfully.'
+    },
+
     //
     'REGION0001': {
         code: 'REGION0001',
@@ -1313,8 +1330,18 @@ const responseCode = {
         code: 'PRODUCT00109',
         msg: 'Formulation trial deleted Successfully'
     },
-
-
+    'PRODUCT00110': {
+        code: 'PRODUCT00110',
+        msg: 'kpi deleted Successfully'
+    },
+    'PRODUCT00111': {
+        code: 'PRODUCT00111',
+        msg: 'Kpi doesnt exists'
+    },
+    'PRODUCT00112': {
+        code: 'PRODUCT0011',
+        msg: 'Product doesnt edit'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',

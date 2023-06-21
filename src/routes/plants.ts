@@ -109,6 +109,7 @@ class Plants {
 
         this.router.get("/get-functionalities-list", this.plantsController.getFunctionalitiesList());
         this.router.get("/get-plants-parts-list", this.plantsController.getPlantFormWithPlantPart());
+        this.router.get("/get-plants-sub-parts-list", this.plantsController.getPlantSubParts());
 
 
         this.router.post("/add-plant-extraction", this.plantsController.addPlantExtraction());
@@ -128,6 +129,7 @@ class Plants {
         this.router.post("/add-lab-sample", this.plantsController.addLabSample());
         this.router.post("/get-lab-sample/:plantId", this.plantsController.getLabSampleByPlantId());
         this.router.post("/update-lab-sample", this.plantsController.updateLabSample());
+        this.router.get("/get-latest-lab-sample-id", this.plantsController.getLatestLabSampleId());
 
         return this.router;
     }
