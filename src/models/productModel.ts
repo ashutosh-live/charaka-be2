@@ -1662,6 +1662,12 @@ class productModel {
     this.productFormulationDetails = db.define(
       "user_product_formulation_details",
       {
+        id: {
+          autoIncrement: true,
+          primaryKey: true,
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         formulation_id: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -2025,7 +2031,6 @@ class productModel {
     });
   
 
-    this.productFormulationDetails.removeAttribute('id');
     this.productReplacementGroupAdditives.removeAttribute('id');
 
 
@@ -2184,6 +2189,9 @@ class productModel {
 
     // this.productFormulationDetails.hasOne(this.productAdditives, {as: 'productAdditives', foreignKey: 'id', sourceKey: 'additive_id'});
     // this.productAdditives.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails1', foreignKey: 'additive_id', targetKey: 'additive_id' });
+
+    this.productformulationkpi.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id', sourceKey: 'user_product_formulation_id'});
+    this.productFormulation.hasMany(this.productformulationkpi, { as: 'productformulationkpi', foreignKey: 'user_product_formulation_id', targetKey: 'formulation_id' });
 
     this.productFormulationDetails.hasOne(this.additiveReplacementGroup, { as: 'additiveReplacementGroup', foreignKey: 'group_id', sourceKey: 'replacement_group_id' });
     this.additiveReplacementGroup.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'group_id', targetKey: 'replacement_group_id'});
