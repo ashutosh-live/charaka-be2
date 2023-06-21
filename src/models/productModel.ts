@@ -1683,7 +1683,12 @@ class productModel {
         },
         percentage: {
           type: DataTypes.INTEGER,
-          allowNull: false,
+          allowNull: true,
+          defaultValue:0
+        },
+        weight: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
         },
         additive_id: {
           type: DataTypes.INTEGER,
