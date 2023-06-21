@@ -617,6 +617,11 @@ class productFormulation {
             as: "productFormulationDetails",
             required: false,
           },
+          {
+            model: this.productformulationkpi,
+            as: "productformulationkpi",
+            required: false,
+          },
         ],
       });
       const duplicateFormulationArray = [];
@@ -629,6 +634,7 @@ class productFormulation {
         productFormulation.updated_at = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
         productFormulation.formulation_name = `duplicateOf${productFormulation.formulation_name}`;
         let newProductFormulation = await this.productFormulation.create(productFormulation);
+        console.log(productFormulation.productformulationkpi);
         const productFormulationDetails = productFormulation.productFormulationDetails.map((productFormulationDetail) => {
           delete productFormulationDetail.id;
           productFormulationDetail.formulation_id = newProductFormulation.formulation_id;
@@ -638,6 +644,21 @@ class productFormulation {
         duplicateFormulationArray.push({
           ...JSON.parse(JSON.stringify(newProductFormulation)),
           productFormulationDetails: newProductFormulationDetails
+        })
+        
+
+
+        const productformulationkpi = productFormulation.productformulationkpi.map((productformulationkpi) => {
+          delete productformulationkpi.id;
+          delete productformulationkpi.user_product_kpi_lookup_value;
+          delete productformulationkpi.user_product_kpi_lookup_result;
+          productformulationkpi.user_product_formulation_id = newProductFormulation.formulation_id;
+          return productformulationkpi;
+        });
+        const newProductformulationkpi = await this.productformulationkpi.bulkCreate(productformulationkpi);
+        duplicateFormulationArray.push({
+          ...JSON.parse(JSON.stringify(newProductformulationkpi)),
+          productformulationkpi: newProductformulationkpi
         })
       }
       if (!duplicateFormulationArray.length) return callback(true, 'PRODUCT0092', null);
