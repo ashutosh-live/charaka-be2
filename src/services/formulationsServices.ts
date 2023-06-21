@@ -186,6 +186,7 @@ class productFormulation {
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
+          "user_product_additives_id",
           [Sequelize.col("productAdditives.additive.food_category.name"), "additiveFoodCategoryName"],
           [Sequelize.col("productAdditives.additive.functionalities1.name"), "additiveFunctionalityName"]
         ],
