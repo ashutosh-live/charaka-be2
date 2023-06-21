@@ -1600,18 +1600,21 @@ class Additives {
           autoIncrement: true,
           primaryKey: true,
         },
-        additive_tasks_Id: {
+        additive_id:{
           type: DataTypes.INTEGER,
           allowNull: false,
         },
-        additive_id:{
+        workStatus: {
           type: DataTypes.INTEGER,
+          allowNull: false,
         },
-        product_category_id: {
+        status: {
           type: DataTypes.INTEGER,
+          defaultValue: 0,
         },
         food_category_id: {
           type: DataTypes.INTEGER,
+          allowNull: false,
         },
         assigned_to: {
           type: DataTypes.STRING,
@@ -1838,18 +1841,23 @@ class Additives {
       foreignKey: "product_category",
     });
 
-    this.additiveTaskAssignee.belongsTo(this.productCategory, { as: "productCategory2",
-      foreignKey: 'product_category_id',
-      targetKey: 'id',
-    });
+    // this.additiveTaskAssignee.belongsTo(this.productCategory, { as: "productCategory2",
+    //   foreignKey: 'product_category_id',
+    //   targetKey: 'id',
+    // });
 
+    this.additiveReplacementTags.belongsTo(this.foodCategory, {foreignKey: 'food_category',as: 'additiveReplacementFood' });
+    this.additiveReplacementTags.belongsTo(this.productCategory, {foreignKey: 'product_category',as: 'additiveReplacementProduct'});
+
+    this.additiveTaskAssignee.hasOne(this.researchStages, {
+      as: "researchStages2",
+      foreignKey: "id",
+      sourceKey: 'workStatus'
+    });
     this.additiveTaskAssignee.belongsTo(this.foodCategory, { as: "foodCategory2",
       foreignKey: 'food_category_id',
       targetKey: 'id',
     });
-
-    this.additiveReplacementTags.belongsTo(this.foodCategory, {foreignKey: 'food_category',as: 'additiveReplacementFood' });
-    this.additiveReplacementTags.belongsTo(this.productCategory, {foreignKey: 'product_category',as: 'additiveReplacementProduct'});
 
   }
 
@@ -2246,14 +2254,6 @@ class Additives {
           sortingSet = ["enumber", request.body.sortOrder];
         }
 
-        if (request.body.sortKey == "productCategory") {
-          sortingSet = ["productCategory.name", request.body.sortOrder];
-        }
-
-        if (request.body.sortKey == "foodCategory") {
-          sortingSet = ["foodCategory.name", request.body.sortOrder];
-        }
-
         if (request.body.sortKey == "function") {
           sortingSet = ["functionalities.name", request.body.sortOrder];
         }
@@ -2296,13 +2296,9 @@ class Additives {
           ["enumber", "enumber"],
           ["status", "currentStatus"],
           ["functionality_id", "functionalityId"],
-          ["product_category_id", "productCategoryId"],
-          ["food_category_id", "foodCategoryId"],
           ["created_by", "createdBy"],
           ["created_at", "createdAt"],
           ["updated_by", "updatedBy"],
-          [Sequelize.col("productCategory.name"), "productCategoryName"],
-          [Sequelize.col("foodCategory.name"), "foodCategoryName"],
           [Sequelize.col("functionalities.name"), "functionalityName"],
           [Sequelize.col("researchStages.name"), "statusName"],
           [Sequelize.col("additives_task.assigned_to"), "assignedTo"],
@@ -2324,18 +2320,6 @@ class Additives {
             required: false,
           },
           {
-            model: this.productCategory,
-            as: "productCategory",
-            attributes: [],
-            required: false,
-          },
-          {
-            model: this.foodCategory,
-            as: "foodCategory",
-            attributes: [],
-            required: false,
-          },
-          {
             model: this.functionalities,
             as: "functionalities",
             attributes: [],
@@ -2350,21 +2334,10 @@ class Additives {
       let additiveWhereCondition: { [k: string]: any } = {};
       let conditionCheck = false;
 
-      //----------------------------------------------------------
-      // const [addituveTaskIdObj,mataData] = await db.query("select a.id as id from additives_tasks a, (select additive_id, max(id) as id  from additives_tasks group by additive_id) b where a.additive_id = b.additive_id and a.id = b.id");
-      // let addituveTaskIds = addituveTaskIdObj.map((data: { [k: string]: any }) => data.id);
-      // if(addituveTaskIds.length){
-      // 	additiveWhereCondition["$additives_task.id$"] = {
-      // 		[Op.in]: addituveTaskIds
-      // 	  }
-      // }
-      //----------------------------------------------------------
-
       if (request.body.searchColumnList && request.body.searchString) {
         let tempArSet = [];
         request.body.searchColumnList.forEach((columnName) => {
-          console.log("--->", columnName);
-
+         
           let tempData: { [k: string]: any } = {};
           if (columnName == "additiveName") {
             tempData.name = {
@@ -2388,15 +2361,6 @@ class Additives {
 
       if (request.body.currentStatus) {
         additiveWhereCondition.status = request.body.currentStatus;
-      }
-
-      if (request.body.productCategory) {
-        additiveWhereCondition.product_category_id =
-          request.body.productCategory;
-      }
-
-      if (request.body.foodCategory) {
-        additiveWhereCondition.food_category_id = request.body.foodCategory;
       }
 
       if (request.body.function) {
@@ -2473,11 +2437,38 @@ class Additives {
         }
       }
 
+      // Need to add the filter for the food category and assign To as per the food category 
+      let assignmentWhereCondition: { [k: string]: any } = {};
+      if (request.body.foodCategory) {
+        assignmentWhereCondition.food_category_id = request.body.foodCategory;
+        //console.log('food category', request.body.foodCategory)
+      }
+      if (request.body.foodCategoryAssignedTo) {
+        assignmentWhereCondition.assigned_to = request.body.foodCategoryAssignedTo;
+        //console.log('food category assign to', request.body.foodCategoryAssignedTo)
+      }
+    
+      if (Object.keys(assignmentWhereCondition).length > 0) {
+        assignmentWhereCondition.status = 1;
+        let multipleAssignment = await this.additiveTaskAssignee.findAll({
+          attributes: ["additive_id"],
+          where: assignmentWhereCondition
+        })
+        multipleAssignment = JSON.parse(JSON.stringify(multipleAssignment));
+        let assignmentAdditives: number[] = [];
+        multipleAssignment && multipleAssignment.forEach((dataSet) => {
+          assignmentAdditives.push(dataSet.additive_id);
+        });
+        //console.log('assignmentAdditives--->', assignmentAdditives)
+      
+          additiveWhereCondition["$additives_task.additive_id$"] = {
+            [Op.in]: assignmentAdditives,
+          };        
+      }
+      
       if (Object.keys(additiveWhereCondition).length || conditionCheck) {
         condition.where = additiveWhereCondition;
       }
-
-      // console.log("condition ==>",JSON.stringify(condition));
 
       let additivesData = await this.additives.findAll(condition);
 
@@ -2489,7 +2480,7 @@ class Additives {
       let additivesCount = await this.additives.count(condition);
 
       additivesData = JSON.parse(JSON.stringify(additivesData));
-      // console.log("plantsData ==>",plantsData);
+
       let replacementCountSet: { [key: string]: any } = {};
       let replacementCounts = await this.additivesReplacements.findAll({
         attributes: [
@@ -2560,16 +2551,6 @@ class Additives {
 
         data.enumber = {
           label: dataSet.enumber,
-        };
-
-        data.productCategory = {
-          value: dataSet.productCategoryId,
-          label: dataSet.productCategoryName,
-        };
-
-        data.foodCategory = {
-          value: dataSet.foodCategoryId,
-          label: dataSet.foodCategoryName,
         };
 
         data.function = {
@@ -3123,11 +3104,7 @@ class Additives {
         where: {
           status: 1,
           "$usersRoles.role_id$": {
-            [Op.in]: [
-              process.env.USERS_ROLES_RESEARCHER,
-              process.env.USERS_ROLES_USERS,
-              process.env.USERS_ROLES_SUPERVISOR,
-            ],
+            [Op.ne]: process.env.DEFAULT_ROLE_ID,
           },
         },
         group: [`users.id`],
@@ -3243,6 +3220,7 @@ class Additives {
       if (userData !== null) {
         filterOptionsMap.assignedTo = { options: userData };
         filterOptionsMap.lastUpdatedBy = { options: userData };
+        filterOptionsMap.foodCategoryAssignedTo = { options: userData };
       }
 
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
@@ -4558,13 +4536,13 @@ class Additives {
   public async getAdditiveReplacement(additiveId: number,request: Request,callback: Function
   ): Promise<any> {
     try {
-      let limit = request.body.limit ? request.body.limit : 0;
-      let page = request.body.page || 1;
+      let limit =  request && request.body.limit ? request.body.limit : 0;
+      let page = request && request.body.page || 1;
       let offset = 0 + (page - 1) * limit;
 
       let responseData: { [key: string]: any } = {};
       let additiveReplacement;
-      if (limit) {
+      if (limit) { 
         additiveReplacement = await this.additivesReplacements.findAll({
           where: { additive_id: additiveId },
           offset: offset,
@@ -6672,68 +6650,39 @@ class Additives {
   public async assignTaskWithCategory(request: Request, callback: Function): Promise<any> {
     try {
       let insertData = [];
-      let count = 1;
+      let additiveIds = [];
+      let foodCategory = 0;
       request.body.forEach(async (element) => {
-
-        let additiveData = await this.additivesTasks.findOne({
-          attributes: [["id", "additiveTaskId"]],
-          order: [['created_at', 'DESC']], 
-          where: { additive_id: element.additiveId }
-        });
-
-        additiveData = JSON.parse(JSON.stringify(additiveData));
-
-        if (additiveData) {
+        if (element.additiveId) {
           insertData.push({
-            additive_tasks_Id: additiveData.additiveTaskId,
             additive_id: element.additiveId,
-            product_category_id: element.productCategory ? element.productCategory : null,
             food_category_id: element.foodCategory ? element.foodCategory : null,
             assigned_to: element.assignedTo,
             comments: element.comment ? element.comment : null,
+            workStatus: element.workStatus,
+            status: 1,
             created_by: request.headers.userId,
             updated_by: request.headers.userId
           });
-
-          let activityLog: { [key: string]: any } = {
-            apiCall: "Additive List Page",
-            taskAssigner: request.headers.userId,
-            taskAssignedTo: element.assignedTo ? element.assignedTo : "",
-            taskAssignedAt: element.assignedTo
-              ? moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
-              : "",
-            taskComment: element.comment ? element.comment : "",
-            createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
-            createdBy: request.headers.userId || 0,
-          };
-  
-          let logSet = {
-            additive_id: element.additiveId ? element.additiveId : '',
-            user_id: request.headers.userId || 0,
-            activity_log: activityLog,
-            ip:
-              request.headers["x-forwarded-for"] ||
-              request.connection.remoteAddress,
-            user_agent: request.headers["user-agent"].replace(/\//g, " "),
-            header_request: request.headers,
-          };
-  
-          await this.additivesActivityLog.create(logSet).catch(err => console.log(err));
-  
+          additiveIds.push(element.additiveId)
+          foodCategory = element.foodCategory
         };
-
-        if (count == request.body.length) {
-          if (insertData.length > 0) {
-            await this.additiveTaskAssignee.bulkCreate(insertData).catch(err => console.log(err));
-          }
-
-          return callback(false);
-        }
-        count++;
       });
+      if (insertData.length > 0) {
+        //Need to update the status as 0 for older assigneement for the same food category
+        await this.additiveTaskAssignee.update({'status' : 0 }, {
+          where: {
+            food_category_id: foodCategory,
+            additive_id: {
+              [Op.in]: _.uniq(additiveIds),
+            },
+          },
+        });
+        await this.additiveTaskAssignee.bulkCreate(insertData).catch(err => console.log(err));
+        return callback(false);
+      }
     } catch (error) {
       createLog(error, "assignTaskWithCategory", request.body, "additivesModel");
-
       return callback(true, error);
     }
   }
@@ -6741,7 +6690,6 @@ class Additives {
 
   public async assignTaskWithCategoryList(additiveId: number, request: Request, callback: Function): Promise<any> {
     try {
-
       let limit = request.body.limit
         ? request.body.limit
         : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
@@ -6751,10 +6699,11 @@ class Additives {
       let additiveWhereCondition : { [k: string]: any } = {};
 
       condition.attributes = [
-        ["additive_tasks_Id", "taskId"],
-        ["product_category_id", "productCategoryId"],
+        ["id", "assignmentId"],
+        ["workStatus", "workStatus"],
         ["food_category_id", "foodCategoryId"],
-        [Sequelize.col("productCategory2.name"), "productCategory"],
+        ["status", "userStatus"],
+        [Sequelize.col("researchStages2.name"), "workStatusName"],
         [Sequelize.col("foodCategory2.name"), "foodCategory"],
         ["assigned_to", "taskAssignedTo"],
         ["comments", "comment"],
@@ -6765,8 +6714,8 @@ class Additives {
 
       condition.include = [
         {
-          model: this.productCategory,
-          as: "productCategory2",
+          model: this.researchStages,
+          as: "researchStages2",
           attributes: [],
           required: false,
         },
@@ -6783,7 +6732,7 @@ class Additives {
       condition.offset = offset;
       condition.limit = limit;
       condition.where = additiveWhereCondition
-      condition.order = [['created_at', 'DESC']];
+      condition.order = [['updated_at', 'DESC']];
 
       let additiveAssineData
       let taskCount = 0;
@@ -6840,9 +6789,14 @@ class Additives {
       additiveAssineData && additiveAssineData.forEach(data => {
         let dataSet: { [k: string]: any } = {};
 
-        dataSet.productCategory = {
-          value: data.productCategoryId ? data.productCategoryId : 0,
-          label: data.productCategory ? data.productCategory : ''
+        dataSet.workStatus = {
+          value: data.workStatus ? data.workStatus : 0,
+          label: data.workStatusName ? data.workStatusName : ''
+        };
+
+        dataSet.userStatus = {
+          value: data.userStatus ? data.userStatus : 0,
+          label: data.userStatus == 1 ? 'Active' : 'Inactive'
         };
 
         dataSet.foodCategory = {
@@ -6887,7 +6841,7 @@ class Additives {
         };
 
         tempData.rowList.push({
-          id: data.taskId,
+          id: data.assignmentId,
           data: dataSet,
         })
       });
@@ -6946,6 +6900,43 @@ class Additives {
         "additivesModel"
       );
       return error;
+    }
+  };
+
+
+  public async updateWorkStatusForAssignedWithCategories(additiveAssignmentId: number, assignData, callback: Function): Promise<any> {
+    try {
+
+      let assignDataUpdate: { [k: string]: any } = {};
+
+      let additiveTaskAssigneeData = await this.additiveTaskAssignee.findOne({
+        where: {
+          id: additiveAssignmentId
+        }
+      }).catch(err=> console.log(err));
+
+      additiveTaskAssigneeData = JSON.parse(JSON.stringify(additiveTaskAssigneeData));
+
+      if (assignData.comment !== '') {
+        assignDataUpdate.comments = assignData.comment
+      };
+
+      if (assignData.workStatus) {
+        assignDataUpdate.workStatus = assignData.workStatus
+      };
+
+      if (!additiveTaskAssigneeData) return callback(true, 'ADTIVE0090');
+      await this.additiveTaskAssignee.update(assignDataUpdate, {
+        where: {
+          id: additiveAssignmentId,
+          additive_id: assignData.additiveId
+        }
+      }).catch(err => console.log(err));
+
+      return callback(false, 'ADTIVE0091');
+    } catch (error) {
+      createLog(error, "updateWorkStatusForAssignedWithCategories", {additiveAssignmentId: additiveAssignmentId, workStatus: assignData.workStatus}, "additivesModel");
+      return callback(true, error);
     }
   }
 

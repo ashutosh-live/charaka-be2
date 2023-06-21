@@ -1689,44 +1689,6 @@ class Plants {
       targetKey: "plant_part_id",
     });
 
-    /* DO NOT UNCOMMENT*/
-    /*
-				try {
-		
-					this.suppliers.sync({ alter: true }).then(() => {
-						console.log("Drop and re-sync db.");
-						this.suppliers.create({
-							supplier_name: 'Default'
-						});
-					}).catch(e => {
-						console.log(e);
-		
-					});
-		
-					this.labSamples.sync({ alter: true }).then(() => {
-						console.log("Drop and re-sync db.");
-					}).catch(e => {
-						console.log(e);
-		
-					});
-		
-					this.labSamplesValidation.sync({ alter: true }).then(() => {
-						console.log("Drop and re-sync db.");
-					}).catch(e => {
-						console.log(e);
-		
-					});
-		
-				} catch (error) {
-					console.log
-				}
-		
-				/*
-				<<<<<
-				plants_extractions_lab_validations and suppliers
-				<<<<<
-				*/
-
     this.additives = db.define(
       "additives",
       {
@@ -7573,6 +7535,31 @@ class Plants {
       return callback(true, "GEN0004", null);
     }
   }
+
+
+public async getPlantSubParts(callback: Function): Promise<any> {
+  try {
+    let check = false;
+  
+    let subParts = await this.subParts.findAll({
+      attributes: [
+        ['id', "value"],
+        ['name', "label"],
+      ],
+      where: {
+        status: 1
+      }
+    });
+    subParts = JSON.parse(JSON.stringify(subParts));
+    return callback(check, subParts, "PLANT0046")
+
+  } catch (error) {
+    console.log(error);
+    createLog(error, 'getPlantFormWithPlantPart', null, "plantModel");
+    return callback(true, null, "PLANT0002")
+  }
+}
+
 }
 
 export default new Plants();
