@@ -977,6 +977,9 @@ class Additives {
         plant_functionality_id: {
           type: DataTypes.INTEGER,
         },
+        comment: {
+          type: DataTypes.STRING,
+        },
         created_at: {
           type: DataTypes.DATE,
           allowNull: false,
@@ -4669,6 +4672,12 @@ class Additives {
                     ? replacementData.plantImage
                     : null,
               },
+              comment: {
+                label:
+                  additiveReplacement[key] && additiveReplacement[key].comment
+                    ? additiveReplacement[key].comment
+                    : "",
+              },
             },
           });
         }
@@ -6728,6 +6737,7 @@ class Additives {
       ];
 
       additiveWhereCondition.additive_id = additiveId
+      additiveWhereCondition.status = 1
 
       condition.offset = offset;
       condition.limit = limit;

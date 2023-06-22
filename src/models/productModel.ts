@@ -562,6 +562,9 @@ class productModel {
         plant_functionality_id: {
           type: DataTypes.INTEGER,
         },
+        comment: {
+          type: DataTypes.STRING,
+        },
         created_at: {
           type: DataTypes.DATE,
           allowNull: false,

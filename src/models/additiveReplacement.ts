@@ -374,6 +374,10 @@ class AdditiveReplacement {
               plant_functionality_id: {
                 type: DataTypes.INTEGER,
               },
+              comment: {
+                type: DataTypes.STRING,
+
+              },
               created_at: {
                 type: DataTypes.DATE,
                 allowNull: false,
@@ -2056,6 +2060,7 @@ class AdditiveReplacement {
     replacementId: number,
     userId: number,
     dataSet,
+    comment: string,
     callback: Function
   ): Promise<any> {
     try {
@@ -2105,11 +2110,17 @@ class AdditiveReplacement {
                   output.push(obj);
                 });
 
-              console.log(output);
               await this.additiveReplacementTags
                 .bulkCreate(output)
-                .then((data) => {
-                  if (!data) return callback(true, null);
+                .then(async () => {
+                    await this.additivesReplacements.update({
+                      comment: comment
+                    }, {
+                      where: {
+                        id: replacementId,
+                        additive_id: additiveId
+                      }
+                    })
                 })
                 .catch((err) => console.log(err));
             }
@@ -2120,9 +2131,9 @@ class AdditiveReplacement {
         .catch((err) => console.log(err));
 
       if (!error) {
-        return callback(error, "ADTIVE0081", "successfull");
+        return callback(error, "ADTIVE0081");
       } else {
-        return callback(error, "ADTIVE0082", "successfull");
+        return callback(error, "ADTIVE0082");
       }
     } catch (error) {
       console.log(error);
