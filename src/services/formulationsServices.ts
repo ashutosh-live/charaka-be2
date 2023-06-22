@@ -115,31 +115,40 @@ class productFormulation {
             let obj: { [k: string]: any } = {};
 
             if (key == "groupIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : 0;
+              const percent = objValue.percent ? objValue.percent :0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: objKey ? parseInt(objKey) : 0,
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: 0,
-                percentage: objValue.percent,
+                weight: weight ,
+                percentage: percent
               };
             }
             if (key == "additivePlantReplacementIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : 0;
+              const percent = objValue.percent ? objValue.percent :0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: 0,
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
                 user_product_additives_id: 0,
-                percentage: objValue.percent,
+                weight: weight ,
+                percentage: percent
               };
             }
             if (key == "userProductadditiveIds" && objKey != null) {
-              obj = {
-                formulation_id: additiveReplacementGroup.formulation_id,
-                replacement_group_id: 0,
-                additives_plant_replacement_id: 0,
-                user_product_additives_id: objKey ? parseInt(objKey) : 0,
-                percentage: objValue.percent,
-              };
+              const weight = objValue.weight ? objValue.weight : 0;
+              const percent = objValue.percent ? objValue.percent :0;
+                obj = {
+                  formulation_id: additiveReplacementGroup.formulation_id,
+                  replacement_group_id: 0,
+                  additives_plant_replacement_id: 0,
+                  user_product_additives_id: objKey ? parseInt(objKey) : 0,
+                  weight: weight ,
+                  percentage: percent
+                };            
             }
             productFormulationArray.push(obj);
           })
@@ -187,6 +196,8 @@ class productFormulation {
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
+          "weight",
+          "user_product_additives_id",
           [Sequelize.col("productAdditives.additive.food_category.name"), "additiveFoodCategoryName"],
           [Sequelize.col("productAdditives.additive.functionalities1.name"), "additiveFunctionalityName"]
         ],
@@ -311,7 +322,12 @@ class productFormulation {
           if (Number.isInteger(index) && index > -1) {
             if (data.plantReplacementName || data.additiveName || data.replacementGroupName) {
 
-              productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage}` + "%"
+              if(data.weight !== null)
+                 {
+                  productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.weight }` + "%"
+                 }else{
+                  productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage }` + "%"
+                 }
             }
             productFormulationOutput[index].isReplacementGroupExist = data.replacementGroupName ? true : productFormulationOutput[index].isReplacementGroupExist;
             productFormulationOutput[index].isReplacementExist = data.plantReplacementName ? true : productFormulationOutput[index].isReplacementExist;
@@ -321,22 +337,42 @@ class productFormulation {
           }
           else {
             let obj: { [k: string]: any } = {};
-            let groupData = [data];
+            let groupData = [data]; 
             //let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.additiveFoodCategoryName+ ']' + ' [' + data.additiveFunctionalityName+ ']': data.replacementGroupName;
 
-            obj = {
-              formulationName: data.formulationName,
-              formulationId: data.formulationId,
-              isReplacementGroupExist: !!data.replacementGroupName,
-              isReplacementExist: !!data.plantReplacementName,
-              isNonReplacedAdditiveExist: !!data.additiveName,
-              createAt: data.createAt,
-              replacement: name + " " + data.percentage + "%",
-              comment: data.comment,
-              kpiData: kpis.filter(kp => {
-                return kp.user_product_formulation_id === data.formulationId
-              }),
-              formulationData: groupData,
+            if(data.weight !== null)
+            {
+              obj = {
+                formulationName: data.formulationName,
+                formulationId: data.formulationId,
+                isReplacementGroupExist: !!data.replacementGroupName,
+                isReplacementExist: !!data.plantReplacementName,
+                isNonReplacedAdditiveExist: !!data.additiveName,
+                createAt: data.createAt,
+                replacement: name + " " + data.weight + "%",
+                comment: data.comment,
+                kpiData: kpis.filter(kp => {
+                  return kp.user_product_formulation_id === data.formulationId
+                }),
+                formulationData: groupData,
+                toggle :false
+              }
+            }else{
+              obj = {
+                formulationName: data.formulationName,
+                formulationId: data.formulationId,
+                isReplacementGroupExist: !!data.replacementGroupName,
+                isReplacementExist: !!data.plantReplacementName,
+                isNonReplacedAdditiveExist: !!data.additiveName,
+                createAt: data.createAt,
+                replacement: name + " " + data.percentage + "%",
+                comment: data.comment,
+                kpiData: kpis.filter(kp => {
+                  return kp.user_product_formulation_id === data.formulationId
+                }),
+                formulationData: groupData,
+                toggle :true
+              }
             }
             productFormulationOutput.push(obj);
           }
@@ -406,7 +442,7 @@ class productFormulation {
         return db.query(
 
           `
-              UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
+          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
               `)
 
 
@@ -472,13 +508,16 @@ class productFormulation {
           }).catch(err => console.log(err))
       }
 
-
-
+    
+     if(data.update)
+     {
       await this.productFormulationDetails.destroy({
         where: {
           formulation_id: formulationId
         }
       }).catch(err => console.log(err))
+     }
+   
 
       let productFormuationArray = [];
 
@@ -487,32 +526,42 @@ class productFormulation {
 
           Object.entries(value).length > 0 && Object.entries(value).forEach(([objKey, objValue]: any) => {
             let obj: { [k: string]: any } = {};
-
             if (key == "groupIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : 0;
+              const percent = objValue.percent ? objValue.percent :0;
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: objKey ? parseInt(objKey) : 0,
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: 0,
-                percentage: objValue.percent,
+                weight: weight ,
+                percentage: percent
               };
+              
             }
             if (key == "additivePlantReplacementIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : 0;
+              const percent = objValue.percent ? objValue.percent :0;
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: 0,
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
                 user_product_additives_id: 0,
-                percentage: objValue.percent,
+                weight: weight ,
+                percentage: percent
               };
+            
             }
             if (key == "userProductadditiveIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : 0;
+              const percent = objValue.percent ? objValue.percent :0;
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: 0,
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: objKey ? parseInt(objKey) : 0,
-                percentage: objValue.percent,
+                weight: weight ,
+                percentage: percent
               };
             }
             productFormuationArray.push(obj);
@@ -625,6 +674,11 @@ class productFormulation {
             as: "productFormulationDetails",
             required: false,
           },
+          {
+            model: this.productformulationkpi,
+            as: "productformulationkpi",
+            required: false,
+          },
         ],
       });
       const duplicateFormulationArray = [];
@@ -637,6 +691,7 @@ class productFormulation {
         productFormulation.updated_at = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
         productFormulation.formulation_name = `duplicateOf${productFormulation.formulation_name}`;
         let newProductFormulation = await this.productFormulation.create(productFormulation);
+        console.log(productFormulation.productformulationkpi);
         const productFormulationDetails = productFormulation.productFormulationDetails.map((productFormulationDetail) => {
           delete productFormulationDetail.id;
           productFormulationDetail.formulation_id = newProductFormulation.formulation_id;
@@ -646,6 +701,21 @@ class productFormulation {
         duplicateFormulationArray.push({
           ...JSON.parse(JSON.stringify(newProductFormulation)),
           productFormulationDetails: newProductFormulationDetails
+        })
+        
+
+
+        const productformulationkpi = productFormulation.productformulationkpi.map((productformulationkpi) => {
+          delete productformulationkpi.id;
+          delete productformulationkpi.user_product_kpi_lookup_value;
+          delete productformulationkpi.user_product_kpi_lookup_result;
+          productformulationkpi.user_product_formulation_id = newProductFormulation.formulation_id;
+          return productformulationkpi;
+        });
+        const newProductformulationkpi = await this.productformulationkpi.bulkCreate(productformulationkpi);
+        duplicateFormulationArray.push({
+          ...JSON.parse(JSON.stringify(newProductformulationkpi)),
+          productformulationkpi: newProductformulationkpi
         })
       }
       if (!duplicateFormulationArray.length) return callback(true, 'PRODUCT0092', null);
@@ -1221,9 +1291,13 @@ class productFormulation {
   public async getProductFormulationDailyReport(callback: Function): Promise<any> {
     try {
 
-      const yesterdayStart = moment().subtract(1, 'day').startOf('day').toDate();
-      const yesterdayEnd = moment().subtract(1, 'day').endOf('day').toDate();
-
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(today.getDate() - 1);
+      
+      const yesterdayStart = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0);
+      const yesterdayEnd = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
+      
       let formulationData = await this.productFormulation.findAll({
         attributes: [
           ["product_id", "productId"],
@@ -1238,7 +1312,8 @@ class productFormulation {
           created_at: {
             [Op.gte]: yesterdayStart,
             [Op.lt]: yesterdayEnd,
-          }
+          },
+          status: 1
         },
         include: [
           {
@@ -1271,12 +1346,20 @@ class productFormulation {
         return new Promise<void>((resolve, reject) => {
           this.getFormulationForProduct(formulation.productId, function (err: boolean, code: string, data: any) {
             if (!err) {
-              let resposneData: { [k: string]: any } = {};
               data.length && data.forEach((item:any) => {
-                resposneData.formulationId = item.formulationId;
-                resposneData.replacement = item.replacement;
+                let responseData: { [k: string]: any } = {};
+
+                responseData.formulationId = item.formulationId;
+                responseData.replacement = item.replacement;
+                if (formulationList.length) {
+                  if (!formulationList.some((dataValue) => dataValue.formulationId === responseData.formulationId)) {
+                    formulationList.push(responseData);
+                  }
+                } else {
+                  formulationList.push(responseData);
+                }
+             
               });
-              formulationList.push(resposneData);
               resolve(); // Resolve the promise after pushing data to the list
             } else {
               reject(err); // Reject the promise if there is an error
@@ -1285,22 +1368,28 @@ class productFormulation {
         });
       });
 
-      Promise.all(promises)
-        .then(() => {
-          formulationData.length && formulationData.forEach(formulation => {
-            let check = formulationList.length && formulationList.filter(item => item.formulationId == formulation.formulationId);
-            if (check) {
-              formulation = { ...formulation, ...check[0]}
-              responseSet.push(formulation);
-            }
+
+      if (promises) {
+        Promise.all(promises)
+          .then(() => {
+            formulationData.length && formulationData.forEach((formulation) => {
+              let check =  formulationList.filter((item) => item.formulationId == formulation.formulationId);
+              if (check.length) {
+                let { formulationId, replacement } = check[0];
+                formulation = { ...formulation, formulationId, replacement };      
+                responseSet.push(formulation);
+              }
+            });
+
+            return callback(false, responseSet);
+          })
+          .catch((error) => {
+            console.error('An error occurred:', error);
           });
-
-          return callback(false, responseSet)
-
-        })
-  .catch(error => {
-    console.error('An error occurred:', error);
-  });
+      }
+       else {
+        return callback(false, null);
+      }
 
     } catch (error) {
       createLog(error, 'getProductFormulationDailyReport', null, "productsModel");

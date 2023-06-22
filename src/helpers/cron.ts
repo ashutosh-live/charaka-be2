@@ -14,9 +14,9 @@ const dailyReportCron = () => {
 };
 
 const weeklyEnergyDrinkReport = () => {
- //cron.schedule('0 0 * * 1', () => {
+  cron.schedule('0 0 * * 1', () => {
     cronController.emailReportCronEnergyDrinks();
- //});
+  });
 }
 
 const dailyFormulationReports = () => {

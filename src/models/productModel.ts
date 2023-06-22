@@ -1662,6 +1662,12 @@ class productModel {
     this.productFormulationDetails = db.define(
       "user_product_formulation_details",
       {
+        id: {
+          autoIncrement: true,
+          primaryKey: true,
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         formulation_id: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -1677,7 +1683,12 @@ class productModel {
         },
         percentage: {
           type: DataTypes.INTEGER,
-          allowNull: false,
+          allowNull: true,
+          defaultValue:0
+        },
+        weight: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
         },
         additive_id: {
           type: DataTypes.INTEGER,
@@ -2020,7 +2031,6 @@ class productModel {
     });
   
 
-    this.productFormulationDetails.removeAttribute('id');
     this.productReplacementGroupAdditives.removeAttribute('id');
 
 
@@ -2179,6 +2189,9 @@ class productModel {
 
     // this.productFormulationDetails.hasOne(this.productAdditives, {as: 'productAdditives', foreignKey: 'id', sourceKey: 'additive_id'});
     // this.productAdditives.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails1', foreignKey: 'additive_id', targetKey: 'additive_id' });
+
+    this.productformulationkpi.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id', sourceKey: 'user_product_formulation_id'});
+    this.productFormulation.hasMany(this.productformulationkpi, { as: 'productformulationkpi', foreignKey: 'user_product_formulation_id', targetKey: 'formulation_id' });
 
     this.productFormulationDetails.hasOne(this.additiveReplacementGroup, { as: 'additiveReplacementGroup', foreignKey: 'group_id', sourceKey: 'replacement_group_id' });
     this.additiveReplacementGroup.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'group_id', targetKey: 'replacement_group_id'});
@@ -3780,14 +3793,15 @@ class productModel {
         attributes: ["id"],
         where: {
           name: {
-            [Op.like]: '%Energy drink%'.toLowerCase()
+            [Op.like]: '%Energy drink%'.toLowerCase(),
+            status: 1
           }
         }
       }).catch(err=> console.log(err))
 
       productCategoryId = JSON.parse(JSON.stringify(productCategoryId));
-      const startDate = moment().subtract(1, 'week').startOf('week').toDate();
-      const endDate = moment().subtract(1, 'week').endOf('week').toDate();
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
 
       let additiveTagsData = await this.additiveReplacementTags.findAll({
         attributes: [
@@ -3798,12 +3812,10 @@ class productModel {
         ],
         where: {
           product_category: productCategoryId.id,
-          [Op.or]: {
-            created_at: {
-              [Op.gte]: startDate,
-              [Op.lt]: endDate
-            }
-          }
+          created_at: {
+            [Op.gte]: lastWeekStart,
+            [Op.lte]: lastWeekEnd
+          },
         },
         include: {
           model: this.additives,
@@ -3814,7 +3826,6 @@ class productModel {
       }).catch(err => console.log(err))
 
       additiveTagsData = JSON.parse(JSON.stringify(additiveTagsData));
-      console.log(additiveTagsData, 'additiveTagsData')
 
       let tagDataList = []
       let responseData = [];
@@ -3826,44 +3837,48 @@ class productModel {
         });
       });
 
+      if (promises.length) {
+        Promise.all(promises)
+          .then(async () => {
+            if (additiveTagsData.length) {
+              for (const additiveTagList of additiveTagsData) {
+                await new Promise<void>((resolve, reject) => {
+                  additivesModel.getAdditiveReplacement(additiveTagList.additiveId, null, function (error, additiveData) {
 
-      Promise.all(promises)
-        .then(async () => {
-          if (additiveTagsData.length) {
-            for (const additiveTagList of additiveTagsData) {
-              await new Promise<void>((resolve, reject) => {
-                additivesModel.getAdditiveReplacement(additiveTagList.additiveId, null, function (error, additiveData) {
-                  if (!error) {
-                    if (additiveData.rowList.length) {
-                      for (const replacemnetData of additiveData.rowList) {
-                        let tagData = tagDataList.filter(item => replacemnetData.id == item.additivesPlantReplacementId);
-                        if (tagData.length && tagData[0].productCategory.includes(productCategoryId.id)) {
-                          let check = responseData.filter(data => data.id == replacemnetData.id);
-                          if (!check.length) {
-                            replacemnetData.data.additiveName = additiveTagList.additiveName
-                            replacemnetData.data.additiveId = tagData[0].additiveId;
-                            additiveIds.push(tagData[0].additiveId);
-                            responseData.push(replacemnetData);
+                    if (!error) {
+                      if (additiveData.rowList.length) {
+                        for (const replacemnetData of additiveData.rowList) {
+                          let tagData = tagDataList.filter(item => replacemnetData.id == item.additivesPlantReplacementId);
+                          if (tagData.length && tagData[0].productCategory.includes(productCategoryId.id)) {
+                            let check = responseData.filter(data => data.id == replacemnetData.id);
+                            if (!check.length) {
+                              replacemnetData.data.additiveName = additiveTagList.additiveName
+                              replacemnetData.data.additiveId = tagData[0].additiveId;
+                              additiveIds.push(tagData[0].additiveId);
+                              responseData.push(replacemnetData);
+                            }
                           }
                         }
                       }
+                      resolve(); // Resolve the promise after processing additiveData
+                    } else {
+                      reject(error); // Reject the promise if there is an error
                     }
-                    resolve(); // Resolve the promise after processing additiveData
-                  } else {
-                    reject(error); // Reject the promise if there is an error
-                  }
+                  });
                 });
-              });
+              }
             }
-          }
-          return responseData;
-        })
-        .then(response => {
-          return callback(false, response) // Access the final response after all the data is collected
-        })
-        .catch(error => {
-          console.error('An error occurred:', error);
-        });
+            return responseData;
+          })
+          .then(response => {
+            return callback(false, response) // Access the final response after all the data is collected
+          })
+          .catch(error => {
+            console.error('An error occurred:', error);
+          });
+      } else {
+        return callback(false, null);
+      }
 
     } catch (error) {
       return null;

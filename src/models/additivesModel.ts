@@ -6653,7 +6653,6 @@ class Additives {
       let additiveIds = [];
       let foodCategory = 0;
       request.body.forEach(async (element) => {
-
         if (element.additiveId) {
           insertData.push({
             additive_id: element.additiveId,
@@ -6668,9 +6667,6 @@ class Additives {
           additiveIds.push(element.additiveId)
           foodCategory = element.foodCategory
         };
-        
-        
-
       });
       if (insertData.length > 0) {
         //Need to update the status as 0 for older assigneement for the same food category
@@ -6687,7 +6683,6 @@ class Additives {
       }
     } catch (error) {
       createLog(error, "assignTaskWithCategory", request.body, "additivesModel");
-
       return callback(true, error);
     }
   }
@@ -6695,7 +6690,6 @@ class Additives {
 
   public async assignTaskWithCategoryList(additiveId: number, request: Request, callback: Function): Promise<any> {
     try {
-
       let limit = request.body.limit
         ? request.body.limit
         : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
@@ -6705,6 +6699,7 @@ class Additives {
       let additiveWhereCondition : { [k: string]: any } = {};
 
       condition.attributes = [
+        ["id", "assignmentId"],
         ["workStatus", "workStatus"],
         ["food_category_id", "foodCategoryId"],
         ["status", "userStatus"],
@@ -6737,7 +6732,7 @@ class Additives {
       condition.offset = offset;
       condition.limit = limit;
       condition.where = additiveWhereCondition
-      condition.order = [['created_at', 'DESC']];
+      condition.order = [['updated_at', 'DESC']];
 
       let additiveAssineData
       let taskCount = 0;
@@ -6846,7 +6841,7 @@ class Additives {
         };
 
         tempData.rowList.push({
-          id: data.taskId,
+          id: data.assignmentId,
           data: dataSet,
         })
       });
@@ -6907,6 +6902,43 @@ class Additives {
       return error;
     }
   };
+
+
+  public async updateWorkStatusForAssignedWithCategories(additiveAssignmentId: number, assignData, callback: Function): Promise<any> {
+    try {
+
+      let assignDataUpdate: { [k: string]: any } = {};
+
+      let additiveTaskAssigneeData = await this.additiveTaskAssignee.findOne({
+        where: {
+          id: additiveAssignmentId
+        }
+      }).catch(err=> console.log(err));
+
+      additiveTaskAssigneeData = JSON.parse(JSON.stringify(additiveTaskAssigneeData));
+
+      if (assignData.comment !== '') {
+        assignDataUpdate.comments = assignData.comment
+      };
+
+      if (assignData.workStatus) {
+        assignDataUpdate.workStatus = assignData.workStatus
+      };
+
+      if (!additiveTaskAssigneeData) return callback(true, 'ADTIVE0090');
+      await this.additiveTaskAssignee.update(assignDataUpdate, {
+        where: {
+          id: additiveAssignmentId,
+          additive_id: assignData.additiveId
+        }
+      }).catch(err => console.log(err));
+
+      return callback(false, 'ADTIVE0091');
+    } catch (error) {
+      createLog(error, "updateWorkStatusForAssignedWithCategories", {additiveAssignmentId: additiveAssignmentId, workStatus: assignData.workStatus}, "additivesModel");
+      return callback(true, error);
+    }
+  }
 
 }
 
