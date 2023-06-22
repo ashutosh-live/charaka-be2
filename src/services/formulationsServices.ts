@@ -528,7 +528,7 @@ class productFormulation {
             let obj: { [k: string]: any } = {};
             if (key == "groupIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
-              const percent = objValue.percent ? objValue.percent :0;             
+              const percent = objValue.percent ? objValue.percent :0;            
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: objKey ? parseInt(objKey) : 0,
