@@ -3794,8 +3794,8 @@ class productModel {
         where: {
           name: {
             [Op.like]: '%Energy drink%'.toLowerCase(),
-            status: 1
-          }
+          },
+          status: 1
         }
       }).catch(err=> console.log(err))
 
