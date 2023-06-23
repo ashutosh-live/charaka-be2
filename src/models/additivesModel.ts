@@ -4471,7 +4471,16 @@ class Additives {
               output.push(obj);
             });
 
-          await this.additiveReplacementTags
+          if (additiveSet.comment) {
+            await this.additivesReplacements.update({ comment: additiveSet.comment }, {
+              where: {
+                additive_id: additiveSet.additiveId,
+                id: additiveData.id,
+              }
+            }).catch((err) => console.log(err));
+          }
+
+            await this.additiveReplacementTags
             .bulkCreate(output)
             .then((data) => {
               if (!data) return callback(true, null);
