@@ -40,10 +40,10 @@ class Additives {
   private additivesFoodCategories;
   private additivesReplacements;
   private additivesReplacementsRegions;
-  private foodCategory;
+  public foodCategory;
   private functionalities;
   private additivesProductCategories;
-  private productCategory;
+  public productCategory;
   private additivesSynonyms;
   private languages;
   private additivesSynonymsLanguages;
