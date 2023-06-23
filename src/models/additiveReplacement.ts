@@ -1912,8 +1912,19 @@ class AdditiveReplacement {
           data.foodCategory ? foodCategory.push(data.foodCategory) : null;
         });
 
+      let replacementData = await this.additivesReplacements.findOne({
+        attributes: ["comment"],
+        where: {
+          id: replacementId,
+          additive_id: additiveId
+        }
+      });
+
+      replacementData = JSON.parse(JSON.stringify(replacementData));
+
       responseSet.productCategory = productCategory;
       responseSet.foodCategory = foodCategory;
+      responseSet.comment = replacementData.comment ? replacementData.comment : "";
 
       return callback(false, "ADTIVE0080", responseSet);
     } catch (error) {
