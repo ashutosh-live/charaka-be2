@@ -1180,7 +1180,12 @@ class AdditiveReplacement {
 
               if (replaceCategoryList.length) {
                 replaceCategoryList.map((category) => {
-                  category.productCategoryId ? productCategory.push(category.productCategoryId) : '';
+
+                  category.productCategoryId ? productCategory.push({
+                    value: category.productCategoryId,
+                    label: category.productCategoryName.toString()
+                  }) : '';
+
                   if (category.productCategoryName) {
                     if (replacementGroupProductCategory) {
                       replacementGroupProductCategory += ", " + category.productCategoryName.toString()
@@ -1190,7 +1195,12 @@ class AdditiveReplacement {
                   }
 
                   if (category.foodCategoryName) {
-                    category.foodCategoryId ? foodCategory.push(category.foodCategoryId) : '';
+                    category.foodCategoryId ? foodCategory.push({
+
+                      value: category.foodCategoryId,
+                      label: category.foodCategoryName.toString()
+                    }) : '';
+
                     if (replacementGroupFoodCategory) {
                       replacementGroupFoodCategory += ", " + category.foodCategoryName.toString()
                     } else {
@@ -1265,26 +1275,6 @@ class AdditiveReplacement {
                 });
               });
 
-              //collecting value label for food category and product category
-              let productCategory = [];
-              let foodCategory = [];
-              data && data.productCategory && data.productCategory.forEach((productId) => {
-                let productCategoryIndex = replacementCategoryData.findIndex((replacement) => replacement.productCategoryId == productId);
-                productCategory.push({
-                  label: replacementCategoryData[productCategoryIndex].productCategoryName,
-                  value: productId
-                })
-              });
-
-              data && data.foodCategory && data.foodCategory.forEach((foodCategoryId) => {
-                let foodCategoryIndex = replacementCategoryData.findIndex((replacement) => replacement.foodCategoryId == foodCategoryId);
-                foodCategory.push({
-                  label: replacementCategoryData[foodCategoryIndex].foodCategoryName,
-                  value: foodCategoryId
-                })
-              });
-              //------------------------------------------------
-
               replacementData = {
                 value: data.replacement,
                 label: data.replacement,
@@ -1300,8 +1290,8 @@ class AdditiveReplacement {
                  label: data.replacementGroupFoodCategory,
               };
 
-              groupDetails.replacementGroupProductCategory = [...productCategory];
-              groupDetails.replacementGroupFoodCategory = [...foodCategory];
+              groupDetails.replacementGroupProductCategory = [...data.productCategory];
+              groupDetails.replacementGroupFoodCategory = [...data.foodCategory];
 
               detailObj.data = groupDetails;
     
