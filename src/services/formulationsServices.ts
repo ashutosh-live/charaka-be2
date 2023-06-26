@@ -324,7 +324,10 @@ class productFormulation {
 
               if(data.weight !== null)
                  {
-                  productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.weight }` + "%"
+                  let numericValue = parseFloat(data.weight); 
+
+                  let result = numericValue.toFixed(2);
+                  productFormulationOutput[index].replacement += ", " + `${name}` + ` ${result }` 
                  }else{
                   productFormulationOutput[index].replacement += ", " + `${name}` + ` ${data.percentage }` + "%"
                  }
@@ -341,7 +344,10 @@ class productFormulation {
             //let name = data.plantReplacementName ? data.plantReplacementName : data.additiveName ? data.additiveName + ' [' + data.additiveFoodCategoryName+ ']' + ' [' + data.additiveFunctionalityName+ ']': data.replacementGroupName;
 
             if(data.weight !== null)
-            {
+            { 
+              let numericValue = parseFloat(data.weight); 
+
+              let result = numericValue.toFixed(2);
               obj = {
                 formulationName: data.formulationName,
                 formulationId: data.formulationId,
@@ -349,13 +355,13 @@ class productFormulation {
                 isReplacementExist: !!data.plantReplacementName,
                 isNonReplacedAdditiveExist: !!data.additiveName,
                 createAt: data.createAt,
-                replacement: name + " " + data.weight + "%",
+                replacement: name + " " + result ,
                 comment: data.comment,
                 kpiData: kpis.filter(kp => {
                   return kp.user_product_formulation_id === data.formulationId
                 }),
                 formulationData: groupData,
-                toggle :false
+                toggle :true
               }
             }else{
               obj = {
@@ -371,7 +377,7 @@ class productFormulation {
                   return kp.user_product_formulation_id === data.formulationId
                 }),
                 formulationData: groupData,
-                toggle :true
+                toggle :false
               }
             }
             productFormulationOutput.push(obj);
