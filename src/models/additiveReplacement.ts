@@ -1265,6 +1265,26 @@ class AdditiveReplacement {
                 });
               });
 
+              //collecting value label for food category and product category
+              let productCategory = [];
+              let foodCategory = [];
+              data && data.productCategory && data.productCategory.forEach((productId) => {
+                let productCategoryIndex = replacementCategoryData.findIndex((replacement) => replacement.productCategoryId == productId);
+                productCategory.push({
+                  label: replacementCategoryData[productCategoryIndex].productCategoryName,
+                  value: productId
+                })
+              });
+
+              data && data.foodCategory && data.foodCategory.forEach((foodCategoryId) => {
+                let foodCategoryIndex = replacementCategoryData.findIndex((replacement) => replacement.foodCategoryId == foodCategoryId);
+                foodCategory.push({
+                  label: replacementCategoryData[foodCategoryIndex].foodCategoryName,
+                  value: foodCategoryId
+                })
+              });
+              //------------------------------------------------
+
               replacementData = {
                 value: data.replacement,
                 label: data.replacement,
@@ -1280,9 +1300,8 @@ class AdditiveReplacement {
                  label: data.replacementGroupFoodCategory,
               };
 
-
-              groupDetails.replacementGroupProductCategory = [];
-              groupDetails.replacementGroupFoodCategory = [];
+              groupDetails.replacementGroupProductCategory = [...productCategory];
+              groupDetails.replacementGroupFoodCategory = [...foodCategory];
 
               detailObj.data = groupDetails;
     
