@@ -1273,11 +1273,14 @@ class AdditiveReplacement {
               groupDetails.group = groupLabelData[i];
               groupDetails.replacement = replacementData;
               groupDetails.groupData.push(...data.groupData);
-              groupDetails.replacementGroupProductCategory = data.replacementGroupProductCategory;
-              groupDetails.replacementGroupFoodCategory = data.replacementGroupFoodCategory;
-              groupDetails.replacementGroupProductCategoryArr = data.productCategory;
-              groupDetails.replacementGroupFoodCategoryArr = data.foodCategory;
-
+              groupDetails.replacementGroupProductCategory = {
+                value: data.productCategory,
+                label: data.replacementGroupProductCategory,
+              };
+              groupDetails.replacementGroupFoodCategory = {
+                value: data.foodCategory,
+                label: data.replacementGroupFoodCategory,
+              };
               detailObj.data = groupDetails;
     
               tempData.rowList.push(detailObj);
