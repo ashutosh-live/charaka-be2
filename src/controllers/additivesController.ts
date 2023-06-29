@@ -2715,7 +2715,8 @@ class AdditivesController {
                             plantExtractionId: request.body.plantExtractionId,
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
-                            createdBy: request.headers.userId || 0
+                            createdBy: request.headers.userId || 0,
+                            comment: request.body.comment ? request.body.comment : ''
                         };
 
                         additivesModel.addReplacement(additiveData, function (error: boolean,data: any) {
