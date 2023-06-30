@@ -1640,6 +1640,10 @@ class productModel {
         type: DataTypes.TINYINT,
         allowNull: true,
       },
+      observation_log:{
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
       created_by: {
         type: DataTypes.INTEGER,
         allowNull: false,
@@ -1783,7 +1787,6 @@ class productModel {
         timestamps: false,
       }
     );
-
     this.productFormulationLogsTags = db.define(
       "user_product_formulation_log_tags",
       {
