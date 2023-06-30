@@ -1325,6 +1325,7 @@ class ProductsController {
                             if (err) {
                                 return apiResponse.ErrorResponse(response, "PRODUCT0010");
                             } else {
+                               
                                 let files = [];
                                 docName.forEach(function (name, index) {
                                     files.push({
@@ -1337,7 +1338,6 @@ class ProductsController {
                                     });
 
                                 });
-
                                 productService.saveFileData(user_id, productId, files, function (error: boolean, filesData: Array<any>, fileCode: string) {
                                     if (!error) {
                                         let newDefaultImageObj = files.find(x => x.default_image);
@@ -4096,7 +4096,7 @@ class ProductsController {
                                 id: parseInt(request.params.formulationLogId),
                                 comment: request.body.comment,
                             }
-
+                       
                             let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
                             let fileIds: number[] = request.body && request.body.fileIds ? request.body.fileIds.split(",") : [];
                             // Limit number of files
@@ -4119,12 +4119,20 @@ class ProductsController {
                                                 } else {
                                                     let files = [];
                                                     docName.forEach(function (name, index) {
+                                                        // files.push({
+                                                        //     "user_product_formulation_log_id": formulationDataForLogs.id,
+                                                        //     "file": name,
+                                                        //     "status": 1
+                                                        // });
                                                         files.push({
                                                             "user_product_formulation_log_id": formulationDataForLogs.id,
-                                                            "file": name,
-                                                            "status": 1
+                                                            file: `${name}`,
+                                                            status: 1
                                                         });
+                                                       
+                                                                 
                                                     });
+                                                    
                                                     productFormulationService.updateDataForFormulationFilesAndTags(formulationDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
                                                         if (error) {
                                                             return apiResponse.ErrorResponse(response, code);
