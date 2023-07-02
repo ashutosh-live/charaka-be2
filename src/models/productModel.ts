@@ -562,6 +562,9 @@ class productModel {
         plant_functionality_id: {
           type: DataTypes.INTEGER,
         },
+        comment: {
+          type: DataTypes.STRING,
+        },
         created_at: {
           type: DataTypes.DATE,
           allowNull: false,
@@ -1683,7 +1686,12 @@ class productModel {
         },
         percentage: {
           type: DataTypes.INTEGER,
-          allowNull: false,
+          allowNull: true,
+          defaultValue:0
+        },
+        weight: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
         },
         additive_id: {
           type: DataTypes.INTEGER,
@@ -3789,8 +3797,8 @@ class productModel {
         where: {
           name: {
             [Op.like]: '%Energy drink%'.toLowerCase(),
-            status: 1
-          }
+          },
+          status: 1
         }
       }).catch(err=> console.log(err))
 

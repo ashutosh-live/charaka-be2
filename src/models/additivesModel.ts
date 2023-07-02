@@ -40,10 +40,10 @@ class Additives {
   private additivesFoodCategories;
   private additivesReplacements;
   private additivesReplacementsRegions;
-  private foodCategory;
+  public foodCategory;
   private functionalities;
   private additivesProductCategories;
-  private productCategory;
+  public productCategory;
   private additivesSynonyms;
   private languages;
   private additivesSynonymsLanguages;
@@ -976,6 +976,9 @@ class Additives {
         },
         plant_functionality_id: {
           type: DataTypes.INTEGER,
+        },
+        comment: {
+          type: DataTypes.STRING,
         },
         created_at: {
           type: DataTypes.DATE,
@@ -4468,7 +4471,16 @@ class Additives {
               output.push(obj);
             });
 
-          await this.additiveReplacementTags
+          if (additiveSet.comment) {
+            await this.additivesReplacements.update({ comment: additiveSet.comment }, {
+              where: {
+                additive_id: additiveSet.additiveId,
+                id: additiveData.id,
+              }
+            }).catch((err) => console.log(err));
+          }
+
+            await this.additiveReplacementTags
             .bulkCreate(output)
             .then((data) => {
               if (!data) return callback(true, null);
@@ -4668,6 +4680,12 @@ class Additives {
                   replacementData && replacementData.plantImage
                     ? replacementData.plantImage
                     : null,
+              },
+              comment: {
+                label:
+                  additiveReplacement[key] && additiveReplacement[key].comment
+                    ? additiveReplacement[key].comment
+                    : "",
               },
             },
           });
@@ -6728,6 +6746,7 @@ class Additives {
       ];
 
       additiveWhereCondition.additive_id = additiveId
+      additiveWhereCondition.status = 1
 
       condition.offset = offset;
       condition.limit = limit;

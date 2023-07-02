@@ -808,18 +808,19 @@ class AdditiveReplacementController {
                         const userId = +request.headers.userId;
                         let additveId = +request.params.additiveId;
                         let additiveReplacementId = +request.params.additiveReplacementId;
+                        let comment = request.body.comment ? request.body.comment : '';
 
                         let dataSet = {
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
                         }
 
-                        additiveReplacement.updateAdditiveReplacementTags(additveId, additiveReplacementId, userId, dataSet, function (error: boolean, code: string, data: any) {
+                        additiveReplacement.updateAdditiveReplacementTags(additveId, additiveReplacementId, userId, dataSet, comment, function (error: boolean, code: string) {
 
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                return apiResponse.successResponseWithData(response, code, data);
+                                return apiResponse.successResponse(response, code);
                             }
                         })
                     }
