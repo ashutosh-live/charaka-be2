@@ -449,7 +449,7 @@ class productFormulation {
         return db.query(
 
           `
-          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},observation_log= ${val.observation_log},updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
+          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},observation_log='${val.observation_log}',updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
           `)
 
 
@@ -1201,7 +1201,7 @@ class productFormulation {
       if (productKPIData === null) {
         check = true;
       }
-      return callback(check, { formulationDataForProduct: productKPIData, kpis }, "PRODUCT0094")
+      return callback(check, { formulationDataForProduct: productKPIData, kpis }, "PRODUCT0071")
 
     } catch (error) {
       return callback(true, error, "GEN0004")
