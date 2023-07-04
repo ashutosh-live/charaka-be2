@@ -7157,8 +7157,7 @@ class Plants {
         .then(async (labSampleData) => {
           let error = true;
           if (labSampleData.id) {
-            let currentYear = new Date().getFullYear();
-            let sampleNo = `TLGC/LABVAL/${currentYear}/` + labSampleData.id;
+            let sampleNo = this.getLatestLabSampleId;//`TLGC/LABVAL/${currentYear}/` + labSampleData.id;
             await this.labSamples.update(
               {
                 sample_no: sampleNo,
