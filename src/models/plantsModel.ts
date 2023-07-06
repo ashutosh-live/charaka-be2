@@ -2904,14 +2904,13 @@ class Plants {
 
       userData = JSON.parse(JSON.stringify(userData));
 
-      userData.forEach((user:any) => {
-        //Adding default true to logged in user
-        if (user.value == userId) {
-          user.default = true
-        }
-      });
-
       if (userData !== null) {
+        userData.forEach((user: any) => {
+          //Adding default true to logged in user
+          if (user.value == userId) {
+            user.default = true
+          }
+        });
         filterOptionsMap.assignedTo = { options: userData };
         filterOptionsMap.lastUpdatedBy = { options: userData };
       }

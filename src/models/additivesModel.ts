@@ -3137,7 +3137,7 @@ class Additives {
     }
   }
 
-  public async getFiltersList(callback: Function): Promise<any> {
+  public async getFiltersList(userId: number, callback: Function): Promise<any> {
     try {
       let check = false;
       let filterOptionsMap: { [k: string]: any } = {};
@@ -3231,6 +3231,11 @@ class Additives {
       userData = JSON.parse(JSON.stringify(userData));
 
       if (userData !== null) {
+        userData.forEach((user: any) => {
+          if (user.value == userId) {
+            user.default = true;
+          }
+        });
         filterOptionsMap.assignedTo = { options: userData };
         filterOptionsMap.lastUpdatedBy = { options: userData };
         filterOptionsMap.foodCategoryAssignedTo = { options: userData };

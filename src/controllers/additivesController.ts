@@ -872,8 +872,9 @@ class AdditivesController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+                        let userId = +request.headers.userId || 0;
 
-                        additivesModel.getFiltersList(function (error, data, code) {
+                        additivesModel.getFiltersList(userId, function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
