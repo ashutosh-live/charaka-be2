@@ -565,6 +565,12 @@ class productModel {
         comment: {
           type: DataTypes.STRING,
         },
+        replacement_type: {
+          type: DataTypes.STRING,
+        },
+        replacement_status: {
+          type: DataTypes.INTEGER,
+        },
         created_at: {
           type: DataTypes.DATE,
           allowNull: false,
@@ -3880,6 +3886,7 @@ class productModel {
             return callback(false, response) // Access the final response after all the data is collected
           })
           .catch(error => {
+            createLog(error, 'getEnergyDrinkWeeklyReport', null, "productsModel");
             console.error('An error occurred:', error);
           });
       } else {
@@ -3887,6 +3894,8 @@ class productModel {
       }
 
     } catch (error) {
+      createLog(error, 'getEnergyDrinkWeeklyReport', null, "productsModel");
+
       return null;
     }
   };

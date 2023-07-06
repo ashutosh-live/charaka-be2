@@ -2715,6 +2715,8 @@ class AdditivesController {
                             plantExtractionId: request.body.plantExtractionId,
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
+                            replacementType: request.body.replacementType ? request.body.replacementType : null,
+                            replacementStatus: request.body.status ? request.body.status : 9,
                             createdBy: request.headers.userId || 0,
                             comment: request.body.comment ? request.body.comment : ''
                         };

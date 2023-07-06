@@ -29,6 +29,8 @@ interface AdditiveReplacement{
     plantExtractionId: number | string,
     productCategory: Array<any>,
     foodCategory: Array<any>,
+    replacementType: string | any,
+    replacementStatus: string | any,
     createdBy: number | any,
     comment: string | any
 }

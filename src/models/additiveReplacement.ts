@@ -380,7 +380,12 @@ class AdditiveReplacement {
               },
               comment: {
                 type: DataTypes.STRING,
-
+              },
+              replacement_type: {
+                type: DataTypes.STRING,
+              },
+              replacement_status: {
+                type: DataTypes.INTEGER,
               },
               created_at: {
                 type: DataTypes.DATE,
