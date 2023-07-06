@@ -116,14 +116,15 @@ class productFormulation {
 
             if (key == "groupIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
-              const percent = objValue.percent ? objValue.percent :0;           
+              const percent = objValue.percent ? objValue.percent : 0;           
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: objKey ? parseInt(objKey) : 0,
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             }
             if (key == "additivePlantReplacementIds" && objKey != null) {
@@ -135,7 +136,8 @@ class productFormulation {
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             }
             if (key == "userProductadditiveIds" && objKey != null) {
@@ -147,7 +149,8 @@ class productFormulation {
                   additives_plant_replacement_id: 0,
                   user_product_additives_id: objKey ? parseInt(objKey) : 0,
                   weight: weight ,
-                  percentage: percent
+                  percentage: percent,
+                  measurement_type: objValue.measurement_type
                 };            
             }
             productFormulationArray.push(obj);
@@ -197,6 +200,7 @@ class productFormulation {
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
           "weight",
+          "measurement_type",
           "user_product_additives_id",
           [Sequelize.col("productAdditives.additive.food_category.name"), "additiveFoodCategoryName"],
           [Sequelize.col("productAdditives.additive.functionalities1.name"), "additiveFunctionalityName"]
@@ -542,7 +546,8 @@ class productFormulation {
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
               
             }
@@ -555,7 +560,8 @@ class productFormulation {
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             
             }
@@ -568,7 +574,8 @@ class productFormulation {
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: objKey ? parseInt(objKey) : 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             }
             productFormuationArray.push(obj);

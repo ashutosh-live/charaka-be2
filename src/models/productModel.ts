@@ -1700,6 +1700,10 @@ class productModel {
         additive_id: {
           type: DataTypes.INTEGER,
         },
+        measurement_type: {
+          type: DataTypes.ENUM("percentage", "weight"),
+          allowNull: true,
+        },
       },
       {
         timestamps: false,
