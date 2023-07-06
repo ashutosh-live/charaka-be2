@@ -566,7 +566,7 @@ class productModel {
           type: DataTypes.STRING,
         },
         replacement_type: {
-          type: DataTypes.STRING,
+          type: DataTypes.INTEGER,
         },
         replacement_status: {
           type: DataTypes.INTEGER,

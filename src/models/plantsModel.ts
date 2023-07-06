@@ -2853,7 +2853,7 @@ class Plants {
     }
   }
 
-  public async getFiltersList(callback: Function): Promise<any> {
+  public async getFiltersList(userId: number, callback: Function): Promise<any> {
     try {
       let check = false;
       let filterOptionsMap: { [k: string]: any } = {};
@@ -2903,6 +2903,13 @@ class Plants {
       });
 
       userData = JSON.parse(JSON.stringify(userData));
+
+      userData.forEach((user:any) => {
+        //Adding default true to logged in user
+        if (user.value == userId) {
+          user.default = true
+        }
+      });
 
       if (userData !== null) {
         filterOptionsMap.assignedTo = { options: userData };

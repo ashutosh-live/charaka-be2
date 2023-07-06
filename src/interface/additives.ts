@@ -39,6 +39,8 @@ interface AdditiveUpdateReplacement{
     additiveReplacementId: number|string,
     plantFunctionalityId: number|string,
     plantExtractionId: number|string,
+    replacementType: string | any,
+    replacementStatus: string | any,
     updatedBy: number|any
 }
 

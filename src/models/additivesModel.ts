@@ -23,6 +23,7 @@ import { createLog } from "./loggerModel";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import { json } from "body-parser";
 import { off } from "process";
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant"
 
 class Additives {
   private additives;
@@ -981,7 +982,7 @@ class Additives {
           type: DataTypes.STRING,
         },
         replacement_type: {
-          type: DataTypes.STRING,
+          type: DataTypes.INTEGER,
         },
         replacement_status: {
           type: DataTypes.INTEGER,
@@ -4534,6 +4535,14 @@ class Additives {
         dbSet.plant_extraction_id = additiveSet.plantExtractionId;
       }
 
+      if (additiveSet.replacementType) {
+        dbSet.replacement_type = additiveSet.replacementType;
+      }
+
+      if (additiveSet.replacementStatus) {
+        dbSet.replacement_status = additiveSet.replacementStatus;
+      }
+
       let additiveData = await this.additivesReplacements.updated(dbSet, {
         where: {
           id: additiveSet.additiveReplacementId,
@@ -4622,7 +4631,7 @@ class Additives {
               additiveReplacement[key].plant_functionality_id
             );
           functionalityData = JSON.parse(JSON.stringify(functionalityData));
-          
+
           responseData.rowList.push({
             id: additiveReplacement[key].id,
             data: {
@@ -4722,18 +4731,22 @@ class Additives {
                     : "",
               },
               replacementType: {
-                label:
+                value:
                   additiveReplacement[key] && additiveReplacement[key].replacement_type
                     ? additiveReplacement[key].replacement_type
                     : "",
+                label: additiveReplacement[key] && additiveReplacement[key].replacement_type && additiveReplacement[key].replacement_type == PRIMARY_REPLACEMENT_TYPE
+                  ? PRIMARY_REPLACEMENT_TYPE_LABEL
+                  : additiveReplacement[key] && additiveReplacement[key].replacement_type && additiveReplacement[key].replacement_type == SECONDARY_REPLACEMENT_TYPE
+                    ? SECONDARY_REPLACEMENT_TYPE_LABEL : '',
               },
               status: {
                 value: additiveReplacement[key] && additiveReplacement[key].status
                     ? additiveReplacement[key].status
-                    : null,
+                    : "",
                 label: additiveReplacement[key] && additiveReplacement[key].replacement_status
                     ? additiveReplacement[key].replacement_status
-                    : null,
+                    : "",
               },
             },
           });

@@ -16,7 +16,7 @@ import { conforms } from 'lodash';
 import responseCode from "../helpers/response";
 import {createLog} from "../models/loggerModel";
 import projectModel from 'src/models/projectModel';
-
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE } from "../helpers/constant"
 
 class AdditivesController {
     private additivesValidation: AdditivesValidation;
@@ -2715,8 +2715,8 @@ class AdditivesController {
                             plantExtractionId: request.body.plantExtractionId,
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
-                            replacementType: request.body.replacementType ? request.body.replacementType : null,
-                            replacementStatus: request.body.status ? request.body.status : 9,
+                            replacementType: request.body.replacementType ? request.body.replacementType : SECONDARY_REPLACEMENT_TYPE,
+                            replacementStatus: request.body.status ? request.body.status : REWORK_PENDING_STATUS,
                             createdBy: request.headers.userId || 0,
                             comment: request.body.comment ? request.body.comment : ''
                         };
@@ -2794,6 +2794,8 @@ class AdditivesController {
                             additiveReplacementId: request.params.additiveReplacementId,
                             plantFunctionalityId: request.body.plantFunctionalityId ? request.body.plantFunctionalityId : null,
                             plantExtractionId: request.body.plantExtractionId ? request.body.plantExtractionId : null,
+                            replacementType: request.body.replacementType ? request.body.replacementType : null,
+                            replacementStatus: request.body.status ? request.body.status : null,
                             updatedBy: request.headers.userId || 0
                         };
 
