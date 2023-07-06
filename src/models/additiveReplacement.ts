@@ -2188,42 +2188,8 @@ class AdditiveReplacement {
           data.foodCategory ? foodCategory.push(data.foodCategory) : null;
         });
 
-      let replacementData = await this.additivesReplacements.findOne({
-        attributes: [
-          "comment", 
-        ["replacement_type", "replacementType"],
-        ["replacement_status", "replacementStatus"],
-        [Sequelize.col("additiveReplacementStatus.name"), "replacementStatusLabel"]
-      ],
-        where: {
-          id: replacementId,
-          additive_id: additiveId
-        },
-        include: [
-          {
-            model: this.status,
-            as: "additiveReplacementStatus",
-            attributes: [],
-            required: false,
-          },
-        ]
-      })
-
-      replacementData = JSON.parse(JSON.stringify(replacementData));
-
-      responseSet.status = {
-        value: replacementData.replacementStatus ? replacementData.replacementStatus : '',
-        label: replacementData.replacementStatusLabel ? replacementData.replacementStatusLabel : ''
-      };
-
-      responseSet.replacementType = {
-        value: replacementData.replacementType ? replacementData.replacementType : '',
-        label: replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE ? replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE_LABEL : replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE ? SECONDARY_REPLACEMENT_TYPE_LABEL : '',
-      }
-
       responseSet.productCategory = productCategory;
       responseSet.foodCategory = foodCategory;
-      responseSet.comment = replacementData.comment ? replacementData.comment : "";
 
       return callback(false, "ADTIVE0080", responseSet);
     } catch (error) {
