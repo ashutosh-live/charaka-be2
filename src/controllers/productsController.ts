@@ -4232,7 +4232,8 @@ class ProductsController {
     *             - productId
     *             - ingredientName
     *             - email
-    *             - comment
+    *             - feedback
+    *             - feedback_key
     *           properties:
     *             productId:
     *               type: string
@@ -4240,7 +4241,9 @@ class ProductsController {
     *               type: string
     *             email:
     *               type: string
-    *             comment:
+    *             feedback:
+    *               type: string
+    *             feedback_key:
     *               type: string
     *         required: true
     *       - name: token
@@ -4268,9 +4271,10 @@ class ProductsController {
                         const email = request.body.email || null;
                         const productId = request.body.productId || null;
                         const ingredientName = request.body.ingredientName || null;
-                        const comment = request.body.comment || null;
+                        const feedback = request.body.feedback || null;
+                        const feedback_key = request.body.feedback_key || null;
                         productService.checkIfProductExistsToUser(user_id, parseInt(productId)).then((product) => {
-                            productModel.addFeedbackForProductIngredient(email, product, ingredientName, comment, function (error: boolean, data: any, code: string) {
+                            productModel.addFeedbackForProductIngredient(email, product, ingredientName, feedback, feedback_key, function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
