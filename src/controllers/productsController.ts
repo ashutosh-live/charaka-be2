@@ -4339,7 +4339,8 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
-                        replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), additivesId, '', function (error: boolean, data: any, code: string) {
+                        const keyword: string = '';
+                        replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), additivesId, keyword, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -5133,7 +5134,8 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
-                        replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), [], keyword, function (error: boolean, data: any, code: string) {
+                        let additivesId = [];
+                        replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), additivesId, keyword, function (error: boolean, data: any, code: string) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, code, data);
