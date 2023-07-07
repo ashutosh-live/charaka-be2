@@ -646,8 +646,9 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
-                        plantsModel.getFiltersList(function (error, data, code) {
+                        let userId = +request.headers.userId || 0;
+                        
+                        plantsModel.getFiltersList(userId,function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
