@@ -505,6 +505,7 @@ class replacementGroups {
     user_id: number,
     productId: number,
     additivesId: number[],
+    keyword: string,
     callback: Function
   ): Promise<any> {
     try {
@@ -522,10 +523,36 @@ class replacementGroups {
         error = !findProduct;
         return callback(error, null, "PRODUCT0007");
       } else {
-
+        let productAdditivesIds = additivesId;
+        if (!productAdditivesIds.length) {
+          const productAdditives = await this.productAdditives.findAll({
+            where: {
+              [Op.and]: [{ user_product_id: productId, status: 1 }],
+            },
+            attributes: [
+              "id",
+              "user_product_id",
+              "additive_name",
+              "additive_id",
+              "status",
+            ],
+            required: true,
+          });
+          productAdditivesIds = productAdditives.map((productAdditive)=>productAdditive.additive_id);
+        }
+        if(keyword){
+          const productAdditives = await this.additives.findAll({
+            attributes: [
+              "id",
+              "name",
+            ],
+            required: true,
+          });
+          productAdditivesIds = productAdditives.map((productAdditive)=>productAdditive.id);
+        }
         const FindAdditivesPlantsReplacements =
           await this.additivesPlantReplacements.findAndCountAll({
-            where: { additive_id: { [Op.in]: additivesId } },
+            where: { additive_id: { [Op.in]: productAdditivesIds } },
             attributes: ["id", "additive_id", "plant_functionality_id"],
             include: [
               {
@@ -589,7 +616,7 @@ class replacementGroups {
         })
         let additiveReplacementTags = await this.additiveReplacementTags.findAll({
           where: {
-            additive_id: { [Op.in]: additivesId },
+            additive_id: { [Op.in]: productAdditivesIds },
           },
           include: [
             {
@@ -699,8 +726,11 @@ class replacementGroups {
                 dataArr["plantOrganolepticSensoryProperties"] = allplantsOrganolepticArr.find(e => e.plant_extraction_id === dataArr["plantExtractions"]["id"])
               }
             }
-            FindAdditivesPlantsReplacements2.push(dataArr);
-          })
+            const isPlantMatchingSearch = dataArr['plant'] && (dataArr['plant']['plant_name'] || '').toLowerCase().indexOf((keyword || '').toLowerCase()) !== -1;
+            if ((isPlantMatchingSearch) || (additivesId.length && !keyword)) {
+              FindAdditivesPlantsReplacements2.push(dataArr);
+            }
+          });
         }
         return callback(false, { count: FindAdditivesPlantsReplacements2.length, rows: FindAdditivesPlantsReplacements2 }, "PRODUCT0032");
       }
