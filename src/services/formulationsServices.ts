@@ -116,14 +116,15 @@ class productFormulation {
 
             if (key == "groupIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
-              const percent = objValue.percent ? objValue.percent :0;           
+              const percent = objValue.percent ? objValue.percent : 0;           
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: objKey ? parseInt(objKey) : 0,
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             }
             if (key == "additivePlantReplacementIds" && objKey != null) {
@@ -135,7 +136,8 @@ class productFormulation {
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             }
             if (key == "userProductadditiveIds" && objKey != null) {
@@ -147,7 +149,8 @@ class productFormulation {
                   additives_plant_replacement_id: 0,
                   user_product_additives_id: objKey ? parseInt(objKey) : 0,
                   weight: weight ,
-                  percentage: percent
+                  percentage: percent,
+                  measurement_type: objValue.measurement_type
                 };            
             }
             productFormulationArray.push(obj);
@@ -197,6 +200,7 @@ class productFormulation {
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
           "weight",
+          "measurement_type",
           "user_product_additives_id",
           [Sequelize.col("productAdditives.additive.food_category.name"), "additiveFoodCategoryName"],
           [Sequelize.col("productAdditives.additive.functionalities1.name"), "additiveFunctionalityName"]
@@ -291,7 +295,7 @@ class productFormulation {
       //   }
       // })
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
       ).catch(err => console.log(err))
 
       let productFormulationOutput = []
@@ -444,12 +448,13 @@ class productFormulation {
       if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
 
       let updateProductFormulationLogObj: any = {}, productFormulationKPI;
+      
       const kpisUpdate = data.formulationKPIData.map(val => {
         return db.query(
 
           `
-          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
-              `)
+          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value || ''}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},observation_log='${val.observation_log || ''}',updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
+          `)
 
 
         // {user_product_kpi_lookup_id: val.user_product_kpi_lookup_id, user_product_kpi_lookup_value: val.user_product_kpi_lookup_value, user_product_kpi_lookup_result: val.user_product_kpi_lookup_result, updated_by: userId,
@@ -541,7 +546,8 @@ class productFormulation {
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
               
             }
@@ -554,7 +560,8 @@ class productFormulation {
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             
             }
@@ -567,7 +574,8 @@ class productFormulation {
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: objKey ? parseInt(objKey) : 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             }
             productFormuationArray.push(obj);
@@ -715,6 +723,7 @@ class productFormulation {
           delete productformulationkpi.id;
           delete productformulationkpi.user_product_kpi_lookup_value;
           delete productformulationkpi.user_product_kpi_lookup_result;
+          delete productformulationkpi.observation_log;
           productformulationkpi.user_product_formulation_id = newProductFormulation.formulation_id;
           return productformulationkpi;
         });
@@ -1193,13 +1202,13 @@ class productFormulation {
       });
 
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
       ).catch(err => console.log(err))
       //   let productKPIData = JSON.parse(JSON.stringify(results));
       if (productKPIData === null) {
         check = true;
       }
-      return callback(check, { formulationDataForProduct: productKPIData, kpis }, "PRODUCT0094")
+      return callback(check, { formulationDataForProduct: productKPIData, kpis }, "PRODUCT0071")
 
     } catch (error) {
       return callback(true, error, "GEN0004")

@@ -1342,6 +1342,10 @@ const responseCode = {
         code: 'PRODUCT0011',
         msg: 'Product doesnt edit'
     },
+    'PRODUCT00113': {
+        code: 'PRODUCT00113',
+        msg: 'Something went wrong while adding Feedback'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',

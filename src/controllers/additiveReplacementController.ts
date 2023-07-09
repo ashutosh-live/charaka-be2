@@ -813,6 +813,8 @@ class AdditiveReplacementController {
                         let dataSet = {
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
+                            replacementType: request.body.replacementType ? request.body.replacementType : null,
+                            replacementStatus: request.body.status ? request.body.status : null,
                         }
 
                         additiveReplacement.updateAdditiveReplacementTags(additveId, additiveReplacementId, userId, dataSet, comment, function (error: boolean, code: string) {

@@ -2853,7 +2853,7 @@ class Plants {
     }
   }
 
-  public async getFiltersList(callback: Function): Promise<any> {
+  public async getFiltersList(userId: number, callback: Function): Promise<any> {
     try {
       let check = false;
       let filterOptionsMap: { [k: string]: any } = {};
@@ -2905,6 +2905,12 @@ class Plants {
       userData = JSON.parse(JSON.stringify(userData));
 
       if (userData !== null) {
+        userData.forEach((user: any) => {
+          //Adding default true to logged in user
+          if (user.value == userId) {
+            user.default = true
+          }
+        });
         filterOptionsMap.assignedTo = { options: userData };
         filterOptionsMap.lastUpdatedBy = { options: userData };
       }
@@ -7157,16 +7163,7 @@ class Plants {
         .then(async (labSampleData) => {
           let error = true;
           if (labSampleData.id) {
-            let currentYear = new Date().getFullYear();
-            let sampleNo = `TLGC/LABVAL/${currentYear}/` + labSampleData.id;
-            await this.labSamples.update(
-              {
-                sample_no: sampleNo,
-              },
-              {
-                where: { id: labSampleData.id },
-              }
-            );
+            
             error = false;
             let labSampleValidationData = {
               lab_sample_id: labSampleData.id,

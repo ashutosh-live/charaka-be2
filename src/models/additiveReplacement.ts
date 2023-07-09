@@ -6,23 +6,24 @@ import * as _ from "lodash";
 import { Request, Response } from "express";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import additivesModel from "./additivesModel";
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant"
 
 
 class AdditiveReplacement {
-    private additiveReplacementGroup;
-    private additiveReplacementGroupDetails;
-    private additiveReplacementGroupLogs;
-    private additiveReplacementGroupLogsFiles;
-    private plants;
-    private plantsExtraction;
-    private additiveReplacementLogTags;
-    private additiveGroupReplacementProperties;
-    private additiveReplacementTags;
-    private additivesReplacements;
-    private additivesReplacementGroupCategory;
-    private foodCategory;
-    private productCategory;
-
+  private additiveReplacementGroup;
+  private additiveReplacementGroupDetails;
+  private additiveReplacementGroupLogs;
+  private additiveReplacementGroupLogsFiles;
+  private plants;
+  private plantsExtraction;
+  private additiveReplacementLogTags;
+  private additiveGroupReplacementProperties;
+  private additiveReplacementTags;
+  private additivesReplacements;
+  private additivesReplacementGroupCategory;
+  private foodCategory;
+  private productCategory;
+  private status;
 
     constructor() {
 
@@ -380,7 +381,12 @@ class AdditiveReplacement {
               },
               comment: {
                 type: DataTypes.STRING,
-
+              },
+              replacement_type: {
+                type: DataTypes.INTEGER,
+              },
+              replacement_status: {
+                type: DataTypes.INTEGER,
               },
               created_at: {
                 type: DataTypes.DATE,
@@ -621,6 +627,44 @@ class AdditiveReplacement {
             }
           );
 
+          this.status = db.define(
+            "statuses",
+            {
+              id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true,
+              },
+              name: {
+                type: DataTypes.STRING,
+              },
+              status: {
+                type: DataTypes.INTEGER,
+              },
+              created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW,
+              },
+              created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+              },
+              updated_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW,
+              },
+              updated_by: {
+                type: DataTypes.INTEGER,
+              },
+            },
+            {
+              timestamps: false,
+            }
+          );
+
       this.foodCategory = additivesModel.foodCategory;
       this.productCategory = additivesModel.productCategory;
 
@@ -681,6 +725,9 @@ class AdditiveReplacement {
         as: "replacementGroupProductCategory",
         foreignKey: "product_category",
       });
+
+      this.additivesReplacements.belongsTo(this.status, {foreignKey: 'replacement_status', targetKey: 'id',as: 'additiveReplacementStatus'});
+
     }
 
     public async createAdditiveReplacementGroup(additiveId, userId, data, callback: Function): Promise<any> {
@@ -2141,19 +2188,8 @@ class AdditiveReplacement {
           data.foodCategory ? foodCategory.push(data.foodCategory) : null;
         });
 
-      let replacementData = await this.additivesReplacements.findOne({
-        attributes: ["comment"],
-        where: {
-          id: replacementId,
-          additive_id: additiveId
-        }
-      });
-
-      replacementData = JSON.parse(JSON.stringify(replacementData));
-
       responseSet.productCategory = productCategory;
       responseSet.foodCategory = foodCategory;
-      responseSet.comment = replacementData.comment ? replacementData.comment : "";
 
       return callback(false, "ADTIVE0080", responseSet);
     } catch (error) {
@@ -2322,6 +2358,25 @@ class AdditiveReplacement {
                 additives_plant_replacement_id: replacementId,
               },
             });
+            let dbSet: {[k:string] :any} = {};
+
+            if (dataSet.replacementType) {
+              dbSet.replacement_type = dataSet.replacementType;
+            }
+
+            if (dataSet.replacementStatus) {
+              dbSet.replacement_status = dataSet.replacementStatus;
+            }
+
+            if (Object.keys(dbSet).length) {
+              await this.additivesReplacements.update(dbSet, {
+                where: {
+                  id: replacementId,
+                  additive_id: additiveId,
+                }
+              });
+            };
+
             if (dataSet.productCategory.length || dataSet.foodCategory.length) {
               let output = [];
               dataSet.productCategory.length > 0 &&

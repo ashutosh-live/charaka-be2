@@ -23,6 +23,7 @@ import { createLog } from "./loggerModel";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import { json } from "body-parser";
 import { off } from "process";
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant"
 
 class Additives {
   private additives;
@@ -980,6 +981,12 @@ class Additives {
         comment: {
           type: DataTypes.STRING,
         },
+        replacement_type: {
+          type: DataTypes.INTEGER,
+        },
+        replacement_status: {
+          type: DataTypes.INTEGER,
+        },
         created_at: {
           type: DataTypes.DATE,
           allowNull: false,
@@ -1861,6 +1868,9 @@ class Additives {
       foreignKey: 'food_category_id',
       targetKey: 'id',
     });
+
+    this.additivesReplacements.belongsTo(this.status, {foreignKey: 'replacement_status', targetKey: 'id',as: 'additiveReplacementStatus'});
+
 
   }
 
@@ -3127,7 +3137,7 @@ class Additives {
     }
   }
 
-  public async getFiltersList(callback: Function): Promise<any> {
+  public async getFiltersList(userId: number, callback: Function): Promise<any> {
     try {
       let check = false;
       let filterOptionsMap: { [k: string]: any } = {};
@@ -3221,6 +3231,11 @@ class Additives {
       userData = JSON.parse(JSON.stringify(userData));
 
       if (userData !== null) {
+        userData.forEach((user: any) => {
+          if (user.value == userId) {
+            user.default = true;
+          }
+        });
         filterOptionsMap.assignedTo = { options: userData };
         filterOptionsMap.lastUpdatedBy = { options: userData };
         filterOptionsMap.foodCategoryAssignedTo = { options: userData };
@@ -4435,6 +4450,8 @@ class Additives {
         additive_id: additiveSet.additiveId,
         plant_functionality_id: additiveSet.plantFunctionalityId,
         plant_extraction_id: additiveSet.plantExtractionId,
+        replacement_type: additiveSet.replacementType,
+        replacement_status: additiveSet.replacementStatus,
         created_by: additiveSet.createdBy,
       };
 
@@ -4487,6 +4504,7 @@ class Additives {
             })
             .catch((err) => console.log(err));
         }
+
         error = false;
       }
 
@@ -4522,6 +4540,14 @@ class Additives {
         dbSet.plant_extraction_id = additiveSet.plantExtractionId;
       }
 
+      if (additiveSet.replacementType) {
+        dbSet.replacement_type = additiveSet.replacementType;
+      }
+
+      if (additiveSet.replacementStatus) {
+        dbSet.replacement_status = additiveSet.replacementStatus;
+      }
+
       let additiveData = await this.additivesReplacements.updated(dbSet, {
         where: {
           id: additiveSet.additiveReplacementId,
@@ -4554,18 +4580,40 @@ class Additives {
 
       let responseData: { [key: string]: any } = {};
       let additiveReplacement;
-      if (limit) { 
-        additiveReplacement = await this.additivesReplacements.findAll({
-          where: { additive_id: additiveId },
-          offset: offset,
-          limit: parseInt(limit),
-          order: [["id", "DESC"]],
-        });
+      let condition: { [key: string]: any } = {};
+
+      condition.where = { additive_id: additiveId };
+      condition.order = [["id", "DESC"]];
+      condition.attributes = [
+        ["id", "id"],
+        ["plant_extraction_id", "plant_extraction_id"],
+        ["additive_id", "additive_id"],
+        ["plant_functionality_id", "plant_functionality_id"],
+        ["comment", "comment"],
+        ["replacement_type", "replacement_type"],
+        ["replacement_status", "status"],
+        [Sequelize.col("additiveReplacementStatus.name"), "replacement_status"],
+        ["updated_at", "updated_at"],
+        ["created_by", "created_by"],
+        ["updated_by", "updated_by"],
+        ["created_at", "created_at"]
+      ];
+
+      condition.include = [
+        {
+          model: this.status,
+          as: "additiveReplacementStatus",
+          attributes: [],
+          required: false,
+        },
+      ]
+
+      if (limit) {
+        condition.offset = offset;
+        condition.limit = parseInt(limit);
+        additiveReplacement = await this.additivesReplacements.findAll(condition);
       } else {
-        additiveReplacement = await this.additivesReplacements.findAll({
-          where: { additive_id: additiveId },
-          order: [["id", "DESC"]],
-        });
+        additiveReplacement = await this.additivesReplacements.findAll(condition);
       }
 
       additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
@@ -4588,7 +4636,7 @@ class Additives {
               additiveReplacement[key].plant_functionality_id
             );
           functionalityData = JSON.parse(JSON.stringify(functionalityData));
-          
+
           responseData.rowList.push({
             id: additiveReplacement[key].id,
             data: {
@@ -4685,6 +4733,24 @@ class Additives {
                 label:
                   additiveReplacement[key] && additiveReplacement[key].comment
                     ? additiveReplacement[key].comment
+                    : "",
+              },
+              replacementType: {
+                value:
+                  additiveReplacement[key] && additiveReplacement[key].replacement_type
+                    ? additiveReplacement[key].replacement_type
+                    : "",
+                label: additiveReplacement[key] && additiveReplacement[key].replacement_type && additiveReplacement[key].replacement_type == PRIMARY_REPLACEMENT_TYPE
+                  ? PRIMARY_REPLACEMENT_TYPE_LABEL
+                  : additiveReplacement[key] && additiveReplacement[key].replacement_type && additiveReplacement[key].replacement_type == SECONDARY_REPLACEMENT_TYPE
+                    ? SECONDARY_REPLACEMENT_TYPE_LABEL : '',
+              },
+              status: {
+                value: additiveReplacement[key] && additiveReplacement[key].status
+                    ? additiveReplacement[key].status
+                    : "",
+                label: additiveReplacement[key] && additiveReplacement[key].replacement_status
+                    ? additiveReplacement[key].replacement_status
                     : "",
               },
             },

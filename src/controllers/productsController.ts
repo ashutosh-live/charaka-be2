@@ -3909,7 +3909,6 @@ class ProductsController {
                                                             "status": 1
                                                         });
                                                     });
-
                                                     productFormulationService.saveDataForFormulationFilesAndTags(formulationLogData.id, files, tags, function (error: boolean, data: any, code: string) {
                                                         if (error) {
                                                             return apiResponse.ErrorResponse(response, code);
@@ -4121,8 +4120,8 @@ class ProductsController {
                                                     docName.forEach(function (name, index) {
                                                         files.push({
                                                             "user_product_formulation_log_id": formulationDataForLogs.id,
-                                                            "file": name,
-                                                            "status": 1
+                                                            file: `${name}`,
+                                                            status: 1
                                                         });
                                                     });
                                                     productFormulationService.updateDataForFormulationFilesAndTags(formulationDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
@@ -4233,7 +4232,8 @@ class ProductsController {
     *             - productId
     *             - ingredientName
     *             - email
-    *             - comment
+    *             - feedback
+    *             - feedback_key
     *           properties:
     *             productId:
     *               type: string
@@ -4241,7 +4241,9 @@ class ProductsController {
     *               type: string
     *             email:
     *               type: string
-    *             comment:
+    *             feedback:
+    *               type: string
+    *             feedback_key:
     *               type: string
     *         required: true
     *       - name: token
@@ -4269,9 +4271,10 @@ class ProductsController {
                         const email = request.body.email || null;
                         const productId = request.body.productId || null;
                         const ingredientName = request.body.ingredientName || null;
-                        const comment = request.body.comment || null;
+                        const feedback = request.body.feedback || null;
+                        const feedback_key = request.body.feedback_key || null;
                         productService.checkIfProductExistsToUser(user_id, parseInt(productId)).then((product) => {
-                            productModel.addFeedbackForProductIngredient(email, product, ingredientName, comment, function (error: boolean, data: any, code: string) {
+                            productModel.addFeedbackForProductIngredient(email, product, ingredientName, feedback, feedback_key, function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
@@ -4340,7 +4343,8 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
-                        replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), additivesId, function (error: boolean, data: any, code: string) {
+                        const keyword: string = '';
+                        replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), additivesId, keyword, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -5092,6 +5096,67 @@ class ProductsController {
         ]
     }
 
+    /**
+    * @swagger
+    * /products/{productId}/search-plant-preparation-replacement:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get a plants preparation replacement
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - name: keyword
+    *         in: query
+    *         type: string
+    *         required: false
+    *         description: search shared product by keyword name
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Plant preparation replacements list display Successfully.
+    * 
+    */
+
+    public searchPlantsPreparationReplacement(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
+                        let additivesId = [];
+                        replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), additivesId, keyword, function (error: boolean, data: any, code: string) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, code);
+                        })
+
+                    }
+
+                } catch (err) {
+                    createLog(err, 'searchPlantsPreparationReplacement', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

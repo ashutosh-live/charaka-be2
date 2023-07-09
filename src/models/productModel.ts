@@ -56,7 +56,7 @@ class productModel {
   public productTeamMembers;
   public teamMemberRoles;
   public productformulationkpi;
-
+  public productFeedback;
 
   constructor() {
 
@@ -564,6 +564,12 @@ class productModel {
         },
         comment: {
           type: DataTypes.STRING,
+        },
+        replacement_type: {
+          type: DataTypes.INTEGER,
+        },
+        replacement_status: {
+          type: DataTypes.INTEGER,
         },
         created_at: {
           type: DataTypes.DATE,
@@ -1640,6 +1646,10 @@ class productModel {
         type: DataTypes.TINYINT,
         allowNull: true,
       },
+      observation_log:{
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
       created_by: {
         type: DataTypes.INTEGER,
         allowNull: false,
@@ -1695,6 +1705,10 @@ class productModel {
         },
         additive_id: {
           type: DataTypes.INTEGER,
+        },
+        measurement_type: {
+          type: DataTypes.ENUM("percentage", "weight"),
+          allowNull: true,
         },
       },
       {
@@ -1783,7 +1797,6 @@ class productModel {
         timestamps: false,
       }
     );
-
     this.productFormulationLogsTags = db.define(
       "user_product_formulation_log_tags",
       {
@@ -2019,6 +2032,49 @@ class productModel {
       },
       {
         timestamps: false,
+      }
+    );
+
+    this.productFeedback = db.define(
+      "user_feedback",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        feedback_key: {
+          type: DataTypes.ENUM('e_number','functionality','ultraprocessed','animal_based','others'),
+          allowNull: true,
+        },
+        feedback: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
       }
     );
 
@@ -3678,32 +3734,45 @@ class productModel {
 
 
 
-  public async addFeedbackForProductIngredient(email: string, product: any, ingredientName: string, comment: string, callback: Function): Promise<any>{
+  public async addFeedbackForProductIngredient(email: string, product: any, ingredientName: string, comment: string, feedback_key: string, callback: Function): Promise<any>{
     try {
       const loggedInUserData = await this.users.findOne({
         where: { email, status: 1 },
       });
 
       if(loggedInUserData){
-        let userName: string =
-            loggedInUserData.first_name + " " + loggedInUserData.last_name;
-        let templateKeys: { [key: string]: any } = {
-            SENDERNAME: userName,
-            INGREDIENTNAME: ingredientName,
-            PRODUCTNAME: product.product_name,
-            FEEDBACK: comment
-          };
-          let subjectKeys: { [key: string]: any } = {
-            INGREDIENTNAME: ingredientName,
-          };
-              emailTemplate.sendEmailTemplate(
-                process.env.FEEDBACK_USER_EMAIL_TEMPLATE_ID,
-                email,
-                subjectKeys,
-                templateKeys,
-                (err) => {}
-              );
-        return callback(false, null, "PRODUCT0087");
+        const saveFeedback = await this.productFeedback.create(
+          {
+            user_product_id: product.id,
+            feedback_key: feedback_key,
+            feedback: comment,
+            created_by: loggedInUserData.id,
+            updated_by: loggedInUserData.id
+          });
+          if(saveFeedback){
+            let userName: string =
+                loggedInUserData.first_name + " " + loggedInUserData.last_name;
+            let templateKeys: { [key: string]: any } = {
+                SENDERNAME: userName,
+                INGREDIENTNAME: ingredientName,
+                PRODUCTNAME: product.product_name,
+                FEEDBACK_KEY: feedback_key,
+                FEEDBACK: comment
+              };
+              let subjectKeys: { [key: string]: any } = {
+                INGREDIENTNAME: ingredientName,
+              };
+                  emailTemplate.sendEmailTemplate(
+                    process.env.FEEDBACK_USER_EMAIL_TEMPLATE_ID,
+                    email,
+                    subjectKeys,
+                    templateKeys,
+                    (err) => {}
+                  );
+            return callback(false, null, "PRODUCT0087");
+          } else {
+            return callback(true, null, "PRODUCT00113");
+          }
       } else {
         return callback(true, null, "VAL0004");
       }
@@ -3877,6 +3946,7 @@ class productModel {
             return callback(false, response) // Access the final response after all the data is collected
           })
           .catch(error => {
+            createLog(error, 'getEnergyDrinkWeeklyReport', null, "productsModel");
             console.error('An error occurred:', error);
           });
       } else {
@@ -3884,6 +3954,8 @@ class productModel {
       }
 
     } catch (error) {
+      createLog(error, 'getEnergyDrinkWeeklyReport', null, "productsModel");
+
       return null;
     }
   };

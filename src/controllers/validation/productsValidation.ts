@@ -163,7 +163,8 @@ class AddProduct {
             body('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
             body('ingredientName').isString().trim().withMessage("Ingredient Name Should be string and can not be null."),
             body('email').isString().isEmail().trim().withMessage("Email Should be string and can not be null."),
-            body("comment").notEmpty().isString().withMessage("Comment must be a non empty string")
+            body("feedback_key").isString().trim().notEmpty().withMessage("Feedback reason must be a non empty string"),
+            body("feedback").isString().trim().notEmpty().withMessage("Feedback comment must be a non empty string").isLength({ max: 120 }).withMessage("Feedback comment should be maximum of 120 characters."),
         ]
     }
     public addSensoryEvaluation() {
