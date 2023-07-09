@@ -7157,7 +7157,16 @@ class Plants {
         .then(async (labSampleData) => {
           let error = true;
           if (labSampleData.id) {
-            
+            let currentYear = new Date().getFullYear();
+            let sampleNo = this.getLatestLabSampleNo();
+            await this.labSamples.update(
+              {
+                sample_no: sampleNo,
+              },
+              {
+                where: { id: labSampleData.id },
+              }
+            );
             error = false;
             let labSampleValidationData = {
               lab_sample_id: labSampleData.id,
@@ -7494,7 +7503,24 @@ class Plants {
 
   public async getLatestLabSampleId(callback: Function): Promise<any> {
     try {
-      let currentYear = new Date().getFullYear();
+      
+      //let sampleNo = this.getLatestLabSampleNo().then.toString;
+      console.log(this.getLatestLabSampleNo().then())
+      await this.getLatestLabSampleNo().then(async (data) => {
+        let sampleNo=data;
+        return callback(false, "PLANT0064", {
+        sampleNo: sampleNo,
+      });
+      })
+      
+    } catch (error) {
+      createLog(error, "getLatestLabSampleId", null, "plantModel");
+      return callback(true, "GEN0004", null);
+    }
+  }
+
+  public async getLatestLabSampleNo(){
+    let currentYear = new Date().getFullYear();
       let latestSampleId;
       let labId = await this.labSamples.findOne({
         attributes: ["id", ["sample_no", "sampleNo"]],
@@ -7514,20 +7540,10 @@ class Plants {
          latestSampleId =1;
       }
      
-      
-      let sampleNo = `TLGC/LABVAL/${currentYear}/` + latestSampleId;
+      console.log(`TLGC/LABVAL/${currentYear}/` + latestSampleId);
+      return `TLGC/LABVAL/${currentYear}/` + latestSampleId;
 
-      return callback(false, "PLANT0064", {
-        id: latestSampleId,
-        sampleNo: sampleNo,
-      });
-    } catch (error) {
-      createLog(error, "getLatestLabSampleId", null, "plantModel");
-      return callback(true, "GEN0004", null);
-    }
   }
-
-
 public async getPlantSubParts(callback: Function): Promise<any> {
   try {
     let check = false;
