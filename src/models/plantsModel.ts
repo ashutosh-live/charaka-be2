@@ -7146,8 +7146,9 @@ class Plants {
     callback: Function
   ): Promise<any> {
     try {
+      await this.getLatestLabSampleNo().then(async (sampleNo) => {
       let dbSet = {
-        sample_no: labSampleSet.sampleNo,
+        sample_no: sampleNo,
         plant_id: labSampleSet.plantId,
         plant_part_id: labSampleSet.plantPartId,
         form_id: labSampleSet.formId,
@@ -7156,49 +7157,50 @@ class Plants {
         supplier_id: labSampleSet.supplierId,
         status: 1,
         created_by: labSampleSet.createdBy,
-      };
-
+      }
       this.labSamples
-        .create(dbSet)
-        .then(async (labSampleData) => {
-          let error = true;
-          if (labSampleData.id) {
-            
-            error = false;
-            let labSampleValidationData = {
-              lab_sample_id: labSampleData.id,
-              observation_inputs: null,
-              ph: null,
-              ohc: null,
-              dsg: null,
-              whc: null,
-              bd: null,
-              fc: null,
-              fs: null,
-              lgc: null,
-              moisture: null,
-              analysisStatus: null,
-              disposalStatus: null,
-              createdBy: labSampleSet.createdBy,
-            };
+      .create(dbSet)
+      .then(async (labSampleData) => {
+        let error = true;
+        if (labSampleData.id) {
+          error = false;
+          let labSampleValidationData = {
+            lab_sample_id: labSampleData.id,
+            observation_inputs: null,
+            ph: null,
+            ohc: null,
+            dsg: null,
+            whc: null,
+            bd: null,
+            fc: null,
+            fs: null,
+            lgc: null,
+            moisture: null,
+            analysisStatus: null,
+            disposalStatus: null,
+            createdBy: labSampleSet.createdBy,
+          };
 
-            try {
-              let labSamplesValidationData =
-                await this.labSamplesValidation.create(labSampleValidationData);
-              if (labSamplesValidationData.id) {
-                error = false;
-              }
-            } catch (err) {
-              error = true;
-              console.log("labSampleValidationData create error", err);
+          try {
+            let labSamplesValidationData =
+              await this.labSamplesValidation.create(labSampleValidationData);
+            if (labSamplesValidationData.id) {
+              error = false;
             }
+          } catch (err) {
+            error = true;
+            console.log("labSampleValidationData create error", err);
           }
-          return callback(error, labSampleData.id);
-        })
-        .catch((err) => {
-          console.log("labSamples create error", err);
-          return callback(true, err);
-        });
+        }
+        return callback(error, labSampleData.id);
+      }).catch((err) => {
+        console.log("labSamples create error", err);
+        return callback(true, err);
+      });
+    
+    });
+
+
     } catch (error) {
       return callback(true, error);
     }
@@ -7500,7 +7502,24 @@ class Plants {
 
   public async getLatestLabSampleId(callback: Function): Promise<any> {
     try {
-      let currentYear = new Date().getFullYear();
+      
+      //let sampleNo = this.getLatestLabSampleNo().then.toString;
+      console.log(this.getLatestLabSampleNo().then())
+      await this.getLatestLabSampleNo().then(async (data) => {
+        let sampleNo=data;
+        return callback(false, "PLANT0064", {
+        sampleNo: sampleNo,
+      });
+      })
+      
+    } catch (error) {
+      createLog(error, "getLatestLabSampleId", null, "plantModel");
+      return callback(true, "GEN0004", null);
+    }
+  }
+
+  public async getLatestLabSampleNo(){
+    let currentYear = new Date().getFullYear();
       let latestSampleId;
       let labId = await this.labSamples.findOne({
         attributes: ["id", ["sample_no", "sampleNo"]],
@@ -7520,20 +7539,10 @@ class Plants {
          latestSampleId =1;
       }
      
-      
-      let sampleNo = `TLGC/LABVAL/${currentYear}/` + latestSampleId;
+      console.log(`TLGC/LABVAL/${currentYear}/` + latestSampleId);
+      return `TLGC/LABVAL/${currentYear}/` + latestSampleId;
 
-      return callback(false, "PLANT0064", {
-        id: latestSampleId,
-        sampleNo: sampleNo,
-      });
-    } catch (error) {
-      createLog(error, "getLatestLabSampleId", null, "plantModel");
-      return callback(true, "GEN0004", null);
-    }
   }
-
-
 public async getPlantSubParts(callback: Function): Promise<any> {
   try {
     let check = false;
