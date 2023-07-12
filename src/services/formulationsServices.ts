@@ -241,7 +241,7 @@ class productFormulation {
               {
                 model: this.additives,
                 as: "additive",
-                attributes: ["enumber"],
+                attributes: [],
                 required: false,
                 include: [
                   {
