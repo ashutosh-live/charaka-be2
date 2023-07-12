@@ -44,7 +44,7 @@ class CronController {
             let fileName =
               process.env.REVIEW_METRICS_REPORT +
               "_" +
-              moment(new Date()).format("YYYY-MM-DD");
+              moment(new Date()).format("YYYY-MM-DD") + ".xlsx";
             let path = dir + "/" + fileName;
 
             var writeStream = fs.createWriteStream(path);
