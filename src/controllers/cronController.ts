@@ -10,8 +10,8 @@ import template from "../helpers/template";
 class CronController {
   private emailTemplates;
 
-  constructor() {
-    this.emailTemplates = template.emailTemplates;
+  constructor() { 
+    this.emailTemplates = template.emailTemplates
   }
 
   public emailReportCron(): any {
@@ -44,8 +44,7 @@ class CronController {
             let fileName =
               process.env.REVIEW_METRICS_REPORT +
               "_" +
-              moment(new Date()).format("YYYY-MM-DD") +
-              ".xlsx";
+              moment(new Date()).format("YYYY-MM-DD") + ".xlsx";
             let path = dir + "/" + fileName;
 
             var writeStream = fs.createWriteStream(path);
@@ -127,28 +126,21 @@ class CronController {
    * Related to the JIRA ID (TLGC - 140)
    */
   public async emailReportCronEnergyDrinks(): Promise<any> {
-    let listOfEmailId = process.env.REPORTING_EMAIL_LIST;
-    const lastWeekStart = moment()
-      .subtract(1, "weeks")
-      .startOf("week")
-      .format("YYYY-MM-DD");
-    const lastWeekEnd = moment()
-      .subtract(1, "weeks")
-      .endOf("week")
-      .format("YYYY-MM-DD");
+   let listOfEmailId = process.env.REPORTING_EMAIL_LIST;
+   const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD');
+   const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD');
 
     let templateData = await this.emailTemplates.findOne({
       where: {
-        id: process.env.ENERGY_DRINK_REPORT_TEMPLATE_ID,
-      },
+        id: process.env.ENERGY_DRINK_REPORT_TEMPLATE_ID
+      }
     });
     templateData = JSON.parse(JSON.stringify(templateData));
+   
+    productModel.getEnergyDrinkWeeklyReport(function ( error: boolean, dataAdd: any ) {
 
-    productModel.getEnergyDrinkWeeklyReport(function (
-      error: boolean,
-      dataAdd: any
-    ) {
       if (dataAdd && dataAdd.length) {
+
         var dir = "./reports";
         if (!fs.existsSync(dir)) {
           fs.mkdirSync(dir);
@@ -162,16 +154,14 @@ class CronController {
         let fileName =
           process.env.ENERGY_DRINK_REPORT_FILENAME +
           "_" +
-          moment(new Date()).format("YYYY-MM-DD") +
-          ".xlsx";
+          moment(new Date()).format("YYYY-MM-DD") + ".xlsx";
         let path = dir + "/" + fileName;
 
-        const header = [
-          // headers for file
+        const header = [                                              // headers for file
           "Additive Id",
           "Additive Name",
           "Replacement ID",
-          "Plant Name",
+          "Plant Name",               
           "Functionality",
           "Plant Part",
           "Plant Form",
@@ -184,37 +174,30 @@ class CronController {
           item.id.toString(),
           item.data.plantName.label,
           item.data.functionality.label,
-          item.data.plantPart.label, // mapping data to headers
+          item.data.plantPart.label,                               // mapping data to headers
           item.data.plantForm.label,
           item.data.preparation.label,
         ]);
 
         const worksheet = xlsx.utils.aoa_to_sheet([
-          header, // Adding data to file
+          header,                                                      // Adding data to file
           ...worksheetData,
-        ]);
+        ]);                                                               
 
         const workbook = xlsx.utils.book_new();
         xlsx.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-        const buffer = xlsx.write(workbook, {
-          type: "buffer",
-          bookType: "xlsx",
-        });
+        const buffer = xlsx.write(workbook, { type: "buffer", bookType: "xlsx" });
 
-        let content = templateData.content ? templateData.content : "";
-        let body = content.replaceAll(
-          "{Content}",
-          `Please find the attached report from ${lastWeekStart} to ${lastWeekEnd} !!`
-        );
+        let content = templateData.content ? templateData.content : '';
+        let body = content.replaceAll('{Content}', `Please find the attached report from ${lastWeekStart} to ${lastWeekEnd} !!`)
 
-        fs.writeFile(path, buffer, { encoding: "binary" }, (err) => {
+        fs.writeFile(path, buffer,{ encoding: "binary" }, (err) => {
           if (err) {
             console.error("Error writing file:", err);
           } else {
             console.log("Data saved to data.xls");
 
-            mailer.sendWithAttachment(
-              // SEND EMAIL WITH ATTACHMENT
+            mailer.sendWithAttachment(              // SEND EMAIL WITH ATTACHMENT
               process.env.EMAIL_ADDRESS,
               listOfEmailId,
               templateData.subject,
@@ -238,28 +221,20 @@ class CronController {
           }
         });
       } else {
-        let content = templateData.content ? templateData.content : "";
-        content = content
-          .toString()
-          .replaceAll("{Content}", `No Record Found for this report !!`);
-        mailer.send(
-          process.env.EMAIL_ADDRESS,
-          listOfEmailId,
-          templateData.subject,
-          content,
-          function (err, result) {
-            if (err) {
-              console.log(err);
-            }
-            console.log("Response sent Successfully");
-          }
-        );
+        let content = templateData.content ? templateData.content : '';
+        content = content.toString().replaceAll('{Content}', `No Record Found for this report !!`)
+        mailer.send(process.env.EMAIL_ADDRESS, listOfEmailId, templateData.subject, content, function (err, result) {
+          if (err) {
+            console.log(err);
+          } 
+          console.log("Response sent Successfully");
+       })
       }
     });
   }
 
   /**
-   * Cron Job to send the reports related to the Product Formulation
+   * Cron Job to send the reports related to the Product Formulation 
    * Related to the JIRA ID (TLGC-139)
    */
   public async emailReportCronProductFormulation(): Promise<any> {
@@ -267,31 +242,28 @@ class CronController {
 
     let templateData = await this.emailTemplates.findOne({
       where: {
-        id: process.env.FORMULATION_REPORT_TEMPLATE_ID,
-      },
+        id: process.env.FORMULATION_REPORT_TEMPLATE_ID
+      }
     });
     templateData = JSON.parse(JSON.stringify(templateData));
 
-    productFormulationService.getProductFormulationDailyReport(function (
-      error: boolean,
-      dataAdd: any
-    ) {
-      if (dataAdd && dataAdd.length) {
-        var dir = "./reports";
-        if (!fs.existsSync(dir)) {
-          fs.mkdirSync(dir);
-        }
+    productFormulationService.getProductFormulationDailyReport(function ( error: boolean, dataAdd: any ) {
 
-        dir = "./reports/product_formulation";
-        if (!fs.existsSync(dir)) {
-          fs.mkdirSync(dir);
+      if (dataAdd && dataAdd.length) {
+      var dir = "./reports";
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir);
+      }
+
+      dir = "./reports/product_formulation";
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir);
         }
 
         let fileName =
           process.env.PRODUCT_FORMULATION_REPORT_FILENAME +
           "_" +
-          moment(new Date()).format("YYYY-MM-DD") +
-          ".xlsx";
+          moment(new Date()).format("YYYY-MM-DD") + ".xlsx";
         let path = dir + "/" + fileName;
 
         const header = [
@@ -301,7 +273,7 @@ class CronController {
           "Replacements",
           "User Name",
           "Email",
-          "Phone",
+          "Phone"
         ];
 
         const worksheetData = dataAdd.map((item) => [
@@ -314,19 +286,16 @@ class CronController {
           item.phones,
         ]);
 
-        const worksheet = xlsx.utils.aoa_to_sheet([header, ...worksheetData]);
+        const worksheet = xlsx.utils.aoa_to_sheet([
+          header,
+          ...worksheetData,
+        ]);
         const workbook = xlsx.utils.book_new();
         xlsx.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-        const buffer = xlsx.write(workbook, {
-          type: "buffer",
-          bookType: "xlsx",
-        });
+        const buffer = xlsx.write(workbook, { type: "buffer", bookType: "xlsx" });
 
-        let content = templateData.content ? templateData.content : "";
-        let body = content.replaceAll(
-          "{Content}",
-          `Please find the attached report for date: ${new Date().toLocaleDateString()} !!`
-        );
+        let content = templateData.content ? templateData.content : '';
+        let body = content.replaceAll('{Content}', `Please find the attached report for date: ${new Date().toLocaleDateString()} !!`)
 
         fs.writeFile(path, buffer, (err) => {
           if (err) {
@@ -334,47 +303,38 @@ class CronController {
           } else {
             console.log("Data saved to data.xls");
 
-            mailer.sendWithAttachment(
-              process.env.EMAIL_ADDRESS,
-              listOfEmailId,
-              templateData.subject,
-              body,
-              fileName,
-              path,
-              (err, result) => {
-                if (err) {
-                  console.log(err);
-                  console.log("Something went wrong: Daily Report cron");
-                } else {
-                  console.log("Daily Report sent Successfully");
-                }
-
-                if (fs.existsSync(path)) {
-                  fs.unlinkSync(path);
-                  fs.rmdirSync(dir);
-                }
-                return false;
+          mailer.sendWithAttachment(
+            process.env.EMAIL_ADDRESS,
+            listOfEmailId,
+            templateData.subject,
+            body,
+            fileName,
+            path,
+            (err, result) => {
+              if (err) {
+                console.log(err);
+                console.log("Something went wrong: Daily Report cron");
+              } else {
+                console.log("Daily Report sent Successfully");
               }
-            );
-          }
-        });
-      } else {
-        let content = templateData.content ? templateData.content : "";
-        content = content
-          .toString()
-          .replaceAll("{Content}", `No Record Found for this report !!`);
-        mailer.send(
-          process.env.EMAIL_ADDRESS,
-          listOfEmailId,
-          templateData.subject,
-          content,
-          function (err, result) {
-            if (err) {
-              console.log(err);
+
+              if (fs.existsSync(path)) {
+                fs.unlinkSync(path);
+                fs.rmdirSync(dir);
+              }
+              return false;
             }
-            console.log("Response sent Successfully");
-          }
-        );
+          );
+        }
+      })} else {
+        let content = templateData.content ? templateData.content : '';
+        content = content.toString().replaceAll('{Content}', `No Record Found for this report !!`)
+        mailer.send(process.env.EMAIL_ADDRESS, listOfEmailId, templateData.subject, content, function (err, result) {
+          if (err) {
+            console.log(err);
+          } 
+          console.log("Response sent Successfully");
+       })
       }
     });
   }
