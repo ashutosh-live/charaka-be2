@@ -153,6 +153,20 @@ class productFormulation {
                   measurement_type: objValue.measurement_type
                 };            
             }
+            if (key == "additiveProductIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : null;
+              const percent = objValue.percent ? objValue.percent :0;
+                obj = {
+                  formulation_id: additiveReplacementGroup.formulation_id,
+                  replacement_group_id: 0,
+                  additives_plant_replacement_id: 0,
+                  user_product_additives_id:objKey ? parseInt(objKey) : 0,
+                  additive_id: objValue.additiveId,
+                  weight: weight ,
+                  percentage: percent,
+                  measurement_type: objValue.measurement_type
+                };            
+            }
             productFormulationArray.push(obj);
           })
         });
@@ -227,7 +241,7 @@ class productFormulation {
               {
                 model: this.additives,
                 as: "additive",
-                attributes: [],
+                attributes: ["enumber"],
                 required: false,
                 include: [
                   {
@@ -578,6 +592,21 @@ class productFormulation {
                 measurement_type: objValue.measurement_type
               };
             }
+            if (key == "additiveProductIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : null;
+              const percent = objValue.percent ? objValue.percent :0;
+                obj = {
+                  formulation_id: formulationId,
+                  replacement_group_id: 0,
+                  additives_plant_replacement_id: 0,
+                  user_product_additives_id:objKey ? parseInt(objKey) : 0,
+                  additive_id: objValue.additiveId,
+                  weight: weight ,
+                  percentage: percent,
+                  measurement_type: objValue.measurement_type
+                };            
+            }
+
             productFormuationArray.push(obj);
           })
         });
