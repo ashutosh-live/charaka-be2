@@ -4597,8 +4597,8 @@ class Additives {
         additiveWhereCondition["$additiveReplacementTags1.food_category$"] = request.body.foodCategory;
       };
 
-      if (request.body.status !== undefined && request.body.status !== null) {
-        additiveWhereCondition.replacement_status = request.body.status;
+      if (request.body.currentStatus !== undefined && request.body.currentStatus !== null) {
+        additiveWhereCondition.replacement_status = request.body.currentStatus;
       };
 
      condition.where =  additiveWhereCondition;
@@ -7064,6 +7064,74 @@ class Additives {
     } catch (error) {
       createLog(error, "updateWorkStatusForAssignedWithCategories", {additiveAssignmentId: additiveAssignmentId, workStatus: assignData.workStatus}, "additivesModel");
       return callback(true, error);
+    }
+  };
+
+
+  public async getReplacementFiltersList(callback: Function): Promise<any> {
+    try {
+      let check = false;
+      let filterOptionsMap: { [k: string]: any } = {};
+
+      let productCategory = await this.productCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      productCategory = JSON.parse(JSON.stringify(productCategory));
+
+      if (productCategory !== null) {
+        filterOptionsMap.productCategory = { options: productCategory };
+      }
+
+      let foodCategory = await this.foodCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      foodCategory = JSON.parse(JSON.stringify(foodCategory));
+
+      if (foodCategory !== null) {
+        filterOptionsMap.foodCategory = { options: foodCategory };
+      }
+
+      let status = await this.researchStages.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      status = JSON.parse(JSON.stringify(status));
+
+      if (status !== null) {
+        filterOptionsMap.currentStatus = { options: status };
+      }
+
+      filterOptionsMap.replacementType = [
+        {
+          id: PRIMARY_REPLACEMENT_TYPE,
+          value: PRIMARY_REPLACEMENT_TYPE_LABEL
+        },
+        {
+          id: SECONDARY_REPLACEMENT_TYPE,
+          value: SECONDARY_REPLACEMENT_TYPE_LABEL
+        }
+      ]
+
+      return callback(check, { filterOptionsMap }, "ADTIVE0034");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReplacementFiltersList", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
     }
   }
 
