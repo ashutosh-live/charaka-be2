@@ -4053,6 +4053,53 @@ class AdditivesController {
         ]
     }   
 
+      /**
+     * @swagger
+     * /additives/replacement-filters-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get replacement filters list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get replacement filters list
+     *     responses:
+     *       200:
+     *         description: Filters list display Successfully.
+     * 
+     */
+
+      public getReplacementFiltersList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let userId = +request.headers.userId || 0;
+
+                        additivesModel.getReplacementFiltersList(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getReplacementFiltersList', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 
