@@ -12,12 +12,49 @@ import {createLog} from "./loggerModel"
 
 class UserModel {
 
+	private company;
 	private users;
 	private usersProfiles;
 	private usersRoles;
 	private roles;
 
 	constructor() {
+		this.company = db.define("company", {
+			id: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				autoIncrement: true,
+				primaryKey: true
+			},
+			name: {
+				type: DataTypes.STRING,
+				allowNull: false
+			},
+			status: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+				defaultValue: 1
+			},
+			created_at: {
+				type: DataTypes.DATE,
+				allowNull: false,
+				defaultValue: DataTypes.NOW
+			},
+			created_by: {
+				type: DataTypes.INTEGER,
+				allowNull: false,
+			},
+			updated_at: {
+				type: DataTypes.DATE
+			},
+			updated_by: {
+				type: DataTypes.INTEGER,
+			},
+		}, {
+				timestamps: false,
+				freezeTableName: true,
+		});
+
 		this.users = db.define("users", {
 			id: {
 				type: DataTypes.INTEGER,
@@ -60,6 +97,13 @@ class UserModel {
 			updated_by: {
 				type: DataTypes.INTEGER,
 			},
+			company_id: {
+				type: DataTypes.INTEGER,
+				allowNull: true,
+			},
+			product_categories:{
+				type: DataTypes.STRING
+			}
 		}, {
 				timestamps: false
 		});
@@ -176,6 +220,8 @@ class UserModel {
 		});
 
 		this.users.hasOne(this.usersProfiles,{as:'usersProfiles',foreignKey: 'user_id'});
+
+		this.users.belongsTo(this.company, { foreignKey: "company_id" });
 
 		this.usersRoles.hasOne(this.roles, { as: 'roles', foreignKey: 'id' , sourceKey: 'role_id' });
 
@@ -419,6 +465,12 @@ class UserModel {
 			if(userData.status !== null){
 				userSetUpdate.status = userData.status;
 			}
+			if(userData.companyId !== null){
+				userSetUpdate.company_id = userData.status;
+			}
+			if(userData.productCategories !== null){
+				userSetUpdate.product_categories = userData.productCategories;
+			}
 			if (userData.email && userData.email !== null) {
 				let userEmailExists = await this.users.findOne({
 					where: {
@@ -482,6 +534,8 @@ class UserModel {
 			userDataSet.first_name = userData.firstName;
 			userDataSet.status = userData.status;
 			userDataSet.password = password;
+			userDataSet.company_id =userData.companyId;
+			userDataSet.product_categories =userData.productCategories;
 			userData.lastName ? userDataSet.last_name = userData.lastName : null;
 			userData.createdBy ? userDataSet.created_by = userData.createdBy : null;
 
@@ -607,6 +661,8 @@ class UserModel {
 					'last_name',
 					'password',
 					'status',
+					'comapnyId',
+					'productCategories'
 					[Sequelize.col('usersProfiles.phone'),'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
 					[Sequelize.col('usersProfiles.avatar'), 'avatar']
