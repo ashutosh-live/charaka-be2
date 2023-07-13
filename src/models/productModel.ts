@@ -1616,6 +1616,14 @@ class productModel {
           type: DataTypes.TINYINT,
           allowNull: true,          
         },
+        objective: {
+          type: DataTypes.STRING(2048),
+          allowNull: true,
+        },
+        inference: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
       },
       {
         timestamps: false,
