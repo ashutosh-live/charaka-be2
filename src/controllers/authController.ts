@@ -555,6 +555,8 @@ class AuthController {
                             avatar: request.body.avatar != null ? request.body.avatar:null,
                             address: request.body.address != null ? request.body.address:null,
                             email: request.body.email !==null ? request.body.email : null,
+                            companyId : request.body.companyId !==null ? request.body.companyId : null,
+                            productCategories: request.body.productCategories !==null ? request.body.productCategories : null,
                             updatedBy: request.headers.userId ? request.headers.userId: null,
                             updatedAt: moment(new Date()). format("YYYY-MM-DD HH:mm:ss")
                         }

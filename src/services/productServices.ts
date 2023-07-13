@@ -29,7 +29,9 @@ class product {
   private plants;
   private productReplacementLogs;
   private plantsImages;
-  private productAdditives
+  private productAdditives;
+  private users;
+  private productCategory;
   constructor() {
     this.product = productModel.product
     this.productPhoto = productModel.productPhoto;
@@ -48,8 +50,9 @@ class product {
     this.plants = productModel.plants;
     this.productReplacementLogs = productModel.productReplacementLogs;
     this.plantsImages = productModel.plantsImages;
-    this.productAdditives = productModel.productAdditives
-
+    this.productAdditives = productModel.productAdditives;
+    this.users = productModel.users;
+    this.productCategory = productModel.productCategory;
   }
 
   public async addProduct(product: any, callback: Function) {
@@ -211,9 +214,21 @@ class product {
     }
   }
 
-  public checkIfProductExistsToUser(userId: number, productId: number): Promise<any> {
+  public checkIfProductExistsToUser(userId: number, roleId: number[], productId: number): Promise<any> {
     return new Promise(async (resolve, reject) => {
       try {
+        let userAuthorisedCategories;
+        const isCharakaAdmin = roleId.includes(+process.env.USERS_ROLES_CHARAKA_ADMIN)
+        if(isCharakaAdmin){
+          let productData = await this.product.findOne({
+            attributes: ["id", "product_name"],
+            where : {
+              id: productId
+            }
+          });
+          if (!productData) reject("Product Not found");
+          resolve(productData);
+        }
         let whereQuery;
         const sharedProducts = await this.sharedProduct.findAll({
           attributes: ["user_product_id"],
@@ -222,6 +237,28 @@ class product {
             status: 1,
           },
         });
+
+        let userObj = await this.users.findOne({
+          attributes: [
+            "product_categories"
+            ],
+          where :{
+            id : userId
+          }
+        });
+        if(userObj.product_categories){
+          userAuthorisedCategories = userObj.product_categories.split(","); 
+        }else {
+          let allProductCategories = await this.productCategory.findAll({
+            attributes: [
+              "id", "name"
+              ],
+          });
+          userAuthorisedCategories = [];
+          for(let i = 0; i < allProductCategories.length; i++){
+            userAuthorisedCategories.push(allProductCategories[i].id); 
+        }
+        }
  
         const teamMemberUserId = await db.query(
           `( SELECT user_product_id FROM user_product_team_members where user_id=${userId} ) `,
@@ -241,6 +278,9 @@ class product {
                     [Op.in]: sharedProductId,
                   },
                 },
+                product_category_id: {
+                  [Op.in]: userAuthorisedCategories
+                },
                 status: 1,
               },
             ],
@@ -259,6 +299,9 @@ class product {
 
               }
             ],
+            product_category_id: {
+              [Op.in]: userAuthorisedCategories
+            },
             status: 1,
           };
         }
@@ -275,8 +318,6 @@ class product {
       }
     });
   }
-
-
 
   public async deleteProduct(
     user_id: number,

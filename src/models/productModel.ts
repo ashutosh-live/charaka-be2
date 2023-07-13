@@ -410,7 +410,14 @@ class productModel {
         },
         updated_by: {
           type: DataTypes.INTEGER,
+        },		
+        company_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
         },
+        product_categories:{
+          type: DataTypes.STRING
+        }
       },
       {
         timestamps: false,
