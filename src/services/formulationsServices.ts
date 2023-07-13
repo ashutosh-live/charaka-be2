@@ -293,7 +293,8 @@ class productFormulation {
           },
         ],
         where: {
-          "$productFormulation.product_id$": productId
+          "$productFormulation.product_id$": productId,
+          "$productFormulation.status$": 1
         },
 
         order: [
@@ -471,7 +472,7 @@ class productFormulation {
         return db.query(
 
           `
-          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value || ''}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},observation_log='${val.observation_log || ''}',updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
+          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value || ''}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},observation_log='${val.observation_log || ''}',is_tested_in_external_lab='${val.is_tested_in_external_lab || 'n'}',updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
           `)
 
 
@@ -656,33 +657,35 @@ class productFormulation {
 
       if (!formulationGroupDetails) return callback(true, 'PRODUCT0069', null);
 
-      await this.productFormulationDetails.destroy({
-        where: {
-          formulation_id: formulationId
-        }
-      }).catch(err => console.log(err));
+      // await this.productFormulationDetails.destroy({
+      //   where: {
+      //     formulation_id: formulationId
+      //   }
+      // }).catch(err => console.log(err));
 
-      console.log(formulationId, productId);
-      await this.productformulationLogs.destroy({
-        where: {
-          user_product_formulation_id: formulationId,
-          user_product_id: productId
-        }
-      }).catch(err => console.log(err));
+      // console.log(formulationId, productId);
+      // await this.productformulationLogs.destroy({
+      //   where: {
+      //     user_product_formulation_id: formulationId,
+      //     user_product_id: productId
+      //   }
+      // }).catch(err => console.log(err));
 
-      this.productFormulationLogsFiles.destroy({
-        where: {
-          user_product_formulation_log_id: formulationId
-        }
-      }).catch(err => console.log(err))
+      // this.productFormulationLogsFiles.destroy({
+      //   where: {
+      //     user_product_formulation_log_id: formulationId
+      //   }
+      // }).catch(err => console.log(err))
 
-      this.productFormulationLogsTags.destroy({
-        where: {
-          user_product_formulation_log_id: formulationId
-        }
-      }).catch(err => console.log(err))
+      // this.productFormulationLogsTags.destroy({
+      //   where: {
+      //     user_product_formulation_log_id: formulationId
+      //   }
+      // }).catch(err => console.log(err))
 
-      await this.productFormulation.destroy({
+      await this.productFormulation.update({
+        status: 0
+      },{
         where: {
           [Op.and]: {
             formulation_id: formulationId,
@@ -692,7 +695,6 @@ class productFormulation {
       }).catch(err => console.log(err))
 
       return callback(false, 'PRODUCT0085', 'Successfull');
-
 
     } catch (error) {
       createLog(error, 'deleteProductFormulation', { "productId": productId, "formulationId": formulationId }, "productsModel");
