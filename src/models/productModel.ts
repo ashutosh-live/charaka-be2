@@ -1623,6 +1623,14 @@ class productModel {
           type: DataTypes.TINYINT,
           allowNull: true,          
         },
+        objective: {
+          type: DataTypes.STRING(2048),
+          allowNull: true,
+        },
+        inference: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
       },
       {
         timestamps: false,
@@ -1656,6 +1664,10 @@ class productModel {
       observation_log:{
         type: DataTypes.STRING,
         allowNull: true,
+      },
+      is_tested_in_external_lab:{
+        type: DataTypes.ENUM("y", "n"),
+        defaultValue: "n"
       },
       created_by: {
         type: DataTypes.INTEGER,

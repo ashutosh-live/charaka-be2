@@ -202,6 +202,8 @@ class productFormulation {
           [Sequelize.col("productFormulation.created_at"), "createAt"],
           [Sequelize.col("productFormulation.conducted_by_user_id"), "conductedByUserId"],
           [Sequelize.col("productFormulation.prepration_steps"), "preparationSteps"],
+          [Sequelize.col("productFormulation.objective"), "objective"],
+          [Sequelize.col("productFormulation.inference"), "inference"],
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
           [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
           [Sequelize.col("productFormulationLogs.comment"),
@@ -291,7 +293,8 @@ class productFormulation {
           },
         ],
         where: {
-          "$productFormulation.product_id$": productId
+          "$productFormulation.product_id$": productId,
+          "$productFormulation.status$": 1
         },
 
         order: [
@@ -309,7 +312,7 @@ class productFormulation {
       //   }
       // })
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
       ).catch(err => console.log(err))
 
       let productFormulationOutput = []
@@ -447,6 +450,8 @@ class productFormulation {
         prepared_by_user_id: data.preparedByUserId,
         conducted_by_user_id: data.conductedByUserId,
         prepration_steps: data.preparationSteps,
+        objective : data.objective,
+        inference:data.inference,
         approved_by_user_id: data.approvedByUserId,
         formulation_result: data.formulationResult,
         updated_by: userId,
@@ -467,7 +472,7 @@ class productFormulation {
         return db.query(
 
           `
-          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value || ''}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},observation_log='${val.observation_log || ''}',updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
+          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value || ''}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},observation_log='${val.observation_log || ''}',is_tested_in_external_lab='${val.is_tested_in_external_lab || 'n'}',updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
           `)
 
 
@@ -652,33 +657,35 @@ class productFormulation {
 
       if (!formulationGroupDetails) return callback(true, 'PRODUCT0069', null);
 
-      await this.productFormulationDetails.destroy({
-        where: {
-          formulation_id: formulationId
-        }
-      }).catch(err => console.log(err));
+      // await this.productFormulationDetails.destroy({
+      //   where: {
+      //     formulation_id: formulationId
+      //   }
+      // }).catch(err => console.log(err));
 
-      console.log(formulationId, productId);
-      await this.productformulationLogs.destroy({
-        where: {
-          user_product_formulation_id: formulationId,
-          user_product_id: productId
-        }
-      }).catch(err => console.log(err));
+      // console.log(formulationId, productId);
+      // await this.productformulationLogs.destroy({
+      //   where: {
+      //     user_product_formulation_id: formulationId,
+      //     user_product_id: productId
+      //   }
+      // }).catch(err => console.log(err));
 
-      this.productFormulationLogsFiles.destroy({
-        where: {
-          user_product_formulation_log_id: formulationId
-        }
-      }).catch(err => console.log(err))
+      // this.productFormulationLogsFiles.destroy({
+      //   where: {
+      //     user_product_formulation_log_id: formulationId
+      //   }
+      // }).catch(err => console.log(err))
 
-      this.productFormulationLogsTags.destroy({
-        where: {
-          user_product_formulation_log_id: formulationId
-        }
-      }).catch(err => console.log(err))
+      // this.productFormulationLogsTags.destroy({
+      //   where: {
+      //     user_product_formulation_log_id: formulationId
+      //   }
+      // }).catch(err => console.log(err))
 
-      await this.productFormulation.destroy({
+      await this.productFormulation.update({
+        status: 0
+      },{
         where: {
           [Op.and]: {
             formulation_id: formulationId,
@@ -688,7 +695,6 @@ class productFormulation {
       }).catch(err => console.log(err))
 
       return callback(false, 'PRODUCT0085', 'Successfull');
-
 
     } catch (error) {
       createLog(error, 'deleteProductFormulation', { "productId": productId, "formulationId": formulationId }, "productsModel");
@@ -1231,7 +1237,7 @@ class productFormulation {
       });
 
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
       ).catch(err => console.log(err))
       //   let productKPIData = JSON.parse(JSON.stringify(results));
       if (productKPIData === null) {
