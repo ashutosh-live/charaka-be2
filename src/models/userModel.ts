@@ -51,7 +51,8 @@ class UserModel {
 				type: DataTypes.INTEGER,
 			},
 		}, {
-				timestamps: false
+				timestamps: false,
+				freezeTableName: true,
 		});
 
 		this.users = db.define("users", {
