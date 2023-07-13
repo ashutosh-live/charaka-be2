@@ -23,7 +23,7 @@ import { createLog } from "./loggerModel";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import { json } from "body-parser";
 import { off } from "process";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant"
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE } from "../helpers/constant"
 
 class Additives {
   private additives;
@@ -1870,7 +1870,7 @@ class Additives {
     });
 
     this.additivesReplacements.belongsTo(this.status, {foreignKey: 'replacement_status', targetKey: 'id',as: 'additiveReplacementStatus'});
-
+    this.additivesReplacements.belongsTo(this.additiveReplacementTags, {foreignKey: 'id', targetKey: 'additives_plant_replacement_id',as: 'additiveReplacementTags1'});
 
   }
 
@@ -4577,12 +4577,31 @@ class Additives {
       let limit =  request && request.body.limit ? request.body.limit : 0;
       let page = request && request.body.page || 1;
       let offset = 0 + (page - 1) * limit;
-
+    
       let responseData: { [key: string]: any } = {};
       let additiveReplacement;
       let condition: { [key: string]: any } = {};
+      let additiveWhereCondition: { [key: string]: any } = {};
 
-      condition.where = { additive_id: additiveId };
+      additiveWhereCondition.additive_id = additiveId;
+    
+      if (request.body.replacementType !== undefined && request.body.replacementType !== null) {
+        additiveWhereCondition.replacement_type = request.body.replacementType;
+      };
+
+      if (request.body.productCategory !== undefined && request.body.productCategory !== null) {
+        additiveWhereCondition["$additiveReplacementTags1.product_category$"] = request.body.productCategory;
+      };
+
+      if (request.body.foodCategory !== undefined && request.body.foodCategory !== null) {
+        additiveWhereCondition["$additiveReplacementTags1.food_category$"] = request.body.foodCategory;
+      };
+
+      if (request.body.status !== undefined && request.body.status !== null) {
+        additiveWhereCondition.replacement_status = request.body.status;
+      };
+
+     condition.where =  additiveWhereCondition;
       condition.order = [["id", "DESC"]];
       condition.attributes = [
         ["id", "id"],
@@ -4603,6 +4622,12 @@ class Additives {
         {
           model: this.status,
           as: "additiveReplacementStatus",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.additiveReplacementTags,
+          as: "additiveReplacementTags1",
           attributes: [],
           required: false,
         },
@@ -5134,7 +5159,7 @@ class Additives {
       let oldStatus = currentStatus.status;
 
       if (currentStatus.status === 9) {
-        return callback(error, "ADTIVE0049", null);
+        return callback(false, "ADTIVE0049", null);
       }
 
       currentStatus.status = 9;
@@ -5196,7 +5221,7 @@ class Additives {
           updated_by: userId,
         },
         { where: { additive_id: additiveId, status: 1 } }
-      );
+      ).catch(error => console.log(error))
 
       // -------------------------------------------------------------
 
@@ -7007,6 +7032,23 @@ class Additives {
       };
 
       if (assignData.workStatus) {
+        if (assignData.workStatus == REWORK_PENDING_STATUS) {
+         let assingeCurrentData = await this.additiveTaskAssignee.findOne({
+            attribute: ["assigned_to"],
+            where: {
+             additive_id: assignData.additiveId,
+             food_category_id: assignData.foodCategory,
+             status: IS_INACTIVE
+           },
+           limit: 1,
+           order: [["id", "DESC"]]
+         }).catch(err => console.log(err));
+
+         assingeCurrentData = JSON.parse(JSON.stringify(assingeCurrentData));
+          if (assingeCurrentData) {
+            assignDataUpdate.assigned_to = assingeCurrentData.assigned_to
+          }
+        }
         assignDataUpdate.workStatus = assignData.workStatus
       };
 
