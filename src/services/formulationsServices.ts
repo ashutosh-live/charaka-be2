@@ -380,6 +380,7 @@ class productFormulation {
                 isReplacementExist: !!data.plantReplacementName,
                 isNonReplacedAdditiveExist: !!data.additiveName,
                 createAt: data.createAt,
+                workflowstatus: data.workflowStatus,
                 replacement: name + " " + result ,
                 comment: data.comment,
                 kpiData: kpis.filter(kp => {
@@ -396,6 +397,7 @@ class productFormulation {
                 isReplacementExist: !!data.plantReplacementName,
                 isNonReplacedAdditiveExist: !!data.additiveName,
                 createAt: data.createAt,
+                workflowstatus: data.workflowStatus,
                 replacement: name + " " + data.percentage + "%",
                 comment: data.comment,
                 kpiData: kpis.filter(kp => {
@@ -1501,7 +1503,7 @@ class productFormulation {
           ...updateData,
         }
       }
-      let updateFormulationName = await this.productFormulation.update({
+      let updateFormulation = await this.productFormulation.update({
         workflow_status: productFormulationWorkflowLogObj.workflow_status,
         updated_by: userId,
         updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
@@ -1513,7 +1515,53 @@ class productFormulation {
           }
         }).catch(err => console.log(err))
 
-      if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
+      if (!updateFormulation) return callback(true, 'PRODUCT0067', null);
+
+      const [results] = await db.query(
+        `SELECT up.id, up.user_product_id, up.team_member_role_id, up.user_id, up.created_at, up.updated_at, up.updated_by, up.created_by, u.first_name, u.last_name, u.email FROM user_product_team_members up JOIN users u ON up.user_id = u.id ${productId ? `where up.user_product_id = ${productId}` : ''}`
+      );
+      let productTeamMembersData = JSON.parse(JSON.stringify(results));
+      let teamLeadProfile= productTeamMembersData.find(productTeamMember => productTeamMember.user_id === userId);
+      let teamLeadName = (teamLeadProfile.first_name || '') + ' ' + (teamLeadProfile.last_name || '');
+      let formulationName = productFormulation.formulation_name;
+      const product = await this.product.findOne({
+        where: {
+          id: productId,
+          status : 1
+        },
+      }).catch(err => console.log(err));
+      let productName = product.product_name;
+
+      // productTeamMembersData
+      let subjectKeys: { [key: string]: any } = {};
+      let templateKeys: { [key: string]: any } = {
+        PRODUCTFORMULATIONLINK: `${
+          process.env.FE_APP_NAME +
+          process.env.FE_PRODUCT_FORMATION_URL +
+          productId + '/' +
+          formulationId
+        }`,
+        TEAMLEADNAME: teamLeadName,
+        PRODUCTNAME: productName,
+        FORMULATIONNAME: formulationName,
+      };
+      process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+
+      productTeamMembersData.forEach((productTeamMember: any) => {
+        process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+
+        emailTemplate.sendEmailTemplate(
+          process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,
+          // productTeamMember.email,
+          'pawar.preeti19@gmail.com',
+          subjectKeys,
+          {
+            ...templateKeys,
+            NAME: (productTeamMember.first_name || '') + ' ' + (productTeamMember.last_name || ''),
+          },
+          (err) => {}
+        );
+      });
 
 
       return callback(
