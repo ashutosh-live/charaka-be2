@@ -4035,7 +4035,7 @@ class AdditivesController {
                         assignData.workStatus = +request.body.workStatus;
                         assignData.additiveId = +request.body.additiveId ? +request.body.additiveId : 0;
                         assignData.comment = request.body.comment ? request.body.comment : '';
-                        assignData.foodCategory = request.body.foodCategory ? request.body.foodCategory : null;
+
                         additivesModel.updateWorkStatusForAssignedWithCategories(additiveAssignmentId, assignData, function (error: boolean, code: string) {
                             console.log(error, code)
                             if (!error) {

@@ -4597,12 +4597,14 @@ class Additives {
         additiveWhereCondition["$additiveReplacementTags1.food_category$"] = request.body.foodCategory;
       };
 
-      if (request.body.currentStatus !== undefined && request.body.currentStatus !== null) {
-        additiveWhereCondition.replacement_status = request.body.currentStatus;
+      if (request.body.status !== undefined && request.body.status !== null) {
+        additiveWhereCondition.replacement_status = request.body.status;
       };
 
-     condition.where =  additiveWhereCondition;
+      condition.where = additiveWhereCondition;
       condition.order = [["id", "DESC"]];
+      condition.group = ['id']
+
       condition.attributes = [
         ["id", "id"],
         ["plant_extraction_id", "plant_extraction_id"],
@@ -7032,23 +7034,6 @@ class Additives {
       };
 
       if (assignData.workStatus) {
-        if (assignData.workStatus == REWORK_PENDING_STATUS) {
-         let assingeCurrentData = await this.additiveTaskAssignee.findOne({
-            attribute: ["assigned_to"],
-            where: {
-             additive_id: assignData.additiveId,
-             food_category_id: assignData.foodCategory,
-             status: IS_INACTIVE
-           },
-           limit: 1,
-           order: [["id", "DESC"]]
-         }).catch(err => console.log(err));
-
-         assingeCurrentData = JSON.parse(JSON.stringify(assingeCurrentData));
-          if (assingeCurrentData) {
-            assignDataUpdate.assigned_to = assingeCurrentData.assigned_to
-          }
-        }
         assignDataUpdate.workStatus = assignData.workStatus
       };
 
@@ -7112,17 +7097,17 @@ class Additives {
       status = JSON.parse(JSON.stringify(status));
 
       if (status !== null) {
-        filterOptionsMap.currentStatus = { options: status };
+        filterOptionsMap.status = { options: status };
       }
 
       filterOptionsMap.replacementType = [
         {
           id: PRIMARY_REPLACEMENT_TYPE,
-          value: PRIMARY_REPLACEMENT_TYPE_LABEL
+          label: PRIMARY_REPLACEMENT_TYPE_LABEL
         },
         {
           id: SECONDARY_REPLACEMENT_TYPE,
-          value: SECONDARY_REPLACEMENT_TYPE_LABEL
+          label: SECONDARY_REPLACEMENT_TYPE_LABEL
         }
       ]
 

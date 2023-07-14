@@ -1217,7 +1217,7 @@ class AdditiveReplacement {
 
               // Collecting food and product category for replacement group
               let replaceCategoryList;
-              if (replacementCategoryData.length) {
+              if (replacementCategoryData && replacementCategoryData.length) {
                 replaceCategoryList = replacementCategoryData.filter((object) => {
                   if (object.groupId == data.groupId) {
                     return object
@@ -1225,7 +1225,7 @@ class AdditiveReplacement {
                 });
               }
 
-              if (replaceCategoryList.length) {
+              if (replaceCategoryList && replaceCategoryList.length) {
                 replaceCategoryList.map((category) => {
 
                   category.productCategoryId ? productCategory.push({
@@ -1286,7 +1286,7 @@ class AdditiveReplacement {
     
          let foodAndProductCategory = await additivesModel.getFoodAndProductcatFromReplacement(additiveReplacementIds, additiveId);
 
-          replacementGroupListOutput.length &&
+         replacementGroupListOutput && replacementGroupListOutput.length &&
             replacementGroupListOutput.forEach((data, i) => {
               let detailObj: { [k: string]: any } = {};
               let groupDetails: { [k: string]: any } = {};
@@ -1303,7 +1303,7 @@ class AdditiveReplacement {
                 group.additivePlantReplacementFoodCategory = '';
                 group.additivePlantReplacementProductCategory = '';
 
-                foodAndCategoryData.length && foodAndCategoryData.forEach((dataValue: any) => {
+                foodAndCategoryData && foodAndCategoryData.length && foodAndCategoryData.forEach((dataValue: any) => {
                   if (dataValue.foodCategory) {
                     if (group.additivePlantReplacementFoodCategory !== '') {
                       group.additivePlantReplacementFoodCategory += ', ' + dataValue.foodcategoryName;

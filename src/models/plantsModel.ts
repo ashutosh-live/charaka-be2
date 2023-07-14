@@ -19,13 +19,12 @@ import { addPlantRegions } from "../interface/region";
 import foodCategoryModel from "./foodCategoryModel";
 import * as moment from "moment";
 import * as _ from "lodash";
-import { log } from "util";
-import { any } from "async";
 import plantsModel from "./plantsModel";
 import responseCode from "../helpers/response";
 import { createLog } from "./loggerModel";
 
 import { PLANT_PROPERTY } from "../helpers/plantMapping";
+import { IS_ACTIVE, IS_INACTIVE } from "../helpers/constant";
 
 class Plants {
   private plants;
@@ -59,6 +58,8 @@ class Plants {
   private suppliers;
   private additives;
   private labSamples;
+  private plantExtractionSample;
+
 
   constructor() {
     this.plants = db.define(
@@ -1757,6 +1758,49 @@ class Plants {
       }
     );
 
+
+    this.plantExtractionSample = db.define(
+      "plant_extraction_sample",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        plant_extraction_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        lab_sample_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
+      }
+    );
+
     this.plants.hasOne(this.plantsTasks, {
       as: "plants_task",
       foreignKey: "plant_id",
@@ -2092,6 +2136,10 @@ class Plants {
       foreignKey: "id",
       sourceKey: "plant_id",
     });
+
+    this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
+    this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
+
     // this.plants.belongsTo(this.plantsActivityLog, { foreignKey: 'plant_id' });
   }
 
@@ -5649,6 +5697,25 @@ class Plants {
       };
 
       let plantData = await this.plantsExtraction.create(dbSet);
+      plantData = JSON.parse(JSON.stringify(plantData));
+      
+      if (plantData) {
+        if (plantSet.labSample.length) {
+          let plantSampleData = [];
+          plantSet.labSample.forEach((sample) => {
+            let sampleData = {
+              plant_extraction_id: plantData.id,
+              lab_sample_id: sample,
+              created_by: plantSet.createdBy,
+              updated_by: plantSet.createdBy
+            };
+
+            plantSampleData.push(sampleData);
+          });
+
+          await this.plantExtractionSample.bulkCreate(plantSampleData).catch(error => console.log(error));
+        }
+      }
 
       if (plantData.id) {
         error = false;
@@ -5924,6 +5991,12 @@ class Plants {
             attributes: [],
             required: true,
           },
+          {
+            model: this.plantExtractionSample,
+            as: "extractionSample",
+            attributes: ["lab_sample_id"],
+            required: false,
+          },
         ],
         //offset: offset,
         //limit: parseInt(limit),
@@ -5932,6 +6005,34 @@ class Plants {
       });
 
       plantData = JSON.parse(JSON.stringify(plantData));
+
+      let labSamplePromises = plantData.map(async (plant: any) => {
+        plant.labSample = [];
+        if (plant.extractionSample && plant.extractionSample.length) {
+          let labSampleId = [];
+          plant.extractionSample.forEach((sample: any) => {
+            labSampleId.push(sample.lab_sample_id);
+          });
+  
+          let labDataPromise = this.labSamples.findAll({
+            attributes: [["sample_no", "sampleNo"]],
+            where: {
+              id: labSampleId,
+            },
+          });
+  
+          let labData = await labDataPromise;
+  
+          labData = JSON.parse(JSON.stringify(labData));
+  
+          labData && labData.length && labData.forEach((data) => {
+            plant.labSample.push(data.sampleNo.toString());
+          });
+        }
+      });
+  
+      await Promise.all(labSamplePromises);
+
       let dataSet: { [k: string]: any } = {};
       dataSet.page = page;
       dataSet.totalResultCount = await this.plantsExtraction.count({
@@ -5960,6 +6061,10 @@ class Plants {
           tempData.preparation = {
             label: data.preparation,
           };
+
+          tempData.labSample = {
+            label: data.labSample
+          }
 
           dataSet.rowList.push({
             id: data.plantExtractionId,
@@ -6293,6 +6398,29 @@ class Plants {
           id: plantExtractionId,
         },
       });
+
+      if (plantSet.labSample && plantSet.labSample.length) {
+        let plantSampleData = [];
+        await this.plantExtractionSample.destroy({
+          where: {
+            plant_extraction_id: plantExtractionId,
+            status: IS_ACTIVE
+          }
+        });
+        plantSet.labSample.forEach((sample) => {
+          let sampleData = {
+            plant_extraction_id: plantExtractionId,
+            lab_sample_id: sample,
+            created_by: plantSet.updatedBy,
+            updated_by: plantSet.updatedBy
+          };
+
+          plantSampleData.push(sampleData);
+        });
+
+        await this.plantExtractionSample.bulkCreate(plantSampleData).catch(error => console.log(error));
+      }
+
 
       if (plantData !== null) {
         error = false;
@@ -7564,7 +7692,30 @@ public async getPlantSubParts(callback: Function): Promise<any> {
     createLog(error, 'getPlantFormWithPlantPart', null, "plantModel");
     return callback(true, null, "PLANT0002")
   }
-}
+};
+
+  public async getLabSampleNoList(callback: Function): Promise<any> {
+    try {
+      let labSampleData = await this.labSamples.findAll({
+        attributes: [
+          ["id", "value"],
+          ["sample_no", "label"]
+        ],
+        where: {
+          status: IS_ACTIVE
+        }
+      });
+
+      labSampleData = JSON.parse(JSON.stringify(labSampleData));
+      return callback(false, labSampleData, "PLANT0065");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getLabSampleNoList", null, "plantModel");
+
+      return callback(true, null, "PLANT0002");
+    }
+  };
+
 
 }
 
