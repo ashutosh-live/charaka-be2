@@ -5705,7 +5705,7 @@ class Plants {
           plantSet.labSample.forEach((sample) => {
             let sampleData = {
               plant_extraction_id: plantData.id,
-              lab_sample_id: sample,
+              lab_sample_id: sample.value,
               created_by: plantSet.createdBy,
               updated_by: plantSet.createdBy
             };
@@ -6007,6 +6007,7 @@ class Plants {
       plantData = JSON.parse(JSON.stringify(plantData));
 
       let labSamplePromises = plantData.map(async (plant: any) => {
+        plant.plantExtractionLabSampleStr = "";
         plant.labSample = [];
         if (plant.extractionSample && plant.extractionSample.length) {
           let labSampleId = [];
@@ -6014,20 +6015,30 @@ class Plants {
             labSampleId.push(sample.lab_sample_id);
           });
   
-          let labDataPromise = this.labSamples.findAll({
-            attributes: [["sample_no", "sampleNo"]],
+          let labData = await this.labSamples.findAll({
+            attributes: [
+              ["id", "value"],
+              ["sample_no", "label"]
+            ],
             where: {
               id: labSampleId,
             },
           });
   
-          let labData = await labDataPromise;
+         // let labData = await labDataPromise;
   
           labData = JSON.parse(JSON.stringify(labData));
   
           labData && labData.length && labData.forEach((data) => {
-            plant.labSample.push(data.sampleNo.toString());
+            if (plant.plantExtractionLabSampleStr) {
+              plant.plantExtractionLabSampleStr += ", " + data.label.toString();
+            } else {
+              plant.plantExtractionLabSampleStr += data.label.toString();
+            }
+            plant.plantExtractionLabSampleStr += data.label.toString();
           });
+          plant.labSample.push(...labData);
+
         }
       });
   
@@ -6062,8 +6073,10 @@ class Plants {
             label: data.preparation,
           };
 
-          tempData.labSample = {
-            label: data.labSample
+          tempData.labSample = data.labSample
+
+          tempData.plantExtractionLabSampleStr = {
+            label: data.plantExtractionLabSampleStr
           }
 
           dataSet.rowList.push({
@@ -6410,7 +6423,7 @@ class Plants {
         plantSet.labSample.forEach((sample) => {
           let sampleData = {
             plant_extraction_id: plantExtractionId,
-            lab_sample_id: sample,
+            lab_sample_id: sample.value,
             created_by: plantSet.updatedBy,
             updated_by: plantSet.updatedBy
           };
