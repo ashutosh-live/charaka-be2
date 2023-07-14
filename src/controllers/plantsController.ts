@@ -4123,6 +4123,7 @@ class PlantsController {
                             formId: request.body.plantForm,
                             plantSubPartId: request.body.plantSubPart || 0,
                             preparation: request.body.preparation,
+                            labSample: request.body.labSample ? request.body.labSample : [], 
                             status: 1,
                             createdBy: request.headers.userId
                         };
@@ -4451,6 +4452,7 @@ class PlantsController {
                             formId: request.body.plantForm !== null ? request.body.plantForm : null,
                             plantSubPartId: request.body.plantSubPart !== null ? request.body.plantSubPart : null,
                             preparation: request.body.preparation !== null ? request.body.preparation : null,
+                            labSample: request.body.labSample ? request.body.labSample : [],
                             updatedBy: request.headers.userId
                         };
 
@@ -5457,6 +5459,54 @@ class PlantsController {
 
                 } catch (err) {
                     createLog(err, 'getLatestLabSampleId', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
+
+     /**
+     * @swagger
+     * /plants/get-lab-sample-no-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get lab sample list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get lab sample list
+     *     responses:
+     *       200:
+     *         description: Lab sample list display Successfully.
+     * 
+     */
+
+     public getLabSampleNoList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getLabSampleNoList(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getLabSampleNoList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
