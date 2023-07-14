@@ -59,6 +59,8 @@ class Plants {
   private additives;
   private labSamples;
   private plantExtractionSample;
+  private geographical;
+
 
 
   constructor() {
@@ -1477,6 +1479,9 @@ class Plants {
           type: DataTypes.INTEGER,
           allowNull: true,
         },
+        geographical_area_id: {
+          type: DataTypes.INTEGER,
+        },
         status: {
           type: DataTypes.INTEGER,
         },
@@ -1793,6 +1798,42 @@ class Plants {
         },
         updated_by: {
           type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
+      }
+    );
+
+    this.geographical = db.define(
+      "geographical_lookup",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        geoId: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        geographical_area: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
         },
       },
       {
@@ -2140,7 +2181,7 @@ class Plants {
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
 
-    // this.plants.belongsTo(this.plantsActivityLog, { foreignKey: 'plant_id' });
+    this.labSamples.belongsTo(this.geographical, { foreignKey: 'geographical_area_id', as: "geographicalLabel" });
   }
 
   public async addPlants(plantSet: AddPlant, callback: Function): Promise<any> {
@@ -7121,6 +7162,12 @@ class Plants {
             attributes: ["id", "name"],
             required: false,
           },
+          {
+            model: this.geographical,
+            as: "geographicalLabel",
+            attributes: ["geographical_area"],
+            required: false,
+          },
         ],
         //offset: offset,
         //limit: parseInt(limit),
@@ -7265,6 +7312,12 @@ class Plants {
             value: String(data.sample_no),
           };
 
+          tempData.geographicalArea = {
+            label: data.geographicalLabel && data.geographicalLabel.geographical_area ? String(data.geographicalLabel.geographical_area): '',
+            value: data.geographical_area_id ? String(data.geographical_area_id) : ''
+          };
+
+
           tempData.labValidation = data.lab_samples_validation;
 
           dataSet.rowList.push({
@@ -7295,6 +7348,7 @@ class Plants {
         form_id: labSampleSet.formId,
         plant_sub_part_id: labSampleSet.plantSubPartId,
         preparation: labSampleSet.preparation,
+        geographical_area_id: labSampleSet.geographicalArea,
         supplier_id: labSampleSet.supplierId,
         status: 1,
         created_by: labSampleSet.createdBy,
@@ -7381,6 +7435,10 @@ class Plants {
 
       if (labSampleSet.supplierId !== null) {
         dbSet.supplier_id = labSampleSet.supplierId;
+      }
+
+      if (labSampleSet.geographicalArea !== null) {
+        dbSet.geographical_area_id = labSampleSet.geographicalArea;
       }
 
       let labSampleData = await this.labSamples.update(dbSet, {
@@ -7724,6 +7782,29 @@ public async getPlantSubParts(callback: Function): Promise<any> {
     } catch (error) {
       console.log(error);
       createLog(error, "getLabSampleNoList", null, "plantModel");
+
+      return callback(true, null, "PLANT0002");
+    }
+  };
+
+  public async getGeographicalAreaList(callback: Function): Promise<any> {
+    try {
+      let geographicalData = await this.geographical.findAll({
+        attributes: [
+          ["id", "value"],
+          ["geographical_area", "label"]
+        ],
+        where: {
+          status: IS_ACTIVE
+        }
+      }).catch(error => console.log(error));
+
+      geographicalData = JSON.parse(JSON.stringify(geographicalData));
+
+      return callback(false, geographicalData, "PLANT0066");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getGeographicalAreaList", null, "plantModel");
 
       return callback(true, null, "PLANT0002");
     }

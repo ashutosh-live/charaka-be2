@@ -4094,6 +4094,8 @@ class PlantsController {
      *               type: number
      *             preparation:
      *               type: string
+     *             labSamples:
+     *               type: array
      *       - name: token
      *         in: header
      *         type: string
@@ -4123,7 +4125,7 @@ class PlantsController {
                             formId: request.body.plantForm,
                             plantSubPartId: request.body.plantSubPart || 0,
                             preparation: request.body.preparation,
-                            labSample: request.body.labSample ? request.body.labSample : [], 
+                            labSample: request.body.labSamples ? request.body.labSamples : [], 
                             status: 1,
                             createdBy: request.headers.userId
                         };
@@ -4424,6 +4426,8 @@ class PlantsController {
      *               type: number
      *             preparation:
      *               type: string
+     *             labSamples:
+     *               type: array
      *       - name: token
      *         in: header
      *         type: string
@@ -4452,7 +4456,7 @@ class PlantsController {
                             formId: request.body.plantForm !== null ? request.body.plantForm : null,
                             plantSubPartId: request.body.plantSubPart !== null ? request.body.plantSubPart : null,
                             preparation: request.body.preparation !== null ? request.body.preparation : null,
-                            labSample: request.body.labSample ? request.body.labSample : [],
+                            labSample: request.body.labSamples ? request.body.labSamples : [],
                             updatedBy: request.headers.userId
                         };
 
@@ -5028,6 +5032,7 @@ class PlantsController {
                         formId: request.body.plantForm,
                         plantSubPartId: request.body.plantSubPart || 0,
                         preparation: request.body.preparation,
+                        geographicalArea: request.body.geographicalArea ? request.body.geographicalArea : null,
                         supplierId: request.body.supplierId ?? null,
                         status: 1,
                         createdBy: request.headers.userId
@@ -5122,7 +5127,7 @@ class PlantsController {
 * 
 */
 
-    public updateLabSample(): any {
+    public  updateLabSample(): any {
         return [
             authenticateJWT,
             //this.plantsValidation.addPlantExtraction(),
@@ -5141,6 +5146,7 @@ class PlantsController {
                         formId: request.body.plantForm,
                         plantSubPartId: request.body.plantSubPart || 0,
                         preparation: request.body.preparation,
+                        geographicalArea: request.body.geographicalArea ? request.body.geographicalArea : null,
                         supplierId: request.body.supplierId ?? null,
                         updatedBy: request.headers.userId,
                     };
@@ -5507,6 +5513,54 @@ class PlantsController {
 
                 } catch (err) {
                     createLog(err, 'getLabSampleNoList', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+       /**
+     * @swagger
+     * /plants/get-geographical-area-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get geographical list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get geographical list
+     *     responses:
+     *       200:
+     *         description: Geographical area list display Successfully.
+     * 
+     */
+
+       public getGeographicalAreaList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getGeographicalAreaList(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getGeographicalAreaList', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
