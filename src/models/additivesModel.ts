@@ -4597,8 +4597,8 @@ class Additives {
         additiveWhereCondition["$additiveReplacementTags1.food_category$"] = request.body.foodCategory;
       };
 
-      if (request.body.status !== undefined && request.body.status !== null) {
-        additiveWhereCondition.replacement_status = request.body.status;
+      if (request.body.currentStatus !== undefined && request.body.currentStatus !== null) {
+        additiveWhereCondition.replacement_status = request.body.currentStatus;
       };
 
       condition.where = additiveWhereCondition;
@@ -7102,11 +7102,11 @@ class Additives {
 
       filterOptionsMap.replacementType = [
         {
-          id: PRIMARY_REPLACEMENT_TYPE,
+          value: PRIMARY_REPLACEMENT_TYPE,
           label: PRIMARY_REPLACEMENT_TYPE_LABEL
         },
         {
-          id: SECONDARY_REPLACEMENT_TYPE,
+          value: SECONDARY_REPLACEMENT_TYPE,
           label: SECONDARY_REPLACEMENT_TYPE_LABEL
         }
       ]
