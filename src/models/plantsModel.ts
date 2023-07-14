@@ -6076,7 +6076,7 @@ class Plants {
             } else {
               plant.plantExtractionLabSampleStr += data.label.toString();
             }
-            plant.plantExtractionLabSampleStr += data.label.toString();
+
           });
           plant.labSample.push(...labData);
 
