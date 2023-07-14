@@ -512,6 +512,10 @@ const responseCode = {
         code: 'PLANT0065',
         msg: 'Lab sample no fetched successfully.'
     },
+    'PLANT0066': {
+        code: 'PLANT0066',
+        msg: 'Geographical list fetched successfully.'
+    },
 
 
 

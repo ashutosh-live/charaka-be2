@@ -131,6 +131,7 @@ class Plants {
         this.router.post("/update-lab-sample", this.plantsController.updateLabSample());
         this.router.get("/get-latest-lab-sample-id", this.plantsController.getLatestLabSampleId());
         this.router.get("/get-lab-samples", this.plantsController.getLabSampleNoList());
+        this.router.get("/get-geographical-area-list", this.plantsController.getGeographicalAreaList());
 
         return this.router;
     }
