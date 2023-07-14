@@ -23,7 +23,7 @@ import { createLog } from "./loggerModel";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import { json } from "body-parser";
 import { off } from "process";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant"
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, IS_INACTIVE } from "../helpers/constant"
 
 class Additives {
   private additives;
@@ -7007,6 +7007,23 @@ class Additives {
       };
 
       if (assignData.workStatus) {
+        if (assignData.workStatus == REWORK_PENDING_STATUS) {
+          let assingeCurrentData = await this.additiveTaskAssignee.findOne({
+             attribute: ["assigned_to"],
+             where: {
+              additive_id: assignData.additiveId,
+              food_category_id: additiveTaskAssigneeData.food_category_id,
+              status: IS_INACTIVE
+            },
+            limit: 1,
+            order: [["id", "DESC"]]
+          }).catch(err => console.log(err));
+ 
+          assingeCurrentData = JSON.parse(JSON.stringify(assingeCurrentData));
+           if (assingeCurrentData) {
+             assignDataUpdate.assigned_to = assingeCurrentData.assigned_to
+           }
+         }
         assignDataUpdate.workStatus = assignData.workStatus
       };
 
