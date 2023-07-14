@@ -130,7 +130,7 @@ class Plants {
         this.router.post("/get-lab-sample/:plantId", this.plantsController.getLabSampleByPlantId());
         this.router.post("/update-lab-sample", this.plantsController.updateLabSample());
         this.router.get("/get-latest-lab-sample-id", this.plantsController.getLatestLabSampleId());
-        this.router.get("/get-lab-sample-no-list", this.plantsController.getLabSampleNoList());
+        this.router.get("/get-lab-samples", this.plantsController.getLabSampleNoList());
 
         return this.router;
     }
