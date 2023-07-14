@@ -34,7 +34,7 @@ class replacementGroups {
   private plantsImages;
   private plantsPhysico;
   private plantsOrganoleptic
-
+  private users;
   constructor() {
     this.additiveReplacementGroup = productModel.additiveReplacementGroup;
     this.productReplacementGroupLogs = productModel.productReplacementGroupLogs;
@@ -56,7 +56,7 @@ class replacementGroups {
     this.plantsImages = productModel.plantsImages;
     this.plantsPhysico = productModel.plantsPhysico;
     this.plantsOrganoleptic = productModel.plantsOrganoleptic
-
+    this.users = productModel.users;
   }
   public async createReplacementGroup(productId, userId, data, callback: Function): Promise<any> {
     try {
@@ -614,9 +614,32 @@ class replacementGroups {
             "status",
           ],
         })
+        let userAuthorisedCategories;
+          let userObj = await this.users.findOne({
+            attributes: [
+              "product_categories"
+              ],
+            where :{
+              id : user_id
+            }
+          });
+          if(userObj.product_categories){
+            userAuthorisedCategories = userObj.product_categories.split(","); 
+          }else {
+            let allProductCategories = await this.productCategory.findAll({
+              attributes: [
+                "id", "name"
+                ],
+            });
+            userAuthorisedCategories = [];
+            for(let i = 0; i < allProductCategories.length; i++){
+              userAuthorisedCategories.push(allProductCategories[i].id); 
+          }
+          }
         let additiveReplacementTags = await this.additiveReplacementTags.findAll({
           where: {
             additive_id: { [Op.in]: productAdditivesIds },
+            product_category : { [Op.in]: userAuthorisedCategories }
           },
           include: [
             {
