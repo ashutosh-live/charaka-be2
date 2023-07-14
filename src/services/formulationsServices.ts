@@ -380,7 +380,7 @@ class productFormulation {
                 isReplacementExist: !!data.plantReplacementName,
                 isNonReplacedAdditiveExist: !!data.additiveName,
                 createAt: data.createAt,
-                workflowstatus: data.workflowStatus,
+                workflowStatus: data.workflowStatus,
                 replacement: name + " " + result ,
                 comment: data.comment,
                 kpiData: kpis.filter(kp => {
@@ -397,7 +397,7 @@ class productFormulation {
                 isReplacementExist: !!data.plantReplacementName,
                 isNonReplacedAdditiveExist: !!data.additiveName,
                 createAt: data.createAt,
-                workflowstatus: data.workflowStatus,
+                workflowStatus: data.workflowStatus,
                 replacement: name + " " + data.percentage + "%",
                 comment: data.comment,
                 kpiData: kpis.filter(kp => {
