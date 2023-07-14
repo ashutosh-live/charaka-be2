@@ -1545,15 +1545,12 @@ class productFormulation {
         PRODUCTNAME: productName,
         FORMULATIONNAME: formulationName,
       };
-      process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
       productTeamMembersData.forEach((productTeamMember: any) => {
-        process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
         emailTemplate.sendEmailTemplate(
           process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,
-          // productTeamMember.email,
-          'pawar.preeti19@gmail.com',
+          productTeamMember.email,
           subjectKeys,
           {
             ...templateKeys,
