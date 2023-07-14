@@ -49,6 +49,7 @@ class productModel {
   public productformulationLogs;
   public productFormulationLogsFiles;
   public productFormulationLogsTags;
+  public productformulationWorkflowLogs;
   public additiveReplacementTags;
   public productCategory ;
   public usersProfiles;
@@ -1631,6 +1632,10 @@ class productModel {
           type: DataTypes.TEXT,
           allowNull: true,
         },
+        workflow_status: {
+          type: DataTypes.ENUM("Draft", "Approve", "Reject"),
+          allowNull: true,  
+        }
       },
       {
         timestamps: false,
@@ -1849,6 +1854,48 @@ class productModel {
       {
         timestamps: false,
         freezeTableName:true
+      }
+    );
+
+    this.productformulationWorkflowLogs = db.define(
+      "user_product_formulations_workflow_log",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_formulation_id: {
+          type: DataTypes.INTEGER,
+        },
+        workflow_status: {
+          type: DataTypes.ENUM("Draft", "Approve", "Reject"),
+          allowNull: true,
+        },
+        comment: {
+          type: DataTypes.TEXT,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true,
       }
     );
 
@@ -2311,6 +2358,8 @@ class productModel {
       foreignKey: "created_by",
       targetKey: "user_id"
     });
+
+    this.productformulationWorkflowLogs.belongsTo(this.productFormulation, {foreignKey: "user_product_formulation_id"});
   }
 
 

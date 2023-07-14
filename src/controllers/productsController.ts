@@ -5173,6 +5173,87 @@ class ProductsController {
         ]
     }
 
+        /**
+* @swagger
+* /products/{productId}/product-formulation-workflow-status-add/{formulationId}:
+*   put:
+*     tags:
+*       - ProductsController
+*     summary: Workflow Status For Product Formulation saved Successfully.
+*     parameters:
+*       - in: path
+*         name: productId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Product Id
+*       - in: path
+*         name: formulationId
+*         schema:
+*           type: integer
+*         required: true
+*         description: Formulation Id
+*       - in: body
+*         name: body
+*         schema:
+*           type: object
+*           required:
+*             - workflowStatus
+*             - comment
+*           properties:
+*             workflowStatus:
+*               type: string
+*             comment:
+*               type: string
+*       - name: token
+*         in: header
+*         type: string
+*         required: false
+*         description: token
+*     responses:
+*       200:
+*         description: Workflow Status For Product Formulation saved Successfully.
+*/
+
+    public addWorkflowStatusForProductFormulation(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.formulationWorkflowStatusValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const formulationId = +request.params.formulationId;
+                        const productId = +request.params.productId;
+                        const userId = +request.headers.userId;
+                        let workFlowData = request.body;
+                        productTeamMemberService.getUserRoleInProduct(productId, userId, function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                productFormulationService.addWorkflowStatusForProductFormulation(productId, formulationId, userId, workFlowData, function (error: boolean, data: any, code: string) {
+                                    if (error) {
+                                        return apiResponse.ErrorResponse(response, code);
+                                    } else {
+                                        return apiResponse.successResponseWithData(response, code, data);
+                                    }
+                                });
+                            }
+                        });
+                    }
+
+                } catch (err) {
+                    createLog(err, 'addedWorkflowStatus', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
 }
 
 

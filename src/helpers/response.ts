@@ -1346,6 +1346,14 @@ const responseCode = {
         code: 'PRODUCT00113',
         msg: 'Something went wrong while adding Feedback'
     },
+    'PRODUCT00114': {
+        code: 'PRODUCT00114',
+        msg: 'Not authorised to change status of this formulation'
+    },
+    'PRODUCT00115': {
+        code: 'PRODUCT00115',
+        msg: 'Product formulation workflow status updated successfully.'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',

@@ -4,6 +4,8 @@ import _ = require("lodash");
 import { DataTypes, Op, or, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 
+import emailTemplate from "../helpers/template";
+
 import { createLog } from "../models/loggerModel"
 // import projectModel from "./projectModel";
 // import additiveReplacementModel from "../models/additiveReplacement";
@@ -31,6 +33,7 @@ class productFormulation {
   private product;
   private users;
   private usersProfiles;
+  public productformulationWorkflowLogs;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -50,6 +53,7 @@ class productFormulation {
     this.product = productModel.product;
     this.users = productModel.users;
     this.usersProfiles = productModel.usersProfiles;
+    this.productformulationWorkflowLogs = productModel.productformulationWorkflowLogs;
 
   }
   public async createFormulation(productId, userId: number, data, callback: Function): Promise<any> {
@@ -87,7 +91,8 @@ class productFormulation {
             approved_by_user_id: data.approvedByUserId,
             formulation_result: data.formulationResult,
             created_by: userId,
-            updated_by: userId
+            updated_by: userId,
+            workflow_status: "Draft"
           }
         ).catch(err => console.log(err))
 
@@ -204,10 +209,10 @@ class productFormulation {
           [Sequelize.col("productFormulation.prepration_steps"), "preparationSteps"],
           [Sequelize.col("productFormulation.objective"), "objective"],
           [Sequelize.col("productFormulation.inference"), "inference"],
+          [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
           [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
-          [Sequelize.col("productFormulationLogs.comment"),
-            "comment"],
+          [Sequelize.col("productFormulationLogs.comment"),"comment"],
           ["additive_id", "additiveId"],
           [Sequelize.col("productAdditives.additive_name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
@@ -1444,6 +1449,63 @@ class productFormulation {
     } catch (error) {
       createLog(error, 'getProductFormulationDailyReport', null, "productsModel");
       return null;
+    }
+  }
+
+  public async addWorkflowStatusForProductFormulation(productId:number, formulationId: number, userId: number, data, callback: Function): Promise<any> {
+    try {
+      let error = false;
+      let productFormulationWorkflowLogObj: any = {};
+
+      const productFormulation = await this.productFormulation.findOne({
+        where: {
+          formulation_id: formulationId,
+          product_id: productId,
+        },
+      }).catch(err => console.log(err));
+
+      const productFormulationWorkflowLog =
+        await this.productformulationWorkflowLogs.findOne({
+          where: {
+                user_product_formulation_id: formulationId,
+              },
+        }).catch(err => console.log(err))
+
+      if (!productFormulation) {
+        error = !productFormulation;
+      } 
+      if(!productFormulationWorkflowLog) {
+
+        productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.create({
+          user_product_formulation_id: formulationId,
+          comment: data.comment,
+          workflow_status: data.status,
+          created_by: userId,
+          created_at:moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated_by: userId,
+          updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        }).catch(err => console.log(err))
+      } else{
+        productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.update({
+          comment: data.comment,
+          workflow_status: data.status,
+          updated_by: userId,
+          updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        }).catch(err => console.log(err))
+      }
+
+      return callback(
+        error,
+        productFormulationWorkflowLogObj,
+        !productFormulation
+          ? "PRODUCT0062"
+            : "PRODUCT00115"
+      );
+    } catch (error) {
+      console.log(error);
+      createLog(error, 'AddProductFormulationWorkflowLog', { "data": data }, "productsModel");
+
+      return callback(true, 'GEN0004', "null");
     }
   }
 
