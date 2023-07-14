@@ -212,7 +212,6 @@ class productFormulation {
           [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
           [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
-          [Sequelize.col("productFormulationLogs.comment"),"comment"],
           ["additive_id", "additiveId"],
           [Sequelize.col("productAdditives.additive_name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
@@ -1486,13 +1485,36 @@ class productFormulation {
           updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
         }).catch(err => console.log(err))
       } else{
-        productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.update({
+        const updateData = {
           comment: data.comment,
           workflow_status: data.workflowStatus,
           updated_by: userId,
           updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
-        }).catch(err => console.log(err))
+        };
+        productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.update(updateData, {
+          where: {
+            user_product_formulation_id: formulationId,
+          }
+        }).catch(err => console.log(err));
+        productFormulationWorkflowLogObj = {
+          ...productFormulationWorkflowLogObj,
+          ...updateData,
+        }
       }
+      let updateFormulationName = await this.productFormulation.update({
+        workflow_status: productFormulationWorkflowLogObj.workflow_status,
+        updated_by: userId,
+        updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+      },
+        {
+          where: {
+            product_id: productId,
+            formulation_id: formulationId,
+          }
+        }).catch(err => console.log(err))
+
+      if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
+
 
       return callback(
         error,
