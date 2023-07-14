@@ -1486,7 +1486,7 @@ class productFormulation {
           updated_by: userId,
           updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
         }).catch(err => console.log(err))
-      } else{
+      } else {
         const updateData = {
           comment: data.comment,
           workflow_status: data.workflowStatus,
@@ -1547,7 +1547,6 @@ class productFormulation {
       };
 
       productTeamMembersData.forEach((productTeamMember: any) => {
-
         emailTemplate.sendEmailTemplate(
           process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,
           productTeamMember.email,
@@ -1556,7 +1555,7 @@ class productFormulation {
             ...templateKeys,
             NAME: (productTeamMember.first_name || '') + ' ' + (productTeamMember.last_name || ''),
           },
-          (err) => {}
+          () => {}
         );
       });
 

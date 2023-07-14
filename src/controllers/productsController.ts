@@ -5174,46 +5174,46 @@ class ProductsController {
     }
 
         /**
-* @swagger
-* /products/{productId}/product-formulation-workflow-status-add/{formulationId}:
-*   put:
-*     tags:
-*       - ProductsController
-*     summary: Workflow Status For Product Formulation saved Successfully.
-*     parameters:
-*       - in: path
-*         name: productId
-*         schema:
-*           type: integer
-*         required: true
-*         description: Product Id
-*       - in: path
-*         name: formulationId
-*         schema:
-*           type: integer
-*         required: true
-*         description: Formulation Id
-*       - in: body
-*         name: body
-*         schema:
-*           type: object
-*           required:
-*             - workflowStatus
-*             - comment
-*           properties:
-*             workflowStatus:
-*               type: string
-*             comment:
-*               type: string
-*       - name: token
-*         in: header
-*         type: string
-*         required: false
-*         description: token
-*     responses:
-*       200:
-*         description: Workflow Status For Product Formulation saved Successfully.
-*/
+        * @swagger
+        * /products/{productId}/product-formulation-workflow-status-add/{formulationId}:
+        *   put:
+        *     tags:
+        *       - ProductsController
+        *     summary: Workflow Status For Product Formulation saved Successfully.
+        *     parameters:
+        *       - in: path
+        *         name: productId
+        *         schema:
+        *           type: integer
+        *         required: true
+        *         description: Product Id
+        *       - in: path
+        *         name: formulationId
+        *         schema:
+        *           type: integer
+        *         required: true
+        *         description: Formulation Id
+        *       - in: body
+        *         name: body
+        *         schema:
+        *           type: object
+        *           required:
+        *             - workflowStatus
+        *             - comment
+        *           properties:
+        *             workflowStatus:
+        *               type: string
+        *             comment:
+        *               type: string
+        *       - name: token
+        *         in: header
+        *         type: string
+        *         required: false
+        *         description: token
+        *     responses:
+        *       200:
+        *         description: Workflow Status For Product Formulation saved Successfully.
+        */
 
     public addWorkflowStatusForProductFormulation(): any {
         return [
@@ -5253,66 +5253,66 @@ class ProductsController {
         ]
     }
 
-     /**
-* @swagger
-* /products/{formulationId}/product-formulation-workflow-status-log/{workflowLogId}:
-*   get:
-*     tags:
-*       - ProductsController
-*     summary: Workflow Status For Product Formulation fetched Successfully.
-*     parameters:
-*       - in: path
-*         name: formulationId
-*         schema:
-*           type: integer
-*         required: true
-*         description: Formulation Id
-*       - in: path
-*         name: workflowLogId
-*         schema:
-*           type: integer
-*         required: true
-*         description: workflowLog Id
-*       - name: token
-*         in: header
-*         type: string
-*         required: false
-*         description: token
-*     responses:
-*       200:
-*         description: Workflow Log For Product Formulation fetched Successfully.
-*/
+    /**
+    * @swagger
+    * /products/{formulationId}/product-formulation-workflow-status-log/{workflowLogId}:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Workflow Status For Product Formulation fetched Successfully.
+    *     parameters:
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Formulation Id
+    *       - in: path
+    *         name: workflowLogId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: workflowLog Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Workflow Log For Product Formulation fetched Successfully.
+    */
 
-public getWorkflowStatusLogForProductFormulation(): any {
-    return [
-        authenticateJWT,
-        //this.productsValidation.formulationWorkflowStatusValidation(),
-        async (request: Request, response: Response) => {
-            try {
-                const errors = validationResult(request);
-                if (!errors.isEmpty()) {
-                    // Display sanitized values/errors messages.
-                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                } else {
-                    const formulationId = +request.params.formulationId;
-                    const workflowLogId = +request.params.workflowLogId;
-                    productFormulationService.fetchWorkflowStatusLogForProductFormulation(formulationId, workflowLogId, function (error: boolean, data: any, code: string) {
-                        if (error) {
-                            return apiResponse.ErrorResponse(response, code);
-                        } else {
-                            return apiResponse.successResponseWithData(response, code, data);
-                        }
-                    });        
-                        
+    public getWorkflowStatusLogForProductFormulation(): any {
+        return [
+            authenticateJWT,
+            //this.productsValidation.formulationWorkflowStatusValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const formulationId = +request.params.formulationId;
+                        const workflowLogId = +request.params.workflowLogId;
+                        productFormulationService.fetchWorkflowStatusLogForProductFormulation(formulationId, workflowLogId, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        });        
+                            
+                    }
+
+                } catch (err) {
+                    createLog(err, 'fetchWorkflowLog', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
                 }
-
-            } catch (err) {
-                createLog(err, 'fetchWorkflowLog', null, "productsController");
-                return apiResponse.ErrorResponse(response, "GEN0004");
             }
-        }
-    ]
-}
+        ]
+    }
 
 
 }

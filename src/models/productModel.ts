@@ -1633,7 +1633,7 @@ class productModel {
           allowNull: true,
         },
         workflow_status: {
-          type: DataTypes.ENUM("Draft", "Approve", "Reject"),
+          type: DataTypes.STRING,
           allowNull: true,  
         }
       },
@@ -1870,7 +1870,7 @@ class productModel {
           type: DataTypes.INTEGER,
         },
         workflow_status: {
-          type: DataTypes.ENUM("Draft", "Approve", "Reject"),
+          type: DataTypes.STRING,
           allowNull: true,
         },
         comment: {
@@ -2020,7 +2020,7 @@ class productModel {
 				timestamps: false
 		});
 
-        this.teamMemberRoles = db.define("team_member_roles", {
+    this.teamMemberRoles = db.define("team_member_roles", {
 			id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
@@ -2029,13 +2029,13 @@ class productModel {
 			},
 			name: {
 				type: DataTypes.STRING,
-                allowNull: false,
+        allowNull: false,
 			},
-            status: {
-                type: DataTypes.INTEGER,
-                allowNull: false,
-                defaultValue: 1,
-            },
+      status: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 1,
+      },
 			created_at: {
 				type: DataTypes.DATE,
 				allowNull: false,
