@@ -4,6 +4,8 @@ import _ = require("lodash");
 import { DataTypes, Op, or, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 
+import emailTemplate from "../helpers/template";
+
 import { createLog } from "../models/loggerModel"
 // import projectModel from "./projectModel";
 // import additiveReplacementModel from "../models/additiveReplacement";
@@ -31,6 +33,7 @@ class productFormulation {
   private product;
   private users;
   private usersProfiles;
+  public productformulationWorkflowLogs;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -50,6 +53,7 @@ class productFormulation {
     this.product = productModel.product;
     this.users = productModel.users;
     this.usersProfiles = productModel.usersProfiles;
+    this.productformulationWorkflowLogs = productModel.productformulationWorkflowLogs;
 
   }
   public async createFormulation(productId, userId: number, data, callback: Function): Promise<any> {
@@ -87,7 +91,8 @@ class productFormulation {
             approved_by_user_id: data.approvedByUserId,
             formulation_result: data.formulationResult,
             created_by: userId,
-            updated_by: userId
+            updated_by: userId,
+            workflow_status: "Draft"
           }
         ).catch(err => console.log(err))
 
@@ -204,10 +209,9 @@ class productFormulation {
           [Sequelize.col("productFormulation.prepration_steps"), "preparationSteps"],
           [Sequelize.col("productFormulation.objective"), "objective"],
           [Sequelize.col("productFormulation.inference"), "inference"],
+          [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
           [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
-          [Sequelize.col("productFormulationLogs.comment"),
-            "comment"],
           ["additive_id", "additiveId"],
           [Sequelize.col("productAdditives.additive_name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
@@ -376,6 +380,7 @@ class productFormulation {
                 isReplacementExist: !!data.plantReplacementName,
                 isNonReplacedAdditiveExist: !!data.additiveName,
                 createAt: data.createAt,
+                workflowstatus: data.workflowStatus,
                 replacement: name + " " + result ,
                 comment: data.comment,
                 kpiData: kpis.filter(kp => {
@@ -392,6 +397,7 @@ class productFormulation {
                 isReplacementExist: !!data.plantReplacementName,
                 isNonReplacedAdditiveExist: !!data.additiveName,
                 createAt: data.createAt,
+                workflowstatus: data.workflowStatus,
                 replacement: name + " " + data.percentage + "%",
                 comment: data.comment,
                 kpiData: kpis.filter(kp => {
@@ -1444,6 +1450,158 @@ class productFormulation {
     } catch (error) {
       createLog(error, 'getProductFormulationDailyReport', null, "productsModel");
       return null;
+    }
+  }
+
+  public async addWorkflowStatusForProductFormulation(productId:number, formulationId: number, userId: number, data, callback: Function): Promise<any> {
+    try {
+      let error = false;
+      let productFormulationWorkflowLogObj: any = {};
+
+      const productFormulation = await this.productFormulation.findOne({
+        where: {
+          formulation_id: formulationId,
+          product_id: productId,
+        },
+      }).catch(err => console.log(err));
+
+      const productFormulationWorkflowLog =
+        await this.productformulationWorkflowLogs.findOne({
+          where: {
+                user_product_formulation_id: formulationId,
+              },
+        }).catch(err => console.log(err))
+
+      if (!productFormulation) {
+        error = !productFormulation;
+      } 
+      if(!productFormulationWorkflowLog) {
+
+        productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.create({
+          user_product_formulation_id: formulationId,
+          comment: data.comment,
+          workflow_status: data.workflowStatus,
+          created_by: userId,
+          created_at:moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated_by: userId,
+          updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        }).catch(err => console.log(err))
+      } else {
+        const updateData = {
+          comment: data.comment,
+          workflow_status: data.workflowStatus,
+          updated_by: userId,
+          updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        };
+        productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.update(updateData, {
+          where: {
+            user_product_formulation_id: formulationId,
+          }
+        }).catch(err => console.log(err));
+        productFormulationWorkflowLogObj = {
+          ...productFormulationWorkflowLogObj,
+          ...updateData,
+        }
+      }
+      let updateFormulation = await this.productFormulation.update({
+        workflow_status: productFormulationWorkflowLogObj.workflow_status,
+        updated_by: userId,
+        updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+      },
+        {
+          where: {
+            product_id: productId,
+            formulation_id: formulationId,
+          }
+        }).catch(err => console.log(err))
+
+      if (!updateFormulation) return callback(true, 'PRODUCT0067', null);
+
+      const [results] = await db.query(
+        `SELECT up.id, up.user_product_id, up.team_member_role_id, up.user_id, up.created_at, up.updated_at, up.updated_by, up.created_by, u.first_name, u.last_name, u.email FROM user_product_team_members up JOIN users u ON up.user_id = u.id ${productId ? `where up.user_product_id = ${productId}` : ''}`
+      );
+      let productTeamMembersData = JSON.parse(JSON.stringify(results));
+      let teamLeadProfile= productTeamMembersData.find(productTeamMember => productTeamMember.user_id === userId);
+      let teamLeadName = (teamLeadProfile.first_name || '') + ' ' + (teamLeadProfile.last_name || '');
+      let formulationName = productFormulation.formulation_name;
+      const product = await this.product.findOne({
+        where: {
+          id: productId,
+          status : 1
+        },
+      }).catch(err => console.log(err));
+      let productName = product.product_name;
+
+      // productTeamMembersData
+      let subjectKeys: { [key: string]: any } = {};
+      let templateKeys: { [key: string]: any } = {
+        PRODUCTFORMULATIONLINK: `${
+          process.env.FE_APP_NAME +
+          process.env.FE_PRODUCT_FORMATION_URL +
+          productId + '/' +
+          formulationId
+        }`,
+        TEAMLEADNAME: teamLeadName,
+        PRODUCTNAME: productName,
+        FORMULATIONNAME: formulationName,
+      };
+
+      productTeamMembersData.forEach((productTeamMember: any) => {
+        emailTemplate.sendEmailTemplate(
+          process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,
+          productTeamMember.email,
+          subjectKeys,
+          {
+            ...templateKeys,
+            NAME: (productTeamMember.first_name || '') + ' ' + (productTeamMember.last_name || ''),
+          },
+          () => {}
+        );
+      });
+
+
+      return callback(
+        error,
+        productFormulationWorkflowLogObj,
+        !productFormulation
+          ? "PRODUCT0062"
+            : "PRODUCT00115"
+      );
+    } catch (error) {
+      console.log(error);
+      createLog(error, 'AddProductFormulationWorkflowLog', { "data": data }, "productsModel");
+
+      return callback(true, 'GEN0004', "null");
+    }
+  }
+
+  public async fetchWorkflowStatusLogForProductFormulation( formulationId: number, workflowLogId: number, callback: Function): Promise<any> {
+    try {
+      const productFormulation = await this.productFormulation.findOne({
+        where: {
+          formulation_id: formulationId,
+        },
+      }).catch(err => console.log(err));
+
+      const workflowLogData=  await this.productformulationWorkflowLogs.findOne({
+        where: {
+              user_product_formulation_id: formulationId,
+            },
+      }).catch(err => console.log(err))
+
+      if (!productFormulation) {
+        return callback(true, null, "PRODUCT0081");
+      } 
+
+      if(workflowLogData){
+        return callback(false, workflowLogData, "PRODUCT00116");
+      }else {
+        return callback(true, null, "PRODUCT00117");
+      }
+      
+    } catch (error) {
+      createLog(error, 'getworkflowLog', null, "productsModel");
+      return callback(true, null, "GEN0004");
     }
   }
 
