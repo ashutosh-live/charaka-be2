@@ -84,6 +84,7 @@ class Products {
         this.router.get("/get-sensory-evaluation-kpi", this.productsController.getSensoryEvaluationKpi());
         this.router.get("/:productId/search-plant-preparation-replacement", this.productsController.searchPlantsPreparationReplacement());
         this.router.put("/:productId/product-formulation-workflow-status-add/:formulationId", this.productsController.addWorkflowStatusForProductFormulation());
+        this.router.get("/:formulationId/product-formulation-workflow-status-log/:workflowLogId", this.productsController.getWorkflowStatusLogForProductFormulation());
 
 
         return this.router;

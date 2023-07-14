@@ -1479,7 +1479,7 @@ class productFormulation {
         productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.create({
           user_product_formulation_id: formulationId,
           comment: data.comment,
-          workflow_status: data.status,
+          workflow_status: data.workflowStatus,
           created_by: userId,
           created_at:moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
           updated_by: userId,
@@ -1488,7 +1488,7 @@ class productFormulation {
       } else{
         productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.update({
           comment: data.comment,
-          workflow_status: data.status,
+          workflow_status: data.workflowStatus,
           updated_by: userId,
           updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
         }).catch(err => console.log(err))
@@ -1506,6 +1506,36 @@ class productFormulation {
       createLog(error, 'AddProductFormulationWorkflowLog', { "data": data }, "productsModel");
 
       return callback(true, 'GEN0004', "null");
+    }
+  }
+
+  public async fetchWorkflowStatusLogForProductFormulation( formulationId: number, workflowLogId: number, callback: Function): Promise<any> {
+    try {
+      const productFormulation = await this.productFormulation.findOne({
+        where: {
+          formulation_id: formulationId,
+        },
+      }).catch(err => console.log(err));
+
+      const workflowLogData=  await this.productformulationWorkflowLogs.findOne({
+        where: {
+              user_product_formulation_id: formulationId,
+            },
+      }).catch(err => console.log(err))
+
+      if (!productFormulation) {
+        return callback(true, null, "PRODUCT0081");
+      } 
+
+      if(workflowLogData){
+        return callback(false, workflowLogData, "PRODUCT00116");
+      }else {
+        return callback(true, null, "PRODUCT00117");
+      }
+      
+    } catch (error) {
+      createLog(error, 'getworkflowLog', null, "productsModel");
+      return callback(true, null, "GEN0004");
     }
   }
 

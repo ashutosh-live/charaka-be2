@@ -1354,6 +1354,14 @@ const responseCode = {
         code: 'PRODUCT00115',
         msg: 'Product formulation workflow status updated successfully.'
     },
+    'PRODUCT00116': {
+        code: 'PRODUCT00116',
+        msg: 'Formulation workflow log fetched successfully.'
+    },
+    'PRODUCT00117': {
+        code: 'PRODUCT00117',
+        msg: 'Formulation workflow status log has not been updated'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
