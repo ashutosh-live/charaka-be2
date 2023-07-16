@@ -182,8 +182,8 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
-                        productCategoryModel.getProductCategoriesList(function (error, data, code) {
+                        const userId = request.headers.userId + "";
+                        productCategoryModel.getProductCategoriesList(userId, function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -1241,7 +1241,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((productDetails) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
                             productService.getproductDetail(productDetails.id, function (error, data, code) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -2282,7 +2283,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             let ReplacementDataForLogs = {
                                 productId: product.id,
                                 productAdditiveReplacementId: parseInt(request.params.productAdditiveReplacementId),
@@ -2395,7 +2397,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             productReplacementService.getProductReplacementLogDetail(product.id, parseInt(request.params.productAdditiveReplacementId), parseInt(request.params.productReplacementLogId), function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -2495,7 +2498,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             let ReplacementDataForLogs = {
                                 productId: product.id,
                                 productAdditiveReplacementId: parseInt(request.params.productAdditiveReplacementId),
@@ -2667,7 +2671,8 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        productService.checkIfProductExistsToUser(+request.headers.userId, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(+request.headers.userId, roleId, parseInt(request.params.productId)).then((product) => {
                             let productData = {
                                 user_product_id: product.id,
                                 comment: request.body.comment,
@@ -2728,7 +2733,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             productModel.getUniqueReplacementLogTags(function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -3078,7 +3084,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id: number = +request.headers.userId || 0;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             let ReplacementGroupDataForLogs = {
                                 productId: product.id,
                                 productReplacementGroupId: parseInt(request.params.productReplacementGroupId),
@@ -3191,7 +3198,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             replacementGroupLogsService.getProductReplacementGroupLogDetail(product.id, parseInt(request.params.productReplacementGroupId), function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -3294,7 +3302,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id: number = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             let ReplacementDataForLogs = {
                                 productId: product.id,
                                 productAdditiveReplacementId: parseInt(request.params.productReplacementGroupId),
@@ -3400,7 +3409,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             replacementGroupLogsService.getUniqueReplacementGroupLogTags(function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -3872,7 +3882,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const userId: number = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(userId, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(userId, roleId, parseInt(request.params.productId)).then((product) => {
 
                             let formulationDataForLogs = {
                                 productId: product.id,
@@ -3985,7 +3996,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             productFormulationService.getProductFormulationLogDetails(product.id, parseInt(request.params.formulationId), function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -4088,7 +4100,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id: number = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             let formulationDataForLogs = {
                                 productId: product.id,
                                 formulationId: parseInt(request.params.formulationId),
@@ -4194,7 +4207,8 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(request.params.productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((product) => {
                             productFormulationService.getUniqueFormulationLogTags(function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -4273,7 +4287,8 @@ class ProductsController {
                         const ingredientName = request.body.ingredientName || null;
                         const feedback = request.body.feedback || null;
                         const feedback_key = request.body.feedback_key || null;
-                        productService.checkIfProductExistsToUser(user_id, parseInt(productId)).then((product) => {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(productId)).then((product) => {
                             productModel.addFeedbackForProductIngredient(email, product, ingredientName, feedback, feedback_key, function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
@@ -5157,6 +5172,148 @@ class ProductsController {
             }
         ]
     }
+
+        /**
+        * @swagger
+        * /products/{productId}/product-formulation-workflow-status-add/{formulationId}:
+        *   put:
+        *     tags:
+        *       - ProductsController
+        *     summary: Workflow Status For Product Formulation saved Successfully.
+        *     parameters:
+        *       - in: path
+        *         name: productId
+        *         schema:
+        *           type: integer
+        *         required: true
+        *         description: Product Id
+        *       - in: path
+        *         name: formulationId
+        *         schema:
+        *           type: integer
+        *         required: true
+        *         description: Formulation Id
+        *       - in: body
+        *         name: body
+        *         schema:
+        *           type: object
+        *           required:
+        *             - workflowStatus
+        *             - comment
+        *           properties:
+        *             workflowStatus:
+        *               type: string
+        *             comment:
+        *               type: string
+        *       - name: token
+        *         in: header
+        *         type: string
+        *         required: false
+        *         description: token
+        *     responses:
+        *       200:
+        *         description: Workflow Status For Product Formulation saved Successfully.
+        */
+
+    public addWorkflowStatusForProductFormulation(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.formulationWorkflowStatusValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const formulationId = +request.params.formulationId;
+                        const productId = +request.params.productId;
+                        const userId = +request.headers.userId;
+                        let workFlowData = request.body;
+                        productTeamMemberService.getUserRoleInProduct(productId, userId, function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                productFormulationService.addWorkflowStatusForProductFormulation(productId, formulationId, userId, workFlowData, function (error: boolean, data: any, code: string) {
+                                    if (error) {
+                                        return apiResponse.ErrorResponse(response, code);
+                                    } else {
+                                        return apiResponse.successResponseWithData(response, code, data);
+                                    }
+                                });
+                            }
+                        });
+                    }
+
+                } catch (err) {
+                    createLog(err, 'addedWorkflowStatus', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+    * @swagger
+    * /products/{formulationId}/product-formulation-workflow-status-log/{workflowLogId}:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Workflow Status For Product Formulation fetched Successfully.
+    *     parameters:
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Formulation Id
+    *       - in: path
+    *         name: workflowLogId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: workflowLog Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Workflow Log For Product Formulation fetched Successfully.
+    */
+
+    public getWorkflowStatusLogForProductFormulation(): any {
+        return [
+            authenticateJWT,
+            //this.productsValidation.formulationWorkflowStatusValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const formulationId = +request.params.formulationId;
+                        const workflowLogId = +request.params.workflowLogId;
+                        productFormulationService.fetchWorkflowStatusLogForProductFormulation(formulationId, workflowLogId, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        });        
+                            
+                    }
+
+                } catch (err) {
+                    createLog(err, 'fetchWorkflowLog', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
 
 }
 

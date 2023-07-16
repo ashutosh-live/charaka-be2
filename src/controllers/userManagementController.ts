@@ -195,6 +195,10 @@ class userManagementController {
      *               type: string
      *             status:
      *               type: number
+     *             companyId:
+     *               type: string
+     *             productCategories:
+     *               type: string
      *             roleIds:
      *               type: array
      *               items:
@@ -231,6 +235,8 @@ class userManagementController {
                           status: request.body.status !== null ? request.body.status : null,
                           roles: request.body.roleIds !== null ? request.body.roleIds : null,
                           updatedBy: request.headers.userId ? request.headers.userId : null,
+                          companyId : request.body.companyId !== null ? request.body.companyId : null,
+                          productCategories: request.body.productCategories !== null ? request.body.productCategories : null,
                           updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                       }
 
@@ -321,6 +327,8 @@ class userManagementController {
      *             - phone
      *             - address
      *             - avatar
+     *             - productCategories
+     *             - comapnyId
      *             - roleIds
      *           properties:
      *             firstName:
@@ -334,6 +342,10 @@ class userManagementController {
      *             address:
      *               type: string
      *             avatar:
+     *               type: string
+     *             productCategories:
+     *               type: string
+     *             companyId:
      *               type: string
      *             roleIds:
      *               type: array
@@ -370,6 +382,8 @@ class userManagementController {
                           address: request.body.address ? request.body.address : null,
                           roleIds: request.body.roleIds ? request.body.roleIds : null,
                           avatar: request.body.avatar ? request.body.avatar : null,
+                          companyId : request.body.companyId ? request.body.companyId : null,
+                          productCategories: request.body.productCategories ? request.body.productCategories : null,
                           status: parseInt(process.env.DEFAULT_USER_STATUS_ID),
                           createdBy: request.headers.userId || 0
                       };
@@ -600,7 +614,6 @@ class userManagementController {
             }
         ]
     }
-  
 }
 
 export default userManagementController

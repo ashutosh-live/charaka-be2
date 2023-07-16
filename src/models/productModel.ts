@@ -49,6 +49,7 @@ class productModel {
   public productformulationLogs;
   public productFormulationLogsFiles;
   public productFormulationLogsTags;
+  public productformulationWorkflowLogs;
   public additiveReplacementTags;
   public productCategory ;
   public usersProfiles;
@@ -410,7 +411,14 @@ class productModel {
         },
         updated_by: {
           type: DataTypes.INTEGER,
+        },		
+        company_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
         },
+        product_categories:{
+          type: DataTypes.STRING
+        }
       },
       {
         timestamps: false,
@@ -1616,6 +1624,18 @@ class productModel {
           type: DataTypes.TINYINT,
           allowNull: true,          
         },
+        objective: {
+          type: DataTypes.STRING(2048),
+          allowNull: true,
+        },
+        inference: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+        workflow_status: {
+          type: DataTypes.STRING,
+          allowNull: true,  
+        }
       },
       {
         timestamps: false,
@@ -1649,6 +1669,10 @@ class productModel {
       observation_log:{
         type: DataTypes.STRING,
         allowNull: true,
+      },
+      is_tested_in_external_lab:{
+        type: DataTypes.ENUM("y", "n"),
+        defaultValue: "n"
       },
       created_by: {
         type: DataTypes.INTEGER,
@@ -1833,6 +1857,48 @@ class productModel {
       }
     );
 
+    this.productformulationWorkflowLogs = db.define(
+      "user_product_formulations_workflow_log",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_formulation_id: {
+          type: DataTypes.INTEGER,
+        },
+        workflow_status: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        comment: {
+          type: DataTypes.TEXT,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true,
+      }
+    );
+
     this.additiveReplacementTags = db.define(
       "additives_replacements_tag",
       {
@@ -1954,7 +2020,7 @@ class productModel {
 				timestamps: false
 		});
 
-        this.teamMemberRoles = db.define("team_member_roles", {
+    this.teamMemberRoles = db.define("team_member_roles", {
 			id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
@@ -1963,13 +2029,13 @@ class productModel {
 			},
 			name: {
 				type: DataTypes.STRING,
-                allowNull: false,
+        allowNull: false,
 			},
-            status: {
-                type: DataTypes.INTEGER,
-                allowNull: false,
-                defaultValue: 1,
-            },
+      status: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 1,
+      },
 			created_at: {
 				type: DataTypes.DATE,
 				allowNull: false,
@@ -2292,6 +2358,8 @@ class productModel {
       foreignKey: "created_by",
       targetKey: "user_id"
     });
+
+    this.productformulationWorkflowLogs.belongsTo(this.productFormulation, {foreignKey: "user_product_formulation_id"});
   }
 
 
