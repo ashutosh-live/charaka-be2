@@ -5616,6 +5616,7 @@ class PlantsController {
                                 labSampleId: +request.params.labSampleId,
                             }
 
+                            console.log(request.files[0].originalname,'-->>')
                             if (+request.files.length > 0) {
                                 let subFolderName = randomstring.generate({
                                     length: 6,
@@ -5630,6 +5631,7 @@ class PlantsController {
                                         docName.forEach(function (name, index) {
                                             files.push({
                                                 "labSampleSheetId": labSampleData.labSampleId,
+                                                "originalName": request.files[0].originalname,
                                                 "file": name,
                                                 "status": 1
                                             });
