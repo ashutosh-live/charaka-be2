@@ -7195,6 +7195,7 @@ class Plants {
             preparation: data.preparation,
             supplierId: data.supplier_id,
             plantId: data.id,
+            geoGraphicalArea: data.geographical_area_id ? String(data.geographical_area_id) : ''
           };
 
           tempData.plantPart = {
