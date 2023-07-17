@@ -25,6 +25,7 @@ import { createLog } from "./loggerModel";
 
 import { PLANT_PROPERTY } from "../helpers/plantMapping";
 import { IS_ACTIVE, IS_INACTIVE } from "../helpers/constant";
+import { json } from "body-parser";
 
 class Plants {
   private plants;
@@ -1481,6 +1482,9 @@ class Plants {
         },
         geographical_area_id: {
           type: DataTypes.INTEGER,
+        },
+        sample_sheet: {
+          type: DataTypes.STRING,
         },
         status: {
           type: DataTypes.INTEGER,
@@ -7218,8 +7222,8 @@ class Plants {
           };
 
           tempData.supplier = {
-            value: data?.supplier?.id,
-            label: data?.supplier?.supplier_name,
+            value: data.supplier && data.supplier.id ? data.supplier.id : '',
+            label: data.supplier && data.supplier.supplier_name ? data.supplier.supplier_name : '',
           };
 
           tempData.ph = {
@@ -7318,6 +7322,9 @@ class Plants {
             value: data.geographical_area_id ? String(data.geographical_area_id) : ''
           };
 
+          tempData.filePath = {
+            label: data.file_name ? String(process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + `${data.id}` + "/" + data.file_name) : '',
+          };
 
           tempData.labValidation = data.lab_samples_validation;
 
@@ -7811,6 +7818,51 @@ public async getPlantSubParts(callback: Function): Promise<any> {
     }
   };
 
+
+  public async addLabSampleSheet(labSampleId: any, files: Array<any>, userId: number, callback: Function): Promise<any> {
+    try {
+
+      let labData = await this.labSamples.findOne({
+        where: {
+          id: labSampleId,
+          status: IS_ACTIVE
+        }
+      });
+
+      labData = JSON.parse(JSON.stringify(labData));
+      if (!labData) {
+        return callback(true, 'LABSAMPLE0003', null);
+      }
+
+      await this.labSamples.update({
+        sample_sheet: files[0].file,
+        updated_by: userId
+      }, {
+        where: {
+          id: labSampleId,
+          status: IS_ACTIVE
+        }
+      });
+
+      let response = {
+        id: labSampleId,
+        sampleSheet: process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + labSampleId + "/" + files[0].file
+      }
+
+      return callback(false, "LABSAMPLE0002", response);
+      
+    } catch (error) {
+      createLog(
+        error,
+        "addLabSampleSheet",
+        {
+          labSampleId: labSampleId,
+        },
+        "additiveReplacementModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  }
 
 }
 

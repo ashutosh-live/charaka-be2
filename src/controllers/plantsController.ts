@@ -5565,6 +5565,96 @@ class PlantsController {
                 }
             }
         ]
+    };
+
+
+      /**
+     * @swagger
+     * /plants/save-sample-sheet/{labSampleId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Lab Sample Sheet
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: formData
+     *         name: csv
+     *         type: file
+     *         description: File uploaded Successfully
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: File uploaded Successfully
+     * 
+     */
+
+
+
+    public addSheetForLabSamples(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const userId: number = +request.headers.userId || 0;
+                        // Limit number of files
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                       
+                        if (+request.files.length > maxFileLimit) {
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                        } else {
+                            let labSampleData = {
+                                labSampleId: +request.params.labSampleId,
+                            }
+
+                            if (+request.files.length > 0) {
+                                let subFolderName = randomstring.generate({
+                                    length: 6,
+                                    charset: 'alphabetic'
+                                });
+                                s3.uploadFileToLocalAndSaveToS3('uploadLabSampleSheet', 'labSamples/files', subFolderName, request, response, ['files'], labSampleData.labSampleId, async function (err: any, docName: any) {
+                                    if (err) {
+                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                    } else {
+                                        let files = [];
+
+                                        docName.forEach(function (name, index) {
+                                            files.push({
+                                                "labSampleSheetId": labSampleData.labSampleId,
+                                                "file": name,
+                                                "status": 1
+                                            });
+                                        });
+                                        
+                                        plantsModel.addLabSampleSheet(labSampleData.labSampleId, files, userId, function (error: boolean, code: string, data: any) {
+                                            if (error) {
+                                                return apiResponse.ErrorResponse(response, code);
+                                            } else {
+                                                return apiResponse.successResponseWithData(response, code,  data );
+                                            }
+                                        });
+                                    }
+                                });
+                            } else {
+                                return apiResponse.ErrorResponse(response, "PLANT0067");
+                            }
+                        }
+                    }
+                } catch (err) {
+                    createLog(err, 'addSheetForLabSamples', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
     }
 
 }
