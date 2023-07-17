@@ -7217,8 +7217,8 @@ class Plants {
           };
 
           tempData.supplier = {
-            value: data.supplier.id,
-            label: data.supplier.supplier_name,
+            value: data?.supplier?.id,
+            label: data?.supplier?.supplier_name,
           };
 
           tempData.ph = {
