@@ -7322,8 +7322,8 @@ class Plants {
             value: data.geographical_area_id ? String(data.geographical_area_id) : ''
           };
 
-          tempData.filePath = {
-            label: data.file_name ? String(process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + `${data.id}` + "/" + data.file_name) : '',
+          tempData.sampleSheet = {
+            label: data.sample_sheet ? String(process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + `${data.id}` + "/" + data.sample_sheet) : '',
           };
 
           tempData.labValidation = data.lab_samples_validation;
