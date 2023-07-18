@@ -17,7 +17,7 @@ class Report {
     }
     public route(): any {
 
-        this.router.post("/report-list", this.reportController.reportList());
+        this.router.get("/report-list", this.reportController.reportList());
         this.router.post("/get-report", this.reportController.getReportData());
 
         return this.router;

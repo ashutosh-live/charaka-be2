@@ -12,7 +12,7 @@ class ReportController {
     /**
      * @swagger
      * /report/report-list:
-     *   post:
+     *   get:
      *     tags:
      *       - ReportController
      *     summary: Get report list
@@ -39,7 +39,7 @@ class ReportController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        reportModel.getReportist(request.body, function (error: boolean, code: string, data: any) {
+                        reportModel.getReportist(function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

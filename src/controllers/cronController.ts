@@ -66,7 +66,10 @@ class CronController {
                 "Review Approved" +
                 "\n";
               writeStream.write(header);
-  
+
+              //reviewApproved is the review approved by the user
+              //reviewed is the review by the the user
+
               for (let index in dataAdd) {
                 for (let index1 in dataAdd[index]) {
                   var rowPlant =
@@ -80,7 +83,7 @@ class CronController {
                     "\t" +
                     dataAdd[index][index1]["plants"]["reviewApproved"] +
                     "\n";
-                  var rowAdditive =
+                  var rowAdditive =                                           
                     index +
                     "\t" +
                     dataAdd[index][index1]["additives"]["userName"] +

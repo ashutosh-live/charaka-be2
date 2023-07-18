@@ -2,7 +2,7 @@ import * as moment from "moment";
 import { DataTypes, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 import { createLog } from "./loggerModel";
-import { STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT } from "../helpers/constant";
+import { STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE } from "../helpers/constant";
 import CronController from "../controllers/cronController";
 let cronController = new CronController();
 
@@ -56,77 +56,26 @@ class ReportModel {
 
   }
 
-  public async getReportist(requestData, callback: Function): Promise<any> {
+  public async getReportist(callback: Function): Promise<any> {
     try {
-      let limit = requestData.limit ? requestData.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
-      let page = requestData.page || 1;
-      let offset = 0 + (page - 1) * limit;
-      let condition: { [k: string]: any } = {};
 
-      let sortingSet = [["id", "DESC"]];
-      condition.order = sortingSet;
-      condition.limit = limit;
-
-
-      let reportWhereCondition: { [k: string]: any } = {};
-
-      if (requestData.reportFor !== undefined && requestData.reportFor !== null) {
-        reportWhereCondition.report_for = requestData.reportFor;
-      };
-
-      if (Object.keys(reportWhereCondition).length) {
-        condition.where = reportWhereCondition;
-      };
-
-      condition.attributes = [
-        ["id", "reportId"],
-        ["report_title", "reportTitle"],
-        ["status", "status"],
-      ];
-
-      let reportsData = await this.reports.findAll(condition);
-
-      delete condition.attributes;
-      delete condition.offset;
-      delete condition.limit;
-      delete condition.order;
-
-      let reportCount = await this.reports.count(condition);
+      let reportsData = await this.reports.findAll({
+        attributes: [
+          ["id", "value"],
+          ["report_title", "label"],
+          ["report_slug", "slug"]
+        ],
+        where: {
+          status: IS_ACTIVE
+        }
+      });
 
       reportsData = JSON.parse(JSON.stringify(reportsData));
 
-      let tempData: { [k: string]: any } = {};
-      tempData.page = page;
-      tempData.totalResultCount = reportCount;
-      tempData.rowList = [];
-
-      reportsData.forEach(async (dataSet) => {
-        let statusData = STATUS_OPTION.map((status) => {
-          if (status.value == dataSet.status) {
-            return status;
-          }
-        });
-
-        let data: { [k: string]: any } = {};
-
-        data.reportTitle = {
-          label: dataSet.reportTitle,
-        };
-
-        data.currentStatus = {
-          label: statusData[0].label,
-        };
-
-        tempData.rowList.push({
-          id: dataSet.reportId,
-          data: data,
-        });
-      });
-
-      return callback(false, "REPORT0001", tempData);
+      return callback(false, "REPORT0001", reportsData);
     } catch (error) {
       console.log(error);
-      createLog(error, "getReportist", requestData, "reportModel");
+      createLog(error, "getReportist", {}, "reportModel");
 
       return callback(true, error);
     }
@@ -295,7 +244,7 @@ class ReportModel {
           responseData.length && responseData.forEach((dataSet: any) => {
             tempData.totalResultCount = responseData.length
             let data: { [k: string]: any } = {};
-            console.log(dataSet,'dataSet')
+
             data.productName = {
               value: dataSet.productId ? dataSet.productId : '',
               label: dataSet.productName ? dataSet.productName : '',
@@ -319,7 +268,7 @@ class ReportModel {
             };
 
             data.replacementGroup = {
-              label: dataSet.replacement ? dataSet.replacement.replace(/\\("|')/g, '') : ''
+              label: dataSet.replacement ? dataSet.replacement.toString().trim() : ''
             };
 
             tempData.rowList.push({
