@@ -275,7 +275,7 @@ class ReportModel {
         if (reportData.reportSlug == ENERGY_DRINK_REPORT) {
           tempData.totalResultCount = responseData.length;
           responseData.length && responseData.forEach((dataSet:any) => {
-        
+            console.log(dataSet,'dataSet-->>')
             dataSet.data.additiveName = {
               value: dataSet.data.additiveId,
               label: dataSet.data.additiveName,
@@ -295,7 +295,7 @@ class ReportModel {
           responseData.length && responseData.forEach((dataSet: any) => {
             tempData.totalResultCount = responseData.length
             let data: { [k: string]: any } = {};
-
+            console.log(dataSet,'dataSet')
             data.productName = {
               value: dataSet.productId ? dataSet.productId : '',
               label: dataSet.productName ? dataSet.productName : '',
@@ -314,17 +314,17 @@ class ReportModel {
               label: dataSet.userEmail ? dataSet.userEmail : '',
             };
 
-            data.phones = {
+            data.phone = {
               label: dataSet.phones ? dataSet.phones : '',
             };
 
-            data.replacement = {
-              label: dataSet.replacement ? dataSet.replacement : '',
+            data.replacementGroup = {
+              label: dataSet.replacement ? dataSet.replacement.replace(/\\("|')/g, '') : ''
             };
 
             tempData.rowList.push({
               id: dataSet.productId,
-              data: dataSet,
+              data: data,
             });
           })
         }
