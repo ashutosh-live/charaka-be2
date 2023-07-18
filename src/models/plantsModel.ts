@@ -6558,7 +6558,7 @@ class Plants {
             Sequelize.col("plants_activity_logs.created_at"),
             "%Y-%m-%d"
           ),
-        ],
+        ]
       });
 
       plantData = JSON.parse(JSON.stringify(plantData));

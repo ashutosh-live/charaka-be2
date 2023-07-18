@@ -1516,6 +1516,15 @@ const responseCode = {
     'PROJECT0002' : {
         code: 'PROJECT0002',
         msg: 'Unable to load project setting'
+    },
+
+    'REPORT0001' : {
+        code: 'REPORT0001',
+        msg: 'Report list displayed successfully'
+    },
+    'REPORT0002' : {
+        code: 'REPORT0002',
+        msg: 'Report data displayed successfully'
     }
     
 }

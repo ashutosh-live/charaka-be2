@@ -9,6 +9,26 @@ export const SECONDARY_REPLACEMENT_TYPE_LABEL = "Secondary"
 export const IS_ACTIVE = 1
 export const IS_INACTIVE = 0
 
+export const STATUS_OPTION = [
+    {
+        "value": 1,
+        "label": "Active"
+    },
+    {
+        "value": 0,
+        "label": "Inactive"
+    },
+    {
+        "value": 2,
+        "label": "Deleted"
+    }
+];
+
+export const PLANT_ACTIVITY_LOG_REPORT = "dailyPlantLogReport"
+export const ENERGY_DRINK_REPORT = "weeklyEnergyDrink"
+export const FORMULATION_REPORT = "dailyFormulationReport"
+
+
 
 
 

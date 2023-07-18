@@ -1338,8 +1338,11 @@ class productFormulation {
   }
 
 
-  public async getProductFormulationDailyReport(callback: Function): Promise<any> {
+  public async getProductFormulationDailyReport(userCondition, callback: Function): Promise<any> {
     try {
+
+      let condition: { [k: string]: any } = {};
+      let userWhereCondition: { [k: string]: any } = {};
 
       const today = new Date();
       const yesterday = new Date(today);
@@ -1347,45 +1350,72 @@ class productFormulation {
       
       const yesterdayStart = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0);
       const yesterdayEnd = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
-      
-      let formulationData = await this.productFormulation.findAll({
-        attributes: [
-          ["product_id", "productId"],
-          ["formulation_id", "formulationId"],
-          ["formulation_name", "formulationName"],
-          [Sequelize.col("formulationProductName.product_name"), "productName"],
-          [Sequelize.literal("CONCAT(`formulationCreatedBy`.`first_name`, ' ', `formulationCreatedBy`.`last_name`)"), 'userName'],
-          [Sequelize.col("formulationCreatedBy.email"), "userEmail"],
-          [Sequelize.col("formulationUserProfile.phone"), "phones"],
-        ],
-        where: {
-          created_at: {
+    
+      if (userCondition && userCondition.dateRange) {
+        userCondition.dateRange = userCondition.dateRange.split("-");
+        if (userCondition.dateRange[0] && userCondition.dateRange[1]) {
+          userWhereCondition.created_at = {
+            [Op.gte]:
+              moment(new Date(+userCondition.dateRange[0])).format(
+                "YYYY-MM-DD"
+              ) + " 00:00:00",
+            [Op.lte]:
+              moment(new Date(+userCondition.dateRange[1])).format(
+                "YYYY-MM-DD"
+              ) + " 23:59:59",
+          };
+        } else {
+          userWhereCondition.created_at = {
             [Op.gte]: yesterdayStart,
-            [Op.lt]: yesterdayEnd,
-          },
-          status: 1
-        },
-        include: [
-          {
-            model: this.product,
-            as: "formulationProductName",
-            attributes: [],
-            required: false
-          },
-          {
-            model: this.users,
-            as: "formulationCreatedBy",
-            attributes: [],
-            required: false
-          },
-          {
-            model: this.usersProfiles,
-            as: "formulationUserProfile",
-            attributes: [],
-            required: false
+            [Op.lte]: yesterdayEnd
           }
-        ]
-      }).catch(err => console.log(err));
+        };
+      };
+
+
+      condition.attributes = [
+        ["product_id", "productId"],
+        ["formulation_id", "formulationId"],
+        ["formulation_name", "formulationName"],
+        [Sequelize.col("formulationProductName.product_name"), "productName"],
+        [Sequelize.literal("CONCAT(`formulationCreatedBy`.`first_name`, ' ', `formulationCreatedBy`.`last_name`)"), 'userName'],
+        [Sequelize.col("formulationCreatedBy.email"), "userEmail"],
+        [Sequelize.col("formulationUserProfile.phone"), "phones"],
+      ];
+
+      condition.where = {
+        status: 1
+      };
+
+      if (Object.keys(userWhereCondition)) {
+        condition.where = {
+          ...condition.where,
+          ...userWhereCondition
+        };
+      }
+
+      condition.include = [
+        {
+          model: this.product,
+          as: "formulationProductName",
+          attributes: [],
+          required: false
+        },
+        {
+          model: this.users,
+          as: "formulationCreatedBy",
+          attributes: [],
+          required: false
+        },
+        {
+          model: this.usersProfiles,
+          as: "formulationUserProfile",
+          attributes: [],
+          required: false
+        }
+      ];
+
+      let formulationData = await this.productFormulation.findAll(condition).catch(err => console.log(err));
 
       formulationData = JSON.parse(JSON.stringify(formulationData));
 

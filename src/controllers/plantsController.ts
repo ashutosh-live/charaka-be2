@@ -4594,7 +4594,7 @@ class PlantsController {
 
 
         plantsModel.getPlantReportDailyDataFromLog(objData, function (error: boolean, data: any) {
-            additivesModel.getAdditivesReportDailyDataFromLog(data, function (error: boolean, dataAdd: any) {
+            additivesModel.getAdditivesReportDailyDataFromLog(data, null, function (error: boolean, dataAdd: any) {
 
                 var dir = './reports';
                 if (!fs.existsSync(dir)) {

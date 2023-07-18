@@ -3870,8 +3870,34 @@ class productModel {
     }
   }
 
-  public async getEnergyDrinkWeeklyReport(callback: Function): Promise<any> {
+  public async getEnergyDrinkWeeklyReport(userCondition, callback: Function): Promise<any> {
     try {
+      let condition: { [k: string]: any } = {};
+      let userWhereCondition: { [k: string]: any } = {};
+
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
+
+      if (userCondition && userCondition.dateRange) {
+        userCondition.dateRange = userCondition.dateRange.split("-");
+        if (userCondition.dateRange[0] && userCondition.dateRange[1]) {
+          userWhereCondition.created_at = {
+            [Op.gte]:
+              moment(new Date(+userCondition.dateRange[0])).format(
+                "YYYY-MM-DD"
+              ) + " 00:00:00",
+            [Op.lte]:
+              moment(new Date(+userCondition.dateRange[1])).format(
+                "YYYY-MM-DD"
+              ) + " 23:59:59",
+          };
+        } else {
+          userWhereCondition.created_at = {
+            [Op.gte]: lastWeekStart,
+            [Op.lte]: lastWeekEnd
+          }
+        };
+      };
 
       let productCategoryId = await this.productCategory.findOne({
         attributes: ["id"],
@@ -3884,30 +3910,37 @@ class productModel {
       }).catch(err=> console.log(err))
 
       productCategoryId = JSON.parse(JSON.stringify(productCategoryId));
-      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
-      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
 
-      let additiveTagsData = await this.additiveReplacementTags.findAll({
-        attributes: [
-          ["additive_id", "additiveId"],
-          ["product_category", "productCategory"],
-          ["additives_plant_replacement_id", "additivesPlantReplacementId"],
-          [Sequelize.col("productAdditiveName.name"), "additiveName"]
-        ],
-        where: {
-          product_category: productCategoryId.id,
-          created_at: {
-            [Op.gte]: lastWeekStart,
-            [Op.lte]: lastWeekEnd
-          },
-        },
-        include: {
-          model: this.additives,
-          as: "productAdditiveName",
-          required: false,
-          attributes: []
-        },
-      }).catch(err => console.log(err))
+      condition.attributes = [
+        ["additive_id", "additiveId"],
+        ["product_category", "productCategory"],
+        ["additives_plant_replacement_id", "additivesPlantReplacementId"],
+        [Sequelize.col("productAdditiveName.name"), "additiveName"]
+      ];
+
+      condition.where = {
+        product_category: productCategoryId.id,
+        // created_at: {
+        //   [Op.gte]: lastWeekStart,
+        //   [Op.lte]: lastWeekEnd
+        // },
+      };
+
+      if (Object.keys(userWhereCondition)) {
+        condition.where = {
+          ...condition.where,
+          ...userWhereCondition
+        };
+      };
+
+      condition.include = {
+        model: this.additives,
+        as: "productAdditiveName",
+        required: false,
+        attributes: []
+      };
+
+      let additiveTagsData = await this.additiveReplacementTags.findAll(condition).catch(err => console.log(err))
 
       additiveTagsData = JSON.parse(JSON.stringify(additiveTagsData));
 

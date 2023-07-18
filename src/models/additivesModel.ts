@@ -4584,20 +4584,20 @@ class Additives {
       let additiveWhereCondition: { [key: string]: any } = {};
 
       additiveWhereCondition.additive_id = additiveId;
-    
-      if (request.body.replacementType !== undefined && request.body.replacementType !== null) {
+
+      if (request && request.body.replacementType !== undefined && request.body.replacementType !== null) {
         additiveWhereCondition.replacement_type = request.body.replacementType;
       };
 
-      if (request.body.productCategory !== undefined && request.body.productCategory !== null) {
+      if (request && request.body.productCategory !== undefined && request.body.productCategory !== null) {
         additiveWhereCondition["$additiveReplacementTags1.product_category$"] = request.body.productCategory;
       };
 
-      if (request.body.foodCategory !== undefined && request.body.foodCategory !== null) {
+      if (request && request.body.foodCategory !== undefined && request.body.foodCategory !== null) {
         additiveWhereCondition["$additiveReplacementTags1.food_category$"] = request.body.foodCategory;
       };
 
-      if (request.body.currentStatus !== undefined && request.body.currentStatus !== null) {
+      if (request && request.body.currentStatus !== undefined && request.body.currentStatus !== null) {
         additiveWhereCondition.replacement_status = request.body.currentStatus;
       };
 
@@ -4987,72 +4987,102 @@ class Additives {
 
   public async getAdditivesReportDailyDataFromLog(
     objData,
+    userCondition,
     callback: Function
   ): Promise<any> {
     try {
-      let additivesData = await this.additivesActivityLog.findAll({
-        attributes: [
-          [Sequelize.fn("count", "id"), "count"],
-          ["created_at", "reportingDate"],
-          [Sequelize.col("users.id"), "userId"],
-          [
-            Sequelize.fn(
-              "CONCAT",
-              Sequelize.fn("COALESCE", Sequelize.col("users.first_name"), ""),
-              " ",
-              Sequelize.fn("COALESCE", Sequelize.col("users.last_name"), "")
-            ),
-            "userName",
-          ],
-          [
-            Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
-            "status",
-          ],
-        ],
-        include: [
-          {
-            model: this.users,
-            as: "users",
-            attributes: [],
-            required: true,
-          },
-        ],
-        where: {
-          [Op.or]: [
-            Sequelize.where(
-              Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
-              5
-            ),
-            Sequelize.where(
-              Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
-              9
-            ),
-          ],
-          [Op.and]: [
-            Sequelize.where(
-              Sequelize.literal("JSON_EXTRACT(activity_log, '$.oldStatus')"),
-              4
-            ),
-          ],
-          "$users.id$": {
-            [Op.in]: process.env.REPORTING_USERID_LIST.split(","),
-          },
-          created_at: {
+
+      let condition: { [k: string]: any } = {};
+      let userWhereCondition: { [k: string]: any } = {};
+
+      if (userCondition && userCondition.dateRange) {
+        userCondition.dateRange = userCondition.dateRange.split("-");
+        if (userCondition.dateRange[0] && userCondition.dateRange[1]) {
+          userWhereCondition.created_at = {
+            [Op.gte]:
+              moment(new Date(+userCondition.dateRange[0])).format(
+                "YYYY-MM-DD"
+              ) + " 00:00:00",
+            [Op.lte]:
+              moment(new Date(+userCondition.dateRange[1])).format(
+                "YYYY-MM-DD"
+              ) + " 23:59:59",
+          };
+        } else {
+          userWhereCondition.created_at = {
             [Op.gte]: moment()
               .subtract(1, "month")
               .format("YYYY-MM-DD HH:mm:ss"),
-          },
-        },
-        group: [
-          Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
-          "user_id",
+          };
+        }
+      };
+
+      condition.attributes = [
+        [Sequelize.fn("count", "id"), "count"],
+        ["created_at", "reportingDate"],
+        [Sequelize.col("users.id"), "userId"],
+        [
           Sequelize.fn(
-            "date_format",
-            Sequelize.col("additives_activity_logs.created_at"),
-            "%Y-%m-%d"
+            "CONCAT",
+            Sequelize.fn("COALESCE", Sequelize.col("users.first_name"), ""),
+            " ",
+            Sequelize.fn("COALESCE", Sequelize.col("users.last_name"), "")
+          ),
+          "userName",
+        ],
+        [
+          Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
+          "status",
+        ]
+      ];
+
+      condition.include = [
+        {
+          model: this.users,
+          as: "users",
+          attributes: [],
+          required: true,
+        },
+      ];
+
+      condition.where = {
+        [Op.or]: [
+          Sequelize.where(
+            Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
+            5
+          ),
+          Sequelize.where(
+            Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
+            9
           ),
         ],
-      });
+        [Op.and]: [
+          Sequelize.where(
+            Sequelize.literal("JSON_EXTRACT(activity_log, '$.oldStatus')"),
+            4
+          ),
+        ],
+        "$users.id$": {
+          [Op.in]: process.env.REPORTING_USERID_LIST.split(","),
+        }
+      };
+      condition.where = {
+        ...condition.where,
+        ...userWhereCondition
+      };
+      
+      condition.group = [
+        Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
+        "user_id",
+        Sequelize.fn(
+          "date_format",
+          Sequelize.col("additives_activity_logs.created_at"),
+          "%Y-%m-%d"
+        ),
+      ];
+
+
+      let additivesData = await this.additivesActivityLog.findAll(condition).catch(err => console.log(err));
 
       additivesData = JSON.parse(JSON.stringify(additivesData));
       // console.log("additivesData",additivesData);
@@ -5665,7 +5695,6 @@ class Additives {
   ): Promise<any> {
     try {
       let error = true;
-      console.log(additiveId, replacementId, "---");
 
       let additiveReplacementTags: { [k: string]: any } =
         await this.additiveReplacementTags
