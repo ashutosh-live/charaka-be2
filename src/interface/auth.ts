@@ -18,7 +18,6 @@ interface CreateUser{
     avatar?: string,
     roleIds?: any,
     companyId? : string,
-    productCategories? : string
     status: number,
     createdBy: string| any
 }
@@ -43,7 +42,6 @@ interface UpdateProfile{
     firstName?: string | unknown,
     lastName?: string | unknown,
     companyId?: string | unknown,
-    productCategories?: string | unknown,
     countryCode?: number | unknown,
     phone?: number | unknown,
     avatar?: string | unknown,
