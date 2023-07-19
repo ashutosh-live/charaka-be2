@@ -86,7 +86,7 @@ class ReportModel {
       let responseData;
       let condition: { [k: string]: any } = {};
 
-      condition.limit = request.body && request.body.limit ? request.body.limit : process.env.DEFAULT_RECORDS_LIMIT;
+      condition.limit = request.body && request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT) ;
       condition.page = request.body.page || 1;
       condition.offset = condition.page >= 1 ? 0 + (condition.page - 1) * condition.limit : 0;
       condition.startDate = reportData.startDate ? reportData.startDate : null;
@@ -137,7 +137,6 @@ class ReportModel {
         for (const date in responseData) {
           for (const userId in responseData[date]) {
             const userData = responseData[date][userId];
-        
             // Validate plants data
             if (
               userData.plants &&
@@ -176,6 +175,7 @@ class ReportModel {
               };
               transformedData.push(additivesData);
               id++;
+
             }
           }          
         };
@@ -213,7 +213,7 @@ class ReportModel {
         });
 
         let slicedData = tempData.rowList.slice(condition.offset);
-        let limitedData = slicedData.slice(0, condition.limit);
+        let limitedData = slicedData.slice(0, transformedData.length > condition.limit ? condition.limit : transformedData.length);
         tempData.rowList = limitedData;
 
         return callback(false, "REPORT0002", tempData)
@@ -224,7 +224,6 @@ class ReportModel {
         if (reportData.reportSlug == ENERGY_DRINK_REPORT) {
           tempData.totalResultCount = responseData.length;
           responseData.length && responseData.forEach((dataSet:any) => {
-            console.log(dataSet,'dataSet-->>')
             dataSet.data.additiveName = {
               value: dataSet.data.additiveId,
               label: dataSet.data.additiveName,
@@ -279,8 +278,7 @@ class ReportModel {
         }
 
         let slicedData = tempData.rowList.slice(condition.offset);
-        let limitedData = slicedData.slice(0, condition.limit);
-
+        let limitedData = slicedData.slice(0, responseData.length > condition.limit ? condition.limit : responseData.length);
         tempData.rowList = limitedData;
 
         return callback(false, "REPORT0002", tempData);

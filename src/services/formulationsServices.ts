@@ -1350,28 +1350,25 @@ class productFormulation {
       
       const yesterdayStart = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0);
       const yesterdayEnd = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
-    
-      if (userCondition && userCondition.dateRange) {
-        userCondition.dateRange = userCondition.dateRange.split("-");
-        if (userCondition.dateRange[0] && userCondition.dateRange[1]) {
-          userWhereCondition.created_at = {
-            [Op.gte]:
-              moment(new Date(+userCondition.dateRange[0])).format(
-                "YYYY-MM-DD"
-              ) + " 00:00:00",
-            [Op.lte]:
-              moment(new Date(+userCondition.dateRange[1])).format(
-                "YYYY-MM-DD"
-              ) + " 23:59:59",
-          };
-        } else {
-          userWhereCondition.created_at = {
-            [Op.gte]: yesterdayStart,
-            [Op.lte]: yesterdayEnd
-          }
-        };
-      };
 
+      if (userCondition && userCondition.startDate && userCondition.endDate) {
+        userWhereCondition.created_at = {
+          [Op.gte]:
+            moment(new Date(+userCondition.startDate)).format(
+              "YYYY-MM-DD"
+            ) + " 00:00:00",
+          [Op.lte]:
+            moment(new Date(+userCondition.endDate)).format(
+              "YYYY-MM-DD"
+            ) + " 23:59:59",
+        }
+      }
+      else {
+        userWhereCondition.created_at = {
+          [Op.gte]: yesterdayStart,
+          [Op.lte]: yesterdayEnd
+        }
+      };
 
       condition.attributes = [
         ["product_id", "productId"],

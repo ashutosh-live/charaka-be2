@@ -4997,11 +4997,11 @@ class Additives {
       if (userCondition && userCondition.startDate && userCondition.endDate) {
           userWhereCondition.created_at = {
             [Op.gte]:
-            userCondition.startDate.format(
+            moment(new Date(+userCondition.startDate)).format(
                 "YYYY-MM-DD"
               ) + " 00:00:00",
             [Op.lte]:
-            userCondition.endDate.format(
+            moment(new Date(+userCondition.endDate)).format(
                 "YYYY-MM-DD"
               ) + " 23:59:59",
           };
@@ -5063,11 +5063,14 @@ class Additives {
           [Op.in]: process.env.REPORTING_USERID_LIST.split(","),
         }
       };
-      condition.where = {
-        ...condition.where,
-        ...userWhereCondition
-      };
-      
+
+      if (Object.keys(userWhereCondition).length) {
+        condition.where = {
+          ...condition.where,
+          ...userWhereCondition
+        };
+      }
+
       condition.group = [
         Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
         "user_id",

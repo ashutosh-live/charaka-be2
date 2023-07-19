@@ -3877,14 +3877,14 @@ class productModel {
 
       const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
       const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
-        if (userCondition.startDate && userCondition.endDate) {
+        if (userCondition && userCondition.startDate && userCondition.endDate) {
           userWhereCondition.created_at = {
             [Op.gte]:
-            userCondition.startDate.format(
+            moment(new Date(+userCondition.startDate)).format(
                 "YYYY-MM-DD"
               ) + " 00:00:00",
             [Op.lte]:
-            userCondition.endDate.format(
+            moment(new Date (+userCondition.endDate)).format(
                 "YYYY-MM-DD"
               ) + " 23:59:59",
           };
