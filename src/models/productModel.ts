@@ -3877,17 +3877,14 @@ class productModel {
 
       const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
       const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
-
-      if (userCondition && userCondition.dateRange) {
-        userCondition.dateRange = userCondition.dateRange.split("-");
-        if (userCondition.dateRange[0] && userCondition.dateRange[1]) {
+        if (userCondition.startDate && userCondition.endDate) {
           userWhereCondition.created_at = {
             [Op.gte]:
-              moment(new Date(+userCondition.dateRange[0])).format(
+            userCondition.startDate.format(
                 "YYYY-MM-DD"
               ) + " 00:00:00",
             [Op.lte]:
-              moment(new Date(+userCondition.dateRange[1])).format(
+            userCondition.endDate.format(
                 "YYYY-MM-DD"
               ) + " 23:59:59",
           };
@@ -3897,7 +3894,7 @@ class productModel {
             [Op.lte]: lastWeekEnd
           }
         };
-      };
+      
 
       let productCategoryId = await this.productCategory.findOne({
         attributes: ["id"],

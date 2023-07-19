@@ -4994,17 +4994,14 @@ class Additives {
 
       let condition: { [k: string]: any } = {};
       let userWhereCondition: { [k: string]: any } = {};
-
-      if (userCondition && userCondition.dateRange) {
-        userCondition.dateRange = userCondition.dateRange.split("-");
-        if (userCondition.dateRange[0] && userCondition.dateRange[1]) {
+      if (userCondition && userCondition.startDate && userCondition.endDate) {
           userWhereCondition.created_at = {
             [Op.gte]:
-              moment(new Date(+userCondition.dateRange[0])).format(
+            userCondition.startDate.format(
                 "YYYY-MM-DD"
               ) + " 00:00:00",
             [Op.lte]:
-              moment(new Date(+userCondition.dateRange[1])).format(
+            userCondition.endDate.format(
                 "YYYY-MM-DD"
               ) + " 23:59:59",
           };
@@ -5014,8 +5011,8 @@ class Additives {
               .subtract(1, "month")
               .format("YYYY-MM-DD HH:mm:ss"),
           };
-        }
-      };
+      }
+      
 
       condition.attributes = [
         [Sequelize.fn("count", "id"), "count"],

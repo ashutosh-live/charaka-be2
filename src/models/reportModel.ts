@@ -89,7 +89,8 @@ class ReportModel {
       condition.limit = request.body && request.body.limit ? request.body.limit : process.env.DEFAULT_RECORDS_LIMIT;
       condition.page = request.body.page || 1;
       condition.offset = condition.page >= 1 ? 0 + (condition.page - 1) * condition.limit : 0;
-      condition.dateRange = reportData.dateRange ? reportData.dateRange : null;
+      condition.startDate = reportData.startDate ? reportData.startDate : null;
+      condition.endDate = reportData.endDate ? reportData.endDate : null;
 
       switch (reportData.reportSlug) {
         case PLANT_ACTIVITY_LOG_REPORT:

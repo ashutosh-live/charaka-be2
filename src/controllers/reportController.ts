@@ -71,10 +71,12 @@ class ReportController {
      *           required:
      *             - reportSlug
      *           properties:
-     *             reportSlug:
+     *             reportType:
      *               type: string
-     *             dateRange:
-     *               type: string
+     *             startDate:
+     *               type: number
+     *             endDate: 
+     *               type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -99,8 +101,9 @@ class ReportController {
                     } else {
 
                         let reportData = {
-                            reportSlug: request.body.reportSlug,
-                            dateRange: request.body.dateRange ? request.body.dateRange : null,
+                            reportSlug: request.body.reportType,
+                            startDate: request.body.startDate ? request.body.startDate : 0,
+                            endDate: request.body.endDate ? request.body.endDate : 0,
                         };
 
                         reportModel.getReportData(reportData, request, function (error: boolean, code: string, data: any) {
