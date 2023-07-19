@@ -61,9 +61,8 @@ class ReportModel {
 
       let reportsData = await this.reports.findAll({
         attributes: [
-          ["id", "value"],
+          ["report_slug", "value"],
           ["report_title", "label"],
-          ["report_slug", "slug"]
         ],
         where: {
           status: IS_ACTIVE
