@@ -11,6 +11,7 @@ import { createLog } from "../models/loggerModel"
 // import additiveReplacementModel from "../models/additiveReplacement";
 import * as moment from 'moment';
 import productModel from "../models/productModel";
+import productTeamMemberServices from "./productTeamMemberServices";
 
 
 
@@ -34,6 +35,7 @@ class productFormulation {
   private users;
   private usersProfiles;
   public productformulationWorkflowLogs;
+  public teamMemberRoles;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -54,6 +56,7 @@ class productFormulation {
     this.users = productModel.users;
     this.usersProfiles = productModel.usersProfiles;
     this.productformulationWorkflowLogs = productModel.productformulationWorkflowLogs;
+    this.teamMemberRoles = productModel.teamMemberRoles;
 
   }
   public async createFormulation(productId, userId: number, data, callback: Function): Promise<any> {
@@ -183,6 +186,65 @@ class productFormulation {
       } else {
         return callback(true, "PRODUCT0077", null);
       }
+
+      const [results] = await db.query(
+        `SELECT up.id, up.user_product_id, up.team_member_role_id, up.user_id, up.created_at, up.updated_at, up.updated_by, up.created_by, u.first_name, u.last_name, u.email FROM user_product_team_members up JOIN users u ON up.user_id = u.id ${productId ? `where up.user_product_id = ${productId}` : ''}`
+      );
+      let productTeamMembersData = JSON.parse(JSON.stringify(results));
+      let productTeamLeadRoleId = await this.teamMemberRoles.findOne({
+        where :{
+          name : 'Team Lead'
+        }
+      });
+      let UserProfile= productTeamMembersData.find(productTeamMember => productTeamMember.user_id === userId);
+      let teamLeadProfile= productTeamMembersData.find(productTeamMember => productTeamMember.team_member_role_id === productTeamLeadRoleId.id);
+      let teamLeadName = (teamLeadProfile.first_name || '') + ' ' + (teamLeadProfile.last_name || '');
+      let userName = (UserProfile.first_name || '') + ' ' + (UserProfile.last_name || '');
+      
+      const product = await this.product.findOne({
+        where: {
+          id: productId,
+          status : 1
+        },
+      }).catch(err => console.log(err));
+      let productName = product.product_name;
+      let formulationId = formulationDetailsData[0].formulation_id
+      let formulationDetails = await this.productFormulation.findOne({
+        where: {
+          formulation_id: formulationId,
+          product_id: productId,
+        },
+      }).catch(err => console.log(err));
+
+      if (!formulationDetails) {
+        return callback(true, null, "PRODUCT0081");
+      } 
+
+      let formulationName = formulationDetails.formulation_name;
+      let subjectKeys: { [key: string]: any } = {};
+      let templateKeys: { [key: string]: any } = {
+        PRODUCTFORMULATIONLINK: `${
+          process.env.FE_APP_NAME +
+          process.env.FE_PRODUCT_FORMATION_URL +
+          productId + '/' +
+          formulationId
+        }`,
+        USERNAME: userName,
+        PRODUCTNAME: productName,
+        FORMULATIONNAME: formulationName,
+      };
+        emailTemplate.sendEmailTemplate(
+          process.env.FORMULATION_CREATE_TEMPLATE_ID,
+          teamLeadProfile.email,
+          subjectKeys,
+          {
+            ...templateKeys,
+            TEAMLEADNAME: teamLeadName,
+          },
+          () => {}
+        );
+      
+
 
       if (formulationDetailsData.length > 0)
         return callback(false, "PRODUCT0066", { formulationDetailsData, comment: productFormulationLogObj.comment });
