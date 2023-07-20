@@ -3958,7 +3958,6 @@ class productModel {
               for (const additiveTagList of additiveTagsData) {
                 await new Promise<void>((resolve, reject) => {
                   additivesModel.getAdditiveReplacement(additiveTagList.additiveId, null, function (error, additiveData) {
-
                     if (!error) {
                       if (additiveData.rowList.length) {
                         for (const replacemnetData of additiveData.rowList) {

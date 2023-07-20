@@ -127,6 +127,7 @@ class ReportModel {
       let response;
 
       let tempData: { [k: string]: any } = {};
+      tempData.reportSlug = reportData.reportSlug;
       tempData.page = condition.page;
       tempData.totalResultCount = 0;
       tempData.rowList = [];
@@ -186,7 +187,7 @@ class ReportModel {
           let data: { [k: string]: any } = {};
 
           data.reportingDate = {
-            label: dataSet.ReportingDate,
+            label: dataSet.ReportingDate.toString()
           };
 
           data.userName = {
@@ -195,15 +196,17 @@ class ReportModel {
           };
 
           data.category = {
-            label: dataSet.Category,
+            label: dataSet.Category.toString()
           };
 
           data.reviewed = {
-            label: dataSet.Reviewed,
+            label: dataSet.Reviewed.toString(),
+            value: dataSet.Reviewed,
           };
 
           data.reviewApproved = {
-            label: dataSet.ReviewApproved,
+            label: dataSet.ReviewApproved.toString(),
+            value: dataSet.ReviewApproved,
           };
 
           tempData.rowList.push({
@@ -215,7 +218,7 @@ class ReportModel {
         let slicedData = tempData.rowList.slice(condition.offset);
         let limitedData = slicedData.slice(0, transformedData.length > condition.limit ? condition.limit : transformedData.length);
         tempData.rowList = limitedData;
-
+        
         return callback(false, "REPORT0002", tempData)
       };
 
@@ -280,7 +283,6 @@ class ReportModel {
         let slicedData = tempData.rowList.slice(condition.offset);
         let limitedData = slicedData.slice(0, responseData.length > condition.limit ? condition.limit : responseData.length);
         tempData.rowList = limitedData;
-
         return callback(false, "REPORT0002", tempData);
       }
 
