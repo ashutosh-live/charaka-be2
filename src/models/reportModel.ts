@@ -5,6 +5,10 @@ import { createLog } from "./loggerModel";
 import { STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE } from "../helpers/constant";
 import CronController from "../controllers/cronController";
 let cronController = new CronController();
+import productFormulationService from "../services/formulationsServices";
+import productModel from "../models/productModel";
+import plantsModel from "../models/plantsModel";
+import additivesModel from "../models/additivesModel";
 
 class ReportModel {
   private reports;
@@ -86,205 +90,42 @@ class ReportModel {
       let responseData;
       let condition: { [k: string]: any } = {};
 
-      condition.limit = request.body && request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT) ;
+      condition.limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
       condition.page = request.body.page || 1;
-      condition.offset = condition.page >= 1 ? 0 + (condition.page - 1) * condition.limit : 0;
+      condition.offset = 0 + (condition.page - 1) * condition.limit;
       condition.startDate = reportData.startDate ? reportData.startDate : null;
       condition.endDate = reportData.endDate ? reportData.endDate : null;
 
       switch (reportData.reportSlug) {
         case PLANT_ACTIVITY_LOG_REPORT:
-          responseData = await new Promise((resolve) => {
-            cronController.emailReportCron(true, condition, function (error: boolean, data: any) {
-              if (!error) {
-                resolve(data);
-              }
-            });
-          });
+
+          await this.getDailyPlantReportFromActivityLog(condition, function (error: boolean, plantData: any) {
+            if (!error) {
+              return callback(false, "REPORT0002", plantData);
+            }
+          })
+
           break;
         case ENERGY_DRINK_REPORT:
-          responseData = await new Promise((resolve) => {
-            cronController.emailReportCronEnergyDrinks(true, condition, function (error: boolean, data: any) {
-              if (!error) {
-                resolve(data);
-              }
-            });
+
+          await this.getEmailReportCronEnergyDrinks(condition, function (error: boolean, eneryDrinkData: any) {
+            if (!error) {
+              return callback(false, "REPORT0002", eneryDrinkData);
+            }
           });
+
           break;
         case FORMULATION_REPORT:
-          responseData = await new Promise((resolve) => {
-            cronController.emailReportCronProductFormulation(true, condition, function (error: boolean, data: any) {
-              if (!error) {
-                resolve(data);
-              }
-            });
+          await this.getEmailReportCronProductFormulation(condition, function (error: boolean, productFormulationData) {
+            if (!error) {
+              return callback(false, "REPORT0002", productFormulationData);
+            }
           });
           break;
         default:
-          break;
+          return callback(true, "REPORT0003" , null);
       }
 
-      let response;
-
-      let tempData: { [k: string]: any } = {};
-      tempData.page = condition.page;
-      tempData.totalResultCount = 0;
-      tempData.rowList = [];
-      const transformedData = [];
-      let id = 1;
-
-      if (responseData && !Array.isArray(responseData)) {
-        for (const date in responseData) {
-          for (const userId in responseData[date]) {
-            const userData = responseData[date][userId];
-            // Validate plants data
-            if (
-              userData.plants &&
-              userData.plants.userName &&
-              userData.plants.reviewed !== undefined &&
-              userData.plants.reviewApproved !== undefined
-            ) {
-              const plantData = {
-                Id: id,
-                ReportingDate: date,
-                UserId: parseInt(userId),
-                UserName: userData.plants.userName,
-                Category: "plants",
-                Reviewed: userData.plants.reviewed,
-                ReviewApproved: userData.plants.reviewApproved
-              };
-              transformedData.push(plantData);
-              id++;
-            }
-        
-            // Validate additives data
-            if (
-              userData.additives &&
-              userData.additives.userName &&
-              userData.additives.reviewed !== undefined &&
-              userData.additives.reviewApproved !== undefined
-            ) {
-              const additivesData = {
-                Id: id,
-                ReportingDate: date,
-                UserId: parseInt(userId),
-                UserName: userData.additives.userName,
-                Category: "additives",
-                Reviewed: userData.additives.reviewed,
-                ReviewApproved: userData.additives.reviewApproved
-              };
-              transformedData.push(additivesData);
-              id++;
-
-            }
-          }          
-        };
-
-        tempData.totalResultCount = transformedData.length;
-      
-        transformedData.length && transformedData.forEach((dataSet: any) => {
-          let data: { [k: string]: any } = {};
-
-          data.reportingDate = {
-            label: dataSet.ReportingDate,
-          };
-
-          data.userName = {
-            value: dataSet.UserId,
-            label: dataSet.UserName,
-          };
-
-          data.category = {
-            label: dataSet.Category,
-          };
-
-          data.reviewed = {
-            label: dataSet.Reviewed,
-          };
-
-          data.reviewApproved = {
-            label: dataSet.ReviewApproved,
-          };
-
-          tempData.rowList.push({
-            id: dataSet.Id,
-            data: data,
-          });
-        });
-
-        let slicedData = tempData.rowList.slice(condition.offset);
-        let limitedData = slicedData.slice(0, transformedData.length > condition.limit ? condition.limit : transformedData.length);
-        tempData.rowList = limitedData;
-
-        return callback(false, "REPORT0002", tempData)
-      };
-
-      if (responseData && Array.isArray(responseData) && responseData.length) {
-
-        if (reportData.reportSlug == ENERGY_DRINK_REPORT) {
-          tempData.totalResultCount = responseData.length;
-          responseData.length && responseData.forEach((dataSet:any) => {
-            dataSet.data.additiveName = {
-              value: dataSet.data.additiveId,
-              label: dataSet.data.additiveName,
-            };
-
-            delete dataSet.data.additiveId;
-
-            tempData.rowList.push({
-              id: dataSet.id,
-              data: dataSet.data,
-            });
-  
-          });
-        };
-        
-        if (reportData.reportSlug == FORMULATION_REPORT) {
-          responseData.length && responseData.forEach((dataSet: any) => {
-            tempData.totalResultCount = responseData.length
-            let data: { [k: string]: any } = {};
-
-            data.productName = {
-              value: dataSet.productId ? dataSet.productId : '',
-              label: dataSet.productName ? dataSet.productName : '',
-            };
-
-            data.formulationName = {
-              value: dataSet.formulationId ? dataSet.formulationId : '',
-              label: dataSet.formulationName ? dataSet.formulationName : '',
-            };
-
-            data.userName = {
-              label: dataSet.userName ? dataSet.userName : '',
-            };
-
-            data.userEmail = {
-              label: dataSet.userEmail ? dataSet.userEmail : '',
-            };
-
-            data.phone = {
-              label: dataSet.phones ? dataSet.phones : '',
-            };
-
-            data.replacementGroup = {
-              label: dataSet.replacement ? dataSet.replacement.toString().trim() : ''
-            };
-
-            tempData.rowList.push({
-              id: dataSet.productId,
-              data: data,
-            });
-          })
-        }
-
-        let slicedData = tempData.rowList.slice(condition.offset);
-        let limitedData = slicedData.slice(0, responseData.length > condition.limit ? condition.limit : responseData.length);
-        tempData.rowList = limitedData;
-
-        return callback(false, "REPORT0002", tempData);
-      }
-
-      return callback(true, "GEN0009", null);
 
     } catch (error) {
       console.log(error);
@@ -292,8 +133,241 @@ class ReportModel {
 
       return callback(true, error);
     }
-  }
+  };
 
+  public async getEmailReportCronEnergyDrinks(condition, callback: Function): Promise<any> {
+    try {
+
+      await productModel.getEnergyDrinkWeeklyReport(condition, function (error: boolean, weeklyEnergyDrinkData: any) {
+        if (!error) {
+
+          let energyDrinkData =  weeklyEnergyDrinkData.additiveTagsData;
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.totalResultCount = 0;
+          tempData.rowList = [];
+
+          energyDrinkData && energyDrinkData.length && energyDrinkData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+
+            data.additiveName = {
+              value: dataSet.additiveId ? dataSet.additiveId : '',
+              label: dataSet.additiveName ? dataSet.additiveName : ''
+            };
+
+            data.additivePlantReplacement = {
+              value: dataSet.additivesPlantReplacementId ? dataSet.additivesPlantReplacementId : '',
+              label: dataSet.additivesPlantReplacementId ? dataSet.additivesPlantReplacementId.toString() : ''
+            };
+
+            data.plant = {
+              value: dataSet.plantId ? dataSet.plantId : '',
+              label: dataSet.plantName ? dataSet.plantName.toString() : ''
+            };
+
+            data.functionality = {
+              value: dataSet.functionalityId ? dataSet.functionalityId : '',
+              label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
+            };
+
+            data.plantParts = {
+              value: dataSet.plantPartId ? dataSet.plantPartId : '',
+              label: dataSet.plantPartName ? dataSet.plantPartName.toString() : ''
+            };
+
+            data.plantForms = {
+              value: dataSet.plantFormId ? dataSet.plantFormId : '',
+              label: dataSet.plantFormName ? dataSet.plantFormName.toString() : ''
+            };
+
+            data.preparation = {
+              label: dataSet.preparation ? dataSet.preparation : ''
+            };
+
+            tempData.rowList.push({
+              id: dataSet.additiveId,
+              data: data,
+            });
+          });
+
+          return callback(false, tempData);
+
+        };
+      })
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getEmailReportCronEnergyDrinks", { condition: condition }, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+
+
+  public async getEmailReportCronProductFormulation(condition, callback: Function): Promise<any> {
+    try {
+
+      await productFormulationService.getProductFormulationDailyReport(condition, function (error: boolean, formulationData: any) {
+        if (!error) {
+          console.log(formulationData, '--')
+
+
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.totalResultCount = 0;
+          tempData.rowList = [];
+
+          formulationData && formulationData.length && formulationData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+
+            data.formulation = {
+              value: dataSet.formulationId ? dataSet.formulationId : '',
+              label: dataSet.formulationName ? dataSet.formulationName.toString() : ''
+            };
+
+            data.product = {
+              value: dataSet.productId ? dataSet.productId : '',
+              label: dataSet.productName ? dataSet.productName.toString() : ''
+            };
+
+            data.replacements = {
+              label: dataSet.replacement ? dataSet.replacement : ''
+            };
+
+            data.userName = {
+              label: dataSet.userName ? dataSet.userName : ''
+            };
+
+            data.userEmail = {
+              label: dataSet.userEmail ? dataSet.userEmail : ''
+            };
+
+            data.phones = {
+              label: dataSet.phones ? dataSet.phones : ''
+            };
+
+            tempData.rowList.push({
+              id: dataSet.formulationId,
+              data: data,
+            });
+          });
+
+          return callback(false, tempData);
+
+        };
+      })
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getEmailReportCronProductFormulation", { condition: condition }, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+  public async getDailyPlantReportFromActivityLog(condition, callback: Function): Promise<any> {
+    try {
+      let objData: { [key: string]: any } = {};
+
+      await plantsModel.getPlantReportDailyDataFromLog(objData, async function (error: boolean, dailyPlantReport: any) {
+        if (!error) {
+          await additivesModel.getAdditivesReportDailyDataFromLog(dailyPlantReport, condition, function (error: boolean, plantData: any) {
+            if (!error) {
+
+              let responseData = plantData.objData;
+              let tempData: { [k: string]: any } = {};
+              tempData.page = condition.page;
+              tempData.totalResultCount = plantData.totalResultCount;
+              tempData.rowList = [];
+              const transformedData = [];
+
+              if (responseData && Object.keys(responseData).length) {
+                for (const date in responseData) {
+                  for (const userId in responseData[date]) {
+                    const userData = responseData[date][userId];
+                    // Validate plants data
+                    if (
+                      userData.plants &&
+                      userData.plants.userName &&
+                      userData.plants.reviewed !== undefined &&
+                      userData.plants.reviewApproved !== undefined
+                    ) {
+                      const plantData = {
+                        ReportingDate: date,
+                        UserId: parseInt(userId),
+                        UserName: userData.plants.userName,
+                        Category: "plants",
+                        Reviewed: userData.plants.reviewed,
+                        ReviewApproved: userData.plants.reviewApproved
+                      };
+                      transformedData.push(plantData);
+                    }
+
+                    // Validate additives data
+                    if (
+                      userData.additives &&
+                      userData.additives.userName &&
+                      userData.additives.reviewed !== undefined &&
+                      userData.additives.reviewApproved !== undefined
+                    ) {
+                      const additivesData = {
+                        ReportingDate: date,
+                        UserId: parseInt(userId),
+                        UserName: userData.additives.userName,
+                        Category: "additives",
+                        Reviewed: userData.additives.reviewed,
+                        ReviewApproved: userData.additives.reviewApproved
+                      };
+                      transformedData.push(additivesData);
+                    }
+                  }
+                };
+
+                tempData.totalResultCount = transformedData.length;
+
+                transformedData.length && transformedData.forEach((dataSet: any) => {
+                  let data: { [k: string]: any } = {};
+
+                  data.reportingDate = {
+                    label: dataSet.ReportingDate,
+                  };
+
+                  data.userName = {
+                    value: dataSet.UserId,
+                    label: dataSet.UserName,
+                  };
+
+                  data.category = {
+                    label: dataSet.Category,
+                  };
+
+                  data.reviewed = {
+                    label: dataSet.Reviewed,
+                  };
+
+                  data.reviewApproved = {
+                    label: dataSet.ReviewApproved,
+                  };
+
+                  tempData.rowList.push({
+                    id: dataSet.UserId,
+                    data: data,
+                  });
+                });
+              };
+
+              return callback(false, tempData);
+            }
+          })
+        }
+      })
+
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getDailyPlantReportFromActivityLog", { condition: condition }, "reportModel");
+
+      return callback(true, error);
+    }
+  };
 
 }
 

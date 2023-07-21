@@ -5081,9 +5081,29 @@ class Additives {
         ),
       ];
 
+      if (userCondition && userCondition.limit) {
+        condition.limit = userCondition.limit;
+      };
+
+      if (userCondition && userCondition.offset) {
+        condition.offset = userCondition.offset;
+      }
 
       let additivesData = await this.additivesActivityLog.findAll(condition).catch(err => console.log(err));
 
+      if (condition.offset) {
+        delete condition.offset;
+      }
+
+      if (condition.limit) {
+        delete condition.limit;
+      }
+
+      let additiveCount;
+      if (userCondition) {
+        additiveCount = await this.additivesActivityLog.count(condition).catch(err => console.log(err));
+      }
+      
       additivesData = JSON.parse(JSON.stringify(additivesData));
       // console.log("additivesData",additivesData);
 
@@ -5141,7 +5161,12 @@ class Additives {
         }
       });
 
-      return callback(false, objData);
+      let responseSet = {
+        additiveCount: additiveCount,
+        objData: objData,
+      }
+
+      return callback(false, responseSet);
     } catch (error) {
       console.log(error);
       createLog(

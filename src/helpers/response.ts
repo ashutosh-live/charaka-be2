@@ -1525,6 +1525,10 @@ const responseCode = {
     'REPORT0002' : {
         code: 'REPORT0002',
         msg: 'Report data displayed successfully'
+    },
+    'REPORT0003' : {
+        code: 'REPORT0003',
+        msg: 'Please select a valid option'
     }
     
 }
