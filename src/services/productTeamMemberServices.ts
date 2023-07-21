@@ -35,6 +35,7 @@ class productTeamMember {
       } else {
 
         let memberList = [];
+        memberList.push(userId)
 
         let productData = await this.products.findOne({
           attributes: [["product_name", "productName"]],
@@ -124,6 +125,8 @@ class productTeamMember {
       } 
       else {
         let addUserToGroup = [];
+        addUserToGroup.push(userId);
+        
         let productData = await this.productTeamMembers.findOne({
           attributes:[["user_product_id", "productId"]],
           where: {
