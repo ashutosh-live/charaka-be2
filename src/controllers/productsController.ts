@@ -315,8 +315,11 @@ class ProductsController {
                                 createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                             }
                         })
-                      
-                        productTeamMemberService.addTeamMembersToProduct(productTeamMemberData, function (error: boolean, data: any, code: string) {
+
+                        let userId = +request.headers.userId || 0;
+                        let productId = +request.body.user_product_id || 0;
+
+                        productTeamMemberService.addTeamMembersToProduct(productTeamMemberData, userId, productId, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
