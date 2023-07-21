@@ -23,7 +23,7 @@ import { createLog } from "./loggerModel";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import { json } from "body-parser";
 import { off } from "process";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, IS_INACTIVE } from "../helpers/constant"
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE } from "../helpers/constant"
 
 class Additives {
   private additives;
@@ -1874,7 +1874,7 @@ class Additives {
     });
 
     this.additivesReplacements.belongsTo(this.status, {foreignKey: 'replacement_status', targetKey: 'id',as: 'additiveReplacementStatus'});
-
+    this.additivesReplacements.belongsTo(this.additiveReplacementTags, {foreignKey: 'id', targetKey: 'additives_plant_replacement_id',as: 'additiveReplacementTags1'});
 
   }
 
@@ -4581,13 +4581,34 @@ class Additives {
       let limit =  request && request.body.limit ? request.body.limit : 0;
       let page = request && request.body.page || 1;
       let offset = 0 + (page - 1) * limit;
-
+    
       let responseData: { [key: string]: any } = {};
       let additiveReplacement;
       let condition: { [key: string]: any } = {};
+      let additiveWhereCondition: { [key: string]: any } = {};
 
-      condition.where = { additive_id: additiveId };
+      additiveWhereCondition.additive_id = additiveId;
+    
+      if (request.body.replacementType !== undefined && request.body.replacementType !== null) {
+        additiveWhereCondition.replacement_type = request.body.replacementType;
+      };
+
+      if (request.body.productCategory !== undefined && request.body.productCategory !== null) {
+        additiveWhereCondition["$additiveReplacementTags1.product_category$"] = request.body.productCategory;
+      };
+
+      if (request.body.foodCategory !== undefined && request.body.foodCategory !== null) {
+        additiveWhereCondition["$additiveReplacementTags1.food_category$"] = request.body.foodCategory;
+      };
+
+      if (request.body.currentStatus !== undefined && request.body.currentStatus !== null) {
+        additiveWhereCondition.replacement_status = request.body.currentStatus;
+      };
+
+      condition.where = additiveWhereCondition;
       condition.order = [["id", "DESC"]];
+      condition.group = ['id']
+
       condition.attributes = [
         ["id", "id"],
         ["plant_extraction_id", "plant_extraction_id"],
@@ -4607,6 +4628,12 @@ class Additives {
         {
           model: this.status,
           as: "additiveReplacementStatus",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.additiveReplacementTags,
+          as: "additiveReplacementTags1",
           attributes: [],
           required: false,
         },
@@ -5138,7 +5165,7 @@ class Additives {
       let oldStatus = currentStatus.status;
 
       if (currentStatus.status === 9) {
-        return callback(error, "ADTIVE0049", null);
+        return callback(false, "ADTIVE0049", null);
       }
 
       currentStatus.status = 9;
@@ -5200,7 +5227,7 @@ class Additives {
           updated_by: userId,
         },
         { where: { additive_id: additiveId, status: 1 } }
-      );
+      ).catch(error => console.log(error))
 
       // -------------------------------------------------------------
 
@@ -7043,6 +7070,74 @@ class Additives {
     } catch (error) {
       createLog(error, "updateWorkStatusForAssignedWithCategories", {additiveAssignmentId: additiveAssignmentId, workStatus: assignData.workStatus}, "additivesModel");
       return callback(true, error);
+    }
+  };
+
+
+  public async getReplacementFiltersList(callback: Function): Promise<any> {
+    try {
+      let check = false;
+      let filterOptionsMap: { [k: string]: any } = {};
+
+      let productCategory = await this.productCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      productCategory = JSON.parse(JSON.stringify(productCategory));
+
+      if (productCategory !== null) {
+        filterOptionsMap.productCategory = { options: productCategory };
+      }
+
+      let foodCategory = await this.foodCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      foodCategory = JSON.parse(JSON.stringify(foodCategory));
+
+      if (foodCategory !== null) {
+        filterOptionsMap.foodCategory = { options: foodCategory };
+      }
+
+      let status = await this.researchStages.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      status = JSON.parse(JSON.stringify(status));
+
+      if (status !== null) {
+        filterOptionsMap.status = { options: status };
+      }
+
+      filterOptionsMap.replacementType = [
+        {
+          value: PRIMARY_REPLACEMENT_TYPE,
+          label: PRIMARY_REPLACEMENT_TYPE_LABEL
+        },
+        {
+          value: SECONDARY_REPLACEMENT_TYPE,
+          label: SECONDARY_REPLACEMENT_TYPE_LABEL
+        }
+      ]
+
+      return callback(check, { filterOptionsMap }, "ADTIVE0034");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReplacementFiltersList", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
     }
   }
 

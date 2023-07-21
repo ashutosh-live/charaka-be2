@@ -34,6 +34,7 @@ interface addPlantExtraction {
     formId: number | string,
     plantSubPartId: number | string,
     preparation: number | string,
+    labSample: Array<any>,
     status: number,
     createdBy: number | any
 }
@@ -43,6 +44,7 @@ interface updatePlantExtraction {
     formId?: number | string,
     plantSubPartId?: number | string,
     preparation?: number | string,
+    labSample: Array<any>,
     status?: number,
     updatedBy: number | any
 }
@@ -100,6 +102,7 @@ interface addLabSample {
     formId: number | string,
     plantSubPartId: number | string,
     preparation: number | string,
+    geographicalArea: string,
     supplierId: number | string,
     status: number,
     createdBy: number | any
@@ -112,6 +115,7 @@ interface updateLabSample {
     formId: number | string,
     plantSubPartId: number | string,
     preparation: number | string,
+    geographicalArea: string,
     supplierId: number | string,
     //status: number,
     updatedBy: number | any
