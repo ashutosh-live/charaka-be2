@@ -11,7 +11,7 @@ import additiveReplacementModel from "./additiveReplacement";
 import * as moment from 'moment';
 import additivesModel from "./additivesModel";
 import productFormulationService from '../../src/services/formulationsServices';
-
+import { PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant";
 class productModel {
   public product;
   public productPhoto;
@@ -3924,6 +3924,7 @@ class productModel {
         ["product_category", "productCategory"],
         ["additives_plant_replacement_id", "additivesPlantReplacementId"],
         [Sequelize.col("productAdditiveName.name"), "additiveName"],
+        [Sequelize.col("tagsAdditivePlantReplacement.replacement_type"), "replacementType"],
         [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions->plant.id"), "plantId"],
         [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions->plant.name"), "plantName"],
         [Sequelize.col("tagsAdditivePlantReplacement->plantFunctionality->functionality.id"), "functionalityId"],
@@ -4013,6 +4014,17 @@ class productModel {
       let additiveTagsData = await this.additiveReplacementTags.findAll(condition).catch(err => console.log(err))
 
       additiveTagsData = JSON.parse(JSON.stringify(additiveTagsData));
+
+      additiveTagsData.length && additiveTagsData.forEach((tagData: any) => {
+        if (tagData && tagData.replacementType) {
+          if (tagData.replacementType == PRIMARY_REPLACEMENT_TYPE) {
+            tagData.replacementType = PRIMARY_REPLACEMENT_TYPE_LABEL
+          } 
+          if (tagData.replacementType == SECONDARY_REPLACEMENT_TYPE) {
+            tagData.replacementType = SECONDARY_REPLACEMENT_TYPE_LABEL
+          }
+        }
+      })
 
       console.log(additiveTagsData,'additiveTagsData')
 
