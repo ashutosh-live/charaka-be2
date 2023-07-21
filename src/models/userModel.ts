@@ -50,6 +50,9 @@ class UserModel {
 			updated_by: {
 				type: DataTypes.INTEGER,
 			},
+			product_categories:{
+				type: DataTypes.STRING
+			  }
 		}, {
 				timestamps: false,
 				freezeTableName: true,
@@ -101,9 +104,6 @@ class UserModel {
 				type: DataTypes.INTEGER,
 				allowNull: true,
 			},
-			product_categories:{
-				type: DataTypes.STRING
-			}
 		}, {
 				timestamps: false
 		});
@@ -468,9 +468,6 @@ class UserModel {
 			if(userData.companyId !== null){
 				userSetUpdate.company_id = userData.status;
 			}
-			if(userData.productCategories !== null){
-				userSetUpdate.product_categories = userData.productCategories;
-			}
 			if (userData.email && userData.email !== null) {
 				let userEmailExists = await this.users.findOne({
 					where: {
@@ -535,7 +532,6 @@ class UserModel {
 			userDataSet.status = userData.status;
 			userDataSet.password = password;
 			userDataSet.company_id =userData.companyId;
-			userDataSet.product_categories =userData.productCategories;
 			userData.lastName ? userDataSet.last_name = userData.lastName : null;
 			userData.createdBy ? userDataSet.created_by = userData.createdBy : null;
 
@@ -662,7 +658,6 @@ class UserModel {
 					'password',
 					'status',
 					'comapnyId',
-					'productCategories'
 					[Sequelize.col('usersProfiles.phone'),'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
 					[Sequelize.col('usersProfiles.avatar'), 'avatar']

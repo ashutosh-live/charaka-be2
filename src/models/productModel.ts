@@ -49,6 +49,7 @@ class productModel {
   public productformulationLogs;
   public productFormulationLogsFiles;
   public productFormulationLogsTags;
+  public productformulationWorkflowLogs;
   public additiveReplacementTags;
   public productCategory ;
   public usersProfiles;
@@ -57,6 +58,7 @@ class productModel {
   public teamMemberRoles;
   public productformulationkpi;
   public productFeedback;
+  public company;
 
   constructor() {
 
@@ -415,9 +417,6 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: true,
         },
-        product_categories:{
-          type: DataTypes.STRING
-        }
       },
       {
         timestamps: false,
@@ -1631,6 +1630,10 @@ class productModel {
           type: DataTypes.TEXT,
           allowNull: true,
         },
+        workflow_status: {
+          type: DataTypes.STRING,
+          allowNull: true,  
+        }
       },
       {
         timestamps: false,
@@ -1852,6 +1855,48 @@ class productModel {
       }
     );
 
+    this.productformulationWorkflowLogs = db.define(
+      "user_product_formulations_workflow_log",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_formulation_id: {
+          type: DataTypes.INTEGER,
+        },
+        workflow_status: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        comment: {
+          type: DataTypes.TEXT,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true,
+      }
+    );
+
     this.additiveReplacementTags = db.define(
       "additives_replacements_tag",
       {
@@ -1973,7 +2018,7 @@ class productModel {
 				timestamps: false
 		});
 
-        this.teamMemberRoles = db.define("team_member_roles", {
+    this.teamMemberRoles = db.define("team_member_roles", {
 			id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
@@ -1982,13 +2027,13 @@ class productModel {
 			},
 			name: {
 				type: DataTypes.STRING,
-                allowNull: false,
+        allowNull: false,
 			},
-            status: {
-                type: DataTypes.INTEGER,
-                allowNull: false,
-                defaultValue: 1,
-            },
+      status: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 1,
+      },
 			created_at: {
 				type: DataTypes.DATE,
 				allowNull: false,
@@ -2094,8 +2139,48 @@ class productModel {
       {
         timestamps: false,
         freezeTableName: true
-      }
+      },
     );
+      
+    this.company = db.define("company", {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true
+        },
+        name: {
+          type: DataTypes.STRING,
+          allowNull: false
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 1
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+        product_categories:{
+          type: DataTypes.STRING
+          }
+      }, {
+          timestamps: false,
+          freezeTableName: true,
+      });
+    
 
   
     this.additiveReplacementTags.belongsTo(this.foodCategory, {
@@ -2311,6 +2396,10 @@ class productModel {
       foreignKey: "created_by",
       targetKey: "user_id"
     });
+
+    this.productformulationWorkflowLogs.belongsTo(this.productFormulation, {foreignKey: "user_product_formulation_id"});
+
+    this.users.belongsTo(this.company, { foreignKey: "company_id" });
   }
 
 

@@ -1386,6 +1386,10 @@ class Plants {
         updated_by: {
           type: DataTypes.BIGINT.UNSIGNED,
         },
+        company_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
       },
       {
         timestamps: false,
