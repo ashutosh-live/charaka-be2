@@ -8,8 +8,7 @@ import { createLog } from "../models/loggerModel"
 import * as moment from 'moment';
 import productModel from "../models/productModel";
 import chatModel from "../models/chatModel";
-import { IS_ACTIVE } from "../helpers/constant";
-
+import { IS_ACTIVE} from "../helpers/constant";
 
 
 class productTeamMember {
@@ -35,7 +34,6 @@ class productTeamMember {
       } else {
 
         let memberList = [];
-        memberList.push(userId)
 
         let productData = await this.products.findOne({
           attributes: [["product_name", "productName"]],
@@ -50,11 +48,30 @@ class productTeamMember {
           memberList.push(member.user_id);
         });
 
-        await chatModel.createGroupForProduct(memberList, productId, productData.productName, userId, function (error: boolean) {
-          if (error) {
-              return callback(true, null, "CHAT0016");
+        let chatRoomInfo = await this.chatRoom.findOne({
+          attributes: [["crId", "chatRoomId"]],
+          where: {
+            chatRoomDescription: `Product_id_${productId}`
           }
-        })
+        });
+
+        chatRoomInfo = JSON.parse(JSON.stringify(chatRoomInfo));
+
+        if (!chatRoomInfo) {
+          memberList.push(userId)
+
+          await chatModel.createGroupForProduct(memberList, productId, productData.productName, userId, function (error: boolean) {
+            if (error) {
+              return callback(true, null, "CHAT0016");
+            }
+          })
+        } else {
+          chatModel.editUserForProductGroup(memberList, chatRoomInfo.chatRoomId, userId, function (error) {
+            if (error) {
+              return callback(true, null, "CHAT0015");
+            }
+          })
+        }
       }
       return callback(check, productTeamMemberRolesData, "PRODUCT0095")
 
@@ -125,7 +142,6 @@ class productTeamMember {
       } 
       else {
         let addUserToGroup = [];
-        addUserToGroup.push(userId);
         
         let productData = await this.productTeamMembers.findOne({
           attributes:[["user_product_id", "productId"]],
@@ -155,6 +171,7 @@ class productTeamMember {
             }
           })
         } else {
+          addUserToGroup.push(userId);
 
           let productInfo = await this.products.findOne({
             attributes: [["product_name", "productName"]],
