@@ -15,7 +15,7 @@ class ReportModel {
 
   constructor() {
     this.reports = db.define(
-      "reports-lookup",
+      "reports_lookup",
       {
         id: {
           type: DataTypes.INTEGER,
