@@ -7206,7 +7206,7 @@ class Plants {
             preparation: data.preparation,
             supplierId: data.supplier_id,
             plantId: data.id,
-            geoGraphicalArea: data.geographical_area_id ? data.geographical_area_id : '',
+            geographicalArea: data.geographical_area_id ? data.geographical_area_id : '',
             sampleSheet: data.sample_sheet ? data.sample_sheet : '',
             sampleSheetPath: data.sample_sheet_path ? String(process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + `${data.id}` + "/" + data.sample_sheet_path) : '',
           };
