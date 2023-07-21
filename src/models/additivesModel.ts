@@ -5167,7 +5167,7 @@ class Additives {
       });
 
       let responseSet = {
-        totalResultCount: additiveCount,
+        totalResultCount: additiveCount ? additiveCount : 0,
         objData: objData,
       }
 

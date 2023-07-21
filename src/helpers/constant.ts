@@ -24,9 +24,9 @@ export const STATUS_OPTION = [
     }
 ];
 
-export const PLANT_ACTIVITY_LOG_REPORT = "dailyPlantLogReport"
-export const ENERGY_DRINK_REPORT = "weeklyEnergyDrink"
-export const FORMULATION_REPORT = "dailyFormulationReport"
+export const PLANT_ACTIVITY_LOG_REPORT = "logReport"
+export const ENERGY_DRINK_REPORT = "energyDrink"
+export const FORMULATION_REPORT = "formulationReport"
 
 
 

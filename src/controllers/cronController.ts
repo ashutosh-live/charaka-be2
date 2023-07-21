@@ -24,15 +24,14 @@ class CronController {
     plantsModel.getPlantReportDailyDataFromLog(
       objData,
       function (error: boolean, data: any) {
-        // console.log("plant",JSON.stringify(data));
 
         additivesModel.getAdditivesReportDailyDataFromLog(
           data,
           null,
           function (error: boolean, plantData: any) {
-            // console.log("additive",JSON.stringify(dataAdd));
-            let dataAdd = plantData.dataAdd;
-            console.log(plantData,'plantData')
+
+            let dataAdd = plantData.objData;
+
             var dir = "./reports";
             if (!fs.existsSync(dir)) {
               fs.mkdirSync(dir);
@@ -92,7 +91,6 @@ class CronController {
                   dataAdd[index][index1]["additives"]["reviewApproved"] +
                   "\n";
 
-                  console.log(rowPlant,'rowPlant')
                 writeStream.write(rowPlant);
                 writeStream.write(rowAdditive);
               }
@@ -174,6 +172,7 @@ class CronController {
           "Plant Part",
           "Plant Form",
           "Preparation",
+          "Replacement Type"
         ];
 
         const worksheetData = dataAdd.map((data) => [
@@ -185,6 +184,7 @@ class CronController {
           data.plantPartName,                               // mapping data to headers
           data.plantFormName,
           data.preparation,
+          data.replacementType
         ]);
 
         const worksheet = xlsx.utils.aoa_to_sheet([

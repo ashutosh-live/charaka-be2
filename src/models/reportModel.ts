@@ -2,7 +2,7 @@ import * as moment from "moment";
 import { DataTypes, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 import { createLog } from "./loggerModel";
-import { STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE } from "../helpers/constant";
+import { STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE, PRIMARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant";
 import CronController from "../controllers/cronController";
 let cronController = new CronController();
 import productFormulationService from "../services/formulationsServices";
@@ -158,9 +158,18 @@ class ReportModel {
               label: dataSet.additiveName ? dataSet.additiveName : ''
             };
 
+            data.additiveId = {
+              value: dataSet.additiveId ? dataSet.additiveId : '',
+              label: dataSet.additiveId ? dataSet.additiveId.toString() : ''
+            };
+
             data.replacementId = {
               value: dataSet.additivesPlantReplacementId ? dataSet.additivesPlantReplacementId : '',
               label: dataSet.additivesPlantReplacementId ? dataSet.additivesPlantReplacementId.toString() : ''
+            };
+
+            data.replacementType = {
+              label: dataSet.replacementType ? dataSet.replacementType : ''
             };
 
             data.plantName = {
@@ -289,8 +298,6 @@ class ReportModel {
               tempData.rowList = [];
               const transformedData = [];
 
-              console.log(tempData,'tempData')
-
               if (responseData && Object.keys(responseData).length) {
                 for (const date in responseData) {
                   for (const userId in responseData[date]) {
@@ -337,20 +344,20 @@ class ReportModel {
                   let data: { [k: string]: any } = {};
 
                   data.reportingDate = {
-                    label: dataSet.ReportingDate,
+                    label: dataSet.ReportingDate ? dataSet.ReportingDate.toString() :'',
                   };
 
                   data.userName = {
                     value: dataSet.UserId,
-                    label: dataSet.UserName,
+                    label: dataSet.UserName ? dataSet.UserName.toString() : '',
                   };
 
                   data.category = {
-                    label: dataSet.Category,
+                    label: dataSet.Category ? dataSet.Category.toString() : '',
                   };
 
                   data.reviewed = {
-                    label: dataSet.Reviewed.toString(),
+                    label: dataSet.Reviewed ? dataSet.Reviewed.toString() : '',
                   };
 
                   data.reviewApproved = {
