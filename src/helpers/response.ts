@@ -516,8 +516,10 @@ const responseCode = {
         code: 'PLANT0066',
         msg: 'Geographical list fetched successfully.'
     },
-
-
+    'PLANT0067': {
+        code: 'PLANT0067',
+        msg: 'Please select a file before submit.'
+    },
 
 
     'LABSAMPLE0001': {
@@ -527,6 +529,10 @@ const responseCode = {
     'LABSAMPLE0002': {
         code: 'LABSAMPLE0002',
         msg: 'Sample Lab Validation updated successfully'
+    },
+    'LABSAMPLE0003': {
+        code: 'LABSAMPLE0003',
+        msg: 'Invalid lab sample id'
     },
 
     'ADTIVE0001': {
