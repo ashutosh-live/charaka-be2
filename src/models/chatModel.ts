@@ -1048,8 +1048,33 @@ class Chat {
 
       let error = false;
       let userToAddInChatRoom = [];
+      userList = _.uniq(userList);
 
-      userList.forEach((user) => {
+      let chatRoomUserValidation = await this.chatRoomUsers.findAll({
+        attributes: [["userId","userId"]],
+        where: {
+          chatRoomId: chatRoomId,
+          userId: {
+            [Op.in] : userList
+          }
+        }
+      }).catch(err => console.log(err));
+
+      chatRoomUserValidation = JSON.parse(JSON.stringify(chatRoomUserValidation));
+      let userFinalList
+      if (chatRoomUserValidation.length) {
+        let duplicateUser = chatRoomUserValidation.map((user: any) => {
+          return user.userId
+        });
+
+        userFinalList = userList.filter((user) => !duplicateUser.includes(user));
+      }
+
+      if (!userFinalList) {
+        userFinalList = userList
+      }
+
+      userFinalList.forEach((user) => {
         let obj = {
           chatRoomId: chatRoomId,
           userId: user,
