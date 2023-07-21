@@ -146,7 +146,7 @@ class CronController {
     productModel.getEnergyDrinkWeeklyReport(null, function (error: boolean, weeklyEnergyDrinkData: any) {
 
       let dataAdd = weeklyEnergyDrinkData.additiveTagsData;
-      //console.log(dataAdd,'dataAdd')
+
       if (dataAdd && dataAdd.length) {
 
         var dir = "./reports";
@@ -184,7 +184,7 @@ class CronController {
           data.functionalityName,
           data.plantPartName,                               // mapping data to headers
           data.plantFormName,
-          data.preperation,
+          data.preparation,
         ]);
 
         const worksheet = xlsx.utils.aoa_to_sheet([
@@ -205,39 +205,39 @@ class CronController {
           } else {
             console.log("Data saved to data.xls");
 
-            // mailer.sendWithAttachment(              // SEND EMAIL WITH ATTACHMENT
-            //   process.env.EMAIL_ADDRESS,
-            //   listOfEmailId,
-            //   templateData.subject,
-            //   body,
-            //   fileName,
-            //   path,
-            //   (err, result) => {
-            //     if (err) {
-            //       console.log(err);
-            //       console.log("Something went wrong: Daily Report cron");
-            //     } else {
-            //       console.log("Daily Report sent Successfully");
-            //     }
-            //     if (fs.existsSync(path)) {
-            //       fs.unlinkSync(path);
-            //       fs.rmdirSync(dir);
-            //     }
-            //     return false;
-            //   }
-            // );
+            mailer.sendWithAttachment(              // SEND EMAIL WITH ATTACHMENT
+              process.env.EMAIL_ADDRESS,
+              listOfEmailId,
+              templateData.subject,
+              body,
+              fileName,
+              path,
+              (err, result) => {
+                if (err) {
+                  console.log(err);
+                  console.log("Something went wrong: Daily Report cron");
+                } else {
+                  console.log("Daily Report sent Successfully");
+                }
+                if (fs.existsSync(path)) {
+                  fs.unlinkSync(path);
+                  fs.rmdirSync(dir);
+                }
+                return false;
+              }
+            );
           }
         });
 
       } else {
         let content = templateData.content ? templateData.content : '';
         content = content.toString().replaceAll('{Content}', `No Record Found for this report !!`)
-        // mailer.send(process.env.EMAIL_ADDRESS, listOfEmailId, templateData.subject, content, function (err, result) {
-        //   if (err) {
-        //     console.log(err);
-        //   }
-        //   console.log("Response sent Successfully");
-        // })
+        mailer.send(process.env.EMAIL_ADDRESS, listOfEmailId, templateData.subject, content, function (err, result) {
+          if (err) {
+            console.log(err);
+          }
+          console.log("Response sent Successfully");
+        })
       }
     });
   }
@@ -256,7 +256,8 @@ class CronController {
     });
     templateData = JSON.parse(JSON.stringify(templateData));
 
-    productFormulationService.getProductFormulationDailyReport(null, function (error: boolean, dataAdd: any) {
+    productFormulationService.getProductFormulationDailyReport(null, function (error: boolean, productFormulationData: any) {
+      let dataAdd = productFormulationData.formulationData;
 
       if (dataAdd && dataAdd.length) {
         var dir = "./reports";

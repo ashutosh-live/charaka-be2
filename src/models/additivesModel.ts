@@ -5103,6 +5103,7 @@ class Additives {
       if (userCondition) {
         additiveCount = await this.additivesActivityLog.count(condition).catch(err => console.log(err));
       }
+
       
       additivesData = JSON.parse(JSON.stringify(additivesData));
       // console.log("additivesData",additivesData);
@@ -5162,7 +5163,7 @@ class Additives {
       });
 
       let responseSet = {
-        additiveCount: additiveCount,
+        totalResultCount: additiveCount,
         objData: objData,
       }
 

@@ -9,6 +9,7 @@ import { createLog } from "../models/loggerModel"
 // import additiveReplacementModel from "../models/additiveReplacement";
 import * as moment from 'moment';
 import productModel from "../models/productModel";
+import { IS_ACTIVE } from "../helpers/constant";
 
 
 
@@ -1342,7 +1343,7 @@ class productFormulation {
     try {
 
       let condition: { [k: string]: any } = {};
-      let userWhereCondition: { [k: string]: any } = {};
+      //let userWhereCondition: { [k: string]: any } = {};
 
       const today = new Date();
       const yesterday = new Date(today);
@@ -1350,9 +1351,10 @@ class productFormulation {
       
       const yesterdayStart = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0);
       const yesterdayEnd = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
+      let dateRange;
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
-        userWhereCondition.created_at = {
+        dateRange = {
           [Op.gte]:
             moment(new Date(+userCondition.startDate)).format(
               "YYYY-MM-DD"
@@ -1364,7 +1366,7 @@ class productFormulation {
         }
       }
       else {
-        userWhereCondition.created_at = {
+        dateRange = {
           [Op.gte]: yesterdayStart,
           [Op.lte]: yesterdayEnd
         }
@@ -1389,15 +1391,16 @@ class productFormulation {
       ];
 
       condition.where = {
-        "$productFormulation.status$": 1
+        "$productFormulation.status$": 1,
+        "$productFormulation.created_at$": dateRange
       };
 
-      if (Object.keys(userWhereCondition)) {
-        condition.where = {
-          ...condition.where,
-          ...userWhereCondition
-        };
-      };
+      // if (Object.keys(userWhereCondition)) {
+      //   condition.where = {
+      //     ...condition.where,
+      //     ...userWhereCondition
+      //   };
+      // };
 
 
       condition.include = [
@@ -1463,17 +1466,27 @@ class productFormulation {
         },
       ];
 
+
       if (userCondition && userCondition.limit) {
-        condition.limit = condition.limit;
+        condition.limit = userCondition.limit;
       };
 
       if (userCondition && userCondition.offset) {
-        condition.offset = condition.offset;
+        condition.offset = userCondition.offset;
       }
 
       let formulationData = await this.productFormulationDetails.findAll(condition).catch(err => console.log(err));
       
       formulationData = JSON.parse(JSON.stringify(formulationData));
+
+      let totalResultCount;
+
+      if (userCondition) {
+        if (condition.offset) delete condition.offset;
+        if (condition.limit) delete condition.limit;
+
+        totalResultCount = await this.productFormulation.count({ where: { status: IS_ACTIVE, created_at: dateRange } }).catch(err => console.log(err))
+      };
 
       let formatedData: {[k:string]: any} = {};
 
@@ -1524,7 +1537,12 @@ class productFormulation {
           }
         }
       });
-      let responseSet = Object.values(formatedData);
+
+
+      let responseSet = {
+        totalResultCount: totalResultCount ? totalResultCount : 0,
+        formulationData: Object.values(formatedData)
+      };
 
       return callback(false, responseSet);
 

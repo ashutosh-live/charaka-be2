@@ -87,10 +87,10 @@ class ReportModel {
 
   public async getReportData(reportData, request, callback: Function): Promise<any> {
     try {
-      let responseData;
+
       let condition: { [k: string]: any } = {};
 
-      condition.limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+      condition.limit = request.body.limit ? request.body.limit : 0;
       condition.page = request.body.page || 1;
       condition.offset = 0 + (condition.page - 1) * condition.limit;
       condition.startDate = reportData.startDate ? reportData.startDate : null;
@@ -108,7 +108,7 @@ class ReportModel {
           break;
         case ENERGY_DRINK_REPORT:
 
-          await this.getEmailReportCronEnergyDrinks(condition, function (error: boolean, eneryDrinkData: any) {
+          await this.getEmailReportEnergyDrinks(condition, function (error: boolean, eneryDrinkData: any) {
             if (!error) {
               return callback(false, "REPORT0002", eneryDrinkData);
             }
@@ -135,7 +135,7 @@ class ReportModel {
     }
   };
 
-  public async getEmailReportCronEnergyDrinks(condition, callback: Function): Promise<any> {
+  public async getEmailReportEnergyDrinks(condition, callback: Function): Promise<any> {
     try {
 
       await productModel.getEnergyDrinkWeeklyReport(condition, function (error: boolean, weeklyEnergyDrinkData: any) {
@@ -156,12 +156,12 @@ class ReportModel {
               label: dataSet.additiveName ? dataSet.additiveName : ''
             };
 
-            data.additivePlantReplacement = {
+            data.replacementId = {
               value: dataSet.additivesPlantReplacementId ? dataSet.additivesPlantReplacementId : '',
               label: dataSet.additivesPlantReplacementId ? dataSet.additivesPlantReplacementId.toString() : ''
             };
 
-            data.plant = {
+            data.plantName = {
               value: dataSet.plantId ? dataSet.plantId : '',
               label: dataSet.plantName ? dataSet.plantName.toString() : ''
             };
@@ -171,12 +171,12 @@ class ReportModel {
               label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
             };
 
-            data.plantParts = {
+            data.plantPart = {
               value: dataSet.plantPartId ? dataSet.plantPartId : '',
               label: dataSet.plantPartName ? dataSet.plantPartName.toString() : ''
             };
 
-            data.plantForms = {
+            data.plantForm = {
               value: dataSet.plantFormId ? dataSet.plantFormId : '',
               label: dataSet.plantFormName ? dataSet.plantFormName.toString() : ''
             };
@@ -197,7 +197,7 @@ class ReportModel {
       })
     } catch (error) {
       console.log(error);
-      createLog(error, "getEmailReportCronEnergyDrinks", { condition: condition }, "reportModel");
+      createLog(error, "getEmailReportEnergyDrinks", { condition: condition }, "reportModel");
 
       return callback(true, error);
     }
@@ -208,26 +208,26 @@ class ReportModel {
   public async getEmailReportCronProductFormulation(condition, callback: Function): Promise<any> {
     try {
 
-      await productFormulationService.getProductFormulationDailyReport(condition, function (error: boolean, formulationData: any) {
+      await productFormulationService.getProductFormulationDailyReport(condition, function (error: boolean, productFormulationData: any) {
         if (!error) {
-          console.log(formulationData, '--')
 
+          let formulationData = productFormulationData.formulationData;
 
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
           tempData.reportSlug = FORMULATION_REPORT;
-          tempData.totalResultCount = 0;
+          tempData.totalResultCount = productFormulationData.totalResultCount ? productFormulationData.totalResultCount : 0;
           tempData.rowList = [];
 
           formulationData && formulationData.length && formulationData.forEach((dataSet: any) => {
             let data: { [k: string]: any } = {};
 
-            data.formulation = {
+            data.formulationName = {
               value: dataSet.formulationId ? dataSet.formulationId : '',
               label: dataSet.formulationName ? dataSet.formulationName.toString() : ''
             };
 
-            data.product = {
+            data.productName = {
               value: dataSet.productId ? dataSet.productId : '',
               label: dataSet.productName ? dataSet.productName.toString() : ''
             };
@@ -240,7 +240,7 @@ class ReportModel {
               label: dataSet.userName ? dataSet.userName : ''
             };
 
-            data.userEmail = {
+            data.email = {
               label: dataSet.userEmail ? dataSet.userEmail : ''
             };
 
@@ -283,6 +283,8 @@ class ReportModel {
               tempData.rowList = [];
               const transformedData = [];
 
+              console.log(tempData,'tempData')
+
               if (responseData && Object.keys(responseData).length) {
                 for (const date in responseData) {
                   for (const userId in responseData[date]) {
@@ -324,8 +326,6 @@ class ReportModel {
                     }
                   }
                 };
-
-                tempData.totalResultCount = transformedData.length;
 
                 transformedData.length && transformedData.forEach((dataSet: any) => {
                   let data: { [k: string]: any } = {};

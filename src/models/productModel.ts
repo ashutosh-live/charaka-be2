@@ -3947,11 +3947,11 @@ class productModel {
       };
 
       if (userCondition && userCondition.limit) {
-        condition.limit = condition.limit;
+        condition.limit = userCondition.limit;
       };
 
       if (userCondition && userCondition.offset) {
-        condition.offset = condition.offset;
+        condition.offset = userCondition.offset;
       }
 
       condition.include = [
@@ -4024,12 +4024,12 @@ class productModel {
         totalResultCount = await this.additiveReplacementTags.findAll(condition).catch(err => console.log(err))
       }
 
-      let resposenSet = {
-        totalResultCount: totalResultCount,
+      let responseSet = {
+        totalResultCount: totalResultCount ? totalResultCount : 0,
         additiveTagsData: additiveTagsData
       }
 
-      return callback(false, resposenSet);
+      return callback(false, responseSet);
 
     } catch (error) {
       createLog(error, 'getEnergyDrinkWeeklyReport', null, "productsModel");
