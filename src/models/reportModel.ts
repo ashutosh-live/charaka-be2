@@ -146,6 +146,8 @@ class ReportModel {
           tempData.page = condition.page;
           tempData.totalResultCount = 0;
           tempData.reportSlug = ENERGY_DRINK_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
           tempData.rowList = [];
 
           energyDrinkData && energyDrinkData.length && energyDrinkData.forEach((dataSet: any) => {
@@ -216,6 +218,8 @@ class ReportModel {
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
           tempData.reportSlug = FORMULATION_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
           tempData.totalResultCount = productFormulationData.totalResultCount ? productFormulationData.totalResultCount : 0;
           tempData.rowList = [];
 
@@ -279,6 +283,8 @@ class ReportModel {
               let tempData: { [k: string]: any } = {};
               tempData.page = condition.page;
               tempData.reportSlug = PLANT_ACTIVITY_LOG_REPORT;
+              tempData.startDate = condition.startDate;
+              tempData.endDate = condition.endDate;
               tempData.totalResultCount = plantData.totalResultCount;
               tempData.rowList = [];
               const transformedData = [];
@@ -344,11 +350,11 @@ class ReportModel {
                   };
 
                   data.reviewed = {
-                    label: dataSet.Reviewed,
+                    label: dataSet.Reviewed.toString(),
                   };
 
                   data.reviewApproved = {
-                    label: dataSet.ReviewApproved,
+                    label: dataSet.ReviewApproved.toString(),
                   };
 
                   tempData.rowList.push({
