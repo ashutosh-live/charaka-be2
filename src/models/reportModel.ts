@@ -145,6 +145,7 @@ class ReportModel {
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
           tempData.totalResultCount = 0;
+          tempData.reportSlug = ENERGY_DRINK_REPORT;
           tempData.rowList = [];
 
           energyDrinkData && energyDrinkData.length && energyDrinkData.forEach((dataSet: any) => {
@@ -214,6 +215,7 @@ class ReportModel {
 
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
+          tempData.reportSlug = FORMULATION_REPORT;
           tempData.totalResultCount = 0;
           tempData.rowList = [];
 
@@ -276,6 +278,7 @@ class ReportModel {
               let responseData = plantData.objData;
               let tempData: { [k: string]: any } = {};
               tempData.page = condition.page;
+              tempData.reportSlug = PLANT_ACTIVITY_LOG_REPORT;
               tempData.totalResultCount = plantData.totalResultCount;
               tempData.rowList = [];
               const transformedData = [];
