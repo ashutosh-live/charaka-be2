@@ -232,7 +232,7 @@ class ReportModel {
               label: dataSet.productName ? dataSet.productName.toString() : ''
             };
 
-            data.replacements = {
+            data.replacementGroup = {
               label: dataSet.replacement ? dataSet.replacement : ''
             };
 
@@ -244,8 +244,8 @@ class ReportModel {
               label: dataSet.userEmail ? dataSet.userEmail : ''
             };
 
-            data.phones = {
-              label: dataSet.phones ? dataSet.phones : ''
+            data.phone = {
+              label: dataSet.phones ? dataSet.phones : '-'
             };
 
             tempData.rowList.push({
