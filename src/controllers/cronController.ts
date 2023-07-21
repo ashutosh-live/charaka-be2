@@ -14,7 +14,7 @@ class CronController {
     this.emailTemplates = template.emailTemplates
   }
 
-  public emailReportCron(): any {
+  public emailReportCron(callback: Function): any {
     let listOfEmailId = process.env.REPORTING_EMAIL_LIST;
     let subject = "Daily Report sheet";
     let body = "";
@@ -24,12 +24,13 @@ class CronController {
     plantsModel.getPlantReportDailyDataFromLog(
       objData,
       function (error: boolean, data: any) {
-        // console.log("plant",JSON.stringify(data));
 
         additivesModel.getAdditivesReportDailyDataFromLog(
           data,
-          function (error: boolean, dataAdd: any) {
-            // console.log("additive",JSON.stringify(dataAdd));
+          null,
+          function (error: boolean, plantData: any) {
+
+            let dataAdd = plantData.objData;
 
             var dir = "./reports";
             if (!fs.existsSync(dir)) {
@@ -61,6 +62,9 @@ class CronController {
               "Review Approved" +
               "\n";
             writeStream.write(header);
+
+            //reviewApproved is the review approved by the user
+            //reviewed is the review by the the user
 
             for (let index in dataAdd) {
               for (let index1 in dataAdd[index]) {
@@ -125,7 +129,7 @@ class CronController {
    * Cron Job to send the reports related to the Product category = Energy Drink
    * Related to the JIRA ID (TLGC - 140)
    */
-  public async emailReportCronEnergyDrinks(): Promise<any> {
+  public async emailReportCronEnergyDrinks(callback: Function): Promise<any> {
    let listOfEmailId = process.env.REPORTING_EMAIL_LIST;
    const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD');
    const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD');
@@ -137,7 +141,9 @@ class CronController {
     });
     templateData = JSON.parse(JSON.stringify(templateData));
    
-    productModel.getEnergyDrinkWeeklyReport(function ( error: boolean, dataAdd: any ) {
+    productModel.getEnergyDrinkWeeklyReport(null, function (error: boolean, weeklyEnergyDrinkData: any) {
+
+      let dataAdd = weeklyEnergyDrinkData.additiveTagsData;
 
       if (dataAdd && dataAdd.length) {
 
@@ -161,28 +167,30 @@ class CronController {
           "Additive Id",
           "Additive Name",
           "Replacement ID",
-          "Plant Name",               
+          "Plant Name",
           "Functionality",
           "Plant Part",
           "Plant Form",
           "Preparation",
+          "Replacement Type"
         ];
 
-        const worksheetData = dataAdd.map((item) => [
-          item.data.additiveId.toString(),
-          item.data.additiveName,
-          item.id.toString(),
-          item.data.plantName.label,
-          item.data.functionality.label,
-          item.data.plantPart.label,                               // mapping data to headers
-          item.data.plantForm.label,
-          item.data.preparation.label,
+        const worksheetData = dataAdd.map((data) => [
+          data.additiveId.toString(),
+          data.additiveName,
+          data.additivesPlantReplacementId.toString(),
+          data.plantName,
+          data.functionalityName,
+          data.plantPartName,                               // mapping data to headers
+          data.plantFormName,
+          data.preparation,
+          data.replacementType
         ]);
 
         const worksheet = xlsx.utils.aoa_to_sheet([
           header,                                                      // Adding data to file
           ...worksheetData,
-        ]);                                                               
+        ]);
 
         const workbook = xlsx.utils.book_new();
         xlsx.utils.book_append_sheet(workbook, worksheet, "Sheet1");
@@ -191,7 +199,7 @@ class CronController {
         let content = templateData.content ? templateData.content : '';
         let body = content.replaceAll('{Content}', `Please find the attached report from ${lastWeekStart} to ${lastWeekEnd} !!`)
 
-        fs.writeFile(path, buffer,{ encoding: "binary" }, (err) => {
+        fs.writeFile(path, buffer, { encoding: "binary" }, (err) => {
           if (err) {
             console.error("Error writing file:", err);
           } else {
@@ -220,15 +228,16 @@ class CronController {
             );
           }
         });
+
       } else {
         let content = templateData.content ? templateData.content : '';
         content = content.toString().replaceAll('{Content}', `No Record Found for this report !!`)
         mailer.send(process.env.EMAIL_ADDRESS, listOfEmailId, templateData.subject, content, function (err, result) {
           if (err) {
             console.log(err);
-          } 
+          }
           console.log("Response sent Successfully");
-       })
+        })
       }
     });
   }
@@ -237,7 +246,7 @@ class CronController {
    * Cron Job to send the reports related to the Product Formulation 
    * Related to the JIRA ID (TLGC-139)
    */
-  public async emailReportCronProductFormulation(): Promise<any> {
+  public async emailReportCronProductFormulation( callback: Function): Promise<any> {
     let listOfEmailId = process.env.REPORTING_EMAIL_LIST;
 
     let templateData = await this.emailTemplates.findOne({
@@ -247,17 +256,18 @@ class CronController {
     });
     templateData = JSON.parse(JSON.stringify(templateData));
 
-    productFormulationService.getProductFormulationDailyReport(function ( error: boolean, dataAdd: any ) {
+    productFormulationService.getProductFormulationDailyReport(null, function (error: boolean, productFormulationData: any) {
+      let dataAdd = productFormulationData.formulationData;
 
       if (dataAdd && dataAdd.length) {
-      var dir = "./reports";
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir);
-      }
+        var dir = "./reports";
+        if (!fs.existsSync(dir)) {
+          fs.mkdirSync(dir);
+        }
 
-      dir = "./reports/product_formulation";
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir);
+        dir = "./reports/product_formulation";
+        if (!fs.existsSync(dir)) {
+          fs.mkdirSync(dir);
         }
 
         let fileName =
@@ -303,38 +313,39 @@ class CronController {
           } else {
             console.log("Data saved to data.xls");
 
-          mailer.sendWithAttachment(
-            process.env.EMAIL_ADDRESS,
-            listOfEmailId,
-            templateData.subject,
-            body,
-            fileName,
-            path,
-            (err, result) => {
-              if (err) {
-                console.log(err);
-                console.log("Something went wrong: Daily Report cron");
-              } else {
-                console.log("Daily Report sent Successfully");
-              }
+            mailer.sendWithAttachment(
+              process.env.EMAIL_ADDRESS,
+              listOfEmailId,
+              templateData.subject,
+              body,
+              fileName,
+              path,
+              (err, result) => {
+                if (err) {
+                  console.log(err);
+                  console.log("Something went wrong: Daily Report cron");
+                } else {
+                  console.log("Daily Report sent Successfully");
+                }
 
-              if (fs.existsSync(path)) {
-                fs.unlinkSync(path);
-                fs.rmdirSync(dir);
+                if (fs.existsSync(path)) {
+                  fs.unlinkSync(path);
+                  fs.rmdirSync(dir);
+                }
+                return false;
               }
-              return false;
-            }
-          );
-        }
-      })} else {
+            );
+          }
+        })
+      } else {
         let content = templateData.content ? templateData.content : '';
         content = content.toString().replaceAll('{Content}', `No Record Found for this report !!`)
         mailer.send(process.env.EMAIL_ADDRESS, listOfEmailId, templateData.subject, content, function (err, result) {
           if (err) {
             console.log(err);
-          } 
+          }
           console.log("Response sent Successfully");
-       })
+        })
       }
     });
   }
