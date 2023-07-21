@@ -953,6 +953,10 @@ class Additives {
         updated_by: {
           type: DataTypes.INTEGER,
         },
+        company_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
       },
       {
         timestamps: false,
@@ -7089,6 +7093,23 @@ class Additives {
       };
 
       if (assignData.workStatus) {
+        if (assignData.workStatus == REWORK_PENDING_STATUS) {
+          let assingeCurrentData = await this.additiveTaskAssignee.findOne({
+             attribute: ["assigned_to"],
+             where: {
+              additive_id: assignData.additiveId,
+              food_category_id: additiveTaskAssigneeData.food_category_id,
+              status: IS_INACTIVE
+            },
+            limit: 1,
+            order: [["id", "DESC"]]
+          }).catch(err => console.log(err));
+ 
+          assingeCurrentData = JSON.parse(JSON.stringify(assingeCurrentData));
+           if (assingeCurrentData) {
+             assignDataUpdate.assigned_to = assingeCurrentData.assigned_to
+           }
+         }
         assignDataUpdate.workStatus = assignData.workStatus
       };
 

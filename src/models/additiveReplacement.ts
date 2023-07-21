@@ -1205,7 +1205,7 @@ class AdditiveReplacement {
               let foodCategory = [];
 
               let index =
-                replacementGroupListOutput.length > 0 &&
+              replacementGroupListOutput && replacementGroupListOutput.length > 0 &&
                 replacementGroupListOutput.findIndex((object) => {
                   return object.id == data.groupId;
                 });
