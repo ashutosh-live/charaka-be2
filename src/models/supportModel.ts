@@ -139,6 +139,10 @@ class SupportModel {
 			updated_by: {
 				type: DataTypes.INTEGER,
 			},
+      company_id: {
+				type: DataTypes.INTEGER,
+				allowNull: true,
+			},
 		}, {
 				timestamps: false
 		});

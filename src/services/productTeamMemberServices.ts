@@ -134,6 +134,38 @@ class productTeamMember {
     }
   }
 
+  public async getUserRoleInProduct(productId:number, userId:number, callback: Function): Promise<any> {
+    try {
+      const userRoleData = await this.productTeamMembers.findOne({
+        where: { 
+          user_product_id: productId ,
+          user_id: userId 
+        },
+      });
+
+      if(!userRoleData){
+        return callback(true, null, "PRODUCT0100");
+      }
+
+      let productTeamLeadRoleId = await this.teamMemberRoles.findOne({
+        where :{
+          name : 'Team Lead'
+        }
+      });
+
+      if (userRoleData.team_member_role_id === productTeamLeadRoleId.id) {
+        return callback(false, userRoleData, "PRODUCT0093");
+      }else{
+        return callback(true, null, "PRODUCT00114");
+      }  
+
+    } catch (error) {
+      return callback(true, null, "GEN0004");
+    }
+  }
+  
+
+
 }
 
 export default new productTeamMember()
