@@ -144,7 +144,7 @@ class ReportModel {
           let energyDrinkData =  weeklyEnergyDrinkData.additiveTagsData;
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
-          tempData.totalResultCount = 0;
+          tempData.totalResultCount = weeklyEnergyDrinkData.totalResultCount;
           tempData.reportSlug = ENERGY_DRINK_REPORT;
           tempData.startDate = condition.startDate;
           tempData.endDate = condition.endDate;

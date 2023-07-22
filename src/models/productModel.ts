@@ -4033,7 +4033,7 @@ class productModel {
         if (condition.offset) delete condition.offset;
         if (condition.limit) delete condition.limit;
 
-        totalResultCount = await this.additiveReplacementTags.findAll(condition).catch(err => console.log(err))
+        totalResultCount = await this.additiveReplacementTags.count(condition).catch(err => console.log(err))
       }
 
       let responseSet = {
