@@ -508,8 +508,18 @@ const responseCode = {
         code: 'PLANT0064',
         msg: 'Lab sample latest id fetched successfully.'
     },
-
-
+    'PLANT0065': {
+        code: 'PLANT0065',
+        msg: 'Lab sample no fetched successfully.'
+    },
+    'PLANT0066': {
+        code: 'PLANT0066',
+        msg: 'Geographical list fetched successfully.'
+    },
+    'PLANT0067': {
+        code: 'PLANT0067',
+        msg: 'Please select a file before submit.'
+    },
 
 
     'LABSAMPLE0001': {
@@ -519,6 +529,10 @@ const responseCode = {
     'LABSAMPLE0002': {
         code: 'LABSAMPLE0002',
         msg: 'Sample Lab Validation updated successfully'
+    },
+    'LABSAMPLE0003': {
+        code: 'LABSAMPLE0003',
+        msg: 'Invalid lab sample id'
     },
 
     'ADTIVE0001': {
@@ -1524,6 +1538,19 @@ const responseCode = {
     'PROJECT0002' : {
         code: 'PROJECT0002',
         msg: 'Unable to load project setting'
+    },
+
+    'REPORT0001' : {
+        code: 'REPORT0001',
+        msg: 'Report list displayed successfully'
+    },
+    'REPORT0002' : {
+        code: 'REPORT0002',
+        msg: 'Report data displayed successfully'
+    },
+    'REPORT0003' : {
+        code: 'REPORT0003',
+        msg: 'Please select a valid option'
     }
     
 }
