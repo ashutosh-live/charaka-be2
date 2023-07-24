@@ -294,7 +294,6 @@ class ReportModel {
               tempData.reportSlug = PLANT_ACTIVITY_LOG_REPORT;
               tempData.startDate = condition.startDate;
               tempData.endDate = condition.endDate;
-              tempData.totalResultCount = plantData.totalResultCount;
               tempData.rowList = [];
               const transformedData = [];
 
@@ -341,6 +340,7 @@ class ReportModel {
                 };
 
                 transformedData.length && transformedData.forEach((dataSet: any) => {
+                  tempData.totalResultCount = transformedData.length;
                   let data: { [k: string]: any } = {};
 
                   data.reportingDate = {
