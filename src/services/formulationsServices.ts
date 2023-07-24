@@ -194,11 +194,17 @@ class productFormulation {
           name : 'Team Lead'
         }
       });
-      let UserProfile= productTeamMembersData.find(productTeamMember => productTeamMember.user_id === userId);
+      let userProfile= await this.users.findOne({
+        where :{
+          id : userId
+        }
+      })
+      if (!userProfile) {
+        return callback(true, null, "GEN0005");
+      } 
       let teamLeadProfile= productTeamMembersData.find(productTeamMember => productTeamMember.team_member_role_id === productTeamLeadRoleId.id);
       let teamLeadName = (teamLeadProfile.first_name || '') + ' ' + (teamLeadProfile.last_name || '');
-      let userName = (UserProfile.first_name || '') + ' ' + (UserProfile.last_name || '');
-      
+      let userName = (userProfile.first_name || '') + ' ' + (userProfile.last_name || '');
       const product = await this.product.findOne({
         where: {
           id: productId,
