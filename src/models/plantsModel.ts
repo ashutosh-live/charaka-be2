@@ -7857,7 +7857,8 @@ public async getPlantSubParts(callback: Function): Promise<any> {
 
       let response = {
         id: labSampleId,
-        sampleSheet: process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + labSampleId + "/" + files[0].file
+        sampleSheet:files[0].originalName,
+        sampleSheetPath: process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + labSampleId + "/" + files[0].file
       }
 
       return callback(false, "LABSAMPLE0002", response);
