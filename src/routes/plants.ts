@@ -1,6 +1,8 @@
 
 import * as express from 'express';
 import PlantsController from "../controllers/plantsController";
+import * as multer from'multer';
+const upload = multer();
 
 
 class Plants {
@@ -130,6 +132,9 @@ class Plants {
         this.router.post("/get-lab-sample/:plantId", this.plantsController.getLabSampleByPlantId());
         this.router.post("/update-lab-sample", this.plantsController.updateLabSample());
         this.router.get("/get-latest-lab-sample-id", this.plantsController.getLatestLabSampleId());
+        this.router.get("/get-lab-samples", this.plantsController.getLabSampleNoList());
+        this.router.get("/get-geographical-area-list", this.plantsController.getGeographicalAreaList());
+        this.router.post("/save-sample-sheet/:labSampleId", upload.any(), this.plantsController.addSheetForLabSamples());
 
         return this.router;
     }

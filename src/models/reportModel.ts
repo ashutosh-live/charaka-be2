@@ -1,0 +1,390 @@
+import * as moment from "moment";
+import { DataTypes, Op, Sequelize } from "sequelize";
+import db from "../helpers/databaseConfig";
+import { createLog } from "./loggerModel";
+import { STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE, PRIMARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant";
+import CronController from "../controllers/cronController";
+let cronController = new CronController();
+import productFormulationService from "../services/formulationsServices";
+import productModel from "../models/productModel";
+import plantsModel from "../models/plantsModel";
+import additivesModel from "../models/additivesModel";
+
+class ReportModel {
+  private reports;
+
+  constructor() {
+    this.reports = db.define(
+      "reports_lookup",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          primaryKey: true,
+        },
+        report_slug: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        report_title: {
+          type: DataTypes.STRING,
+        },
+        report_for: {
+          type: DataTypes.STRING,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 1,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
+      }
+    );
+
+  }
+
+  public async getReportist(callback: Function): Promise<any> {
+    try {
+
+      let reportsData = await this.reports.findAll({
+        attributes: [
+          ["report_slug", "value"],
+          ["report_title", "label"],
+        ],
+        where: {
+          status: IS_ACTIVE
+        }
+      });
+
+      reportsData = JSON.parse(JSON.stringify(reportsData));
+
+      return callback(false, "REPORT0001", reportsData);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReportist", {}, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+
+  public async getReportData(reportData, request, callback: Function): Promise<any> {
+    try {
+
+      let condition: { [k: string]: any } = {};
+
+      condition.limit = request.body.limit ? request.body.limit : 0;
+      condition.page = request.body.page || 1;
+      condition.offset = 0 + (condition.page - 1) * condition.limit;
+      condition.startDate = reportData.startDate ? reportData.startDate : null;
+      condition.endDate = reportData.endDate ? reportData.endDate : null;
+
+      switch (reportData.reportSlug) {
+        case PLANT_ACTIVITY_LOG_REPORT:
+
+          await this.getDailyPlantReportFromActivityLog(condition, function (error: boolean, plantData: any) {
+            if (!error) {
+              return callback(false, "REPORT0002", plantData);
+            }
+          })
+
+          break;
+        case ENERGY_DRINK_REPORT:
+
+          await this.getEmailReportEnergyDrinks(condition, function (error: boolean, eneryDrinkData: any) {
+            if (!error) {
+              return callback(false, "REPORT0002", eneryDrinkData);
+            }
+          });
+
+          break;
+        case FORMULATION_REPORT:
+          await this.getEmailReportCronProductFormulation(condition, function (error: boolean, productFormulationData) {
+            if (!error) {
+              return callback(false, "REPORT0002", productFormulationData);
+            }
+          });
+          break;
+        default:
+          return callback(true, "REPORT0003" , null);
+      }
+
+
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReportData", reportData, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+  public async getEmailReportEnergyDrinks(condition, callback: Function): Promise<any> {
+    try {
+
+      await productModel.getEnergyDrinkWeeklyReport(condition, function (error: boolean, weeklyEnergyDrinkData: any) {
+        if (!error) {
+
+          let energyDrinkData =  weeklyEnergyDrinkData.additiveTagsData;
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.totalResultCount = 0;
+          tempData.reportSlug = ENERGY_DRINK_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
+          tempData.rowList = [];
+
+          energyDrinkData && energyDrinkData.length && energyDrinkData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+
+            data.additiveName = {
+              value: dataSet.additiveId ? dataSet.additiveId : '',
+              label: dataSet.additiveName ? dataSet.additiveName : ''
+            };
+
+            data.additiveId = {
+              value: dataSet.additiveId ? dataSet.additiveId : '',
+              label: dataSet.additiveId ? dataSet.additiveId.toString() : ''
+            };
+
+            data.replacementId = {
+              value: dataSet.additivesPlantReplacementId ? dataSet.additivesPlantReplacementId : '',
+              label: dataSet.additivesPlantReplacementId ? dataSet.additivesPlantReplacementId.toString() : ''
+            };
+
+            data.replacementType = {
+              label: dataSet.replacementType ? dataSet.replacementType : ''
+            };
+
+            data.plantName = {
+              value: dataSet.plantId ? dataSet.plantId : '',
+              label: dataSet.plantName ? dataSet.plantName.toString() : ''
+            };
+
+            data.functionality = {
+              value: dataSet.functionalityId ? dataSet.functionalityId : '',
+              label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
+            };
+
+            data.plantPart = {
+              value: dataSet.plantPartId ? dataSet.plantPartId : '',
+              label: dataSet.plantPartName ? dataSet.plantPartName.toString() : ''
+            };
+
+            data.plantForm = {
+              value: dataSet.plantFormId ? dataSet.plantFormId : '',
+              label: dataSet.plantFormName ? dataSet.plantFormName.toString() : ''
+            };
+
+            data.preparation = {
+              label: dataSet.preparation ? dataSet.preparation : ''
+            };
+
+            tempData.rowList.push({
+              id: dataSet.additiveId,
+              data: data,
+            });
+          });
+
+          return callback(false, tempData);
+
+        };
+      })
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getEmailReportEnergyDrinks", { condition: condition }, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+
+
+  public async getEmailReportCronProductFormulation(condition, callback: Function): Promise<any> {
+    try {
+
+      await productFormulationService.getProductFormulationDailyReport(condition, function (error: boolean, productFormulationData: any) {
+        if (!error) {
+
+          let formulationData = productFormulationData.formulationData;
+
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.reportSlug = FORMULATION_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
+          tempData.totalResultCount = productFormulationData.totalResultCount ? productFormulationData.totalResultCount : 0;
+          tempData.rowList = [];
+
+          formulationData && formulationData.length && formulationData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+
+            data.formulationName = {
+              value: dataSet.formulationId ? dataSet.formulationId : '',
+              label: dataSet.formulationName ? dataSet.formulationName.toString() : ''
+            };
+
+            data.productName = {
+              value: dataSet.productId ? dataSet.productId : '',
+              label: dataSet.productName ? dataSet.productName.toString() : ''
+            };
+
+            data.replacementGroup = {
+              label: dataSet.replacement ? dataSet.replacement : ''
+            };
+
+            data.userName = {
+              label: dataSet.userName ? dataSet.userName : ''
+            };
+
+            data.email = {
+              label: dataSet.userEmail ? dataSet.userEmail : ''
+            };
+
+            data.phone = {
+              label: dataSet.phones ? dataSet.phones : '-'
+            };
+
+            tempData.rowList.push({
+              id: dataSet.formulationId,
+              data: data,
+            });
+          });
+
+          return callback(false, tempData);
+
+        };
+      })
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getEmailReportCronProductFormulation", { condition: condition }, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+  public async getDailyPlantReportFromActivityLog(condition, callback: Function): Promise<any> {
+    try {
+      let objData: { [key: string]: any } = {};
+
+      await plantsModel.getPlantReportDailyDataFromLog(objData, async function (error: boolean, dailyPlantReport: any) {
+        if (!error) {
+          await additivesModel.getAdditivesReportDailyDataFromLog(dailyPlantReport, condition, function (error: boolean, plantData: any) {
+            if (!error) {
+
+              let responseData = plantData.objData;
+              let tempData: { [k: string]: any } = {};
+              tempData.page = condition.page;
+              tempData.reportSlug = PLANT_ACTIVITY_LOG_REPORT;
+              tempData.startDate = condition.startDate;
+              tempData.endDate = condition.endDate;
+              tempData.totalResultCount = plantData.totalResultCount;
+              tempData.rowList = [];
+              const transformedData = [];
+
+              if (responseData && Object.keys(responseData).length) {
+                for (const date in responseData) {
+                  for (const userId in responseData[date]) {
+                    const userData = responseData[date][userId];
+                    // Validate plants data
+                    if (
+                      userData.plants &&
+                      userData.plants.userName &&
+                      userData.plants.reviewed !== undefined &&
+                      userData.plants.reviewApproved !== undefined
+                    ) {
+                      const plantData = {
+                        ReportingDate: date,
+                        UserId: parseInt(userId),
+                        UserName: userData.plants.userName,
+                        Category: "plants",
+                        Reviewed: userData.plants.reviewed,
+                        ReviewApproved: userData.plants.reviewApproved
+                      };
+                      transformedData.push(plantData);
+                    }
+
+                    // Validate additives data
+                    if (
+                      userData.additives &&
+                      userData.additives.userName &&
+                      userData.additives.reviewed !== undefined &&
+                      userData.additives.reviewApproved !== undefined
+                    ) {
+                      const additivesData = {
+                        ReportingDate: date,
+                        UserId: parseInt(userId),
+                        UserName: userData.additives.userName,
+                        Category: "additives",
+                        Reviewed: userData.additives.reviewed,
+                        ReviewApproved: userData.additives.reviewApproved
+                      };
+                      transformedData.push(additivesData);
+                    }
+                  }
+                };
+
+                transformedData.length && transformedData.forEach((dataSet: any) => {
+                  let data: { [k: string]: any } = {};
+
+                  data.reportingDate = {
+                    label: dataSet.ReportingDate ? dataSet.ReportingDate.toString() :'',
+                  };
+
+                  data.userName = {
+                    value: dataSet.UserId,
+                    label: dataSet.UserName ? dataSet.UserName.toString() : '',
+                  };
+
+                  data.category = {
+                    label: dataSet.Category ? dataSet.Category.toString() : '',
+                  };
+
+                  data.reviewed = {
+                    label: dataSet.Reviewed ? dataSet.Reviewed.toString() : '',
+                  };
+
+                  data.reviewApproved = {
+                    label: dataSet.ReviewApproved.toString(),
+                  };
+
+                  tempData.rowList.push({
+                    id: dataSet.UserId,
+                    data: data,
+                  });
+                });
+              };
+
+              return callback(false, tempData);
+            }
+          })
+        }
+      })
+
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getDailyPlantReportFromActivityLog", { condition: condition }, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+}
+
+export default new ReportModel();
