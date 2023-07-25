@@ -506,6 +506,7 @@ class Additives {
       },
       {
         timestamps: false,
+        freezeTableName: true
       }
     );
 
@@ -1876,6 +1877,28 @@ class Additives {
     this.additivesReplacements.belongsTo(this.status, {foreignKey: 'replacement_status', targetKey: 'id',as: 'additiveReplacementStatus'});
     this.additivesReplacements.belongsTo(this.additiveReplacementTags, {foreignKey: 'id', targetKey: 'additives_plant_replacement_id',as: 'additiveReplacementTags1'});
 
+
+    // this.additivesReplacements.belongsTo(this.status, {
+    //   foreignKey: 'replacement_status', // foreign key in 'additives_plant_replacements' table
+    //   targetKey: 'id', // primary key in 'statuses' table
+    //   as: 'additiveReplacementStatus',
+    // });
+
+    // this.status.hasMany(this.additivesReplacements, {
+    //   foreignKey: 'replacement_status', // foreign key in 'additives_plant_replacements' table
+    //   as: 'additivesPlantReplacements',
+    // });
+
+    // this.additivesReplacements.hasMany(this.additiveReplacementTags, {
+    //   foreignKey: 'additives_plant_replacement_id', // foreign key in 'additiveReplacementTags' table
+    //   as: 'additiveReplacementTags1',
+    // });
+
+    // this.additiveReplacementTags.belongsTo(this.additivesReplacements, {
+    //   foreignKey: 'additives_plant_replacement_id', // foreign key in 'additives_replacements_tag' table
+    //   targetKey: 'id', // primary key in 'additives_plant_replacements' table
+    //   as: 'additiveReplacement',
+    // });
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -4586,72 +4609,86 @@ class Additives {
       let additiveReplacement;
       let condition: { [key: string]: any } = {};
       let additiveWhereCondition: { [key: string]: any } = {};
-
-      additiveWhereCondition.additive_id = additiveId;
+      let replacementIds = [];
+      let check = false;
 
       if (request && request.body.replacementType !== undefined && request.body.replacementType !== null) {
         additiveWhereCondition.replacement_type = request.body.replacementType;
       };
 
-      if (request && request.body.productCategory !== undefined && request.body.productCategory !== null) {
-        additiveWhereCondition["$additiveReplacementTags1.product_category$"] = request.body.productCategory;
-      };
+      const { productCategoryIds, foodCategoryIds } = await this.getProductAndFoodCategoryIds(additiveId, request);
 
-      if (request && request.body.foodCategory !== undefined && request.body.foodCategory !== null) {
-        additiveWhereCondition["$additiveReplacementTags1.food_category$"] = request.body.foodCategory;
-      };
-
-      if (request && request.body.currentStatus !== undefined && request.body.currentStatus !== null) {
-        additiveWhereCondition.replacement_status = request.body.currentStatus;
-      };
-
-      condition.where = additiveWhereCondition;
-      condition.order = [["id", "DESC"]];
-      condition.group = ['id']
-
-      condition.attributes = [
-        ["id", "id"],
-        ["plant_extraction_id", "plant_extraction_id"],
-        ["additive_id", "additive_id"],
-        ["plant_functionality_id", "plant_functionality_id"],
-        ["comment", "comment"],
-        ["replacement_type", "replacement_type"],
-        ["replacement_status", "status"],
-        [Sequelize.col("additiveReplacementStatus.name"), "replacement_status"],
-        ["updated_at", "updated_at"],
-        ["created_by", "created_by"],
-        ["updated_by", "updated_by"],
-        ["created_at", "created_at"]
-      ];
-
-      condition.include = [
-        {
-          model: this.status,
-          as: "additiveReplacementStatus",
-          attributes: [],
-          required: false,
-        },
-        {
-          model: this.additiveReplacementTags,
-          as: "additiveReplacementTags1",
-          attributes: [],
-          required: false,
-        },
-      ]
-
-      if (limit) {
-        condition.offset = offset;
-        condition.limit = parseInt(limit);
-        additiveReplacement = await this.additivesReplacements.findAll(condition);
+      if (request?.body?.productCategory !== undefined && request?.body?.foodCategory !== undefined) {
+        const commonIds = foodCategoryIds.filter((foodId) => productCategoryIds.includes(foodId));
+        check = true
+        replacementIds = [...commonIds];
       } else {
-        additiveReplacement = await this.additivesReplacements.findAll(condition);
+        if (request?.body?.productCategory !== undefined || request?.body?.foodCategory !== undefined) {
+          check = true
+          replacementIds = productCategoryIds.length ? [...productCategoryIds] : [...foodCategoryIds];
+        }
       }
+
+      if (request && request.body.status !== undefined && request.body.status !== null) {
+        additiveWhereCondition.replacement_status = request.body.status;
+      };
+
+      if (replacementIds.length || check ) {
+        additiveWhereCondition.id = replacementIds.length ? replacementIds : null;
+      }
+
+      condition.order = [["id", "DESC"]];
+      condition.group = ['id'];
+      limit ? condition.limit = parseInt(limit) : '';
+      offset ? condition.offset = offset : '';
+
+      additiveReplacement = await this.additivesReplacements.findAll({
+        attributes: [
+          ["id", "id"],
+          ["plant_extraction_id", "plant_extraction_id"],
+          ["additive_id", "additive_id"],
+          ["plant_functionality_id", "plant_functionality_id"],
+          ["comment", "comment"],
+          ["replacement_type", "replacement_type"],
+          ["replacement_status", "status"],
+          [Sequelize.col("additiveReplacementStatus.name"), "replacement_status"],
+          ["updated_at", "updated_at"],
+          ["created_by", "created_by"],
+          ["updated_by", "updated_by"],
+          ["created_at", "created_at"]
+        ],
+        include: [
+          {
+            model: this.status,
+            as: "additiveReplacementStatus",
+            attributes: [],
+            required: false,
+          },
+          {
+            model: this.additiveReplacementTags,
+            as: "additiveReplacementTags1",
+            attributes: [],
+            required: false
+          }
+        ],
+        where: {
+          additive_id: additiveId,
+          ...additiveWhereCondition
+        },
+        order : [["id", "DESC"]],
+        group: ["id"],
+       ...condition
+      });
 
       additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
 
+      condition.offset ? delete condition.offset : '';
+      condition.limit ? delete condition.limit : '';
+      condition.order;
+
       responseData.page = page;
       responseData.totalResultCount = await this.additivesReplacements.count({
-        where: { additive_id: additiveId },
+        where: { additive_id: additiveId, ...additiveWhereCondition },
       });
       responseData.rowList = [];
 
@@ -7194,7 +7231,34 @@ class Additives {
 
       return callback(true, null, "GEN0007");
     }
-  }
+  };
+
+
+private async getProductAndFoodCategoryIds(additiveId: number, request: Request): Promise<{ productCategoryIds: number[], foodCategoryIds: number[] }> {
+
+  let productCategoryIds = request?.body?.productCategory !== undefined && request?.body?.productCategory !== null
+    ? await this.additiveReplacementTags.findAll({
+      attributes: [["additives_plant_replacement_id", "id"]],
+      where: {
+        additive_id: additiveId,
+        product_category: request.body.productCategory,
+      },
+    }).then((productCategory) => productCategory.map((product) => product.id))
+    : [];
+
+  let foodCategoryIds = request?.body?.foodCategory !== undefined && request?.body?.foodCategory !== null
+    ? await this.additiveReplacementTags.findAll({
+      attributes: [["additives_plant_replacement_id", "id"]],
+      where: {
+        additive_id: additiveId,
+        food_category: request.body.foodCategory,
+      },
+    }).then((foodCategory) => foodCategory.map((food) => food.id))
+    : [];
+
+  return { productCategoryIds, foodCategoryIds };
+}
+
 
 }
 
