@@ -1,7 +1,7 @@
 import { json } from "body-parser";
 import { keys, replace } from "lodash";
 import _ = require("lodash");
-import { DataTypes, Op, or, Sequelize ,QueryTypes} from "sequelize";
+import { DataTypes, Op, or, Sequelize, QueryTypes } from "sequelize";
 import db from "../helpers/databaseConfig";
 
 import { createLog } from "../models/loggerModel"
@@ -32,6 +32,7 @@ class product {
   private productAdditives;
   private users;
   private productCategory;
+  private company;
   constructor() {
     this.product = productModel.product
     this.productPhoto = productModel.productPhoto;
@@ -53,6 +54,7 @@ class product {
     this.productAdditives = productModel.productAdditives;
     this.users = productModel.users;
     this.productCategory = productModel.productCategory;
+    this.company = productModel.company;
   }
 
   public async addProduct(product: any, callback: Function) {
@@ -237,29 +239,7 @@ class product {
             status: 1,
           },
         });
-
-        let userObj = await this.users.findOne({
-          attributes: [
-            "product_categories"
-            ],
-          where :{
-            id : userId
-          }
-        });
-        if(userObj.product_categories){
-          userAuthorisedCategories = userObj.product_categories.split(","); 
-        }else {
-          let allProductCategories = await this.productCategory.findAll({
-            attributes: [
-              "id", "name"
-              ],
-          });
-          userAuthorisedCategories = [];
-          for(let i = 0; i < allProductCategories.length; i++){
-            userAuthorisedCategories.push(allProductCategories[i].id); 
-        }
-        }
- 
+        userAuthorisedCategories = await this.getUserAuthorisedCategories(userId);
         const teamMemberUserId = await db.query(
           `( SELECT user_product_id FROM user_product_team_members where user_id=${userId} ) `,
           {type: QueryTypes.SELECT})
@@ -628,6 +608,46 @@ class product {
       return callback(true, null, "GEN0004");
     }
   }
+
+  public async getUserAuthorisedCategories(user_id) {
+    let companyObj;
+    let userAuthorisedCategories = [];
+    let userObj = await this.users.findOne({
+      attributes: [
+        "company_id"
+      ],
+      where: {
+        id: user_id
+      }
+    });
+    let companyId = userObj.company_id;
+
+    if (companyId) {
+      companyObj = await this.company.findOne({
+        attributes: [
+          "product_categories"
+        ],
+        where: {
+          id: companyId
+        }
+      })
+    }
+    if (companyObj) {
+      userAuthorisedCategories = companyObj.product_categories.split(",")
+                                .map((product_category)=>+product_category);
+    } else {
+      let allProductCategories = await this.productCategory.findAll({
+        attributes: [
+          "id", "name"
+        ],
+      });
+      userAuthorisedCategories = [];
+      for (let i = 0; i < allProductCategories.length; i++) {
+        userAuthorisedCategories.push(+allProductCategories[i].id);
+      }
+    }
+    return userAuthorisedCategories;
+  }
   
   public async getProductsList(
     user_id: number,
@@ -640,12 +660,18 @@ class product {
   ): Promise<any> {
     try {
       let check = false;
+      let userAuthorisedCategories = [];
       const isCharakaAdmin = roleId.includes(+process.env.USERS_ROLES_CHARAKA_ADMIN)
       const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
       const offset =
         page > 1
           ? (page - 1) * limit
           : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
+
+          if (!isCharakaAdmin) {
+            userAuthorisedCategories = await this.getUserAuthorisedCategories(user_id); 
+          }
+
       const queryCheck = keyword
         ? {
             where: {
@@ -694,6 +720,11 @@ class product {
                     [Op.like]: `%${keyword}%`,
                   },
                   status: 1,
+                  ...(userAuthorisedCategories.length ? {
+                    product_category_id: {
+                      [Op.in]: userAuthorisedCategories,
+                    },
+                  }: {}),
                 },
               ],
             },
@@ -752,6 +783,11 @@ class product {
                     ]),
               ],
               status: 1,
+              ...(userAuthorisedCategories.length ? {
+                product_category_id: {
+                  [Op.in]: userAuthorisedCategories,
+                },
+              }: {}),
             },
             include: [
               {
