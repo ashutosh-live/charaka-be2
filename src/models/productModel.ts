@@ -59,6 +59,8 @@ class productModel {
   public productformulationkpi;
   public productFeedback;
   public company;
+  public plantExtractionSample;
+  public labSamples;
 
   constructor() {
 
@@ -1732,6 +1734,9 @@ class productModel {
           type: DataTypes.ENUM("percentage", "weight"),
           allowNull: true,
         },
+        lab_sample_id: {
+          type: DataTypes.INTEGER,
+        },
       },
       {
         timestamps: false,
@@ -2180,9 +2185,154 @@ class productModel {
           timestamps: false,
           freezeTableName: true,
       });
-    
 
-  
+      this.plantExtractionSample = db.define(
+        "plant_extraction_sample",
+        {
+          id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+          },
+          plant_extraction_id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          lab_sample_id: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+          },
+          status: {
+            type: DataTypes.INTEGER,
+          },
+          created_at: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW,
+          },
+          created_by: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+          },
+          updated_by: {
+            type: DataTypes.INTEGER,
+          },
+        },
+        {
+          timestamps: false,
+          freezeTableName: true
+        }
+      );
+
+      this.labSamples = db.define(
+        "lab_samples",
+        {
+          id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+          },
+          plant_id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          plant_part_id: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+          },
+          plant_sub_part_id: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+          },
+          form_id: {
+            type: DataTypes.INTEGER,
+            defaultValue: 0,
+            allowNull: false,
+          },
+          preparation: {
+            type: DataTypes.STRING,
+          },
+          sample_no: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+          },
+          geographical_area_id: {
+            type: DataTypes.INTEGER,
+          },
+          sample_sheet: {
+            type: DataTypes.STRING,
+          },
+          sample_sheet_path: {
+            type: DataTypes.STRING,
+          },
+          status: {
+            type: DataTypes.INTEGER,
+          },
+          created_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+          },
+          created_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+            allowNull: false,
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+          },
+          updated_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+          },
+        },
+        {
+          timestamps: false,
+        }
+      );
+
+    this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
+    this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
+
+    this.plantExtractionSample.hasMany(this.labSamples, { as: "labSamples", foreignKey: "id" });
+    this.labSamples.belongsTo(this.plantExtractionSample, { foreignKey: "lab_sample_id" });
+
+    this.labSamples.hasOne(this.plants, {
+      as: "plants",
+      foreignKey: "id",
+      sourceKey: "plant_id",
+    });
+    this.plants.belongsTo(this.labSamples, {
+      as: "labSamples",
+      foreignKey: "plant_id",
+      targetKey: "plant_id",
+    });
+
+    this.labSamples.hasOne(this.forms, {
+      as: "forms",
+      foreignKey: "id",
+      sourceKey: "form_id",
+    });
+    this.forms.belongsTo(this.labSamples, {
+      as: "labSamples",
+      foreignKey: "form_id",
+      targetKey: "form_id",
+    });
+
+    this.labSamples.hasOne(this.plantsParts, {
+      as: "plantsParts",
+      foreignKey: "id",
+      sourceKey: "plant_part_id",
+    });
+    this.plantsParts.belongsTo(this.labSamples, {
+      as: "labSamples",
+      foreignKey: "plant_part_id",
+      targetKey: "plant_part_id",
+    });
+
     this.additiveReplacementTags.belongsTo(this.foodCategory, {
       as: "foodCategory",
       foreignKey: "food_category",
