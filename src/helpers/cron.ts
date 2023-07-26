@@ -7,22 +7,22 @@ const dailyReportCron = () => {
   //if(process.env.APP_ENV == "prod"){
   cron.schedule("59 59 23 * * *", () => {
     console.log("daily report cron start");
-    cronController.emailReportCron();
+    cronController.emailReportCron(() => { });
     console.log("daily report cron complete");
   });
   //}
 };
 
 const weeklyEnergyDrinkReport = () => {
-  cron.schedule('0 0 * * 1', () => {
-    cronController.emailReportCronEnergyDrinks();
+ cron.schedule('0 0 * * 1', () => {
+    cronController.emailReportCronEnergyDrinks(() => { });
   });
 }
 
 const dailyFormulationReports = () => {
   cron.schedule('0 0 * * *', () => {
-     cronController.emailReportCronProductFormulation();
+    cronController.emailReportCronProductFormulation(() => { });
   });
- }
+}
 
 export default { dailyReportCron, weeklyEnergyDrinkReport, dailyFormulationReports };

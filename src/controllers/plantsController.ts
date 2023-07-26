@@ -4094,6 +4094,8 @@ class PlantsController {
      *               type: number
      *             preparation:
      *               type: string
+     *             labSamples:
+     *               type: array
      *       - name: token
      *         in: header
      *         type: string
@@ -4123,6 +4125,7 @@ class PlantsController {
                             formId: request.body.plantForm,
                             plantSubPartId: request.body.plantSubPart || 0,
                             preparation: request.body.preparation,
+                            labSample: request.body.labSamples ? request.body.labSamples : [], 
                             status: 1,
                             createdBy: request.headers.userId
                         };
@@ -4423,6 +4426,8 @@ class PlantsController {
      *               type: number
      *             preparation:
      *               type: string
+     *             labSamples:
+     *               type: array
      *       - name: token
      *         in: header
      *         type: string
@@ -4451,6 +4456,7 @@ class PlantsController {
                             formId: request.body.plantForm !== null ? request.body.plantForm : null,
                             plantSubPartId: request.body.plantSubPart !== null ? request.body.plantSubPart : null,
                             preparation: request.body.preparation !== null ? request.body.preparation : null,
+                            labSample: request.body.labSamples ? request.body.labSamples : [],
                             updatedBy: request.headers.userId
                         };
 
@@ -4588,7 +4594,7 @@ class PlantsController {
 
 
         plantsModel.getPlantReportDailyDataFromLog(objData, function (error: boolean, data: any) {
-            additivesModel.getAdditivesReportDailyDataFromLog(data, function (error: boolean, dataAdd: any) {
+            additivesModel.getAdditivesReportDailyDataFromLog(data, null, function (error: boolean, dataAdd: any) {
 
                 var dir = './reports';
                 if (!fs.existsSync(dir)) {
@@ -5026,6 +5032,7 @@ class PlantsController {
                         formId: request.body.plantForm,
                         plantSubPartId: request.body.plantSubPart || 0,
                         preparation: request.body.preparation,
+                        geographicalArea: request.body.geographicalArea ? request.body.geographicalArea : null,
                         supplierId: request.body.supplierId ?? null,
                         status: 1,
                         createdBy: request.headers.userId
@@ -5120,7 +5127,7 @@ class PlantsController {
 * 
 */
 
-    public updateLabSample(): any {
+    public  updateLabSample(): any {
         return [
             authenticateJWT,
             //this.plantsValidation.addPlantExtraction(),
@@ -5139,6 +5146,7 @@ class PlantsController {
                         formId: request.body.plantForm,
                         plantSubPartId: request.body.plantSubPart || 0,
                         preparation: request.body.preparation,
+                        geographicalArea: request.body.geographicalArea ? request.body.geographicalArea : null,
                         supplierId: request.body.supplierId ?? null,
                         updatedBy: request.headers.userId,
                     };
@@ -5457,6 +5465,194 @@ class PlantsController {
 
                 } catch (err) {
                     createLog(err, 'getLatestLabSampleId', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
+
+     /**
+     * @swagger
+     * /plants/get-lab-sample-no-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get lab sample list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get lab sample list
+     *     responses:
+     *       200:
+     *         description: Lab sample list display Successfully.
+     * 
+     */
+
+     public getLabSampleNoList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getLabSampleNoList(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getLabSampleNoList', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+       /**
+     * @swagger
+     * /plants/get-geographical-area-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get geographical list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get geographical list
+     *     responses:
+     *       200:
+     *         description: Geographical area list display Successfully.
+     * 
+     */
+
+       public getGeographicalAreaList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getGeographicalAreaList(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getGeographicalAreaList', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
+
+      /**
+     * @swagger
+     * /plants/save-sample-sheet/{labSampleId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Lab Sample Sheet
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: formData
+     *         name: csv
+     *         type: file
+     *         description: File uploaded Successfully
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: File uploaded Successfully
+     * 
+     */
+
+
+
+    public addSheetForLabSamples(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const userId: number = +request.headers.userId || 0;
+                        // Limit number of files
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+                       
+                        if (+request.files.length > maxFileLimit) {
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                        } else {
+                            let labSampleData = {
+                                labSampleId: +request.params.labSampleId,
+                            }
+
+                            console.log(request.files[0].originalname,'-->>')
+                            if (+request.files.length > 0) {
+                                let subFolderName = randomstring.generate({
+                                    length: 6,
+                                    charset: 'alphabetic'
+                                });
+                                s3.uploadFileToLocalAndSaveToS3('uploadLabSampleSheet', 'labSamples/files', subFolderName, request, response, ['files'], labSampleData.labSampleId, async function (err: any, docName: any) {
+                                    if (err) {
+                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                    } else {
+                                        let files = [];
+
+                                        docName.forEach(function (name, index) {
+                                            files.push({
+                                                "labSampleSheetId": labSampleData.labSampleId,
+                                                "originalName": request.files[0].originalname,
+                                                "file": name,
+                                                "status": 1
+                                            });
+                                        });
+                                        
+                                        plantsModel.addLabSampleSheet(labSampleData.labSampleId, files, userId, function (error: boolean, code: string, data: any) {
+                                            if (error) {
+                                                return apiResponse.ErrorResponse(response, code);
+                                            } else {
+                                                return apiResponse.successResponseWithData(response, code,  data );
+                                            }
+                                        });
+                                    }
+                                });
+                            } else {
+                                return apiResponse.ErrorResponse(response, "PLANT0067");
+                            }
+                        }
+                    }
+                } catch (err) {
+                    createLog(err, 'addSheetForLabSamples', null, "plantsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

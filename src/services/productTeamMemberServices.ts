@@ -7,23 +7,71 @@ import db from "../helpers/databaseConfig";
 import { createLog } from "../models/loggerModel"
 import * as moment from 'moment';
 import productModel from "../models/productModel";
-
+import chatModel from "../models/chatModel";
+import { IS_ACTIVE} from "../helpers/constant";
 
 
 class productTeamMember {
   private productTeamMembers;
   private teamMemberRoles;
+  private products;
+  private chatRoom;
+
   constructor() {
     this.productTeamMembers = productModel.productTeamMembers;
     this.teamMemberRoles = productModel.teamMemberRoles;
+    this.products = productModel.product;
+    this.chatRoom = chatModel.chatRooms;
+
   }
-  public async addTeamMembersToProduct(teamMembersData: Array<any>, callback: Function): Promise<any> {
+  public async addTeamMembersToProduct(teamMembersData: Array<any>, userId: number, productId: number,callback: Function): Promise<any> {
     try {
       let check = false;
       let productTeamMemberRolesData = await this.productTeamMembers.bulkCreate(teamMembersData)
       productTeamMemberRolesData = JSON.parse(JSON.stringify(productTeamMemberRolesData));
       if (productTeamMemberRolesData === null) {
         check = true;
+      } else {
+
+        let memberList = [];
+
+        let productData = await this.products.findOne({
+          attributes: [["product_name", "productName"]],
+          where: {
+            id: productId
+          }
+        });
+
+        productData = JSON.parse(JSON.stringify(productData));
+
+        teamMembersData && teamMembersData.forEach((member) => {
+          memberList.push(member.user_id);
+        });
+
+        let chatRoomInfo = await this.chatRoom.findOne({
+          attributes: [["crId", "chatRoomId"]],
+          where: {
+            chatRoomDescription: `Product_id_${productId}`
+          }
+        });
+
+        chatRoomInfo = JSON.parse(JSON.stringify(chatRoomInfo));
+
+        if (!chatRoomInfo) {
+          memberList.push(userId)
+
+          await chatModel.createGroupForProduct(memberList, productId, productData.productName, userId, function (error: boolean) {
+            if (error) {
+              return callback(true, null, "CHAT0016");
+            }
+          })
+        } else {
+          chatModel.editUserForProductGroup(memberList, chatRoomInfo.chatRoomId, userId, function (error) {
+            if (error) {
+              return callback(true, null, "CHAT0015");
+            }
+          })
+        }
       }
       return callback(check, productTeamMemberRolesData, "PRODUCT0095")
 
@@ -75,7 +123,7 @@ class productTeamMember {
       return callback(true, null, "GEN0004");
     }
   }
-  public async editTeamMembersOfProduct(teamMembersData: any, id: number, callback: Function): Promise<any> {
+  public async editTeamMembersOfProduct(teamMembersData: any, userId: number, callback: Function): Promise<any> {
     try {
       let check = false;
       const dataPromise = teamMembersData.map(val => {
@@ -91,6 +139,57 @@ class productTeamMember {
       productTeamMemberRolesData = JSON.parse(JSON.stringify(productTeamMemberRolesData));
       if (productTeamMemberRolesData === null) {
         check = true;
+      } 
+      else {
+        let addUserToGroup = [];
+        
+        let productData = await this.productTeamMembers.findOne({
+          attributes:[["user_product_id", "productId"]],
+          where: {
+            id: teamMembersData[0].id
+          }
+        }).catch(err => console.log(err))
+
+        productData = JSON.parse(JSON.stringify(productData));
+
+        let chatRoom = await this.chatRoom.findOne({
+          where: {
+            chatRoomDescription: `Product_id_${productData.productId}`
+          }
+        }).catch(err=> console.log(err));
+
+        chatRoom = JSON.parse(JSON.stringify(chatRoom));
+
+        teamMembersData.length && teamMembersData.forEach((teamMember) => {
+          addUserToGroup.push(teamMember.user_id);
+        });
+
+        if (chatRoom) {
+          chatModel.editUserForProductGroup(addUserToGroup, chatRoom.crId, userId, function (error) {
+            if (error) {
+              return callback(true, null, "CHAT0015");
+            }
+          })
+        } else {
+          addUserToGroup.push(userId);
+
+          let productInfo = await this.products.findOne({
+            attributes: [["product_name", "productName"]],
+            where: {
+              id: productData.productId,
+              status: IS_ACTIVE
+            }
+          }).catch(err => console.log(err));
+
+          productInfo = JSON.parse(JSON.stringify(productInfo));
+
+          chatModel.createGroupForProduct(addUserToGroup, productData.productId, productInfo.productName, userId, function (error) {
+            if (error) {
+              return callback(true, null, "CHAT0016");
+            }
+          })
+        }
+
       }
       return callback(check, productTeamMemberRolesData, "PRODUCT0096")
 

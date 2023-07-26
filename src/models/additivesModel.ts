@@ -23,7 +23,7 @@ import { createLog } from "./loggerModel";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import { json } from "body-parser";
 import { off } from "process";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, IS_INACTIVE } from "../helpers/constant"
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE } from "../helpers/constant"
 
 class Additives {
   private additives;
@@ -506,6 +506,7 @@ class Additives {
       },
       {
         timestamps: false,
+        freezeTableName: true
       }
     );
 
@@ -1874,8 +1875,30 @@ class Additives {
     });
 
     this.additivesReplacements.belongsTo(this.status, {foreignKey: 'replacement_status', targetKey: 'id',as: 'additiveReplacementStatus'});
+    this.additivesReplacements.belongsTo(this.additiveReplacementTags, {foreignKey: 'id', targetKey: 'additives_plant_replacement_id',as: 'additiveReplacementTags1'});
 
 
+    // this.additivesReplacements.belongsTo(this.status, {
+    //   foreignKey: 'replacement_status', // foreign key in 'additives_plant_replacements' table
+    //   targetKey: 'id', // primary key in 'statuses' table
+    //   as: 'additiveReplacementStatus',
+    // });
+
+    // this.status.hasMany(this.additivesReplacements, {
+    //   foreignKey: 'replacement_status', // foreign key in 'additives_plant_replacements' table
+    //   as: 'additivesPlantReplacements',
+    // });
+
+    // this.additivesReplacements.hasMany(this.additiveReplacementTags, {
+    //   foreignKey: 'additives_plant_replacement_id', // foreign key in 'additiveReplacementTags' table
+    //   as: 'additiveReplacementTags1',
+    // });
+
+    // this.additiveReplacementTags.belongsTo(this.additivesReplacements, {
+    //   foreignKey: 'additives_plant_replacement_id', // foreign key in 'additives_replacements_tag' table
+    //   targetKey: 'id', // primary key in 'additives_plant_replacements' table
+    //   as: 'additiveReplacement',
+    // });
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -4581,50 +4604,91 @@ class Additives {
       let limit =  request && request.body.limit ? request.body.limit : 0;
       let page = request && request.body.page || 1;
       let offset = 0 + (page - 1) * limit;
-
+    
       let responseData: { [key: string]: any } = {};
       let additiveReplacement;
       let condition: { [key: string]: any } = {};
+      let additiveWhereCondition: { [key: string]: any } = {};
+      let replacementIds = [];
+      let check = false;
 
-      condition.where = { additive_id: additiveId };
-      condition.order = [["id", "DESC"]];
-      condition.attributes = [
-        ["id", "id"],
-        ["plant_extraction_id", "plant_extraction_id"],
-        ["additive_id", "additive_id"],
-        ["plant_functionality_id", "plant_functionality_id"],
-        ["comment", "comment"],
-        ["replacement_type", "replacement_type"],
-        ["replacement_status", "status"],
-        [Sequelize.col("additiveReplacementStatus.name"), "replacement_status"],
-        ["updated_at", "updated_at"],
-        ["created_by", "created_by"],
-        ["updated_by", "updated_by"],
-        ["created_at", "created_at"]
-      ];
+      if (request && request.body.replacementType !== undefined && request.body.replacementType !== null) {
+        additiveWhereCondition.replacement_type = request.body.replacementType;
+      };
 
-      condition.include = [
-        {
-          model: this.status,
-          as: "additiveReplacementStatus",
-          attributes: [],
-          required: false,
-        },
-      ]
+      const { productCategoryIds, foodCategoryIds } = await this.getProductAndFoodCategoryIds(additiveId, request);
 
-      if (limit) {
-        condition.offset = offset;
-        condition.limit = parseInt(limit);
-        additiveReplacement = await this.additivesReplacements.findAll(condition);
+      if (request?.body?.productCategory !== undefined && request?.body?.foodCategory !== undefined) {
+        const commonIds = foodCategoryIds.filter((foodId) => productCategoryIds.includes(foodId));
+        check = true
+        replacementIds = [...commonIds];
       } else {
-        additiveReplacement = await this.additivesReplacements.findAll(condition);
+        if (request?.body?.productCategory !== undefined || request?.body?.foodCategory !== undefined) {
+          check = true
+          replacementIds = productCategoryIds.length ? [...productCategoryIds] : [...foodCategoryIds];
+        }
       }
+
+      if (request && request.body.status !== undefined && request.body.status !== null) {
+        additiveWhereCondition.replacement_status = request.body.status;
+      };
+
+      if (replacementIds.length || check ) {
+        additiveWhereCondition.id = replacementIds.length ? replacementIds : null;
+      }
+
+      condition.order = [["id", "DESC"]];
+      condition.group = ['id'];
+      limit ? condition.limit = parseInt(limit) : '';
+      offset ? condition.offset = offset : '';
+
+      additiveReplacement = await this.additivesReplacements.findAll({
+        attributes: [
+          ["id", "id"],
+          ["plant_extraction_id", "plant_extraction_id"],
+          ["additive_id", "additive_id"],
+          ["plant_functionality_id", "plant_functionality_id"],
+          ["comment", "comment"],
+          ["replacement_type", "replacement_type"],
+          ["replacement_status", "status"],
+          [Sequelize.col("additiveReplacementStatus.name"), "replacement_status"],
+          ["updated_at", "updated_at"],
+          ["created_by", "created_by"],
+          ["updated_by", "updated_by"],
+          ["created_at", "created_at"]
+        ],
+        include: [
+          {
+            model: this.status,
+            as: "additiveReplacementStatus",
+            attributes: [],
+            required: false,
+          },
+          {
+            model: this.additiveReplacementTags,
+            as: "additiveReplacementTags1",
+            attributes: [],
+            required: false
+          }
+        ],
+        where: {
+          additive_id: additiveId,
+          ...additiveWhereCondition
+        },
+        order : [["id", "DESC"]],
+        group: ["id"],
+       ...condition
+      });
 
       additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
 
+      condition.offset ? delete condition.offset : '';
+      condition.limit ? delete condition.limit : '';
+      condition.order;
+
       responseData.page = page;
       responseData.totalResultCount = await this.additivesReplacements.count({
-        where: { additive_id: additiveId },
+        where: { additive_id: additiveId, ...additiveWhereCondition },
       });
       responseData.rowList = [];
 
@@ -4964,73 +5028,124 @@ class Additives {
 
   public async getAdditivesReportDailyDataFromLog(
     objData,
+    userCondition,
     callback: Function
   ): Promise<any> {
     try {
-      let additivesData = await this.additivesActivityLog.findAll({
-        attributes: [
-          [Sequelize.fn("count", "id"), "count"],
-          ["created_at", "reportingDate"],
-          [Sequelize.col("users.id"), "userId"],
-          [
-            Sequelize.fn(
-              "CONCAT",
-              Sequelize.fn("COALESCE", Sequelize.col("users.first_name"), ""),
-              " ",
-              Sequelize.fn("COALESCE", Sequelize.col("users.last_name"), "")
-            ),
-            "userName",
-          ],
-          [
-            Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
-            "status",
-          ],
-        ],
-        include: [
-          {
-            model: this.users,
-            as: "users",
-            attributes: [],
-            required: true,
-          },
-        ],
-        where: {
-          [Op.or]: [
-            Sequelize.where(
-              Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
-              5
-            ),
-            Sequelize.where(
-              Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
-              9
-            ),
-          ],
-          [Op.and]: [
-            Sequelize.where(
-              Sequelize.literal("JSON_EXTRACT(activity_log, '$.oldStatus')"),
-              4
-            ),
-          ],
-          "$users.id$": {
-            [Op.in]: process.env.REPORTING_USERID_LIST.split(","),
-          },
-          created_at: {
+
+      let condition: { [k: string]: any } = {};
+      let userWhereCondition: { [k: string]: any } = {};
+      if (userCondition && userCondition.startDate && userCondition.endDate) {
+          userWhereCondition.created_at = {
+            [Op.gte]:
+            moment(new Date(+userCondition.startDate)).format(
+                "YYYY-MM-DD"
+              ) + " 00:00:00",
+            [Op.lte]:
+            moment(new Date(+userCondition.endDate)).format(
+                "YYYY-MM-DD"
+              ) + " 23:59:59",
+          };
+        } else {
+          userWhereCondition.created_at = {
             [Op.gte]: moment()
               .subtract(1, "month")
               .format("YYYY-MM-DD HH:mm:ss"),
-          },
-        },
-        group: [
-          Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
-          "user_id",
+          };
+      }
+      
+
+      condition.attributes = [
+        [Sequelize.fn("count", "id"), "count"],
+        ["created_at", "reportingDate"],
+        [Sequelize.col("users.id"), "userId"],
+        [
           Sequelize.fn(
-            "date_format",
-            Sequelize.col("additives_activity_logs.created_at"),
-            "%Y-%m-%d"
+            "CONCAT",
+            Sequelize.fn("COALESCE", Sequelize.col("users.first_name"), ""),
+            " ",
+            Sequelize.fn("COALESCE", Sequelize.col("users.last_name"), "")
+          ),
+          "userName",
+        ],
+        [
+          Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
+          "status",
+        ]
+      ];
+
+      condition.include = [
+        {
+          model: this.users,
+          as: "users",
+          attributes: [],
+          required: true,
+        },
+      ];
+
+      condition.where = {
+        [Op.or]: [
+          Sequelize.where(
+            Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
+            5
+          ),
+          Sequelize.where(
+            Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
+            9
           ),
         ],
-      });
+        [Op.and]: [
+          Sequelize.where(
+            Sequelize.literal("JSON_EXTRACT(activity_log, '$.oldStatus')"),
+            4
+          ),
+        ],
+        "$users.id$": {
+          [Op.in]: process.env.REPORTING_USERID_LIST.split(","),
+        }
+      };
 
+      if (Object.keys(userWhereCondition).length) {
+        condition.where = {
+          ...condition.where,
+          ...userWhereCondition
+        };
+      }
+
+      condition.group = [
+        Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"),
+        "user_id",
+        Sequelize.fn(
+          "date_format",
+          Sequelize.col("additives_activity_logs.created_at"),
+          "%Y-%m-%d"
+        ),
+      ];
+
+      if (userCondition && userCondition.limit) {
+        condition.limit = userCondition.limit;
+      };
+
+      if (userCondition && userCondition.offset) {
+        condition.offset = userCondition.offset;
+      }
+
+      let additivesData = await this.additivesActivityLog.findAll(condition).catch(err => console.log(err));
+
+      if (condition.offset) {
+        delete condition.offset;
+      }
+
+      if (condition.limit) {
+        delete condition.limit;
+      }
+
+      let additiveCount;
+      if (userCondition) {
+        additiveCount = await this.additivesActivityLog.count(condition).catch(err => console.log(err));
+      }
+
+      
       additivesData = JSON.parse(JSON.stringify(additivesData));
       // console.log("additivesData",additivesData);
 
@@ -5088,7 +5203,12 @@ class Additives {
         }
       });
 
-      return callback(false, objData);
+      let responseSet = {
+        totalResultCount: additiveCount ? additiveCount : 0,
+        objData: objData,
+      }
+
+      return callback(false, responseSet);
     } catch (error) {
       console.log(error);
       createLog(
@@ -5138,7 +5258,7 @@ class Additives {
       let oldStatus = currentStatus.status;
 
       if (currentStatus.status === 9) {
-        return callback(error, "ADTIVE0049", null);
+        return callback(false, "ADTIVE0049", null);
       }
 
       currentStatus.status = 9;
@@ -5200,7 +5320,7 @@ class Additives {
           updated_by: userId,
         },
         { where: { additive_id: additiveId, status: 1 } }
-      );
+      ).catch(error => console.log(error))
 
       // -------------------------------------------------------------
 
@@ -5642,7 +5762,6 @@ class Additives {
   ): Promise<any> {
     try {
       let error = true;
-      console.log(additiveId, replacementId, "---");
 
       let additiveReplacementTags: { [k: string]: any } =
         await this.additiveReplacementTags
@@ -7044,7 +7163,102 @@ class Additives {
       createLog(error, "updateWorkStatusForAssignedWithCategories", {additiveAssignmentId: additiveAssignmentId, workStatus: assignData.workStatus}, "additivesModel");
       return callback(true, error);
     }
-  }
+  };
+
+
+  public async getReplacementFiltersList(callback: Function): Promise<any> {
+    try {
+      let check = false;
+      let filterOptionsMap: { [k: string]: any } = {};
+
+      let productCategory = await this.productCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      productCategory = JSON.parse(JSON.stringify(productCategory));
+
+      if (productCategory !== null) {
+        filterOptionsMap.productCategory = { options: productCategory };
+      }
+
+      let foodCategory = await this.foodCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      foodCategory = JSON.parse(JSON.stringify(foodCategory));
+
+      if (foodCategory !== null) {
+        filterOptionsMap.foodCategory = { options: foodCategory };
+      }
+
+      let status = await this.researchStages.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      status = JSON.parse(JSON.stringify(status));
+
+      if (status !== null) {
+        filterOptionsMap.status = { options: status };
+      }
+
+      filterOptionsMap.replacementType = [
+        {
+          value: PRIMARY_REPLACEMENT_TYPE,
+          label: PRIMARY_REPLACEMENT_TYPE_LABEL
+        },
+        {
+          value: SECONDARY_REPLACEMENT_TYPE,
+          label: SECONDARY_REPLACEMENT_TYPE_LABEL
+        }
+      ]
+
+      return callback(check, { filterOptionsMap }, "ADTIVE0034");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReplacementFiltersList", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  };
+
+
+private async getProductAndFoodCategoryIds(additiveId: number, request: Request): Promise<{ productCategoryIds: number[], foodCategoryIds: number[] }> {
+
+  let productCategoryIds = request?.body?.productCategory !== undefined && request?.body?.productCategory !== null
+    ? await this.additiveReplacementTags.findAll({
+      attributes: [["additives_plant_replacement_id", "id"]],
+      where: {
+        additive_id: additiveId,
+        product_category: request.body.productCategory,
+      },
+    }).then((productCategory) => productCategory.map((product) => product.id))
+    : [];
+
+  let foodCategoryIds = request?.body?.foodCategory !== undefined && request?.body?.foodCategory !== null
+    ? await this.additiveReplacementTags.findAll({
+      attributes: [["additives_plant_replacement_id", "id"]],
+      where: {
+        additive_id: additiveId,
+        food_category: request.body.foodCategory,
+      },
+    }).then((foodCategory) => foodCategory.map((food) => food.id))
+    : [];
+
+  return { productCategoryIds, foodCategoryIds };
+}
+
 
 }
 
