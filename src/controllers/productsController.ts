@@ -3504,76 +3504,87 @@ class ProductsController {
     }
 
     /**
-* @swagger
-* /products/{productId}/create-product-formulation:
-*   post:
-*     tags:
-*       - ProductsController
-*     summary: Create new formulation group
-*     parameters:
-*       - in: path
-*         name: productId
-*         schema:
-*           type: integer
-*         required: true
-*         description: product Id
-*       - in: body
-*         name: body
-*         schema:
-*           type: object
-*           required:
-*             - formulationName
-*             - comment
-*             - preparedByUserId
-*             - conductedByUserId
-*             - preparationSteps
-*             - approvedByUserId
-*             - formulationResult
-*             - formulationKPIData
-*             - formulationId
-*           properties:
-*             formulationName:
-*               type: string
-*             comment:
-*               type: string
-*             preparedByUserId:
-*                type: number
-*             conductedByUserId:
-*                type: number
-*             preparationSteps:
-*                type: string
-*             approvedByUserId:
-*                type: number
-*             formulationResult:
-*                type: string
-*             formulationKPIData:
-*                type: object
-*                properties:
-*                  additivePlantReplacementIds:
-*                    type: object
-*                  groupIds:
-*                    type: object
-*                  userProductadditiveIds:
-*                    type: object
-*                example:
-*                  groupIds: {}
-*                  additivePlantReplacementIds: {}
-*                  userProductadditiveIds: {}
-*             labSampleId:
-*                type: number
-*             formulationId:
-*                type: number
-*       - name: token
-*         in: header
-*         type: string
-*         required: false
-*         description: token
-*     responses:
-*       200:
-*         description: Formulation group created successfully..
-*/
-
-
+    * @swagger
+    * /products/{productId}/create-product-formulation:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Create new formulation group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - formulationName
+    *             - formulationData
+    *             - comment
+    *             - preparedByUserId
+    *             - conductedByUserId
+    *             - preparationSteps
+    *             - approvedByUserId
+    *             - formulationResult
+    *             - formulationKPIData
+    *             - inference
+    *             - objective
+    *             - formulationId
+    *           properties:
+    *             formulationName:
+    *               type: string
+    *             comment:
+    *               type: string
+    *             preparedByUserId:
+    *                type: number
+    *             conductedByUserId:
+    *                type: number
+    *             preparationSteps:
+    *                type: string
+    *             approvedByUserId:
+    *                type: number
+    *             formulationResult:
+    *                type: string
+    *             inference:
+    *                type: string
+    *             objective:
+    *                type: string
+    *             formulationKPIData:
+    *                type: array
+    *                items:
+    *                   type: number
+    *             formulationData:
+    *                type: object
+    *                properties:
+    *                  additivePlantReplacementIds:
+    *                    type: object
+    *                  groupIds:
+    *                    type: object
+    *                  userProductadditiveIds:
+    *                    type: object
+    *                  additiveProductIds:
+    *                    type: object
+    *                example:
+    *                  groupIds: {}
+    *                  additivePlantReplacementIds: {}
+    *                  userProductadditiveIds: {}
+    *                  additiveProductIds: {} 
+    *             formulationId:
+    *                type: number
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Formulation group created successfully
+    * 
+    */
 
     public createFormulation(): any {
         return [
@@ -3640,30 +3651,62 @@ class ProductsController {
 *             - preparationSteps
 *             - approvedByUserId
 *             - formulationResult
+*             - inference
+*             - objective
 *           properties:
-*             formulationData:
-*               type: object
-*               properties:
-*                 additivePlantReplacementIds:
-*                   type: object
-*                 labSampleIds:
-*                   type: object
-*                 groupIds:
-*                   type: object
-*             formulationName:
-*               type: string
-*             comment:
-*               type: string
-*             preparedByUserId:
-*                type: number
-*             conductedByUserId:
-*                type: number
-*             preparationSteps:
-*                type: string
-*             approvedByUserId:
-*                type: number
-*             formulationResult:
-*                type: string
+    *             formulationName:
+    *               type: string
+    *             comment:
+    *               type: string
+    *             preparedByUserId:
+    *                type: number
+    *             conductedByUserId:
+    *                type: number
+    *             preparationSteps:
+    *                type: string
+    *             approvedByUserId:
+    *                type: number
+    *             formulationResult:
+    *                type: string
+    *             inference:
+    *                type: string
+    *             objective:
+    *                type: string
+    *             formulationKPIData:
+    *                type: array
+    *                items:
+    *                   type: object
+    *                   properties:
+    *                     id:
+    *                       type: number
+    *                     user_product_kpi_lookup_id:
+    *                       type: number
+    *                     user_product_kpi_lookup_value:
+    *                       type: string
+    *                     observation_log:
+    *                       type: string
+    *                     is_tested_in_external_lab:
+    *                       type: string
+    *                     user_product_kpi_lookup_result:
+    *                       type: number
+    *             formulationData:
+    *                type: object
+    *                properties:
+    *                  additivePlantReplacementIds:
+    *                    type: object
+    *                  groupIds:
+    *                    type: object
+    *                  userProductadditiveIds:
+    *                    type: object
+    *                  additiveProductIds:
+    *                    type: object
+    *                example:
+    *                  groupIds: {}
+    *                  additivePlantReplacementIds: {}
+    *                  userProductadditiveIds: {}
+    *                  additiveProductIds: {} 
+    *             formulationId:
+    *                type: number
 *       - name: token
 *         in: header
 *         type: string
