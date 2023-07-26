@@ -32,8 +32,10 @@ class productFormulation {
   private product;
   private users;
   private usersProfiles;
-  public productformulationWorkflowLogs;
-  public teamMemberRoles;
+  private productformulationWorkflowLogs;
+  private teamMemberRoles;
+  private plantExtractionSample;
+  private labSamples;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -55,7 +57,8 @@ class productFormulation {
     this.usersProfiles = productModel.usersProfiles;
     this.productformulationWorkflowLogs = productModel.productformulationWorkflowLogs;
     this.teamMemberRoles = productModel.teamMemberRoles;
-
+    this.plantExtractionSample= productModel.plantExtractionSample;
+    this.labSamples = productModel.labSamples;
   }
   public async createFormulation(productId, userId: number, data, callback: Function): Promise<any> {
     try {
@@ -136,10 +139,12 @@ class productFormulation {
             if (key == "additivePlantReplacementIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent :0;
+              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: 0,
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
+                lab_sample_id : labSampleId,
                 user_product_additives_id: 0,
                 weight: weight ,
                 percentage: percent,
@@ -284,6 +289,7 @@ class productFormulation {
           [Sequelize.col("productAdditives.additive_name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
           [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
+          ["lab_sample_id", "labSampleId"],
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
@@ -306,6 +312,15 @@ class productFormulation {
             as: "productFormulationLogs",
             required: false,
           },
+          {
+            model: this.labSamples,
+            as: "labSamples",
+            attributes: ["sample_name","sample_no"],
+            /*where: {
+              status: 1,
+            },*/
+            required: false,
+          },  
           {
             model: this.productAdditives,
             attributes: ["id", "additive_name"],
@@ -647,10 +662,12 @@ class productFormulation {
             if (key == "additivePlantReplacementIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent :0;
+              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: 0,
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
+                lab_sample_id : labSampleId,
                 user_product_additives_id: 0,
                 weight: weight ,
                 percentage: percent,

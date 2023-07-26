@@ -3559,6 +3559,8 @@ class ProductsController {
 *                  groupIds: {}
 *                  additivePlantReplacementIds: {}
 *                  userProductadditiveIds: {}
+*             labSampleId:
+*                type: number
 *             formulationId:
 *                type: number
 *       - name: token
@@ -3643,6 +3645,8 @@ class ProductsController {
 *               type: object
 *               properties:
 *                 additivePlantReplacementIds:
+*                   type: object
+*                 labSampleIds:
 *                   type: object
 *                 groupIds:
 *                   type: object
