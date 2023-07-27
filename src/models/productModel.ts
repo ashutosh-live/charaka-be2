@@ -2728,12 +2728,18 @@ class productModel {
 
       const findProduct = await this.product.findOne({
         where: {
-          [Op.and]: [
+          [Op.or]: [
+            { user_id: user_id },
             {
-              id: productId,
-              user_id,
-              status: 1,
-            },
+              id: {
+                [Op.in]: Sequelize.literal(
+                  `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                )
+              },
+            }
+          ],
+          [Op.and]: [
+            { id: productId, status: 1 },
           ],
         },
         attributes: ["id", "product_category_id", "food_category_id"],
@@ -3074,12 +3080,18 @@ class productModel {
       let error = false;
       const findProduct = await this.product.findOne({
         where: {
-          [Op.and]: [
+          [Op.or]: [
+            { user_id: user_id },
             {
-              id: productId,
-              user_id,
-              status: 1,
-            },
+              id: {
+                [Op.in]: Sequelize.literal(
+                  `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                )
+              },
+            }
+          ],
+          [Op.and]: [
+            { id: productId, status: 1 },
           ],
         },
       });
