@@ -1836,9 +1836,10 @@ class productFormulation {
         [Sequelize.col("productFormulation.formulation_id"), "formulationId"],
         [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
         [Sequelize.col("productFormulation->formulationProductName.product_name"), "productName"],
-        [Sequelize.literal("CONCAT(`productFormulation->formulationCreatedBy`.`first_name`, ' ', `productFormulation->formulationCreatedBy`.`last_name`)"), 'Formulation created_by (userName)'],
-        [Sequelize.literal("CONCAT(`product->productCreatedBy`.`first_name`, ' ', `product->productCreatedBy`.`last_name`)"), 'Product created_by (userName)'],
-        [Sequelize.col("product.created_at"), "Product created on(Date)"],
+        [Sequelize.literal("CONCAT(`productFormulation->formulationCreatedBy`.`first_name`, ' ', `productFormulation->formulationCreatedBy`.`last_name`)"), 'formulationCreatedBy'],
+        [Sequelize.literal("CONCAT(`productFormulation->formulationProductName->product_users`.`first_name`, ' ', `productFormulation->formulationProductName->product_users`.`last_name`)"), 'productCreatedBy'],
+        [Sequelize.col("productFormulation->formulationProductName.created_at"), "productCreatedOn"],
+        [Sequelize.col("productFormulation.updated_at"), "lastUpdatedOn"],
         [Sequelize.col("productFormulation->formulationUserProfile.phone"), "phones"],
         [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
         [Sequelize.col("productAdditives.additive_name"), "additiveName"],
@@ -1874,7 +1875,7 @@ class productFormulation {
               include: [
                 {
                   model: this.users,
-                  as: "productCreatedBy",
+                  as: "product_users",
                   attributes: [],
                   required: false
                 },
@@ -1942,19 +1943,14 @@ class productFormulation {
       let formulationData = await this.productFormulationDetails.findAll(condition).catch(err => console.log(err));
       
       formulationData = JSON.parse(JSON.stringify(formulationData));
-
       let totalResultCount;
 
-      if (userCondition) {
-        if (condition.offset) delete condition.offset;
-        if (condition.limit) delete condition.limit;
 
-        totalResultCount = await this.productFormulation.count({ where: { status: IS_ACTIVE, created_at: dateRange } }).catch(err => console.log(err))
-      };
+      
 
       let formatedData: {[k:string]: any} = {};
 
-      formulationData && formulationData.length && formulationData.forEach((formulation: any) => {
+      formulationData && formulationData.length && formulationData.forEach(async(formulation: any) => {
         let replacement = '';
         if (!formatedData[parseInt(formulation.formulationId)]) {
           if (formulation.replacementGroupName) {
@@ -1969,6 +1965,15 @@ class productFormulation {
             replacement += formulation.additivePlantName + " " + formulation.percentage + " " +"%";
           };
 
+          let numberOfFormulation = await this.productFormulation.count({
+            where: 
+            { 
+              status: IS_ACTIVE,
+              product_id : formulation.productId,
+              created_at: dateRange 
+            } 
+          }).catch(err => console.log(err))
+
           formatedData[formulation.formulationId] = {
             formulationId: formulation.formulationId,
             productId: formulation.productId,
@@ -1977,13 +1982,14 @@ class productFormulation {
             userProductAdditiveId: formulation.userProductAdditiveId,
             formulationName: formulation.formulationName,
             productName: formulation.productName,
-            userName: formulation.userName,
-            userEmail: formulation.userEmail,
-            phones: formulation.phones,
+            productCreatedBy: formulation.productCreatedBy,
+            formulationCreatedBy: formulation.formulationCreatedBy,
+            productCreatedOn: formulation.productCreatedOn,
+            lastUpdatedOn: formulation.lastUpdatedOn,
             replacement: replacement,
+            numberOfFormulation : numberOfFormulation
           };
         } else {
-
           if (formulation.replacementGroupName) {
             replacement += formulation.replacementGroupName + " " + formulation.percentage + " " +"%";
           };
@@ -2000,9 +2006,15 @@ class productFormulation {
           formatedData[parseInt(formulation.formulationId)].replacement += " " + replacement;
           }
         }
+        
       });
 
+      if (userCondition) {
+        if (condition.offset) delete condition.offset;
+        if (condition.limit) delete condition.limit;
 
+        totalResultCount = await this.productFormulation.count({ where: { status: IS_ACTIVE, created_at: dateRange } }).catch(err => console.log(err))
+      };
       let responseSet = {
         totalResultCount: totalResultCount ? totalResultCount : 0,
         formulationData: Object.values(formatedData)
