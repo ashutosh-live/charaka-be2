@@ -385,6 +385,34 @@ class ReportModel {
     }
   };
 
+  
+ 
+  public async getCharakaReportist(callback: Function): Promise<any> {
+    try {
+
+      let reportsData = await this.reports.findAll({
+        attributes: [
+          ["report_slug", "value"],
+          ["report_title", "label"],
+        ],
+        where: {
+          status: IS_ACTIVE,
+          report_for : 'APP'
+        }
+      });
+
+      reportsData = JSON.parse(JSON.stringify(reportsData));
+
+      return callback(false, "REPORT0001", reportsData);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReportist", {}, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+
 }
 
 export default new ReportModel();
