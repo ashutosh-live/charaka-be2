@@ -39,8 +39,7 @@ class Chat {
         data: onlineUserArray,
       });
 
-      socket.once("updateUnreadCount", function (data) {
-        console.log('------> updateUnreadCount');
+      socket.on("updateUnreadCount", function (data) {
         chatController.updateUnreadCount(socket, data, userId);
       });
 
