@@ -234,7 +234,7 @@ class productFormulation {
       let templateKeys: { [key: string]: any } = {
         PRODUCTFORMULATIONLINK: `${
           process.env.FE_APP_NAME +
-          process.env.FE_PRODUCT_FORMATION_URL +
+          'productFormulationLog/' +
           productId + '/' +
           formulationId
         }`,
@@ -1726,7 +1726,7 @@ class productFormulation {
       let templateKeys: { [key: string]: any } = {
         PRODUCTFORMULATIONLINK: `${
           process.env.FE_APP_NAME +
-          process.env.FE_PRODUCT_FORMATION_URL +
+          'productFormulationLog/' +
           productId + '/' +
           formulationId
         }`,
