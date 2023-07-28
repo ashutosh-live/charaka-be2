@@ -172,6 +172,10 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
+        plant_extraction_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         status: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -2721,7 +2725,7 @@ class productModel {
     );
   }
 
-  public async searchAndAddBulkProductAdditives(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], addIngredient: string, callback: Function): Promise<any> {
+  public async searchAndAddBulkProductAdditives(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number, addIngredient: string, callback: Function): Promise<any> {
     try {
       let error = false;
       let ingredientsSpace = ingredients.map(str => str.replace(/\s+/g, ''));
@@ -2937,6 +2941,7 @@ class productModel {
               additive_name: obj.name,
               additive_id: obj.additive_id,
               status: 1,
+              plant_extraction_id: extractionId ? extractionId : null 
             }));
             let FilterExistInDatabse = SearchedAdditives.filter((obj: any) =>
               lowerCaseNames.includes(obj.name.toLowerCase()) ||
@@ -2947,6 +2952,7 @@ class productModel {
               additive_name: obj.name,
               additive_id: obj.id,
               status: 1,
+              plant_extraction_id: extractionId ? extractionId : null 
             }));
             let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter(
               (value: any) =>
@@ -2957,6 +2963,7 @@ class productModel {
               additive_name,
               additive_id: null,
               status: 1,
+              plant_extraction_id: extractionId ? extractionId : null 
             }));
             let InsertBulkNotSearchedProductAdditives: any = [
               ...FilterExistInDatabse,
@@ -3053,8 +3060,9 @@ class productModel {
         flagName,
         [],
         [productAdditive.additive_name],
+        productAdditive.extraction_id,
         "true",
-        function (error: boolean, data: any, code: string) {
+        async function (error: boolean, data: any, code: string) {
           if (error) {
             return callback(true, null, "GEN0004");
           } else {

@@ -603,7 +603,8 @@ class product {
             let obj = {
               value: data.id,
               label: (data.additive_name + ' ' + (!data.additive_id ? '' : '[' + foodCategoryName + ']' + ' ' + '[' + functionalityName + ']')),
-              additive_id: data.additive_id ? data.additive_id : null
+              additive_id: data.additive_id ? data.additive_id : null,
+              plant_extraction_id: data.plant_extraction_id ? data.plant_extraction_id : null,
             }
             dataSet.push(obj)
           }
