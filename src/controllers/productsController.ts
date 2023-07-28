@@ -1520,7 +1520,7 @@ class ProductsController {
      *           properties:
      *             additive_name:
      *               type: string
-     *             extraction_id:
+     *             plant_extraction_id:
      *               type: number
      *             app_name:
      *               type: string
@@ -1554,7 +1554,7 @@ class ProductsController {
                         let productAdditiveData = {
                             id: parseInt(request.params.productAdditiveId),
                             user_product_id: parseInt(request.params.productId),
-                            extraction_id : request.body.extraction_id ? parseInt(request.body.extraction_id) : null,
+                            extraction_id : request.body.plant_extraction_id ? parseInt(request.body.plant_extraction_id) : null,
                             additive_name: request.body.additive_name ? request.body.additive_name : null,
                         }
                         productModel.editProductAdditive(user_id, appName, flagName, productAdditiveData, function (error: boolean, data: any, code: string) {
@@ -5180,6 +5180,14 @@ class ProductsController {
     *         required: true
     *         description: product ID
     *       - name: keyword
+    *         in: query
+    *         type: string
+    *         required: false
+    *       - name: limit
+    *         in: query
+    *         type: string
+    *         required: false
+    *       - name: page
     *         in: query
     *         type: string
     *         required: false

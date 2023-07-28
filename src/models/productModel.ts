@@ -172,6 +172,10 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
+        plant_extraction_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
         status: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -3060,7 +3064,7 @@ class productModel {
           } else {
             if(productAdditive.extraction_id_){
               await this.productAdditives.update(
-                { plant_extraction_id: productAdditive.extractionId},
+                { plant_extraction_id: productAdditive.extraction_id},
                 {
                   where: {
                     [Op.and]: [
