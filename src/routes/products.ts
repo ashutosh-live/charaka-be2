@@ -85,7 +85,7 @@ class Products {
         this.router.get("/:productId/search-plant-preparation-replacement", this.productsController.searchPlantsPreparationReplacement());
         this.router.put("/:productId/product-formulation-workflow-status-add/:formulationId", this.productsController.addWorkflowStatusForProductFormulation());
         this.router.get("/:formulationId/product-formulation-workflow-status-log/:workflowLogId", this.productsController.getWorkflowStatusLogForProductFormulation());
-
+        this.router.put("/:productId/link-product-ingrediant/:productAdditiveId/:extractionId", this.productsController.updateProductAdditive());
 
         return this.router;
     }
