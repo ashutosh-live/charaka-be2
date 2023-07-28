@@ -287,6 +287,7 @@ class productFormulation {
           [Sequelize.col("productFormulationLogs.comment"),
           "comment"],
           [Sequelize.col("productAdditives.additive_name"), "additiveName"],
+          [Sequelize.col("productAdditives.plant_extraction_id"), "extractionId"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
           [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
           ["lab_sample_id", "labSampleId"],
@@ -323,7 +324,7 @@ class productFormulation {
           },  
           {
             model: this.productAdditives,
-            attributes: ["id", "additive_name"],
+            attributes: ["id", "additive_name", "plant_extraction_id"],
             as: "productAdditives",
             required: false,
             include: [
