@@ -1840,7 +1840,6 @@ class productFormulation {
         [Sequelize.literal("CONCAT(`productFormulation->formulationProductName->product_users`.`first_name`, ' ', `productFormulation->formulationProductName->product_users`.`last_name`)"), 'productCreatedBy'],
         [Sequelize.col("productFormulation->formulationProductName.created_at"), "productCreatedOn"],
         [Sequelize.col("productFormulation.updated_at"), "lastUpdatedOn"],
-        [Sequelize.col("productFormulation->formulationUserProfile.phone"), "phones"],
         [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
         [Sequelize.col("productAdditives.additive_name"), "additiveName"],
         [Sequelize.col("additivesPlantReplacements1->plantExtractions->plant.name"), "additivePlantName"],
@@ -1884,12 +1883,6 @@ class productFormulation {
             {
               model: this.users,
               as: "formulationCreatedBy",
-              attributes: [],
-              required: false
-            },
-            {
-              model: this.usersProfiles,
-              as: "formulationUserProfile",
               attributes: [],
               required: false
             },
@@ -2003,7 +1996,7 @@ class productFormulation {
           };       
 
           if (formatedData[parseInt(formulation.formulationId)].replacement !== null) {
-          formatedData[parseInt(formulation.formulationId)].replacement += " " + replacement;
+            formatedData[parseInt(formulation.formulationId)].replacement += " " + replacement;
           }
         }
         
