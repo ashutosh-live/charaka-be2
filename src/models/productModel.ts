@@ -3054,10 +3054,25 @@ class productModel {
         [],
         [productAdditive.additive_name],
         "true",
-        function (error: boolean, data: any, code: string) {
+        async function (error: boolean, data: any, code: string) {
           if (error) {
             return callback(true, null, "GEN0004");
           } else {
+            if(productAdditive.extraction_id_){
+              await this.productAdditives.update(
+                { plant_extraction_id: productAdditive.extractionId},
+                {
+                  where: {
+                    [Op.and]: [
+                      {
+                        id: productAdditive.id,
+                        status: 1,
+                      },
+                    ],
+                  },
+                }
+              );
+            }
             return callback(false, data, "PRODUCT0022");
           }
         }

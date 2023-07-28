@@ -1514,11 +1514,14 @@ class ProductsController {
      *           type: object
      *           required:
      *             - addditive_name
+     *             - extraction_id
      *             - app_name
      *             - flag_name
      *           properties:
      *             additive_name:
      *               type: string
+     *             extraction_id:
+     *               type: number
      *             app_name:
      *               type: string
      *             flag_name:
@@ -1551,6 +1554,7 @@ class ProductsController {
                         let productAdditiveData = {
                             id: parseInt(request.params.productAdditiveId),
                             user_product_id: parseInt(request.params.productId),
+                            extraction_id : request.body.extractionIdId ? parseInt(request.body.extractionIdId) : null,
                             additive_name: request.body.additive_name ? request.body.additive_name : null,
                         }
                         productModel.editProductAdditive(user_id, appName, flagName, productAdditiveData, function (error: boolean, data: any, code: string) {
