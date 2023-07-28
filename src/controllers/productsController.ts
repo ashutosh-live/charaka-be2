@@ -1459,7 +1459,7 @@ class ProductsController {
                                             "label_image_path": name,
                                         });
                                     })
-                                    productModel.searchAndAddBulkProductAdditives(user_id, productId, appName, flagName, files, ingredients, addIngredient, function (error: boolean, data: any, code: string) {
+                                    productModel.searchAndAddBulkProductAdditives(user_id, productId, appName, flagName, files, ingredients, null, addIngredient, function (error: boolean, data: any, code: string) {
                                         if (error) {
                                             return apiResponse.ErrorResponse(response, code);
                                         } else {
@@ -1469,7 +1469,7 @@ class ProductsController {
                                 }
                             });
                         } else {
-                            productModel.searchAndAddBulkProductAdditives(user_id, productId, appName, flagName, [], ingredients, addIngredient, function (error: boolean, data: any, code: string) {
+                            productModel.searchAndAddBulkProductAdditives(user_id, productId, appName, flagName, [], ingredients, null, addIngredient, function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
