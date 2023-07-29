@@ -91,6 +91,7 @@ class productFormulation {
             formulation_name: data.formulationName,
             prepared_by_user_id: data.preparedByUserId,
             conducted_by_user_id: data.conductedByUserId,
+            objective: data.objective,
             prepration_steps: data.preparationSteps,
             approved_by_user_id: data.approvedByUserId,
             formulation_result: data.formulationResult,
