@@ -17,6 +17,7 @@ interface CreateUser{
     phone?: number,
     avatar?: string,
     roleIds?: any,
+    companyId? : string,
     status: number,
     createdBy: string| any
 }
@@ -40,6 +41,7 @@ interface UpdateProfile{
     userId: number|any,
     firstName?: string | unknown,
     lastName?: string | unknown,
+    companyId?: string | unknown,
     countryCode?: number | unknown,
     phone?: number | unknown,
     avatar?: string | unknown,

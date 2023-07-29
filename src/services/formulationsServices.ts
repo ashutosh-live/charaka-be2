@@ -4,14 +4,15 @@ import _ = require("lodash");
 import { DataTypes, Op, or, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 
+import emailTemplate from "../helpers/template";
+
 import { createLog } from "../models/loggerModel"
 // import projectModel from "./projectModel";
 // import additiveReplacementModel from "../models/additiveReplacement";
 import * as moment from 'moment';
 import productModel from "../models/productModel";
-
-
-
+import { IS_ACTIVE } from "../helpers/constant";
+import productTeamMemberServices from "./productTeamMemberServices";
 
 class productFormulation {
   private productFormulation;
@@ -31,6 +32,8 @@ class productFormulation {
   private product;
   private users;
   private usersProfiles;
+  public productformulationWorkflowLogs;
+  public teamMemberRoles;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -50,6 +53,8 @@ class productFormulation {
     this.product = productModel.product;
     this.users = productModel.users;
     this.usersProfiles = productModel.usersProfiles;
+    this.productformulationWorkflowLogs = productModel.productformulationWorkflowLogs;
+    this.teamMemberRoles = productModel.teamMemberRoles;
 
   }
   public async createFormulation(productId, userId: number, data, callback: Function): Promise<any> {
@@ -87,7 +92,8 @@ class productFormulation {
             approved_by_user_id: data.approvedByUserId,
             formulation_result: data.formulationResult,
             created_by: userId,
-            updated_by: userId
+            updated_by: userId,
+            workflow_status: "Draft"
           }
         ).catch(err => console.log(err))
 
@@ -116,14 +122,15 @@ class productFormulation {
 
             if (key == "groupIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
-              const percent = objValue.percent ? objValue.percent :0;           
+              const percent = objValue.percent ? objValue.percent : 0;           
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: objKey ? parseInt(objKey) : 0,
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             }
             if (key == "additivePlantReplacementIds" && objKey != null) {
@@ -135,7 +142,8 @@ class productFormulation {
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             }
             if (key == "userProductadditiveIds" && objKey != null) {
@@ -147,7 +155,22 @@ class productFormulation {
                   additives_plant_replacement_id: 0,
                   user_product_additives_id: objKey ? parseInt(objKey) : 0,
                   weight: weight ,
-                  percentage: percent
+                  percentage: percent,
+                  measurement_type: objValue.measurement_type
+                };            
+            }
+            if (key == "additiveProductIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : null;
+              const percent = objValue.percent ? objValue.percent :0;
+                obj = {
+                  formulation_id: additiveReplacementGroup.formulation_id,
+                  replacement_group_id: 0,
+                  additives_plant_replacement_id: 0,
+                  user_product_additives_id:objKey ? parseInt(objKey) : 0,
+                  additive_id: objValue.additiveId,
+                  weight: weight ,
+                  percentage: percent,
+                  measurement_type: objValue.measurement_type
                 };            
             }
             productFormulationArray.push(obj);
@@ -161,6 +184,71 @@ class productFormulation {
       } else {
         return callback(true, "PRODUCT0077", null);
       }
+
+      const [results] = await db.query(
+        `SELECT up.id, up.user_product_id, up.team_member_role_id, up.user_id, up.created_at, up.updated_at, up.updated_by, up.created_by, u.first_name, u.last_name, u.email FROM user_product_team_members up JOIN users u ON up.user_id = u.id ${productId ? `where up.user_product_id = ${productId}` : ''}`
+      );
+      let productTeamMembersData = JSON.parse(JSON.stringify(results));
+      let productTeamLeadRoleId = await this.teamMemberRoles.findOne({
+        where :{
+          name : 'Team Lead'
+        }
+      });
+      let userProfile= await this.users.findOne({
+        where :{
+          id : userId
+        }
+      })
+      if (!userProfile) {
+        return callback(true, null, "GEN0005");
+      } 
+      let teamLeadProfile= productTeamMembersData.find(productTeamMember => productTeamMember.team_member_role_id === productTeamLeadRoleId.id);
+      let teamLeadName = (teamLeadProfile.first_name || '') + ' ' + (teamLeadProfile.last_name || '');
+      let userName = (userProfile.first_name || '') + ' ' + (userProfile.last_name || '');
+      const product = await this.product.findOne({
+        where: {
+          id: productId,
+          status : 1
+        },
+      }).catch(err => console.log(err));
+      let productName = product.product_name;
+      let formulationId = formulationDetailsData[0].formulation_id
+      let formulationDetails = await this.productFormulation.findOne({
+        where: {
+          formulation_id: formulationId,
+          product_id: productId,
+        },
+      }).catch(err => console.log(err));
+
+      if (!formulationDetails) {
+        return callback(true, null, "PRODUCT0081");
+      } 
+
+      let formulationName = formulationDetails.formulation_name;
+      let subjectKeys: { [key: string]: any } = {};
+      let templateKeys: { [key: string]: any } = {
+        PRODUCTFORMULATIONLINK: `${
+          process.env.FE_APP_NAME +
+          process.env.FE_PRODUCT_FORMATION_URL +
+          productId + '/' +
+          formulationId
+        }`,
+        USERNAME: userName,
+        PRODUCTNAME: productName,
+        FORMULATIONNAME: formulationName,
+      };
+        emailTemplate.sendEmailTemplate(
+          process.env.FORMULATION_CREATE_TEMPLATE_ID,
+          teamLeadProfile.email,
+          subjectKeys,
+          {
+            ...templateKeys,
+            TEAMLEADNAME: teamLeadName,
+          },
+          () => {}
+        );
+      
+
 
       if (formulationDetailsData.length > 0)
         return callback(false, "PRODUCT0066", { formulationDetailsData, comment: productFormulationLogObj.comment });
@@ -185,11 +273,14 @@ class productFormulation {
           [Sequelize.col("productFormulation.created_at"), "createAt"],
           [Sequelize.col("productFormulation.conducted_by_user_id"), "conductedByUserId"],
           [Sequelize.col("productFormulation.prepration_steps"), "preparationSteps"],
+          [Sequelize.col("productFormulation.objective"), "objective"],
+          [Sequelize.col("productFormulation.inference"), "inference"],
+          [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
           [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
-          [Sequelize.col("productFormulationLogs.comment"),
-            "comment"],
           ["additive_id", "additiveId"],
+          [Sequelize.col("productFormulationLogs.comment"),
+          "comment"],
           [Sequelize.col("productAdditives.additive_name"), "additiveName"],
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
           [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
@@ -197,6 +288,7 @@ class productFormulation {
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
           "weight",
+          "measurement_type",
           "user_product_additives_id",
           [Sequelize.col("productAdditives.additive.food_category.name"), "additiveFoodCategoryName"],
           [Sequelize.col("productAdditives.additive.functionalities1.name"), "additiveFunctionalityName"]
@@ -273,7 +365,8 @@ class productFormulation {
           },
         ],
         where: {
-          "$productFormulation.product_id$": productId
+          "$productFormulation.product_id$": productId,
+          "$productFormulation.status$": 1
         },
 
         order: [
@@ -291,7 +384,7 @@ class productFormulation {
       //   }
       // })
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
       ).catch(err => console.log(err))
 
       let productFormulationOutput = []
@@ -355,6 +448,7 @@ class productFormulation {
                 isReplacementExist: !!data.plantReplacementName,
                 isNonReplacedAdditiveExist: !!data.additiveName,
                 createAt: data.createAt,
+                worksFlowStatus: data.workflowStatus,
                 replacement: name + " " + result ,
                 comment: data.comment,
                 kpiData: kpis.filter(kp => {
@@ -371,6 +465,7 @@ class productFormulation {
                 isReplacementExist: !!data.plantReplacementName,
                 isNonReplacedAdditiveExist: !!data.additiveName,
                 createAt: data.createAt,
+                worksFlowStatus: data.workflowStatus,
                 replacement: name + " " + data.percentage + "%",
                 comment: data.comment,
                 kpiData: kpis.filter(kp => {
@@ -429,6 +524,8 @@ class productFormulation {
         prepared_by_user_id: data.preparedByUserId,
         conducted_by_user_id: data.conductedByUserId,
         prepration_steps: data.preparationSteps,
+        objective : data.objective,
+        inference:data.inference,
         approved_by_user_id: data.approvedByUserId,
         formulation_result: data.formulationResult,
         updated_by: userId,
@@ -444,12 +541,13 @@ class productFormulation {
       if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
 
       let updateProductFormulationLogObj: any = {}, productFormulationKPI;
+      
       const kpisUpdate = data.formulationKPIData.map(val => {
         return db.query(
 
           `
-          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
-              `)
+          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value || ''}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},observation_log='${val.observation_log || ''}',is_tested_in_external_lab='${val.is_tested_in_external_lab || 'n'}',updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
+          `)
 
 
         // {user_product_kpi_lookup_id: val.user_product_kpi_lookup_id, user_product_kpi_lookup_value: val.user_product_kpi_lookup_value, user_product_kpi_lookup_result: val.user_product_kpi_lookup_result, updated_by: userId,
@@ -541,7 +639,8 @@ class productFormulation {
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
               
             }
@@ -554,7 +653,8 @@ class productFormulation {
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
                 user_product_additives_id: 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             
             }
@@ -567,9 +667,25 @@ class productFormulation {
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: objKey ? parseInt(objKey) : 0,
                 weight: weight ,
-                percentage: percent
+                percentage: percent,
+                measurement_type: objValue.measurement_type
               };
             }
+            if (key == "additiveProductIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : null;
+              const percent = objValue.percent ? objValue.percent :0;
+                obj = {
+                  formulation_id: formulationId,
+                  replacement_group_id: 0,
+                  additives_plant_replacement_id: 0,
+                  user_product_additives_id:objKey ? parseInt(objKey) : 0,
+                  additive_id: objValue.additiveId,
+                  weight: weight ,
+                  percentage: percent,
+                  measurement_type: objValue.measurement_type
+                };            
+            }
+
             productFormuationArray.push(obj);
           })
         });
@@ -615,33 +731,35 @@ class productFormulation {
 
       if (!formulationGroupDetails) return callback(true, 'PRODUCT0069', null);
 
-      await this.productFormulationDetails.destroy({
-        where: {
-          formulation_id: formulationId
-        }
-      }).catch(err => console.log(err));
+      // await this.productFormulationDetails.destroy({
+      //   where: {
+      //     formulation_id: formulationId
+      //   }
+      // }).catch(err => console.log(err));
 
-      console.log(formulationId, productId);
-      await this.productformulationLogs.destroy({
-        where: {
-          user_product_formulation_id: formulationId,
-          user_product_id: productId
-        }
-      }).catch(err => console.log(err));
+      // console.log(formulationId, productId);
+      // await this.productformulationLogs.destroy({
+      //   where: {
+      //     user_product_formulation_id: formulationId,
+      //     user_product_id: productId
+      //   }
+      // }).catch(err => console.log(err));
 
-      this.productFormulationLogsFiles.destroy({
-        where: {
-          user_product_formulation_log_id: formulationId
-        }
-      }).catch(err => console.log(err))
+      // this.productFormulationLogsFiles.destroy({
+      //   where: {
+      //     user_product_formulation_log_id: formulationId
+      //   }
+      // }).catch(err => console.log(err))
 
-      this.productFormulationLogsTags.destroy({
-        where: {
-          user_product_formulation_log_id: formulationId
-        }
-      }).catch(err => console.log(err))
+      // this.productFormulationLogsTags.destroy({
+      //   where: {
+      //     user_product_formulation_log_id: formulationId
+      //   }
+      // }).catch(err => console.log(err))
 
-      await this.productFormulation.destroy({
+      await this.productFormulation.update({
+        status: 0
+      },{
         where: {
           [Op.and]: {
             formulation_id: formulationId,
@@ -651,7 +769,6 @@ class productFormulation {
       }).catch(err => console.log(err))
 
       return callback(false, 'PRODUCT0085', 'Successfull');
-
 
     } catch (error) {
       createLog(error, 'deleteProductFormulation', { "productId": productId, "formulationId": formulationId }, "productsModel");
@@ -715,6 +832,7 @@ class productFormulation {
           delete productformulationkpi.id;
           delete productformulationkpi.user_product_kpi_lookup_value;
           delete productformulationkpi.user_product_kpi_lookup_result;
+          delete productformulationkpi.observation_log;
           productformulationkpi.user_product_formulation_id = newProductFormulation.formulation_id;
           return productformulationkpi;
         });
@@ -1193,13 +1311,13 @@ class productFormulation {
       });
 
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
       ).catch(err => console.log(err))
       //   let productKPIData = JSON.parse(JSON.stringify(results));
       if (productKPIData === null) {
         check = true;
       }
-      return callback(check, { formulationDataForProduct: productKPIData, kpis }, "PRODUCT0094")
+      return callback(check, { formulationDataForProduct: productKPIData, kpis }, "PRODUCT0071")
 
     } catch (error) {
       return callback(true, error, "GEN0004")
@@ -1294,8 +1412,11 @@ class productFormulation {
   }
 
 
-  public async getProductFormulationDailyReport(callback: Function): Promise<any> {
+  public async getProductFormulationDailyReport(userCondition, callback: Function): Promise<any> {
     try {
+
+      let condition: { [k: string]: any } = {};
+      //let userWhereCondition: { [k: string]: any } = {};
 
       const today = new Date();
       const yesterday = new Date(today);
@@ -1303,103 +1424,356 @@ class productFormulation {
       
       const yesterdayStart = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0);
       const yesterdayEnd = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
-      
-      let formulationData = await this.productFormulation.findAll({
-        attributes: [
-          ["product_id", "productId"],
-          ["formulation_id", "formulationId"],
-          ["formulation_name", "formulationName"],
-          [Sequelize.col("formulationProductName.product_name"), "productName"],
-          [Sequelize.literal("CONCAT(`formulationCreatedBy`.`first_name`, ' ', `formulationCreatedBy`.`last_name`)"), 'userName'],
-          [Sequelize.col("formulationCreatedBy.email"), "userEmail"],
-          [Sequelize.col("formulationUserProfile.phone"), "phones"],
-        ],
-        where: {
-          created_at: {
-            [Op.gte]: yesterdayStart,
-            [Op.lt]: yesterdayEnd,
-          },
-          status: 1
-        },
-        include: [
-          {
-            model: this.product,
-            as: "formulationProductName",
-            attributes: [],
-            required: false
-          },
-          {
-            model: this.users,
-            as: "formulationCreatedBy",
-            attributes: [],
-            required: false
-          },
-          {
-            model: this.usersProfiles,
-            as: "formulationUserProfile",
-            attributes: [],
-            required: false
-          }
-        ]
-      }).catch(err => console.log(err));
+      let dateRange;
 
+      if (userCondition && userCondition.startDate && userCondition.endDate) {
+        dateRange = {
+          [Op.gte]:
+            moment(new Date(+userCondition.startDate)).format(
+              "YYYY-MM-DD"
+            ) + " 00:00:00",
+          [Op.lte]:
+            moment(new Date(+userCondition.endDate)).format(
+              "YYYY-MM-DD"
+            ) + " 23:59:59",
+        }
+      }
+      else {
+        dateRange = {
+          [Op.gte]: yesterdayStart,
+          [Op.lte]: yesterdayEnd
+        }
+      };
+
+      condition.attributes = [
+        ["percentage", "percentage"],
+        ["replacement_group_id", "replacementGroupId"],
+        ["additives_plant_replacement_id", "additivePlantReplacementId"],
+        ["user_product_additives_id", "userProductAdditiveId"],
+        [Sequelize.col("productFormulation.product_id"), "productId"],
+        [Sequelize.col("productFormulation.formulation_id"), "formulationId"],
+        [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
+        [Sequelize.col("productFormulation->formulationProductName.product_name"), "productName"],
+        [Sequelize.literal("CONCAT(`productFormulation->formulationCreatedBy`.`first_name`, ' ', `productFormulation->formulationCreatedBy`.`last_name`)"), 'userName'],
+        [Sequelize.col("productFormulation->formulationCreatedBy.email"), "userEmail"],
+        [Sequelize.col("productFormulation->formulationUserProfile.phone"), "phones"],
+        [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
+        [Sequelize.col("productAdditives.additive_name"), "additiveName"],
+        [Sequelize.col("additivesPlantReplacements1->plantExtractions->plant.name"), "additivePlantName"],
+
+      ];
+
+      condition.where = {
+        "$productFormulation.status$": 1,
+        "$productFormulation.created_at$": dateRange
+      };
+
+      // if (Object.keys(userWhereCondition)) {
+      //   condition.where = {
+      //     ...condition.where,
+      //     ...userWhereCondition
+      //   };
+      // };
+
+
+      condition.include = [
+        {
+          model: this.productFormulation,
+          as: "productFormulation",
+          attributes: [],
+          required: false,
+          include: [
+            {
+              model: this.product,
+              as: "formulationProductName",
+              attributes: [],
+              required: false
+            },
+            {
+              model: this.users,
+              as: "formulationCreatedBy",
+              attributes: [],
+              required: false
+            },
+            {
+              model: this.usersProfiles,
+              as: "formulationUserProfile",
+              attributes: [],
+              required: false
+            },
+          ]
+        },
+        {
+          model: this.additivesPlantReplacements,
+          as: "additivesPlantReplacements1",
+          attributes: [],
+          required: false,
+          include: [
+            {
+              model: this.plantsExtraction,
+              as: "plantExtractions",
+              attributes: [],
+              required: false,
+              include: [
+                {
+                  model: this.plants,
+                  as: "plant",
+                  attributes: [],
+                  required: false
+                },
+              ]
+            },
+          ]
+        },
+        {
+          model: this.additiveReplacementGroup,
+          as: "additiveReplacementGroup",
+          attributes: [],
+          required: false
+        },
+        {
+          model: this.productAdditives,
+          as: "productAdditives",
+          attributes: [],
+          required: false
+        },
+      ];
+
+
+      if (userCondition && userCondition.limit) {
+        condition.limit = userCondition.limit;
+      };
+
+      if (userCondition && userCondition.offset) {
+        condition.offset = userCondition.offset;
+      }
+
+      let formulationData = await this.productFormulationDetails.findAll(condition).catch(err => console.log(err));
+      
       formulationData = JSON.parse(JSON.stringify(formulationData));
 
-      let formulationList = [];
-      let responseSet = [];
-      
-      const promises = formulationData.length && formulationData.map((formulation: any) => {
-        return new Promise<void>((resolve, reject) => {
-          this.getFormulationForProduct(formulation.productId, function (err: boolean, code: string, data: any) {
-            if (!err) {
-              data.length && data.forEach((item:any) => {
-                let responseData: { [k: string]: any } = {};
+      let totalResultCount;
 
-                responseData.formulationId = item.formulationId;
-                responseData.replacement = item.replacement;
-                if (formulationList.length) {
-                  if (!formulationList.some((dataValue) => dataValue.formulationId === responseData.formulationId)) {
-                    formulationList.push(responseData);
-                  }
-                } else {
-                  formulationList.push(responseData);
-                }
-             
-              });
-              resolve(); // Resolve the promise after pushing data to the list
-            } else {
-              reject(err); // Reject the promise if there is an error
-            }
-          });
-        });
+      if (userCondition) {
+        if (condition.offset) delete condition.offset;
+        if (condition.limit) delete condition.limit;
+
+        totalResultCount = await this.productFormulation.count({ where: { status: IS_ACTIVE, created_at: dateRange } }).catch(err => console.log(err))
+      };
+
+      let formatedData: {[k:string]: any} = {};
+
+      formulationData && formulationData.length && formulationData.forEach((formulation: any) => {
+        let replacement = '';
+        if (!formatedData[parseInt(formulation.formulationId)]) {
+          if (formulation.replacementGroupName) {
+            replacement += formulation.replacementGroupName + " " + formulation.percentage + " " +"%";
+          };
+
+          if (formulation.additiveName) {
+            replacement += formulation.additiveName + " " + formulation.percentage + " " +"%";
+          };
+
+          if (formulation.additivePlantName) {
+            replacement += formulation.additivePlantName + " " + formulation.percentage + " " +"%";
+          };
+
+          formatedData[formulation.formulationId] = {
+            formulationId: formulation.formulationId,
+            productId: formulation.productId,
+            replacementGroupId: formulation.replacementGroupId,
+            additivePlantReplacementId: formulation.additivePlantReplacementId,
+            userProductAdditiveId: formulation.userProductAdditiveId,
+            formulationName: formulation.formulationName,
+            productName: formulation.productName,
+            userName: formulation.userName,
+            userEmail: formulation.userEmail,
+            phones: formulation.phones,
+            replacement: replacement,
+          };
+        } else {
+
+          if (formulation.replacementGroupName) {
+            replacement += formulation.replacementGroupName + " " + formulation.percentage + " " +"%";
+          };
+
+          if (formulation.additiveName) {
+            replacement += formulation.additiveName + " " + formulation.percentage + " " +"%";
+          };
+
+          if (formulation.additivePlantName) {
+            replacement += formulation.additivePlantName + " " + formulation.percentage + " " +"%";
+          };       
+
+          if (formatedData[parseInt(formulation.formulationId)].replacement !== null) {
+          formatedData[parseInt(formulation.formulationId)].replacement += " " + replacement;
+          }
+        }
       });
 
 
-      if (promises) {
-        Promise.all(promises)
-          .then(() => {
-            formulationData.length && formulationData.forEach((formulation) => {
-              let check =  formulationList.filter((item) => item.formulationId == formulation.formulationId);
-              if (check.length) {
-                let { formulationId, replacement } = check[0];
-                formulation = { ...formulation, formulationId, replacement };      
-                responseSet.push(formulation);
-              }
-            });
+      let responseSet = {
+        totalResultCount: totalResultCount ? totalResultCount : 0,
+        formulationData: Object.values(formatedData)
+      };
 
-            return callback(false, responseSet);
-          })
-          .catch((error) => {
-            console.error('An error occurred:', error);
-          });
-      }
-       else {
-        return callback(false, null);
-      }
+      return callback(false, responseSet);
 
     } catch (error) {
       createLog(error, 'getProductFormulationDailyReport', null, "productsModel");
       return null;
+    }
+  }
+
+  public async addWorkflowStatusForProductFormulation(productId:number, formulationId: number, userId: number, data, callback: Function): Promise<any> {
+    try {
+      let error = false;
+      let productFormulationWorkflowLogObj: any = {};
+
+      const productFormulation = await this.productFormulation.findOne({
+        where: {
+          formulation_id: formulationId,
+          product_id: productId,
+        },
+      }).catch(err => console.log(err));
+
+      const productFormulationWorkflowLog =
+        await this.productformulationWorkflowLogs.findOne({
+          where: {
+                user_product_formulation_id: formulationId,
+              },
+        }).catch(err => console.log(err))
+
+      if (!productFormulation) {
+        error = !productFormulation;
+      } 
+      if(!productFormulationWorkflowLog) {
+
+        productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.create({
+          user_product_formulation_id: formulationId,
+          comment: data.comment,
+          workflow_status: data.workflowStatus,
+          created_by: userId,
+          created_at:moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated_by: userId,
+          updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        }).catch(err => console.log(err))
+      } else {
+        const updateData = {
+          comment: data.comment,
+          workflow_status: data.workflowStatus,
+          updated_by: userId,
+          updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        };
+        productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.update(updateData, {
+          where: {
+            user_product_formulation_id: formulationId,
+          }
+        }).catch(err => console.log(err));
+        productFormulationWorkflowLogObj = {
+          ...productFormulationWorkflowLogObj,
+          ...updateData,
+        }
+      }
+      let updateFormulation = await this.productFormulation.update({
+        workflow_status: productFormulationWorkflowLogObj.workflow_status,
+        updated_by: userId,
+        updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+      },
+        {
+          where: {
+            product_id: productId,
+            formulation_id: formulationId,
+          }
+        }).catch(err => console.log(err))
+
+      if (!updateFormulation) return callback(true, 'PRODUCT0067', null);
+
+      const [results] = await db.query(
+        `SELECT up.id, up.user_product_id, up.team_member_role_id, up.user_id, up.created_at, up.updated_at, up.updated_by, up.created_by, u.first_name, u.last_name, u.email FROM user_product_team_members up JOIN users u ON up.user_id = u.id ${productId ? `where up.user_product_id = ${productId}` : ''}`
+      );
+      let productTeamMembersData = JSON.parse(JSON.stringify(results));
+      let teamLeadProfile= productTeamMembersData.find(productTeamMember => productTeamMember.user_id === userId);
+      let teamLeadName = (teamLeadProfile.first_name || '') + ' ' + (teamLeadProfile.last_name || '');
+      let formulationName = productFormulation.formulation_name;
+      const product = await this.product.findOne({
+        where: {
+          id: productId,
+          status : 1
+        },
+      }).catch(err => console.log(err));
+      let productName = product.product_name;
+
+      // productTeamMembersData
+      let subjectKeys: { [key: string]: any } = {};
+      let templateKeys: { [key: string]: any } = {
+        PRODUCTFORMULATIONLINK: `${
+          process.env.FE_APP_NAME +
+          process.env.FE_PRODUCT_FORMATION_URL +
+          productId + '/' +
+          formulationId
+        }`,
+        TEAMLEADNAME: teamLeadName,
+        PRODUCTNAME: productName,
+        FORMULATIONNAME: formulationName,
+      };
+
+      productTeamMembersData.forEach((productTeamMember: any) => {
+        emailTemplate.sendEmailTemplate(
+          process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,
+          productTeamMember.email,
+          subjectKeys,
+          {
+            ...templateKeys,
+            NAME: (productTeamMember.first_name || '') + ' ' + (productTeamMember.last_name || ''),
+          },
+          () => {}
+        );
+      });
+
+
+      return callback(
+        error,
+        productFormulationWorkflowLogObj,
+        !productFormulation
+          ? "PRODUCT0062"
+            : "PRODUCT00115"
+      );
+    } catch (error) {
+      console.log(error);
+      createLog(error, 'AddProductFormulationWorkflowLog', { "data": data }, "productsModel");
+
+      return callback(true, 'GEN0004', "null");
+    }
+  }
+
+  public async fetchWorkflowStatusLogForProductFormulation( formulationId: number, workflowLogId: number, callback: Function): Promise<any> {
+    try {
+      const productFormulation = await this.productFormulation.findOne({
+        where: {
+          formulation_id: formulationId,
+        },
+      }).catch(err => console.log(err));
+
+      const workflowLogData=  await this.productformulationWorkflowLogs.findOne({
+        where: {
+              user_product_formulation_id: formulationId,
+            },
+      }).catch(err => console.log(err))
+
+      if (!productFormulation) {
+        return callback(true, null, "PRODUCT0081");
+      } 
+
+      if(workflowLogData){
+        return callback(false, workflowLogData, "PRODUCT00116");
+      }else {
+        return callback(true, null, "PRODUCT00117");
+      }
+      
+    } catch (error) {
+      createLog(error, 'getworkflowLog', null, "productsModel");
+      return callback(true, null, "GEN0004");
     }
   }
 

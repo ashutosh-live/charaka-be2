@@ -11,7 +11,7 @@ import additiveReplacementModel from "./additiveReplacement";
 import * as moment from 'moment';
 import additivesModel from "./additivesModel";
 import productFormulationService from '../../src/services/formulationsServices';
-
+import { PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant";
 class productModel {
   public product;
   public productPhoto;
@@ -49,6 +49,7 @@ class productModel {
   public productformulationLogs;
   public productFormulationLogsFiles;
   public productFormulationLogsTags;
+  public productformulationWorkflowLogs;
   public additiveReplacementTags;
   public productCategory ;
   public usersProfiles;
@@ -56,7 +57,8 @@ class productModel {
   public productTeamMembers;
   public teamMemberRoles;
   public productformulationkpi;
-
+  public productFeedback;
+  public company;
 
   constructor() {
 
@@ -410,6 +412,10 @@ class productModel {
         },
         updated_by: {
           type: DataTypes.INTEGER,
+        },		
+        company_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
         },
       },
       {
@@ -564,6 +570,12 @@ class productModel {
         },
         comment: {
           type: DataTypes.STRING,
+        },
+        replacement_type: {
+          type: DataTypes.INTEGER,
+        },
+        replacement_status: {
+          type: DataTypes.INTEGER,
         },
         created_at: {
           type: DataTypes.DATE,
@@ -1610,6 +1622,18 @@ class productModel {
           type: DataTypes.TINYINT,
           allowNull: true,          
         },
+        objective: {
+          type: DataTypes.STRING(2048),
+          allowNull: true,
+        },
+        inference: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+        workflow_status: {
+          type: DataTypes.STRING,
+          allowNull: true,  
+        }
       },
       {
         timestamps: false,
@@ -1639,6 +1663,14 @@ class productModel {
       user_product_kpi_lookup_result: {
         type: DataTypes.TINYINT,
         allowNull: true,
+      },
+      observation_log:{
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      is_tested_in_external_lab:{
+        type: DataTypes.ENUM("y", "n"),
+        defaultValue: "n"
       },
       created_by: {
         type: DataTypes.INTEGER,
@@ -1695,6 +1727,10 @@ class productModel {
         },
         additive_id: {
           type: DataTypes.INTEGER,
+        },
+        measurement_type: {
+          type: DataTypes.ENUM("percentage", "weight"),
+          allowNull: true,
         },
       },
       {
@@ -1783,7 +1819,6 @@ class productModel {
         timestamps: false,
       }
     );
-
     this.productFormulationLogsTags = db.define(
       "user_product_formulation_log_tags",
       {
@@ -1817,6 +1852,48 @@ class productModel {
       {
         timestamps: false,
         freezeTableName:true
+      }
+    );
+
+    this.productformulationWorkflowLogs = db.define(
+      "user_product_formulations_workflow_log",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_formulation_id: {
+          type: DataTypes.INTEGER,
+        },
+        workflow_status: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        comment: {
+          type: DataTypes.TEXT,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true,
       }
     );
 
@@ -1941,7 +2018,7 @@ class productModel {
 				timestamps: false
 		});
 
-        this.teamMemberRoles = db.define("team_member_roles", {
+    this.teamMemberRoles = db.define("team_member_roles", {
 			id: {
 				type: DataTypes.INTEGER,
 				allowNull: false,
@@ -1950,13 +2027,13 @@ class productModel {
 			},
 			name: {
 				type: DataTypes.STRING,
-                allowNull: false,
+        allowNull: false,
 			},
-            status: {
-                type: DataTypes.INTEGER,
-                allowNull: false,
-                defaultValue: 1,
-            },
+      status: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 1,
+      },
 			created_at: {
 				type: DataTypes.DATE,
 				allowNull: false,
@@ -2021,6 +2098,89 @@ class productModel {
         timestamps: false,
       }
     );
+
+    this.productFeedback = db.define(
+      "user_feedback",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        feedback_key: {
+          type: DataTypes.ENUM('e_number','functionality','ultraprocessed','animal_based','others'),
+          allowNull: true,
+        },
+        feedback: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
+      },
+    );
+      
+    this.company = db.define("company", {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true
+        },
+        name: {
+          type: DataTypes.STRING,
+          allowNull: false
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 1
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+        product_categories:{
+          type: DataTypes.STRING
+          }
+      }, {
+          timestamps: false,
+          freezeTableName: true,
+      });
+    
 
   
     this.additiveReplacementTags.belongsTo(this.foodCategory, {
@@ -2220,6 +2380,17 @@ class productModel {
       foreignKey: "additive_id",
     });
 
+    this.additiveReplacementTags.belongsTo(this.additivesPlantReplacements, {
+      as: "tagsAdditivePlantReplacement",
+      foreignKey: "additives_plant_replacement_id",
+    });
+
+    this.additivesPlantReplacements.belongsTo(this.functionalities, {
+      as: "additiveFunctionality",
+      foreignKey: "plant_functionality_id",
+    });
+
+
      
     this.productFormulation.belongsTo(this.product, {
       as: "formulationProductName",
@@ -2236,6 +2407,10 @@ class productModel {
       foreignKey: "created_by",
       targetKey: "user_id"
     });
+
+    this.productformulationWorkflowLogs.belongsTo(this.productFormulation, {foreignKey: "user_product_formulation_id"});
+
+    this.users.belongsTo(this.company, { foreignKey: "company_id" });
   }
 
 
@@ -3678,32 +3853,45 @@ class productModel {
 
 
 
-  public async addFeedbackForProductIngredient(email: string, product: any, ingredientName: string, comment: string, callback: Function): Promise<any>{
+  public async addFeedbackForProductIngredient(email: string, product: any, ingredientName: string, comment: string, feedback_key: string, callback: Function): Promise<any>{
     try {
       const loggedInUserData = await this.users.findOne({
         where: { email, status: 1 },
       });
 
       if(loggedInUserData){
-        let userName: string =
-            loggedInUserData.first_name + " " + loggedInUserData.last_name;
-        let templateKeys: { [key: string]: any } = {
-            SENDERNAME: userName,
-            INGREDIENTNAME: ingredientName,
-            PRODUCTNAME: product.product_name,
-            FEEDBACK: comment
-          };
-          let subjectKeys: { [key: string]: any } = {
-            INGREDIENTNAME: ingredientName,
-          };
-              emailTemplate.sendEmailTemplate(
-                process.env.FEEDBACK_USER_EMAIL_TEMPLATE_ID,
-                email,
-                subjectKeys,
-                templateKeys,
-                (err) => {}
-              );
-        return callback(false, null, "PRODUCT0087");
+        const saveFeedback = await this.productFeedback.create(
+          {
+            user_product_id: product.id,
+            feedback_key: feedback_key,
+            feedback: comment,
+            created_by: loggedInUserData.id,
+            updated_by: loggedInUserData.id
+          });
+          if(saveFeedback){
+            let userName: string =
+                loggedInUserData.first_name + " " + loggedInUserData.last_name;
+            let templateKeys: { [key: string]: any } = {
+                SENDERNAME: userName,
+                INGREDIENTNAME: ingredientName,
+                PRODUCTNAME: product.product_name,
+                FEEDBACK_KEY: feedback_key,
+                FEEDBACK: comment
+              };
+              let subjectKeys: { [key: string]: any } = {
+                INGREDIENTNAME: ingredientName,
+              };
+                  emailTemplate.sendEmailTemplate(
+                    process.env.FEEDBACK_USER_EMAIL_TEMPLATE_ID,
+                    email,
+                    subjectKeys,
+                    templateKeys,
+                    (err) => {}
+                  );
+            return callback(false, null, "PRODUCT0087");
+          } else {
+            return callback(true, null, "PRODUCT00113");
+          }
       } else {
         return callback(true, null, "VAL0004");
       }
@@ -3789,8 +3977,31 @@ class productModel {
     }
   }
 
-  public async getEnergyDrinkWeeklyReport(callback: Function): Promise<any> {
+  public async getEnergyDrinkWeeklyReport(userCondition, callback: Function): Promise<any> {
     try {
+      let condition: { [k: string]: any } = {};
+      let userWhereCondition: { [k: string]: any } = {};
+
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
+        if (userCondition && userCondition.startDate && userCondition.endDate) {
+          userWhereCondition.created_at = {
+            [Op.gte]:
+            moment(new Date(+userCondition.startDate)).format(
+                "YYYY-MM-DD"
+              ) + " 00:00:00",
+            [Op.lte]:
+            moment(new Date (+userCondition.endDate)).format(
+                "YYYY-MM-DD"
+              ) + " 23:59:59",
+          };
+        } else {
+          userWhereCondition.created_at = {
+            [Op.gte]: lastWeekStart,
+            [Op.lte]: lastWeekEnd
+          }
+        };
+      
 
       let productCategoryId = await this.productCategory.findOne({
         attributes: ["id"],
@@ -3803,87 +4014,134 @@ class productModel {
       }).catch(err=> console.log(err))
 
       productCategoryId = JSON.parse(JSON.stringify(productCategoryId));
-      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
-      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
 
-      let additiveTagsData = await this.additiveReplacementTags.findAll({
-        attributes: [
-          ["additive_id", "additiveId"],
-          ["product_category", "productCategory"],
-          ["additives_plant_replacement_id", "additivesPlantReplacementId"],
-          [Sequelize.col("productAdditiveName.name"), "additiveName"]
-        ],
-        where: {
-          product_category: productCategoryId.id,
-          created_at: {
-            [Op.gte]: lastWeekStart,
-            [Op.lte]: lastWeekEnd
+      condition.attributes = [
+        ["additive_id", "additiveId"],
+        ["product_category", "productCategory"],
+        ["additives_plant_replacement_id", "additivesPlantReplacementId"],
+        [Sequelize.col("productAdditiveName.name"), "additiveName"],
+        [Sequelize.col("tagsAdditivePlantReplacement.replacement_type"), "replacementType"],
+        [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions->plant.id"), "plantId"],
+        [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions->plant.name"), "plantName"],
+        [Sequelize.col("tagsAdditivePlantReplacement->plantFunctionality->functionality.id"), "functionalityId"],
+        [Sequelize.col("tagsAdditivePlantReplacement->plantFunctionality->functionality.name"), "functionalityName"],
+        [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions->plantParts.id"), "plantPartId"],
+        [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions->plantParts.name"), "plantPartName"],
+        [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions->plantForms.id"), "plantFormId"],
+        [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions->plantForms.name"), "plantFormName"],
+        [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions.preparation"), "preparation"],
+      ];
+
+      condition.where = {
+        product_category: productCategoryId.id
+      };
+
+      if (Object.keys(userWhereCondition)) {
+        condition.where = {
+          ...condition.where,
+          ...userWhereCondition
+        };
+      };
+
+      if (userCondition && userCondition.limit) {
+        condition.limit = userCondition.limit;
+      };
+
+      if (userCondition && userCondition.offset) {
+        condition.offset = userCondition.offset;
+      }
+
+      condition.include = [
+        {
+        model: this.additives,
+        as: "productAdditiveName",
+        required: false,
+        attributes: []
+      },
+      {
+        model: this.additivesPlantReplacements,
+        as: "tagsAdditivePlantReplacement",
+        required: false,
+        attributes: [],
+        include: [
+          {
+            model: this.plantsExtraction,
+            as: "plantExtractions",
+            required: false,
+            attributes: [],
+            include: [
+              {
+                model: this.plants,
+                as: "plant",
+                required: false,
+                attributes: []
+              },
+              {
+                model: this.plantsParts,
+                as: "plantParts",
+                required: false,
+                attributes: []
+              },
+              {
+                model: this.forms,
+                as: "plantForms",
+                required: false,
+                attributes: []
+              },
+            ],
           },
-        },
-        include: {
-          model: this.additives,
-          as: "productAdditiveName",
-          required: false,
-          attributes: []
-        },
-      }).catch(err => console.log(err))
+          {
+            model: this.plantsFunctionalities,
+            as: "plantFunctionality",
+            required: false,
+            attributes: [],
+            include: [
+              {
+                model: this.functionalities,
+                as: "functionality",
+                required: false,
+                attributes: [],
+              }]
+          },
+        ]
+      },
+    ];
+
+      let additiveTagsData = await this.additiveReplacementTags.findAll(condition).catch(err => console.log(err))
 
       additiveTagsData = JSON.parse(JSON.stringify(additiveTagsData));
 
-      let tagDataList = []
-      let responseData = [];
-      let additiveIds = [];
+      additiveTagsData.length && additiveTagsData.forEach((tagData: any) => {
+        if (tagData && tagData.replacementType) {
+          if (tagData.replacementType == PRIMARY_REPLACEMENT_TYPE) {
+            tagData.replacementType = PRIMARY_REPLACEMENT_TYPE_LABEL
+          } 
+          if (tagData.replacementType == SECONDARY_REPLACEMENT_TYPE) {
+            tagData.replacementType = SECONDARY_REPLACEMENT_TYPE_LABEL
+          }
+        }
+      })
 
-      const promises = additiveTagsData.length && additiveTagsData.map(tagData => {
-        return additivesModel.getAdditivePlantReplacementTags(tagData.additiveId, tagData.additivesPlantReplacementId, function (err, code, data) {
-          tagDataList.push(data)
-        });
-      });
+      console.log(additiveTagsData,'additiveTagsData')
 
-      if (promises.length) {
-        Promise.all(promises)
-          .then(async () => {
-            if (additiveTagsData.length) {
-              for (const additiveTagList of additiveTagsData) {
-                await new Promise<void>((resolve, reject) => {
-                  additivesModel.getAdditiveReplacement(additiveTagList.additiveId, null, function (error, additiveData) {
+      let totalResultCount;
+      if (userCondition) {
+        if (condition.offset) delete condition.offset;
+        if (condition.limit) delete condition.limit;
 
-                    if (!error) {
-                      if (additiveData.rowList.length) {
-                        for (const replacemnetData of additiveData.rowList) {
-                          let tagData = tagDataList.filter(item => replacemnetData.id == item.additivesPlantReplacementId);
-                          if (tagData.length && tagData[0].productCategory.includes(productCategoryId.id)) {
-                            let check = responseData.filter(data => data.id == replacemnetData.id);
-                            if (!check.length) {
-                              replacemnetData.data.additiveName = additiveTagList.additiveName
-                              replacemnetData.data.additiveId = tagData[0].additiveId;
-                              additiveIds.push(tagData[0].additiveId);
-                              responseData.push(replacemnetData);
-                            }
-                          }
-                        }
-                      }
-                      resolve(); // Resolve the promise after processing additiveData
-                    } else {
-                      reject(error); // Reject the promise if there is an error
-                    }
-                  });
-                });
-              }
-            }
-            return responseData;
-          })
-          .then(response => {
-            return callback(false, response) // Access the final response after all the data is collected
-          })
-          .catch(error => {
-            console.error('An error occurred:', error);
-          });
-      } else {
-        return callback(false, null);
+        totalResultCount = await this.additiveReplacementTags.count(condition).catch(err => console.log(err))
       }
 
+      let responseSet = {
+        totalResultCount: totalResultCount ? totalResultCount : 0,
+        additiveTagsData: additiveTagsData
+      }
+
+      return callback(false, responseSet);
+
     } catch (error) {
+      createLog(error, 'getEnergyDrinkWeeklyReport', null, "productsModel");
+
       return null;
     }
   };

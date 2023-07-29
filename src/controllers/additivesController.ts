@@ -16,7 +16,7 @@ import { conforms } from 'lodash';
 import responseCode from "../helpers/response";
 import {createLog} from "../models/loggerModel";
 import projectModel from 'src/models/projectModel';
-
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE } from "../helpers/constant"
 
 class AdditivesController {
     private additivesValidation: AdditivesValidation;
@@ -872,8 +872,9 @@ class AdditivesController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+                        let userId = +request.headers.userId || 0;
 
-                        additivesModel.getFiltersList(function (error, data, code) {
+                        additivesModel.getFiltersList(userId, function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -2715,6 +2716,8 @@ class AdditivesController {
                             plantExtractionId: request.body.plantExtractionId,
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
+                            replacementType: request.body.replacementType ? request.body.replacementType : SECONDARY_REPLACEMENT_TYPE,
+                            replacementStatus: request.body.status ? request.body.status : REWORK_PENDING_STATUS,
                             createdBy: request.headers.userId || 0,
                             comment: request.body.comment ? request.body.comment : ''
                         };
@@ -2792,6 +2795,8 @@ class AdditivesController {
                             additiveReplacementId: request.params.additiveReplacementId,
                             plantFunctionalityId: request.body.plantFunctionalityId ? request.body.plantFunctionalityId : null,
                             plantExtractionId: request.body.plantExtractionId ? request.body.plantExtractionId : null,
+                            replacementType: request.body.replacementType ? request.body.replacementType : null,
+                            replacementStatus: request.body.status ? request.body.status : null,
                             updatedBy: request.headers.userId || 0
                         };
 
@@ -4048,6 +4053,53 @@ class AdditivesController {
         ]
     }   
 
+      /**
+     * @swagger
+     * /additives/replacement-filters-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get replacement filters list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get replacement filters list
+     *     responses:
+     *       200:
+     *         description: Filters list display Successfully.
+     * 
+     */
+
+      public getReplacementFiltersList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let userId = +request.headers.userId || 0;
+
+                        additivesModel.getReplacementFiltersList(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getReplacementFiltersList', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

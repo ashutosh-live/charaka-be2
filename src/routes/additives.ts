@@ -40,6 +40,7 @@ class Additives {
 
 
         this.router.get("/filters-list",this.additivesController.getFiltersList());
+        this.router.get("/replacement-filters-list",this.additivesController.getReplacementFiltersList());
 
         this.router.put("/update-task",this.additivesController.updateAdditiveTask());
         this.router.get("/get-additive-count",this.additivesController.getAdditiveCount());
