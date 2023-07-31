@@ -23,7 +23,8 @@ import { createLog } from "./loggerModel";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import { json } from "body-parser";
 import { off } from "process";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE } from "../helpers/constant"
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE,
+IS_ULTRAPROCESSED, IS_ANIMAL_BASED } from "../helpers/constant"
 
 class Additives {
   private additives;
@@ -2487,6 +2488,14 @@ class Additives {
         assignmentWhereCondition.assigned_to = request.body.foodCategoryAssignedTo;
         //console.log('food category assign to', request.body.foodCategoryAssignedTo)
       }
+
+      if (request.body.isUltraprocessed) {
+        additiveWhereCondition.is_ultraprocessed = request.body.isUltraprocessed;
+      }
+
+      if (request.body.isAnimalBased) {
+        additiveWhereCondition.is_animal_based = request.body.isAnimalBased;
+      }
     
       if (Object.keys(assignmentWhereCondition).length > 0) {
         assignmentWhereCondition.status = 1;
@@ -3267,6 +3276,15 @@ class Additives {
         filterOptionsMap.lastUpdatedBy = { options: userData };
         filterOptionsMap.foodCategoryAssignedTo = { options: userData };
       }
+
+      filterOptionsMap.isUltraprocessed = {
+        options: IS_ULTRAPROCESSED
+      };
+
+      filterOptionsMap.isAnimalBased = {
+        options: IS_ANIMAL_BASED
+      }
+
 
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
     } catch (error) {
