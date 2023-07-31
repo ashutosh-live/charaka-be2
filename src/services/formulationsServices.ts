@@ -458,7 +458,7 @@ class productFormulation {
                 createAt: data.createAt,
                 worksFlowStatus: data.workflowStatus,
                 replacement: name + " " + result ,
-                comment: data.comment,
+                comment: data.comment ? data.comment : null,
                 kpiData: kpis.filter(kp => {
                   return kp.user_product_formulation_id === data.formulationId
                 }),
@@ -475,7 +475,7 @@ class productFormulation {
                 createAt: data.createAt,
                 worksFlowStatus: data.workflowStatus,
                 replacement: name + " " + data.percentage + "%",
-                comment: data.comment,
+                comment: data.comment ? data.comment : null,
                 kpiData: kpis.filter(kp => {
                   return kp.user_product_formulation_id === data.formulationId
                 }),
@@ -593,27 +593,30 @@ class productFormulation {
 
       if (findProductFormulationLog) {
         updateProductFormulationLogObj =
-          await this.productformulationLogs.update(
-            productFormulationLogDataObj,
-            {
-              where: {
-                [Op.and]: [
-                  {
-                    user_product_id: productId,
-                    user_product_formulation_id: formulationId,
-                    status: 1,
-                  },
-                ],
-              },
-            }
-          );
+          await this.productformulationLogs.update({
+            comment: data.comment? data.comment : null,
+            created_by: userId,
+            updated_by: userId,
+          },
+          {
+            where: {
+              [Op.and]: [
+                {
+                  user_product_id: productId,
+                  user_product_formulation_id: formulationId,
+                  status: 1,
+                },
+              ],
+            },
+          },
+        );
       }
       else {
         updateProductFormulationLogObj =
           await this.productformulationLogs.create({
             user_product_id: productId,
             user_product_formulation_id: formulationId,
-            comment: data.comment,
+            comment: data.comment? data.comment : null,
             status: 1,
             created_by: userId,
             updated_by: userId,
@@ -897,7 +900,7 @@ class productFormulation {
         productFormulationLogObj = await this.productformulationLogs.create({
           user_product_id: formulationData.productId,
           user_product_formulation_id: formulationData.formulationId,
-          comment: formulationData.comment,
+          comment: formulationData.comment ? formulationData.comment : null ,
           status: formulationData.status,
           created_by: userId,
           updated_by: userId,
@@ -1052,7 +1055,7 @@ class productFormulation {
         let productFormulationLogDataObj: { [k: string]: any } = {};
 
         if (formulationLogData.comment) {
-          productFormulationLogDataObj.comment = formulationLogData.comment;
+          productFormulationLogDataObj.comment = formulationLogData.comment ? formulationLogData.comment : null;
         }
         updateProductFormulationLogObj =
           await this.productformulationLogs.update(
