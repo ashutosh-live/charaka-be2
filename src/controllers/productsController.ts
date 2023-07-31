@@ -3528,7 +3528,6 @@ class ProductsController {
     *           required:
     *             - formulationName
     *             - formulationData
-    *             - comment
     *             - preparedByUserId
     *             - conductedByUserId
     *             - preparationSteps
@@ -3540,8 +3539,6 @@ class ProductsController {
     *             - formulationId
     *           properties:
     *             formulationName:
-    *               type: string
-    *             comment:
     *               type: string
     *             preparedByUserId:
     *                type: number
@@ -4160,7 +4157,7 @@ class ProductsController {
                                 productId: product.id,
                                 formulationId: parseInt(request.params.formulationId),
                                 id: parseInt(request.params.formulationLogId),
-                                comment: request.body.comment,
+                                comment: request.body.comment? request.body.comment: null ,
                             }
 
                             let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];

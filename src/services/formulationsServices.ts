@@ -102,14 +102,6 @@ class productFormulation {
         ).catch(err => console.log(err))
 
         if (!additiveReplacementGroup) return callback(true, "PRODUCT0064", null);
-
-        productFormulationLogObj = await this.productformulationLogs.create({
-          user_product_id: productId,
-          user_product_formulation_id: additiveReplacementGroup.formulation_id,
-          comment: data.comment,
-          created_by: userId,
-          updated_by: userId,
-        }).catch(err => console.log(err))
         const kpisSelected = data.formulationKPIData.map(val => {
           return {
             user_product_kpi_lookup_id: val, user_product_formulation_id: additiveReplacementGroup.formulation_id, created_by: userId,
@@ -257,8 +249,7 @@ class productFormulation {
 
 
       if (formulationDetailsData.length > 0)
-        return callback(false, "PRODUCT0066", { formulationDetailsData, comment: productFormulationLogObj.comment });
-
+       return callback(false, "PRODUCT0066", formulationDetailsData);
       return callback(error, "GEN0004", null);
 
     } catch (error) {
@@ -467,7 +458,7 @@ class productFormulation {
                 createAt: data.createAt,
                 worksFlowStatus: data.workflowStatus,
                 replacement: name + " " + result ,
-                comment: data.comment,
+                comment: data.comment ? data.comment : null,
                 kpiData: kpis.filter(kp => {
                   return kp.user_product_formulation_id === data.formulationId
                 }),
@@ -484,7 +475,7 @@ class productFormulation {
                 createAt: data.createAt,
                 worksFlowStatus: data.workflowStatus,
                 replacement: name + " " + data.percentage + "%",
-                comment: data.comment,
+                comment: data.comment ? data.comment : null,
                 kpiData: kpis.filter(kp => {
                   return kp.user_product_formulation_id === data.formulationId
                 }),
@@ -602,27 +593,30 @@ class productFormulation {
 
       if (findProductFormulationLog) {
         updateProductFormulationLogObj =
-          await this.productformulationLogs.update(
-            productFormulationLogDataObj,
-            {
-              where: {
-                [Op.and]: [
-                  {
-                    user_product_id: productId,
-                    user_product_formulation_id: formulationId,
-                    status: 1,
-                  },
-                ],
-              },
-            }
-          );
+          await this.productformulationLogs.update({
+            comment: data.comment? data.comment : null,
+            created_by: userId,
+            updated_by: userId,
+          },
+          {
+            where: {
+              [Op.and]: [
+                {
+                  user_product_id: productId,
+                  user_product_formulation_id: formulationId,
+                  status: 1,
+                },
+              ],
+            },
+          },
+        );
       }
       else {
         updateProductFormulationLogObj =
           await this.productformulationLogs.create({
             user_product_id: productId,
             user_product_formulation_id: formulationId,
-            comment: data.comment,
+            comment: data.comment? data.comment : null,
             status: 1,
             created_by: userId,
             updated_by: userId,
@@ -906,7 +900,7 @@ class productFormulation {
         productFormulationLogObj = await this.productformulationLogs.create({
           user_product_id: formulationData.productId,
           user_product_formulation_id: formulationData.formulationId,
-          comment: formulationData.comment,
+          comment: formulationData.comment ? formulationData.comment : null ,
           status: formulationData.status,
           created_by: userId,
           updated_by: userId,
@@ -1060,9 +1054,7 @@ class productFormulation {
       } else {
         let productFormulationLogDataObj: { [k: string]: any } = {};
 
-        if (formulationLogData.comment) {
-          productFormulationLogDataObj.comment = formulationLogData.comment;
-        }
+        productFormulationLogDataObj.comment = formulationLogData.comment ? formulationLogData.comment : null;
         updateProductFormulationLogObj =
           await this.productformulationLogs.update(
             productFormulationLogDataObj,
