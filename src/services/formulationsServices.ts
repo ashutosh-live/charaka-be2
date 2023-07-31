@@ -1054,9 +1054,7 @@ class productFormulation {
       } else {
         let productFormulationLogDataObj: { [k: string]: any } = {};
 
-        if (formulationLogData.comment) {
-          productFormulationLogDataObj.comment = formulationLogData.comment ? formulationLogData.comment : null;
-        }
+        productFormulationLogDataObj.comment = formulationLogData.comment ? formulationLogData.comment : null;
         updateProductFormulationLogObj =
           await this.productformulationLogs.update(
             productFormulationLogDataObj,
