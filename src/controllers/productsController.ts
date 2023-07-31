@@ -3528,7 +3528,6 @@ class ProductsController {
     *           required:
     *             - formulationName
     *             - formulationData
-    *             - comment
     *             - preparedByUserId
     *             - conductedByUserId
     *             - preparationSteps
@@ -3540,8 +3539,6 @@ class ProductsController {
     *             - formulationId
     *           properties:
     *             formulationName:
-    *               type: string
-    *             comment:
     *               type: string
     *             preparedByUserId:
     *                type: number
@@ -3593,7 +3590,7 @@ class ProductsController {
     public createFormulation(): any {
         return [
             authenticateJWT,
-            this.productsValidation.addUpdateformulationGroupValidation(),
+            this.productsValidation.addformulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -3725,7 +3722,7 @@ class ProductsController {
     public updateProductFormulation(): any {
         return [
             authenticateJWT,
-            this.productsValidation.addUpdateformulationGroupValidation(),
+            this.productsValidation.updateformulationGroupValidation(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);

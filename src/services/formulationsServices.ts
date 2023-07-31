@@ -102,14 +102,6 @@ class productFormulation {
         ).catch(err => console.log(err))
 
         if (!additiveReplacementGroup) return callback(true, "PRODUCT0064", null);
-
-        productFormulationLogObj = await this.productformulationLogs.create({
-          user_product_id: productId,
-          user_product_formulation_id: additiveReplacementGroup.formulation_id,
-          comment: data.comment,
-          created_by: userId,
-          updated_by: userId,
-        }).catch(err => console.log(err))
         const kpisSelected = data.formulationKPIData.map(val => {
           return {
             user_product_kpi_lookup_id: val, user_product_formulation_id: additiveReplacementGroup.formulation_id, created_by: userId,
@@ -257,8 +249,7 @@ class productFormulation {
 
 
       if (formulationDetailsData.length > 0)
-        return callback(false, "PRODUCT0066", { formulationDetailsData, comment: productFormulationLogObj.comment });
-
+       return callback(false, "PRODUCT0066", formulationDetailsData);
       return callback(error, "GEN0004", null);
 
     } catch (error) {
