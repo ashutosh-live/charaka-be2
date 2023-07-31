@@ -142,15 +142,7 @@ class AddProduct {
         ]
     }
 
-    public addformulationGroupValidation() {
-        return [
-            check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
-            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
-
-        ]
-    }
-
-    public updateformulationGroupValidation() {
+    public addUpdateformulationGroupValidation() {
         return [
             check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
