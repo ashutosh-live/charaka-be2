@@ -3836,7 +3836,7 @@ class ProductsController {
 *         description: token
 *       - name: formulation_result 
 *         in: query
-*         type: string
+*         type: number
 *         required: false
 *       - name: tags 
 *         in: query
@@ -3858,7 +3858,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const productId = +request.params.productId;
-                        const formulationResult = request.query.formulation_result ? request.query.formulation_result : null;
+                        const formulationResult = request.query.formulation_result != null ? request.query.formulation_result : null;
                         const tags = request.query.tags ? request.query.tags : null;
                         productFormulationService.getFormulationForProduct(productId, formulationResult, tags, function (error: boolean, code: string, data: any) {
                             if (error) {
