@@ -2530,8 +2530,10 @@ class productModel {
 
  
     this.productformulationLogs.hasMany(this.productFormulationLogsFiles, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsFiles", });
+    
     this.productformulationLogs.hasMany(this.productFormulationLogsTags, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsTags", });
-  
+    this.productFormulationLogsTags.belongsTo(this.productformulationLogs, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsTags", });
+
     this.additiveReplacementTags.belongsTo(this.additives, {
       as: "productAdditiveName",
       foreignKey: "additive_id",

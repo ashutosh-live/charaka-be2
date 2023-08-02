@@ -3834,6 +3834,14 @@ class ProductsController {
 *         type: string
 *         required: false
 *         description: token
+*       - name: formulation_result 
+*         in: query
+*         type: string
+*         required: false
+*       - name: tags 
+*         in: query
+*         type: string
+*         required: false
 *     responses:
 *       200:
 *         description: Formulation fetched successfully.
@@ -3849,9 +3857,10 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
                         const productId = +request.params.productId;
-                        productFormulationService.getFormulationForProduct(productId, function (error: boolean, code: string, data: any) {
+                        const formulationResult = request.query.formulation_result ? request.query.formulation_result : null;
+                        const tags = request.query.tags ? request.query.tags : null;
+                        productFormulationService.getFormulationForProduct(productId, formulationResult, tags, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
