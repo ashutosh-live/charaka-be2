@@ -412,8 +412,8 @@ class productFormulation {
       let formulationTagDict: any = {};
       if (productFormulationWithLogs.length) {
         let [formulationTags]: any = await db.query(
-          `SELECT user_product_formulation_log_id, tag from user_product_formulation_log_tags
-            WHERE user_product_formulation_log_id IN (${productFormulationList.map((productFormulation)=>productFormulation.log_id)})
+          `SELECT user_product_formulation_log_id, tag from user_product_formulation_log_tags 
+            WHERE user_product_formulation_log_id IN (${productFormulationWithLogs.map((productFormulation)=>productFormulation.log_id)})
           `
         ).catch(err => console.log(err));
         formulationTags.forEach((formulationTag: any) => {
@@ -545,10 +545,11 @@ class productFormulation {
         tags = tags.split(',').map((tag)=>tag.trim())
       }
       let productFormulationConditionalOutput =[];
+      let productFormulationOutput1 =[];
       
       if(formulationResult == null && tags){
         for( let i=0; i<tags.length; i++){
-          let productFormulationOutput1 = productFormulationOutput.filter((val) => 
+          productFormulationOutput1 = productFormulationOutput.filter((val) => 
           val.tags?.includes(tags[i]))
           productFormulationConditionalOutput.push(productFormulationOutput1[0]) 
         }
@@ -558,7 +559,7 @@ class productFormulation {
 
       if(formulationResult != null && tags){
         for( let i=0; i<tags.length; i++){
-          let productFormulationOutput1 = productFormulationOutput.filter((val) => 
+          productFormulationOutput1 = productFormulationOutput.filter((val) => 
           val.tags?.includes(tags[i]))
           productFormulationConditionalOutput.push(productFormulationOutput1[0]) 
         }
