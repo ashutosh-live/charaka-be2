@@ -5382,6 +5382,72 @@ class ProductsController {
         ]
     }
 
+    /**
+    * @swagger
+    * /products/{productId}/delete-product-formulation/{formulationId}/kpi/{formulationKpiId}:
+    *   delete:
+    *     tags:
+    *       - ProductsController
+    *     summary: Delete formulation Kpi By Id
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Product Id
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Formulation Id
+    *       - in: path
+    *         name: formulationKpiId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Formulation Kpi Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Formulation KPI deleted successfully.
+    */
+    public deleteProductFormulationKpiById(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.formulationGroupKpiValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const formulationKpiId = +request.params.formulationKpiId;
+                        const formulationId = +request.params.formulationId;
+                        const productId = +request.params.productId;
+                        productFormulationService.deleteProductFormulationKpiById(formulationKpiId, formulationId, productId, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'deleteProductFormulationKpi', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

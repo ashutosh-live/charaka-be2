@@ -2103,6 +2103,60 @@ class productFormulation {
     }
   }
 
+  public async deleteProductFormulationKpiById(formulationKpiId: number, formulationId: number, productId: number, callback: Function): Promise<any> {
+    try {
+
+      if (!productId) return callback(true, 'PRODUCT0005', null);
+      if (!formulationId) return callback(true, 'PRODUCT0069', null);
+      if (!formulationKpiId) return callback(true, 'PRODUCT00118', null);
+
+      let formulationeGroup = await this.productFormulation.findAll({
+        where: {
+          [Op.and]: {
+            formulation_id: formulationId,
+            product_id: productId
+          }
+        }
+      });
+
+      if (!formulationeGroup) return callback(true, 'PRODUCT0069', null);
+
+      let formulationGroupDetails = await this.productFormulationDetails.findAll({
+        where: {
+          formulation_id: formulationId
+        }
+      })
+
+      if (!formulationGroupDetails) return callback(true, 'PRODUCT0069', null);
+
+      let formulationGroupKpiDetails = await this.productformulationkpi.findOne({
+        where: {
+          [Op.and]: {
+            id: formulationKpiId,
+            user_product_formulation_id: formulationId
+          }
+        }
+      })
+      if (!formulationGroupKpiDetails) return callback(true, 'PRODUCT00118', null);
+
+      await this.productformulationkpi.destroy({
+        where: {
+          [Op.and]: {
+            id: formulationKpiId,
+            user_product_formulation_id: formulationId
+          }
+        }
+      }).catch(err => console.log(err))
+
+      return callback(false, 'PRODUCT00119', 'Successfull');
+
+    } catch (error) {
+      createLog(error, 'deleteProductFormulationKpi', { "productId": productId, "formulationId": formulationId, "formulationKpiId": formulationKpiId }, "productsModel");
+
+      return callback(true, 'GEN0004', "null");
+    }
+  }
+
 }
 
 export default new productFormulation()
