@@ -24,6 +24,28 @@ export const STATUS_OPTION = [
     }
 ];
 
+export const IS_ULTRAPROCESSED = [
+    {
+        "value": 1,
+        "label": "Yes"
+    },
+    {
+        "value": 0,
+        "label": "No"
+    }
+];
+
+export const IS_ANIMAL_BASED = [
+    {
+        "value": 1,
+        "label": "Yes"
+    },
+    {
+        "value": 0,
+        "label": "No"
+    }
+];
+
 export const PLANT_ACTIVITY_LOG_REPORT = "logReport"
 export const ENERGY_DRINK_REPORT = "energyDrink"
 export const FORMULATION_REPORT = "formulationReport"

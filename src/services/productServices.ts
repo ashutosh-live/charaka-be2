@@ -33,6 +33,8 @@ class product {
   private users;
   private productCategory;
   private company;
+  private plantExtractionSample;
+  private labSamples;
   constructor() {
     this.product = productModel.product
     this.productPhoto = productModel.productPhoto;
@@ -55,6 +57,8 @@ class product {
     this.users = productModel.users;
     this.productCategory = productModel.productCategory;
     this.company = productModel.company;
+    this.plantExtractionSample= productModel.plantExtractionSample;
+    this.labSamples = productModel.labSamples;
   }
 
   public async addProduct(product: any, callback: Function) {
@@ -488,6 +492,26 @@ class product {
                     },
                     required: false,
                   },
+                  {
+                    model: this.plantExtractionSample,
+                    as: "extractionSample",
+                    attributes: ["lab_sample_id", "status"],
+                    where: {
+                      status: 1,
+                    },
+                    required: false,
+                    include : [
+                      {
+                        model: this.labSamples,
+                        as: "labSamples",
+                        attributes: ["sample_name","sample_no"],
+                        /*where: {
+                          status: 1,
+                        },*/
+                        required: false,
+                      }
+                    ]
+                  },
                 ],
               },
             ],
@@ -579,7 +603,8 @@ class product {
             let obj = {
               value: data.id,
               label: (data.additive_name + ' ' + (!data.additive_id ? '' : '[' + foodCategoryName + ']' + ' ' + '[' + functionalityName + ']')),
-              additive_id: data.additive_id ? data.additive_id : null
+              additive_id: data.additive_id ? data.additive_id : null,
+              plant_extraction_id: data.plant_extraction_id ? data.plant_extraction_id : null,
             }
             dataSet.push(obj)
           }

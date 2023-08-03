@@ -59,6 +59,8 @@ class productModel {
   public productformulationkpi;
   public productFeedback;
   public company;
+  public plantExtractionSample;
+  public labSamples;
 
   constructor() {
 
@@ -167,6 +169,10 @@ class productModel {
           allowNull: false,
         },
         additive_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        plant_extraction_id: {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
@@ -1732,6 +1738,9 @@ class productModel {
           type: DataTypes.ENUM("percentage", "weight"),
           allowNull: true,
         },
+        lab_sample_id: {
+          type: DataTypes.INTEGER,
+        },
       },
       {
         timestamps: false,
@@ -2180,9 +2189,157 @@ class productModel {
           timestamps: false,
           freezeTableName: true,
       });
-    
 
-  
+      this.plantExtractionSample = db.define(
+        "plant_extraction_sample",
+        {
+          id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+          },
+          plant_extraction_id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          lab_sample_id: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+          },
+          status: {
+            type: DataTypes.INTEGER,
+          },
+          created_at: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW,
+          },
+          created_by: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+          },
+          updated_by: {
+            type: DataTypes.INTEGER,
+          },
+        },
+        {
+          timestamps: false,
+          freezeTableName: true
+        }
+      );
+
+      this.labSamples = db.define(
+        "lab_samples",
+        {
+          id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+          },
+          plant_id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          plant_part_id: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+          },
+          plant_sub_part_id: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+          },
+          form_id: {
+            type: DataTypes.INTEGER,
+            defaultValue: 0,
+            allowNull: false,
+          },
+          preparation: {
+            type: DataTypes.STRING,
+          },
+          sample_no: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+          },
+          geographical_area_id: {
+            type: DataTypes.INTEGER,
+          },
+          sample_sheet: {
+            type: DataTypes.STRING,
+          },
+          sample_sheet_path: {
+            type: DataTypes.STRING,
+          },
+          status: {
+            type: DataTypes.INTEGER,
+          },
+          created_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+          },
+          created_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+            allowNull: false,
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+          },
+          updated_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+          },
+        },
+        {
+          timestamps: false,
+        }
+      );
+
+    this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
+    this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
+
+    this.plantExtractionSample.hasMany(this.labSamples, { as: "labSamples", foreignKey: "id" });
+    this.labSamples.belongsTo(this.plantExtractionSample, { foreignKey: "lab_sample_id" });
+
+    this.productFormulationDetails.hasOne(this.labSamples, { as: "labSamples", foreignKey: "id" });
+    this.labSamples.belongsTo(this.productFormulationDetails, { foreignKey: "lab_sample_id" });
+
+    this.labSamples.hasOne(this.plants, {
+      as: "plants",
+      foreignKey: "id",
+      sourceKey: "plant_id",
+    });
+    this.plants.belongsTo(this.labSamples, {
+      as: "labSamples",
+      foreignKey: "plant_id",
+      targetKey: "plant_id",
+    });
+
+    this.labSamples.hasOne(this.forms, {
+      as: "forms",
+      foreignKey: "id",
+      sourceKey: "form_id",
+    });
+    this.forms.belongsTo(this.labSamples, {
+      as: "labSamples",
+      foreignKey: "form_id",
+      targetKey: "form_id",
+    });
+
+    this.labSamples.hasOne(this.plantsParts, {
+      as: "plantsParts",
+      foreignKey: "id",
+      sourceKey: "plant_part_id",
+    });
+    this.plantsParts.belongsTo(this.labSamples, {
+      as: "labSamples",
+      foreignKey: "plant_part_id",
+      targetKey: "plant_part_id",
+    });
+
     this.additiveReplacementTags.belongsTo(this.foodCategory, {
       as: "foodCategory",
       foreignKey: "food_category",
@@ -2568,19 +2725,25 @@ class productModel {
     );
   }
 
-  public async searchAndAddBulkProductAdditives(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], addIngredient: string, callback: Function): Promise<any> {
+  public async searchAndAddBulkProductAdditives(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number, addIngredient: string, callback: Function): Promise<any> {
     try {
       let error = false;
       let ingredientsSpace = ingredients.map(str => str.replace(/\s+/g, ''));
 
       const findProduct = await this.product.findOne({
         where: {
-          [Op.and]: [
+          [Op.or]: [
+            { user_id: user_id },
             {
-              id: productId,
-              user_id,
-              status: 1,
-            },
+              id: {
+                [Op.in]: Sequelize.literal(
+                  `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                )
+              },
+            }
+          ],
+          [Op.and]: [
+            { id: productId, status: 1 },
           ],
         },
         attributes: ["id", "product_category_id", "food_category_id"],
@@ -2778,6 +2941,7 @@ class productModel {
               additive_name: obj.name,
               additive_id: obj.additive_id,
               status: 1,
+              plant_extraction_id: extractionId ? extractionId : null 
             }));
             let FilterExistInDatabse = SearchedAdditives.filter((obj: any) =>
               lowerCaseNames.includes(obj.name.toLowerCase()) ||
@@ -2788,6 +2952,7 @@ class productModel {
               additive_name: obj.name,
               additive_id: obj.id,
               status: 1,
+              plant_extraction_id: extractionId ? extractionId : null 
             }));
             let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter(
               (value: any) =>
@@ -2798,6 +2963,7 @@ class productModel {
               additive_name,
               additive_id: null,
               status: 1,
+              plant_extraction_id: extractionId ? extractionId : null 
             }));
             let InsertBulkNotSearchedProductAdditives: any = [
               ...FilterExistInDatabse,
@@ -2894,8 +3060,9 @@ class productModel {
         flagName,
         [],
         [productAdditive.additive_name],
+        productAdditive.extraction_id,
         "true",
-        function (error: boolean, data: any, code: string) {
+        async function (error: boolean, data: any, code: string) {
           if (error) {
             return callback(true, null, "GEN0004");
           } else {
@@ -2921,12 +3088,18 @@ class productModel {
       let error = false;
       const findProduct = await this.product.findOne({
         where: {
-          [Op.and]: [
+          [Op.or]: [
+            { user_id: user_id },
             {
-              id: productId,
-              user_id,
-              status: 1,
-            },
+              id: {
+                [Op.in]: Sequelize.literal(
+                  `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                )
+              },
+            }
+          ],
+          [Op.and]: [
+            { id: productId, status: 1 },
           ],
         },
       });

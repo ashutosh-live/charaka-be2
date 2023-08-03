@@ -64,6 +64,8 @@ class Chat {
 
       socket.on("getMessageByChatRoomId", function (data) {
         chatController.getMessageByChatRoomId(socket, data, userId);
+        chatController.updateUnreadCount(socket, data, userId);
+
       });
 
       socket.on("searchUserToChat", function (data) {

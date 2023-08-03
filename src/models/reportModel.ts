@@ -385,6 +385,137 @@ class ReportModel {
     }
   };
 
+  
+ 
+  public async getCharakaReportist(callback: Function): Promise<any> {
+    try {
+
+      let reportsData = await this.reports.findAll({
+        attributes: [
+          ["report_slug", "value"],
+          ["report_title", "label"],
+        ],
+        where: {
+          status: IS_ACTIVE,
+          report_for : 'APP'
+        }
+      });
+
+      reportsData = JSON.parse(JSON.stringify(reportsData));
+
+      return callback(false, "REPORT0001", reportsData);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReportist", {}, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+  public async getCharakaReportData(reportData, request, callback: Function): Promise<any> {
+    try {
+
+      let condition: { [k: string]: any } = {};
+
+      condition.limit = request.body.limit ? request.body.limit : 0;
+      condition.page = request.body.page || 1;
+      condition.offset = 0 + (condition.page - 1) * condition.limit;
+      condition.startDate = reportData.startDate ? reportData.startDate : null;
+      condition.endDate = reportData.endDate ? reportData.endDate : null;
+
+      switch (reportData.reportSlug) {
+        case FORMULATION_REPORT:
+          await this.getCharakaEmailReportCronProductFormulation(condition, function (error: boolean, productFormulationData) {
+            if (!error) {
+              return callback(false, "REPORT0002", productFormulationData);
+            }
+          });
+          break;
+        default:
+          return callback(true, "REPORT0003" , null);
+      }
+
+
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReportData", reportData, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+  public async getCharakaEmailReportCronProductFormulation(condition, callback: Function): Promise<any> {
+    try {
+
+      await productFormulationService.getCharakaProductFormulationDailyReport(condition, function (error: boolean, productFormulationData: any) {
+        if (!error) {
+          
+          let formulationData = productFormulationData.formulationData;
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.reportSlug = FORMULATION_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
+          tempData.totalResultCount = productFormulationData.totalResultCount ? productFormulationData.totalResultCount : 0;
+          tempData.rowList = [];
+
+          formulationData && formulationData.length && formulationData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+
+            data.productId = {
+              value: dataSet.productId ? dataSet.productId : '',
+              label: dataSet.productId ? dataSet.productId : '',
+            };
+
+            data.productName = {
+              value: dataSet.productId ? dataSet.productId : '',
+              label: dataSet.productName ? dataSet.productName.toString() : ''
+            };
+
+            data.productCreatedBy = {
+              label: dataSet.productCreatedBy ? dataSet.productCreatedBy : ''
+            };
+
+            data.productCreatedOn = {
+              label: dataSet.productCreatedOn ? dataSet.productCreatedOn : ''
+            };
+
+            data.formulationName = {
+              value: dataSet.formulationId ? dataSet.formulationId : '',
+              label: dataSet.formulationName ? dataSet.formulationName.toString() : ''
+            };
+
+            data.formulationCreatedBy = {
+              label: dataSet.formulationCreatedBy ? dataSet.formulationCreatedBy : ''
+            };
+
+            data.numberOfFormulation = {
+              label: dataSet.numberOfFormulation ? dataSet.numberOfFormulation : 0
+            };
+
+            data.lastUpdatedOn = {
+              label: dataSet.lastUpdatedOn ? dataSet.lastUpdatedOn : ''
+            };
+
+            tempData.rowList.push({
+              id: dataSet.formulationId,
+              data: data,
+            });
+          });
+
+          return callback(false, tempData);
+
+        };
+      })
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getCharakaEmailReportCronProductFormulation", { condition: condition }, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+
 }
 
 export default new ReportModel();
