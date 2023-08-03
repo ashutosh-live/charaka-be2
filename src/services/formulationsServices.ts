@@ -551,7 +551,10 @@ class productFormulation {
         for( let i=0; i<tags.length; i++){
           productFormulationOutput1 = productFormulationOutput.filter((val) => 
           val.tags?.includes(tags[i]))
-          productFormulationConditionalOutput.push(productFormulationOutput1[0]) 
+          if(!(productFormulationConditionalOutput.includes(productFormulationOutput1[0]))){
+            productFormulationConditionalOutput.push(productFormulationOutput1[0])
+          }
+           
         }
         productFormulationConditionalOutput.sort((a,b)=> (a.formulationData.createAt > b.formulationData.createAt ? 1 : -1))
         return callback(false, 'PRODUCT0071', productFormulationConditionalOutput);
@@ -561,7 +564,10 @@ class productFormulation {
         for( let i=0; i<tags.length; i++){
           productFormulationOutput1 = productFormulationOutput.filter((val) => 
           val.tags?.includes(tags[i]))
-          productFormulationConditionalOutput.push(productFormulationOutput1[0]) 
+          if(!(productFormulationConditionalOutput.includes(productFormulationOutput1[0]))){
+            productFormulationConditionalOutput.push(productFormulationOutput1[0]) 
+          }
+          
         }
         productFormulationConditionalOutput = productFormulationConditionalOutput.filter((val) => 
           val.formulationResult == formulationResult
