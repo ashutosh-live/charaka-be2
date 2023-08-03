@@ -243,20 +243,9 @@ class productTeamMember {
       });
 
       if(!userRoleData){
-        return callback(true, null, "PRODUCT0100");
-      }
-
-      let productTeamLeadRoleId = await this.teamMemberRoles.findOne({
-        where :{
-          name : 'Team Lead'
-        }
-      });
-
-      if (userRoleData.team_member_role_id === productTeamLeadRoleId.id) {
-        return callback(false, userRoleData, "PRODUCT0093");
-      }else{
         return callback(true, null, "PRODUCT00114");
-      }  
+      }
+      return callback(false, userRoleData, "PRODUCT0093");
 
     } catch (error) {
       return callback(true, null, "GEN0004");
