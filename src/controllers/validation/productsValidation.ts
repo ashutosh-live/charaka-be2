@@ -146,7 +146,7 @@ class AddProduct {
         return [
             check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
-            body("comment").isLength({ min: 100 }).trim().withMessage("Formulation comment should be minimum of 100 characters."),
+            body("objective").isLength({ min: 100 }).trim().withMessage("Formulation objective should be minimum of 100 characters."),
 
         ]
     }
@@ -200,10 +200,16 @@ class AddProduct {
         return [
             check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
-            body('workflowStatus').isIn(['Draft', 'Approve', 'Reject']).withMessage("please select valid status"),
+           // body('workflowStatus').isIn(['Draft', 'Approve', 'Reject']).withMessage("please select valid status"),
         ]
     }
-    
+    public formulationGroupKpiValidation() {
+        return [
+            check('formulationKpiId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Kpi Should be numeric and can not be null."),
+            check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+        ]
+    }
 
 }
 

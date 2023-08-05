@@ -1376,6 +1376,14 @@ const responseCode = {
         code: 'PRODUCT00117',
         msg: 'Formulation workflow status log has not been updated'
     },
+    'PRODUCT00118': {
+        code: 'PRODUCT00118',
+        msg: 'Invalid formulation Kpi id.'
+    },
+    'PRODUCT00119': {
+        code: 'PRODUCT00119',
+        msg: 'Formulation Kpi deleted successfully.'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
