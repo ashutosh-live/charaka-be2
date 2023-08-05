@@ -7804,7 +7804,28 @@ public async getPlantSubParts(callback: Function): Promise<any> {
       return callback(true, null, "PLANT0002");
     }
   };
+  public async getLabSampleNoListById(plantId: number,callback: Function): Promise<any> {
+    try {
+      let labSampleData = await this.labSamples.findAll({
+        attributes: [
+          ["id", "value"],
+          ["sample_no", "label"]
+        ],
+        where: {
+          status: IS_ACTIVE,
+          plant_id: plantId
+        }
+      });
 
+      labSampleData = JSON.parse(JSON.stringify(labSampleData));
+      return callback(false, labSampleData, "PLANT0065");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getLabSampleByPlantId", null, "plantModel");
+
+      return callback(true, null, "PLANT0002");
+    }
+  };
   public async getGeographicalAreaList(callback: Function): Promise<any> {
     try {
       let geographicalData = await this.geographical.findAll({

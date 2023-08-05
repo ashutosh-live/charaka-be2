@@ -5518,6 +5518,51 @@ class PlantsController {
             }
         ]
     }
+/**
+     * @swagger
+     * /plants/get-lab-sample-no-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get lab sample list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get lab sample list
+     *     responses:
+     *       200:
+     *         description: Lab sample list display Successfully.
+     * 
+     */
+
+ public getLabSampleNoListByPlantId(): any {
+    return [
+        authenticateJWT,
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    plantsModel.getLabSampleNoListById(parseInt(request.params.plantId),function (error, data, code) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })
+                }
+
+            } catch (err) {
+                createLog(err, 'getLabSampleNoList', null, "plantsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
 
 
        /**
