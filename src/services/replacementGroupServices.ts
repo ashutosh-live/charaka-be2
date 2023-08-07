@@ -520,6 +520,7 @@ class replacementGroups {
       let allProductAdditiveReplacementArr = []
       let additiveReplacementTagsArr = []
       let userAuthorisedCategories = []
+      let additiveReplacementTags;
       const findProduct = await this.product.findOne({
         where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
       });
@@ -628,26 +629,36 @@ class replacementGroups {
             "status",
           ],
         })
-        let additiveReplacementTags = await this.additiveReplacementTags.findAll({
-          where: {
-            additive_id: { [Op.in]: productAdditivesIds },
-            product_category : { [Op.in]: userAuthorisedCategories }
-          },
-          include: [
-            {
-              model: this.productCategory,
-              as: "productCategory",
-              attributes: ["id", "name", "status"],
-              required: false,
+
+        if(additivesId.length){
+          additiveReplacementTags = await this.additiveReplacementTags.findAll({
+            where: {
+              additive_id: { [Op.in]: productAdditivesIds },
+              product_category : { [Op.in]: userAuthorisedCategories }
             },
-            {
-              model: this.foodCategory,
-              as: "foodCategory",
-              attributes: ["id", "name", "status"],
-              required: false,
+            include: [
+              {
+                model: this.productCategory,
+                as: "productCategory",
+                attributes: ["id", "name", "status"],
+                required: false,
+              },
+              {
+                model: this.foodCategory,
+                as: "foodCategory",
+                attributes: ["id", "name", "status"],
+                required: false,
+              },
+            ],
+          });
+        }else {
+          additiveReplacementTags = await this.additiveReplacementTags.findAll({
+            where: {
+              additive_id: { [Op.in]: productAdditivesIds },
+              product_category : { [Op.in]: userAuthorisedCategories }
             },
-          ],
-        });
+          });
+        }
 
 
         allPlantPartsArr = JSON.parse(JSON.stringify(allPlantParts))
