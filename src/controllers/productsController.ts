@@ -3834,6 +3834,10 @@ class ProductsController {
 *         type: string
 *         required: false
 *         description: token
+*       - name: formulation_name
+*         in: query
+*         type: string
+*         required: false
 *       - name: formulation_result 
 *         in: query
 *         type: number
@@ -3841,6 +3845,14 @@ class ProductsController {
 *       - name: tags 
 *         in: query
 *         type: string
+*         required: false
+*       - name: start_date
+*         in: query
+*         type: Date
+*         required: false
+*       - name: end_date
+*         in: query
+*         type: Date
 *         required: false
 *     responses:
 *       200:
@@ -3860,7 +3872,10 @@ class ProductsController {
                         const productId = +request.params.productId;
                         const formulationResult = request.query.formulation_result != null ? request.query.formulation_result : null;
                         const tags = request.query.tags ? request.query.tags : null;
-                        productFormulationService.getFormulationForProduct(productId, formulationResult, tags, function (error: boolean, code: string, data: any) {
+                        const formulationName = request.query.formulation_name ? request.query.formulation_name : null;
+                        const startDate = request.query.start_date ? request.query.start_date : null;
+                        const endDate = request.query.end_date ? request.query.end_date : null;
+                        productFormulationService.getFormulationForProduct(productId, formulationResult, tags, formulationName, startDate, endDate, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

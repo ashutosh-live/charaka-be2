@@ -2527,7 +2527,7 @@ class productModel {
    //this.productAdditives.belongsTo(this.productFormulationDetails, { as: 'productFormulationDetails1', foreignKey: 'user_product_additives_id', targetKey: 'user_product_additives_id' });
 
    this.productFormulationDetails.hasOne(this.productformulationLogs, {as: 'productFormulationLogs', foreignKey: 'user_product_formulation_id', sourceKey: 'formulation_id' })
-
+   this.productFormulation.hasOne(this.productformulationLogs, {as: 'productFormulationLog', foreignKey: 'user_product_formulation_id', sourceKey: 'formulation_id' })
  
     this.productformulationLogs.hasMany(this.productFormulationLogsFiles, { foreignKey: "user_product_formulation_log_id", as: "productFormulationLogsFiles", });
     
