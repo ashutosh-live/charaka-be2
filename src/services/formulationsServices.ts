@@ -259,22 +259,35 @@ class productFormulation {
     }
   }
 
-  public async getFormulationForProduct(productId, formulationResult, tags, callback: Function): Promise<any> {
+  public async getFormulationForProduct(productId, formulationResult, tags, formulationName, startDate, endDate, callback: Function): Promise<any> {
     try {
-      let tagFormulationDetailIds = [];
-      if ((tags || '').trim().length) {
-        let [tagFormulationDetails]: any = await db.query(
-          `SELECT id from user_product_formulation_details 
-          WHERE formulation_id IN (
-            SELECT user_product_formulation_id FROM user_product_formulation_logs 
-            WHERE id IN (
-              SELECT user_product_formulation_log_id FROM user_product_formulation_log_tags 
+      const whereClause = {};
 
-            )
-          )`
-        ).catch(err => console.log(err));
-        tagFormulationDetailIds = tagFormulationDetails.map((tagFormulationDetail)=>tagFormulationDetail.id);
-      }
+    if (tags && tags.length > 0) { 
+      const tagsArray = tags.split(',').map((tag) => tag.trim());
+      whereClause['$productFormulation.productFormulationLog.productFormulationLogsTags.tag$'] = {
+        [Op.in]: tagsArray
+      };
+    }
+    
+    if (startDate && endDate) {
+      const endOfDay = new Date(endDate);
+      endOfDay.setHours(23, 59, 59, 999);
+      whereClause['$productFormulation.created_at$'] = {
+        [Op.gte]: startDate,
+        [Op.lte]: endOfDay,
+      };
+    }
+
+    if (formulationName) {
+      whereClause['$productFormulation.formulation_name$'] = {
+        [Op.like]: `%${formulationName}%`,
+      };
+    }
+
+    if (formulationResult != null) {
+      whereClause['$productFormulation.formulation_result$'] = formulationResult;
+    }
 
       let productFormulationList = await this.productFormulationDetails.findAll({
         attributes: [
@@ -289,7 +302,7 @@ class productFormulation {
           [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
           [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
-          // [Sequelize.col("productFormulationLogs.productFormulationLogsTags.tag"),"tags"],
+          [Sequelize.col("productFormulationLogs.productFormulationLogsTags.tag"),"tags"],
           ["additive_id", "additiveId"],
           [Sequelize.col("productFormulationLogs.comment"),
           "comment"],
@@ -309,18 +322,43 @@ class productFormulation {
           [Sequelize.col("productAdditives.additive.food_category.name"), "additiveFoodCategoryName"],
           [Sequelize.col("productAdditives.additive.functionalities1.name"), "additiveFunctionalityName"]
         ],
+
         include: [
           {
             model: this.productFormulation,
             attributes: [],
             as: "productFormulation",
             required: false,
+            include : [
+              {
+                model: this.productformulationLogs,
+                attributes: [],
+                as: "productFormulationLog",
+                required: false,
+                include : [
+                  {
+                    model: this.productFormulationLogsTags,
+                    attributes: [],
+                    as: "productFormulationLogsTags",
+                    required: false,
+                  }
+                ]   
+              }
+            ]
           },
           {
             model: this.productformulationLogs,
             attributes: [],
             as: "productFormulationLogs",
             required: false,
+            include : [
+              {
+                model: this.productFormulationLogsTags,
+                attributes: [],
+                as: "productFormulationLogsTags",
+                required: false,
+              }
+            ]
           },
           {
             model: this.labSamples,
@@ -391,7 +429,8 @@ class productFormulation {
         ],
         where: {
           "$productFormulation.product_id$": productId,
-          "$productFormulation.status$": 1
+          "$productFormulation.status$": 1,
+          ...whereClause,
         },
 
         order: [
@@ -400,6 +439,7 @@ class productFormulation {
 
       }).catch(err => console.log(err))
       productFormulationList = JSON.parse(JSON.stringify(productFormulationList));
+
       // console.log(productFormulationList)
       // const kpis = await this.productformulationkpi.findAll({
       //   where: {
@@ -408,6 +448,7 @@ class productFormulation {
       //     }
       //   }
       // })
+      
       const productFormulationWithLogs = productFormulationList.filter((productFormulation)=>productFormulation.log_id);
       let formulationTagDict: any = {};
       if (productFormulationWithLogs.length) {
@@ -432,7 +473,7 @@ class productFormulation {
         }
         return productFormulation;
       })
-
+      
 
       let [kpis]: any = await db.query(
         `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
@@ -535,45 +576,6 @@ class productFormulation {
             productFormulationOutput.push(obj);
           }
         })
-      }
-      if(formulationResult != null && !tags){
-        productFormulationOutput = productFormulationOutput.filter((val) => 
-          val.formulationResult == formulationResult
-        );
-      }
-      if(tags){
-        tags = tags.split(',').map((tag)=>tag.trim())
-      }
-      let productFormulationConditionalOutput =[];
-      let productFormulationOutput1 =[];
-      
-      if(formulationResult == null && tags){
-        for( let i=0; i<tags.length; i++){
-          productFormulationOutput1 = productFormulationOutput.filter((val) => 
-          val.tags?.includes(tags[i]))
-          if(!(productFormulationConditionalOutput.includes(productFormulationOutput1[0]))){
-            productFormulationConditionalOutput.push(productFormulationOutput1[0])
-          }
-           
-        }
-        productFormulationConditionalOutput.sort((a,b)=> (a.formulationData.createAt > b.formulationData.createAt ? 1 : -1))
-        return callback(false, 'PRODUCT0071', productFormulationConditionalOutput);
-      }
-
-      if(formulationResult != null && tags){
-        for( let i=0; i<tags.length; i++){
-          productFormulationOutput1 = productFormulationOutput.filter((val) => 
-          val.tags?.includes(tags[i]))
-          if(!(productFormulationConditionalOutput.includes(productFormulationOutput1[0]))){
-            productFormulationConditionalOutput.push(productFormulationOutput1[0]) 
-          }
-          
-        }
-        productFormulationConditionalOutput = productFormulationConditionalOutput.filter((val) => 
-          val.formulationResult == formulationResult
-        )
-        productFormulationConditionalOutput.sort((a,b)=> (a.formulationData.createAt > b.formulationData.createAt ? 1 : -1))
-        return callback(false, 'PRODUCT0071', productFormulationConditionalOutput);
       }
 
       return callback(false, 'PRODUCT0071', productFormulationOutput);
