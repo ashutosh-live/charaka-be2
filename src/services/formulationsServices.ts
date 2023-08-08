@@ -915,6 +915,7 @@ class productFormulation {
         productFormulation.updated_by = userId;
         productFormulation.created_at = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
         productFormulation.updated_at = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
+        productFormulation.workflow_status = "Draft";
         productFormulation.formulation_name = `duplicateOf${productFormulation.formulation_name}`;
         let newProductFormulation = await this.productFormulation.create(productFormulation);
         console.log(productFormulation.productformulationkpi);
