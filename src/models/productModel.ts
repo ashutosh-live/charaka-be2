@@ -1596,6 +1596,11 @@ class productModel {
         status: {
           type: DataTypes.INTEGER,
         },
+        is_base_formulation: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: 0,
+        },
         created_by: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -1725,6 +1730,11 @@ class productModel {
         },
         user_product_additives_id: {
           type: DataTypes.INTEGER,
+        },
+        base_formulation_id:{
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: null,
         },
         percentage: {
           type: DataTypes.INTEGER,
