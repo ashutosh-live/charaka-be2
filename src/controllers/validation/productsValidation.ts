@@ -150,6 +150,11 @@ class AddProduct {
 
         ]
     }
+    public addBaseFormulationUpdate() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null.")
+        ]
+    }
 
     public productReplacementGroupValidation() {
         return [

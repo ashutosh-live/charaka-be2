@@ -171,6 +171,21 @@ class productFormulation {
                   measurement_type: objValue.measurement_type
                 };            
             }
+            if (key == "baseProductFormulationIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : null;
+              const percent = objValue.percent ? objValue.percent :0;
+                obj = {
+                  formulation_id: additiveReplacementGroup.formulation_id,
+                  replacement_group_id: 0,
+                  additives_plant_replacement_id: 0,
+                  user_product_additives_id: 0,
+                  additive_id: 0,
+                  base_formulation_id: objKey ? parseInt(objKey) : 0,
+                  weight: weight ,
+                  percentage: percent,
+                  measurement_type: objValue.measurement_type
+                };            
+            }
             productFormulationArray.push(obj);
           })
         });
@@ -300,6 +315,7 @@ class productFormulation {
           [Sequelize.col("productFormulation.objective"), "objective"],
           [Sequelize.col("productFormulation.inference"), "inference"],
           [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
+          [Sequelize.col("productFormulation.is_base_formulation"), "is_base_formulation"],
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
           [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
           [Sequelize.col("productFormulationLogs.productFormulationLogsTags.tag"),"tags"],
@@ -319,6 +335,7 @@ class productFormulation {
           "weight",
           "measurement_type",
           "user_product_additives_id",
+          ["base_formulation_id", "baseProductFormulationId"],
           [Sequelize.col("productAdditives.additive.food_category.name"), "additiveFoodCategoryName"],
           [Sequelize.col("productAdditives.additive.functionalities1.name"), "additiveFunctionalityName"]
         ],
@@ -550,7 +567,8 @@ class productFormulation {
                   return kp.user_product_formulation_id === data.formulationId
                 }),
                 formulationData: groupData,
-                toggle :true
+                toggle :true,
+                isBaseformulation: data.is_base_formulation
               }
             }else{
               obj = {
@@ -570,7 +588,8 @@ class productFormulation {
                   return kp.user_product_formulation_id === data.formulationId
                 }),
                 formulationData: groupData,
-                toggle :false
+                toggle :false,
+                isBaseformulation: data.is_base_formulation
               }
             }
             productFormulationOutput.push(obj);
@@ -788,7 +807,20 @@ class productFormulation {
                   measurement_type: objValue.measurement_type
                 };            
             }
-
+            if (key == "baseProductFormulationIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : null;
+              const percent = objValue.percent ? objValue.percent :0;
+              obj = {
+                formulation_id: formulationId,
+                replacement_group_id: 0,
+                additives_plant_replacement_id: 0,
+                user_product_additives_id: 0,
+                base_formulation_id: objKey ? parseInt(objKey) : 0,
+                weight: weight ,
+                percentage: percent,
+                measurement_type: objValue.measurement_type
+              };        
+            }
             productFormuationArray.push(obj);
           })
         });
@@ -2157,6 +2189,107 @@ class productFormulation {
       createLog(error, 'deleteProductFormulationKpi', { "productId": productId, "formulationId": formulationId, "formulationKpiId": formulationKpiId }, "productsModel");
 
       return callback(true, 'GEN0004', "null");
+    }
+  }
+
+ 
+  public async createBaseProductFormulation(productId:number, userId: number, data:any, callback: Function): Promise<any> {
+    try {
+
+      let error = true;
+      if (!data.formulationName) return callback(true, "PRODUCT0072", null);
+
+      if (!productId) return callback(true, 'PRODUCT0005', null);
+
+      let formulationNameValidate = await this.productFormulation.findAll({
+        where: {
+          formulation_name: data.formulationName,
+          product_id: productId
+        },
+      }).catch(err => console.log(err))
+
+      if (formulationNameValidate.length > 0) return callback(true, "PRODUCT00120", null);
+
+      let productFormulationArray = [];
+      let formulationDetailsData;
+
+      if (data.formulationData && typeof data.formulationData === "object") {
+
+        let additiveReplacementGroup = await this.productFormulation.create(
+          {
+            product_id: productId,
+            formulation_name: data.formulationName,
+            is_base_formulation:1,
+            created_by: userId,
+            updated_by: userId
+          }
+        ).catch(err => console.log(err))
+
+        if (!additiveReplacementGroup) return callback(true, "PRODUCT00121", null);
+
+        Object.entries(data.formulationData).forEach(([key, value]: any) => {
+
+          Object.entries(value).length > 0 && Object.entries(value).forEach(([objKey, objValue]: any) => {
+            let obj: { [k: string]: any } = {};
+
+            if (key == "groupIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : null;
+              const percent = objValue.percent ? objValue.percent : 0;           
+              obj = {
+                formulation_id: additiveReplacementGroup.formulation_id,
+                replacement_group_id: objKey ? parseInt(objKey) : 0,
+                additives_plant_replacement_id: 0,
+                user_product_additives_id: 0,
+                weight: weight ,
+                percentage: percent,
+                measurement_type: objValue.measurement_type
+              };
+            }
+            if (key == "additivePlantReplacementIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : null;
+              const percent = objValue.percent ? objValue.percent :0;
+              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
+              obj = {
+                formulation_id: additiveReplacementGroup.formulation_id,
+                replacement_group_id: 0,
+                additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
+                lab_sample_id : labSampleId,
+                user_product_additives_id: 0,
+                weight: weight ,
+                percentage: percent,
+                measurement_type: objValue.measurement_type
+              };
+            }
+            if (key == "userProductadditiveIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : null;
+              const percent = objValue.percent ? objValue.percent :0;
+                obj = {
+                  formulation_id: additiveReplacementGroup.formulation_id,
+                  replacement_group_id: 0,
+                  additives_plant_replacement_id: 0,
+                  user_product_additives_id: objKey ? parseInt(objKey) : 0,
+                  weight: weight ,
+                  percentage: percent,
+                  measurement_type: objValue.measurement_type
+                };            
+            }
+            productFormulationArray.push(obj);
+          })
+        });
+
+        if (productFormulationArray.length == 0) return callback(true, 'PRODUCT0077', null)
+        formulationDetailsData = await this.productFormulationDetails.bulkCreate(productFormulationArray).catch(err => console.log(err))
+
+      } else {
+        return callback(true, "PRODUCT0077", null);
+      }
+      if (formulationDetailsData.length > 0){
+        return callback(false, "PRODUCT00122",formulationDetailsData);
+      }
+      return callback(error, "GEN0004", null);
+    } catch (error) {
+      createLog(error, 'createFormulation', { "productId": productId, "data": data }, "productsModel");
+      return callback(true, "GEN0004", "null");
     }
   }
 

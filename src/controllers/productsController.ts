@@ -5464,6 +5464,86 @@ class ProductsController {
             }
         ]
     }
+     /**
+    * @swagger
+    * /products/{productId}/create-base-product-formulation:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Create new Base formulation group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - formulationName
+    *             - formulationData
+    *           properties:
+    *             formulationName:
+    *               type: string
+    *             formulationData:
+    *                type: object
+    *                properties:
+    *                  additivePlantReplacementIds:
+    *                    type: object
+    *                  groupIds:
+    *                    type: object
+    *                  userProductadditiveIds:
+    *                    type: object
+    *                example:
+    *                  groupIds: {}
+    *                  additivePlantReplacementIds: {}
+    *                  userProductadditiveIds: {}
+    *             formulationId:
+    *                type: number
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Base formulation group created successfully
+    * 
+    */
+
+     public createBaseProductFormulation(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addBaseFormulationUpdate(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const productId = +request.params.productId;
+                        let userId: number = +request.headers.userId || 0
+                        let data = request.body
+                        productFormulationService.createBaseProductFormulation(productId, userId, data, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'createFormulation', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
 
 }
 
