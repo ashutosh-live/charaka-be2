@@ -657,7 +657,7 @@ class UserModel {
 					'last_name',
 					'password',
 					'status',
-					'comapnyId',
+					'company_id',
 					[Sequelize.col('usersProfiles.phone'),'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
 					[Sequelize.col('usersProfiles.avatar'), 'avatar']
