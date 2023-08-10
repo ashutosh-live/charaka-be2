@@ -1384,6 +1384,18 @@ const responseCode = {
         code: 'PRODUCT00119',
         msg: 'Formulation Kpi deleted successfully.'
     },
+    'PRODUCT00120': {
+        code: 'PRODUCT00120',
+        msg: 'Base Formulation name already exists.'
+    },
+    'PRODUCT00121': {
+        code: 'PRODUCT00121',
+        msg: 'Error while creating base formulation group.'
+    },
+    'PRODUCT00122': {
+        code: 'PRODUCT00122',
+        msg: 'Base Product formulation created successfully.'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',

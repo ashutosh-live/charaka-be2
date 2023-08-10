@@ -1555,6 +1555,7 @@ class ProductsController {
                             id: parseInt(request.params.productAdditiveId),
                             user_product_id: parseInt(request.params.productId),
                             extraction_id : request.body.plant_extraction_id ? parseInt(request.body.plant_extraction_id) : null,
+                            is_plant_linked:request.body.isPlantLinked ? request.body.isPlantLinked :'',
                             additive_name: request.body.additive_name ? request.body.additive_name : null,
                         }
                         productModel.editProductAdditive(user_id, appName, flagName, productAdditiveData, function (error: boolean, data: any, code: string) {
@@ -3834,6 +3835,10 @@ class ProductsController {
 *         type: string
 *         required: false
 *         description: token
+*       - name: formulation_name
+*         in: query
+*         type: string
+*         required: false
 *       - name: formulation_result 
 *         in: query
 *         type: number
@@ -3841,6 +3846,14 @@ class ProductsController {
 *       - name: tags 
 *         in: query
 *         type: string
+*         required: false
+*       - name: start_date
+*         in: query
+*         type: Date
+*         required: false
+*       - name: end_date
+*         in: query
+*         type: Date
 *         required: false
 *     responses:
 *       200:
@@ -3860,7 +3873,10 @@ class ProductsController {
                         const productId = +request.params.productId;
                         const formulationResult = request.query.formulation_result != null ? request.query.formulation_result : null;
                         const tags = request.query.tags ? request.query.tags : null;
-                        productFormulationService.getFormulationForProduct(productId, formulationResult, tags, function (error: boolean, code: string, data: any) {
+                        const formulationName = request.query.formulation_name ? request.query.formulation_name : null;
+                        const startDate = request.query.start_date ? request.query.start_date : null;
+                        const endDate = request.query.end_date ? request.query.end_date : null;
+                        productFormulationService.getFormulationForProduct(productId, formulationResult, tags, formulationName, startDate, endDate, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -5448,6 +5464,86 @@ class ProductsController {
             }
         ]
     }
+     /**
+    * @swagger
+    * /products/{productId}/create-base-product-formulation:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Create new Base formulation group
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - formulationName
+    *             - formulationData
+    *           properties:
+    *             formulationName:
+    *               type: string
+    *             formulationData:
+    *                type: object
+    *                properties:
+    *                  additivePlantReplacementIds:
+    *                    type: object
+    *                  groupIds:
+    *                    type: object
+    *                  userProductadditiveIds:
+    *                    type: object
+    *                example:
+    *                  groupIds: {}
+    *                  additivePlantReplacementIds: {}
+    *                  userProductadditiveIds: {}
+    *             formulationId:
+    *                type: number
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Base formulation group created successfully
+    * 
+    */
+
+     public createBaseProductFormulation(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.addBaseFormulationUpdate(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const productId = +request.params.productId;
+                        let userId: number = +request.headers.userId || 0
+                        let data = request.body
+                        productFormulationService.createBaseProductFormulation(productId, userId, data, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'createFormulation', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
 
 }
 
