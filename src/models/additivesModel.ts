@@ -1620,6 +1620,10 @@ class Additives {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
+        previous_workStatus: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },        
         workStatus: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -6871,20 +6875,52 @@ class Additives {
     }
   }
 
-
+  public async getPreAdditiveTaskAssignee(additiveId:Number, food_category_id:Number,workStatus:Number, callback: Function): Promise<any> {
+    let preAdditiveTaskAssignee = await this.additiveTaskAssignee.findOne({
+      attributes: ['workStatus'],
+      where: {
+            additive_id: additiveId,
+            food_category_id: food_category_id,
+            workStatus: {
+              [Op.ne]: workStatus
+            }            
+           },
+      order:[
+            ["id", "DESC"]
+          ]                   
+      });
+     
+      preAdditiveTaskAssignee = JSON.parse(JSON.stringify(preAdditiveTaskAssignee));
+      if(preAdditiveTaskAssignee){   
+        return callback(false, preAdditiveTaskAssignee.workStatus);
+      }else{
+        return callback(true, "error");
+      }
+  }
   public async assignTaskWithCategory(request: Request, callback: Function): Promise<any> {
     try {
       let insertData = [];
       let additiveIds = [];
       let foodCategory = 0;
-      request.body.forEach(async (element) => {
+      
+      // request.body.forEach(async (element) => {
+      for (const element of request.body) {
+        let previous_workStatus = null;
         if (element.additiveId) {
+           if (element.foodCategory) {
+             await this.getPreAdditiveTaskAssignee(element.additiveId, element.foodCategory,element.workStatus, function (error: boolean,previousWorkstatus:Number) {
+              if(!error){
+                previous_workStatus = previousWorkstatus;
+              }
+             })             
+          }
           insertData.push({
             additive_id: element.additiveId,
             food_category_id: element.foodCategory ? element.foodCategory : null,
             assigned_to: element.assignedTo,
             comments: element.comment ? element.comment : null,
             workStatus: element.workStatus,
+            previous_workStatus: previous_workStatus,
             status: 1,
             created_by: request.headers.userId,
             updated_by: request.headers.userId
@@ -6892,8 +6928,9 @@ class Additives {
           additiveIds.push(element.additiveId)
           foodCategory = element.foodCategory
         };
-      });
-      if (insertData.length > 0) {
+      };
+      console.log(insertData);
+      if (insertData.length > 0) {      
         //Need to update the status as 0 for older assigneement for the same food category
         await this.additiveTaskAssignee.update({'status' : 0 }, {
           where: {
@@ -7130,10 +7167,11 @@ class Additives {
   };
 
 
-  public async updateWorkStatusForAssignedWithCategories(additiveAssignmentId: number, assignData, callback: Function): Promise<any> {
+  public async updateWorkStatusForAssignedWithCategories(request: Request,additiveAssignmentId: number, assignData, callback: Function): Promise<any> {
     try {
 
       let assignDataUpdate: { [k: string]: any } = {};
+      let previous_workStatus = null;
 
       let additiveTaskAssigneeData = await this.additiveTaskAssignee.findOne({
         where: {
@@ -7145,12 +7183,14 @@ class Additives {
 
       if (assignData.comment !== '') {
         assignDataUpdate.comments = assignData.comment
+      }else{
+        assignDataUpdate.comments = "";
       };
 
       if (assignData.workStatus) {
         if (assignData.workStatus == REWORK_PENDING_STATUS) {
           let assingeCurrentData = await this.additiveTaskAssignee.findOne({
-             attribute: ["assigned_to"],
+             attribute: ["assigned_to","workStatus"],
              where: {
               additive_id: assignData.additiveId,
               food_category_id: additiveTaskAssigneeData.food_category_id,
@@ -7163,18 +7203,42 @@ class Additives {
           assingeCurrentData = JSON.parse(JSON.stringify(assingeCurrentData));
            if (assingeCurrentData) {
              assignDataUpdate.assigned_to = assingeCurrentData.assigned_to
+           }else{
+            assignDataUpdate.assigned_to = additiveTaskAssigneeData.assigned_to
            }
          }
         assignDataUpdate.workStatus = assignData.workStatus
       };
 
       if (!additiveTaskAssigneeData) return callback(true, 'ADTIVE0090');
-      await this.additiveTaskAssignee.update(assignDataUpdate, {
+      previous_workStatus = null;
+      if(additiveTaskAssigneeData.workStatus!=additiveTaskAssigneeData.workStatus){
+        await this.getPreAdditiveTaskAssignee(assignData.additiveId, additiveTaskAssigneeData.foodCategory,assignDataUpdate.workStatus, function (error: boolean,previousWorkstatus:Number) {
+          if(!error){
+            previous_workStatus = previousWorkstatus;
+          }
+         }) 
+        let insertData = {
+          additive_id: assignData.additiveId,
+          food_category_id: additiveTaskAssigneeData.food_category_id,
+          assigned_to: assignDataUpdate.assigned_to,
+          comments: assignDataUpdate.comments,
+          workStatus: assignDataUpdate.workStatus,
+          previous_workStatus:previous_workStatus,
+          status: 1,
+          created_by: request.headers.userId,
+          updated_by: request.headers.userId
+        };
+        await this.additiveTaskAssignee.bulkCreate(insertData).catch(err => console.log(err));
+      }else{
+        await this.additiveTaskAssignee.update(assignDataUpdate, {
         where: {
           id: additiveAssignmentId,
           additive_id: assignData.additiveId
         }
-      }).catch(err => console.log(err));
+      }).catch(err => console.log(err));      
+      }
+
 
       return callback(false, 'ADTIVE0091');
     } catch (error) {
