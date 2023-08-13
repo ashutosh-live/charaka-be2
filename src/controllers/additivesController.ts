@@ -4036,7 +4036,7 @@ class AdditivesController {
                         assignData.additiveId = +request.body.additiveId ? +request.body.additiveId : 0;
                         assignData.comment = request.body.comment ? request.body.comment : '';
 
-                        additivesModel.updateWorkStatusForAssignedWithCategories(additiveAssignmentId, assignData, function (error: boolean, code: string) {
+                        additivesModel.updateWorkStatusForAssignedWithCategories(request, additiveAssignmentId, assignData, function (error: boolean, code: string) {
                             console.log(error, code)
                             if (!error) {
                                 return apiResponse.successResponse(response, code);
