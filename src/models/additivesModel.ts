@@ -7186,11 +7186,12 @@ class Additives {
       }else{
         assignDataUpdate.comments = "";
       };
-
+      
       if (assignData.workStatus) {
+        assignDataUpdate.assigned_to = additiveTaskAssigneeData.assigned_to
         if (assignData.workStatus == REWORK_PENDING_STATUS) {
           let assingeCurrentData = await this.additiveTaskAssignee.findOne({
-             attribute: ["assigned_to","workStatus"],
+             attribute: ["assigned_to","workStatus","food_category_id"],
              where: {
               additive_id: assignData.additiveId,
               food_category_id: additiveTaskAssigneeData.food_category_id,
@@ -7201,19 +7202,18 @@ class Additives {
           }).catch(err => console.log(err));
  
           assingeCurrentData = JSON.parse(JSON.stringify(assingeCurrentData));
-           if (assingeCurrentData) {
-             assignDataUpdate.assigned_to = assingeCurrentData.assigned_to
-           }else{
-            assignDataUpdate.assigned_to = additiveTaskAssigneeData.assigned_to
-           }
+          if (assingeCurrentData) {
+            assignDataUpdate.assigned_to = assingeCurrentData.assigned_to
+          }
          }
         assignDataUpdate.workStatus = assignData.workStatus
+       
       };
 
       if (!additiveTaskAssigneeData) return callback(true, 'ADTIVE0090');
       previous_workStatus = null;
-      if(additiveTaskAssigneeData.workStatus!=additiveTaskAssigneeData.workStatus){
-        await this.getPreAdditiveTaskAssignee(assignData.additiveId, additiveTaskAssigneeData.foodCategory,assignDataUpdate.workStatus, function (error: boolean,previousWorkstatus:Number) {
+      if(assignData.workStatus && assignData.workStatus!=additiveTaskAssigneeData.workStatus){
+        await this.getPreAdditiveTaskAssignee(assignData.additiveId, additiveTaskAssigneeData.food_category_id,assignDataUpdate.workStatus, function (error: boolean,previousWorkstatus:Number) {
           if(!error){
             previous_workStatus = previousWorkstatus;
           }
@@ -7229,7 +7229,14 @@ class Additives {
           created_by: request.headers.userId,
           updated_by: request.headers.userId
         };
-        await this.additiveTaskAssignee.bulkCreate(insertData).catch(err => console.log(err));
+
+        await this.additiveTaskAssignee.update({'status' : 0 }, {
+          where: {
+            food_category_id: additiveTaskAssigneeData.food_category_id,
+            additive_id: assignData.additiveId,
+          },
+        });
+        await this.additiveTaskAssignee.create(insertData).catch(err => console.log(err));
       }else{
         await this.additiveTaskAssignee.update(assignDataUpdate, {
         where: {
