@@ -2717,7 +2717,7 @@ class AdditivesController {
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
                             replacementType: request.body.replacementType ? request.body.replacementType : SECONDARY_REPLACEMENT_TYPE,
-                            replacementStatus: request.body.status ? request.body.status : REWORK_PENDING_STATUS,
+                            replacementStatus: request.body.status ? request.body.status : [],
                             createdBy: request.headers.userId || 0,
                             comment: request.body.comment ? request.body.comment : ''
                         };
