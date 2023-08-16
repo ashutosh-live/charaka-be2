@@ -3621,7 +3621,6 @@ class Additives {
         let updateSet: { [key: string]: any } = {};
 
         element.stage ? (updateSet.status = element.stage) : null;
-        element.workStatus ? (updateSet.status = element.workStatus) : null;
 
         element.comment ? (updateSet.comments = element.comment) : null;
 
@@ -6933,7 +6932,10 @@ class Additives {
       };
 
       if (insertData.length > 0) {    
-       // request.body[0].status = request.body[0].workStatus
+
+       request.body && request.body.length && request.body.forEach((element) => {
+          element.stage = element.workStatus
+        })
         console.log(request.body,'request.body')
         await this.updateAdditiveTask(request, function (error) {
           if (error) return callback(true)
