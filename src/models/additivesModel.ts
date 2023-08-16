@@ -3621,6 +3621,8 @@ class Additives {
         let updateSet: { [key: string]: any } = {};
 
         element.stage ? (updateSet.status = element.stage) : null;
+        element.workStatus ? (updateSet.status = element.workStatus) : null;
+
         element.comment ? (updateSet.comments = element.comment) : null;
 
         if (Object.keys(updateSet).length) {
@@ -6929,8 +6931,14 @@ class Additives {
           foodCategory = element.foodCategory
         };
       };
-      console.log(insertData);
-      if (insertData.length > 0) {      
+
+      if (insertData.length > 0) {    
+       // request.body[0].status = request.body[0].workStatus
+        console.log(request.body,'request.body')
+        await this.updateAdditiveTask(request, function (error) {
+          if (error) return callback(true)
+        })
+
         //Need to update the status as 0 for older assigneement for the same food category
         await this.additiveTaskAssignee.update({'status' : 0 }, {
           where: {
@@ -6941,6 +6949,7 @@ class Additives {
           },
         });
         await this.additiveTaskAssignee.bulkCreate(insertData).catch(err => console.log(err));
+    
         return callback(false);
       }
     } catch (error) {
