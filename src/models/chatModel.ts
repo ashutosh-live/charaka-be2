@@ -637,7 +637,7 @@ class Chat {
           [Sequelize.literal("''"), "chatRoomId"],
           [Sequelize.literal("''"), "latestMessage"],
           [Sequelize.literal("''"), "lastUsedDate"],
-          [Sequelize.literal("''"), "unreadCount"],
+          [Sequelize.literal("0"), "unreadCount"],
           [Sequelize.literal("''"), "createdBy"],
           [Sequelize.literal("''"), "chatRoomUserStatus"],
           [Sequelize.literal("''"), "chatRoomPic"],
