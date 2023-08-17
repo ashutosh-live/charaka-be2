@@ -2045,7 +2045,7 @@ class productFormulation {
         },
       ];
 
-      condition.group = ['formulationCreatedBy']
+      condition.group = ['productName','formulationCreatedBy']
 
       if (userCondition && userCondition.limit) {
         condition.limit = userCondition.limit;
