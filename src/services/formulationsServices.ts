@@ -273,7 +273,6 @@ class productFormulation {
       return callback(true, "GEN0004", "null");
     }
   }
-
   public async getFormulationForProduct(productId, formulationResult, tags, formulationName, startDate, endDate, callback: Function): Promise<any> {
     try {
       const whereClause = {};
@@ -329,6 +328,7 @@ class productFormulation {
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
           [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
           ["lab_sample_id", "labSampleId"],
+          [Sequelize.col("baseFormulation.formulation_name"), "baseFormulationName"],
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
@@ -362,6 +362,12 @@ class productFormulation {
                 ]   
               }
             ]
+          },
+          {
+            model: this.productFormulation,
+            attributes: [], 
+            as: "baseFormulation", 
+            required: false,
           },
           {
             model: this.productformulationLogs,
@@ -496,8 +502,7 @@ class productFormulation {
         `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
       ).catch(err => console.log(err))
 
-      let productFormulationOutput = []
-
+      let productFormulationOutput = [];
       if (productFormulationList.length > 0) {
         productFormulationList.forEach((data: any) => {
 
@@ -537,7 +542,7 @@ class productFormulation {
             productFormulationOutput[index].isReplacementGroupExist = data.replacementGroupName ? true : productFormulationOutput[index].isReplacementGroupExist;
             productFormulationOutput[index].isReplacementExist = data.plantReplacementName ? true : productFormulationOutput[index].isReplacementExist;
             productFormulationOutput[index].isNonReplacedAdditiveExist = data.additiveName ? true : productFormulationOutput[index].isNonReplacedAdditiveExist;
-
+            productFormulationOutput[index].isBaseFormulation = data.baseFormulationName ? true : productFormulationOutput[index].isBaseFormulation;
             productFormulationOutput[index].formulationData.push(data);
           }
           else {
@@ -568,7 +573,7 @@ class productFormulation {
                 }),
                 formulationData: groupData,
                 toggle :true,
-                isBaseformulation: data.is_base_formulation
+                isBaseformulation: data.is_base_formulation,
               }
             }else{
               obj = {
@@ -589,7 +594,7 @@ class productFormulation {
                 }),
                 formulationData: groupData,
                 toggle :false,
-                isBaseformulation: data.is_base_formulation
+                isBaseformulation: data.is_base_formulation,
               }
             }
             productFormulationOutput.push(obj);
