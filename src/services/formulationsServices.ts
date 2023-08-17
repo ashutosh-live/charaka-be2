@@ -1951,14 +1951,14 @@ class productFormulation {
         [Sequelize.col("productFormulation.formulation_id"), "formulationId"],
         [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
         [Sequelize.col("productFormulation->formulationProductName.product_name"), "productName"],
+        [Sequelize.col("productFormulation->formulationCreatedBy.id"), "idOfFormulationCreatedBy"],
         [Sequelize.literal("CONCAT(`productFormulation->formulationCreatedBy`.`first_name`, ' ', `productFormulation->formulationCreatedBy`.`last_name`)"), 'formulationCreatedBy'],
         [Sequelize.literal("CONCAT(`productFormulation->formulationProductName->product_users`.`first_name`, ' ', `productFormulation->formulationProductName->product_users`.`last_name`)"), 'productCreatedBy'],
         [Sequelize.col("productFormulation->formulationProductName.created_at"), "productCreatedOn"],
-        [Sequelize.col("productFormulation.updated_at"), "lastUpdatedOn"],
+        [Sequelize.fn('MAX',Sequelize.col("productFormulation.updated_at")), "lastUpdatedOn"],
         [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
         [Sequelize.col("productAdditives.additive_name"), "additiveName"],
         [Sequelize.col("additivesPlantReplacements1->plantExtractions->plant.name"), "additivePlantName"],
-
       ];
 
       condition.where = {
@@ -2039,6 +2039,7 @@ class productFormulation {
         },
       ];
 
+      condition.group = ['formulationCreatedBy']
 
       if (userCondition && userCondition.limit) {
         condition.limit = userCondition.limit;
@@ -2052,9 +2053,6 @@ class productFormulation {
       
       formulationData = JSON.parse(JSON.stringify(formulationData));
       let totalResultCount;
-
-
-     
 
       let formatedData: {[k:string]: any} = {};
 
@@ -2078,9 +2076,11 @@ class productFormulation {
             { 
               status: IS_ACTIVE,
               product_id : formulation.productId,
-              created_at: dateRange 
-            } 
+              created_at: dateRange,
+              created_by : formulation.idOfFormulationCreatedBy ,
+            },
           }).catch(err => console.log(err))
+
 
           formatedData[formulation.formulationId] = {
             formulationId: formulation.formulationId,
@@ -2088,7 +2088,7 @@ class productFormulation {
             replacementGroupId: formulation.replacementGroupId,
             additivePlantReplacementId: formulation.additivePlantReplacementId,
             userProductAdditiveId: formulation.userProductAdditiveId,
-            formulationName: formulation.formulationName,
+            //formulationName: formulation.formulationName,
             productName: formulation.productName,
             productCreatedBy: formulation.productCreatedBy,
             formulationCreatedBy: formulation.formulationCreatedBy,
