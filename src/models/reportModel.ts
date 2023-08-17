@@ -486,6 +486,11 @@ class ReportModel {
               label: dataSet.productCreatedOn ? dataSet.productCreatedOn : ''
             };
 
+            /*data.formulationName = {
+              value: dataSet.formulationId ? dataSet.formulationId : '',
+              label: dataSet.formulationName ? dataSet.formulationName.toString() : ''
+            };*/
+
             data.formulationCreatedBy = {
               label: dataSet.formulationCreatedBy ? dataSet.formulationCreatedBy : ''
             };
