@@ -5236,7 +5236,7 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
+                        const keyword: string = request.query.keyword ? (request.query.keyword.toString() || '').trim() : null;
                         let additivesId = [];
                         replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), additivesId, keyword, function (error: boolean, data: any, code: string) {
 
