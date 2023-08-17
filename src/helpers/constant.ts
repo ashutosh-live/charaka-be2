@@ -49,7 +49,7 @@ export const IS_ANIMAL_BASED = [
 export const PLANT_ACTIVITY_LOG_REPORT = "logReport"
 export const ENERGY_DRINK_REPORT = "energyDrink"
 export const FORMULATION_REPORT = "formulationReport"
-
+export const FORMULATION_RESULT_REPORT = "formulationResult"
 
 
 

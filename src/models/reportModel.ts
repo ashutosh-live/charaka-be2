@@ -2,7 +2,7 @@ import * as moment from "moment";
 import { DataTypes, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 import { createLog } from "./loggerModel";
-import { STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE, PRIMARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant";
+import { STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT,FORMULATION_RESULT_REPORT, FORMULATION_REPORT, IS_ACTIVE, PRIMARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant";
 import CronController from "../controllers/cronController";
 let cronController = new CronController();
 import productFormulationService from "../services/formulationsServices";
@@ -422,7 +422,6 @@ class ReportModel {
       condition.offset = 0 + (condition.page - 1) * condition.limit;
       condition.startDate = reportData.startDate ? reportData.startDate : null;
       condition.endDate = reportData.endDate ? reportData.endDate : null;
-
       switch (reportData.reportSlug) {
         case FORMULATION_REPORT:
           await this.getCharakaEmailReportCronProductFormulation(condition, function (error: boolean, productFormulationData) {
@@ -431,6 +430,13 @@ class ReportModel {
             }
           });
           break;
+          case FORMULATION_RESULT_REPORT:
+            await this.getFormulationResultReport(condition, function (error: boolean, productFormulationData) {
+              if (!error) {
+                return callback(false, "REPORT0004", productFormulationData);
+              }
+            });
+            break;
         default:
           return callback(true, "REPORT0003" , null);
       }
@@ -449,7 +455,7 @@ class ReportModel {
 
       await productFormulationService.getCharakaProductFormulationDailyReport(condition, function (error: boolean, productFormulationData: any) {
         if (!error) {
-          
+
           let formulationData = productFormulationData.formulationData;
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
@@ -478,11 +484,6 @@ class ReportModel {
 
             data.productCreatedOn = {
               label: dataSet.productCreatedOn ? dataSet.productCreatedOn : ''
-            };
-
-            data.formulationName = {
-              value: dataSet.formulationId ? dataSet.formulationId : '',
-              label: dataSet.formulationName ? dataSet.formulationName.toString() : ''
             };
 
             data.formulationCreatedBy = {
@@ -515,6 +516,75 @@ class ReportModel {
     }
   };
 
+  public async getFormulationResultReport(condition, callback: Function): Promise<any> {
+    try {
+
+      await productFormulationService.getProductFormulationResultReport(condition, function (error: boolean, productFormulationData: any) {
+        if (!error) {
+          let formulationData = productFormulationData.formulationData;
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.reportSlug = FORMULATION_RESULT_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
+          tempData.totalResultCount = productFormulationData.totalResultCount ? productFormulationData.totalResultCount : 0;
+          tempData.rowList = [];
+          
+          formulationData && formulationData.length && formulationData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+            data.productId = {
+              value: dataSet.productId ? dataSet.productId : '',
+              label: dataSet.productId ? dataSet.productId : '',
+            };
+
+            data.productName = {
+              value: dataSet.productId ? dataSet.productId : '',
+              label: dataSet.productName ? dataSet.productName.toString() : ''
+            };
+
+            data.productCreatedBy = {
+              label: dataSet.productCreatedBy ? dataSet.productCreatedBy : ''
+            };
+
+            data.productCreatedOn = {
+              label: dataSet.productCreatedOn ? dataSet.productCreatedOn : ''
+            };
+
+            data.formulationName = {
+              value: dataSet.formulationId ? dataSet.formulationId : '',
+              label: dataSet.formulationName ? dataSet.formulationName.toString() : ''
+            };
+
+            data.formulationCreatedBy = {
+              label: dataSet.formulationCreatedBy ? dataSet.formulationCreatedBy : ''
+            };
+            data.objective ={
+              label: dataSet.objective ? dataSet.objective : 'N/A'
+            }
+            data.formulationCreatedOn = {
+              lable:dataSet.createdOn ? dataSet.createdOn :''
+            }
+            data.kpiData ={
+              label : dataSet.kpiData.length ? dataSet.kpiData.map((kpi:any ) => kpi.name).join(', ') :'-'
+            }
+            data.formulationResult ={
+              label :dataSet.formulationResult ===1 ? 'PASS' :data?.formulation?.lable === 0 ? 'FAIL' :'-'
+            }
+            tempData.rowList.push({
+              id: dataSet.formulationId,
+              data: data,
+            });
+          });
+          return callback(false, tempData);
+        };
+      })
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getFormulationResultReport", { condition: condition }, "reportModel");
+
+      return callback(true, error);
+    }
+  };
 
 }
 
