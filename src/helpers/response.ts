@@ -1571,7 +1571,11 @@ const responseCode = {
     'REPORT0003' : {
         code: 'REPORT0003',
         msg: 'Please select a valid option'
-    }
+    },
+    'REPORT0004' : {
+        code: 'REPORT0004',
+        msg: 'Formulation Result Report displayed successfully'
+    },
     
 }
 
