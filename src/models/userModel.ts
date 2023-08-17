@@ -279,6 +279,7 @@ class UserModel {
 					'first_name',
 					'last_name',
 					'password',
+					'company_id',
 					[Sequelize.col('usersProfiles.country_code'), 'country_code'],
 					[Sequelize.col('usersProfiles.phone'),'phone'],
 					[Sequelize.col('usersProfiles.address'), 'address'],
@@ -331,7 +332,8 @@ class UserModel {
 						avatar: userDetail.avatar,  //remove after getting user profile image
 						profileImage: userDetail.profile_image,
 						roleIds: roleIds,
-						userRole: userRoleList
+						userRole: userRoleList,
+						companyId:userDetail.company_id
 					}
 					return callback(false, null, userSet);
 				})
@@ -1038,6 +1040,7 @@ class UserModel {
 					[Sequelize.fn("CONCAT", Sequelize.fn('COALESCE', Sequelize.col('users.first_name'), ""), " ", Sequelize.fn('COALESCE', Sequelize.col('users.last_name'), "")), "name"],
 					["email", "email"],
 					["status", "currentStatus"],
+					['company_id', 'company_id'],
 					['created_by', 'createdBy'],
 					['created_at', 'createdAt'],
 					['updated_by', 'updatedBy'],
@@ -1174,6 +1177,9 @@ class UserModel {
 
 				data.email = {
 					label: dataSet.email
+				}
+				data.companyId ={
+					label :dataSet.company_id
 				}
 
 				data.currentStatus = {
