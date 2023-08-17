@@ -2584,6 +2584,10 @@ class productModel {
     this.productformulationWorkflowLogs.belongsTo(this.productFormulation, {foreignKey: "user_product_formulation_id"});
 
     this.users.belongsTo(this.company, { foreignKey: "company_id" });
+    this.productFormulationDetails.belongsTo(this.productFormulation, {
+      foreignKey: 'base_formulation_id',
+      as: 'baseFormulation', 
+    });
   }
 
 

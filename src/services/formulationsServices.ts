@@ -273,7 +273,6 @@ class productFormulation {
       return callback(true, "GEN0004", "null");
     }
   }
-
   public async getFormulationForProduct(productId, formulationResult, tags, formulationName, startDate, endDate, callback: Function): Promise<any> {
     try {
       const whereClause = {};
@@ -329,6 +328,7 @@ class productFormulation {
           [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
           [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
           ["lab_sample_id", "labSampleId"],
+          [Sequelize.col("baseFormulation.formulation_name"), "baseFormulationName"],
           [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
@@ -362,6 +362,12 @@ class productFormulation {
                 ]   
               }
             ]
+          },
+          {
+            model: this.productFormulation,
+            attributes: [], 
+            as: "baseFormulation", 
+            required: false,
           },
           {
             model: this.productformulationLogs,
@@ -536,7 +542,7 @@ class productFormulation {
             productFormulationOutput[index].isReplacementGroupExist = data.replacementGroupName ? true : productFormulationOutput[index].isReplacementGroupExist;
             productFormulationOutput[index].isReplacementExist = data.plantReplacementName ? true : productFormulationOutput[index].isReplacementExist;
             productFormulationOutput[index].isNonReplacedAdditiveExist = data.additiveName ? true : productFormulationOutput[index].isNonReplacedAdditiveExist;
-
+            productFormulationOutput[index].isBaseFormulation = data.baseFormulationName ? true : productFormulationOutput[index].isBaseFormulation;
             productFormulationOutput[index].formulationData.push(data);
           }
           else {
@@ -567,7 +573,7 @@ class productFormulation {
                 }),
                 formulationData: groupData,
                 toggle :true,
-                isBaseformulation: data.is_base_formulation
+                isBaseformulation: data.is_base_formulation,
               }
             }else{
               obj = {
