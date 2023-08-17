@@ -899,6 +899,10 @@ const responseCode = {
         code: 'ADTIVE0091',
         msg: 'Status updated successfully.'
     },
+    'ADTIVE0092': {
+        code: 'ADTIVE0092',
+        msg: 'Error while making additive task.'
+    },
 
     //
     'REGION0001': {
