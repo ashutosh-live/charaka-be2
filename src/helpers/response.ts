@@ -1571,6 +1571,14 @@ const responseCode = {
     'REPORT0003' : {
         code: 'REPORT0003',
         msg: 'Please select a valid option'
+    },
+    'REPORT0004' : {
+        code: 'REPORT0004',
+        msg: 'Research report fetched successfully'
+    },
+    'REPORT0005' : {
+        code: 'REPORT0005',
+        msg: 'Rework report fetched successfully'
     }
     
 }

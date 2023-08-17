@@ -24,7 +24,7 @@ import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMa
 import { json } from "body-parser";
 import { off } from "process";
 import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE,
-IS_ULTRAPROCESSED, IS_ANIMAL_BASED } from "../helpers/constant"
+IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE } from "../helpers/constant"
 
 class Additives {
   private additives;
@@ -1882,6 +1882,9 @@ class Additives {
     this.additivesReplacements.belongsTo(this.status, {foreignKey: 'replacement_status', targetKey: 'id',as: 'additiveReplacementStatus'});
     this.additivesReplacements.belongsTo(this.additiveReplacementTags, {foreignKey: 'id', targetKey: 'additives_plant_replacement_id',as: 'additiveReplacementTags1'});
 
+    this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'assigned_to', targetKey: 'id', as: 'assigneeUser' });
+    this.additiveTaskAssignee.belongsTo(this.additives, { foreignKey: 'additive_id', targetKey: 'id', as: 'assignedToAdditive' });
+    this.additiveTaskAssignee.belongsTo(this.researchStages, { foreignKey: 'workStatus', targetKey: 'id', as: 'assigneeResearchStages' });
 
     // this.additivesReplacements.belongsTo(this.status, {
     //   foreignKey: 'replacement_status', // foreign key in 'additives_plant_replacements' table
@@ -7346,7 +7349,134 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     : [];
 
   return { productCategoryIds, foodCategoryIds };
-}
+};
+
+
+
+  public async getResearchReworkCompleteReportData(userCondition, callback: Function): Promise<any> {
+    try {
+      let condition: { [k: string]: any } = {};
+      let userWhereCondition: { [k: string]: any } = {};
+
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
+
+      if (userCondition && userCondition.startDate && userCondition.endDate) {
+        userWhereCondition.created_at = {
+          [Op.gte]:
+          moment(new Date(+userCondition.startDate)).format(
+              "YYYY-MM-DD"
+            ) + " 00:00:00",
+          [Op.lte]:
+          moment(new Date (+userCondition.endDate)).format(
+              "YYYY-MM-DD"
+            ) + " 23:59:59",
+        };
+      } else {
+        userWhereCondition.created_at = {
+          [Op.gte]: lastWeekStart,
+          [Op.lte]: lastWeekEnd
+        }
+      };
+
+      userWhereCondition.previous_workStatus = userCondition.fromResearchStage;
+      userWhereCondition.workStatus = userCondition.toResearchStage;
+      userWhereCondition.status = IS_ACTIVE;
+
+      if (userCondition && userCondition.limit) {
+        condition.limit = userCondition.limit;
+      };
+
+      if (userCondition && userCondition.offset) {
+        condition.offset = userCondition.offset;
+      };
+
+      condition.attributes = [
+        ["id", "id"],
+        ["assigned_to", "reviewerId"],
+        ["additive_id", "additiveId"],
+        ["food_category_id", "foodCategoryId"],
+        ["updated_at", "ReportingDate"],
+        ["workStatus", "workStatus"],
+        [
+          Sequelize.fn(
+            "CONCAT",
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUser.first_name"), ""),
+            " ",
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUser.last_name"), "")
+          ),
+          "name",
+        ],
+        [Sequelize.col("foodCategory2.name"), "foodCategoryName"],
+        [Sequelize.col("assignedToAdditive.name"), "additiveName"],
+        [Sequelize.col("assignedToAdditive.functionality_id"), "functionalityId"],
+        [Sequelize.col('assignedToAdditive->functionalities.name'), 'functionalityName'],
+        [Sequelize.col('assigneeResearchStages.name'), 'workStatusName'],
+      ];
+
+      condition.include = [
+        {
+          model: this.users,
+          as: "assigneeUser",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.additives,
+          as: "assignedToAdditive",
+          attributes: [],
+          required: false,
+          include: [
+            {
+              model: this.functionalities,
+              as: "functionalities",
+              attributes: [],
+              required: false,
+            },
+          ]
+        },
+        {
+          model: this.foodCategory,
+          as: "foodCategory2",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.researchStages,
+          as: "assigneeResearchStages",
+          attributes: [],
+          required: false,
+        },
+      ];
+
+      if (userWhereCondition && Object.keys(userWhereCondition).length) {
+        condition.where = userWhereCondition;
+      };
+
+     let researchData = await this.additiveTaskAssignee.findAll(condition).catch(err => console.log(err));
+     researchData = JSON.parse(JSON.stringify(researchData));
+
+      let totalResultCount;
+      if (userCondition) {
+        if (userWhereCondition.offset) delete condition.offset;
+        if (userWhereCondition.limit) delete condition.limit;
+
+        totalResultCount = await this.additiveTaskAssignee.count(condition).catch(err => console.log(err))
+      };
+
+      let responseSet = {
+        totalResultCount: totalResultCount ? totalResultCount : 0,
+        researchData: researchData
+      };
+
+      return callback(false, responseSet);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getResearchCompleteReportData", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  };
 
 
 }

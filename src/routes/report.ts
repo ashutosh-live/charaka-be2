@@ -21,6 +21,8 @@ class Report {
         this.router.get("/charaka-report-list", this.reportController.charakaReportList());
         this.router.post("/get-report", this.reportController.getReportData());
         this.router.post("/get-charaka-report", this.reportController.getCharakaReportData());
+        this.router.post("/get-rework-report", this.reportController.getQualityReviewPendingToReworkData());
+        this.router.post("/get-quality-review-report", this.reportController.getReworkToQualityReviewReportData());
 
         return this.router;
     }
