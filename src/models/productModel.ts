@@ -3476,7 +3476,6 @@ class productModel {
         return callback(false, data, "PRODUCT00123");
       }
     } catch (error) {
-      console.log("errrorrrr",error)
       createLog(error, 'link plant preparation', {
         "userId": user_id, "productAdditive": productAdditive,
       }, "productsModel");
