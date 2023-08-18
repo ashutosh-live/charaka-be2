@@ -646,7 +646,6 @@ class product {
         !check ? "PRODUCT0020" : "PRODUCT0007"
       );
     } catch (error) {
-      console.log("loggggggg123",error)
       createLog(error, 'getproductDetail', { "product": productId }, "productsModel");
       return callback(true, null, "GEN0004");
     }
