@@ -542,7 +542,7 @@ class productFormulation {
             productFormulationOutput[index].isReplacementGroupExist = data.replacementGroupName ? true : productFormulationOutput[index].isReplacementGroupExist;
             productFormulationOutput[index].isReplacementExist = data.plantReplacementName ? true : productFormulationOutput[index].isReplacementExist;
             productFormulationOutput[index].isNonReplacedAdditiveExist = data.additiveName ? true : productFormulationOutput[index].isNonReplacedAdditiveExist;
-            productFormulationOutput[index].isBaseFormulation = data.baseFormulationName ? true : productFormulationOutput[index].isBaseFormulation;
+            productFormulationOutput[index].isBaseFormulationExist = data.baseFormulationName ? true : productFormulationOutput[index].isBaseFormulationExist;
             productFormulationOutput[index].formulationData.push(data);
           }
           else {
@@ -574,6 +574,7 @@ class productFormulation {
                 formulationData: groupData,
                 toggle :true,
                 isBaseformulation: data.is_base_formulation,
+                isBaseFormulationExist:!! data.baseFormulationName
               }
             }else{
               obj = {
@@ -594,7 +595,9 @@ class productFormulation {
                 }),
                 formulationData: groupData,
                 toggle :false,
-                isBaseformulation: data.is_base_formulation              }
+                isBaseformulation: data.is_base_formulation,
+                isBaseFormulationExist:!!data.baseFormulationName
+               }
             }
             productFormulationOutput.push(obj);
           }

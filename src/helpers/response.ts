@@ -1400,6 +1400,10 @@ const responseCode = {
         code: 'PRODUCT00122',
         msg: 'Base Product formulation created successfully.'
     },
+    'PRODUCT00123': {
+        code: 'PRODUCT00123',
+        msg: 'Plant Preparation add successfully'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',

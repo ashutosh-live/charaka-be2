@@ -174,7 +174,6 @@ class productModel {
         },
         plant_extraction_id: {
           type: DataTypes.INTEGER,
-          allowNull: false,
         },
         status: {
           type: DataTypes.INTEGER,
@@ -183,7 +182,6 @@ class productModel {
         },
         is_plant_linked: {
           type: DataTypes.INTEGER,
-          allowNull: false,
         },
         created_at: {
           type: DataTypes.DATE,
@@ -2588,6 +2586,9 @@ class productModel {
       foreignKey: 'base_formulation_id',
       as: 'baseFormulation', 
     });
+    this.productAdditives.belongsTo(this.plantsExtraction, {
+      foreignKey: 'plant_extraction_id',
+    });
   }
 
 
@@ -3058,7 +3059,7 @@ class productModel {
         return callback(true, null, "GEN0004");
     }
   }
-  public async linkPlantPreparation(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number,is_plant_linked:any, addIngredient: string, callback: Function): Promise<any> {
+  public async updateProductAdditive(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number,is_plant_linked:any, addIngredient: string, callback: Function): Promise<any> {
     try {
       let error = false;
       let ingredientsSpace = ingredients.map(str => str.replace(/\s+/g, ''));
@@ -3364,7 +3365,7 @@ class productModel {
         
     } catch (error) {
         console.log(error)
-        createLog(error, 'linkPlantPreparation', {
+        createLog(error, 'updateProductAdditive', {
           "userId": user_id, "productId": productId,
           "label_image": label_image,
           "ingredients": ingredients,
@@ -3388,7 +3389,7 @@ class productModel {
         productAdditive.user_product_id,
         productAdditive.id
       );
-      await this.linkPlantPreparation(
+      await this.updateProductAdditive(
         user_id,
         productAdditive.user_product_id,
         appName,
@@ -3414,6 +3415,73 @@ class productModel {
     }
   }
 
+  public async linkPreparationPlant(
+    user_id: number,
+    productAdditive: any,
+    callback: Function
+  ): Promise<any> {
+    try {
+     const {user_product_id,id ,extraction_id,is_plant_linked} = productAdditive
+      let error = false;
+      const findProduct = await this.product.findOne({
+        where: {
+          [Op.or]: [
+            { user_id: user_id },
+            {
+              id: {
+                [Op.in]: Sequelize.literal(
+                  `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                )
+              },
+            }
+          ],
+          [Op.and]: [
+            { id: user_product_id, status: 1 },
+          ],
+        },
+      });
+      const findProductAdditive = await this.productAdditives.findOne({
+        where: {
+          [Op.and]: [
+            { id:id, user_product_id:user_product_id, status: 1 },
+          ],
+        },
+      });
+
+      if (!findProduct) {
+        error = !findProduct;
+        return callback(error, null, "PRODUCT0007");
+      } else if (!findProductAdditive) {
+        error = !findProductAdditive;
+        return callback(error, null, "PRODUCT0038");
+      }else{
+        const findextrationId = extraction_id ? extraction_id : null;
+        const findIsPlant_link = is_plant_linked ? is_plant_linked : null
+        const data =  await this.productAdditives.update(
+          { plant_extraction_id: findextrationId,
+            is_plant_linked:findIsPlant_link
+          },
+          {
+            where: {
+              [Op.and]: [
+                {
+                  id:id,
+                  user_product_id: user_product_id,
+                  status: 1,
+                },
+              ],
+            },
+          }
+        );
+        return callback(false, data, "PRODUCT00123");
+      }
+    } catch (error) {
+      createLog(error, 'link plant preparation', {
+        "userId": user_id, "productAdditive": productAdditive,
+      }, "productsModel");
+      return callback(true, null, "GEN0004");
+    }
+  }
   public async deleteProductAdditive(
     user_id: number,
     productId: number,
