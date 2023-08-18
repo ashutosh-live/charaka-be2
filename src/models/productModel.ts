@@ -3059,7 +3059,7 @@ class productModel {
         return callback(true, null, "GEN0004");
     }
   }
-  public async linkPlantPreparation(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number,is_plant_linked:any, addIngredient: string, callback: Function): Promise<any> {
+  public async updateProductAdditive(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number,is_plant_linked:any, addIngredient: string, callback: Function): Promise<any> {
     try {
       let error = false;
       let ingredientsSpace = ingredients.map(str => str.replace(/\s+/g, ''));
@@ -3365,7 +3365,7 @@ class productModel {
         
     } catch (error) {
         console.log(error)
-        createLog(error, 'linkPlantPreparation', {
+        createLog(error, 'updateProductAdditive', {
           "userId": user_id, "productId": productId,
           "label_image": label_image,
           "ingredients": ingredients,
@@ -3377,6 +3377,45 @@ class productModel {
   }
   
   public async editProductAdditive(
+    user_id: number,
+    appName,
+    flagName,
+    productAdditive: any,
+    callback: Function
+  ): Promise<any> {
+    try {
+      await this.deleteProductAdditive(
+        user_id,
+        productAdditive.user_product_id,
+        productAdditive.id
+      );
+      await this.updateProductAdditive(
+        user_id,
+        productAdditive.user_product_id,
+        appName,
+        flagName,
+        [],
+        [productAdditive.additive_name],
+        productAdditive.extraction_id,
+        productAdditive.is_plant_linked,
+        "true",
+        async function (error: boolean, data: any, code: string) {
+          if (error) {
+            return callback(true, null, "GEN0004");
+          } else {
+            return callback(false, data, "PRODUCT0022");
+          }
+        }
+      );
+    } catch (error) {
+      createLog(error, 'editProductAdditive', {
+        "userId": user_id, "productAdditive": productAdditive,
+      }, "productsModel");
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async linkPreparationPlant(
     user_id: number,
     productAdditive: any,
     callback: Function
@@ -3438,13 +3477,12 @@ class productModel {
       }
     } catch (error) {
       console.log("errrorrrr",error)
-      createLog(error, 'editProductAdditive', {
+      createLog(error, 'link plant preparation', {
         "userId": user_id, "productAdditive": productAdditive,
       }, "productsModel");
       return callback(true, null, "GEN0004");
     }
   }
-
   public async deleteProductAdditive(
     user_id: number,
     productId: number,
