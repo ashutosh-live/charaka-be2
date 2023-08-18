@@ -1549,8 +1549,6 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        let appName = request.body.app_name || null;
-                        let flagName = request.body.flag_name || null;
                         let productAdditiveData = {
                             id: parseInt(request.params.productAdditiveId),
                             user_product_id: parseInt(request.params.productId),
@@ -1558,7 +1556,7 @@ class ProductsController {
                             is_plant_linked:request.body.isPlantLinked ? request.body.isPlantLinked :'',
                             additive_name: request.body.additive_name ? request.body.additive_name : null,
                         }
-                        productModel.editProductAdditive(user_id, appName, flagName, productAdditiveData, function (error: boolean, data: any, code: string) {
+                        productModel.editProductAdditive(user_id, productAdditiveData, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
