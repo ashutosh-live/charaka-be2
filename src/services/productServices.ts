@@ -534,6 +534,22 @@ class product {
             },
             include: [
               {
+                model: this.plantsExtraction,
+                as: 'plants_extraction',
+                attributes:['id','plant_id'],
+                required:false,
+                include: [
+                  {
+                    model: this.plants,
+                    as: 'plant',
+                    attributes:['id','name'],
+                  },
+                ],
+                where:{
+                  status:1
+                }
+              },
+              {
                 model: this.additives,
                 as: "additive",
                 attributes: [
@@ -596,6 +612,7 @@ class product {
 
       if (productData.product_additives) {
         productData.product_additives.forEach(data => {
+
           if ((data.additive && (!data.additive.enumber || data.additive.enumber == '')) || !data.additive) {
 
             let foodCategoryName = data.additive && data.additive.food_category ? data.additive.food_category.name : "N/A";

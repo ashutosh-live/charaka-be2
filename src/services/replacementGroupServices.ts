@@ -545,6 +545,15 @@ class replacementGroups {
             required: true,
           });
           productAdditivesIds = productAdditives.map((productAdditive)=>productAdditive.additive_id);
+          let allProductCategories = await this.productCategory.findAll({
+            attributes: [
+              "id", "name"
+              ],
+          });
+          userAuthorisedCategories = [];
+          for(let i = 0; i < allProductCategories.length; i++){
+            userAuthorisedCategories.push(allProductCategories[i].id); 
+        }
         }
         if(keyword){
           const productAdditives = await this.additives.findAll({
@@ -753,12 +762,14 @@ class replacementGroups {
               }
             }
             const isPlantMatchingSearch = dataArr['plant'] && (dataArr['plant']['plant_name'] || '').toLowerCase().indexOf((keyword || '').toLowerCase()) !== -1;
-            if ((isPlantMatchingSearch) || (additivesId.length && !keyword)) {
+            if (((isPlantMatchingSearch && !additivesId.length) || (additivesId.length && !keyword && dataArr["additiveReplacementTags"].length))) {
               FindAdditivesPlantsReplacements2.push(dataArr);
             }
           });
         }
-        return callback(false, { count: FindAdditivesPlantsReplacements2.length, rows: FindAdditivesPlantsReplacements2 }, "PRODUCT0032");
+        return callback(false, { count: FindAdditivesPlantsReplacements2.length,
+          //origRows: FindAdditivesPlantsReplacements.rows, 
+          rows: FindAdditivesPlantsReplacements2 }, "PRODUCT0032");
       }
     } catch (error) {
       createLog(error, 'SearchProductReplacements', {
