@@ -55,6 +55,7 @@ export const QUALITY_REVIEW_PENDING = 4
 export const QUALITY_REVIEW_COMPLETE = 5
 export const RESEARCH_PENDING = 2
 
+export const FORMULATION_RESULT_REPORT = "formulationResult"
 
 
 

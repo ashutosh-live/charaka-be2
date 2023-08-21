@@ -899,6 +899,10 @@ const responseCode = {
         code: 'ADTIVE0091',
         msg: 'Status updated successfully.'
     },
+    'ADTIVE0092': {
+        code: 'ADTIVE0092',
+        msg: 'Error while making additive task.'
+    },
 
     //
     'REGION0001': {
@@ -1396,6 +1400,10 @@ const responseCode = {
         code: 'PRODUCT00122',
         msg: 'Base Product formulation created successfully.'
     },
+    'PRODUCT00123': {
+        code: 'PRODUCT00123',
+        msg: 'Plant Preparation add successfully'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
@@ -1572,15 +1580,18 @@ const responseCode = {
         code: 'REPORT0003',
         msg: 'Please select a valid option'
     },
-    'REPORT0004' : {
+    'REPORT0004': {
+        code: 'REPORT0004',
+        msg: 'Formulation Result Report displayed successfully'
+    },
+    'REPORT0005': {
         code: 'REPORT0004',
         msg: 'Research report fetched successfully'
     },
-    'REPORT0005' : {
-        code: 'REPORT0005',
+    'REPORT0006': {
+        code: 'REPORT0006',
         msg: 'Rework report fetched successfully'
     }
-    
 }
 
 // add below code for maintain response message formatting
