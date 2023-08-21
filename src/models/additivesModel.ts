@@ -24,7 +24,8 @@ import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMa
 import { json } from "body-parser";
 import { off } from "process";
 import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE,
-IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE } from "../helpers/constant"
+IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING } from "../helpers/constant"
+import { error } from "console";
 
 class Additives {
   private additives;
@@ -62,6 +63,7 @@ class Additives {
   private additiveReplacementLogTags;
   private additiveGroupReplacementProperties;
   private additiveTaskAssignee;
+  private plantsFunctionalities;
 
   constructor() {
     this.additives = db.define(
@@ -1664,6 +1666,71 @@ class Additives {
       }
     );
 
+
+    this.plantsFunctionalities = db.define(
+      "plants_functionalities",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        plant_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        plant_part_id: {
+          type: DataTypes.INTEGER,
+          defaultValue: 0,
+        },
+        functionality_id: {
+          type: DataTypes.INTEGER,
+          defaultValue: 0,
+          allowNull: false,
+        },
+        explanation: {
+          type: DataTypes.STRING,
+        },
+        bio_active_compounds: {
+          type: DataTypes.STRING,
+        },
+        edible_parts: {
+          type: DataTypes.STRING,
+        },
+        source_link: {
+          type: DataTypes.STRING,
+        },
+        source_id: {
+          type: DataTypes.INTEGER,
+        },
+        source: {
+          type: DataTypes.STRING,
+        },
+        comment: {
+          type: DataTypes.STRING,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
     this.users.hasOne(this.usersProfiles, {
       as: "usersProfiles",
       foreignKey: "user_id",
@@ -1880,9 +1947,25 @@ class Additives {
     });
 
     this.additivesReplacements.belongsTo(this.status, {foreignKey: 'replacement_status', targetKey: 'id',as: 'additiveReplacementStatus'});
-    this.additivesReplacements.belongsTo(this.additiveReplacementTags, {foreignKey: 'id', targetKey: 'additives_plant_replacement_id',as: 'additiveReplacementTags1'});
+    this.additivesReplacements.belongsTo(this.additiveReplacementTags, { foreignKey: 'id', targetKey: 'additives_plant_replacement_id', as: 'additiveReplacementTags1' });
+
+    this.additivesReplacements.belongsTo(this.additives, { foreignKey: 'additive_id', targetKey: 'id', as: 'additiveTaskAssigneAdditives' });
+    this.additivesReplacements.belongsTo(this.plantsFunctionalities, { foreignKey: 'plant_functionality_id', targetKey: 'id', as: 'additiveReplacementPlantFunctionality' });
+    this.plantsFunctionalities.belongsTo(this.functionalities, { foreignKey: 'functionality_id', targetKey: 'id', as: 'plantFunctionality' });
+
+    // this.additiveReplacementTags.hasMany(this.additivesReplacements, {
+    //   as: "additiveReplacementTags3",
+    //   foreignKey: "additives_plant_replacement_id",
+    // });
+
+    // this.additivesReplacements.belongsTo(this.additiveReplacementTags, {
+    //   as: "additiveReplacementTags2",
+    //   foreignKey: "id",
+    //   targetKey: "additives_plant_replacement_id"
+    // });
 
     this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'assigned_to', targetKey: 'id', as: 'assigneeUser' });
+    this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'updated_by', targetKey: 'id', as: 'assigneeUpdatedBy' });
     this.additiveTaskAssignee.belongsTo(this.additives, { foreignKey: 'additive_id', targetKey: 'id', as: 'assignedToAdditive' });
     this.additiveTaskAssignee.belongsTo(this.researchStages, { foreignKey: 'workStatus', targetKey: 'id', as: 'assigneeResearchStages' });
 
@@ -6894,6 +6977,8 @@ class Additives {
       });
      
       preAdditiveTaskAssignee = JSON.parse(JSON.stringify(preAdditiveTaskAssignee));
+
+      console.log(preAdditiveTaskAssignee,'preAdditiveTaskAssignee')
       if(preAdditiveTaskAssignee){   
         return callback(false, preAdditiveTaskAssignee.workStatus);
       }else{
@@ -7467,6 +7552,230 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       let responseSet = {
         totalResultCount: totalResultCount ? totalResultCount : 0,
         researchData: researchData
+      };
+
+      return callback(false, responseSet);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getResearchCompleteReportData", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  };
+
+
+  public async getResearchPendingToQualityReviewData(userCondition, callback: Function): Promise<any> {
+    try {
+      let condition: { [k: string]: any } = {};
+      let userWhereCondition: { [k: string]: any } = {};
+
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
+
+      if (userCondition && userCondition.startDate && userCondition.endDate) {
+        userWhereCondition.created_at = {
+          [Op.gte]:
+          moment(new Date(+userCondition.startDate)).format(
+              "YYYY-MM-DD"
+            ) + " 00:00:00",
+          [Op.lte]:
+          moment(new Date (+userCondition.endDate)).format(
+              "YYYY-MM-DD"
+            ) + " 23:59:59",
+        };
+      } else {
+        userWhereCondition.created_at = {
+          [Op.gte]: lastWeekStart,
+          [Op.lte]: lastWeekEnd
+        }
+      };
+
+      if (userCondition && userCondition.limit) {
+        condition.limit = userCondition.limit;
+      };
+
+      if (userCondition && userCondition.offset) {
+        condition.offset = userCondition.offset;
+      };
+
+      userWhereCondition.previous_workStatus = RESEARCH_PENDING;
+      userWhereCondition.workStatus = QUALITY_REVIEW_PENDING;
+      userWhereCondition.status = IS_ACTIVE;
+
+      condition.group = ["additiveId"];
+
+      condition.attributes = [
+        ["id", "id"],
+        ["additive_id", "additiveId"],
+        ["created_by", "userId"],
+        ["created_At", "ReportingDate"],
+        ["food_category_id", "foodCategoryId"],
+        [Sequelize.col("assignedToAdditive.name"), "additiveName"],
+        [Sequelize.col("foodCategory2.name"), "foodCategoryName"],
+        [Sequelize.col("assignedToAdditive->functionalities.id"), "functionalityId"],
+        [Sequelize.col("assignedToAdditive->functionalities.name"), "functionalityName"],
+        [
+          Sequelize.fn(
+            "CONCAT",
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUpdatedBy.first_name"), ""),
+            " ",
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUpdatedBy.last_name"), "")
+          ),
+          "name",
+        ],
+      ];
+
+      condition.include = [
+        {
+          model: this.users,
+          as: "assigneeUpdatedBy",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.additives,
+          as: "assignedToAdditive",
+          attributes: [],
+          required: false,
+          include: [
+            {
+              model: this.functionalities,
+              as: "functionalities",
+              attributes: [],
+              required: false,
+            },//foodCategory2
+          ]
+        },
+        {
+          model: this.foodCategory,
+          as: "foodCategory2",
+          attributes: [],
+          required: false,
+        },
+      ];
+
+      condition.where = userWhereCondition;
+
+      let additiveData = await this.additiveTaskAssignee.findAll(condition).catch(error => console.log(error));
+
+      additiveData = JSON.parse(JSON.stringify(additiveData));
+
+      let additiveIds = additiveData && additiveData.map(data => data.additiveId);
+      let userIds = additiveData && additiveData.map(data => data.userId);
+      let functionalitityIds = additiveData && additiveData.map(data => data.functionalityId);
+
+      functionalitityIds = _.uniq(functionalitityIds);
+      userIds = _.uniq(userIds);
+
+      let primaryCountData;
+      let secondaryCountData;
+
+      if (additiveIds.length) {
+        let replacementData = await this.additivesReplacements.findAll({
+          attributes: [
+            ["additive_id", "additiveId"],
+            [Sequelize.fn("COUNT", "replacement_type"), "replacementTypeCount"],
+            ["created_by", "userId"],
+            ["plant_functionality_id", "functionalityId"],
+            ["replacement_type", "replacementType"]
+          ],
+          include: [
+            {
+              model: this.plantsFunctionalities,
+              as: "additiveReplacementPlantFunctionality",
+              attributes: [],
+              required: false,
+              include: [
+                {
+                  model: this.functionalities,
+                  as: "plantFunctionality",
+                  attributes: [],
+                  required: false,
+                },
+              ]
+            },
+          ],
+          where: {
+            additive_id: additiveIds,
+            //replacement_type: PRIMARY_REPLACEMENT_TYPE,
+            "$additiveReplacementPlantFunctionality->plantFunctionality.id$": functionalitityIds,
+            created_by: userIds
+          },
+          group: ["userId","functionalityId"]
+        });
+
+        replacementData = JSON.parse(JSON.stringify(replacementData));
+
+        if (replacementData.length) {
+          primaryCountData = replacementData.filter((replacement => replacement.replacementType == PRIMARY_REPLACEMENT_TYPE));
+          secondaryCountData = replacementData.filter((replacement => replacement.replacementType == SECONDARY_REPLACEMENT_TYPE));
+        }
+
+        // secondaryCountData = await this.additivesReplacements.findAll({
+        //   attributes: [
+        //     ["additive_id", "additiveId"],
+        //     [Sequelize.fn("COUNT", "replacement_type"), "secondaryReplacementCount"],
+        //     ["created_by", "userId"],
+        //     ["plant_functionality_id", "functionalityId"]
+        //   ],
+        //   include: [
+        //     {
+        //       model: this.plantsFunctionalities,
+        //       as: "additiveReplacementPlantFunctionality",
+        //       attributes: [],
+        //       required: false,
+        //       include: [
+        //         {
+        //           model: this.functionalities,
+        //           as: "plantFunctionality",
+        //           attributes: [],
+        //           required: false,
+        //         },
+        //       ]
+        //     },
+        //   ],
+        //   where: {
+        //     additive_id: additiveIds,
+        //     replacement_type: SECONDARY_REPLACEMENT_TYPE,
+        //     "$additiveReplacementPlantFunctionality->plantFunctionality.id$": functionalitityIds,
+        //     created_by: userIds
+        //   },
+        //   group: ["userId","functionalityId"]
+
+        // });
+
+      }
+
+      additiveData && additiveData.map(data => {
+
+        let secondryIndex = secondaryCountData.length > 0 && secondaryCountData.findIndex(object => data.additiveId == object.additiveId);
+        let primaryIndex = primaryCountData.length > 0 && primaryCountData.findIndex(object => data.additiveId == object.additiveId);
+
+        if (Number.isInteger(secondryIndex) && secondryIndex > -1) {
+          data.primaryCount = secondaryCountData[secondryIndex].replacementTypeCount;
+        } else {
+          data.primaryCount = 0
+        }
+
+        if (Number.isInteger(primaryIndex) && primaryIndex > -1) {
+          data.secondaryCount = primaryCountData[primaryIndex].replacementTypeCount;
+        } else {
+          data.secondaryCount = 0
+        }
+      }); 
+
+
+      let totalResultCount;
+      if (userCondition) {
+        if (userWhereCondition.offset) delete condition.offset;
+        if (userWhereCondition.limit) delete condition.limit;
+
+        totalResultCount = await this.additiveTaskAssignee.count(userCondition).catch(err => console.log(err))
+      };
+
+      let responseSet = {
+        totalResultCount: totalResultCount ? totalResultCount : 0,
+        additiveData: additiveData
       };
 
       return callback(false, responseSet);

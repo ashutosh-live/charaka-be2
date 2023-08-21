@@ -53,6 +53,7 @@ export const REWORK_REPORT = "ReworkReport"
 export const QUALITY_REVIEW_REPORT = "ResearchReport"
 export const QUALITY_REVIEW_PENDING = 4
 export const QUALITY_REVIEW_COMPLETE = 5
+export const RESEARCH_PENDING = 2
 
 
 

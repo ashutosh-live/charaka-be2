@@ -674,6 +674,88 @@ class ReportModel {
     }
   };
 
+  public async getResearchPendingToQualityReviewStatus(reportData, request, callback: Function): Promise<any> {
+    try {
+
+      let condition: { [k: string]: any } = {};
+
+      condition.limit = request.body.limit ? request.body.limit : 0;
+      condition.page = request.body.page || 1;
+      condition.offset = 0 + (condition.page - 1) * condition.limit;
+      condition.startDate = reportData.startDate ? reportData.startDate : null;
+      condition.endDate = reportData.endDate ? reportData.endDate : null;
+      condition.fromResearchStage = reportData.fromResearchStage;
+      condition.toResearchStage = reportData.toResearchStage;
+
+      await additivesModel.getResearchPendingToQualityReviewData(condition, function (error: boolean, qualityReviewData: any) {
+        if (!error) {
+
+          let reworkData = qualityReviewData.additiveData;
+
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.reportSlug = REWORK_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
+          tempData.totalResultCount = qualityReviewData.totalResultCount ? qualityReviewData.totalResultCount : 0;
+          tempData.rowList = [];
+
+
+          reworkData && reworkData.length && reworkData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+            console.log('111111111111')
+            data.reportingDate = {
+              label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
+            };
+
+            data.user = {
+              value: dataSet.userId ? dataSet.userId : '',
+              label: dataSet.name ? dataSet.name : '',
+            };
+
+            data.additiveName = {
+              value: dataSet.additiveId ? dataSet.additiveId : '',
+              label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
+            };
+
+            data.foodCategory = {
+              value: dataSet.foodCategoryId ? dataSet.foodCategoryId : '',
+              label: dataSet.foodCategoryName ? dataSet.foodCategoryName : ''
+            };
+
+            data.functionality = {
+              value: dataSet.functionalityId ? dataSet.functionalityId : '',
+              label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
+            };
+
+            data.primartReplacementCount = {
+              value: dataSet.primaryCount ? dataSet.primaryCount : 0,
+              label: dataSet.primaryCount ? dataSet.primaryCount.toString() : ''
+            };
+
+            data.secondaryReplacementCount = {
+              value: dataSet.secondaryCount ? dataSet.secondaryCount : 0,
+              label: dataSet.secondaryCount ? dataSet.secondaryCount.toString() : ''
+            };
+
+            tempData.rowList.push({
+              id: dataSet.id,
+              data: data,
+            });
+          });
+
+          return callback(false, 'REPORT0005',tempData);
+        }
+      });
+
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReworkReportData", reportData, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
 
 }
 

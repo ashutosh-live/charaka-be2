@@ -23,6 +23,7 @@ class Report {
         this.router.post("/get-charaka-report", this.reportController.getCharakaReportData());
         this.router.post("/get-rework-report", this.reportController.getQualityReviewPendingToReworkData());
         this.router.post("/get-quality-review-report", this.reportController.getReworkToQualityReviewReportData());
+        this.router.post("/get-research-pending-to-quality-review-report", this.reportController.getResearchPendingToQualityReviewStatus());
 
         return this.router;
     }
