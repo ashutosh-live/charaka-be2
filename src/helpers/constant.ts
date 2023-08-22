@@ -49,9 +49,9 @@ export const IS_ANIMAL_BASED = [
 export const PLANT_ACTIVITY_LOG_REPORT = "logReport"
 export const ENERGY_DRINK_REPORT = "energyDrink"
 export const FORMULATION_REPORT = "formulationReport"
-export const QUALITY_REVIEW_REWORK_REPORT = "QualityReviewToReworkReport"
+export const QUALITY_REVIEW_REWORK_REPORT = "quality-review-to-rework-pending"
 export const REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT = "rework-pending-to-quality-review"
-export const RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT = "ResearchPendingToQualityReviewPendingReport"
+export const RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT = "research-pending-to-quality-review-pending"
 
 export const QUALITY_REVIEW_PENDING = 4
 export const QUALITY_REVIEW_COMPLETE = 5
