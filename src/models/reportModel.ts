@@ -129,8 +129,6 @@ class ReportModel {
         
         case QUALITY_REVIEW_REWORK_REPORT:
 
-          condition.fromResearchStage = QUALITY_REVIEW_PENDING;
-          condition.toResearchStage = [QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS];
           await this.getQualityReviewPendingToReworkData(condition, function (error: boolean, code: string, reportData: any) {
             if (!error) {
               return callback(false, 'REPORT0002', reportData);
@@ -140,8 +138,6 @@ class ReportModel {
 
           case REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT:
 
-          condition.fromResearchStage = REWORK_PENDING_STATUS;
-          condition.toResearchStage = QUALITY_REVIEW_PENDING;
           await this.getReworkToQualityReviewReportData(condition, function (error: boolean, code: string, reportData: any) {
             if (!error) {
               return callback(false, 'REPORT0002', reportData);
@@ -150,8 +146,6 @@ class ReportModel {
           break;
         case RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT:
 
-          condition.fromResearchStage = RESEARCH_PENDING;
-          condition.toResearchStage = QUALITY_REVIEW_PENDING;
           await this.getResearchPendingToQualityReviewStatus(condition, function (error: boolean, code: string, reportData: any) {
             if (!error) {
               return callback(false, 'REPORT0002', reportData);
@@ -630,6 +624,9 @@ class ReportModel {
   public async getQualityReviewPendingToReworkData(condition, callback: Function): Promise<any> {
     try {
       
+      condition.fromResearchStage = QUALITY_REVIEW_PENDING;
+      condition.toResearchStage = [QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS];
+
       await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, researchReportData) {
         if (!error) {
 
@@ -699,6 +696,8 @@ class ReportModel {
   public async getReworkToQualityReviewReportData(condition, callback: Function): Promise<any> {
     try {
 
+      condition.fromResearchStage = REWORK_PENDING_STATUS
+      condition.toResearchStage = QUALITY_REVIEW_PENDING;
       await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, reworkReportData) {
         if (!error) {
 
@@ -765,6 +764,9 @@ class ReportModel {
   public async getResearchPendingToQualityReviewStatus(condition, callback: Function): Promise<any> {
     try {
 
+      condition.fromResearchStage = RESEARCH_PENDING;
+      condition.toResearchStage = QUALITY_REVIEW_PENDING;
+      
       await additivesModel.getResearchPendingToQualityReviewData(condition, function (error: boolean, qualityReviewData: any) {
         if (!error) {
 
