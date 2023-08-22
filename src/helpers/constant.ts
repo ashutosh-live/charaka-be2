@@ -50,7 +50,7 @@ export const PLANT_ACTIVITY_LOG_REPORT = "logReport"
 export const ENERGY_DRINK_REPORT = "energyDrink"
 export const FORMULATION_REPORT = "formulationReport"
 export const QUALITY_REVIEW_REWORK_REPORT = "QualityReviewToReworkReport"
-export const REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT = "ReworkPendingToQualityReviewPendingReport"
+export const REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT = "rework-pending-to-quality-review"
 export const RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT = "ResearchPendingToQualityReviewPendingReport"
 
 export const QUALITY_REVIEW_PENDING = 4
