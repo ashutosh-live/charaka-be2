@@ -1585,7 +1585,7 @@ const responseCode = {
         msg: 'Formulation Result Report displayed successfully'
     },
     'REPORT0005': {
-        code: 'REPORT0004',
+        code: 'REPORT0005',
         msg: 'Research report fetched successfully'
     },
     'REPORT0006': {

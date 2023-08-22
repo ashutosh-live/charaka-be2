@@ -4,7 +4,8 @@ import db from "../helpers/databaseConfig";
 import { createLog } from "./loggerModel";
 import {
   STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE, PRIMARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL
-  , QUALITY_REVIEW_REPORT, REWORK_REPORT,FORMULATION_RESULT_REPORT
+  , QUALITY_REVIEW_REWORK_REPORT, REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT, FORMULATION_RESULT_REPORT, RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT,
+  QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS, QUALITY_REVIEW_PENDING, RESEARCH_PENDING
 } from "../helpers/constant";
 import CronController from "../controllers/cronController";
 let cronController = new CronController();
@@ -122,6 +123,38 @@ class ReportModel {
           await this.getEmailReportCronProductFormulation(condition, function (error: boolean, productFormulationData) {
             if (!error) {
               return callback(false, "REPORT0002", productFormulationData);
+            }
+          });
+          break;
+        
+        case QUALITY_REVIEW_REWORK_REPORT:
+
+          condition.fromResearchStage = QUALITY_REVIEW_PENDING;
+          condition.toResearchStage = [QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS];
+          await this.getQualityReviewPendingToReworkData(condition, function (error: boolean, code: string, reportData: any) {
+            if (!error) {
+              return callback(false, 'REPORT0002', reportData);
+            }
+          });
+          break;
+
+          case REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT:
+
+          condition.fromResearchStage = REWORK_PENDING_STATUS;
+          condition.toResearchStage = QUALITY_REVIEW_PENDING;
+          await this.getReworkToQualityReviewReportData(condition, function (error: boolean, code: string, reportData: any) {
+            if (!error) {
+              return callback(false, 'REPORT0002', reportData);
+            }
+          });
+          break;
+        case RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT:
+
+          condition.fromResearchStage = RESEARCH_PENDING;
+          condition.toResearchStage = QUALITY_REVIEW_PENDING;
+          await this.getResearchPendingToQualityReviewStatus(condition, function (error: boolean, code: string, reportData: any) {
+            if (!error) {
+              return callback(false, 'REPORT0002', reportData);
             }
           });
           break;
@@ -594,26 +627,16 @@ class ReportModel {
     }
   };
 
-  public async getQualityReviewPendingToReworkData(reportData, request, callback: Function): Promise<any> {
+  public async getQualityReviewPendingToReworkData(condition, callback: Function): Promise<any> {
     try {
-
-      let condition: { [k: string]: any } = {};
-
-      condition.limit = request.body.limit ? request.body.limit : 0;
-      condition.page = request.body.page || 1;
-      condition.offset = 0 + (condition.page - 1) * condition.limit;
-      condition.startDate = reportData.startDate ? reportData.startDate : null;
-      condition.endDate = reportData.endDate ? reportData.endDate : null;
-      condition.fromResearchStage = reportData.fromResearchStage;
-      condition.toResearchStage = reportData.toResearchStage;
-
+      
       await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, researchReportData) {
         if (!error) {
 
           let reworkReportData = researchReportData.researchData;
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
-          tempData.reportSlug = QUALITY_REVIEW_REPORT;
+          tempData.reportSlug = QUALITY_REVIEW_REWORK_REPORT;
           tempData.startDate = condition.startDate;
           tempData.endDate = condition.endDate;
           tempData.totalResultCount = researchReportData.totalResultCount ? researchReportData.totalResultCount : 0;
@@ -665,7 +688,7 @@ class ReportModel {
 
     } catch (error) {
       console.log(error);
-      createLog(error, "getResearchReportData", reportData, "reportModel");
+      createLog(error, "getResearchReportData", condition, "reportModel");
 
       return callback(true, error);
     }
@@ -673,18 +696,8 @@ class ReportModel {
 
 
 
-  public async getReworkToQualityReviewReportData(reportData, request, callback: Function): Promise<any> {
+  public async getReworkToQualityReviewReportData(condition, callback: Function): Promise<any> {
     try {
-
-      let condition: { [k: string]: any } = {};
-
-      condition.limit = request.body.limit ? request.body.limit : 0;
-      condition.page = request.body.page || 1;
-      condition.offset = 0 + (condition.page - 1) * condition.limit;
-      condition.startDate = reportData.startDate ? reportData.startDate : null;
-      condition.endDate = reportData.endDate ? reportData.endDate : null;
-      condition.fromResearchStage = reportData.fromResearchStage;
-      condition.toResearchStage = reportData.toResearchStage;
 
       await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, reworkReportData) {
         if (!error) {
@@ -692,7 +705,7 @@ class ReportModel {
           let reworkData = reworkReportData.researchData;
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
-          tempData.reportSlug = REWORK_REPORT;
+         // tempData.reportSlug = REWORK_REPORT;
           tempData.startDate = condition.startDate;
           tempData.endDate = condition.endDate;
           tempData.totalResultCount = reworkReportData.totalResultCount ? reworkReportData.totalResultCount : 0;
@@ -743,24 +756,14 @@ class ReportModel {
 
     } catch (error) {
       console.log(error);
-      createLog(error, "getReworkReportData", reportData, "reportModel");
+      createLog(error, "getReworkReportData", condition, "reportModel");
 
       return callback(true, error);
     }
   };
 
-  public async getResearchPendingToQualityReviewStatus(reportData, request, callback: Function): Promise<any> {
+  public async getResearchPendingToQualityReviewStatus(condition, callback: Function): Promise<any> {
     try {
-
-      let condition: { [k: string]: any } = {};
-
-      condition.limit = request.body.limit ? request.body.limit : 0;
-      condition.page = request.body.page || 1;
-      condition.offset = 0 + (condition.page - 1) * condition.limit;
-      condition.startDate = reportData.startDate ? reportData.startDate : null;
-      condition.endDate = reportData.endDate ? reportData.endDate : null;
-      condition.fromResearchStage = reportData.fromResearchStage;
-      condition.toResearchStage = reportData.toResearchStage;
 
       await additivesModel.getResearchPendingToQualityReviewData(condition, function (error: boolean, qualityReviewData: any) {
         if (!error) {
@@ -769,7 +772,7 @@ class ReportModel {
 
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
-          tempData.reportSlug = REWORK_REPORT;
+         // tempData.reportSlug = REWORK_REPORT;
           tempData.startDate = condition.startDate;
           tempData.endDate = condition.endDate;
           tempData.totalResultCount = qualityReviewData.totalResultCount ? qualityReviewData.totalResultCount : 0;
@@ -778,7 +781,7 @@ class ReportModel {
 
           reworkData && reworkData.length && reworkData.forEach((dataSet: any) => {
             let data: { [k: string]: any } = {};
-            console.log('111111111111')
+
             data.reportingDate = {
               label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
             };
@@ -825,7 +828,7 @@ class ReportModel {
 
     } catch (error) {
       console.log(error);
-      createLog(error, "getReworkReportData", reportData, "reportModel");
+      createLog(error, "getReworkReportData", condition, "reportModel");
 
       return callback(true, error);
     }
