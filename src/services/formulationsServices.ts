@@ -309,6 +309,7 @@ class productFormulation {
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
           [Sequelize.col("productFormulation.prepared_by_user_id"), "preparedByUserId"],
           [Sequelize.col("productFormulation.created_at"), "createAt"],
+          [Sequelize.col("productFormulation.created_by"), "createdBy"],
           [Sequelize.col("productFormulation.conducted_by_user_id"), "conductedByUserId"],
           [Sequelize.col("productFormulation.prepration_steps"), "preparationSteps"],
           [Sequelize.col("productFormulation.objective"), "objective"],
@@ -574,7 +575,8 @@ class productFormulation {
                 formulationData: groupData,
                 toggle :true,
                 isBaseformulation: data.is_base_formulation,
-                isBaseFormulationExist:!! data.baseFormulationName
+                isBaseFormulationExist:!! data.baseFormulationName,
+                createdBy: data.createdBy
               }
             }else{
               obj = {
@@ -596,7 +598,8 @@ class productFormulation {
                 formulationData: groupData,
                 toggle :false,
                 isBaseformulation: data.is_base_formulation,
-                isBaseFormulationExist:!!data.baseFormulationName
+                isBaseFormulationExist:!!data.baseFormulationName,
+                createdBy: data.createdBy
                }
             }
             productFormulationOutput.push(obj);
@@ -1768,28 +1771,16 @@ class productFormulation {
 
   public async addWorkflowStatusForProductFormulation(productId:number, formulationId: number, userId: number, data, callback: Function): Promise<any> {
     try {
-      let error = false;
       let productFormulationWorkflowLogObj: any = {};
-
       const productFormulation = await this.productFormulation.findOne({
         where: {
           formulation_id: formulationId,
           product_id: productId,
         },
-      }).catch(err => console.log(err));
-
-      const productFormulationWorkflowLog =
-        await this.productformulationWorkflowLogs.findOne({
-          where: {
-                user_product_formulation_id: formulationId,
-              },
-        }).catch(err => console.log(err))
-
+      })
       if (!productFormulation) {
-        error = !productFormulation;
+        return callback(true, null, 'PRODUCT0062');
       } 
-      if(!productFormulationWorkflowLog) {
-
         productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.create({
           user_product_formulation_id: formulationId,
           comment: data.comment,
@@ -1798,37 +1789,20 @@ class productFormulation {
           created_at:moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
           updated_by: userId,
           updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
-        }).catch(err => console.log(err))
-      } else {
-        const updateData = {
-          comment: data.comment,
-          workflow_status: data.workflowStatus,
+        })
+        let updateFormulation = await this.productFormulation.update({
+          workflow_status: productFormulationWorkflowLogObj.workflow_status,
           updated_by: userId,
-          updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
-        };
-        productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.update(updateData, {
-          where: {
-            user_product_formulation_id: formulationId,
-          }
-        }).catch(err => console.log(err));
-        productFormulationWorkflowLogObj = {
-          ...productFormulationWorkflowLogObj,
-          ...updateData,
-        }
-      }
-      let updateFormulation = await this.productFormulation.update({
-        workflow_status: productFormulationWorkflowLogObj.workflow_status,
-        updated_by: userId,
-        updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
-      },
+          updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        },
         {
           where: {
             product_id: productId,
             formulation_id: formulationId,
           }
-        }).catch(err => console.log(err))
+        })
 
-      if (!updateFormulation) return callback(true, 'PRODUCT0067', null);
+      if (!updateFormulation) return callback(true, null, 'PRODUCT0067');
 
       const [results] = await db.query(
         `SELECT up.id, up.user_product_id, up.team_member_role_id, up.user_id, up.created_at, up.updated_at, up.updated_by, up.created_by, u.first_name, u.last_name, u.email FROM user_product_team_members up JOIN users u ON up.user_id = u.id ${productId ? `where up.user_product_id = ${productId}` : ''}`
@@ -1874,17 +1848,14 @@ class productFormulation {
 
 
       return callback(
-        error,
+        false,
         productFormulationWorkflowLogObj,
-        !productFormulation
-          ? "PRODUCT0062"
-            : "PRODUCT00115"
+        "PRODUCT00115"
       );
     } catch (error) {
-      console.log(error);
+      console.log(error, "ERROR");
       createLog(error, 'AddProductFormulationWorkflowLog', { "data": data }, "productsModel");
-
-      return callback(true, 'GEN0004', "null");
+      return callback(true, null, 'GEN0004');
     }
   }
 
