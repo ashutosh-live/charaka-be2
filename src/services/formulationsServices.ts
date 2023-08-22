@@ -102,6 +102,15 @@ class productFormulation {
         ).catch(err => console.log(err))
 
         if (!additiveReplacementGroup) return callback(true, "PRODUCT0064", null);
+        await this.productformulationWorkflowLogs.create({
+          user_product_formulation_id: additiveReplacementGroup.formulation_id,
+          comment: "",
+          workflow_status: "Draft",
+          created_by: userId,
+          created_at:moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated_by: userId,
+          updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        })
         const kpisSelected = data.formulationKPIData.map(val => {
           return {
             user_product_kpi_lookup_id: val, user_product_formulation_id: additiveReplacementGroup.formulation_id, created_by: userId,
@@ -109,7 +118,6 @@ class productFormulation {
           }
         })
         productFormulationKPI = await this.productformulationkpi.bulkCreate(kpisSelected).catch(err => console.log(err))
-
 
         Object.entries(data.formulationData).forEach(([key, value]: any) => {
 
@@ -191,8 +199,7 @@ class productFormulation {
         });
 
         if (productFormulationArray.length == 0) return callback(true, 'PRODUCT0077', null)
-
-        formulationDetailsData = await this.productFormulationDetails.bulkCreate(productFormulationArray).catch(err => console.log(err))
+        formulationDetailsData = await this.productFormulationDetails.bulkCreate(productFormulationArray).catch(err => console.log(err));
 
       } else {
         return callback(true, "PRODUCT0077", null);
@@ -263,8 +270,10 @@ class productFormulation {
       
 
 
-      if (formulationDetailsData.length > 0)
+      if (formulationDetailsData.length > 0){
+        
        return callback(false, "PRODUCT0066", formulationDetailsData);
+      }
       return callback(error, "GEN0004", null);
 
     } catch (error) {
