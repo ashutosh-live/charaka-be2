@@ -7654,7 +7654,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
               as: "functionalities",
               attributes: [],
               required: false,
-            },//foodCategory2
+            },
           ]
         },
         {
@@ -7721,40 +7721,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
           primaryCountData = replacementData.filter((replacement => replacement.replacementType == PRIMARY_REPLACEMENT_TYPE));
           secondaryCountData = replacementData.filter((replacement => replacement.replacementType == SECONDARY_REPLACEMENT_TYPE));
         }
-
-        // secondaryCountData = await this.additivesReplacements.findAll({
-        //   attributes: [
-        //     ["additive_id", "additiveId"],
-        //     [Sequelize.fn("COUNT", "replacement_type"), "secondaryReplacementCount"],
-        //     ["created_by", "userId"],
-        //     ["plant_functionality_id", "functionalityId"]
-        //   ],
-        //   include: [
-        //     {
-        //       model: this.plantsFunctionalities,
-        //       as: "additiveReplacementPlantFunctionality",
-        //       attributes: [],
-        //       required: false,
-        //       include: [
-        //         {
-        //           model: this.functionalities,
-        //           as: "plantFunctionality",
-        //           attributes: [],
-        //           required: false,
-        //         },
-        //       ]
-        //     },
-        //   ],
-        //   where: {
-        //     additive_id: additiveIds,
-        //     replacement_type: SECONDARY_REPLACEMENT_TYPE,
-        //     "$additiveReplacementPlantFunctionality->plantFunctionality.id$": functionalitityIds,
-        //     created_by: userIds
-        //   },
-        //   group: ["userId","functionalityId"]
-
-        // });
-
       }
 
       additiveData && additiveData.map(data => {
@@ -7777,11 +7743,17 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
 
       let totalResultCount;
+      
       if (userCondition) {
+        delete condition.attributes;
+        delete condition.include;
+        //condition.group = ["additive_id"]; // Delete this after test
+        delete condition.group;
+
         if (userWhereCondition.offset) delete condition.offset;
         if (userWhereCondition.limit) delete condition.limit;
-
-        totalResultCount = await this.additiveTaskAssignee.count(userCondition).catch(err => console.log(err))
+        console.log(userWhereCondition,'userWhereCondition')
+        totalResultCount = await this.additiveTaskAssignee.count(condition).catch(err => console.log(err))
       };
 
       let responseSet = {
