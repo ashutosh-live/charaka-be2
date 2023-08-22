@@ -2,7 +2,11 @@ import * as moment from "moment";
 import { DataTypes, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 import { createLog } from "./loggerModel";
-import { STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT,FORMULATION_RESULT_REPORT, FORMULATION_REPORT, IS_ACTIVE, PRIMARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant";
+import {
+  STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE, PRIMARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL
+  , QUALITY_REVIEW_REWORK_REPORT, REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT, FORMULATION_RESULT_REPORT, RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT,
+  QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS, QUALITY_REVIEW_PENDING, RESEARCH_PENDING
+} from "../helpers/constant";
 import CronController from "../controllers/cronController";
 let cronController = new CronController();
 import productFormulationService from "../services/formulationsServices";
@@ -119,6 +123,32 @@ class ReportModel {
           await this.getEmailReportCronProductFormulation(condition, function (error: boolean, productFormulationData) {
             if (!error) {
               return callback(false, "REPORT0002", productFormulationData);
+            }
+          });
+          break;
+        
+        case QUALITY_REVIEW_REWORK_REPORT:
+
+          await this.getQualityReviewPendingToReworkData(condition, function (error: boolean, code: string, reportData: any) {
+            if (!error) {
+              return callback(false, 'REPORT0002', reportData);
+            }
+          });
+          break;
+
+          case REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT:
+
+          await this.getReworkToQualityReviewReportData(condition, function (error: boolean, code: string, reportData: any) {
+            if (!error) {
+              return callback(false, 'REPORT0002', reportData);
+            }
+          });
+          break;
+        case RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT:
+
+          await this.getResearchPendingToQualityReviewStatus(condition, function (error: boolean, code: string, reportData: any) {
+            if (!error) {
+              return callback(false, 'REPORT0002', reportData);
             }
           });
           break;
@@ -590,6 +620,222 @@ class ReportModel {
       return callback(true, error);
     }
   };
+
+  public async getQualityReviewPendingToReworkData(condition, callback: Function): Promise<any> {
+    try {
+      
+      condition.fromResearchStage = QUALITY_REVIEW_PENDING;
+      condition.toResearchStage = [QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS];
+
+      await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, researchReportData) {
+        if (!error) {
+
+          let reworkReportData = researchReportData.researchData;
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.reportSlug = QUALITY_REVIEW_REWORK_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
+          tempData.totalResultCount = researchReportData.totalResultCount ? researchReportData.totalResultCount : 0;
+          tempData.rowList = [];
+
+          reworkReportData && reworkReportData.length && reworkReportData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+
+            data.reportingDate = {
+              label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
+            };
+
+            data.reviewer = {
+              value: dataSet.reviewerId ? dataSet.reviewerId : '',
+              label: dataSet.name ? dataSet.name : '',
+            };
+
+            data.additiveName = {
+              value: dataSet.additiveId ? dataSet.additiveId : '',
+              label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
+            };
+
+            data.foodCategory = {
+              value: dataSet.foodCategoryId ? dataSet.foodCategoryId : '',
+              label: dataSet.foodCategoryName ? dataSet.foodCategoryName : ''
+            };
+
+            data.functionality = {
+              value: dataSet.functionalityId ? dataSet.functionalityId : '',
+              label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
+            };
+
+            data.reviewStatus = {
+              value: dataSet.workStatus ? dataSet.workStatus : '',
+              label: dataSet.workStatusName ? dataSet.workStatusName.toString() : ''
+            };
+
+            tempData.rowList.push({
+              id: dataSet.id,
+              data: data,
+            });
+          });
+
+          console.log(tempData,'tempData')
+
+          return callback(false, 'REPORT0005', tempData);
+        }
+      });
+
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getResearchReportData", condition, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+
+
+  public async getReworkToQualityReviewReportData(condition, callback: Function): Promise<any> {
+    try {
+
+      condition.fromResearchStage = REWORK_PENDING_STATUS
+      condition.toResearchStage = QUALITY_REVIEW_PENDING;
+      await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, reworkReportData) {
+        if (!error) {
+
+          let reworkData = reworkReportData.researchData;
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.reportSlug = REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
+          tempData.totalResultCount = reworkReportData.totalResultCount ? reworkReportData.totalResultCount : 0;
+          tempData.rowList = [];
+
+
+          reworkData && reworkData.length && reworkData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+
+            data.reportingDate = {
+              label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
+            };
+
+            data.researcher = {
+              value: dataSet.reviewerId ? dataSet.reviewerId : '',
+              label: dataSet.name ? dataSet.name : '',
+            };
+
+            data.additiveName = {
+              value: dataSet.additiveId ? dataSet.additiveId : '',
+              label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
+            };
+
+            data.foodCategory = {
+              value: dataSet.foodCategoryId ? dataSet.foodCategoryId : '',
+              label: dataSet.foodCategoryName ? dataSet.foodCategoryName : ''
+            };
+
+            data.functionality = {
+              value: dataSet.functionalityId ? dataSet.functionalityId : '',
+              label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
+            };
+
+            data.reworkStatus = {
+              value: dataSet.workStatus ? dataSet.workStatus : '',
+              label: dataSet.workStatusName ? dataSet.workStatusName.toString() : ''
+            };
+
+            tempData.rowList.push({
+              id: dataSet.id,
+              data: data,
+            });
+          });
+
+          return callback(false, 'REPORT0006',tempData);
+        }
+      });
+
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReworkReportData", condition, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
+  public async getResearchPendingToQualityReviewStatus(condition, callback: Function): Promise<any> {
+    try {
+
+      condition.fromResearchStage = RESEARCH_PENDING;
+      condition.toResearchStage = QUALITY_REVIEW_PENDING;
+      
+      await additivesModel.getResearchPendingToQualityReviewData(condition, function (error: boolean, qualityReviewData: any) {
+        if (!error) {
+
+          let reworkData = qualityReviewData.additiveData;
+
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.reportSlug = RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
+          tempData.totalResultCount = qualityReviewData.totalResultCount ? qualityReviewData.totalResultCount : 0;
+          tempData.rowList = [];
+
+
+          reworkData && reworkData.length && reworkData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+
+            data.reportingDate = {
+              label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
+            };
+
+            data.user = {
+              value: dataSet.userId ? dataSet.userId : '',
+              label: dataSet.name ? dataSet.name : '',
+            };
+
+            data.additiveName = {
+              value: dataSet.additiveId ? dataSet.additiveId : '',
+              label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
+            };
+
+            data.foodCategory = {
+              value: dataSet.foodCategoryId ? dataSet.foodCategoryId : '',
+              label: dataSet.foodCategoryName ? dataSet.foodCategoryName : ''
+            };
+
+            data.functionality = {
+              value: dataSet.functionalityId ? dataSet.functionalityId : '',
+              label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
+            };
+
+            data.primartReplacementCount = {
+              value: dataSet.primaryCount ? dataSet.primaryCount : 0,
+              label: dataSet.primaryCount ? dataSet.primaryCount.toString() : ''
+            };
+
+            data.secondaryReplacementCount = {
+              value: dataSet.secondaryCount ? dataSet.secondaryCount : 0,
+              label: dataSet.secondaryCount ? dataSet.secondaryCount.toString() : ''
+            };
+
+            tempData.rowList.push({
+              id: dataSet.id,
+              data: data,
+            });
+          });
+
+          return callback(false, 'REPORT0006',tempData);
+        }
+      });
+
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getReworkReportData", condition, "reportModel");
+
+      return callback(true, error);
+    }
+  };
+
 
 }
 
