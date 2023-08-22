@@ -705,7 +705,7 @@ class ReportModel {
           let reworkData = reworkReportData.researchData;
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
-         // tempData.reportSlug = REWORK_REPORT;
+          tempData.reportSlug = REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT;
           tempData.startDate = condition.startDate;
           tempData.endDate = condition.endDate;
           tempData.totalResultCount = reworkReportData.totalResultCount ? reworkReportData.totalResultCount : 0;
@@ -772,7 +772,7 @@ class ReportModel {
 
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
-         // tempData.reportSlug = REWORK_REPORT;
+          tempData.reportSlug = RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT;
           tempData.startDate = condition.startDate;
           tempData.endDate = condition.endDate;
           tempData.totalResultCount = qualityReviewData.totalResultCount ? qualityReviewData.totalResultCount : 0;
