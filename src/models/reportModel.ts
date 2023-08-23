@@ -646,12 +646,12 @@ class ReportModel {
               label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
             };
 
-            data.reviewer = {
+            data.user = {
               value: dataSet.reviewerId ? dataSet.reviewerId : '',
               label: dataSet.name ? dataSet.name : '',
             };
 
-            data.additiveName = {
+            data.additive = {
               value: dataSet.additiveId ? dataSet.additiveId : '',
               label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
             };
@@ -718,12 +718,12 @@ class ReportModel {
               label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
             };
 
-            data.researcher = {
+            data.user = {
               value: dataSet.reviewerId ? dataSet.reviewerId : '',
               label: dataSet.name ? dataSet.name : '',
             };
 
-            data.additiveName = {
+            data.additive = {
               value: dataSet.additiveId ? dataSet.additiveId : '',
               label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
             };
@@ -766,7 +766,7 @@ class ReportModel {
 
       condition.fromResearchStage = RESEARCH_PENDING;
       condition.toResearchStage = QUALITY_REVIEW_PENDING;
-      
+
       await additivesModel.getResearchPendingToQualityReviewData(condition, function (error: boolean, qualityReviewData: any) {
         if (!error) {
 
@@ -793,7 +793,7 @@ class ReportModel {
               label: dataSet.name ? dataSet.name : '',
             };
 
-            data.additiveName = {
+            data.additive = {
               value: dataSet.additiveId ? dataSet.additiveId : '',
               label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
             };
@@ -808,7 +808,7 @@ class ReportModel {
               label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
             };
 
-            data.primartReplacementCount = {
+            data.primaryReplacementCount = {
               value: dataSet.primaryCount ? dataSet.primaryCount : 0,
               label: dataSet.primaryCount ? dataSet.primaryCount.toString() : ''
             };
