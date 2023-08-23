@@ -1862,7 +1862,6 @@ class productFormulation {
         "PRODUCT00115"
       );
     } catch (error) {
-      console.log(error, "ERROR");
       createLog(error, 'AddProductFormulationWorkflowLog', { "data": data }, "productsModel");
       return callback(true, null, 'GEN0004');
     }
