@@ -7089,7 +7089,14 @@ class Additives {
       ];
 
       additiveWhereCondition.additive_id = additiveId
-      additiveWhereCondition.status = 1
+
+      if (Number.isInteger(request.body.status)) {
+        additiveWhereCondition.status = request.body.status
+      };
+
+      if (request.body.foodCategory) {
+        additiveWhereCondition.food_category_id = request.body.foodCategory
+      }
 
       condition.offset = offset;
       condition.limit = limit;
