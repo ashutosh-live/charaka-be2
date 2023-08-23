@@ -3954,7 +3954,9 @@ class ProductsController {
                         const formulationName = request.query.formulation_name ? request.query.formulation_name : null;
                         const startDate = request.query.start_date ? request.query.start_date : null;
                         const endDate = request.query.end_date ? request.query.end_date : null;
-                        productFormulationService.getFormulationForProduct(productId, formulationResult, tags, formulationName, startDate, endDate, function (error: boolean, code: string, data: any) {
+                        const kpiNames = request.query.kpi_name ? request.query.kpi_name : null;
+                        const kpiResults = request.query.kpi_result ? request.query.kpi_result : null;
+                        productFormulationService.getFormulationForProduct(productId, {formulationResult, tags, formulationName, startDate, endDate, kpiNames, kpiResults}, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
