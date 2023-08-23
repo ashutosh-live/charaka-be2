@@ -646,7 +646,7 @@ class ReportModel {
               label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
             };
 
-            data.user = {
+            data.reviewer = {
               value: dataSet.reviewerId ? dataSet.reviewerId : '',
               label: dataSet.name ? dataSet.name : '',
             };
@@ -685,7 +685,7 @@ class ReportModel {
 
     } catch (error) {
       console.log(error);
-      createLog(error, "getResearchReportData", condition, "reportModel");
+      createLog(error, "getQualityReviewPendingToReworkData", condition, "reportModel");
 
       return callback(true, error);
     }
@@ -718,7 +718,7 @@ class ReportModel {
               label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
             };
 
-            data.user = {
+            data.researcher = {
               value: dataSet.reviewerId ? dataSet.reviewerId : '',
               label: dataSet.name ? dataSet.name : '',
             };
@@ -755,7 +755,7 @@ class ReportModel {
 
     } catch (error) {
       console.log(error);
-      createLog(error, "getReworkReportData", condition, "reportModel");
+      createLog(error, "getReworkToQualityReviewReportData", condition, "reportModel");
 
       return callback(true, error);
     }
@@ -810,12 +810,12 @@ class ReportModel {
 
             data.primaryReplacementCount = {
               value: dataSet.primaryCount ? dataSet.primaryCount : 0,
-              label: dataSet.primaryCount ? dataSet.primaryCount.toString() : ''
+              label: dataSet.primaryCount ? dataSet.primaryCount.toString() : '-'
             };
 
             data.secondaryReplacementCount = {
               value: dataSet.secondaryCount ? dataSet.secondaryCount : 0,
-              label: dataSet.secondaryCount ? dataSet.secondaryCount.toString() : ''
+              label: dataSet.secondaryCount ? dataSet.secondaryCount.toString() : '-'
             };
 
             tempData.rowList.push({
