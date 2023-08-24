@@ -386,8 +386,8 @@ class AdditivesPlants {
 					});
 				});
 			}),
-			body("productCategory").optional(),
-			body("foodCategory").optional()
+			body("productCategory").isArray().notEmpty().withMessage("Product category is required"),
+			body("foodCategory").isArray().notEmpty().withMessage("Food category is required")
 		]
 	}
 

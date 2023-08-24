@@ -1580,11 +1580,18 @@ const responseCode = {
         code: 'REPORT0003',
         msg: 'Please select a valid option'
     },
-    'REPORT0004' : {
+    'REPORT0004': {
         code: 'REPORT0004',
         msg: 'Formulation Result Report displayed successfully'
     },
-    
+    'REPORT0005': {
+        code: 'REPORT0005',
+        msg: 'Research report fetched successfully'
+    },
+    'REPORT0006': {
+        code: 'REPORT0006',
+        msg: 'Rework report fetched successfully'
+    }
 }
 
 // add below code for maintain response message formatting
