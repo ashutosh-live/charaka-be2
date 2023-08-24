@@ -7675,11 +7675,10 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       foodCategoryIds = _.uniq(foodCategoryIds);
       userIds = _.uniq(userIds);
 
-      let primaryCountData;
-      let secondaryCountData;
+      let replacementData;
 
       if (additiveIds.length) {
-        let replacementData = await this.additivesReplacements.findAll({
+        replacementData = await this.additivesReplacements.findAll({
           attributes: [
             ["additive_id", "additiveId"],
             ["created_by", "userId"],
@@ -7707,10 +7706,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
         replacementData = JSON.parse(JSON.stringify(replacementData));
 
-        if (replacementData.length) {
-          primaryCountData = replacementData.filter((replacement => replacement.replacementType == PRIMARY_REPLACEMENT_TYPE));
-          secondaryCountData = replacementData.filter((replacement => replacement.replacementType == SECONDARY_REPLACEMENT_TYPE));
-        }
       };
 
       additiveData && additiveData.map(data => {
@@ -7718,14 +7713,12 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         let secondaryCount = 0;
         let primaryCount = 0;
 
-        secondaryCountData && secondaryCountData.length && secondaryCountData.map((replacementData) => {
-          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory) {
+        replacementData && replacementData.length && replacementData.map((replacementData) => {
+          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE) {
             secondaryCount++
           }
-        });
 
-        primaryCountData && primaryCountData.length && primaryCountData.map((replacementData) => {
-          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory) {
+          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE) {
             primaryCount++
           }
         });
