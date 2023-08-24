@@ -24,7 +24,7 @@ import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMa
 import { json } from "body-parser";
 import { off } from "process";
 import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE,
-IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING } from "../helpers/constant"
+IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION } from "../helpers/constant"
 import { error } from "console";
 
 class Additives {
@@ -7772,6 +7772,39 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     } catch (error) {
       console.log(error);
       createLog(error, "getResearchCompleteReportData", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  };
+
+
+  public async additiveAssignmentFilterList(callback: Function): Promise<any> {
+    try {
+      let check = false;
+      let filterOptionsMap: { [k: string]: any } = {};
+
+      let foodCategory = await this.foodCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      foodCategory = JSON.parse(JSON.stringify(foodCategory));
+
+      if (foodCategory !== null) {
+        filterOptionsMap.foodCategory = { options: foodCategory };
+      }
+
+      //if (status !== null) {
+        filterOptionsMap.status = { options: STATUS_OPTION };
+      //}
+
+      return callback(check, { filterOptionsMap }, "ADTIVE0034");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "additiveAssignmentFilterList", null, "additivesModel");
 
       return callback(true, null, "GEN0007");
     }
