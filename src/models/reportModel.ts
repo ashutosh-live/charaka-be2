@@ -651,7 +651,7 @@ class ReportModel {
               label: dataSet.name ? dataSet.name : '',
             };
 
-            data.additiveName = {
+            data.additive = {
               value: dataSet.additiveId ? dataSet.additiveId : '',
               label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
             };
@@ -685,7 +685,7 @@ class ReportModel {
 
     } catch (error) {
       console.log(error);
-      createLog(error, "getResearchReportData", condition, "reportModel");
+      createLog(error, "getQualityReviewPendingToReworkData", condition, "reportModel");
 
       return callback(true, error);
     }
@@ -723,7 +723,7 @@ class ReportModel {
               label: dataSet.name ? dataSet.name : '',
             };
 
-            data.additiveName = {
+            data.additive = {
               value: dataSet.additiveId ? dataSet.additiveId : '',
               label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
             };
@@ -755,7 +755,7 @@ class ReportModel {
 
     } catch (error) {
       console.log(error);
-      createLog(error, "getReworkReportData", condition, "reportModel");
+      createLog(error, "getReworkToQualityReviewReportData", condition, "reportModel");
 
       return callback(true, error);
     }
@@ -766,7 +766,7 @@ class ReportModel {
 
       condition.fromResearchStage = RESEARCH_PENDING;
       condition.toResearchStage = QUALITY_REVIEW_PENDING;
-      
+
       await additivesModel.getResearchPendingToQualityReviewData(condition, function (error: boolean, qualityReviewData: any) {
         if (!error) {
 
@@ -785,7 +785,7 @@ class ReportModel {
             let data: { [k: string]: any } = {};
 
             data.reportingDate = {
-              label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
+              label: dataSet.reportingDate ? moment(dataSet.reportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
             };
 
             data.user = {
@@ -793,7 +793,7 @@ class ReportModel {
               label: dataSet.name ? dataSet.name : '',
             };
 
-            data.additiveName = {
+            data.additive = {
               value: dataSet.additiveId ? dataSet.additiveId : '',
               label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
             };
@@ -808,14 +808,14 @@ class ReportModel {
               label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
             };
 
-            data.primartReplacementCount = {
+            data.primaryReplacementCount = {
               value: dataSet.primaryCount ? dataSet.primaryCount : 0,
-              label: dataSet.primaryCount ? dataSet.primaryCount.toString() : ''
+              label: dataSet.primaryCount ? dataSet.primaryCount.toString() : '-'
             };
 
             data.secondaryReplacementCount = {
               value: dataSet.secondaryCount ? dataSet.secondaryCount : 0,
-              label: dataSet.secondaryCount ? dataSet.secondaryCount.toString() : ''
+              label: dataSet.secondaryCount ? dataSet.secondaryCount.toString() : '-'
             };
 
             tempData.rowList.push({
