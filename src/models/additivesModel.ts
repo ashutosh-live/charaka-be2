@@ -7610,13 +7610,13 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       userWhereCondition.workStatus = QUALITY_REVIEW_PENDING;
       userWhereCondition.status = IS_ACTIVE;
 
-      //condition.group = ["additiveId"];
+      // condition.group = ["ReportingDate", "userId"];
 
       condition.attributes = [
         ["id", "id"],
         ["additive_id", "additiveId"],
         ["created_by", "userId"],
-        ["created_At", "ReportingDate"],
+        ["created_At", "reportingDate"],
         ["food_category_id", "foodCategoryId"],
         [Sequelize.col("assignedToAdditive.name"), "additiveName"],
         [Sequelize.col("foodCategory2.name"), "foodCategoryName"],
@@ -7683,6 +7683,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
             ["additive_id", "additiveId"],
             ["created_by", "userId"],
             ["replacement_type", "replacementType"],
+            ["created_at", "createdAt"]
           ],
           include: [
             {
@@ -7712,17 +7713,19 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
         let secondaryCount = 0;
         let primaryCount = 0;
+        const datetime = data.reportingDate;
+        const shortDatetime = datetime.split('T')[0];
 
         replacementData && replacementData.length && replacementData.map((replacementData) => {
-          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE) {
+          
+          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE && shortDatetime == replacementData.createdAt.toString().split('T')[0]) {
             secondaryCount++
           }
 
-          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE) {
+          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE && shortDatetime == replacementData.createdAt.toString().split('T')[0] ) {
             primaryCount++
           }
         });
-
         data.secondaryCount = secondaryCount;
         data.primaryCount = primaryCount;
       }); 
