@@ -3921,6 +3921,14 @@ class ProductsController {
 *         in: query
 *         type: number
 *         required: false
+*       - name: kpi_name 
+*         in: query
+*         type: number
+*         required: false
+*       - name: kpi_result 
+*         in: query
+*         type: number
+*         required: false
 *       - name: tags 
 *         in: query
 *         type: string
@@ -3932,6 +3940,14 @@ class ProductsController {
 *       - name: end_date
 *         in: query
 *         type: Date
+*         required: false
+*       - name: sortKey 
+*         in: query
+*         type: string
+*         required: false
+*       - name: sortOrder 
+*         in: query
+*         type: string
 *         required: false
 *     responses:
 *       200:
@@ -3956,7 +3972,9 @@ class ProductsController {
                         const endDate = request.query.end_date ? request.query.end_date : null;
                         const kpiNames = request.query.kpi_name ? request.query.kpi_name : null;
                         const kpiResults = request.query.kpi_result ? request.query.kpi_result : null;
-                        productFormulationService.getFormulationForProduct(productId, {formulationResult, tags, formulationName, startDate, endDate, kpiNames, kpiResults}, function (error: boolean, code: string, data: any) {
+                        const sortKey = request.query.sortKey ? request.query.sortKey : null;
+                        const sortOrder = request.query.sortOrder ? request.query.sortOrder : null;
+                        productFormulationService.getFormulationForProduct(productId, {formulationResult, tags, formulationName, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder}, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

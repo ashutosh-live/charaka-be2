@@ -286,8 +286,19 @@ class productFormulation {
   }
   public async getFormulationForProduct(productId: number, queryParams: any, callback: Function): Promise<any> {
     try {
-      const {formulationResult, tags, formulationName, startDate, endDate, kpiNames, kpiResults} = queryParams;
+      const {formulationResult, tags, formulationName, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder} = queryParams;
       const whereClause = {};
+
+      let sortingSet = [Sequelize.literal("productFormulation.created_at"), "DESC"];
+      if (sortKey && sortOrder) {
+        if (sortKey == "formulation_name") {
+          sortingSet = [Sequelize.literal("productFormulation.formulation_name"), sortOrder];
+        }
+
+        if (sortKey == "created_at") {
+          sortingSet = [Sequelize.literal("productFormulation.created_at"), sortOrder];
+        }
+      }
 
     if (tags && tags.length > 0) { 
       const tagsArray = tags.split(',').map((tag) => tag.trim());
@@ -499,9 +510,7 @@ class productFormulation {
           ...whereClause,
         },
 
-        order: [
-          [Sequelize.literal("productFormulation.created_at"), "DESC"]
-        ],
+        order: [sortingSet],
 
       }).catch(err => console.log(err))
       productFormulationList = JSON.parse(JSON.stringify(productFormulationList));
