@@ -7809,7 +7809,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       filterOptionsMap.status = { options: STATUS_OPTION };
 
-      let currentStatus = await this.researchStages.findAll({
+      let workStatus = await this.researchStages.findAll({
         attributes: [
           ["id", "value"],
           ["name", "label"],
@@ -7817,10 +7817,10 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         where: { status: 1 },
       });
 
-      currentStatus = JSON.parse(JSON.stringify(currentStatus));
+      workStatus = JSON.parse(JSON.stringify(workStatus));
 
-      if (currentStatus !== null) {
-        filterOptionsMap.currentStatus = { options: currentStatus };
+      if (workStatus !== null) {
+        filterOptionsMap.workStatus = { options: workStatus };
       }
 
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
