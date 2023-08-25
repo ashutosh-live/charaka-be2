@@ -7111,8 +7111,8 @@ class Additives {
         additiveWhereCondition.food_category_id = request.body.foodCategory
       };
 
-      if (Number.isInteger(request.body.currentStatus)) {
-        additiveWhereCondition.workStatus = request.body.currentStatus;
+      if (Number.isInteger(request.body.workStatus)) {
+        additiveWhereCondition.workStatus = request.body.workStatus;
       };
 
 
