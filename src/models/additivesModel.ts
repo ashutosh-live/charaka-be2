@@ -7101,15 +7101,20 @@ class Additives {
         },
       ];
 
-      additiveWhereCondition.additive_id = additiveId
+      additiveWhereCondition.additive_id = additiveId;
 
       if (Number.isInteger(request.body.status)) {
-        additiveWhereCondition.status = request.body.status
+        additiveWhereCondition.status = request.body.status;
       };
 
-      if (request.body.foodCategory) {
+      if (Number.isInteger(request.body.foodCategory)) {
         additiveWhereCondition.food_category_id = request.body.foodCategory
-      }
+      };
+
+      if (Number.isInteger(request.body.currentStatus)) {
+        additiveWhereCondition.workStatus = request.body.currentStatus;
+      };
+
 
       condition.offset = offset;
       condition.limit = limit;
@@ -7800,11 +7805,23 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (foodCategory !== null) {
         filterOptionsMap.foodCategory = { options: foodCategory };
-      }
+      };
 
-      //if (status !== null) {
-        filterOptionsMap.status = { options: STATUS_OPTION };
-      //}
+      filterOptionsMap.status = { options: STATUS_OPTION };
+
+      let currentStatus = await this.researchStages.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      currentStatus = JSON.parse(JSON.stringify(currentStatus));
+
+      if (currentStatus !== null) {
+        filterOptionsMap.currentStatus = { options: currentStatus };
+      }
 
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
     } catch (error) {
