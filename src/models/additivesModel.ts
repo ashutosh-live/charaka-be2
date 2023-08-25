@@ -7502,7 +7502,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       userWhereCondition.previous_workStatus = userCondition.fromResearchStage;
       userWhereCondition.workStatus = userCondition.toResearchStage;
-      userWhereCondition.status = IS_ACTIVE;
+      //userWhereCondition.status = IS_ACTIVE;
 
       if (userCondition && userCondition.limit) {
         condition.limit = userCondition.limit;
@@ -7636,7 +7636,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       userWhereCondition.previous_workStatus = RESEARCH_PENDING;
       userWhereCondition.workStatus = QUALITY_REVIEW_PENDING;
-      userWhereCondition.status = IS_ACTIVE;
+      //userWhereCondition.status = IS_ACTIVE;
 
       // condition.group = ["ReportingDate", "userId"];
 
@@ -7653,9 +7653,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         [
           Sequelize.fn(
             "CONCAT",
-            Sequelize.fn("COALESCE", Sequelize.col("assigneeUpdatedBy.first_name"), ""),
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUser.first_name"), ""),
             " ",
-            Sequelize.fn("COALESCE", Sequelize.col("assigneeUpdatedBy.last_name"), "")
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUser.last_name"), "")
           ),
           "name",
         ],
@@ -7664,7 +7664,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       condition.include = [
         {
           model: this.users,
-          as: "assigneeUpdatedBy",
+          as: "assigneeUser",
           attributes: [],
           required: false,
         },
