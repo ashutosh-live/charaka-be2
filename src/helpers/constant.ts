@@ -18,10 +18,6 @@ export const STATUS_OPTION = [
         "value": 0,
         "label": "Inactive"
     },
-    {
-        "value": 2,
-        "label": "Deleted"
-    }
 ];
 
 export const IS_ULTRAPROCESSED = [
