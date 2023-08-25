@@ -1961,6 +1961,8 @@ class Additives {
       targetKey: "id"
     });
 
+ 
+
     this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'assigned_to', targetKey: 'id', as: 'assigneeUser' });
     this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'updated_by', targetKey: 'id', as: 'assigneeUpdatedBy' });
     this.additiveTaskAssignee.belongsTo(this.additives, { foreignKey: 'additive_id', targetKey: 'id', as: 'assignedToAdditive' });
@@ -7502,7 +7504,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       userWhereCondition.previous_workStatus = userCondition.fromResearchStage;
       userWhereCondition.workStatus = userCondition.toResearchStage;
-      userWhereCondition.status = IS_ACTIVE;
+      //userWhereCondition.status = IS_ACTIVE;
 
       if (userCondition && userCondition.limit) {
         condition.limit = userCondition.limit;
@@ -7636,14 +7638,14 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       userWhereCondition.previous_workStatus = RESEARCH_PENDING;
       userWhereCondition.workStatus = QUALITY_REVIEW_PENDING;
-      userWhereCondition.status = IS_ACTIVE;
+      //userWhereCondition.status = IS_ACTIVE;
 
       // condition.group = ["ReportingDate", "userId"];
 
       condition.attributes = [
         ["id", "id"],
         ["additive_id", "additiveId"],
-        ["created_by", "userId"],
+        ["assigned_to", "userId"],
         ["created_At", "reportingDate"],
         ["food_category_id", "foodCategoryId"],
         [Sequelize.col("assignedToAdditive.name"), "additiveName"],
@@ -7653,9 +7655,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         [
           Sequelize.fn(
             "CONCAT",
-            Sequelize.fn("COALESCE", Sequelize.col("assigneeUpdatedBy.first_name"), ""),
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUser.first_name"), ""),
             " ",
-            Sequelize.fn("COALESCE", Sequelize.col("assigneeUpdatedBy.last_name"), "")
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUser.last_name"), "")
           ),
           "name",
         ],
@@ -7664,7 +7666,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       condition.include = [
         {
           model: this.users,
-          as: "assigneeUpdatedBy",
+          as: "assigneeUser",
           attributes: [],
           required: false,
         },
@@ -7709,7 +7711,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         replacementData = await this.additivesReplacements.findAll({
           attributes: [
             ["additive_id", "additiveId"],
-            ["created_by", "userId"],
             ["replacement_type", "replacementType"],
             ["created_at", "createdAt"]
           ],
@@ -7717,7 +7718,10 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
             {
               model: this.additiveReplacementTags,
               as: "additiveReplacementFoodCategory",
-              attributes: [["food_category", "foodCategory"]],
+              attributes: [
+                ["food_category", "foodCategory"],
+                ["created_by", "createdBy"]
+              ],
               required: true,
               where: {
                 additive_id: additiveIds,
@@ -7745,12 +7749,22 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         const shortDatetime = datetime.split('T')[0];
 
         replacementData && replacementData.length && replacementData.map((replacementData) => {
-          
-          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE && shortDatetime == replacementData.createdAt.toString().split('T')[0]) {
+
+          if (replacementData.additiveId == data.additiveId
+            && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory
+            && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE
+            && shortDatetime == replacementData.createdAt.toString().split('T')[0]
+            && data.userId == replacementData.additiveReplacementFoodCategory[0].createdBy
+          ) {
             secondaryCount++
           }
 
-          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE && shortDatetime == replacementData.createdAt.toString().split('T')[0] ) {
+          if (replacementData.additiveId == data.additiveId
+            && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory
+            && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE
+            && shortDatetime == replacementData.createdAt.toString().split('T')[0]
+            && data.userId == replacementData.additiveReplacementFoodCategory[0].createdBy
+          ) {
             primaryCount++
           }
         });
