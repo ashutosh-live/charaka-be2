@@ -4101,6 +4101,54 @@ class AdditivesController {
         ]
     }
 
+      /**
+     * @swagger
+     * /additives/additive-assignment-filters-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Additive Get additive assignment filters
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additive assignment filters fetched successfully
+     * 
+     */
+
+      public additiveAssignmentFilterList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.additiveAssignmentFilterList(function (error: boolean, data: any, code: string,) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'additiveAssignmentFilterList', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
 }
 
 export default AdditivesController;
