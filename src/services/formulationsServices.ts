@@ -523,7 +523,6 @@ class productFormulation {
       //     }
       //   }
       // })
-      
       const productFormulationWithLogs = productFormulationList.filter((productFormulation)=>productFormulation.log_id);
       let formulationTagDict: any = {};
       if (productFormulationWithLogs.length) {
