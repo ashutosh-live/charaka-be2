@@ -24,7 +24,7 @@ import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMa
 import { json } from "body-parser";
 import { off } from "process";
 import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE,
-IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION } from "../helpers/constant"
+IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION, IS_ACTIVE_OR_INACTIVE } from "../helpers/constant"
 import { error } from "console";
 
 class Additives {
@@ -7106,7 +7106,9 @@ class Additives {
       additiveWhereCondition.additive_id = additiveId;
 
       if (Number.isInteger(request.body.status)) {
-        additiveWhereCondition.status = request.body.status;
+        if (request.body.status !== IS_ACTIVE_OR_INACTIVE) { //If Status is 2 is not to apply filter to display all Active and Inactive, 
+          additiveWhereCondition.status = request.body.status;
+        }
       };
 
       if (Number.isInteger(request.body.foodCategory)) {
