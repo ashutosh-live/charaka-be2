@@ -7517,7 +7517,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         ["assigned_to", "reviewerId"],
         ["additive_id", "additiveId"],
         ["food_category_id", "foodCategoryId"],
-        ["updated_at", "ReportingDate"],
+        ["created_At", "ReportingDate"],
         ["workStatus", "workStatus"],
         [
           Sequelize.fn(
@@ -7581,6 +7581,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       if (userCondition) {
         if (userWhereCondition.offset) delete condition.offset;
         if (userWhereCondition.limit) delete condition.limit;
+        delete condition.order;
 
         totalResultCount = await this.additiveTaskAssignee.count(condition).catch(err => console.log(err))
       };
@@ -7631,6 +7632,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       userWhereCondition.previous_workStatus = RESEARCH_PENDING;
       userWhereCondition.workStatus = QUALITY_REVIEW_PENDING;
       //userWhereCondition.status = IS_ACTIVE;
+      condition.order = [["reportingDate", "ASC"]]
 
       condition.group = ["ReportingDate", "userId", "foodCategoryId", "additiveId"];
 
@@ -7778,6 +7780,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         delete condition.include;
         //condition.group = ["additive_id"]; // Delete this after test
         delete condition.group;
+        delete condition.order;
 
         if (userWhereCondition.offset) delete condition.offset;
         if (userWhereCondition.limit) delete condition.limit;
