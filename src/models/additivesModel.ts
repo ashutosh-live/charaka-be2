@@ -7640,7 +7640,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       userWhereCondition.workStatus = QUALITY_REVIEW_PENDING;
       //userWhereCondition.status = IS_ACTIVE;
 
-      // condition.group = ["ReportingDate", "userId"];
+      condition.group = ["ReportingDate", "userId", "foodCategoryId", "additiveId"];
 
       condition.attributes = [
         ["id", "id"],
@@ -7750,22 +7750,28 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
         replacementData && replacementData.length && replacementData.map((replacementData) => {
 
+          let index = replacementData.additiveReplacementFoodCategory.length && replacementData.additiveReplacementFoodCategory.findIndex((category: any) => category.foodCategory == data.foodCategoryId);
+
           if (replacementData.additiveId == data.additiveId
-            && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory
+            //&& data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory
             && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE
             && shortDatetime == replacementData.createdAt.toString().split('T')[0]
             && data.userId == replacementData.additiveReplacementFoodCategory[0].createdBy
           ) {
-            secondaryCount++
+            if (Number.isInteger(index) && index > -1) {
+              secondaryCount++
+            }
           }
 
           if (replacementData.additiveId == data.additiveId
-            && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory
+            //&& data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory
             && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE
             && shortDatetime == replacementData.createdAt.toString().split('T')[0]
             && data.userId == replacementData.additiveReplacementFoodCategory[0].createdBy
           ) {
-            primaryCount++
+            if (Number.isInteger(index) && index > -1) {
+              primaryCount++
+            }
           }
         });
         data.secondaryCount = secondaryCount;
