@@ -7488,15 +7488,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userWhereCondition.created_at = {
-          [Op.gte]:
-          moment(new Date(+userCondition.startDate)).format(
-              "YYYY-MM-DD"
-            ) + " 00:00:00",
-          [Op.lte]:
-          moment(new Date (+userCondition.endDate)).format(
-              "YYYY-MM-DD"
-            ) + " 23:59:59",
-        };
+          [Op.gte]: moment(userCondition.startDate).format("YYYY-MM-DD HH:mm:ss"),
+          [Op.lte]: moment(userCondition.endDate).format("YYYY-MM-DD HH:mm:ss")
+        }
       } else {
         userWhereCondition.created_at = {
           [Op.gte]: lastWeekStart,
@@ -7515,6 +7509,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       if (userCondition && userCondition.offset) {
         condition.offset = userCondition.offset;
       };
+
+      condition.order = [["ReportingDate", "ASC"]];
 
       condition.attributes = [
         ["id", "id"],
@@ -7614,15 +7610,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userWhereCondition.created_at = {
-          [Op.gte]:
-          moment(new Date(+userCondition.startDate)).format(
-              "YYYY-MM-DD"
-            ) + " 00:00:00",
-          [Op.lte]:
-          moment(new Date (+userCondition.endDate)).format(
-              "YYYY-MM-DD"
-            ) + " 23:59:59",
-        };
+          [Op.gte]: moment(userCondition.startDate).format("YYYY-MM-DD HH:mm:ss"),
+          [Op.lte]: moment(userCondition.endDate).format("YYYY-MM-DD HH:mm:ss")
+        }
       } else {
         userWhereCondition.created_at = {
           [Op.gte]: lastWeekStart,
@@ -7722,7 +7712,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
               as: "additiveReplacementFoodCategory",
               attributes: [
                 ["food_category", "foodCategory"],
-                ["created_by", "createdBy"]
+                ["created_by", "createdBy"],
+                ["created_at", "createdAt"]
               ],
               required: true,
               where: {
@@ -7748,30 +7739,29 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         let secondaryCount = 0;
         let primaryCount = 0;
         const datetime = data.reportingDate;
-        const shortDatetime = datetime.split('T')[0];
 
         replacementData && replacementData.length && replacementData.map((replacementData) => {
 
-          let index = replacementData.additiveReplacementFoodCategory.length && replacementData.additiveReplacementFoodCategory.findIndex((category: any) => category.foodCategory == data.foodCategoryId);
+          let foodIndex = replacementData.additiveReplacementFoodCategory.length && replacementData.additiveReplacementFoodCategory.findIndex((category: any) => category.foodCategory == data.foodCategoryId);
+          let userIndex = replacementData.additiveReplacementFoodCategory.length && replacementData.additiveReplacementFoodCategory.findIndex((category: any) => category.createdBy == data.userId);
+
 
           if (replacementData.additiveId == data.additiveId
-            //&& data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory
-            && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE
-            && shortDatetime == replacementData.createdAt.toString().split('T')[0]
-            && data.userId == replacementData.additiveReplacementFoodCategory[0].createdBy
+            && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE // condition to match data with same food category, userid and is required time
+            && new Date(datetime).getTime() <= new Date(replacementData.createdAt).getTime()
+            && new Date(replacementData.createdAt).getTime() <= userCondition.endDate
           ) {
-            if (Number.isInteger(index) && index > -1) {
+            if (Number.isInteger(foodIndex) && Number.isInteger(userIndex) && foodIndex > -1 && userIndex > -1) {
               secondaryCount++
             }
           }
 
           if (replacementData.additiveId == data.additiveId
-            //&& data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory
             && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE
-            && shortDatetime == replacementData.createdAt.toString().split('T')[0]
-            && data.userId == replacementData.additiveReplacementFoodCategory[0].createdBy
+            && new Date(data.reportingDate).getTime() <= new Date(replacementData.createdAt).getTime()
+            && new Date(replacementData.createdAt).getTime() <= userCondition.endDate
           ) {
-            if (Number.isInteger(index) && index > -1) {
+            if (Number.isInteger(foodIndex) && Number.isInteger(userIndex) && foodIndex > -1 && userIndex > -1) {
               primaryCount++
             }
           }
