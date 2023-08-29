@@ -2368,6 +2368,8 @@ class AdditiveReplacement {
               dbSet.replacement_status = dataSet.replacementStatus;
             }
 
+            dbSet.updated_by = userId;
+
             if (Object.keys(dbSet).length) {
               await this.additivesReplacements.update(dbSet, {
                 where: {
