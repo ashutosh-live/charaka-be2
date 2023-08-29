@@ -103,6 +103,8 @@ class Additives {
         this.router.get("/food-categories-lookup", this.additivesController.getFoodCategories());
         this.router.get("/product-categories-lookup", this.additivesController.getProductCategories());
         this.router.get("/get-additive-replacement-tags/:additiveId/:additiveReplacementId", this.additivesController.getAdditivePlantReplacementTags());
+        this.router.get("/additive-assignment-filters-list", this.additivesController.additiveAssignmentFilterList());
+
         return this.router;
     }
 }

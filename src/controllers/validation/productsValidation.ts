@@ -205,7 +205,14 @@ class AddProduct {
         return [
             check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
-           // body('workflowStatus').isIn(['Draft', 'Approve', 'Reject']).withMessage("please select valid status"),
+            body("workflowStatus").isString().custom((value, {req}) => {
+                return new Promise(function (resolve, reject) {
+                    if (['Draft', 'Reject'].includes(value) && !req.body.comment) {
+                        reject(`Comment is required for ${value} status`);
+                    }
+                    resolve(false);
+				});
+        }),
         ]
     }
     public formulationGroupKpiValidation() {

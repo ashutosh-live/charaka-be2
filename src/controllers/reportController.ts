@@ -4,7 +4,7 @@ import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import reportModel from '../models/reportModel';
 import userModel from '../models/userModel';
-
+import { REWORK_PENDING_STATUS, QUALITY_REVIEW_PENDING, QUALITY_REVIEW_COMPLETE, RESEARCH_PENDING } from "../../src/helpers/constant";
 class ReportController {
 
     constructor() {
@@ -232,8 +232,6 @@ class ReportController {
             }
         ]
     };
-
-
 
 }
 export default ReportController;
