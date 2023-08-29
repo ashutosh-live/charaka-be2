@@ -2229,6 +2229,8 @@ class productFormulation {
         [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
         [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
         [Sequelize.col("productFormulation.objective"), "objective"],
+        [Sequelize.col("productFormulation.inference"), "inference"],
+        [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
         [Sequelize.col("productFormulation->formulationProductName.product_name"), "productName"],
         [Sequelize.literal("CONCAT(`productFormulation->formulationCreatedBy`.`first_name`, ' ', `productFormulation->formulationCreatedBy`.`last_name`)"), 'formulationCreatedBy'],
         [Sequelize.literal("CONCAT(`productFormulation->formulationProductName->product_users`.`first_name`, ' ', `productFormulation->formulationProductName->product_users`.`last_name`)"), 'productCreatedBy'],
@@ -2372,6 +2374,8 @@ class productFormulation {
             replacement: replacement,
             numberOfFormulation : numberOfFormulation,
             objective: formulation.objective,
+            inference: formulation.inference,
+            workflowStatus: formulation.workflowStatus,
             formulationResult:formulation.formulationResult,
             kpiData:kpis.filter(kp => {
               return kp.user_product_formulation_id === formulation.formulationId
