@@ -7720,13 +7720,17 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
               required: true,
               where: {
                 additive_id: additiveIds,
-                food_category: foodCategoryIds
+                food_category: foodCategoryIds,
+                created_at: userWhereCondition.created_at
               },
             },
           ],
           where: {
+            [Op.or]: {
+              created_by: userIds,
+              updated_by: userIds
+            },
             additive_id: additiveIds,
-            created_by: userIds,
             created_at: userWhereCondition.created_at
           },
           //group: ["additiveReplacementFoodCategory.food_category"]
@@ -7757,7 +7761,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
               secondaryCount++
             }
           }
-
           if (replacementData.additiveId == data.additiveId
             && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE
             && new Date(data.reportingDate).getTime() <= new Date(replacementData.createdAt).getTime()
