@@ -596,6 +596,12 @@ class ReportModel {
             data.objective ={
               label: dataSet.objective ? dataSet.objective : 'N/A'
             }
+            data.inference ={
+              label: dataSet.inference ? dataSet.inference : 'N/A'
+            }
+            data.workflowStatus ={
+              label: dataSet.workflowStatus ? dataSet.workflowStatus : 'N/A'
+            }
             data.formulationCreatedOn = {
               lable:dataSet.createdOn ? dataSet.createdOn :''
             }
