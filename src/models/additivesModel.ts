@@ -24,7 +24,7 @@ import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMa
 import { json } from "body-parser";
 import { off } from "process";
 import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE,
-IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION } from "../helpers/constant"
+IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION, IS_ACTIVE_OR_INACTIVE } from "../helpers/constant"
 import { error } from "console";
 
 class Additives {
@@ -1960,6 +1960,8 @@ class Additives {
       foreignKey: "additives_plant_replacement_id",
       targetKey: "id"
     });
+
+ 
 
     this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'assigned_to', targetKey: 'id', as: 'assigneeUser' });
     this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'updated_by', targetKey: 'id', as: 'assigneeUpdatedBy' });
@@ -7104,15 +7106,17 @@ class Additives {
       additiveWhereCondition.additive_id = additiveId;
 
       if (Number.isInteger(request.body.status)) {
-        additiveWhereCondition.status = request.body.status;
+        if (request.body.status !== IS_ACTIVE_OR_INACTIVE) { //If Status is 2 is not to apply filter to display all Active and Inactive, 
+          additiveWhereCondition.status = request.body.status;
+        }
       };
 
       if (Number.isInteger(request.body.foodCategory)) {
         additiveWhereCondition.food_category_id = request.body.foodCategory
       };
 
-      if (Number.isInteger(request.body.currentStatus)) {
-        additiveWhereCondition.workStatus = request.body.currentStatus;
+      if (Number.isInteger(request.body.workStatus)) {
+        additiveWhereCondition.workStatus = request.body.workStatus;
       };
 
 
@@ -7484,15 +7488,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userWhereCondition.created_at = {
-          [Op.gte]:
-          moment(new Date(+userCondition.startDate)).format(
-              "YYYY-MM-DD"
-            ) + " 00:00:00",
-          [Op.lte]:
-          moment(new Date (+userCondition.endDate)).format(
-              "YYYY-MM-DD"
-            ) + " 23:59:59",
-        };
+          [Op.gte]: moment(userCondition.startDate).format("YYYY-MM-DD HH:mm:ss"),
+          [Op.lte]: moment(userCondition.endDate).format("YYYY-MM-DD HH:mm:ss")
+        }
       } else {
         userWhereCondition.created_at = {
           [Op.gte]: lastWeekStart,
@@ -7502,7 +7500,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       userWhereCondition.previous_workStatus = userCondition.fromResearchStage;
       userWhereCondition.workStatus = userCondition.toResearchStage;
-      userWhereCondition.status = IS_ACTIVE;
+      //userWhereCondition.status = IS_ACTIVE;
 
       if (userCondition && userCondition.limit) {
         condition.limit = userCondition.limit;
@@ -7512,12 +7510,14 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         condition.offset = userCondition.offset;
       };
 
+      condition.order = [["ReportingDate", "ASC"]];
+
       condition.attributes = [
         ["id", "id"],
         ["assigned_to", "reviewerId"],
         ["additive_id", "additiveId"],
         ["food_category_id", "foodCategoryId"],
-        ["updated_at", "ReportingDate"],
+        ["created_At", "ReportingDate"],
         ["workStatus", "workStatus"],
         [
           Sequelize.fn(
@@ -7581,6 +7581,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       if (userCondition) {
         if (userWhereCondition.offset) delete condition.offset;
         if (userWhereCondition.limit) delete condition.limit;
+        delete condition.order;
 
         totalResultCount = await this.additiveTaskAssignee.count(condition).catch(err => console.log(err))
       };
@@ -7610,15 +7611,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userWhereCondition.created_at = {
-          [Op.gte]:
-          moment(new Date(+userCondition.startDate)).format(
-              "YYYY-MM-DD"
-            ) + " 00:00:00",
-          [Op.lte]:
-          moment(new Date (+userCondition.endDate)).format(
-              "YYYY-MM-DD"
-            ) + " 23:59:59",
-        };
+          [Op.gte]: moment(userCondition.startDate).format("YYYY-MM-DD HH:mm:ss"),
+          [Op.lte]: moment(userCondition.endDate).format("YYYY-MM-DD HH:mm:ss")
+        }
       } else {
         userWhereCondition.created_at = {
           [Op.gte]: lastWeekStart,
@@ -7636,14 +7631,15 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       userWhereCondition.previous_workStatus = RESEARCH_PENDING;
       userWhereCondition.workStatus = QUALITY_REVIEW_PENDING;
-      userWhereCondition.status = IS_ACTIVE;
+      //userWhereCondition.status = IS_ACTIVE;
+      condition.order = [["reportingDate", "ASC"]]
 
-      // condition.group = ["ReportingDate", "userId"];
+      condition.group = ["ReportingDate", "userId", "foodCategoryId", "additiveId"];
 
       condition.attributes = [
         ["id", "id"],
         ["additive_id", "additiveId"],
-        ["created_by", "userId"],
+        ["assigned_to", "userId"],
         ["created_At", "reportingDate"],
         ["food_category_id", "foodCategoryId"],
         [Sequelize.col("assignedToAdditive.name"), "additiveName"],
@@ -7653,9 +7649,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         [
           Sequelize.fn(
             "CONCAT",
-            Sequelize.fn("COALESCE", Sequelize.col("assigneeUpdatedBy.first_name"), ""),
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUser.first_name"), ""),
             " ",
-            Sequelize.fn("COALESCE", Sequelize.col("assigneeUpdatedBy.last_name"), "")
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUser.last_name"), "")
           ),
           "name",
         ],
@@ -7664,7 +7660,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       condition.include = [
         {
           model: this.users,
-          as: "assigneeUpdatedBy",
+          as: "assigneeUser",
           attributes: [],
           required: false,
         },
@@ -7709,7 +7705,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         replacementData = await this.additivesReplacements.findAll({
           attributes: [
             ["additive_id", "additiveId"],
-            ["created_by", "userId"],
             ["replacement_type", "replacementType"],
             ["created_at", "createdAt"]
           ],
@@ -7717,17 +7712,25 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
             {
               model: this.additiveReplacementTags,
               as: "additiveReplacementFoodCategory",
-              attributes: [["food_category", "foodCategory"]],
+              attributes: [
+                ["food_category", "foodCategory"],
+                ["created_by", "createdBy"],
+                ["created_at", "createdAt"]
+              ],
               required: true,
               where: {
                 additive_id: additiveIds,
-                food_category: foodCategoryIds
+                food_category: foodCategoryIds,
+                created_at: userWhereCondition.created_at
               },
             },
           ],
           where: {
+            [Op.or]: {
+              created_by: userIds,
+              updated_by: userIds
+            },
             additive_id: additiveIds,
-            created_by: userIds,
             created_at: userWhereCondition.created_at
           },
           //group: ["additiveReplacementFoodCategory.food_category"]
@@ -7742,16 +7745,30 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         let secondaryCount = 0;
         let primaryCount = 0;
         const datetime = data.reportingDate;
-        const shortDatetime = datetime.split('T')[0];
 
         replacementData && replacementData.length && replacementData.map((replacementData) => {
-          
-          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE && shortDatetime == replacementData.createdAt.toString().split('T')[0]) {
-            secondaryCount++
-          }
 
-          if (replacementData.additiveId == data.additiveId && data.foodCategoryId == replacementData.additiveReplacementFoodCategory[0].foodCategory && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE && shortDatetime == replacementData.createdAt.toString().split('T')[0] ) {
-            primaryCount++
+          let foodIndex = replacementData.additiveReplacementFoodCategory.length && replacementData.additiveReplacementFoodCategory.findIndex((category: any) => category.foodCategory == data.foodCategoryId);
+          let userIndex = replacementData.additiveReplacementFoodCategory.length && replacementData.additiveReplacementFoodCategory.findIndex((category: any) => category.createdBy == data.userId);
+
+
+          if (replacementData.additiveId == data.additiveId
+            && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE // condition to match data with same food category, userid and is required time
+            && new Date(datetime).getTime() <= new Date(replacementData.createdAt).getTime()
+            && new Date(replacementData.createdAt).getTime() <= userCondition.endDate
+          ) {
+            if (Number.isInteger(foodIndex) && Number.isInteger(userIndex) && foodIndex > -1 && userIndex > -1) {
+              secondaryCount++
+            }
+          }
+          if (replacementData.additiveId == data.additiveId
+            && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE
+            && new Date(data.reportingDate).getTime() <= new Date(replacementData.createdAt).getTime()
+            && new Date(replacementData.createdAt).getTime() <= userCondition.endDate
+          ) {
+            if (Number.isInteger(foodIndex) && Number.isInteger(userIndex) && foodIndex > -1 && userIndex > -1) {
+              primaryCount++
+            }
           }
         });
         data.secondaryCount = secondaryCount;
@@ -7766,6 +7783,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         delete condition.include;
         //condition.group = ["additive_id"]; // Delete this after test
         delete condition.group;
+        delete condition.order;
 
         if (userWhereCondition.offset) delete condition.offset;
         if (userWhereCondition.limit) delete condition.limit;
@@ -7809,7 +7827,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       filterOptionsMap.status = { options: STATUS_OPTION };
 
-      let currentStatus = await this.researchStages.findAll({
+      let workStatus = await this.researchStages.findAll({
         attributes: [
           ["id", "value"],
           ["name", "label"],
@@ -7817,10 +7835,10 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         where: { status: 1 },
       });
 
-      currentStatus = JSON.parse(JSON.stringify(currentStatus));
+      workStatus = JSON.parse(JSON.stringify(workStatus));
 
-      if (currentStatus !== null) {
-        filterOptionsMap.currentStatus = { options: currentStatus };
+      if (workStatus !== null) {
+        filterOptionsMap.workStatus = { options: workStatus };
       }
 
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
