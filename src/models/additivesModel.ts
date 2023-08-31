@@ -7078,7 +7078,7 @@ class Additives {
         ["id", "assignmentId"],
         ["workStatus", "workStatus"],
         ["food_category_id", "foodCategoryId"],
-        ["status", "status"],
+        ["status", "userStatus"],
         [Sequelize.col("researchStages2.name"), "workStatusName"],
         [Sequelize.col("foodCategory2.name"), "foodCategory"],
         ["assigned_to", "taskAssignedTo"],
@@ -7185,9 +7185,9 @@ class Additives {
           label: data.workStatusName ? data.workStatusName : ''
         };
 
-        dataSet.status = {
-          value: Number.isInteger(data.status) && data.status ? data.status : 0,
-          label: Number.isInteger(data.status) && data.status == IS_ACTIVE ? 'Active' : 'Inactive'
+        dataSet.userStatus = {
+          value: data.userStatus ? data.userStatus : 0,
+          label: data.userStatus == 1 ? 'Active' : 'Inactive'
         };
 
         dataSet.foodCategory = {
