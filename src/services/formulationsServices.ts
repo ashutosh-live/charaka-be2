@@ -2227,6 +2227,7 @@ class productFormulation {
         [Sequelize.col("productFormulation.product_id"), "productId"],
         [Sequelize.col("productFormulation.formulation_id"), "formulationId"],
         [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
+        [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
         [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
         [Sequelize.col("productFormulation.objective"), "objective"],
         [Sequelize.col("productFormulation.inference"), "inference"],
@@ -2247,8 +2248,8 @@ class productFormulation {
         "$productFormulation.status$": 1,
         "$productFormulation.created_at$": dateRange
       };
-
-
+     
+      // condition.order = [["productName", "ASC"]];
       condition.include = [
         {
           model: this.productFormulation,
@@ -2324,17 +2325,15 @@ class productFormulation {
       }
 
       let formulationData = await this.productFormulationDetails.findAll(condition).catch(err => console.log(err));
-     
       formulationData = JSON.parse(JSON.stringify(formulationData));
 
        let [kpis]: any = await db.query(
         `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${formulationData.length ? `where up.user_product_formulation_id IN (${formulationData.map(val => val.formulationId)})` : ''} `
       ).catch(err => console.log(err))
       let totalResultCount;
-
       
       let formatedData: {[k:string]: any} = {};
-      formulationData && formulationData.length && formulationData.forEach(async(formulation: any) => {
+      formulationData && formulationData.length && formulationData.forEach((formulation: any) => {
         let replacement = '';
         if (!formatedData[parseInt(formulation.formulationId)]) {
           if (formulation.replacementGroupName) {
@@ -2349,14 +2348,6 @@ class productFormulation {
             replacement += formulation.additivePlantName + " " + formulation.percentage + " " +"%";
           };
 
-          let numberOfFormulation = await this.productFormulation.count({
-            where: 
-            { 
-              status: IS_ACTIVE,
-              product_id : formulation.productId,
-              created_at: dateRange 
-            } 
-          }).catch(err => console.log(err))
 
           formatedData[formulation.formulationId] = {
             formulationId: formulation.formulationId,
@@ -2372,7 +2363,6 @@ class productFormulation {
             lastUpdatedOn: formulation.lastUpdatedOn,
             createdOn:formulation.createdOn,
             replacement: replacement,
-            numberOfFormulation : numberOfFormulation,
             objective: formulation.objective,
             inference: formulation.inference,
             workflowStatus: formulation.workflowStatus,
@@ -2405,9 +2395,14 @@ class productFormulation {
 
         totalResultCount = await this.productFormulation.count({ where: { status: IS_ACTIVE, created_at: dateRange } }).catch(err => console.log(err))
       };
+      const sortedFormulations = Object.values(formatedData).sort((a, b) => {
+        const productNameA = a.productName.toLowerCase();
+        const productNameB = b.productName.toLowerCase();
+        return productNameA.localeCompare(productNameB);
+      });
       let responseSet = {
         totalResultCount: totalResultCount ? totalResultCount : 0,
-        formulationData: Object.values(formatedData)
+        formulationData: Object.values(sortedFormulations)
       };
       
 
