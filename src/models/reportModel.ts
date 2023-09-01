@@ -611,6 +611,10 @@ class ReportModel {
             data.formulationResult ={
               label :dataSet.formulationResult ===1 ? 'PASS' :data?.formulation?.lable === 0 ? 'FAIL' :'-'
             }
+            data.workflowStatus ={
+              label : dataSet.workflowStatus == 'documentation_complete' ? 
+               'Documentation Complete' : dataSet.workflowStatus =='trial_complete' ? 'Trial Complete' : dataSet.workflowStatus
+            }
             tempData.rowList.push({
               id: dataSet.formulationId,
               data: data,

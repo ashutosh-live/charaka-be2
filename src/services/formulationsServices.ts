@@ -18,6 +18,7 @@ class productFormulation {
   private productFormulation;
   private productformulationLogs;
   private productformulationkpi;
+  private productKpiLookup;
   private productFormulationDetails;
   private productAdditives;
   private additives;
@@ -41,6 +42,7 @@ class productFormulation {
     this.productFormulation = productModel.productFormulation;
     this.productformulationLogs = productModel.productformulationLogs;
     this.productformulationkpi = productModel.productformulationkpi;
+    this.productKpiLookup = productModel.productKpiLookup;
     this.productFormulationDetails = productModel.productFormulationDetails;
     this.productAdditives = productModel.productAdditives;
     this.additives = productModel.additives;
@@ -282,14 +284,40 @@ class productFormulation {
       return callback(true, "GEN0004", "null");
     }
   }
-  public async getFormulationForProduct(productId, formulationResult, tags, formulationName, startDate, endDate, callback: Function): Promise<any> {
+  public async getFormulationForProduct(productId: number, queryParams: any, callback: Function): Promise<any> {
     try {
+      const {formulationResult, tags, formulationName, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder} = queryParams;
       const whereClause = {};
+
+      let sortingSet = [Sequelize.literal("productFormulation.created_at"), "DESC"];
+      if (sortKey && sortOrder) {
+        if (sortKey == "formulation_name") {
+          sortingSet = [Sequelize.literal("productFormulation.formulation_name"), sortOrder];
+        }
+
+        if (sortKey == "created_at") {
+          sortingSet = [Sequelize.literal("productFormulation.created_at"), sortOrder];
+        }
+      }
 
     if (tags && tags.length > 0) { 
       const tagsArray = tags.split(',').map((tag) => tag.trim());
       whereClause['$productFormulation.productFormulationLog.productFormulationLogsTags.tag$'] = {
         [Op.in]: tagsArray
+      };
+    }
+
+    if (kpiNames && kpiNames.length > 0) { 
+      const kpiNamesArray = kpiNames.split(',').map((kpiName: string) => kpiName.trim());
+      whereClause['$productFormulation.productformulationkpi.productKpiLookup.name$'] = {
+        [Op.in]: kpiNamesArray
+      };
+    }
+
+    if (kpiResults && kpiResults.length > 0) { 
+      const kpiResultsArray = kpiResults.split(',').map((kpiResult: string) => kpiResult.trim());
+      whereClause['$productFormulation.productformulationkpi.user_product_kpi_lookup_result$'] = {
+        [Op.in]: kpiResultsArray
       };
     }
     
@@ -328,6 +356,8 @@ class productFormulation {
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
           [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
           [Sequelize.col("productFormulationLogs.productFormulationLogsTags.tag"),"tags"],
+          [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_result"),"kpi_results"],
+          [Sequelize.col("productFormulation.productformulationkpi.productKpiLookup.name"),"kpi_names"],
           ["additive_id", "additiveId"],
           [Sequelize.col("productFormulationLogs.comment"),
           "comment"],
@@ -370,6 +400,20 @@ class productFormulation {
                     required: false,
                   }
                 ]   
+              },
+              {
+                model: this.productformulationkpi,
+                attributes: [],
+                as: "productformulationkpi",
+                required: false,
+                include: [
+                  {
+                    model: this.productKpiLookup,
+                    attributes: [],
+                    as: "productKpiLookup",
+                    required: false,
+                  }
+                ]
               }
             ]
           },
@@ -466,9 +510,7 @@ class productFormulation {
           ...whereClause,
         },
 
-        order: [
-          [Sequelize.literal("productFormulation.created_at"), "DESC"]
-        ],
+        order: [sortingSet],
 
       }).catch(err => console.log(err))
       productFormulationList = JSON.parse(JSON.stringify(productFormulationList));
@@ -481,7 +523,6 @@ class productFormulation {
       //     }
       //   }
       // })
-      
       const productFormulationWithLogs = productFormulationList.filter((productFormulation)=>productFormulation.log_id);
       let formulationTagDict: any = {};
       if (productFormulationWithLogs.length) {
@@ -499,18 +540,37 @@ class productFormulation {
         });
       }
 
-      productFormulationList = productFormulationList.map((productFormulation)=> {
-        productFormulation["tags"] = [];
-        if (productFormulation.log_id) {
-          productFormulation["tags"] = formulationTagDict[productFormulation.log_id + ""];
-        }
-        return productFormulation;
-      })
-      
-
       let [kpis]: any = await db.query(
         `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
       ).catch(err => console.log(err))
+
+      let kpiResultDict: any = {};
+      let kpiNameDict: any = {};
+      kpis.forEach((kpiData: any) => {
+        if (!kpiResultDict[kpiData.user_product_formulation_id]) {
+          kpiResultDict[kpiData.user_product_formulation_id + ""] = [kpiData.user_product_kpi_lookup_result];
+        } else {
+          kpiResultDict[kpiData.user_product_formulation_id + ""].push(kpiData.user_product_kpi_lookup_result);
+        }
+        if (!kpiNameDict[kpiData.user_product_formulation_id]) {
+          kpiNameDict[kpiData.user_product_formulation_id + ""] = [kpiData.name];
+        } else {
+          kpiNameDict[kpiData.user_product_formulation_id + ""].push(kpiData.name);
+        }
+      });
+      productFormulationList = productFormulationList.map((productFormulation)=> {
+        productFormulation["tags"] = [];
+        productFormulation["kpi_names"] = [];
+        productFormulation["kpi_results"] = [];
+        if (productFormulation.log_id) {
+          productFormulation["tags"] = formulationTagDict[productFormulation.log_id + ""];
+        }
+        if(productFormulation.formulationId){
+          productFormulation["kpi_names"] = kpiNameDict[productFormulation.formulationId + ""];
+          productFormulation["kpi_results"] = kpiResultDict[productFormulation.formulationId + ""]?.length > 0 ? kpiResultDict[productFormulation.formulationId + ""]?.filter(obj => obj !== null) : []
+        }
+        return productFormulation;
+      })
 
       let productFormulationOutput = []
       if (productFormulationList.length > 0) {
@@ -576,6 +636,8 @@ class productFormulation {
                 objective : data.objective,
                 formulationResult : data.formulationResult,
                 tags : data.tags,
+                kpi_names: data.kpi_names,
+                kpi_results: data.kpi_results,
                 replacement: name + " " + result ,
                 comment: data.comment ? data.comment : null,
                 kpiData: kpis.filter(kp => {
@@ -599,6 +661,8 @@ class productFormulation {
                 objective : data.objective,
                 formulationResult : data.formulationResult,
                 tags : data.tags,
+                kpi_names: data.kpi_names,
+                kpi_results: data.kpi_results,
                 replacement: name + " " + data.percentage + "%",
                 comment: data.comment ? data.comment : null,
                 kpiData: kpis.filter(kp => {
@@ -2163,6 +2227,7 @@ class productFormulation {
         [Sequelize.col("productFormulation.product_id"), "productId"],
         [Sequelize.col("productFormulation.formulation_id"), "formulationId"],
         [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
+        [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
         [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
         [Sequelize.col("productFormulation.objective"), "objective"],
         [Sequelize.col("productFormulation.inference"), "inference"],
@@ -2183,8 +2248,8 @@ class productFormulation {
         "$productFormulation.status$": 1,
         "$productFormulation.created_at$": dateRange
       };
-
-
+     
+      // condition.order = [["productName", "ASC"]];
       condition.include = [
         {
           model: this.productFormulation,
@@ -2260,17 +2325,15 @@ class productFormulation {
       }
 
       let formulationData = await this.productFormulationDetails.findAll(condition).catch(err => console.log(err));
-     
       formulationData = JSON.parse(JSON.stringify(formulationData));
 
        let [kpis]: any = await db.query(
         `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${formulationData.length ? `where up.user_product_formulation_id IN (${formulationData.map(val => val.formulationId)})` : ''} `
       ).catch(err => console.log(err))
       let totalResultCount;
-
       
       let formatedData: {[k:string]: any} = {};
-      formulationData && formulationData.length && formulationData.forEach(async(formulation: any) => {
+      formulationData && formulationData.length && formulationData.forEach((formulation: any) => {
         let replacement = '';
         if (!formatedData[parseInt(formulation.formulationId)]) {
           if (formulation.replacementGroupName) {
@@ -2285,14 +2348,6 @@ class productFormulation {
             replacement += formulation.additivePlantName + " " + formulation.percentage + " " +"%";
           };
 
-          let numberOfFormulation = await this.productFormulation.count({
-            where: 
-            { 
-              status: IS_ACTIVE,
-              product_id : formulation.productId,
-              created_at: dateRange 
-            } 
-          }).catch(err => console.log(err))
 
           formatedData[formulation.formulationId] = {
             formulationId: formulation.formulationId,
@@ -2308,7 +2363,6 @@ class productFormulation {
             lastUpdatedOn: formulation.lastUpdatedOn,
             createdOn:formulation.createdOn,
             replacement: replacement,
-            numberOfFormulation : numberOfFormulation,
             objective: formulation.objective,
             inference: formulation.inference,
             workflowStatus: formulation.workflowStatus,
@@ -2341,9 +2395,14 @@ class productFormulation {
 
         totalResultCount = await this.productFormulation.count({ where: { status: IS_ACTIVE, created_at: dateRange } }).catch(err => console.log(err))
       };
+      const sortedFormulations = Object.values(formatedData).sort((a, b) => {
+        const productNameA = a.productName.toLowerCase();
+        const productNameB = b.productName.toLowerCase();
+        return productNameA.localeCompare(productNameB);
+      });
       let responseSet = {
         totalResultCount: totalResultCount ? totalResultCount : 0,
-        formulationData: Object.values(formatedData)
+        formulationData: Object.values(sortedFormulations)
       };
       
 

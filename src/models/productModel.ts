@@ -57,6 +57,7 @@ class productModel {
   public productTeamMembers;
   public teamMemberRoles;
   public productformulationkpi;
+  public productKpiLookup;
   public productFeedback;
   public company;
   public plantExtractionSample;
@@ -1706,6 +1707,40 @@ class productModel {
       freezeTableName: true
     })
 
+    this.productKpiLookup = db.define("user_product_kpi_lookup", {
+      id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true
+      },
+      name: {
+          type: DataTypes.STRING,
+          allowNull: false
+      },
+      is_quantify: {
+          type: DataTypes.TINYINT,
+          defaultValue: 0
+      },
+      created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW
+      },
+      created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+      },
+      updated_at: {
+          type: DataTypes.DATE
+      },
+      updated_by: {
+          type: DataTypes.INTEGER,
+      },
+  }, {
+      timestamps: false,
+      freezeTableName: true
+  });
 
     this.productFormulationDetails = db.define(
       "user_product_formulation_details",
@@ -2524,6 +2559,10 @@ class productModel {
 
     this.productformulationkpi.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id', sourceKey: 'user_product_formulation_id'});
     this.productFormulation.hasMany(this.productformulationkpi, { as: 'productformulationkpi', foreignKey: 'user_product_formulation_id', targetKey: 'formulation_id' });
+    // this.productformulationkpi.belongsTo(this.productFormulation, {as: 'productformulationkpi', foreignKey: 'user_product_formulation_id'});
+    
+    this.productformulationkpi.hasMany(this.productKpiLookup, {as: 'productKpiLookup', foreignKey: 'id', sourceKey: 'user_product_kpi_lookup_id'});
+    // this.productKpiLookup.belongsTo(this.productformulationkpi, {as: 'productKpiLookup', foreignKey: 'user_product_kpi_lookup_id'});
 
     this.productFormulationDetails.hasOne(this.additiveReplacementGroup, { as: 'additiveReplacementGroup', foreignKey: 'group_id', sourceKey: 'replacement_group_id' });
     this.additiveReplacementGroup.belongsTo(this.productFormulationDetails, {as: 'productFormulationGroupDetails1', foreignKey: 'group_id', targetKey: 'replacement_group_id'});
