@@ -7105,9 +7105,9 @@ class Additives {
 
       additiveWhereCondition.additive_id = additiveId;
 
-      if (Number.isInteger(request.body.status)) {
-        if (request.body.status !== IS_ACTIVE_OR_INACTIVE) { //If Status is 2 is not to apply filter to display all Active and Inactive, 
-          additiveWhereCondition.status = request.body.status;
+      if (Number.isInteger(request.body.userStatus)) {
+        if (request.body.userStatus !== IS_ACTIVE_OR_INACTIVE) { //If Status is 2 is not to apply filter to display all Active and Inactive, 
+          additiveWhereCondition.status = request.body.userStatus;
         }
       };
 
@@ -7825,7 +7825,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         filterOptionsMap.foodCategory = { options: foodCategory };
       };
 
-      filterOptionsMap.status = { options: STATUS_OPTION };
+      filterOptionsMap.userStatus = { options: STATUS_OPTION };
 
       let workStatus = await this.researchStages.findAll({
         attributes: [
