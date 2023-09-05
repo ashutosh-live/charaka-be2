@@ -223,6 +223,14 @@ class AddProduct {
         ]
     }
 
+    public compareProductFormulationValidation() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+            body("formulationIds").isArray().notEmpty().withMessage("Formulation IDs must be a non-empty array."),
+            body("parameters").isArray().notEmpty().withMessage("parameters must be a non-empty array.")
+        ]
+    }
+
 }
 
 

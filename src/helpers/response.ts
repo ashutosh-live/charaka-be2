@@ -1404,6 +1404,14 @@ const responseCode = {
         code: 'PRODUCT00123',
         msg: 'Plant Preparation add successfully'
     },
+    'PRODUCT00124': {
+        code: 'PRODUCT00124',
+        msg: 'Product formulation comparison details fetched successfully.'
+    },
+    'PRODUCT00125': {
+        code: 'PRODUCT00125',
+        msg: 'Select two formulations and one parameter atleast to compare.'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
