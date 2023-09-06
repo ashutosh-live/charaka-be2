@@ -340,7 +340,7 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
         //         where: { user_product_formulation_id: id }
         //     })
 
-        const [checkSensoryEvaluation] = await db.query(`SELECT f.id, f.user_product_sensory_evaluation_kpi_id,f.assessment_date, f.user_product_formulation_id, f.sensory_evaluation_kpi_value, f.sensory_evaluation_kpi_user_id, f.sensory_evaluation_kpi_user_name, f.updated_at, f.updated_by, f.created_by, f.created_at, u.first_name, u.last_name, kp.sensory_evaluation_kpi_id,s.sensory_evaluation_kpi FROM user_product_sensory_trials f LEFT JOIN users u ON f.sensory_evaluation_kpi_user_id = u.id JOIN user_product_sensory_evaluation_kpi kp ON f.user_product_sensory_evaluation_kpi_id = kp.id
+        const [checkSensoryEvaluation] = await db.query(`SELECT f.id, f.user_product_sensory_evaluation_kpi_id,f.assessment_date, f.user_product_formulation_id, f.sensory_evaluation_kpi_value, f.sensory_evaluation_kpi_user_id, f.sensory_evaluation_kpi_user_name, f.updated_at, f.updated_by, f.created_by, f.created_at, u.first_name, u.last_name,s.sensory_evaluation_kpi FROM user_product_sensory_trials f LEFT JOIN users u ON f.sensory_evaluation_kpi_user_id = u.id JOIN user_product_sensory_evaluation_kpi kp 
         LEFT JOIN sensory_evaluation_kpi s ON f.user_product_sensory_evaluation_kpi_id = s.id  where user_product_formulation_id = ${id}`);
         
                 if(!checkSensoryEvaluation)
