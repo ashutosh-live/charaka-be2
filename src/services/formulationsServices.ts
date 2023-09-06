@@ -2792,13 +2792,23 @@ class productFormulation {
                   kpi_value: item.dataValues.kpi_value,
                   created_at: item.dataValues.createdAt
                 })).filter((value: any, index: number, self: any[]) => value.kpi_id !== null && self.findIndex((obj) => obj.kpi_id === value.kpi_id) === index);
-              } else if (parameter === "file") {
+              } else if (["image", "video"].includes(parameter)) {
+                const validImageExtensions = ['png', 'jpg', 'jpeg', 'webp'];
+                const validVideoExtensions = ['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'];
+                const fileExtensions = parameter === "video" ? validVideoExtensions : parameter === "image" ? validImageExtensions : [];
                 const files = formulationData
                 .map((obj: any) => ({
                     file_id: obj.dataValues.file_id,
                     file: obj.dataValues.file,
-                    userProductFormulationLogId: obj.dataValues.userProductFormulationLogId
-                  })).filter((value: any, index: number, self: any[]) => value.file_id !== null && self.findIndex((obj) => obj.file_id === value.file_id) === index);
+                    user_product_formulation_log_id: obj.dataValues.userProductFormulationLogId
+                  })).filter((value: any, index: number, self: any[]) => {
+                    if(value.file_id !== null){
+                    const isUnique = self.findIndex((obj) => obj.file_id === value.file_id) === index;
+                    const extension = value.file.split('.').pop();
+                    const isValidExtension = fileExtensions.includes(extension);
+                    return isUnique && isValidExtension;
+                    }
+                  });
                 formulationResult[parameter] = files;
               }
             }
