@@ -7488,8 +7488,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userWhereCondition.created_at = {
-          [Op.gte]: moment(userCondition.startDate).format("YYYY-MM-DD HH:mm:ss"),
-          [Op.lte]: moment(userCondition.endDate).format("YYYY-MM-DD HH:mm:ss")
+          [Op.gte]: moment(new Date(+userCondition.startDate)).format("YYYY-MM-DD 00:00:00"),
+          [Op.lte]: moment(new Date(+userCondition.endDate)).format("YYYY-MM-DD 23:59:59")
         }
       } else {
         userWhereCondition.created_at = {
@@ -7611,8 +7611,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userWhereCondition.created_at = {
-          [Op.gte]: moment(userCondition.startDate).format("YYYY-MM-DD HH:mm:ss"),
-          [Op.lte]: moment(userCondition.endDate).format("YYYY-MM-DD HH:mm:ss")
+          [Op.gte]: moment(new Date(+userCondition.startDate)).format("YYYY-MM-DD 00:00:00"),
+          [Op.lte]: moment(new Date(+userCondition.endDate)).format("YYYY-MM-DD 23:59:59")
         }
       } else {
         userWhereCondition.created_at = {
