@@ -24,7 +24,7 @@ import responseCode from "../helpers/response";
 import { createLog } from "./loggerModel";
 
 import { PLANT_PROPERTY } from "../helpers/plantMapping";
-import { IS_ACTIVE, IS_INACTIVE, REWORK_COMPLETE } from "../helpers/constant";
+import { IS_ACTIVE, IS_INACTIVE } from "../helpers/constant";
 import { json } from "body-parser";
 
 class Plants {
