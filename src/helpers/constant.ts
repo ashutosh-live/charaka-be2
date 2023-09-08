@@ -9,6 +9,7 @@ export const SECONDARY_REPLACEMENT_TYPE_LABEL = "Secondary"
 export const IS_ACTIVE = 1
 export const IS_INACTIVE = 0
 export const IS_ACTIVE_OR_INACTIVE = 2
+export const REWORK_COMPLETE = 10
 
 export const STATUS_OPTION = [
     {
