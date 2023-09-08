@@ -2335,14 +2335,14 @@ class Plants {
         });
       }
 
-      if (currentStatus.status && currentStatus.status >= 8) {
+      if (currentStatus.status && currentStatus.status >= 10) {
         return callback(error, "PLANT0054", {
           currentStatus: currentStatus.status,
         });
       }
 
       let oldStatus = currentStatus.status;
-      currentStatus.status = REWORK_COMPLETE;
+      currentStatus.status++;
 
       await this.plants.update(
         { status: currentStatus.status, updated_by: userId },

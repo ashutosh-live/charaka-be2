@@ -2286,12 +2286,12 @@ class Additives {
         return callback(error, "ADTIVE0041");
       }
 
-      if (currentStatus.status && currentStatus.status >= 8) {
+      if (currentStatus.status && currentStatus.status >= 10) {
         return callback(error, "ADTIVE0042");
       }
       let oldStatus = currentStatus.status;
 
-      currentStatus.status = REWORK_COMPLETE;
+      currentStatus.status++;
 
       await this.additives.update(
         { status: currentStatus.status, updated_by: userId },
