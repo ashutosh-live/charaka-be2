@@ -2354,17 +2354,6 @@ class productModel {
     this.productFormulationDetails.hasOne(this.labSamples, { as: "labSamples", foreignKey: "id" });
     this.labSamples.belongsTo(this.productFormulationDetails, { foreignKey: "lab_sample_id" });
 
-    this.labSamples.hasOne(this.plants, {
-      as: "plants",
-      foreignKey: "id",
-      sourceKey: "plant_id",
-    });
-    this.plants.belongsTo(this.labSamples, {
-      as: "labSamples",
-      foreignKey: "plant_id",
-      targetKey: "plant_id",
-    });
-
     this.labSamples.hasOne(this.forms, {
       as: "forms",
       foreignKey: "id",
@@ -2455,6 +2444,11 @@ class productModel {
       foreignKey: "additive_id",
       targetKey: "additive_id",
       as: "productAdditive",
+    });
+
+    this.plantsExtraction.hasOne(this.additivesPlantReplacements, {
+      foreignKey: "plant_extraction_id",
+      as: "additivesPlantReplacements",
     });
 
     this.additivesPlantReplacements.belongsTo(this.plantsExtraction, {

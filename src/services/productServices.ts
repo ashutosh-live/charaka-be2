@@ -35,6 +35,7 @@ class product {
   private company;
   private plantExtractionSample;
   private labSamples;
+  private plantsPhysico;
   constructor() {
     this.product = productModel.product
     this.productPhoto = productModel.productPhoto;
@@ -59,6 +60,7 @@ class product {
     this.company = productModel.company;
     this.plantExtractionSample= productModel.plantExtractionSample;
     this.labSamples = productModel.labSamples;
+    this.plantsPhysico = productModel.plantsPhysico;
   }
 
   public async addProduct(product: any, callback: Function) {
@@ -874,6 +876,153 @@ class product {
       return callback(true, null, "GEN0004");
     }
   }
+
+/**
+ * Search for plant preparations by keyword, page, and size.
+ *
+ * @param {string} keyword - The keyword to search for.
+ * @param {number} page - The page number.
+ * @param {number} size - The number of results per page.
+ * @param {Function} callback - The callback function to handle the results.
+ * @returns {Promise<any>} - A promise containing the search results.
+ */
+public async searchPlantPreparationByKeyword(keyword: string, page: number, size: number, callback: Function): Promise<any> {
+  try {
+    // Initialize search condition object
+    let condition: { [k: string]: any } = {};
+
+    // Determine limit and offset for pagination
+    const limit = size ? size : 20;
+    const offset =
+      page > 1
+        ? (page - 1) * limit
+        : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
+
+    // Define search criteria for the main entity
+    condition.where = {
+      status: 1,
+    };
+
+    // Define the attributes to select
+    condition.attributes = [
+      "id",
+      "plant_id",
+      "plant_part_id",
+      "form_id",
+    ];
+
+    // Include associations (plant, plantImages)
+    condition.include = [
+      {
+        model: this.plants,
+        as: "plant",
+        attributes: [
+          "id",
+          "name",
+          "status",
+        ],
+        required: true,
+        include: [
+          {
+            model: this.plantsImages,
+            as: "plantImages",
+            attributes: [
+              "id",
+              "plant_id",
+              "file_name",
+              "file_path",
+              "default",
+              "status",
+              "created_at",
+              "updated_at",
+            ],
+            where: {
+              status: 1,
+            },
+            required: false,
+          },
+        ],
+      },
+      {
+        model: this.plantsParts,
+        as: "plantParts",
+        attributes: ["id", "name"],
+        where: {
+          status: 1,
+        },
+        required: false,
+      },
+      {
+        model: this.forms,
+        as: "plantForms",
+        attributes: ["id", "name"],
+        where: {
+          status: 1,
+        },
+        required: false,
+      },
+      {
+        model: this.plantsPhysico,
+        as: "plantPhysicochemicalProperties",
+        attributes: [
+          "melting_freezing_point",
+          "boiling_point",
+          "pka",
+          "ph_maximum_concentration",
+          "ec",
+          "moisture",
+          "coefficent_of_expansion",
+          "porosity",
+          "density",
+          "flammability",
+          "thermal_stability",
+          "viscosity",
+          "gelification_emulsification",
+          "crystallization",
+          "adhesive_strength",
+          "cohesive_strength",
+          "leavening_power",
+          "mic_mlc_microbial",
+          "oxidation",
+          "compressive_strength",
+          "tensile_strength",
+          "shear_resistance",
+          "impact",
+          "others",
+        ],
+        required: false,
+      },
+    ];
+
+    // Add dynamic 'where' condition for 'plants' association based on the presence of 'keyword'
+    if (keyword) {
+      condition.include[0].where = {
+        name: {
+          [Op.like]: `%${keyword}%`,
+        },
+      };
+    }
+
+    // Set distinct, order, limit, and offset
+    condition.distinct = true;
+    condition.order = [
+      ["id", "DESC"],
+      ['plant', 'plantImages', 'default', 'DESC'], // Order by plantImages.default in descending order
+    ];
+    condition.limit = limit;
+    condition.offset = offset;
+
+    // Use findAndCountAll to get the count and the rows
+    const rows = await this.plantsExtraction.findAll(condition);
+    const count = rows.length;
+    // Return the count and matching rows to the callback
+    return callback(false, { count, rows }, "PRODUCT00124");
+  } catch (error) {
+    // Log the error and return an error response to the callback
+    createLog(error, 'searchPlantPreparationByKeyword', { "keyword": keyword, "page": page, "limit": size }, "productsModel");
+    return callback(true, null, "GEN0004");
+  }
+}
 
 }
 
