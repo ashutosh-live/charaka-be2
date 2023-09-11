@@ -604,6 +604,9 @@ class product {
             },
           },
         ],
+        order: [
+          ["product_photos", "default_image", "DESC"],
+          ]
       });
 
       check = !productData;
