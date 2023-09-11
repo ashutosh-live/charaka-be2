@@ -94,11 +94,13 @@ class ReportModel {
 
       let condition: { [k: string]: any } = {};
 
-      condition.limit = request.body.limit ? request.body.limit : 0;
+      condition.limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
       condition.page = request.body.page || 1;
       condition.offset = 0 + (condition.page - 1) * condition.limit;
       condition.startDate = reportData.startDate ? reportData.startDate : null;
       condition.endDate = reportData.endDate ? reportData.endDate : null;
+      condition.fromResearchStage = reportData.fromResearchStage ? reportData.fromResearchStage : null;
+      condition.toResearchStage = reportData.toResearchStage ? reportData.toResearchStage : null;
 
       switch (reportData.reportSlug) {
         case PLANT_ACTIVITY_LOG_REPORT:
@@ -634,8 +636,8 @@ class ReportModel {
   public async getQualityReviewPendingToReworkData(condition, callback: Function): Promise<any> {
     try {
       
-      condition.fromResearchStage = QUALITY_REVIEW_PENDING;
-      condition.toResearchStage = [QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS];
+      condition.fromResearchStage = condition.fromResearchStage ? condition.fromResearchStage : condition.fromResearchStage = QUALITY_REVIEW_PENDING;
+      condition.toResearchStage = condition.toResearchStage ? condition.toResearchStage : condition.toResearchStage = [QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS];
 
       await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, researchReportData) {
         if (!error) {
@@ -706,8 +708,9 @@ class ReportModel {
   public async getReworkToQualityReviewReportData(condition, callback: Function): Promise<any> {
     try {
 
-      condition.fromResearchStage = REWORK_PENDING_STATUS
-      condition.toResearchStage = QUALITY_REVIEW_PENDING;
+      condition.fromResearchStage =  condition.fromResearchStage ? condition.fromResearchStage : condition.fromResearchStage = REWORK_PENDING_STATUS;
+      condition.toResearchStage =  condition.toResearchStage ? condition.toResearchStage : condition.toResearchStage = QUALITY_REVIEW_PENDING;
+
       await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, reworkReportData) {
         if (!error) {
 
@@ -798,7 +801,7 @@ class ReportModel {
               label: dataSet.reportingDate ? moment(dataSet.reportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
             };
 
-            data.user = {
+            data.assignedTo = {
               value: dataSet.userId ? dataSet.userId : '',
               label: dataSet.name ? dataSet.name : '',
             };
@@ -826,6 +829,11 @@ class ReportModel {
             data.secondaryReplacementCount = {
               value: dataSet.secondaryCount ? dataSet.secondaryCount : 0,
               label: dataSet.secondaryCount ? dataSet.secondaryCount.toString() : '-'
+            };
+
+            data.assignedBy = {
+              value: dataSet.createdById ? dataSet.createdById : 0,
+              label: dataSet.createdByName ? dataSet.createdByName : ''
             };
 
             tempData.rowList.push({

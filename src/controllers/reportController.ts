@@ -4,10 +4,14 @@ import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import reportModel from '../models/reportModel';
 import userModel from '../models/userModel';
-import { REWORK_PENDING_STATUS, QUALITY_REVIEW_PENDING, QUALITY_REVIEW_COMPLETE, RESEARCH_PENDING } from "../../src/helpers/constant";
+import ReportsValidation from "./validation/reportsValidation";
+
 class ReportController {
 
+    private reportsValidation: ReportsValidation;
+
     constructor() {
+        this.reportsValidation = new ReportsValidation();
     }
     /**
      * @swagger
@@ -92,6 +96,7 @@ class ReportController {
     public getReportData(): any {
         return [
             authenticateJWT,
+            this.reportsValidation.getReport(),
             async (request: Request, response: Response) => {
                 try {
                     const errors = validationResult(request);
@@ -104,6 +109,8 @@ class ReportController {
                             reportSlug: request.body.reportType,
                             startDate: request.body.startDate ? request.body.startDate : 0,
                             endDate: request.body.endDate ? request.body.endDate : 0,
+                            fromResearchStage: request.body.fromResearchStage ? request.body.fromResearchStage : null,
+                            toResearchStage: request.body.toResearchStage ? request.body.toResearchStage : null,
                         };
 
                         reportModel.getReportData(reportData, request, function (error: boolean, code: string, data: any) {

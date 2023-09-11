@@ -1964,7 +1964,7 @@ class Additives {
  
 
     this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'assigned_to', targetKey: 'id', as: 'assigneeUser' });
-    this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'updated_by', targetKey: 'id', as: 'assigneeUpdatedBy' });
+    this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'created_by', targetKey: 'id', as: 'assigneeUpdatedBy' });
     this.additiveTaskAssignee.belongsTo(this.additives, { foreignKey: 'additive_id', targetKey: 'id', as: 'assignedToAdditive' });
     this.additiveTaskAssignee.belongsTo(this.researchStages, { foreignKey: 'workStatus', targetKey: 'id', as: 'assigneeResearchStages' });
 
@@ -7642,6 +7642,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         ["assigned_to", "userId"],
         ["created_At", "reportingDate"],
         ["food_category_id", "foodCategoryId"],
+        ["created_by", "createdById"],
         [Sequelize.col("assignedToAdditive.name"), "additiveName"],
         [Sequelize.col("foodCategory2.name"), "foodCategoryName"],
         [Sequelize.col("assignedToAdditive->functionalities.id"), "functionalityId"],
@@ -7655,12 +7656,27 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
           ),
           "name",
         ],
+        [
+          Sequelize.fn(
+            "CONCAT",
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUpdatedBy.first_name"), ""),
+            " ",
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUpdatedBy.last_name"), "")
+          ),
+          "createdByName",
+        ],
       ];
 
       condition.include = [
         {
           model: this.users,
           as: "assigneeUser",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.users,
+          as: "assigneeUpdatedBy",
           attributes: [],
           required: false,
         },
