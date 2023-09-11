@@ -2335,7 +2335,7 @@ class Plants {
         });
       }
 
-      if (currentStatus.status && currentStatus.status >= 8) {
+      if (currentStatus.status && currentStatus.status >= 10) {
         return callback(error, "PLANT0054", {
           currentStatus: currentStatus.status,
         });
