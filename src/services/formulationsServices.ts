@@ -1033,6 +1033,7 @@ class productFormulation {
         productFormulation.workflow_status = "Draft";
         productFormulation.formulation_name = `duplicateOf${productFormulation.formulation_name}`;
 
+        productFormulation.formulation_result = null;
         productFormulation.objective = null;
         productFormulation.inference = ""; 
         productFormulation.prepared_by_user_id = null; 
