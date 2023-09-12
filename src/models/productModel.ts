@@ -3489,10 +3489,9 @@ class productModel {
         return callback(error, null, "PRODUCT0038");
       }else{
         const findextrationId = extraction_id ? extraction_id : null;
-        const findIsPlant_link = is_plant_linked ? is_plant_linked : null
         const data =  await this.productAdditives.update(
           { plant_extraction_id: findextrationId,
-            is_plant_linked:findIsPlant_link
+            is_plant_linked
           },
           {
             where: {

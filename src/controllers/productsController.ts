@@ -1634,7 +1634,7 @@ class ProductsController {
                         id: parseInt(request.params.productAdditiveId),
                         user_product_id: parseInt(request.params.productId),
                         extraction_id : request.body.plant_extraction_id ? parseInt(request.body.plant_extraction_id) : null,
-                        is_plant_linked:request.body.isPlantLinked ? request.body.isPlantLinked :'',
+                        is_plant_linked:request.body.isPlantLinked ? request.body.isPlantLinked : 0,
                         additive_name: request.body.additive_name ? request.body.additive_name : null,
                     }
                     productModel.linkPreparationPlant(user_id, productAdditiveData, function (error: boolean, data: any, code: string) {
