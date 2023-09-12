@@ -37,6 +37,7 @@ class productFormulation {
   private teamMemberRoles;
   private plantExtractionSample;
   private labSamples;
+  private  compareFormulation;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -61,6 +62,44 @@ class productFormulation {
     this.teamMemberRoles = productModel.teamMemberRoles;
     this.plantExtractionSample= productModel.plantExtractionSample;
     this.labSamples = productModel.labSamples;
+    this.compareFormulation = db.define(
+      "formulation_comparison",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          primaryKey: true,
+          autoIncrement: true,
+        },
+        formulation_ids: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        },
+        comparison_factors: {
+          type: DataTypes.STRING(512),
+          allowNull: true,
+        },
+        created_by: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        updated_by: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW
+        },
+        updated_at: {
+          type: DataTypes.DATE
+        }
+      },
+      {
+        timestamps: false,
+        freezeTableName:true
+      }
+    );
   }
   public async createFormulation(productId, userId: number, data, callback: Function): Promise<any> {
     try {
@@ -2728,6 +2767,8 @@ class productFormulation {
             },
           ],
         });
+       
+        console.log("log123",productFormulationDetailsData)
 
         function extractDataAndCompare(data: any, reqParams: any): any {
           const { formulationIds, parameters } = reqParams;
@@ -2824,6 +2865,41 @@ class productFormulation {
     } catch (error) {
       createLog(error, 'compareProductFormulations', { "productId": productId, "formulationIds": formulationIds, "parameters": parameters }, "productsModel");
       return callback(true, 'GEN0004', "null");
+    }
+  }
+     
+  public async createComparedFormulation(productId:number,formulationIds: number[],comparedFormulations:string[], callback: Function): Promise<any> {
+    try {
+
+      let error = false;
+
+      if (!productId) return callback(true, 'PRODUCT0005', null);
+
+      const productFormulationDetailsData = await this.productFormulationDetails.findAll({
+        where: {
+          formulation_id: { [Op.in]: formulationIds }
+        }
+      });
+       if(productFormulationDetailsData.length == null)
+       {
+        error =true
+       }
+       const extractIds = formulationIds.join(',');
+       const extractComparedIds = comparedFormulations.join(',')
+        
+       let data = await this.compareFormulation.create(
+        {
+          formulation_ids:extractIds,
+          comparison_factors:extractComparedIds
+        }
+      ).catch(err => console.log(err))
+      if(data)
+      {
+        return callback(false, 'PRODUCT00126', data);
+      }
+    } catch (error) {
+      createLog(error, 'createComparedFormulation', { "productId": productId }, "productsModel");
+      return callback(true, "GEN0004", "null");
     }
   }
 

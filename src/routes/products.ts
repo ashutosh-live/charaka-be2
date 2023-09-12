@@ -89,6 +89,7 @@ class Products {
         this.router.delete("/:productId/delete-product-formulation/:formulationId/kpi/:formulationKpiId", this.productsController.deleteProductFormulationKpiById());
         this.router.post("/:productId/create-base-product-formulation", this.productsController.createBaseProductFormulation());
         this.router.post("/:productId/compare-formulation", this.productsController.compareProductFormulations());
+        this.router.post("/:productId/create-compared-formulation", this.productsController.createComparedFormulation());
 
         return this.router;
     }
