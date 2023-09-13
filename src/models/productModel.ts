@@ -2348,8 +2348,8 @@ class productModel {
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
 
-    this.plantExtractionSample.hasMany(this.labSamples, { as: "labSamples", foreignKey: "id" });
-    this.labSamples.belongsTo(this.plantExtractionSample, { foreignKey: "lab_sample_id" });
+    this.plantExtractionSample.belongsTo(this.labSamples, { as: "labSamples", foreignKey: "lab_sample_id" });
+    this.labSamples.hasMany(this.plantExtractionSample, { foreignKey: "id" });
 
     this.productFormulationDetails.hasOne(this.labSamples, { as: "labSamples", foreignKey: "id" });
     this.labSamples.belongsTo(this.productFormulationDetails, { foreignKey: "lab_sample_id" });
