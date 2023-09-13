@@ -88,6 +88,7 @@ class Products {
         this.router.put("/:productId/link-product-ingredient/:productAdditiveId", this.productsController.linkPlantPreparation());
         this.router.delete("/:productId/delete-product-formulation/:formulationId/kpi/:formulationKpiId", this.productsController.deleteProductFormulationKpiById());
         this.router.post("/:productId/create-base-product-formulation", this.productsController.createBaseProductFormulation());
+        this.router.get("/:productId/search-plant-preparation", this.productsController.searchPlantPreparationByKeyword());
 
         return this.router;
     }
