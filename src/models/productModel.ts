@@ -3547,13 +3547,36 @@ class productModel {
         },
       });
 
+      let findIfAdditiveIsAddedInFormulation = await this.productFormulationDetails.findAll({
+        where: {
+          user_product_additives_id: productAdditiveId 
+        },
+      })
+      findIfAdditiveIsAddedInFormulation = findIfAdditiveIsAddedInFormulation.map(item => item.formulation_id);
+      let additiveUsedInFormulation:any;
+      if(findIfAdditiveIsAddedInFormulation){
+        for (let i=0; i< findIfAdditiveIsAddedInFormulation.length; i++ ){
+          let formulationId = findIfAdditiveIsAddedInFormulation[i];
+          additiveUsedInFormulation = await this.productFormulation.findOne({
+            where :{
+              [Op.and]: [
+                { formulation_id: formulationId, product_id: productId, status: 1 },
+              ],
+            }
+          })
+          if(additiveUsedInFormulation){
+            return callback(true, null, "PRODUCT00125");
+          }
+        }
+      }
       if (!findProduct) {
         error = !findProduct;
         return callback(error, null, "PRODUCT0007");
       } else if (!findProductAdditive) {
         error = !findProductAdditive;
         return callback(error, null, "PRODUCT0038");
-      } else {
+      } 
+      else {
         await this.productAdditives.destroy(         
           {
             where: { [Op.and]: [{ id: productAdditiveId,user_product_id: productId}] },
