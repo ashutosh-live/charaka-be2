@@ -110,7 +110,7 @@ class ReportController {
                             startDate: request.body.startDate ? request.body.startDate : 0,
                             endDate: request.body.endDate ? request.body.endDate : 0,
                             fromResearchStage: request.body.fromResearchStage ? request.body.fromResearchStage : null,
-                            toResearchStage: request.body.toResearchStage ? request.body.toResearchStage : null,
+                            toResearchStage: request.body.toResearchStage && Array.isArray(request.body.toResearchStage) ? request.body.toResearchStage : [],
                         };
 
                         reportModel.getReportData(reportData, request, function (error: boolean, code: string, data: any) {

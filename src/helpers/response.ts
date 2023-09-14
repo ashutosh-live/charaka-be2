@@ -1591,6 +1591,10 @@ const responseCode = {
     'REPORT0006': {
         code: 'REPORT0006',
         msg: 'Rework report fetched successfully'
+    },
+    'REPORT0007': {
+        code: 'REPORT0007',
+        msg: 'Please select report research stages'
     }
 }
 

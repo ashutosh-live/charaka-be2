@@ -100,7 +100,7 @@ class ReportModel {
       condition.startDate = reportData.startDate ? reportData.startDate : null;
       condition.endDate = reportData.endDate ? reportData.endDate : null;
       condition.fromResearchStage = reportData.fromResearchStage ? reportData.fromResearchStage : null;
-      condition.toResearchStage = reportData.toResearchStage ? reportData.toResearchStage : null;
+      condition.toResearchStage = reportData.toResearchStage ? reportData.toResearchStage : [];
 
       switch (reportData.reportSlug) {
         case PLANT_ACTIVITY_LOG_REPORT:
@@ -134,6 +134,8 @@ class ReportModel {
           await this.getQualityReviewPendingToReworkData(condition, function (error: boolean, code: string, reportData: any) {
             if (!error) {
               return callback(false, 'REPORT0002', reportData);
+            } else {
+              return callback(true, "REPORT0007", null);
             }
           });
           break;
@@ -143,6 +145,8 @@ class ReportModel {
           await this.getReworkToQualityReviewReportData(condition, function (error: boolean, code: string, reportData: any) {
             if (!error) {
               return callback(false, 'REPORT0002', reportData);
+            } else {
+              return callback(true, "REPORT0007", null);
             }
           });
           break;
@@ -635,9 +639,13 @@ class ReportModel {
 
   public async getQualityReviewPendingToReworkData(condition, callback: Function): Promise<any> {
     try {
-      
-      condition.fromResearchStage = condition.fromResearchStage ? condition.fromResearchStage : condition.fromResearchStage = QUALITY_REVIEW_PENDING;
-      condition.toResearchStage = condition.toResearchStage ? condition.toResearchStage : condition.toResearchStage = [QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS];
+
+      if (!condition.fromResearchStage || condition.toResearchStage.length == 0) {
+        return callback(true);
+      };
+
+      condition.fromResearchStage = condition.fromResearchStage;
+      condition.toResearchStage = condition.toResearchStage;
 
       await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, researchReportData) {
         if (!error) {
@@ -654,12 +662,14 @@ class ReportModel {
           reworkReportData && reworkReportData.length && reworkReportData.forEach((dataSet: any) => {
             let data: { [k: string]: any } = {};
 
+            let statusLabel = (STATUS_OPTION.find((status) => dataSet.status == status.value)).label;
+
             data.reportingDate = {
               label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
             };
 
-            data.reviewer = {
-              value: dataSet.reviewerId ? dataSet.reviewerId : '',
+            data.assignedTo = {
+              value: dataSet.reviewerId ? dataSet.reviewerId : '', // It is user whom task is assigned to; 
               label: dataSet.name ? dataSet.name : '',
             };
 
@@ -681,6 +691,16 @@ class ReportModel {
             data.reviewStatus = {
               value: dataSet.workStatus ? dataSet.workStatus : '',
               label: dataSet.workStatusName ? dataSet.workStatusName.toString() : ''
+            };
+
+            data.status = {
+              value: Number.isInteger(dataSet.status) ? dataSet.status : '',
+              label: statusLabel ? statusLabel : '-'
+            };
+
+            data.assignedBy = {
+              value: dataSet.assignedBy ? dataSet.assignedBy : 0,
+              label: dataSet.assignedByName ? dataSet.assignedByName : ''
             };
 
             tempData.rowList.push({
@@ -708,8 +728,12 @@ class ReportModel {
   public async getReworkToQualityReviewReportData(condition, callback: Function): Promise<any> {
     try {
 
-      condition.fromResearchStage =  condition.fromResearchStage ? condition.fromResearchStage : condition.fromResearchStage = REWORK_PENDING_STATUS;
-      condition.toResearchStage =  condition.toResearchStage ? condition.toResearchStage : condition.toResearchStage = QUALITY_REVIEW_PENDING;
+      if (!condition.fromResearchStage || condition.toResearchStage.length == 0) {
+        return callback(true);
+      };
+
+      condition.fromResearchStage = condition.fromResearchStage;
+      condition.toResearchStage = condition.toResearchStage;
 
       await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, reworkReportData) {
         if (!error) {
@@ -727,11 +751,13 @@ class ReportModel {
           reworkData && reworkData.length && reworkData.forEach((dataSet: any) => {
             let data: { [k: string]: any } = {};
 
+            let statusLabel = (STATUS_OPTION.find((status) => dataSet.status == status.value)).label;
+
             data.reportingDate = {
               label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
             };
 
-            data.researcher = {
+            data.assignedTo = {
               value: dataSet.reviewerId ? dataSet.reviewerId : '',
               label: dataSet.name ? dataSet.name : '',
             };
@@ -754,6 +780,16 @@ class ReportModel {
             data.reworkStatus = {
               value: dataSet.workStatus ? dataSet.workStatus : '',
               label: dataSet.workStatusName ? dataSet.workStatusName.toString() : ''
+            };
+
+            data.status = {
+              value: Number.isInteger(dataSet.status) ? dataSet.status : '',
+              label: statusLabel ? statusLabel : '-'
+            };
+
+            data.assignedBy = {
+              value: dataSet.assignedBy ? dataSet.assignedBy : '',
+              label: dataSet.assignedByName ? dataSet.assignedByName : ''
             };
 
             tempData.rowList.push({
