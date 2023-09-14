@@ -678,7 +678,7 @@ class ReportModel {
               label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
             };
 
-            data.reviewStatus = {
+            data.workStatus = {
               value: dataSet.workStatus ? dataSet.workStatus : '',
               label: dataSet.workStatusName ? dataSet.workStatusName.toString() : ''
             };
