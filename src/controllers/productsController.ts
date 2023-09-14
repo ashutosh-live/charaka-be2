@@ -1634,7 +1634,7 @@ class ProductsController {
                         id: parseInt(request.params.productAdditiveId),
                         user_product_id: parseInt(request.params.productId),
                         extraction_id : request.body.plant_extraction_id ? parseInt(request.body.plant_extraction_id) : null,
-                        is_plant_linked:request.body.isPlantLinked ? request.body.isPlantLinked :'',
+                        is_plant_linked:request.body.isPlantLinked ? request.body.isPlantLinked : 0,
                         additive_name: request.body.additive_name ? request.body.additive_name : null,
                     }
                     productModel.linkPreparationPlant(user_id, productAdditiveData, function (error: boolean, data: any, code: string) {
@@ -5288,7 +5288,7 @@ class ProductsController {
     /**
     * @swagger
     * /products/{productId}/search-plant-preparation-replacement:
-    *   post:
+    *   get:
     *     tags:
     *       - ProductsController
     *     summary: Get a plants preparation replacement
@@ -5644,6 +5644,80 @@ class ProductsController {
 
     /**
     * @swagger
+    * /products/{productId}/search-plant-preparation:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get a plants preparation
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - name: keyword
+    *         in: query
+    *         type: string
+    *         required: false
+    *         description: search plant preparation by keyword name
+    *       - name: page
+    *         in: query
+    *         type: integer
+    *         required: false
+    *         description: Get plant preparation list by page
+    *       - name: limit
+    *         in: query
+    *         type: integer
+    *         required: false
+    *         description: Get plant preparation list by limit
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Plant preparations list display successfully.
+    * 
+    */
+
+    public searchPlantPreparationByKeyword(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        const keyword: string = request.query.keyword ? (request.query.keyword.toString() || '').trim() : null;
+                        const page: number = request.query.page ? +request.query.page : null;
+                        const limit: number = request.query.limit ? +request.query.limit : null;
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then(() => {
+                            productService.searchPlantPreparationByKeyword(keyword, page, limit, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+                } catch (err) {
+                    createLog(err, 'searchPlantPreparationByKeyword', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+ /**
+    * @swagger
     * /products/{productId}/compare-formulation:
     *   post:
     *     tags:
@@ -5682,85 +5756,10 @@ class ProductsController {
     *         description: Compared formulation fetched successfully
     */
 
-    public compareProductFormulations(): any {
-        return [
-            authenticateJWT,
-            this.productsValidation.compareProductFormulationValidation(),
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-                        const user_id = +request.headers.userId;
-                        const productId = request.params.productId || null;
-                        const roleId = (request.headers.userRole as string[]).map(val => +val);
-                        const formulationIds: number[] = request.body.formulationIds || [];
-                        const parameters: string[] = request.body.parameters || [];
-                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(productId)).then((product) => {
-                            productFormulationService.compareProductFormulations(product.id, formulationIds, parameters, function (error: boolean, code: string, data: any) {
-                                if (error) {
-                                    return apiResponse.ErrorResponse(response, code);
-                                } else {
-                                    return apiResponse.successResponseWithData(response, code, data);
-                                }
-                            })
-                        }).catch((err) => {
-                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
-
-                        });
-                    }
-                } catch (err) {
-                    createLog(err, 'createFormulation', null, "productsController");
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }]
-    }
-  /**
-    * @swagger
-    * /products/{productId}/create-compared-formulation:
-    *   post:
-    *     tags:
-    *       - ProductsController
-    *     summary: Compare formulation
-    *     parameters:
-    *       - in: path
-    *         name: productId
-    *         schema:
-    *           type: integer
-    *         required: true
-    *         description: product Id
-    *       - in: body
-    *         name: body
-    *         schema:
-    *           type: object
-    *           required:
-    *             - formulationIds
-    *             - parameters
-    *           properties:
-    *             formulationIds:
-    *               type: array
-    *               items: 
-    *                  type: number
-    *             parameters:
-    *               type: array
-    *               items: 
-    *                  type: string
-    *       - name: token
-    *         in: header
-    *         type: string
-    *         required: false
-    *         description: token
-    *     responses:
-    *       200:
-    *         description: Compared formulation fetched successfully
-    */
-
-  public createComparedFormulation(): any {
+ public compareProductFormulations(): any {
     return [
         authenticateJWT,
-        this.productsValidation.createComparedFormualtions(),
+        this.productsValidation.compareProductFormulationValidation(),
         async (request: Request, response: Response) => {
             try {
                 const errors = validationResult(request);
@@ -5772,9 +5771,9 @@ class ProductsController {
                     const productId = request.params.productId || null;
                     const roleId = (request.headers.userRole as string[]).map(val => +val);
                     const formulationIds: number[] = request.body.formulationIds || [];
-                    const comparedFormulations:string [] = request.body.comparedFormulations || []
+                    const parameters: string[] = request.body.parameters || [];
                     productService.checkIfProductExistsToUser(user_id, roleId, parseInt(productId)).then((product) => {
-                        productFormulationService.createComparedFormulation(product.id, formulationIds, comparedFormulations,function (error: boolean, code: string, data: any) {
+                        productFormulationService.compareProductFormulations(product.id, formulationIds, parameters, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -5792,8 +5791,81 @@ class ProductsController {
             }
         }]
 }
+/**
+* @swagger
+* /products/{productId}/save-compared-formulation:
+*   post:
+*     tags:
+*       - ProductsController
+*     summary: Compare formulation
+*     parameters:
+*       - in: path
+*         name: productId
+*         schema:
+*           type: integer
+*         required: true
+*         description: product Id
+*       - in: body
+*         name: body
+*         schema:
+*           type: object
+*           required:
+*             - formulationIds
+*             - parameters
+*           properties:
+*             formulationIds:
+*               type: array
+*               items: 
+*                  type: number
+*             parameters:
+*               type: array
+*               items: 
+*                  type: string
+*       - name: token
+*         in: header
+*         type: string
+*         required: false
+*         description: token
+*     responses:
+*       200:
+*         description: Compared formulation fetched successfully
+*/
 
+public createComparedFormulation(): any {
+return [
+    authenticateJWT,
+    this.productsValidation.createComparedFormualtions(),
+    async (request: Request, response: Response) => {
+        try {
+            const errors = validationResult(request);
+            if (!errors.isEmpty()) {
+                // Display sanitized values/errors messages.
+                return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+            } else {
+                const user_id = +request.headers.userId;
+                const productId = request.params.productId || null;
+                const roleId = (request.headers.userRole as string[]).map(val => +val);
+                const formulationIds: number[] = request.body.formulationIds || [];
+                const comparedFormulations:string [] = request.body.comparedFormulations || []
+                productService.checkIfProductExistsToUser(user_id, roleId, parseInt(productId)).then((product) => {
+                    productFormulationService.createComparedFormulation(product.id, formulationIds, comparedFormulations,function (error: boolean, code: string, data: any) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })
+                }).catch((err) => {
+                    return apiResponse.ErrorResponse(response, "PRODUCT0007");
 
+                });
+            }
+        } catch (err) {
+            createLog(err, 'createFormulation', null, "productsController");
+            return apiResponse.ErrorResponse(response, "GEN0004");
+        }
+    }]
+}
 }
 
 

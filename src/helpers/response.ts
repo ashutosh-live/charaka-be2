@@ -1410,11 +1410,15 @@ const responseCode = {
     },
     'PRODUCT00125': {
         code: 'PRODUCT00125',
-        msg: 'Select two formulations and one parameter atleast to compare.'
+        msg: 'This additive cannot be deleted as it is used in product formulation.'
     },
     'PRODUCT00126': {
         code: 'PRODUCT00126',
-        msg: 'Create ComparedFormulation'
+        msg: 'Save ComparedFormulation successfully'
+    },
+    'PRODUCT00127': {
+        code: 'PRODUCT00125',
+        msg: 'Select two formulations and one parameter atleast to compare.'
     },
     // for chat response code
     'CHAT0001': {

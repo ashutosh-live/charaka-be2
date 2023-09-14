@@ -25,7 +25,6 @@ import { json } from "body-parser";
 import { off } from "process";
 import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE,
 IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION, IS_ACTIVE_OR_INACTIVE } from "../helpers/constant"
-import { error } from "console";
 
 class Additives {
   private additives;
@@ -2287,7 +2286,7 @@ class Additives {
         return callback(error, "ADTIVE0041");
       }
 
-      if (currentStatus.status && currentStatus.status >= 8) {
+      if (currentStatus.status && currentStatus.status >= 10) {
         return callback(error, "ADTIVE0042");
       }
       let oldStatus = currentStatus.status;
@@ -5378,7 +5377,7 @@ class Additives {
             id: additiveId,
           },
         }
-      );
+      ).catch(error => console.log(error));
       await this.additivesTasks.update(
         { research_stage_id: currentStatus.status, updated_by: userId },
         {
@@ -5387,7 +5386,7 @@ class Additives {
             status: 1,
           },
         }
-      );
+      ).catch(error => console.log(error));
 
       let additiveActivity = await this.additivesActivityLog.findOne({
         attributes: [
@@ -5418,7 +5417,7 @@ class Additives {
         },
         order: [["created_at", "DESC"]],
         limit: 1,
-      });
+      }).catch(error => console.log(error));
 
       additiveActivity = JSON.parse(JSON.stringify(additiveActivity));
 
@@ -5457,7 +5456,7 @@ class Additives {
         header_request: request.headers,
       };
 
-      await this.additivesActivityLog.create(logSet);
+      await this.additivesActivityLog.create(logSet).catch(error => console.log(error));;
 
       return callback(error, "ADTIVE0048", {
         currentStatus: currentStatus.status,
@@ -7488,8 +7487,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userWhereCondition.created_at = {
-          [Op.gte]: moment(userCondition.startDate).format("YYYY-MM-DD HH:mm:ss"),
-          [Op.lte]: moment(userCondition.endDate).format("YYYY-MM-DD HH:mm:ss")
+          [Op.gte]: moment(new Date(+userCondition.startDate)).format("YYYY-MM-DD 00:00:00"),
+          [Op.lte]: moment(new Date(+userCondition.endDate)).format("YYYY-MM-DD 23:59:59")
         }
       } else {
         userWhereCondition.created_at = {
@@ -7611,8 +7610,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userWhereCondition.created_at = {
-          [Op.gte]: moment(userCondition.startDate).format("YYYY-MM-DD HH:mm:ss"),
-          [Op.lte]: moment(userCondition.endDate).format("YYYY-MM-DD HH:mm:ss")
+          [Op.gte]: moment(new Date(+userCondition.startDate)).format("YYYY-MM-DD 00:00:00"),
+          [Op.lte]: moment(new Date(+userCondition.endDate)).format("YYYY-MM-DD 23:59:59")
         }
       } else {
         userWhereCondition.created_at = {
