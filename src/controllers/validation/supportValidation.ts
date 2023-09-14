@@ -23,5 +23,11 @@ class SupportValidation {
             check('supportTicketId').isNumeric().trim().withMessage("Ticket Id should be numeric.")
         ]
     }
+
+    public notificationIdValidation() {
+        return [
+            check('notificationId').isNumeric().trim().withMessage("Notification Id should be numeric.")
+        ]
+    }
 }
 export default SupportValidation;

@@ -15,7 +15,8 @@ class Support {
         this.router.post('/:ticketId/save-comment', this.supportController.saveComment());
         this.router.put("/status/:supportTicketId", this.supportController.updateStatusAsResolved());
         this.router.get("/:supportTicketId", this.supportController.getSupportTicketById());
-        
+        this.router.get("/notification/list", this.supportController.listNotification());
+        this.router.get("/notification/:notificationId", this.supportController.getNotificationById());
         return this.router;
     }
 }

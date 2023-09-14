@@ -1563,6 +1563,18 @@ const responseCode = {
         code: 'SUPPORT0012',
         msg: 'Ticket detail fetched successfully'
     },
+    'SUPPORT0013': {
+        code: 'SUPPORT0013',
+        msg: `Notifications list displayed successfully`
+    },
+    'SUPPORT0014': {
+        code: 'SUPPORT0014',
+        msg: 'Notification Not Found'
+    },
+    'SUPPORT0015': {
+        code: 'SUPPORT0015',
+        msg: 'Notification detail fetched successfully'
+    },
 
 
 

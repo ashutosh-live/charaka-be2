@@ -364,5 +364,111 @@ class SupportController {
                 }
             ]
         }
+
+    /**
+     * @swagger
+     * /support/notification/list:
+     *   get:
+     *     tags:
+     *       - SupportController
+     *     summary: Get notification list
+     *     parameters:
+     *       - name: page
+     *         in: query
+     *         type: integer
+     *         required: false
+     *         description: Get notification list by page
+     *       - name: limit
+     *         in: query
+     *         type: integer
+     *         required: false
+     *         description: Get notification list by limit
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get notifications list Successfully.
+     * 
+     */
+    public listNotification(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const page: number = request.query.page ? +request.query.page : null;
+                        const limit: number = request.query.limit ? +request.query.limit : null;
+
+                        supportModel.getNotificationsList(user_id, page, limit, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+    * @swagger
+    * /support/notification/{notificationId}:
+    *   get:
+    *     tags:
+    *       - SupportController
+    *     summary: Get a notification detail by notification ID
+    *     parameters:
+    *       - in: path
+    *         name: notificationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Get notification detail Successfully.
+    * 
+    */
+
+    public getNotificationById(): any {
+        return [
+            authenticateJWT,
+            this.supportValidation.notificationIdValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        supportModel.getNotificationById(parseInt(request.params.notificationId), function (error: boolean, data: any, code: string) {
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                            return apiResponse.ErrorResponse(response, code);
+                        })
+                    }
+                } catch (err) {
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 export default SupportController;

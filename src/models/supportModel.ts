@@ -5,6 +5,7 @@ class SupportModel {
   private support;
   private ticket_comments;
   private users;
+  private notification;
 
   constructor() {
     this.support = db.define(
@@ -145,6 +146,48 @@ class SupportModel {
 			},
 		}, {
 				timestamps: false
+		});
+
+    this.notification = db.define(
+      "user_notification",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        notification_text: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        status: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true,
 		});
     this.support.hasMany(this.ticket_comments, {
       foreignKey: "support_ticket_id",
@@ -373,6 +416,78 @@ return callback(true, null, "GEN0004");
           }
         );
         return callback(false, check, "SUPPORT0012");
+      }
+    } catch (error) {
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getNotificationsList(
+    user_id: number,
+    page: number,
+    size: number,
+    callback: Function
+  ): Promise<any> {
+    try {
+      let check = false;
+      const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+      const offset =
+        page > 1
+          ? (page - 1) * limit
+          : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
+      const queryCheck =  {
+            where: {
+                status: 0,
+                user_id: user_id
+            },
+            distinct: true,
+            order: [["id", "DESC"]],
+            limit,
+            offset,
+          };
+      let notificationsData = await this.notification.findAndCountAll(queryCheck);
+      notificationsData = JSON.parse(JSON.stringify(notificationsData));
+      if (notificationsData === null) {
+        check = true;
+      }
+      return callback(check, notificationsData, "SUPPORT0013");
+    } catch (error) {
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getNotificationById(
+    notificationId: number,
+    callback: Function
+  ) {
+    try {
+      let error = false;
+      const findNotification = await this.notification.findOne({
+        where: {
+          [Op.and]: [
+            {
+              id: notificationId,
+            },
+          ],
+        },
+      });
+      if (!findNotification) {
+        error = !findNotification;
+        return callback(error, null, "SUPPORT0014");
+      } else {
+        const check = await this.notification.findOne(
+          {
+            where: {
+              [Op.and]: [
+                {
+                  id: notificationId,
+                },
+              ],
+            },
+            required: false,
+          }
+        );
+        return callback(false, check, "SUPPORT0015");
       }
     } catch (error) {
       return callback(true, null, "GEN0004");
