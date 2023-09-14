@@ -5817,7 +5817,7 @@ class ProductsController {
 *               type: array
 *               items: 
 *                  type: number
-*             parameters:
+*             comparedFormulations:
 *               type: array
 *               items: 
 *                  type: string
@@ -5828,13 +5828,13 @@ class ProductsController {
 *         description: token
 *     responses:
 *       200:
-*         description: Compared formulation fetched successfully
+*         description: Save Compared formulation  successfully
 */
 
-public createComparedFormulation(): any {
+public saveComparedFormulation(): any {
 return [
     authenticateJWT,
-    this.productsValidation.createComparedFormualtions(),
+    this.productsValidation.saveComparedFormualtions(),
     async (request: Request, response: Response) => {
         try {
             const errors = validationResult(request);
@@ -5848,7 +5848,7 @@ return [
                 const formulationIds: number[] = request.body.formulationIds || [];
                 const comparedFormulations:string [] = request.body.comparedFormulations || []
                 productService.checkIfProductExistsToUser(user_id, roleId, parseInt(productId)).then((product) => {
-                    productFormulationService.createComparedFormulation(product.id, formulationIds, comparedFormulations,function (error: boolean, code: string, data: any) {
+                    productFormulationService.saveComparedFormulation(product.id, formulationIds, comparedFormulations,function (error: boolean, code: string, data: any) {
                         if (error) {
                             return apiResponse.ErrorResponse(response, code);
                         } else {

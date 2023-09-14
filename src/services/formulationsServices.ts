@@ -2775,7 +2775,6 @@ class productFormulation {
           ],
         });
        
-        console.log("log123",productFormulationDetailsData)
 
         function extractDataAndCompare(data: any, reqParams: any): any {
           const { formulationIds, parameters } = reqParams;
@@ -2867,7 +2866,7 @@ class productFormulation {
           const comparisonResult = extractDataAndCompare(productFormulationDetailsData, { formulationIds, parameters });
           return callback(false, 'PRODUCT00124', comparisonResult);
       } else {
-        return callback(true, 'PRODUCT00125', null);
+        return callback(true, 'PRODUCT00127', null);
       }
     } catch (error) {
       createLog(error, 'compareProductFormulations', { "productId": productId, "formulationIds": formulationIds, "parameters": parameters }, "productsModel");
@@ -2875,7 +2874,7 @@ class productFormulation {
     }
   }
      
-  public async createComparedFormulation(productId:number,formulationIds: number[],comparedFormulations:string[], callback: Function): Promise<any> {
+  public async saveComparedFormulation(productId:number,formulationIds: number[],comparedFormulations:string[], callback: Function): Promise<any> {
     try {
 
       let error = false;
