@@ -1404,6 +1404,14 @@ const responseCode = {
         code: 'PRODUCT00123',
         msg: 'Plant Preparation add successfully'
     },
+    'PRODUCT00124': {
+        code: 'PRODUCT00124',
+        msg: 'Plant preparations list display successfully.'
+    },
+    'PRODUCT00125': {
+        code: 'PRODUCT00125',
+        msg: 'This additive cannot be deleted as it is used in product formulation.'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',

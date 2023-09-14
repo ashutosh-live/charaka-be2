@@ -1032,8 +1032,15 @@ class productFormulation {
         productFormulation.updated_at = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
         productFormulation.workflow_status = "Draft";
         productFormulation.formulation_name = `duplicateOf${productFormulation.formulation_name}`;
+
+        productFormulation.formulation_result = null;
+        productFormulation.objective = null;
+        productFormulation.inference = ""; 
+        productFormulation.prepared_by_user_id = null; 
+        productFormulation.conducted_by_user_id = null; 
+        productFormulation.approved_by_user_id = null;
+        
         let newProductFormulation = await this.productFormulation.create(productFormulation);
-        console.log(productFormulation.productformulationkpi);
         const productFormulationDetails = productFormulation.productFormulationDetails.map((productFormulationDetail) => {
           delete productFormulationDetail.id;
           productFormulationDetail.formulation_id = newProductFormulation.formulation_id;
