@@ -7477,7 +7477,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
 
 
-  public async getResearchReworkCompleteReportData(userCondition, callback: Function): Promise<any> {
+  public async additiveAssignmentStatusChanges(userCondition, callback: Function): Promise<any> {
     try {
       let condition: { [k: string]: any } = {};
       let userWhereCondition: { [k: string]: any } = {};
@@ -7610,7 +7610,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       return callback(false, responseSet);
     } catch (error) {
       console.log(error);
-      createLog(error, "getResearchCompleteReportData", null, "additivesModel");
+      createLog(error, "additiveAssignmentStatusChanges", null, "additivesModel");
 
       return callback(true, null, "GEN0007");
     }

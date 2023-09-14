@@ -4,7 +4,7 @@ import db from "../helpers/databaseConfig";
 import { createLog } from "./loggerModel";
 import {
   STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE, PRIMARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL
-  , QUALITY_REVIEW_REWORK_REPORT, REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT, FORMULATION_RESULT_REPORT, RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT,
+  , ADDITIVE_ASSIGNMENT_STATUS_CHANGES, FORMULATION_RESULT_REPORT, RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT,
   QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS, QUALITY_REVIEW_PENDING, RESEARCH_PENDING
 } from "../helpers/constant";
 import CronController from "../controllers/cronController";
@@ -129,9 +129,9 @@ class ReportModel {
           });
           break;
         
-        case QUALITY_REVIEW_REWORK_REPORT:
+        case ADDITIVE_ASSIGNMENT_STATUS_CHANGES:
 
-          await this.getQualityReviewPendingToReworkData(condition, function (error: boolean, code: string, reportData: any) {
+          await this.additiveAssignmentStatusChanges(condition, function (error: boolean, code: string, reportData: any) {
             if (!error) {
               return callback(false, 'REPORT0002', reportData);
             } else {
@@ -140,16 +140,6 @@ class ReportModel {
           });
           break;
 
-          case REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT:
-
-          await this.getReworkToQualityReviewReportData(condition, function (error: boolean, code: string, reportData: any) {
-            if (!error) {
-              return callback(false, 'REPORT0002', reportData);
-            } else {
-              return callback(true, "REPORT0007", null);
-            }
-          });
-          break;
         case RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT:
 
           await this.getResearchPendingToQualityReviewStatus(condition, function (error: boolean, code: string, reportData: any) {
@@ -637,7 +627,7 @@ class ReportModel {
     }
   };
 
-  public async getQualityReviewPendingToReworkData(condition, callback: Function): Promise<any> {
+  public async additiveAssignmentStatusChanges(condition, callback: Function): Promise<any> {
     try {
 
       if (!condition.fromResearchStage || condition.toResearchStage.length == 0) {
@@ -647,13 +637,13 @@ class ReportModel {
       condition.fromResearchStage = condition.fromResearchStage;
       condition.toResearchStage = condition.toResearchStage;
 
-      await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, researchReportData) {
+      await additivesModel.additiveAssignmentStatusChanges(condition, function (error: boolean, researchReportData) {
         if (!error) {
 
           let reworkReportData = researchReportData.researchData;
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
-          tempData.reportSlug = QUALITY_REVIEW_REWORK_REPORT;
+          tempData.reportSlug = ADDITIVE_ASSIGNMENT_STATUS_CHANGES;
           tempData.startDate = condition.startDate;
           tempData.endDate = condition.endDate;
           tempData.totalResultCount = researchReportData.totalResultCount ? researchReportData.totalResultCount : 0;
@@ -709,102 +699,13 @@ class ReportModel {
             });
           });
 
-          console.log(tempData,'tempData')
-
           return callback(false, 'REPORT0005', tempData);
         }
       });
 
     } catch (error) {
       console.log(error);
-      createLog(error, "getQualityReviewPendingToReworkData", condition, "reportModel");
-
-      return callback(true, error);
-    }
-  };
-
-
-
-  public async getReworkToQualityReviewReportData(condition, callback: Function): Promise<any> {
-    try {
-
-      if (!condition.fromResearchStage || condition.toResearchStage.length == 0) {
-        return callback(true);
-      };
-
-      condition.fromResearchStage = condition.fromResearchStage;
-      condition.toResearchStage = condition.toResearchStage;
-
-      await additivesModel.getResearchReworkCompleteReportData(condition, function (error: boolean, reworkReportData) {
-        if (!error) {
-
-          let reworkData = reworkReportData.researchData;
-          let tempData: { [k: string]: any } = {};
-          tempData.page = condition.page;
-          tempData.reportSlug = REWORK_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT;
-          tempData.startDate = condition.startDate;
-          tempData.endDate = condition.endDate;
-          tempData.totalResultCount = reworkReportData.totalResultCount ? reworkReportData.totalResultCount : 0;
-          tempData.rowList = [];
-
-
-          reworkData && reworkData.length && reworkData.forEach((dataSet: any) => {
-            let data: { [k: string]: any } = {};
-
-            let statusLabel = (STATUS_OPTION.find((status) => dataSet.status == status.value)).label;
-
-            data.reportingDate = {
-              label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
-            };
-
-            data.assignedTo = {
-              value: dataSet.reviewerId ? dataSet.reviewerId : '',
-              label: dataSet.name ? dataSet.name : '',
-            };
-
-            data.additive = {
-              value: dataSet.additiveId ? dataSet.additiveId : '',
-              label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
-            };
-
-            data.foodCategory = {
-              value: dataSet.foodCategoryId ? dataSet.foodCategoryId : '',
-              label: dataSet.foodCategoryName ? dataSet.foodCategoryName : ''
-            };
-
-            data.functionality = {
-              value: dataSet.functionalityId ? dataSet.functionalityId : '',
-              label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
-            };
-
-            data.reworkStatus = {
-              value: dataSet.workStatus ? dataSet.workStatus : '',
-              label: dataSet.workStatusName ? dataSet.workStatusName.toString() : ''
-            };
-
-            data.status = {
-              value: Number.isInteger(dataSet.status) ? dataSet.status : '',
-              label: statusLabel ? statusLabel : '-'
-            };
-
-            data.assignedBy = {
-              value: dataSet.assignedBy ? dataSet.assignedBy : '',
-              label: dataSet.assignedByName ? dataSet.assignedByName : ''
-            };
-
-            tempData.rowList.push({
-              id: dataSet.id,
-              data: data,
-            });
-          });
-
-          return callback(false, 'REPORT0006',tempData);
-        }
-      });
-
-    } catch (error) {
-      console.log(error);
-      createLog(error, "getReworkToQualityReviewReportData", condition, "reportModel");
+      createLog(error, "additiveAssignmentStatusChanges", condition, "reportModel");
 
       return callback(true, error);
     }
@@ -837,7 +738,7 @@ class ReportModel {
               label: dataSet.reportingDate ? moment(dataSet.reportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
             };
 
-            data.assignedTo = {
+            data.user = {
               value: dataSet.userId ? dataSet.userId : '',
               label: dataSet.name ? dataSet.name : '',
             };
