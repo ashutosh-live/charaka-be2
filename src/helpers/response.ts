@@ -1414,10 +1414,14 @@ const responseCode = {
     },
     'PRODUCT00126': {
         code: 'PRODUCT00126',
+        msg: 'Formulation activity log fetched successfully.'
+    },
+    'PRODUCT00128': {
+        code: 'PRODUCT00128',
         msg: 'Save ComparedFormulation successfully'
     },
-    'PRODUCT00127': {
-        code: 'PRODUCT00125',
+    'PRODUCT00129': {
+        code: 'PRODUCT00129',
         msg: 'Select two formulations and one parameter atleast to compare.'
     },
     // for chat response code
@@ -1607,6 +1611,10 @@ const responseCode = {
     'REPORT0006': {
         code: 'REPORT0006',
         msg: 'Rework report fetched successfully'
+    },
+    'REPORT0007': {
+        code: 'REPORT0007',
+        msg: 'Please select report research stages'
     }
 }
 

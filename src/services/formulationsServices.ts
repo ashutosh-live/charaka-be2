@@ -1891,6 +1891,7 @@ class productFormulation {
   public async addWorkflowStatusForProductFormulation(productId:number, formulationId: number, userId: number, data, callback: Function): Promise<any> {
     try {
       let productFormulationWorkflowLogObj: any = {};
+      let previousWorkflowStatus:any ;
       const productFormulation = await this.productFormulation.findOne({
         where: {
           formulation_id: formulationId,
@@ -1900,10 +1901,23 @@ class productFormulation {
       if (!productFormulation) {
         return callback(true, null, 'PRODUCT0062');
       } 
+      const previousStatusData =  await this.productformulationWorkflowLogs.findAll({
+        attributes: [
+          ["workflow_status", "last Status"],
+        ],
+        where :{
+          user_product_formulation_id : formulationId
+        },
+        order : [['created_at', 'DESC']]
+      })
+      if(previousStatusData){
+        previousWorkflowStatus = previousStatusData[0].dataValues['last Status']
+      }
         productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.create({
           user_product_formulation_id: formulationId,
           comment: data.comment,
           workflow_status: data.workflowStatus,
+          previous_workflow_status : previousWorkflowStatus ? previousWorkflowStatus : null,
           created_by: userId,
           created_at:moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
           updated_by: userId,
@@ -2866,7 +2880,7 @@ class productFormulation {
           const comparisonResult = extractDataAndCompare(productFormulationDetailsData, { formulationIds, parameters });
           return callback(false, 'PRODUCT00124', comparisonResult);
       } else {
-        return callback(true, 'PRODUCT00127', null);
+        return callback(true, 'PRODUCT00129', null);
       }
     } catch (error) {
       createLog(error, 'compareProductFormulations', { "productId": productId, "formulationIds": formulationIds, "parameters": parameters }, "productsModel");
@@ -2901,11 +2915,60 @@ class productFormulation {
       ).catch(err => console.log(err))
       if(data)
       {
-        return callback(false, 'PRODUCT00126', data);
+        return callback(false, 'PRODUCT00128', data);
       }
     } catch (error) {
       createLog(error, 'createComparedFormulation', { "productId": productId }, "productsModel");
       return callback(true, "GEN0004", "null");
+    }
+  }
+  public async fetchActivityLogForProductFormulation( formulationId: number, productId: number, callback: Function): Promise<any> {
+    try {
+      const product = await this.product.findOne({
+        where: {
+          id: productId,
+        },
+      }).catch(err => console.log(err));
+      const productFormulation = await this.productFormulation.findOne({
+        where: {
+          formulation_id: formulationId,
+        },
+      }).catch(err => console.log(err));
+
+      const activityLogData=  await this.productformulationWorkflowLogs.findAll({
+        attributes: [
+          ["id", "id"],
+          ["user_product_formulation_id", "formulationId"],
+          ["workflow_status", "newStatus"],
+          ["previous_workflow_status", "oldStatus"],
+          [Sequelize.literal("CONCAT(`updatedByUser`.`first_name`, ' ', `updatedByUser`.`last_name`)"), 'statusUpdatedBy'],
+        ],
+        include: [
+          {
+            model: this.users,
+            as: "updatedByUser",
+            attributes: [],
+            required: true,
+          },
+        ],   
+        where: {
+          user_product_formulation_id: formulationId,
+        },         
+      }).catch(err => console.log(err))
+
+      if (!productFormulation) {
+        return callback(true, null, "PRODUCT0081");
+      } 
+
+      if(activityLogData){
+        return callback(false, activityLogData, "PRODUCT00126");
+      }else {
+        return callback(true, null, "GEN0012");
+      }
+      
+    } catch (error) {
+      createLog(error, 'getActivityLog', null, "productsModel");
+      return callback(true, null, "GEN0004");
     }
   }
 
