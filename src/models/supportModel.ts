@@ -437,7 +437,6 @@ return callback(true, null, "GEN0004");
           : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
       const queryCheck =  {
             where: {
-                status: 0,
                 user_id: user_id
             },
             distinct: true,
