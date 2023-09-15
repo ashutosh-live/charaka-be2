@@ -2607,8 +2607,8 @@ class productFormulation {
         attributes: [
           ["id", "id"],
           ["user_product_formulation_id", "formulationId"],
-          ["workflow_status", "new Status"],
-          ["previous_workflow_status", "old Status"],
+          ["workflow_status", "newStatus"],
+          ["previous_workflow_status", "oldStatus"],
           [Sequelize.literal("CONCAT(`updatedByUser`.`first_name`, ' ', `updatedByUser`.`last_name`)"), 'statusUpdatedBy'],
         ],
         include: [

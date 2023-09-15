@@ -5719,7 +5719,7 @@ class ProductsController {
 
     /**
     * @swagger
-    * /products/{productId}/activity-log/{formulationId}:
+    * /products/{productId}/product-formulation-activity-log/{formulationId}:
     *   get:
     *     tags:
     *       - ProductsController
