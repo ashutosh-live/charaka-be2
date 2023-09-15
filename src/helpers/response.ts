@@ -1412,6 +1412,10 @@ const responseCode = {
         code: 'PRODUCT00125',
         msg: 'This additive cannot be deleted as it is used in product formulation.'
     },
+    'PRODUCT00126': {
+        code: 'PRODUCT00126',
+        msg: 'Formulation activity log fetched successfully.'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
