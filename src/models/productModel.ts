@@ -1946,6 +1946,10 @@ class productModel {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
         },
+        previous_workflow_status :{
+          type: DataTypes.STRING,
+          allowNull: true,
+        }
       },
       {
         timestamps: false,
@@ -2611,9 +2615,13 @@ class productModel {
       foreignKey: "created_by",
       targetKey: "user_id"
     });
-
+    this.productFormulation.hasMany(this.productformulationWorkflowLogs, { foreignKey: "user_product_formulation_id", as: "productFormulationWorkflowLogs", });
     this.productformulationWorkflowLogs.belongsTo(this.productFormulation, {foreignKey: "user_product_formulation_id"});
 
+    this.productformulationWorkflowLogs.belongsTo(this.users, {
+      foreignKey: "updated_by",
+      as: "updatedByUser",
+    });
     this.users.belongsTo(this.company, { foreignKey: "company_id" });
     this.productFormulationDetails.belongsTo(this.productFormulation, {
       foreignKey: 'base_formulation_id',
