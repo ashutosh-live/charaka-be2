@@ -2788,7 +2788,12 @@ class productFormulation {
             },
           ],
         });
-       
+
+        const productFormulationLogFilesData = await this.productFormulationLogsFiles.findAll({
+          where: {
+            user_product_formulation_log_id: { [Op.in]: productFormulationDetailsData.map((item)=>item.dataValues.userProductFormulationLogId) }
+          },
+        });
 
         function extractDataAndCompare(data: any, reqParams: any): any {
           const { formulationIds, parameters } = reqParams;
@@ -2857,11 +2862,11 @@ class productFormulation {
                 const validImageExtensions = ['png', 'jpg', 'jpeg', 'webp'];
                 const validVideoExtensions = ['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'];
                 const fileExtensions = parameter === "video" ? validVideoExtensions : parameter === "image" ? validImageExtensions : [];
-                const files = formulationData
+                const files = productFormulationLogFilesData.filter((item)=>item.dataValues.user_product_formulation_log_id === formulationData[0].dataValues.userProductFormulationLogId)
                 .map((obj: any) => ({
-                    file_id: obj.dataValues.file_id,
+                    file_id: obj.dataValues.id,
                     file: obj.dataValues.file,
-                    user_product_formulation_log_id: obj.dataValues.userProductFormulationLogId
+                    user_product_formulation_log_id: obj.dataValues.user_product_formulation_log_id
                   })).filter((value: any, index: number, self: any[]) => {
                     if(value.file_id !== null){
                     const isUnique = self.findIndex((obj) => obj.file_id === value.file_id) === index;
@@ -2877,8 +2882,8 @@ class productFormulation {
           }
           return result;
         }
-          const comparisonResult = extractDataAndCompare(productFormulationDetailsData, { formulationIds, parameters });
-          return callback(false, 'PRODUCT00124', comparisonResult);
+        const comparisonResult = extractDataAndCompare(productFormulationDetailsData, { formulationIds, parameters });
+        return callback(false, 'PRODUCT00124', comparisonResult);
       } else {
         return callback(true, 'PRODUCT00129', null);
       }
