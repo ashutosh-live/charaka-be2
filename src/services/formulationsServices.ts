@@ -2964,9 +2964,15 @@ class productFormulation {
       if (!productFormulation) {
         return callback(true, null, "PRODUCT0081");
       } 
-
-      if(activityLogData){
-        return callback(false, activityLogData, "PRODUCT00126");
+      const updatedData = activityLogData.map(item => {
+        if (item.dataValues.oldStatus == null) {
+          item.dataValues.oldStatus = "Draft";
+        }
+        return item;
+      });
+      
+      if(updatedData){
+        return callback(false, updatedData, "PRODUCT00126");
       }else {
         return callback(true, null, "GEN0012");
       }
