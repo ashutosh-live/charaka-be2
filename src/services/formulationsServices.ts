@@ -2905,7 +2905,7 @@ class productFormulation {
           formulation_id: { [Op.in]: formulationIds }
         }
       });
-       if(productFormulationDetailsData.length == null)
+       if(productFormulationDetailsData.length == 0)
        {
         error =true
        }
