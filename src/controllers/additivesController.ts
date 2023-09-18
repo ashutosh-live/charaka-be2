@@ -51,9 +51,21 @@ class AdditivesController {
      *           properties:
      *             additiveDetail:
      *               type: boolean
+     *             animalIngredient:
+     *               type: boolean
+     *             ultraIngredient:
+     *               type: boolean
+     *             additiveName:
+     *               type: boolean
      *             physicoChemical:
      *               type: boolean
      *             organoleptic:
+     *               type: boolean
+     *             sustainability:
+     *               type: boolean
+     *             animalUsehealth:
+     *               type: boolean
+     *             ultraProcessedHealth:
      *               type: boolean
      *       - name: token
      *         in: header
