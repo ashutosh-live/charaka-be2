@@ -71,15 +71,15 @@ class NotificationsModel {
         }
     }
 
-    public async updateNotificationById(user_id: number, id: number, status: number, callback: Function): Promise<any> {
+    public async updateNotificationById(user_id: number, notificationIds: number[], status: number, callback: Function): Promise<any> {
         try {
             let error = false;
             const findNotification = await this.notifications.findOne({
                 where: {
-                    [Op.and] : {
-                        id,
+                    [Op.and] : [{
+                        id:{[Op.in] : notificationIds},
                         user_id
-                    }
+                    }]
                 }
             });
             if(!findNotification){
@@ -92,7 +92,7 @@ class NotificationsModel {
                 },{
                   where: {
                     [Op.and] : [{
-                        id,
+                      id:{[Op.in] : notificationIds},
                         user_id
                     }]
                 }
@@ -101,7 +101,7 @@ class NotificationsModel {
             }
             return callback(true, null, "GEN0004");
         } catch (error) {
-            createLog(error, 'updateNotificationById', { "user_id": user_id, "id": id, "status": status }, "NotificationsModel");
+            createLog(error, 'updateNotificationById', { "user_id": user_id, "notificationIds": notificationIds, "status": status }, "NotificationsModel");
               return callback(true, null, "GEN0004");
         }
     }

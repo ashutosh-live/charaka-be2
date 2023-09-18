@@ -4,7 +4,8 @@ class NotificationsValidation {
 
     public updateNotificationValidation() {
         return [
-            check('id').isNumeric().trim().withMessage("Notification Id should be numeric."),
+            body("notification_ids").isArray().notEmpty().isNumeric()
+            .withMessage("Notification ids must be a non empty array of integers."),
             body("status").notEmpty().isNumeric().withMessage("Status must be a non empty number."),
         ]
     }

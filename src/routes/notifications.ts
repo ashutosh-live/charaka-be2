@@ -12,7 +12,7 @@ class Notifications {
     }
     public route(): any {
         this.router.get("/list", this.notificationsController.getNotificationsByUserId());
-        this.router.put("/update/:id", this.notificationsController.updateNotificationById());
+        this.router.put("/update", this.notificationsController.updateNotificationById());
     
         return this.router;
     }
