@@ -70,6 +70,10 @@ class productFormulation {
           primaryKey: true,
           autoIncrement: true,
         },
+        comparison_name: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
         formulation_ids: {
           type: DataTypes.STRING(255),
           allowNull: true,
@@ -2893,7 +2897,7 @@ class productFormulation {
     }
   }
      
-  public async saveComparedFormulation(productId:number, userId: number, formulationIds: number[],comparedFormulations:string[], callback: Function): Promise<any> {
+  public async saveComparedFormulation(productId:number, userId: number, comparisonName: string, formulationIds: number[], comparedFormulations:string[], callback: Function): Promise<any> {
     try {
 
       let error = false;
@@ -2914,8 +2918,9 @@ class productFormulation {
         
        let data = await this.compareFormulation.create(
         {
-          formulation_ids:extractIds,
-          comparison_factors:extractComparedIds,
+          comparison_name: comparisonName,
+          formulation_ids: extractIds,
+          comparison_factors: extractComparedIds,
           created_by: userId,
           updated_by: userId
         }
@@ -2925,7 +2930,7 @@ class productFormulation {
         return callback(false, 'PRODUCT00128', data);
       }
     } catch (error) {
-      createLog(error, 'createComparedFormulation', { "productId": productId }, "productsModel");
+      createLog(error, 'createComparedFormulation', { "productId": productId, "userId": userId, "comparisonName": comparisonName, "formulationIds": formulationIds, "comparedFormulations": comparedFormulations }, "productsModel");
       return callback(true, "GEN0004", "null");
     }
   }

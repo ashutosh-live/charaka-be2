@@ -5810,9 +5810,12 @@ class ProductsController {
 *         schema:
 *           type: object
 *           required:
+*             - comparisonName
 *             - formulationIds
 *             - parameters
 *           properties:
+*             comparisonName:
+*               type: string
 *             formulationIds:
 *               type: array
 *               items: 
@@ -5845,10 +5848,11 @@ return [
                 const user_id = +request.headers.userId;
                 const productId = request.params.productId || null;
                 const roleId = (request.headers.userRole as string[]).map(val => +val);
+                const comparisonName: string = request.body.comparisonName || "";
                 const formulationIds: number[] = request.body.formulationIds || [];
                 const comparedFormulations:string [] = request.body.comparedFormulations || []
                 productService.checkIfProductExistsToUser(user_id, roleId, parseInt(productId)).then((product) => {
-                    productFormulationService.saveComparedFormulation(product.id, user_id, formulationIds, comparedFormulations,function (error: boolean, code: string, data: any) {
+                    productFormulationService.saveComparedFormulation(product.id, user_id, comparisonName, formulationIds, comparedFormulations,function (error: boolean, code: string, data: any) {
                         if (error) {
                             return apiResponse.ErrorResponse(response, code);
                         } else {
