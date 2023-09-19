@@ -119,18 +119,12 @@ class NotificationsController {
 
     /**
       * @swagger
-      * /notifications/update/{id}:
+      * /notifications/update:
       *   put:
       *     tags:
       *       - NotificationsController
-      *     summary: Update Notification By Id
+      *     summary: Update Notification
       *     parameters:
-      *       - name: id
-      *         in: path
-      *         required: true
-      *         schema:
-      *           type: integer
-      *         description: Notification Id
       *       - name: body
       *         description: object
       *         in: body
@@ -139,7 +133,13 @@ class NotificationsController {
       *           type: object
       *           required:
       *             - status
+      *             - notification_ids
       *           properties:
+      *             notification_ids:
+      *               type: array
+      *               items:
+      *                  type: number
+      *                  required: true
       *             status:
       *               type: integer
       *       - name: token
@@ -164,9 +164,9 @@ class NotificationsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        const id = +request.params.id;
+                        const notificationIds = request.body.notification_ids || [];
                         const status = request.body.status;
-                        notificationsModel.updateNotificationById(user_id, id, status, function (error: boolean, data: any, code: string) {
+                        notificationsModel.updateNotificationById(user_id, notificationIds, status, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
