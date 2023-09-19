@@ -5716,8 +5716,220 @@ class ProductsController {
             }
         ]
     }
+ /**
+    * @swagger
+    * /products/{productId}/compare-formulation:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: Compare formulation
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *             - formulationIds
+    *             - parameters
+    *           properties:
+    *             formulationIds:
+    *               type: array
+    *               items: 
+    *                  type: number
+    *             parameters:
+    *               type: array
+    *               items: 
+    *                  type: string
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Compared formulation fetched successfully
+    */
 
+ public compareProductFormulations(): any {
+    return [
+        authenticateJWT,
+        this.productsValidation.compareProductFormulationValidation(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const user_id = +request.headers.userId;
+                    const productId = request.params.productId || null;
+                    const roleId = (request.headers.userRole as string[]).map(val => +val);
+                    const formulationIds: number[] = request.body.formulationIds || [];
+                    const parameters: string[] = request.body.parameters || [];
+                    productService.checkIfProductExistsToUser(user_id, roleId, parseInt(productId)).then((product) => {
+                        productFormulationService.compareProductFormulations(product.id, formulationIds, parameters, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }).catch((err) => {
+                        return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                    });
+                }
+            } catch (err) {
+                createLog(err, 'createFormulation', null, "productsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }]
+}
+/**
+* @swagger
+* /products/{productId}/save-compared-formulation:
+*   post:
+*     tags:
+*       - ProductsController
+*     summary: Compare formulation
+*     parameters:
+*       - in: path
+*         name: productId
+*         schema:
+*           type: integer
+*         required: true
+*         description: product Id
+*       - in: body
+*         name: body
+*         schema:
+*           type: object
+*           required:
+*             - comparisonName
+*             - formulationIds
+*             - parameters
+*           properties:
+*             comparisonName:
+*               type: string
+*             formulationIds:
+*               type: array
+*               items: 
+*                  type: number
+*             comparedFormulations:
+*               type: array
+*               items: 
+*                  type: string
+*       - name: token
+*         in: header
+*         type: string
+*         required: false
+*         description: token
+*     responses:
+*       200:
+*         description: Save Compared formulation  successfully
+*/
+
+public saveComparedFormulation(): any {
+return [
+    authenticateJWT,
+    this.productsValidation.saveComparedFormualtions(),
+    async (request: Request, response: Response) => {
+        try {
+            const errors = validationResult(request);
+            if (!errors.isEmpty()) {
+                // Display sanitized values/errors messages.
+                return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+            } else {
+                const user_id = +request.headers.userId;
+                const productId = request.params.productId || null;
+                const roleId = (request.headers.userRole as string[]).map(val => +val);
+                const comparisonName: string = request.body.comparisonName || "";
+                const formulationIds: number[] = request.body.formulationIds || [];
+                const comparedFormulations:string [] = request.body.comparedFormulations || []
+                productService.checkIfProductExistsToUser(user_id, roleId, parseInt(productId)).then((product) => {
+                    productFormulationService.saveComparedFormulation(product.id, user_id, comparisonName, formulationIds, comparedFormulations,function (error: boolean, code: string, data: any) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })
+                }).catch((err) => {
+                    return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                });
+            }
+        } catch (err) {
+            createLog(err, 'createFormulation', null, "productsController");
+            return apiResponse.ErrorResponse(response, "GEN0004");
+        }
+    }]
 }
 
+ /**
+    * @swagger
+    * /products/{productId}/product-formulation-activity-log/{formulationId}:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: activity log For Product Formulation fetched Successfully.
+    *     parameters:
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Formulation Id
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: activity Log For Product Formulation fetched Successfully.
+    */
+
+    public activityLogForProductFormulation(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const formulationId = +request.params.formulationId;
+                        const productId = +request.params.productId;
+                        productFormulationService.fetchActivityLogForProductFormulation(formulationId, productId, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        });        
+                                
+                    }
+
+                } catch (err) {
+                    createLog(err, 'fetchWorkflowLog', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+}
 
 export default ProductsController;

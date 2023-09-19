@@ -1406,11 +1406,23 @@ const responseCode = {
     },
     'PRODUCT00124': {
         code: 'PRODUCT00124',
-        msg: 'Plant preparations list display successfully.'
+        msg: 'Product formulation comparison details fetched successfully.'
     },
     'PRODUCT00125': {
         code: 'PRODUCT00125',
         msg: 'This additive cannot be deleted as it is used in product formulation.'
+    },
+    'PRODUCT00126': {
+        code: 'PRODUCT00126',
+        msg: 'Formulation activity log fetched successfully.'
+    },
+    'PRODUCT00128': {
+        code: 'PRODUCT00128',
+        msg: 'Save ComparedFormulation successfully'
+    },
+    'PRODUCT00129': {
+        code: 'PRODUCT00129',
+        msg: 'Select two formulations and one parameter atleast to compare.'
     },
     // for chat response code
     'CHAT0001': {
