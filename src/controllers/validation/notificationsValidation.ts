@@ -8,6 +8,11 @@ class NotificationsValidation {
             body("status").notEmpty().isNumeric().withMessage("Status must be a non empty number."),
         ]
     }
+    public addNotificationValidation() {
+        return [
+            body("notification_text").notEmpty().isString().withMessage("Notification Text must be a non empty string."),
+        ]
+    }
 }
 
 export default NotificationsValidation;

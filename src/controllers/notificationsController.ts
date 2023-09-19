@@ -61,6 +61,64 @@ class NotificationsController {
 
     /**
       * @swagger
+      * /notifications/add:
+      *   post:
+      *     tags:
+      *       - NotificationsController
+      *     summary: Add Notification
+      *     parameters:
+      *       - name: body
+      *         description: object
+      *         in: body
+      *         required: true
+      *         schema:
+      *           type: object
+      *           required:
+      *             - notification_text
+      *           properties:
+      *             notification_text:
+      *               type: string
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: false
+      *         description: Token
+      *     responses:
+      *       200:
+      *         description: Notification Added Successfully.
+      */
+
+    public addNotificationByUserId(): any {
+        return [
+            authenticateJWT,
+            this.notificationsValidation.addNotificationValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const notification_text = request.body.notification_text || "";
+                        notificationsModel.addNotificationByUserId(user_id, notification_text, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    createLog(err, 'addNotificationByUserId', null, "notificationsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+      * @swagger
       * /notifications/update/{id}:
       *   put:
       *     tags:

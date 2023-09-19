@@ -1631,6 +1631,10 @@ const responseCode = {
         code: 'NOTIFICATION0003',
         msg: 'Notification updated successfully'
     },
+    'NOTIFICATION0004': {
+        code: 'NOTIFICATION0004',
+        msg: 'Notification added successfully'
+    }
     
 }
 
