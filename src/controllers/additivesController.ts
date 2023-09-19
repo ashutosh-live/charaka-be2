@@ -16,7 +16,7 @@ import { conforms } from 'lodash';
 import responseCode from "../helpers/response";
 import {createLog} from "../models/loggerModel";
 import projectModel from 'src/models/projectModel';
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE } from "../helpers/constant"
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, IS_ACTIVE } from "../helpers/constant"
 
 class AdditivesController {
     private additivesValidation: AdditivesValidation;
@@ -4159,6 +4159,96 @@ class AdditivesController {
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }]
+    };
+
+      /**
+     * @swagger
+     * /additives/upload-additive-sheets/{additiveId}:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Additives Sheet upload
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: formData
+     *         name: csv
+     *         type: file
+     *         description: File uploaded Successfully
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: File uploaded Successfully
+     * 
+     */       
+
+
+    public uploadSheetForAdditives(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const userId: number = +request.headers.userId || 0;
+                        // Limit number of files
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+
+                        if (+request.files.length > maxFileLimit) {
+                            return apiResponse.ErrorResponse(response, 'ADTIVE0093');
+                        } else {
+                            let additiveData = {
+                                additiveId: +request.params.additiveId,
+                            }
+
+                            if (+request.files.length > 0) {
+                                let subFolderName = randomstring.generate({
+                                    length: 6,
+                                    charset: 'alphabetic'
+                                });
+
+                                s3.uploadFileToLocalAndSaveToS3('uploadAdditiveSheet', 'additiveSheet/files', subFolderName, request, response, ['files'], additiveData.additiveId, async function (err: any, docName: any) {
+                                    if (err) {
+                                        return apiResponse.ErrorResponse(response, "GEN0014");
+                                    } else {
+                                        let files = [];
+                                        docName.forEach(function (name, index) {
+                                            files.push({
+                                                "additive_id": additiveData.additiveId,
+                                                "file_name": request.files[index].originalname,
+                                                "file_path": name,
+                                                "status": IS_ACTIVE,
+                                                "created_by": userId
+                                            });
+                                        });
+                                        
+                                        additivesModel.addAdditivesSampleSheet(additiveData.additiveId, files, function (error: boolean, code: string) {
+                                            if (error) {
+                                                return apiResponse.ErrorResponse(response, code);
+                                            } else {
+                                                return apiResponse.successResponse(response, code );
+                                            }
+                                        });
+                                    }
+                                });
+                            } else {
+                                return apiResponse.ErrorResponse(response, "ADTIVE0095");
+                            }
+                        }
+                    }
+                } catch (err) {
+                    createLog(err, 'uploadSheetForAdditives', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
     }
 
 }

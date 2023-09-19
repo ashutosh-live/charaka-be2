@@ -64,7 +64,7 @@ class Additives {
   private additiveTaskAssignee;
   private plantsFunctionalities;
   private additiveProperties;
-  private additiveUploaddedSheets;
+  private additiveUploadSheets;
   private additiveAnimalBasedHealthProperties;
   private additiveUltraprocessedHealthProperties;
   private additiveSustainabilityProperties;
@@ -1912,7 +1912,7 @@ class Additives {
       }
     );
 
-    this.additiveUploaddedSheets = db.define(
+    this.additiveUploadSheets = db.define(
       "additive_uploaded_sheets",
       {
         id: {
@@ -2241,11 +2241,11 @@ class Additives {
     this.additiveTaskAssignee.belongsTo(this.additives, { foreignKey: 'additive_id', targetKey: 'id', as: 'assignedToAdditive' });
     this.additiveTaskAssignee.belongsTo(this.researchStages, { foreignKey: 'workStatus', targetKey: 'id', as: 'assigneeResearchStages' });
 
-     this.additives.hasMany(this.additiveUploaddedSheets,
+     this.additives.hasMany(this.additiveUploadSheets,
       {
         foreignKey: "additive_id",
         targetKey: "additive_id",
-        as: "additiveUploaddedSheets",
+        as: "additiveUploadSheets",
       }
     );
 
@@ -3907,9 +3907,13 @@ class Additives {
               required: false,
             },
             {
-              model: this.additiveUploaddedSheets,
-              as: "additiveUploaddedSheets",
-              attributes: ["id"],
+              model: this.additiveUploadSheets,
+              as: "additiveUploadSheets",
+              attributes: [
+                ["id", "id"],
+                ["file_path", "filePath"],
+                ["file_name", "fileName"]
+              ],
               required: false,
             },
           ],
@@ -3925,6 +3929,7 @@ class Additives {
         additiveIngredients && additiveIngredients.references ? (data.references = additiveIngredients.references) : data.references = '';
         additiveIngredients && additiveIngredients.animalorigin ? (data.animalorigin = additiveIngredients.animalorigin) : data.animalorigin = '';
         additiveIngredients && additiveIngredients.functionalityName ? (data.functionalityName = additiveIngredients.functionalityName) : data.functionalityName = '';
+        additiveIngredients && additiveIngredients.additiveUploadSheets ? (data.additiveUploadSheets = additiveIngredients.additiveUploadSheets) : data.additiveUploadSheets = [];
 
         if (request.body.animalIngredient) {
           responsedata.animalIngredient = data;
@@ -8322,6 +8327,38 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       return callback(true, null, "GEN0007");
     }
   };
+
+
+  public async addAdditivesSampleSheet(additiveId: any, files: Array<any>, callback: Function): Promise<any> {
+    try {
+      let error = false;
+
+      await this.additiveUploadSheets.update({ status: IS_INACTIVE },
+        {
+          where: {
+            additive_id: additiveId,
+            status: IS_ACTIVE
+          }
+        }).catch(err => { error = true, console.log(err) });
+
+      await this.additiveUploadSheets.bulkCreate(files);
+
+      if (error) {
+        return callback(error, "GEN0014");
+      }
+      return callback(error, "ADTIVE0094");
+
+    } catch (error) {
+      console.log(error)
+      createLog(error, "addAdditivesSampleSheet",
+        {
+          additiveId: additiveId,
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  }
 
 
 }

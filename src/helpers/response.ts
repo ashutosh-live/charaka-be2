@@ -903,6 +903,18 @@ const responseCode = {
         code: 'ADTIVE0092',
         msg: 'Error while making additive task.'
     },
+    'ADTIVE0093': {
+        code: 'ADTIVE0093',
+        msg: 'Maximum files limit reached'
+    },
+    'ADTIVE0094': {
+        code: 'ADTIVE0094',
+        msg: 'Additive sheet added successfully'
+    },
+    'ADTIVE0095': {
+        code: 'ADTIVE0095',
+        msg: 'Please select a file before submit.'
+    },
 
     //
     'REGION0001': {
