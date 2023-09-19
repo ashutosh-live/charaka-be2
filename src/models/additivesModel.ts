@@ -3700,6 +3700,8 @@ class Additives {
           ["functionality_id", "functionalityId"],
           ["product_category_id", "productCategoryId"],
           ["food_category_id", "foodCategoryId"],
+          ["is_animal_based", "isAnimalBased"],
+          ["is_ultraprocessed", "isUltraprocessed"],
           [Sequelize.col("functionalities.name"), "functionalityName"],
           [Sequelize.col("productCategory.name"), "productCategoryName"],
           [Sequelize.col("foodCategory.name"), "foodCategoryName"],
@@ -3884,7 +3886,7 @@ class Additives {
         organoleptic = JSON.parse(JSON.stringify(organoleptic));
 
         responsedata.organoleptic = organoleptic;
-      }
+      };
 
       if (request.body && (request.body.animalIngredient || request.body.ultraIngredient)) {
         let data: { [k: string]: any } = {};
@@ -3894,18 +3896,10 @@ class Additives {
             ["name", "additiveName"],
             ["enumber", "eNumber"],
             ["description", "description"],
-            ["comments", "comments"],
             ["references", "references"],
-            ["animal_origin", "animalorigin"],
-            [Sequelize.col("functionalities.name"), "functionalityName"],
+            ["animal_origin", "animalorigin"]
           ],
           include: [
-            {
-              model: this.functionalities,
-              as: "functionalities",
-              attributes: [],
-              required: false,
-            },
             {
               model: this.additiveUploadSheets,
               as: "additiveUploadSheets",
@@ -3915,6 +3909,9 @@ class Additives {
                 ["file_name", "fileName"]
               ],
               required: false,
+              where: {
+                status: IS_ACTIVE
+              }
             },
           ],
           where: { id: additiveId }
@@ -3925,10 +3922,8 @@ class Additives {
         additiveIngredients && additiveIngredients.additiveName ? (data.additiveName = additiveIngredients.additiveName) : data.additiveName = '';
         additiveIngredients && additiveIngredients.eNumber ? (data.eNumber = additiveIngredients.eNumber) : data.eNumber = '';
         additiveIngredients && additiveIngredients.description ? (data.description = additiveIngredients.description) : data.description = '';
-        additiveIngredients && additiveIngredients.comments ? (data.comments = additiveIngredients.comments) : data.comments = '';
         additiveIngredients && additiveIngredients.references ? (data.references = additiveIngredients.references) : data.references = '';
         additiveIngredients && additiveIngredients.animalorigin ? (data.animalorigin = additiveIngredients.animalorigin) : data.animalorigin = '';
-        additiveIngredients && additiveIngredients.functionalityName ? (data.functionalityName = additiveIngredients.functionalityName) : data.functionalityName = '';
         additiveIngredients && additiveIngredients.additiveUploadSheets ? (data.additiveUploadSheets = additiveIngredients.additiveUploadSheets) : data.additiveUploadSheets = [];
 
         if (request.body.animalIngredient) {
