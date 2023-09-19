@@ -605,7 +605,7 @@ class ReportModel {
               label : dataSet.kpiData.length ? dataSet.kpiData.map((kpi:any ) => kpi.name).join(', ') :'-'
             }
             data.formulationResult ={
-              label :dataSet.formulationResult ===1 ? 'PASS' :data?.formulation?.lable === 0 ? 'FAIL' :'-'
+              label : dataSet.formulationResult === 1 ? 'PASS' : dataSet.formulationResult === 0 ? 'FAIL' : '-'
             }
             data.workflowStatus ={
               label : dataSet.workflowStatus == 'documentation_complete' ? 
