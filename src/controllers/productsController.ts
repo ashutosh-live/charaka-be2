@@ -5848,7 +5848,7 @@ return [
                 const formulationIds: number[] = request.body.formulationIds || [];
                 const comparedFormulations:string [] = request.body.comparedFormulations || []
                 productService.checkIfProductExistsToUser(user_id, roleId, parseInt(productId)).then((product) => {
-                    productFormulationService.saveComparedFormulation(product.id, formulationIds, comparedFormulations,function (error: boolean, code: string, data: any) {
+                    productFormulationService.saveComparedFormulation(product.id, user_id, formulationIds, comparedFormulations,function (error: boolean, code: string, data: any) {
                         if (error) {
                             return apiResponse.ErrorResponse(response, code);
                         } else {

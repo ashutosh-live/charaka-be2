@@ -79,11 +79,11 @@ class productFormulation {
           allowNull: true,
         },
         created_by: {
-          type: DataTypes.DATE,
+          type: DataTypes.INTEGER,
           allowNull: true,
         },
         updated_by: {
-          type: DataTypes.DATE,
+          type: DataTypes.INTEGER,
           allowNull: true,
         },
         created_at: {
@@ -2893,7 +2893,7 @@ class productFormulation {
     }
   }
      
-  public async saveComparedFormulation(productId:number,formulationIds: number[],comparedFormulations:string[], callback: Function): Promise<any> {
+  public async saveComparedFormulation(productId:number, userId: number, formulationIds: number[],comparedFormulations:string[], callback: Function): Promise<any> {
     try {
 
       let error = false;
@@ -2915,7 +2915,9 @@ class productFormulation {
        let data = await this.compareFormulation.create(
         {
           formulation_ids:extractIds,
-          comparison_factors:extractComparedIds
+          comparison_factors:extractComparedIds,
+          created_by: userId,
+          updated_by: userId
         }
       ).catch(err => console.log(err))
       if(data)
