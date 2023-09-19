@@ -3893,7 +3893,6 @@ class Additives {
 
         let additiveIngredients = await this.additives.findOne({
           attributes: [
-            ["name", "additiveName"],
             ["enumber", "eNumber"],
             ["description", "description"],
             ["references", "references"],
@@ -3919,7 +3918,6 @@ class Additives {
 
         additiveIngredients = JSON.parse(JSON.stringify(additiveIngredients));
 
-        additiveIngredients && additiveIngredients.additiveName ? (data.additiveName = additiveIngredients.additiveName) : data.additiveName = '';
         additiveIngredients && additiveIngredients.eNumber ? (data.eNumber = additiveIngredients.eNumber) : data.eNumber = '';
         additiveIngredients && additiveIngredients.description ? (data.description = additiveIngredients.description) : data.description = '';
         additiveIngredients && additiveIngredients.references ? (data.references = additiveIngredients.references) : data.references = '';
