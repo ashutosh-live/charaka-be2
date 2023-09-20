@@ -7494,11 +7494,11 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         console.log(userCondition.startDate,'--??')
 
         createdAtWhere = [Sequelize.where(
-          Sequelize.fn('UNIX_TIMESTAMP', ('createdAtTimeStamp')),
+          Sequelize.fn('UNIX_TIMESTAMP', ('updatedAtTimeStamp')),
           { [Op.gte]: userCondition.startDate }
         ),
         Sequelize.where(
-          Sequelize.fn('UNIX_TIMESTAMP', ('createdAtTimeStamp')),
+          Sequelize.fn('UNIX_TIMESTAMP', ('updatedAtTimeStamp')),
           { [Op.lte]: userCondition.endDate }
         ),
         ]
@@ -7537,7 +7537,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         ["additive_id", "additiveId"],
         ["food_category_id", "foodCategoryId"],
         ["created_at", "ReportingDate"],
-        [Sequelize.fn('UNIX_TIMESTAMP', Sequelize.col('additives_tasks_assignee.created_at')), 'createdAtTimeStamp'],
+        [Sequelize.fn('UNIX_TIMESTAMP', Sequelize.col('additives_tasks_assignee.updated_at')), 'updatedAtTimeStamp'],
         ["workStatus", "workStatus"],
         ["created_by", "assignedBy"],
         ["status", "status"],
