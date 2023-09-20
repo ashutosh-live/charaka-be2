@@ -72,22 +72,32 @@ class NotificationsModel {
     }
   }
 
-  public async addNotificationByUserId(user_id: number, notification_text: string, callback: Function): Promise<any> {
+  public async addNotificationByUserId(user_ids: number[], notification_text: string, callback: Function): Promise<any> {
     try {
-      let notificationObj = {
-        user_id,
-        notification_text,
-        status: 1,
-        created_by: user_id,
-        updated_by: user_id,
-        updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+      const notificationObjects = [];
+      let notificationCreated =[];
+      for (const user_id of user_ids) {
+        const notificationObj = {
+          user_id,
+          notification_text,
+          status: 1,
+          created_by: user_id,
+          updated_by: user_id,
+          updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        };
+        notificationObjects.push(notificationObj);
       }
-      const notificationCreated = await this.notifications.create(notificationObj);
-      if (notificationCreated.id) {
+      
+         if(notificationObjects.length)
+         {
+          notificationCreated = await this.notifications.bulkCreate(notificationObjects)
+
+         }
+      if (notificationCreated) {
         return callback(false, notificationCreated, "NOTIFICATION0004");
       }
     } catch (error) {
-      createLog(error, 'addNotificationByUserId', { "user_id": user_id, "notification_text": notification_text }, "NotificationsModel");
+      createLog(error, 'addNotificationByUserId', { "user_id": user_ids, "notification_text": notification_text }, "NotificationsModel");
       return callback(true, null, "GEN0004");
     }
   }

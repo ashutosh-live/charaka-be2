@@ -102,9 +102,9 @@ class NotificationsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const user_id = request.body.user_id || +request.headers.userId;
+                        let user_ids = request.body.user_id || [+request.headers.userId];
                         const notification_text = request.body.notification_text || "";
-                        notificationsModel.addNotificationByUserId(user_id, notification_text, function (error: boolean, data: any, code: string) {
+                        notificationsModel.addNotificationByUserId(user_ids, notification_text, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
