@@ -94,7 +94,7 @@ class ReportModel {
 
       let condition: { [k: string]: any } = {};
 
-      condition.limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+      request.body.limit ? condition.limit = request.body.limit : '';
       condition.page = request.body.page || 1;
       condition.offset = 0 + (condition.page - 1) * condition.limit;
       condition.startDate = reportData.startDate ? reportData.startDate : null;
