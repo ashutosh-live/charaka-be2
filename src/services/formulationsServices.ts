@@ -1852,7 +1852,7 @@ class productFormulation {
   public async addWorkflowStatusForProductFormulation(productId:number, formulationId: number, userId: number, data, callback: Function): Promise<any> {
     try {
       let productFormulationWorkflowLogObj: any = {};
-      let previousWorkflowStatus:any ;
+      let previousWorkflowStatus = "Draft" ;
       const productFormulation = await this.productFormulation.findOne({
         where: {
           formulation_id: formulationId,
@@ -1862,17 +1862,19 @@ class productFormulation {
       if (!productFormulation) {
         return callback(true, null, 'PRODUCT0062');
       } 
-      const previousStatusData =  await this.productformulationWorkflowLogs.findAll({
+      let previousStatusData =  await this.productformulationWorkflowLogs.findAll({
         attributes: [
-          ["workflow_status", "last Status"],
+          ["workflow_status", "last_Status"],
         ],
         where :{
           user_product_formulation_id : formulationId
         },
         order : [['created_at', 'DESC']]
       })
-      if(previousStatusData){
-        previousWorkflowStatus = previousStatusData[0].dataValues['last Status']
+      previousStatusData = JSON.parse(JSON.stringify(previousStatusData));
+      if(previousStatusData.length>0){
+        console.log(previousStatusData);
+        previousWorkflowStatus = previousStatusData[0]['last_Status']
       }
         productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.create({
           user_product_formulation_id: formulationId,
