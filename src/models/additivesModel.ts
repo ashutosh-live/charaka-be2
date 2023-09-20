@@ -7483,38 +7483,18 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       let userWhereCondition: { [k: string]: any } = {};
       let createdAtWhere;
 
-      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
-      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('X');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('X');
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
 
         userCondition.startDate = moment(+userCondition.startDate).format("X");
         userCondition.endDate = moment(+userCondition.endDate).format("X");
 
-        console.log(userCondition.startDate,'--??')
-
-        createdAtWhere = [Sequelize.where(
-          Sequelize.fn('UNIX_TIMESTAMP', ('updatedAtTimeStamp')),
-          { [Op.gte]: userCondition.startDate }
-        ),
-        Sequelize.where(
-          Sequelize.fn('UNIX_TIMESTAMP', ('updatedAtTimeStamp')),
-          { [Op.lte]: userCondition.endDate }
-        ),
-        ]
-
-
-        // createdAtWhere = {
-        //   [Op.and]: [
-        //     { createdAtTimeStamp: { [Op.gte]: userCondition.startDate } },
-        //     { createdAtTimeStamp: { [Op.lte]: userCondition.endDate } },
-        //   ]
-        // }
+        createdAtWhere = Sequelize.literal(`(UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) >= ${userCondition.startDate} AND UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) <= ${userCondition.endDate})`)
+    
       } else {
-        userWhereCondition.created_at = {
-          [Op.gte]: lastWeekStart,
-          [Op.lte]: lastWeekEnd
-        }
+        createdAtWhere = Sequelize.literal(`(UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) >= ${lastWeekStart} AND UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) <= ${lastWeekEnd})`)
       };
 
       userWhereCondition.previous_workStatus = userCondition.fromResearchStage;
@@ -7613,7 +7593,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
      let researchData = await this.additiveTaskAssignee.findAll(condition).catch(err => console.log(err));
      researchData = JSON.parse(JSON.stringify(researchData));
-      console.log(researchData,'researchData')
+
      let totalResultCount;
       if (userCondition) {
         if (userWhereCondition.offset) delete condition.offset;
