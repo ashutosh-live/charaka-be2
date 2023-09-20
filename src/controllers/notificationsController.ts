@@ -74,8 +74,11 @@ class NotificationsController {
       *         schema:
       *           type: object
       *           required:
+      *             - user_id
       *             - notification_text
       *           properties:
+      *             user_id:
+      *               type: integer
       *             notification_text:
       *               type: string
       *       - name: token
@@ -99,7 +102,7 @@ class NotificationsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const user_id = +request.headers.userId;
+                        const user_id = request.body.user_id || +request.headers.userId;
                         const notification_text = request.body.notification_text || "";
                         notificationsModel.addNotificationByUserId(user_id, notification_text, function (error: boolean, data: any, code: string) {
                             if (error) {

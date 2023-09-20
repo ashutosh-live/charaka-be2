@@ -11,6 +11,7 @@ class NotificationsValidation {
     }
     public addNotificationValidation() {
         return [
+            body("user_id").notEmpty().isString().withMessage("User Id must be a non empty integer."),
             body("notification_text").notEmpty().isString().withMessage("Notification Text must be a non empty string."),
         ]
     }
