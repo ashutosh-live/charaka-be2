@@ -171,7 +171,7 @@ class productModel {
         },
         additive_id: {
           type: DataTypes.INTEGER,
-          allowNull: false,
+          allowNull: true,
         },
         plant_extraction_id: {
           type: DataTypes.INTEGER,
@@ -2787,9 +2787,10 @@ class productModel {
     );
   }
 
-  public async searchAndAddBulkProductAdditives(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number, addIngredient: string, callback: Function): Promise<any> {
+  public async searchAndAddBulkProductAdditives(user_id: number, productId: number, productAdditiveId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number, is_plant_linked:any, addIngredient: string, callback: Function): Promise<any> {
     try {
       let error = false;
+      let newUserProductAdditives;
       let ingredientsSpace = ingredients.map(str => str.replace(/\s+/g, ''));
       const findProduct = await this.product.findOne({
         where: {
@@ -3003,6 +3004,7 @@ class productModel {
               additive_id: obj.additive_id,
               status: 1,
               plant_extraction_id: extractionId ? extractionId : null ,
+              is_plant_linked: is_plant_linked ? is_plant_linked : null
             }));
             let FilterExistInDatabse = SearchedAdditives.filter((obj: any) =>
               lowerCaseNames.includes(obj.name.toLowerCase()) ||
@@ -3014,6 +3016,7 @@ class productModel {
               additive_id: obj.id,
               status: 1,
               plant_extraction_id: extractionId ? extractionId : null,
+              is_plant_linked: is_plant_linked ? is_plant_linked: null
             }));
             let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter(
               (value: any) =>
@@ -3025,15 +3028,32 @@ class productModel {
               additive_id: null,
               status: 1,
               plant_extraction_id: extractionId ? extractionId : null,
+              is_plant_linked: is_plant_linked ? is_plant_linked : null
             }));
             let InsertBulkNotSearchedProductAdditives: any = [
               ...FilterExistInDatabse,
               ...FilterExistSynonymInDatabase,
               ...FilterNotExistInDatabse,
             ];
-            const newUserProductAdditives = await this.productAdditives.bulkCreate(
-              InsertBulkNotSearchedProductAdditives
-            );
+            if(InsertBulkNotSearchedProductAdditives.length === 1 && (productAdditiveId)){
+              newUserProductAdditives = await this.productAdditives.update(
+                InsertBulkNotSearchedProductAdditives[0],
+                {
+                  where :{
+                    id : productAdditiveId
+                  }
+                }
+              );
+            }else{
+              await this.deleteProductAdditive(
+                user_id,
+                productId,
+                productAdditiveId
+              );
+              newUserProductAdditives = await this.productAdditives.bulkCreate(
+                InsertBulkNotSearchedProductAdditives
+              );
+            }
             const userProductAdditiveIds = newUserProductAdditives.filter(dd => dd.additive_id).map(obj => obj.additive_id);
             let getAdditiveReplacementData = [];
             if(userProductAdditiveIds.length){
@@ -3100,9 +3120,10 @@ class productModel {
         return callback(true, null, "GEN0004");
     }
   }
-  public async updateProductAdditive(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number,is_plant_linked:any, addIngredient: string, callback: Function): Promise<any> {
+  /*public async updateProductAdditive(user_id: number, productId: number, additiveId:number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number,is_plant_linked:any, addIngredient: string, callback: Function): Promise<any> {
     try {
       let error = false;
+      let newUserProductAdditives;
       let ingredientsSpace = ingredients.map(str => str.replace(/\s+/g, ''));
       const findProduct = await this.product.findOne({
         where: {
@@ -3347,9 +3368,26 @@ class productModel {
               ...FilterExistSynonymInDatabase,
               ...FilterNotExistInDatabse,
             ];
-            const newUserProductAdditives = await this.productAdditives.bulkCreate(
-              InsertBulkNotSearchedProductAdditives
-            );
+            if(InsertBulkNotSearchedProductAdditives.length === 1){
+              newUserProductAdditives = await this.productAdditives.update(
+                InsertBulkNotSearchedProductAdditives[0],
+                {
+                  where :{
+                    id : additiveId
+                  }
+                }
+              );
+  
+            }else{
+              await this.deleteProductAdditive(
+                user_id,
+                productId,
+                additiveId
+              );
+              newUserProductAdditives = await this.productAdditives.bulkCreate(
+                InsertBulkNotSearchedProductAdditives
+              );
+            }
             const userProductAdditiveIds = newUserProductAdditives.filter(dd => dd.additive_id).map(obj => obj.additive_id);
             let getAdditiveReplacementData = [];
             if(userProductAdditiveIds.length){
@@ -3415,7 +3453,7 @@ class productModel {
 
         return callback(true, null, "GEN0004");
     }
-  }
+  }*/
   
   public async editProductAdditive(
     user_id: number,
@@ -3425,14 +3463,15 @@ class productModel {
     callback: Function
   ): Promise<any> {
     try {
-      await this.deleteProductAdditive(
+      /*await this.deleteProductAdditive(
         user_id,
         productAdditive.user_product_id,
         productAdditive.id
-      );
-      await this.updateProductAdditive(
+      );*/
+      await this.searchAndAddBulkProductAdditives(
         user_id,
         productAdditive.user_product_id,
+        productAdditive.id,
         appName,
         flagName,
         [],
