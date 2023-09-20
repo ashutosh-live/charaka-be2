@@ -915,6 +915,14 @@ const responseCode = {
         code: 'ADTIVE0095',
         msg: 'Please select a file before submit.'
     },
+    'ADTIVE0096': {
+        code: 'ADTIVE0096',
+        msg: 'Invalid property name.'
+    },
+    'ADTIVE0097': {
+        code: 'ADTIVE0097',
+        msg: 'Invalid property value.'
+    },
 
     //
     'REGION0001': {

@@ -57,8 +57,11 @@ export const QUALITY_REVIEW_PENDING = 4
 export const QUALITY_REVIEW_COMPLETE = 5
 export const RESEARCH_PENDING = 2
 
-export const FORMULATION_RESULT_REPORT = "formulationResult"
+export const FORMULATION_RESULT_REPORT = "formulationResult";
 
-
-
-
+export const ADDITIVE_DETAILS = ["additivedetail", "animalingredient", "ultraingredient"];
+export const PHYSICO_CHEMICAL_LABEL = "physicochemical";
+export const ORGANOLEPTIC_LABEL = "organoleptic";
+export const SUSTAINABILITY_LABEL = "sustainability";
+export const ANIMAL_USE_HEALTH_LABEL = "animalusehealth";
+export const ULTRA_PROCESSED_HEALTH_LABEL = "ultraprocessedhealth";

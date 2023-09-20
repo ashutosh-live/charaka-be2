@@ -161,13 +161,13 @@ class AdditivesController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         
-                        additivesModel.updateAdditiveProperties(request, function (error: boolean, data: any) {
+                        additivesModel.updateAdditiveProperties(request, function (error: boolean, code: string) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "GEN0006", data);
+                                return apiResponse.successResponse(response, code);
                             }
 
-                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                            return apiResponse.ErrorResponse(response, code);
                         })
 
 

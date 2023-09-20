@@ -21,10 +21,13 @@ import plantsModel from "./plantsModel";
 import responseCode from "../helpers/response";
 import { createLog } from "./loggerModel";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
-import { json } from "body-parser";
-import { off } from "process";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE,
-IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION, IS_ACTIVE_OR_INACTIVE } from "../helpers/constant"
+import {
+  REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, IS_INACTIVE,
+  IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION, IS_ACTIVE_OR_INACTIVE, ADDITIVE_DETAILS, PHYSICO_CHEMICAL_LABEL,
+  ORGANOLEPTIC_LABEL, SUSTAINABILITY_LABEL, ANIMAL_USE_HEALTH_LABEL, ULTRA_PROCESSED_HEALTH_LABEL
+} from "../helpers/constant"
+
+import { SUSTAINABILITY, ANIMAL_USE_HEALTH, ULTRA_PROCESSED_HEALTH, ADDITIVE_DETAIL, ORGANOLEPTIC, PHYSICO_CHEMICAL } from "../helpers/additiveGroupMapping";
 
 class Additives {
   private additives;
@@ -2265,41 +2268,39 @@ class Additives {
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
     try {
       let check = true;
+      let error = false;
 
       let propertyObject = this.getPropertyObject(request.body.propertyType);
 
       if (request.body.propertyName) {
+
+        let propertyNameArray = this.getPropertyMappingObject(request.body.propertyType);
+        let propertyNameObject = propertyNameArray.find((property) => property.propertyName == request.body.propertyName);
+
+        if (!propertyNameObject) return callback(true, "ADTIVE0096");
+
         let setDb: { [k: string]: any } = {};
 
         let whereSet: { [key: string]: any } = {
           additive_id: request.body.additiveId,
         };
 
-        if (request.body.propertyType.toLowerCase() == "additivedetail" ||
-          request.body.propertyType.toLowerCase() == "animalingredient" ||
-          request.body.propertyType.toLowerCase() == "ultraingredient") {
+        if (ADDITIVE_DETAILS.includes(request.body.propertyType.toLowerCase())) {
           whereSet = { id: request.body.additiveId };
-        }
+        };
 
         let additiveSet = await propertyObject.findOne({
           where: whereSet,
         });
 
         if (additiveSet !== null) {
-          // let whereSet: { [key: string]: any } = {
-          //   additive_id: request.body.additiveId,
-          // };
 
-          // if (request.body.propertyType.toLowerCase() == "additivedetail") {
-          //   whereSet = { id: request.body.additiveId };
-          // }
-
-          setDb[request.body.propertyName] = request.body.propertyValue;
+          setDb[propertyNameObject.dbName] = request.body.propertyValue;
           setDb["updated_by"] = request.headers.userId || 0;
 
           let returnData = await propertyObject.update(setDb, {
             where: whereSet,
-          });
+          }).catch(err => error = true);
 
           if (returnData !== null) {
             check = false;
@@ -2307,16 +2308,20 @@ class Additives {
         } else {
           setDb["additive_id"] = request.body.additiveId;
           setDb["created_by"] = request.headers.userId || 0;
-          setDb[request.body.propertyName] = request.body.propertyValue;
-          let returnData = await propertyObject.create(setDb);
+          setDb[propertyNameObject.dbName] = request.body.propertyValue;
+          let returnData = await propertyObject.create(setDb).catch(err => error = true);
 
           if (returnData !== null) {
             check = false;
           }
         }
+      };
+
+      if (error) {
+        return callback(true, "ADTIVE0097");
       }
 
-      return callback(check);
+      return callback(check, "GEN0006");
     } catch (error) {
       createLog(
         error,
@@ -3164,7 +3169,7 @@ class Additives {
     if (propertyType.toLowerCase() == "organoleptic") {
       return this.additivesOrganoleptic;
     }
-    if (propertyType.toLowerCase() == "additivedetail" || propertyType.toLowerCase() == "animalingredient" || propertyType.toLowerCase() == "ultraingredient") {
+    if (ADDITIVE_DETAILS.includes(propertyType.toLowerCase())) {
       return this.additives;
     }
     if (propertyType.toLowerCase() == "sustainability") {
@@ -3893,6 +3898,7 @@ class Additives {
 
         let additiveIngredients = await this.additives.findOne({
           attributes: [
+            ["name", "additiveName"],
             ["enumber", "eNumber"],
             ["description", "description"],
             ["references", "references"],
@@ -8351,9 +8357,28 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       );
       return callback(true, null, "GEN0004");
     }
+  };
+
+  private getPropertyMappingObject(propertyName: string) {
+    if (propertyName.toLowerCase() == PHYSICO_CHEMICAL_LABEL) {
+      return PHYSICO_CHEMICAL;
+    };
+    if (propertyName.toLowerCase() == ORGANOLEPTIC_LABEL) {
+      return ORGANOLEPTIC;
+    }
+    if (propertyName.toLowerCase() == SUSTAINABILITY_LABEL) {
+      return SUSTAINABILITY;
+    }
+    if (propertyName.toLowerCase() == ANIMAL_USE_HEALTH_LABEL) {
+      return ANIMAL_USE_HEALTH;
+    }
+    if (propertyName.toLowerCase() == ULTRA_PROCESSED_HEALTH_LABEL) {
+      return ULTRA_PROCESSED_HEALTH
+    }
+    if (ADDITIVE_DETAILS.includes(propertyName.toLowerCase())) {
+      return ADDITIVE_DETAIL
+    }
   }
-
-
 }
 
 export default new Additives();
