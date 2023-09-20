@@ -7481,15 +7481,22 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     try {
       let condition: { [k: string]: any } = {};
       let userWhereCondition: { [k: string]: any } = {};
+      let createdAtWhere;
 
       const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
       const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
-        userWhereCondition.created_at = {
-          [Op.gte]: moment(new Date(+userCondition.startDate)).format("YYYY-MM-DD 00:00:00"),
-          [Op.lte]: moment(new Date(+userCondition.endDate)).format("YYYY-MM-DD 23:59:59")
-        }
+
+        createdAtWhere = [Sequelize.where(
+          Sequelize.fn('UNIX_TIMESTAMP', ('createdAtTimeStamp')),
+          { [Op.gte]: userCondition.startDate }
+        ),
+        Sequelize.where(
+          Sequelize.fn('UNIX_TIMESTAMP', ('createdAtTimeStamp')),
+          { [Op.lte]: userCondition.endDate }
+        ),
+        ]
       } else {
         userWhereCondition.created_at = {
           [Op.gte]: lastWeekStart,
@@ -7516,7 +7523,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         ["assigned_to", "reviewerId"],
         ["additive_id", "additiveId"],
         ["food_category_id", "foodCategoryId"],
-        ["created_At", "ReportingDate"],
+        ["created_at", "ReportingDate"],
+        [Sequelize.fn('UNIX_TIMESTAMP', 'created_at'), 'createdAtTimeStamp'],
         ["workStatus", "workStatus"],
         ["created_by", "assignedBy"],
         ["status", "status"],
@@ -7587,7 +7595,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       ];
 
       if (userWhereCondition && Object.keys(userWhereCondition).length) {
-        condition.where = userWhereCondition;
+        condition.where = { [Op.and]: [userWhereCondition,  createdAtWhere ] }
       };
 
      let researchData = await this.additiveTaskAssignee.findAll(condition).catch(err => console.log(err));
