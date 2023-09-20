@@ -7488,6 +7488,11 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
 
+        userCondition.startDate = moment(+userCondition.startDate).format("X");
+        userCondition.endDate = moment(+userCondition.endDate).format("X");
+
+        console.log(userCondition.startDate,'--??')
+
         createdAtWhere = [Sequelize.where(
           Sequelize.fn('UNIX_TIMESTAMP', ('createdAtTimeStamp')),
           { [Op.gte]: userCondition.startDate }
@@ -7497,6 +7502,14 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
           { [Op.lte]: userCondition.endDate }
         ),
         ]
+
+
+        // createdAtWhere = {
+        //   [Op.and]: [
+        //     { createdAtTimeStamp: { [Op.gte]: userCondition.startDate } },
+        //     { createdAtTimeStamp: { [Op.lte]: userCondition.endDate } },
+        //   ]
+        // }
       } else {
         userWhereCondition.created_at = {
           [Op.gte]: lastWeekStart,
@@ -7524,7 +7537,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         ["additive_id", "additiveId"],
         ["food_category_id", "foodCategoryId"],
         ["created_at", "ReportingDate"],
-        [Sequelize.fn('UNIX_TIMESTAMP', 'created_at'), 'createdAtTimeStamp'],
+        [Sequelize.fn('UNIX_TIMESTAMP', Sequelize.col('additives_tasks_assignee.created_at')), 'createdAtTimeStamp'],
         ["workStatus", "workStatus"],
         ["created_by", "assignedBy"],
         ["status", "status"],
@@ -7595,13 +7608,13 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       ];
 
       if (userWhereCondition && Object.keys(userWhereCondition).length) {
-        condition.where = { [Op.and]: [userWhereCondition,  createdAtWhere ] }
+        condition.where = { [Op.and]: [userWhereCondition, createdAtWhere ] };
       };
 
      let researchData = await this.additiveTaskAssignee.findAll(condition).catch(err => console.log(err));
      researchData = JSON.parse(JSON.stringify(researchData));
-
-      let totalResultCount;
+      console.log(researchData,'researchData')
+     let totalResultCount;
       if (userCondition) {
         if (userWhereCondition.offset) delete condition.offset;
         if (userWhereCondition.limit) delete condition.limit;
