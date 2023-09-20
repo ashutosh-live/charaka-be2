@@ -1634,7 +1634,7 @@ class ProductsController {
                         id: parseInt(request.params.productAdditiveId),
                         user_product_id: parseInt(request.params.productId),
                         extraction_id : request.body.plant_extraction_id ? parseInt(request.body.plant_extraction_id) : null,
-                        is_plant_linked:request.body.isPlantLinked ? request.body.isPlantLinked :'',
+                        is_plant_linked:request.body.isPlantLinked ? request.body.isPlantLinked : 0,
                         additive_name: request.body.additive_name ? request.body.additive_name : null,
                     }
                     productModel.linkPreparationPlant(user_id, productAdditiveData, function (error: boolean, data: any, code: string) {
@@ -5288,7 +5288,7 @@ class ProductsController {
     /**
     * @swagger
     * /products/{productId}/search-plant-preparation-replacement:
-    *   post:
+    *   get:
     *     tags:
     *       - ProductsController
     *     summary: Get a plants preparation replacement
@@ -5642,6 +5642,140 @@ class ProductsController {
             }]
     }
 
+    /**
+    * @swagger
+    * /products/{productId}/search-plant-preparation:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: Get a plants preparation
+    *     parameters:
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product ID
+    *       - name: keyword
+    *         in: query
+    *         type: string
+    *         required: false
+    *         description: search plant preparation by keyword name
+    *       - name: page
+    *         in: query
+    *         type: integer
+    *         required: false
+    *         description: Get plant preparation list by page
+    *       - name: limit
+    *         in: query
+    *         type: integer
+    *         required: false
+    *         description: Get plant preparation list by limit
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Plant preparations list display successfully.
+    * 
+    */
+
+    public searchPlantPreparationByKeyword(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        const keyword: string = request.query.keyword ? (request.query.keyword.toString() || '').trim() : null;
+                        const page: number = request.query.page ? +request.query.page : null;
+                        const limit: number = request.query.limit ? +request.query.limit : null;
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then(() => {
+                            productService.searchPlantPreparationByKeyword(keyword, page, limit, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+                        });
+                    }
+                } catch (err) {
+                    createLog(err, 'searchPlantPreparationByKeyword', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+    * @swagger
+    * /products/{productId}/product-formulation-activity-log/{formulationId}:
+    *   get:
+    *     tags:
+    *       - ProductsController
+    *     summary: activity log For Product Formulation fetched Successfully.
+    *     parameters:
+    *       - in: path
+    *         name: formulationId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: Formulation Id
+    *       - in: path
+    *         name: productId
+    *         schema:
+    *           type: integer
+    *         required: true
+    *         description: product Id
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: activity Log For Product Formulation fetched Successfully.
+    */
+
+    public activityLogForProductFormulation(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const formulationId = +request.params.formulationId;
+                        const productId = +request.params.productId;
+                        productFormulationService.fetchActivityLogForProductFormulation(formulationId, productId, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        });        
+                            
+                    }
+
+                } catch (err) {
+                    createLog(err, 'fetchWorkflowLog', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

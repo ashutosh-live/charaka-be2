@@ -1946,6 +1946,10 @@ class productModel {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
         },
+        previous_workflow_status :{
+          type: DataTypes.STRING,
+          allowNull: true,
+        }
       },
       {
         timestamps: false,
@@ -2348,22 +2352,11 @@ class productModel {
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
 
-    this.plantExtractionSample.hasMany(this.labSamples, { as: "labSamples", foreignKey: "id" });
+    this.plantExtractionSample.hasMany(this.labSamples, { as: "labSamples", foreignKey: "id",sourceKey: "lab_sample_id" });
     this.labSamples.belongsTo(this.plantExtractionSample, { foreignKey: "lab_sample_id" });
 
     this.productFormulationDetails.hasOne(this.labSamples, { as: "labSamples", foreignKey: "id" });
     this.labSamples.belongsTo(this.productFormulationDetails, { foreignKey: "lab_sample_id" });
-
-    this.labSamples.hasOne(this.plants, {
-      as: "plants",
-      foreignKey: "id",
-      sourceKey: "plant_id",
-    });
-    this.plants.belongsTo(this.labSamples, {
-      as: "labSamples",
-      foreignKey: "plant_id",
-      targetKey: "plant_id",
-    });
 
     this.labSamples.hasOne(this.forms, {
       as: "forms",
@@ -2455,6 +2448,11 @@ class productModel {
       foreignKey: "additive_id",
       targetKey: "additive_id",
       as: "productAdditive",
+    });
+
+    this.plantsExtraction.hasOne(this.additivesPlantReplacements, {
+      foreignKey: "plant_extraction_id",
+      as: "additivesPlantReplacements",
     });
 
     this.additivesPlantReplacements.belongsTo(this.plantsExtraction, {
@@ -2617,9 +2615,13 @@ class productModel {
       foreignKey: "created_by",
       targetKey: "user_id"
     });
-
+    this.productFormulation.hasMany(this.productformulationWorkflowLogs, { foreignKey: "user_product_formulation_id", as: "productFormulationWorkflowLogs", });
     this.productformulationWorkflowLogs.belongsTo(this.productFormulation, {foreignKey: "user_product_formulation_id"});
 
+    this.productformulationWorkflowLogs.belongsTo(this.users, {
+      foreignKey: "updated_by",
+      as: "updatedByUser",
+    });
     this.users.belongsTo(this.company, { foreignKey: "company_id" });
     this.productFormulationDetails.belongsTo(this.productFormulation, {
       foreignKey: 'base_formulation_id',
@@ -3495,10 +3497,9 @@ class productModel {
         return callback(error, null, "PRODUCT0038");
       }else{
         const findextrationId = extraction_id ? extraction_id : null;
-        const findIsPlant_link = is_plant_linked ? is_plant_linked : null
         const data =  await this.productAdditives.update(
           { plant_extraction_id: findextrationId,
-            is_plant_linked:findIsPlant_link
+            is_plant_linked
           },
           {
             where: {
@@ -3554,13 +3555,36 @@ class productModel {
         },
       });
 
+      let findIfAdditiveIsAddedInFormulation = await this.productFormulationDetails.findAll({
+        where: {
+          user_product_additives_id: productAdditiveId 
+        },
+      })
+      findIfAdditiveIsAddedInFormulation = findIfAdditiveIsAddedInFormulation.map(item => item.formulation_id);
+      let additiveUsedInFormulation:any;
+      if(findIfAdditiveIsAddedInFormulation){
+        for (let i=0; i< findIfAdditiveIsAddedInFormulation.length; i++ ){
+          let formulationId = findIfAdditiveIsAddedInFormulation[i];
+          additiveUsedInFormulation = await this.productFormulation.findOne({
+            where :{
+              [Op.and]: [
+                { formulation_id: formulationId, product_id: productId, status: 1 },
+              ],
+            }
+          })
+          if(additiveUsedInFormulation){
+            return callback(true, null, "PRODUCT00125");
+          }
+        }
+      }
       if (!findProduct) {
         error = !findProduct;
         return callback(error, null, "PRODUCT0007");
       } else if (!findProductAdditive) {
         error = !findProductAdditive;
         return callback(error, null, "PRODUCT0038");
-      } else {
+      } 
+      else {
         await this.productAdditives.destroy(         
           {
             where: { [Op.and]: [{ id: productAdditiveId,user_product_id: productId}] },
