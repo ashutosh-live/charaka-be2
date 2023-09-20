@@ -7622,20 +7622,18 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     try {
       let condition: { [k: string]: any } = {};
       let userWhereCondition: { [k: string]: any } = {};
+      let createdAtWhere;
 
-      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
-      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('X');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('X');
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
-        userWhereCondition.created_at = {
-          [Op.gte]: moment(new Date(+userCondition.startDate)).format("YYYY-MM-DD 00:00:00"),
-          [Op.lte]: moment(new Date(+userCondition.endDate)).format("YYYY-MM-DD 23:59:59")
-        }
+        userCondition.startDate = moment(+userCondition.startDate).format("X");
+        userCondition.endDate = moment(+userCondition.endDate).format("X");
+
+        createdAtWhere = Sequelize.literal(`(UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) >= ${userCondition.startDate} AND UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) <= ${userCondition.endDate})`);
       } else {
-        userWhereCondition.created_at = {
-          [Op.gte]: lastWeekStart,
-          [Op.lte]: lastWeekEnd
-        }
+        createdAtWhere = Sequelize.literal(`(UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) >= ${lastWeekStart} AND UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) <= ${lastWeekEnd})`);
       };
 
       if (userCondition && userCondition.limit) {
@@ -7659,6 +7657,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         ["assigned_to", "userId"],
         ["created_At", "reportingDate"],
         ["food_category_id", "foodCategoryId"],
+        [Sequelize.fn('UNIX_TIMESTAMP', Sequelize.col('additives_tasks_assignee.updated_at')), 'updatedAtAssigne'],
         ["created_by", "createdById"],
         [Sequelize.col("assignedToAdditive.name"), "additiveName"],
         [Sequelize.col("foodCategory2.name"), "foodCategoryName"],
@@ -7739,7 +7738,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
           attributes: [
             ["additive_id", "additiveId"],
             ["replacement_type", "replacementType"],
-            ["created_at", "createdAt"]
+            ["created_at", "createdAt"],
+            [Sequelize.fn('UNIX_TIMESTAMP', Sequelize.col('additives_plant_replacements.created_at')), 'createdAtReplacement']
           ],
           include: [
             {
@@ -7748,23 +7748,35 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
               attributes: [
                 ["food_category", "foodCategory"],
                 ["created_by", "createdBy"],
-                ["created_at", "createdAt"]
+                ["created_at", "createdAt"],
               ],
               required: true,
               where: {
-                additive_id: additiveIds,
-                food_category: foodCategoryIds,
-                created_at: userWhereCondition.created_at
+                [Op.and]: [
+                  {
+                    additive_id: additiveIds,
+                    food_category: foodCategoryIds,
+                  },
+                  Sequelize.literal(`(UNIX_TIMESTAMP(additiveReplacementFoodCategory.created_at) >= ${userCondition.startDate} AND UNIX_TIMESTAMP(additiveReplacementFoodCategory.created_at) <= ${userCondition.endDate})`)
+                ]
+
+               // created_at: userWhereCondition.created_at
               },
             },
           ],
           where: {
-            [Op.or]: {
-              created_by: userIds,
-              updated_by: userIds
+            [Op.and]: [{
+              [Op.or]: {
+                created_by: userIds,
+                updated_by: userIds
+              },
+              additive_id: additiveIds,
             },
-            additive_id: additiveIds,
-            created_at: userWhereCondition.created_at
+            Sequelize.literal(`(UNIX_TIMESTAMP(additives_plant_replacements.created_at) >= ${userCondition.startDate} AND UNIX_TIMESTAMP(additives_plant_replacements.created_at) <= ${userCondition.endDate})`)
+            ]
+
+
+            //created_at: userWhereCondition.created_at
           },
           //group: ["additiveReplacementFoodCategory.food_category"]
         });
@@ -7787,8 +7799,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
           if (replacementData.additiveId == data.additiveId
             && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE // condition to match data with same food category, userid and is required time
-            && new Date(datetime).getTime() <= new Date(replacementData.createdAt).getTime()
-            && new Date(replacementData.createdAt).getTime() <= userCondition.endDate
+            && data.updatedAtAssigne <= replacementData.createdAtReplacement
+            && replacementData.createdAtReplacement <= userCondition.endDate
           ) {
             if (Number.isInteger(foodIndex) && Number.isInteger(userIndex) && foodIndex > -1 && userIndex > -1) {
               secondaryCount++
@@ -7796,8 +7808,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
           }
           if (replacementData.additiveId == data.additiveId
             && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE
-            && new Date(data.reportingDate).getTime() <= new Date(replacementData.createdAt).getTime()
-            && new Date(replacementData.createdAt).getTime() <= userCondition.endDate
+            && data.updatedAtAssigne <= replacementData.createdAtReplacement
+            && replacementData.createdAtReplacement <= userCondition.endDate
           ) {
             if (Number.isInteger(foodIndex) && Number.isInteger(userIndex) && foodIndex > -1 && userIndex > -1) {
               primaryCount++
