@@ -1651,22 +1651,10 @@ class productFormulation {
       let dateRange;
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
-        dateRange = {
-          [Op.gte]:
-            moment(new Date(+userCondition.startDate)).format(
-              "YYYY-MM-DD"
-            ) + " 00:00:00",
-          [Op.lte]:
-            moment(new Date(+userCondition.endDate)).format(
-              "YYYY-MM-DD"
-            ) + " 23:59:59",
-        }
+        dateRange = Sequelize.literal(`(productFormulation.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND productFormulation.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
       }
       else {
-        dateRange = {
-          [Op.gte]: yesterdayStart,
-          [Op.lte]: yesterdayEnd
-        }
+        dateRange = Sequelize.literal(`(productFormulation.created_at >= '${yesterdayStart + ' ' + '00:00:00'}' AND productFormulation.created_at <= '${yesterdayEnd + ' ' + '23:59:59'}')`)
       };
 
       condition.attributes = [
@@ -1688,10 +1676,13 @@ class productFormulation {
       ];
 
       condition.where = {
-        "$productFormulation.status$": 1,
-        "$productFormulation.created_at$": dateRange
+        [Op.and]: [
+          {
+            "$productFormulation.status$": 1,
+          },
+          dateRange
+        ]
       };
-
       // if (Object.keys(userWhereCondition)) {
       //   condition.where = {
       //     ...condition.where,
@@ -1781,6 +1772,7 @@ class productFormulation {
       if (userCondition) {
         if (condition.offset) delete condition.offset;
         if (condition.limit) delete condition.limit;
+        dateRange = Sequelize.literal(`(created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
 
         totalResultCount = await this.productFormulation.count({ where: { status: IS_ACTIVE, created_at: dateRange } }).catch(err => console.log(err))
       };

@@ -5143,22 +5143,13 @@ class Additives {
       let condition: { [k: string]: any } = {};
       let userWhereCondition: { [k: string]: any } = {};
       if (userCondition && userCondition.startDate && userCondition.endDate) {
-          userWhereCondition.created_at = {
-            [Op.gte]:
-            moment(new Date(+userCondition.startDate)).format(
-                "YYYY-MM-DD"
-              ) + " 00:00:00",
-            [Op.lte]:
-            moment(new Date(+userCondition.endDate)).format(
-                "YYYY-MM-DD"
-              ) + " 23:59:59",
-          };
+        userWhereCondition = Sequelize.literal(`(additives_activity_logs.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_activity_logs.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
+
         } else {
-          userWhereCondition.created_at = {
-            [Op.gte]: moment()
-              .subtract(1, "month")
-              .format("YYYY-MM-DD HH:mm:ss"),
-          };
+          let createdAtTime = moment()
+          .subtract(1, "month")
+          .format("YYYY-MM-DD 00:00:00");
+          userWhereCondition = Sequelize.literal(`(additives_activity_logs.created_at >= '${createdAtTime + ' ' + '00:00:00'}')`)
       }
       
 
@@ -5215,7 +5206,7 @@ class Additives {
       if (Object.keys(userWhereCondition).length) {
         condition.where = {
           ...condition.where,
-          ...userWhereCondition
+          userWhereCondition
         };
       }
 
@@ -7635,7 +7626,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       userWhereCondition.previous_workStatus = RESEARCH_PENDING;
       userWhereCondition.workStatus = QUALITY_REVIEW_PENDING;
       //userWhereCondition.status = IS_ACTIVE;
-      condition.order = [["reportingDate", "ASC"]]
+      condition.order = [["reportingDate", "DESC"]]
 
       condition.group = ["reportingDate", "userId", "foodCategoryId", "additiveId"];
 
