@@ -7479,22 +7479,18 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
   public async additiveAssignmentStatusChanges(userCondition, callback: Function): Promise<any> {
     try {
-      console.log('------->', userCondition);
       let condition: { [k: string]: any } = {};
       let userWhereCondition: { [k: string]: any } = {};
       let createdAtWhere;
-
-      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('X');
-      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('X');
+      let totalResultCount;
+      
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD 00:00:00');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD 23:59:59');
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
-        userCondition.startDate = moment(userCondition.startDate, 'DD-MM-YYYY').format("YYYY-MM-DD 00:00:00");
-        userCondition.endDate = moment(userCondition.endDate).format("YYYY-MM-DD 23:59:59");
-        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.updated_at >= '${userCondition.startDate}' AND additives_tasks_assignee.updated_at <= '${userCondition.endDate}')`)
-    
+        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.updated_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_tasks_assignee.updated_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
       } else {
-        console.log('------->I am in else');
-        createdAtWhere = Sequelize.literal(`(DATE_FORMAT(additives_tasks_assignee.updated_at, '%d-%m-%Y') >= ${lastWeekStart} AND DATE_FORMAT(additives_tasks_assignee.updated_at, '%d-%m-%Y') <= ${lastWeekEnd})`)
+        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.updated_at >= '${lastWeekStart}' AND additives_tasks_assignee.updated_at <= '${lastWeekEnd}')`)
       };
 
       userWhereCondition.previous_workStatus = userCondition.fromResearchStage;
@@ -7510,17 +7506,17 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       };
 
       condition.order = [["ReportingDate", "ASC"]];
+      condition.group = ["ReportingDate", "reviewerId", "foodCategoryId", "additiveId"];
 
       condition.attributes = [
         ["id", "id"],
         ["assigned_to", "reviewerId"],
         ["additive_id", "additiveId"],
         ["food_category_id", "foodCategoryId"],
-        ["created_at", "ReportingDate"],
-        [Sequelize.fn('UNIX_TIMESTAMP', Sequelize.col('additives_tasks_assignee.updated_at')), 'updatedAtTimeStamp'],
         ["workStatus", "workStatus"],
         ["created_by", "assignedBy"],
         ["status", "status"],
+        [Sequelize.literal('DATE_FORMAT(`additives_tasks_assignee`.`created_at`, "%Y-%m-%d")'), 'ReportingDate'],
         [Sequelize.col("foodCategory2.name"), "foodCategoryName"],
         [Sequelize.col("assignedToAdditive.name"), "additiveName"],
         [Sequelize.col("assignedToAdditive.functionality_id"), "functionalityId"],
@@ -7591,16 +7587,11 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         condition.where = { [Op.and]: [userWhereCondition, createdAtWhere ] };
       };
 
-     let researchData = await this.additiveTaskAssignee.findAll(condition).catch(err => console.log(err));
-     researchData = JSON.parse(JSON.stringify(researchData));
+      let researchData = await this.additiveTaskAssignee.findAll(condition).catch(err => console.log(err));
+      researchData = JSON.parse(JSON.stringify(researchData));
 
-     let totalResultCount;
-      if (userCondition) {
-        if (userWhereCondition.offset) delete condition.offset;
-        if (userWhereCondition.limit) delete condition.limit;
-        delete condition.order;
-
-        totalResultCount = await this.additiveTaskAssignee.count(condition).catch(err => console.log(err))
+      if (researchData) {
+        totalResultCount = researchData.length;
       };
 
       let responseSet = {
@@ -7624,16 +7615,13 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       let userWhereCondition: { [k: string]: any } = {};
       let createdAtWhere;
 
-      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('X');
-      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('X');
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY:MM:DD 00:00:00');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY:MM:DD : 23:59:59');
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
-        userCondition.startDate = moment(+userCondition.startDate).format("X");
-        userCondition.endDate = moment(+userCondition.endDate).format("X");
-
-        createdAtWhere = Sequelize.literal(`(UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) >= ${userCondition.startDate} AND UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) <= ${userCondition.endDate})`);
+        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.updated_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_tasks_assignee.updated_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
       } else {
-        createdAtWhere = Sequelize.literal(`(UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) >= ${lastWeekStart} AND UNIX_TIMESTAMP(additives_tasks_assignee.updated_at) <= ${lastWeekEnd})`);
+        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.updated_at >= '${lastWeekStart}' AND additives_tasks_assignee.updated_at <= '${lastWeekEnd}')`)
       };
 
       if (userCondition && userCondition.limit) {
@@ -7649,15 +7637,14 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       //userWhereCondition.status = IS_ACTIVE;
       condition.order = [["reportingDate", "ASC"]]
 
-      condition.group = ["ReportingDate", "userId", "foodCategoryId", "additiveId"];
+      condition.group = ["reportingDate", "userId", "foodCategoryId", "additiveId"];
 
       condition.attributes = [
         ["id", "id"],
         ["additive_id", "additiveId"],
         ["assigned_to", "userId"],
-        ["created_At", "reportingDate"],
         ["food_category_id", "foodCategoryId"],
-        [Sequelize.fn('UNIX_TIMESTAMP', Sequelize.col('additives_tasks_assignee.updated_at')), 'updatedAtAssigne'],
+        [Sequelize.literal('DATE_FORMAT(`additives_tasks_assignee`.`updated_at`, "%Y-%m-%d")'), 'reportingDate'],
         ["created_by", "createdById"],
         [Sequelize.col("assignedToAdditive.name"), "additiveName"],
         [Sequelize.col("foodCategory2.name"), "foodCategoryName"],
@@ -7718,10 +7705,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         },
       ];
 
-      condition.where = userWhereCondition;
+      condition.where = { [Op.and]: [userWhereCondition, createdAtWhere] };
 
       let additiveData = await this.additiveTaskAssignee.findAll(condition).catch(error => console.log(error));
-
       additiveData = JSON.parse(JSON.stringify(additiveData));
 
       let additiveIds = additiveData && additiveData.map(data => data.additiveId);
@@ -7739,7 +7725,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
             ["additive_id", "additiveId"],
             ["replacement_type", "replacementType"],
             ["created_at", "createdAt"],
-            [Sequelize.fn('UNIX_TIMESTAMP', Sequelize.col('additives_plant_replacements.created_at')), 'createdAtReplacement']
+            [Sequelize.literal('DATE_FORMAT(`additives_plant_replacements`.`created_at`, "%Y-%m-%d")'), 'createdAtReplacement'],
           ],
           include: [
             {
@@ -7757,7 +7743,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
                     additive_id: additiveIds,
                     food_category: foodCategoryIds,
                   },
-                  Sequelize.literal(`(UNIX_TIMESTAMP(additiveReplacementFoodCategory.created_at) >= ${userCondition.startDate} AND UNIX_TIMESTAMP(additiveReplacementFoodCategory.created_at) <= ${userCondition.endDate})`)
+                  Sequelize.literal(`(additiveReplacementFoodCategory.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additiveReplacementFoodCategory.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
                 ]
 
                // created_at: userWhereCondition.created_at
@@ -7772,10 +7758,8 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
               },
               additive_id: additiveIds,
             },
-            Sequelize.literal(`(UNIX_TIMESTAMP(additives_plant_replacements.created_at) >= ${userCondition.startDate} AND UNIX_TIMESTAMP(additives_plant_replacements.created_at) <= ${userCondition.endDate})`)
+            Sequelize.literal(`(additives_plant_replacements.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_plant_replacements.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
             ]
-
-
             //created_at: userWhereCondition.created_at
           },
           //group: ["additiveReplacementFoodCategory.food_category"]
@@ -7796,10 +7780,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
           let foodIndex = replacementData.additiveReplacementFoodCategory.length && replacementData.additiveReplacementFoodCategory.findIndex((category: any) => category.foodCategory == data.foodCategoryId);
           let userIndex = replacementData.additiveReplacementFoodCategory.length && replacementData.additiveReplacementFoodCategory.findIndex((category: any) => category.createdBy == data.userId);
 
-
           if (replacementData.additiveId == data.additiveId
             && replacementData.replacementType == SECONDARY_REPLACEMENT_TYPE // condition to match data with same food category, userid and is required time
-            && data.updatedAtAssigne <= replacementData.createdAtReplacement
+            && data.reportingDate <= replacementData.createdAtReplacement
             && replacementData.createdAtReplacement <= userCondition.endDate
           ) {
             if (Number.isInteger(foodIndex) && Number.isInteger(userIndex) && foodIndex > -1 && userIndex > -1) {
@@ -7808,7 +7791,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
           }
           if (replacementData.additiveId == data.additiveId
             && replacementData.replacementType == PRIMARY_REPLACEMENT_TYPE
-            && data.updatedAtAssigne <= replacementData.createdAtReplacement
+            && data.reportingDate <= replacementData.createdAtReplacement
             && replacementData.createdAtReplacement <= userCondition.endDate
           ) {
             if (Number.isInteger(foodIndex) && Number.isInteger(userIndex) && foodIndex > -1 && userIndex > -1) {
