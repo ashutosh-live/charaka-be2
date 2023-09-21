@@ -7479,7 +7479,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
   public async additiveAssignmentStatusChanges(userCondition, callback: Function): Promise<any> {
     try {
-      console.log('------->', userCondition);
       let condition: { [k: string]: any } = {};
       let userWhereCondition: { [k: string]: any } = {};
       let createdAtWhere;
@@ -7489,12 +7488,11 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userCondition.startDate = moment(userCondition.startDate, 'DD-MM-YYYY').format("YYYY-MM-DD 00:00:00");
-        userCondition.endDate = moment(userCondition.endDate).format("YYYY-MM-DD 23:59:59");
+        userCondition.endDate = moment(userCondition.endDate, 'DD-MM-YYYY').format("YYYY-MM-DD 23:59:59");
         createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.updated_at >= '${userCondition.startDate}' AND additives_tasks_assignee.updated_at <= '${userCondition.endDate}')`)
     
       } else {
-        console.log('------->I am in else');
-        createdAtWhere = Sequelize.literal(`(DATE_FORMAT(additives_tasks_assignee.updated_at, '%d-%m-%Y') >= ${lastWeekStart} AND DATE_FORMAT(additives_tasks_assignee.updated_at, '%d-%m-%Y') <= ${lastWeekEnd})`)
+       createdAtWhere = Sequelize.literal(`(DATE_FORMAT(additives_tasks_assignee.updated_at, '%d-%m-%Y') >= ${lastWeekStart} AND DATE_FORMAT(additives_tasks_assignee.updated_at, '%d-%m-%Y') <= ${lastWeekEnd})`)
       };
 
       userWhereCondition.previous_workStatus = userCondition.fromResearchStage;
