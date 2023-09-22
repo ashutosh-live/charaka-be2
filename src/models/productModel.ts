@@ -4646,26 +4646,14 @@ class productModel {
       let condition: { [k: string]: any } = {};
       let userWhereCondition: { [k: string]: any } = {};
 
-      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD HH:mm:ss');
-      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD HH:mm:ss');
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD 00:00:00');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD 23:59:59');
+
         if (userCondition && userCondition.startDate && userCondition.endDate) {
-          userWhereCondition.created_at = {
-            [Op.gte]:
-            moment(new Date(+userCondition.startDate)).format(
-                "YYYY-MM-DD"
-              ) + " 00:00:00",
-            [Op.lte]:
-            moment(new Date (+userCondition.endDate)).format(
-                "YYYY-MM-DD"
-              ) + " 23:59:59",
-          };
+          userWhereCondition = Sequelize.literal(`(additives_replacements_tag.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_replacements_tag.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
         } else {
-          userWhereCondition.created_at = {
-            [Op.gte]: lastWeekStart,
-            [Op.lte]: lastWeekEnd
-          }
+          userWhereCondition = Sequelize.literal(`(additives_replacements_tag.created_at >= '${lastWeekStart}' AND additives_replacements_tag.created_at <= '${lastWeekEnd}')`)
         };
-      
 
       let productCategoryId = await this.productCategory.findOne({
         attributes: ["id"],
@@ -4697,14 +4685,10 @@ class productModel {
       ];
 
       condition.where = {
-        product_category: productCategoryId.id
-      };
-
-      if (Object.keys(userWhereCondition)) {
-        condition.where = {
-          ...condition.where,
-          ...userWhereCondition
-        };
+        [Op.and]: [
+          { product_category: productCategoryId.id, }
+        ],
+        userWhereCondition
       };
 
       if (userCondition && userCondition.limit) {
@@ -4785,8 +4769,6 @@ class productModel {
           }
         }
       })
-
-      console.log(additiveTagsData,'additiveTagsData')
 
       let totalResultCount;
       if (userCondition) {

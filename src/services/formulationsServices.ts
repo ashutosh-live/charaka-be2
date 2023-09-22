@@ -1694,22 +1694,10 @@ class productFormulation {
       let dateRange;
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
-        dateRange = {
-          [Op.gte]:
-            moment(new Date(+userCondition.startDate)).format(
-              "YYYY-MM-DD"
-            ) + " 00:00:00",
-          [Op.lte]:
-            moment(new Date(+userCondition.endDate)).format(
-              "YYYY-MM-DD"
-            ) + " 23:59:59",
-        }
+        dateRange = Sequelize.literal(`(productFormulation.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND productFormulation.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
       }
       else {
-        dateRange = {
-          [Op.gte]: yesterdayStart,
-          [Op.lte]: yesterdayEnd
-        }
+        dateRange = Sequelize.literal(`(productFormulation.created_at >= '${yesterdayStart + ' ' + '00:00:00'}' AND productFormulation.created_at <= '${yesterdayEnd + ' ' + '23:59:59'}')`)
       };
 
       condition.attributes = [
@@ -1731,10 +1719,13 @@ class productFormulation {
       ];
 
       condition.where = {
-        "$productFormulation.status$": 1,
-        "$productFormulation.created_at$": dateRange
+        [Op.and]: [
+          {
+            "$productFormulation.status$": 1,
+          },
+          dateRange
+        ]
       };
-
       // if (Object.keys(userWhereCondition)) {
       //   condition.where = {
       //     ...condition.where,
@@ -1824,6 +1815,7 @@ class productFormulation {
       if (userCondition) {
         if (condition.offset) delete condition.offset;
         if (condition.limit) delete condition.limit;
+        dateRange = Sequelize.literal(`(created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
 
         totalResultCount = await this.productFormulation.count({ where: { status: IS_ACTIVE, created_at: dateRange } }).catch(err => console.log(err))
       };
@@ -1895,7 +1887,7 @@ class productFormulation {
   public async addWorkflowStatusForProductFormulation(productId:number, formulationId: number, userId: number, data, callback: Function): Promise<any> {
     try {
       let productFormulationWorkflowLogObj: any = {};
-      let previousWorkflowStatus:any ;
+      let previousWorkflowStatus = "Draft" ;
       const productFormulation = await this.productFormulation.findOne({
         where: {
           formulation_id: formulationId,
@@ -1905,17 +1897,19 @@ class productFormulation {
       if (!productFormulation) {
         return callback(true, null, 'PRODUCT0062');
       } 
-      const previousStatusData =  await this.productformulationWorkflowLogs.findAll({
+      let previousStatusData =  await this.productformulationWorkflowLogs.findAll({
         attributes: [
-          ["workflow_status", "last Status"],
+          ["workflow_status", "last_Status"],
         ],
         where :{
           user_product_formulation_id : formulationId
         },
         order : [['created_at', 'DESC']]
       })
-      if(previousStatusData){
-        previousWorkflowStatus = previousStatusData[0].dataValues['last Status']
+      previousStatusData = JSON.parse(JSON.stringify(previousStatusData));
+      if(previousStatusData.length>0){
+        console.log(previousStatusData);
+        previousWorkflowStatus = previousStatusData[0]['last_Status']
       }
         productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.create({
           user_product_formulation_id: formulationId,

@@ -9,6 +9,7 @@ import SupportRouter from './support';
 import ProjectSettingRouter from './projectSettings';
 import AdditiveReplacement from './additiveReplacement';
 import ReportRouter from './report';
+import NotificationsRouter from './notifications';
 
 /* GET home page. */
 
@@ -23,6 +24,7 @@ class Api{
 	private projectSettingRouter: ProjectSettingRouter;
 	private additiveReplacementRouter : AdditiveReplacement;
 	private reportRouter : ReportRouter;
+	private notificationsRouter : NotificationsRouter;
 
 
 	private app: express.Application
@@ -37,6 +39,7 @@ class Api{
 		this.projectSettingRouter = new ProjectSettingRouter();
 		this.additiveReplacementRouter = new AdditiveReplacement();
 		this.reportRouter = new ReportRouter();
+		this.notificationsRouter = new NotificationsRouter();
 		this.app = express();
 	}
 	public route(): express.Application{
@@ -51,6 +54,8 @@ class Api{
 		this.app.use("/project/", this.projectSettingRouter.route());
 		this.app.use("/additiveReplacements/", this.additiveReplacementRouter.route());
 		this.app.use("/report/", this.reportRouter.route());
+		this.app.use("/report/", this.reportRouter.route());
+		this.app.use("/notifications/", this.notificationsRouter.route());
 
 		return this.app;
 	}
