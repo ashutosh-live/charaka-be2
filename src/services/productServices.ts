@@ -1030,11 +1030,17 @@ public async searchPlantPreparationByKeyword(keyword: string, page: number, size
 
     // Use findAndCountAll to get the count and the rows
     let rows = await this.plantsExtraction.findAll(condition);
-    rows = JSON.parse(JSON.stringify(rows)).map((row)=>{
-      if (row?.plantParts?.id && row?.plant?.plantsFunctionalities1) {
-        row.plant.plantsFunctionalities1 = row.plant.plantsFunctionalities1.filter((plantsFunctionality)=>plantsFunctionality.plant_part_id === row.plantParts.id);
+    rows = JSON.parse(JSON.stringify(rows))
+    rows = rows.map((data)=>{
+      const { plant, plantParts } = data;
+      const { id } = plantParts;
+      const { plantsFunctionalities1 } = plant;
+      if (id && plantsFunctionalities1) {
+        plant.plantsFunctionalities1 = plantsFunctionalities1
+        .filter(({ plant_part_id })=>plant_part_id === id);
       }
-      return row;
+      data.plant = plant;
+      return data;
     })
     const count = rows.length;
     // Return the count and matching rows to the callback
