@@ -1615,7 +1615,27 @@ const responseCode = {
     'REPORT0007': {
         code: 'REPORT0007',
         msg: 'Please select report research stages'
+    },
+
+
+
+    'NOTIFICATION0001':{
+        code: 'NOTIFICATION0001',
+        msg: 'Notifications fetched successfully'
+    },
+    'NOTIFICATION0002':{
+        code: 'NOTIFICATION0002',
+        msg: 'Notification not found'
+    },
+    'NOTIFICATION0003':{
+        code: 'NOTIFICATION0003',
+        msg: 'Notification updated successfully'
+    },
+    'NOTIFICATION0004': {
+        code: 'NOTIFICATION0004',
+        msg: 'Notification added successfully'
     }
+    
 }
 
 // add below code for maintain response message formatting
