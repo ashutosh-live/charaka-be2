@@ -944,6 +944,20 @@ public async searchPlantPreparationByKeyword(keyword: string, page: number, size
             },
             required: false,
           },
+          {
+            model: this.plantsFunctionalities,
+            as: "plantsFunctionalities1",
+            attributes: ["id", "plant_id", "plant_part_id", "plant_sub_part", "functionality_id", "explanation"],
+            required: false,
+            include: [
+              {
+                model: this.functionalities,
+                as: "functionality",
+                attributes: [["id", "functionality_id"], ["name", "functionality_name"]],
+                required: false,
+              },
+            ],
+          },
         ],
       },
       {
@@ -996,7 +1010,6 @@ public async searchPlantPreparationByKeyword(keyword: string, page: number, size
         required: false,
       },
     ];
-
     // Add dynamic 'where' condition for 'plants' association based on the presence of 'keyword'
     if (keyword) {
       condition.include[0].where = {
@@ -1016,7 +1029,13 @@ public async searchPlantPreparationByKeyword(keyword: string, page: number, size
     condition.offset = offset;
 
     // Use findAndCountAll to get the count and the rows
-    const rows = await this.plantsExtraction.findAll(condition);
+    let rows = await this.plantsExtraction.findAll(condition);
+    rows = JSON.parse(JSON.stringify(rows)).map((row)=>{
+      if (row?.plantParts?.id && row?.plant?.plantsFunctionalities1) {
+        row.plant.plantsFunctionalities1 = row.plant.plantsFunctionalities1.filter((plantsFunctionality)=>plantsFunctionality.plant_part_id === row.plantParts.id);
+      }
+      return row;
+    })
     const count = rows.length;
     // Return the count and matching rows to the callback
     return callback(false, { count, rows }, "PRODUCT00124");

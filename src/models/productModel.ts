@@ -176,6 +176,9 @@ class productModel {
         plant_extraction_id: {
           type: DataTypes.INTEGER,
         },
+        plant_functionality_id :{
+          type: DataTypes.INTEGER,
+        },
         status: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -2455,6 +2458,25 @@ class productModel {
       as: "additivesPlantReplacements",
     });
 
+    this.plants.hasMany(this.plantsFunctionalities, {
+      as: "plantsFunctionalities1",
+      foreignKey: "plant_id",
+    })
+
+    this.plantsFunctionalities.belongsTo(this.plants, {
+      foreignKey: "plant_id",
+    })
+
+    /*this.plantsParts.hasMany(this.plantsFunctionalities, {
+      as: "plantsFunctionalities2",
+      foreignKey: "plant_part_id",
+    })
+
+    this.plantsFunctionalities.belongsTo(this.plantsParts, {
+      //as: "plantsFunctionalities2",
+      foreignKey: "plant_part_id",
+    });*/
+
     this.additivesPlantReplacements.belongsTo(this.plantsExtraction, {
       foreignKey: "plant_extraction_id",
       as: "plantExtractions",
@@ -3462,7 +3484,7 @@ class productModel {
     callback: Function
   ): Promise<any> {
     try {
-     const {user_product_id,id ,extraction_id,is_plant_linked} = productAdditive
+     const {user_product_id,id ,extraction_id,is_plant_linked,functionality_id} = productAdditive
       let error = false;
       const findProduct = await this.product.findOne({
         where: {
@@ -3497,9 +3519,11 @@ class productModel {
         return callback(error, null, "PRODUCT0038");
       }else{
         const findextrationId = extraction_id ? extraction_id : null;
+
         const data =  await this.productAdditives.update(
           { plant_extraction_id: findextrationId,
-            is_plant_linked
+            is_plant_linked,
+            plant_functionality_id : functionality_id
           },
           {
             where: {
