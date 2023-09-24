@@ -1406,7 +1406,7 @@ const responseCode = {
     },
     'PRODUCT00124': {
         code: 'PRODUCT00124',
-        msg: 'Plant preparations list display successfully.'
+        msg: 'Product formulation comparison details fetched successfully.'
     },
     'PRODUCT00125': {
         code: 'PRODUCT00125',
@@ -1415,6 +1415,14 @@ const responseCode = {
     'PRODUCT00126': {
         code: 'PRODUCT00126',
         msg: 'Formulation activity log fetched successfully.'
+    },
+    'PRODUCT00128': {
+        code: 'PRODUCT00128',
+        msg: 'Save ComparedFormulation successfully'
+    },
+    'PRODUCT00129': {
+        code: 'PRODUCT00129',
+        msg: 'Select two formulations and one parameter atleast to compare.'
     },
     // for chat response code
     'CHAT0001': {
@@ -1607,7 +1615,27 @@ const responseCode = {
     'REPORT0007': {
         code: 'REPORT0007',
         msg: 'Please select report research stages'
+    },
+
+
+
+    'NOTIFICATION0001':{
+        code: 'NOTIFICATION0001',
+        msg: 'Notifications fetched successfully'
+    },
+    'NOTIFICATION0002':{
+        code: 'NOTIFICATION0002',
+        msg: 'Notification not found'
+    },
+    'NOTIFICATION0003':{
+        code: 'NOTIFICATION0003',
+        msg: 'Notification updated successfully'
+    },
+    'NOTIFICATION0004': {
+        code: 'NOTIFICATION0004',
+        msg: 'Notification added successfully'
     }
+    
 }
 
 // add below code for maintain response message formatting
