@@ -2270,10 +2270,11 @@ class Additives {
       if (request.body.propertyName) {
 
         let propertyNameArray = this.getPropertyMappingObject(request.body.propertyType);
+        if (!propertyNameArray) return callback(true, 'ADTIVE0098');
+
         let propertyNameObject = propertyNameArray.find((property) => property.propertyName == request.body.propertyName);
 
         if (!propertyNameObject) return callback(true, "ADTIVE0096");
-        console.log(propertyNameObject.dbTabel,'propertyNameObject.dbTabel')
         let propertyObject = this.getPropertyObject(propertyNameObject.dbTabel);
 
         let setDb: { [k: string]: any } = {};
@@ -2282,7 +2283,7 @@ class Additives {
           additive_id: request.body.additiveId,
         };
 
-        if (request.body.propertyType.toLowerCase() == ADDITIVE_DETAIL_LABEL) {
+        if (request.body.propertyType == ADDITIVE_DETAIL_LABEL) {
           whereSet = { id: request.body.additiveId };
         };
 
@@ -3160,25 +3161,25 @@ class Additives {
   }
 
   private getPropertyObject(dbTableLabel: string) {
-    if (dbTableLabel.toLowerCase() == PHYSICO_CHEMICAL_LABEL) {
+    if (dbTableLabel == PHYSICO_CHEMICAL_LABEL) {
       return this.additivesPhysico;
     }
-    if (dbTableLabel.toLowerCase() == ORGANOLEPTIC_LABEL) {
+    if (dbTableLabel == ORGANOLEPTIC_LABEL) {
       return this.additivesOrganoleptic;
     }
-    if (dbTableLabel.toLowerCase() == ADDITIVE_DETAIL_LABEL) {
+    if (dbTableLabel == ADDITIVE_DETAIL_LABEL) {
       return this.additives;
     }
-    if (dbTableLabel.toLowerCase() == SUSTAINABILITY_LABEL) {
+    if (dbTableLabel == SUSTAINABILITY_LABEL) {
       return this.additiveSustainabilityProperties;
     }
-    if (dbTableLabel.toLowerCase() == ANIMAL_USE_HEALTH_LABEL) {
+    if (dbTableLabel == ANIMAL_USE_HEALTH_LABEL) {
       return this.additiveAnimalBasedHealthProperties;
     }
-    if (dbTableLabel.toLowerCase() == ULTRA_PROCESSED_HEALTH_LABEL) {
+    if (dbTableLabel == ULTRA_PROCESSED_HEALTH_LABEL) {
       return this.additiveUltraprocessedHealthProperties;
     }
-    if (dbTableLabel.toLowerCase() == ADDITIVE_DETAIL_PROPERTY) {
+    if (dbTableLabel == ADDITIVE_DETAIL_PROPERTY) {
       return this.additiveProperties;
     } 
   }
@@ -8406,29 +8407,30 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     }
   };
 
-  private getPropertyMappingObject(propertyName: string) {
-    if (propertyName.toLowerCase() == PHYSICO_CHEMICAL_LABEL) {
+  private getPropertyMappingObject(propertyType: string) {
+    
+    if (propertyType == PHYSICO_CHEMICAL_LABEL) {
       return PHYSICO_CHEMICAL;
     };
-    if (propertyName.toLowerCase() == ORGANOLEPTIC_LABEL) {
+    if (propertyType == ORGANOLEPTIC_LABEL) {
       return ORGANOLEPTIC;
     }
-    if (propertyName.toLowerCase() == SUSTAINABILITY_LABEL) {
+    if (propertyType == SUSTAINABILITY_LABEL) {
       return SUSTAINABILITY;
     }
-    if (propertyName.toLowerCase() == ANIMAL_USE_HEALTH_LABEL) {
+    if (propertyType == ANIMAL_USE_HEALTH_LABEL) {
       return ANIMAL_USE_HEALTH;
     }
-    if (propertyName.toLowerCase() == ULTRA_PROCESSED_HEALTH_LABEL) {
+    if (propertyType == ULTRA_PROCESSED_HEALTH_LABEL) {
       return ULTRA_PROCESSED_HEALTH
     }
-    if (propertyName.toLowerCase() == ANIMAL_INGREDIENT_LABEL) {
+    if (propertyType == ANIMAL_INGREDIENT_LABEL) {
       return ANIMAL_INGREDIENT
     }
-    if (propertyName.toLowerCase() == ULTRA_INGREDIENT_LABEL) {
+    if (propertyType == ULTRA_INGREDIENT_LABEL) {
       return ULTRA_INGREDIENT
     }
-    if (propertyName.toLowerCase() == ADDITIVE_DETAIL_LABEL) {
+    if (propertyType == ADDITIVE_DETAIL_LABEL) {
       return ADDITIVE_DETAIL
     }
   }
