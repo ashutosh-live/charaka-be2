@@ -652,10 +652,8 @@ class ReportModel {
           reworkReportData && reworkReportData.length && reworkReportData.forEach((dataSet: any) => {
             let data: { [k: string]: any } = {};
 
-            let statusLabel = (STATUS_OPTION.find((status) => dataSet.status == status.value)).label;
-
             data.reportingDate = {
-              label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
+              label: dataSet.ReportingDate ? dataSet.ReportingDate.toString() : '',
             };
 
             data.assignedTo = {
@@ -735,7 +733,7 @@ class ReportModel {
             let data: { [k: string]: any } = {};
 
             data.reportingDate = {
-              label: dataSet.reportingDate ? moment(dataSet.reportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
+              label: dataSet.reportingDate ? dataSet.reportingDate.toString() : '',
             };
 
             data.user = {
