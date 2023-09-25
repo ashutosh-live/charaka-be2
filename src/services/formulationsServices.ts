@@ -317,7 +317,7 @@ class productFormulation {
 
       if (formulationDetailsData.length > 0){
         
-       return callback(false, "PRODUCT0066", formulationDetailsData);
+       return callback(false, "PRODUCT0066", {formulationDetailsData,formulationName,productName,formulationId});
       }
       return callback(error, "GEN0004", null);
 
@@ -1976,11 +1976,12 @@ class productFormulation {
           () => {}
         );
       });
-
-
+   
+      const  newData = JSON.parse(JSON.stringify(productFormulationWorkflowLogObj));
+      const formulationWorkflowDetail ={...newData,formulationName,productName}
       return callback(
         false,
-        productFormulationWorkflowLogObj,
+        formulationWorkflowDetail,
         "PRODUCT00115"
       );
     } catch (error) {
