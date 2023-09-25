@@ -683,9 +683,9 @@ class ReportModel {
               label: dataSet.workStatusName ? dataSet.workStatusName.toString() : ''
             };
 
-            data.status = {
-              value: Number.isInteger(dataSet.status) ? dataSet.status : '',
-              label: statusLabel ? statusLabel : '-'
+            data.previousWorkStatus = {
+              value: dataSet.previousWorkStatus ? dataSet.previousWorkStatus : '',
+              label: dataSet.previousWorkStatusName ? dataSet.previousWorkStatusName : '-'
             };
 
             data.assignedBy = {

@@ -1966,6 +1966,7 @@ class Additives {
     this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'created_by', targetKey: 'id', as: 'assigneeCreatedBy' });
     this.additiveTaskAssignee.belongsTo(this.additives, { foreignKey: 'additive_id', targetKey: 'id', as: 'assignedToAdditive' });
     this.additiveTaskAssignee.belongsTo(this.researchStages, { foreignKey: 'workStatus', targetKey: 'id', as: 'assigneeResearchStages' });
+    this.additiveTaskAssignee.belongsTo(this.researchStages, { foreignKey: 'previous_workStatus', targetKey: 'id', as: 'assigneePreviousResearchStatus' });
 
     // this.additivesReplacements.belongsTo(this.status, {
     //   foreignKey: 'replacement_status', // foreign key in 'additives_plant_replacements' table
@@ -7479,9 +7480,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD 23:59:59');
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
-        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.updated_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_tasks_assignee.updated_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
+        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_tasks_assignee.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
       } else {
-        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.updated_at >= '${lastWeekStart}' AND additives_tasks_assignee.updated_at <= '${lastWeekEnd}')`)
+        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.created_at >= '${lastWeekStart}' AND additives_tasks_assignee.created_at <= '${lastWeekEnd}')`)
       };
 
       userWhereCondition.previous_workStatus = userCondition.fromResearchStage;
@@ -7505,6 +7506,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         ["additive_id", "additiveId"],
         ["food_category_id", "foodCategoryId"],
         ["workStatus", "workStatus"],
+        ["previous_workStatus", "previousWorkStatus"],
         ["created_by", "assignedBy"],
         ["status", "status"],
         [Sequelize.literal('DATE_FORMAT(`additives_tasks_assignee`.`created_at`, "%Y-%m-%d")'), 'ReportingDate'],
@@ -7513,6 +7515,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         [Sequelize.col("assignedToAdditive.functionality_id"), "functionalityId"],
         [Sequelize.col('assignedToAdditive->functionalities.name'), 'functionalityName'],
         [Sequelize.col('assigneeResearchStages.name'), 'workStatusName'],
+        [Sequelize.col('assigneePreviousResearchStatus.name'), 'previousWorkStatusName'],
         [
           Sequelize.fn(
             "CONCAT",
@@ -7572,6 +7575,12 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
           attributes: [],
           required: false,
         },
+        {
+          model: this.researchStages,
+          as: "assigneePreviousResearchStatus",
+          attributes: [],
+          required: false,
+        },
       ];
 
       if (userWhereCondition && Object.keys(userWhereCondition).length) {
@@ -7610,9 +7619,9 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY:MM:DD : 23:59:59');
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
-        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.updated_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_tasks_assignee.updated_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
+        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_tasks_assignee.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
       } else {
-        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.updated_at >= '${lastWeekStart}' AND additives_tasks_assignee.updated_at <= '${lastWeekEnd}')`)
+        createdAtWhere = Sequelize.literal(`(additives_tasks_assignee.created_at >= '${lastWeekStart}' AND additives_tasks_assignee.created_at <= '${lastWeekEnd}')`)
       };
 
       if (userCondition && userCondition.limit) {
@@ -7635,7 +7644,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         ["additive_id", "additiveId"],
         ["assigned_to", "userId"],
         ["food_category_id", "foodCategoryId"],
-        [Sequelize.literal('DATE_FORMAT(`additives_tasks_assignee`.`updated_at`, "%Y-%m-%d")'), 'reportingDate'],
+        [Sequelize.literal('DATE_FORMAT(`additives_tasks_assignee`.`created_at`, "%Y-%m-%d")'), 'reportingDate'],
         ["created_by", "createdById"],
         [Sequelize.col("assignedToAdditive.name"), "additiveName"],
         [Sequelize.col("foodCategory2.name"), "foodCategoryName"],

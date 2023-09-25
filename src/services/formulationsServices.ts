@@ -1774,7 +1774,7 @@ class productFormulation {
         if (condition.limit) delete condition.limit;
         dateRange = Sequelize.literal(`(created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
 
-        totalResultCount = await this.productFormulation.count({ where: { status: IS_ACTIVE, created_at: dateRange } }).catch(err => console.log(err))
+        totalResultCount = await this.productFormulation.count({ where: { [Op.and]: [{ status: IS_ACTIVE }, dateRange] } }).catch(err => console.log(err))
       };
 
       let formatedData: {[k:string]: any} = {};
