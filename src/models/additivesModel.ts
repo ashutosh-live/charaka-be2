@@ -5146,11 +5146,11 @@ class Additives {
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userWhereCondition = Sequelize.literal(`(additives_activity_logs.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_activity_logs.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
 
-        } else {
-          let createdAtTime = moment()
+      } else {
+        let createdAtTime = moment()
           .subtract(1, "month")
           .format("YYYY-MM-DD 00:00:00");
-          userWhereCondition = Sequelize.literal(`(additives_activity_logs.created_at >= '${createdAtTime + ' ' + '00:00:00'}')`)
+        userWhereCondition = Sequelize.literal(`(additives_activity_logs.created_at >= '${createdAtTime}')`)
       }
       
 
