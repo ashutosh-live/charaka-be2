@@ -3991,7 +3991,7 @@ class Additives {
 
         let sustainability = await this.additiveSustainabilityProperties.findOne({
           attributes: [
-            ["carbon_foot_print", "carbonFootPrints"],
+            ["carbon_foot_print", "carbonFootPrint"],
             ["energy_consumptions", "energyConsumptions"],
             ["land_consumptions", "landConsumptions"],
             ["water_consumptions", "waterConsumptions"],
@@ -4005,7 +4005,7 @@ class Additives {
 
         sustainability = JSON.parse(JSON.stringify(sustainability));
 
-        sustainability && sustainability.carbonFootPrints ? (data.carbonFootPrints = sustainability.carbonFootPrints) : data.carbonFootPrints = '';
+        sustainability && sustainability.carbonFootPrint ? (data.carbonFootPrint = sustainability.carbonFootPrint) : data.carbonFootPrint = '';
         sustainability && sustainability.energyConsumptions ? (data.energyConsumptions = sustainability.energyConsumptions) : data.energyConsumptions = '';
         sustainability && sustainability.landConsumptions ? (data.landConsumptions = sustainability.landConsumptions) : data.landConsumptions = '';
         sustainability && sustainability.waterConsumptions ? (data.waterConsumptions = sustainability.waterConsumptions) : data.waterConsumptions = '';
