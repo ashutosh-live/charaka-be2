@@ -1977,7 +1977,7 @@ class Additives {
         references: {
           type: DataTypes.STRING,
         },
-        ultra_refrences: {
+        ultra_references: {
           type: DataTypes.STRING,
         },
         animal_references: {
@@ -2328,7 +2328,7 @@ class Additives {
         request.body,
         "additivesModel"
       );
-      console.log(error);
+      console.log('--->', error);
 
       return callback(true);
     }
@@ -3907,7 +3907,7 @@ class Additives {
         let additiveIngredients = await this.additives.findOne({
           attributes: [
             ["description", "description"],
-            [Sequelize.col("additiveProperties.animal_origin"), "animalorigin"],
+            [Sequelize.col("additiveProperties.animal_origin"), "animalOrigin"],
             [Sequelize.col("additiveProperties.animal_references"), "animalReferences"]
           ],
           include: [
@@ -3938,7 +3938,7 @@ class Additives {
 
         additiveIngredients && additiveIngredients.description ? (data.description = additiveIngredients.description) : data.description = '';
         additiveIngredients && additiveIngredients.animalReferences ? (data.animalReferences = additiveIngredients.animalReferences) : data.animalReferences = '';
-        additiveIngredients && additiveIngredients.animalorigin ? (data.animalorigin = additiveIngredients.animalorigin) : data.animalorigin = '';
+        additiveIngredients && additiveIngredients.animalOrigin ? (data.animalOrigin = additiveIngredients.animalOrigin) : data.animalOrigin = '';
         additiveIngredients && additiveIngredients.additiveUploadSheets ? (data.additiveUploadSheets = additiveIngredients.additiveUploadSheets) : data.additiveUploadSheets = [];
 
         responsedata.animalIngredient = data;
@@ -3951,7 +3951,7 @@ class Additives {
         let additiveIngredients = await this.additives.findOne({
           attributes: [
             ["description", "description"],
-            [Sequelize.col("additiveProperties.ultra_refrences"), "ultraReferences"]
+            [Sequelize.col("additiveProperties.ultra_references"), "ultraReferences"]
           ],
           include: [
             {
@@ -4015,15 +4015,15 @@ class Additives {
         responsedata.sustainability = data;
       };
 
-      if (request.body && request.body.animalUsehealth) {
+      if (request.body && request.body.animalUseHealth) {
         let data: { [k: string]: any } = {};
 
-        let animalUsehealth = await this.additiveAnimalBasedHealthProperties.findOne({
+        let animalUseHealth = await this.additiveAnimalBasedHealthProperties.findOne({
           attributes: [
             ["food_uses", "foodUses"],
             ["other_uses", "otherUses"],
             ["health_impact", "healthImpact"],
-            [Sequelize.col("additiveAnimalBasedHealthProperties.references"), "references"]
+            //[Sequelize.col("additiveAnimalBasedHealthProperties.references"), "references"]
           ],
           include: [
             {
@@ -4038,14 +4038,14 @@ class Additives {
           }
         });
 
-        animalUsehealth = JSON.parse(JSON.stringify(animalUsehealth));
+        animalUseHealth = JSON.parse(JSON.stringify(animalUseHealth));
 
-        animalUsehealth && animalUsehealth.foodUses ? (data.foodUses = animalUsehealth.foodUses) : data.foodUses = '';
-        animalUsehealth && animalUsehealth.otherUses ? (data.otherUses = animalUsehealth.otherUses) : data.otherUses = '';
-        animalUsehealth && animalUsehealth.healthImpact ? (data.healthImpact = animalUsehealth.healthImpact) : data.healthImpact = '';
-        animalUsehealth && animalUsehealth.references ? (data.references = animalUsehealth.references) : data.references = '';
+        animalUseHealth && animalUseHealth.foodUses ? (data.foodUses = animalUseHealth.foodUses) : data.foodUses = '';
+        animalUseHealth && animalUseHealth.otherUses ? (data.otherUses = animalUseHealth.otherUses) : data.otherUses = '';
+        animalUseHealth && animalUseHealth.healthImpact ? (data.healthImpact = animalUseHealth.healthImpact) : data.healthImpact = '';
+        //animalUseHealth && animalUseHealth.references ? (data.references = animalUseHealth.references) : data.references = '';
 
-        responsedata.animalUsehealth = data;
+        responsedata.animalUseHealth = data;
       };
 
       if (request.body && request.body.ultraProcessedHealth) {
@@ -4053,7 +4053,7 @@ class Additives {
 
         let ultraProcessedHealth = await this.additiveUltraprocessedHealthProperties.findOne({
           attributes: [
-            ["no_of_prosess_steps", "numberOfProcessSteps"],
+            ["no_of_prosess_steps", "noOfProsessSteps"],
             ["temperature", "temperature"],
             ["pressure", "pressure"],
             ["nutrition_before_processing", "nutritionBeforeProcessing"],
@@ -4071,7 +4071,7 @@ class Additives {
 
         ultraProcessedHealth = JSON.parse(JSON.stringify(ultraProcessedHealth));
 
-        ultraProcessedHealth && ultraProcessedHealth.numberOfProcessSteps ? (data.numberOfProcessSteps = ultraProcessedHealth.numberOfProcessSteps) : data.numberOfProcessSteps = '';
+        ultraProcessedHealth && ultraProcessedHealth.noOfProsessSteps ? (data.noOfProsessSteps = ultraProcessedHealth.noOfProsessSteps) : data.noOfProsessSteps = '';
         ultraProcessedHealth && ultraProcessedHealth.temperature ? (data.temperature = ultraProcessedHealth.temperature) : data.temperature = '';
         ultraProcessedHealth && ultraProcessedHealth.pressure ? (data.pressure = ultraProcessedHealth.pressure) : data.pressure = '';
         ultraProcessedHealth && ultraProcessedHealth.nutritionBeforeProcessing ? (data.nutritionBeforeProcessing = ultraProcessedHealth.nutritionBeforeProcessing) : data.nutritionBeforeProcessing = '';

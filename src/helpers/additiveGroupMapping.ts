@@ -321,8 +321,8 @@ export const ULTRA_INGREDIENT = [
     dbTabel: ADDITIVE_DETAIL_LABEL
   },
   {
-    dbName: "ultra_refrences",
-    propertyName: "ultraRefrences",
+    dbName: "ultra_references",
+    propertyName: "ultraReferences",
     dbTabel: ADDITIVE_DETAIL_PROPERTY
   },
 ];
