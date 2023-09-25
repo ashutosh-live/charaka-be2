@@ -73,7 +73,8 @@ class ReportModel {
           ["report_title", "label"],
         ],
         where: {
-          status: IS_ACTIVE
+          status: IS_ACTIVE,
+          report_for: "FA"
         }
       });
 
