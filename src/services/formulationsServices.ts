@@ -142,7 +142,8 @@ class productFormulation {
             formulation_result: data.formulationResult,
             created_by: userId,
             updated_by: userId,
-            workflow_status: "Draft"
+            workflow_status: "Draft",
+            total_weight:data.total_weight
           }
         ).catch(err => console.log(err))
 
