@@ -2629,7 +2629,7 @@ class productFormulation {
 
   public async compareProductFormulations(productId: number, formulationIds: number[], parameters: string[], callback: Function): Promise<any> {
     try {
-      if((formulationIds && formulationIds.length === 2) && (parameters && parameters.length > 0)) {
+      if((formulationIds && formulationIds.length > 1) && (parameters && parameters.length > 0)) {
         const productFormulationDetailsData = await this.productFormulationDetails.findAll({
           where: {
             formulation_id: { [Op.in]: formulationIds }
