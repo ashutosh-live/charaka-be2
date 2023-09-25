@@ -923,6 +923,10 @@ const responseCode = {
         code: 'ADTIVE0097',
         msg: 'Invalid property value.'
     },
+    'ADTIVE0098': {
+        code: 'ADTIVE0098',
+        msg: 'Invalid property type.'
+    },
 
     //
     'REGION0001': {

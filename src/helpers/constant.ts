@@ -59,12 +59,12 @@ export const RESEARCH_PENDING = 2
 
 export const FORMULATION_RESULT_REPORT = "formulationResult";
 
-export const ADDITIVE_DETAIL_LABEL = "additivedetail";
-export const PHYSICO_CHEMICAL_LABEL = "physicochemical";
+export const ADDITIVE_DETAIL_LABEL = "additiveDetail";
+export const PHYSICO_CHEMICAL_LABEL = "physicoChemical";
 export const ORGANOLEPTIC_LABEL = "organoleptic";
 export const SUSTAINABILITY_LABEL = "sustainability";
-export const ANIMAL_USE_HEALTH_LABEL = "animalusehealth";
-export const ULTRA_PROCESSED_HEALTH_LABEL = "ultraprocessedhealth";
-export const ANIMAL_INGREDIENT_LABEL = "animalingredient";
-export const ULTRA_INGREDIENT_LABEL = "ultraingredient";
-export const ADDITIVE_DETAIL_PROPERTY = "additiveproperty"
+export const ANIMAL_USE_HEALTH_LABEL = "animalUseHealth";
+export const ULTRA_PROCESSED_HEALTH_LABEL = "ultraProcessedHealth";
+export const ANIMAL_INGREDIENT_LABEL = "animalIngredient";
+export const ULTRA_INGREDIENT_LABEL = "ultraIngredient";
+export const ADDITIVE_DETAIL_PROPERTY = "additiveProperty"
