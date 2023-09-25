@@ -3753,6 +3753,12 @@ class Additives {
       additivesData && additivesData.status
         ? (responsedata.additiveStatus = additivesData.status)
         : null;
+      additivesData && Number.isInteger(additivesData.isAnimalBased)
+        ? (responsedata.isAnimalBased = additivesData.isAnimalBased)
+        : '';
+      additivesData && Number.isInteger(additivesData.isUltraprocessed)
+        ? (responsedata.isUltraprocessed = additivesData.isUltraprocessed)
+        : '';
 
       if (request.body && request.body.additiveDetail) {
         responsedata.additiveDetail = {
