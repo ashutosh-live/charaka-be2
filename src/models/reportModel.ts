@@ -592,10 +592,10 @@ class ReportModel {
             data.objective ={
               label: dataSet.objective ? dataSet.objective : 'N/A'
             }
-            data.inference ={
+            data.inference = {
               label: dataSet.inference ? dataSet.inference : 'N/A'
             }
-            data.workflowStatus ={
+            data.workflowStatus = {
               label: dataSet.workflowStatus ? dataSet.workflowStatus : 'N/A'
             }
             data.formulationCreatedOn = {
@@ -678,14 +678,14 @@ class ReportModel {
               label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
             };
 
-            data.workStatus = {
+            data.toStatus = {
               value: dataSet.workStatus ? dataSet.workStatus : '',
               label: dataSet.workStatusName ? dataSet.workStatusName.toString() : ''
             };
 
-            data.status = {
-              value: Number.isInteger(dataSet.status) ? dataSet.status : '',
-              label: statusLabel ? statusLabel : '-'
+            data.fromStatus = {
+              value: dataSet.previousWorkStatus ? dataSet.previousWorkStatus : '',
+              label: dataSet.previousWorkStatusName ? dataSet.previousWorkStatusName : '-'
             };
 
             data.assignedBy = {
