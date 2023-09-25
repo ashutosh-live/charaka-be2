@@ -1662,6 +1662,7 @@ class productFormulation {
         ["replacement_group_id", "replacementGroupId"],
         ["additives_plant_replacement_id", "additivePlantReplacementId"],
         ["user_product_additives_id", "userProductAdditiveId"],
+        [Sequelize.literal('DATE_FORMAT(`productFormulation`.`created_at`, "%Y-%m-%d")'), 'createdAt'],
         [Sequelize.col("productFormulation.product_id"), "productId"],
         [Sequelize.col("productFormulation.formulation_id"), "formulationId"],
         [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
@@ -1806,6 +1807,7 @@ class productFormulation {
             userEmail: formulation.userEmail,
             phones: formulation.phones,
             replacement: replacement,
+            createdAt: formulation.createdAt
           };
         } else {
 

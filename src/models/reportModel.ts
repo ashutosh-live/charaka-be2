@@ -179,6 +179,10 @@ class ReportModel {
           energyDrinkData && energyDrinkData.length && energyDrinkData.forEach((dataSet: any) => {
             let data: { [k: string]: any } = {};
 
+            data.reportingDate = {
+              label: dataSet.createdAt ? dataSet.createdAt.toString() : ''
+            };
+
             data.additiveName = {
               value: dataSet.additiveId ? dataSet.additiveId : '',
               label: dataSet.additiveName ? dataSet.additiveName : ''
@@ -260,6 +264,10 @@ class ReportModel {
 
           formulationData && formulationData.length && formulationData.forEach((dataSet: any) => {
             let data: { [k: string]: any } = {};
+
+            data.reportingDate = {
+              label: dataSet.createdAt ? dataSet.createdAt.toString() : ''
+            };
 
             data.formulationName = {
               value: dataSet.formulationId ? dataSet.formulationId : '',
