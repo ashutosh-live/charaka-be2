@@ -5958,6 +5958,7 @@ return [
    public getComparedFormulationsList(): any {
     return [
         authenticateJWT,
+        this.productsValidation.getComparedFormulationList(),
         async (request: Request, response: Response) => {
             try {
                 const errors = validationResult(request);
@@ -5969,7 +5970,7 @@ return [
                     const roleId = (request.headers.userRole as string[]).map(val => +val);
                     const productId = +request.params.productId;
                     productService.checkIfProductExistsToUser(user_id, roleId,productId).then((product) => {
-                    productFormulationService.getComparedFormulationsList(user_id,productId, function (error: boolean, data: any, code: string) {
+                    productFormulationService.getComparedFormulationsList(product.id, function (error: boolean, data: any, code: string) {
                         if (error) {
                             return apiResponse.ErrorResponse(response, code);
                         } else {

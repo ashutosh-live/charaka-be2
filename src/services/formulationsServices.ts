@@ -2989,10 +2989,9 @@ class productFormulation {
     }
   }
 
-  public async getComparedFormulationsList(user_id: number,productId: number, callback: Function): Promise<any> {
+  public async getComparedFormulationsList(productId: number, callback: Function): Promise<any> {
     try {
-      if (!productId) return callback(true, 'PRODUCT0005', null);
-      if (user_id) {
+      if (productId) {
         const comparedFormulationList = await this.compareFormulation.findAll({
           where: {
             user_product_id:productId
@@ -3002,7 +3001,7 @@ class productFormulation {
       }
       return callback(true, null, "GEN0004");
     } catch (error) {
-      createLog(error, 'getComparedFormulationsList', { "user_id": user_id }, "productsModel");
+      createLog(error, 'getComparedFormulationsList', { "productId": productId }, "productsModel");
       return callback(true, null, "GEN0004");
     }
   }
