@@ -1448,6 +1448,10 @@ const responseCode = {
         code: 'PRODUCT00129',
         msg: 'Select two formulations and one parameter atleast to compare.'
     },
+    'PRODUCT00130': {
+        code: 'PRODUCT00130',
+        msg: 'Get Compared Formulations fetch successfully'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
