@@ -1602,10 +1602,13 @@ class ProductsController {
      *           required:
      *             - addditive_name
      *             - extraction_id
+     *             - functionality_id
      *           properties:
      *             additive_name:
      *               type: string
      *             plant_extraction_id:
+     *               type: number
+     *             functionality_id:
      *               type: number
      *       - name: token
      *         in: header
@@ -1634,6 +1637,7 @@ class ProductsController {
                         id: parseInt(request.params.productAdditiveId),
                         user_product_id: parseInt(request.params.productId),
                         extraction_id : request.body.plant_extraction_id ? parseInt(request.body.plant_extraction_id) : null,
+                        functionality_id : request.body.functionality_id ? parseInt(request.body.functionality_id) : null,
                         is_plant_linked:request.body.isPlantLinked ? request.body.isPlantLinked : 0,
                         additive_name: request.body.additive_name ? request.body.additive_name : null,
                     }
