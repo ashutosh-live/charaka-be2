@@ -2441,6 +2441,11 @@ class productModel {
       as: "product_users",
     });
 
+    this.product.belongsTo(this.productCategory, {
+      foreignKey: "product_category_id",
+      as: "product_category",
+    });
+
     this.sharedProduct.belongsTo(this.product, {
       foreignKey: "user_product_id",
       as: "userProducts",

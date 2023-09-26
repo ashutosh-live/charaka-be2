@@ -457,6 +457,8 @@ class ReportModel {
       condition.offset = 0 + (condition.page - 1) * condition.limit;
       condition.startDate = reportData.startDate ? reportData.startDate : null;
       condition.endDate = reportData.endDate ? reportData.endDate : null;
+      condition.productName = reportData.productName ? reportData.productName : null;
+      condition.productCategoryName = reportData.productCategoryName ? reportData.productCategoryName : null;
       switch (reportData.reportSlug) {
         case FORMULATION_REPORT:
           await this.getCharakaEmailReportCronProductFormulation(condition, function (error: boolean, productFormulationData) {

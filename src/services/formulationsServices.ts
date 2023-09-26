@@ -37,7 +37,8 @@ class productFormulation {
   private teamMemberRoles;
   private plantExtractionSample;
   private labSamples;
-  private  compareFormulation;
+  private compareFormulation;
+  private productCategory;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -62,6 +63,7 @@ class productFormulation {
     this.teamMemberRoles = productModel.teamMemberRoles;
     this.plantExtractionSample= productModel.plantExtractionSample;
     this.labSamples = productModel.labSamples;
+    this.productCategory = productModel.productCategory;
     this.compareFormulation = db.define(
       "formulation_comparison",
       {
@@ -2030,7 +2032,6 @@ class productFormulation {
 
   public async getCharakaProductFormulationDailyReport(userCondition, callback: Function): Promise<any> {
     try {
-
       let condition: { [k: string]: any } = {};
       //let userWhereCondition: { [k: string]: any } = {};
 
@@ -2082,9 +2083,13 @@ class productFormulation {
 
       condition.where = {
         "$productFormulation.status$": 1,
-        "$productFormulation.created_at$": dateRange
+        "$productFormulation.created_at$": dateRange,
       };
-
+      if (userCondition.productName) {
+        condition.where['$productFormulation.formulationProductName.product_name$'] = {
+          [Op.like]: `%${userCondition.productName}%`,
+        };
+      }
       // if (Object.keys(userWhereCondition)) {
       //   condition.where = {
       //     ...condition.where,
@@ -2310,11 +2315,21 @@ class productFormulation {
         [Sequelize.col("additivesPlantReplacements1->plantExtractions->plant.name"), "additivePlantName"],
 
       ];
-
       condition.where = {
         "$productFormulation.status$": 1,
-        "$productFormulation.created_at$": dateRange
+        "$productFormulation.created_at$": dateRange,
       };
+      if (userCondition.productName) {
+        condition.where['$productFormulation.formulationProductName.product_name$'] = {
+          [Op.like]: `%${userCondition.productName}%`,
+        };
+      }
+      if (userCondition.productCategoryName) {
+        condition.where['$productFormulation.formulationProductName.product_category.name$'] = {
+          [Op.like]: `%${userCondition.productCategoryName}%`,
+        };
+      }
+      
      
       // condition.order = [["productName", "ASC"]];
       condition.include = [
@@ -2336,6 +2351,12 @@ class productFormulation {
                   attributes: [],
                   required: false
                 },
+                {
+                  model: this.productCategory,
+                  as: "product_category",
+                  attributes: [],
+                  required: false
+                  },
               ]
             },
             {
