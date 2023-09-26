@@ -2081,8 +2081,22 @@ class productFormulation {
       ];
 
       condition.where = {
-        "$productFormulation.status$": 1,
-        "$productFormulation.created_at$": dateRange
+        [Op.and]: [
+          {
+            "$productFormulation.status$": 1,
+            "$productFormulation.created_at$": dateRange,
+          },
+          {
+            [Op.or]: [
+              {
+                "$productFormulation.formulationProductName.is_test$": 0
+              },
+              {
+                "$productFormulation.formulationProductName.is_test$": null
+              }
+            ]
+          }
+        ]
       };
 
       // if (Object.keys(userWhereCondition)) {
@@ -2312,8 +2326,22 @@ class productFormulation {
       ];
 
       condition.where = {
-        "$productFormulation.status$": 1,
-        "$productFormulation.created_at$": dateRange
+        [Op.and]: [
+          {
+            "$productFormulation.status$": 1,
+            "$productFormulation.created_at$": dateRange,
+          },
+          {
+            [Op.or]: [
+              {
+                "$productFormulation.formulationProductName.is_test$": 0
+              },
+              {
+                "$productFormulation.formulationProductName.is_test$": null
+              }
+            ]
+          }
+        ]
       };
      
       // condition.order = [["productName", "ASC"]];
@@ -2923,7 +2951,6 @@ class productFormulation {
         {
           comparison_name: comparisonName,
           formulation_ids: extractIds,
-          user_product_id:productId,
           comparison_factors: extractComparedIds,
           created_by: userId,
           updated_by: userId
@@ -2990,23 +3017,6 @@ class productFormulation {
       
     } catch (error) {
       createLog(error, 'getActivityLog', null, "productsModel");
-      return callback(true, null, "GEN0004");
-    }
-  }
-
-  public async getComparedFormulationsList(productId: number, callback: Function): Promise<any> {
-    try {
-      if (productId) {
-        const comparedFormulationList = await this.compareFormulation.findAll({
-          where: {
-            user_product_id:productId
-          },
-        });
-        return callback(false, comparedFormulationList, "PRODUCT00130");
-      }
-      return callback(true, null, "GEN0004");
-    } catch (error) {
-      createLog(error, 'getComparedFormulationsList', { "productId": productId }, "productsModel");
       return callback(true, null, "GEN0004");
     }
   }
