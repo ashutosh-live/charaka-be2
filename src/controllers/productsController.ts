@@ -5930,6 +5930,67 @@ return [
             }
         ]
     }
+
+   /**
+      * @swagger
+      * /products/{productId}/compared-formulation-list:
+      *   get:
+      *     tags:
+      *       - ProductsController
+      *     summary: Get Compared Formulation List
+      *     parameters:
+      *       - in: path
+      *         name: productId
+      *         schema:
+      *         type: integer
+      *         required: true
+      *         description:  product Id
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: false
+      *         description: Token
+      *     responses:
+      *       200:
+      *         description: Compared Formulations Fetched Successfully.
+      */
+
+   public getComparedFormulationsList(): any {
+    return [
+        authenticateJWT,
+        this.productsValidation.getComparedFormulationList(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const user_id = +request.headers.userId;
+                    const roleId = (request.headers.userRole as string[]).map(val => +val);
+                    const productId = +request.params.productId;
+                    productService.checkIfProductExistsToUser(user_id, roleId,productId).then((product) => {
+                    productFormulationService.getComparedFormulationsList(product.id, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })
+                }).catch((err) => {
+                    return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                });
+                }
+
+            } catch (err) {
+                createLog(err, 'getComparedFormulationsList', null, "ProductsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
+
 }
 
 export default ProductsController;

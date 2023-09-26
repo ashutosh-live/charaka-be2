@@ -73,7 +73,8 @@ class ReportModel {
           ["report_title", "label"],
         ],
         where: {
-          status: IS_ACTIVE
+          status: IS_ACTIVE,
+          report_for: "FA"
         }
       });
 
@@ -179,6 +180,10 @@ class ReportModel {
           energyDrinkData && energyDrinkData.length && energyDrinkData.forEach((dataSet: any) => {
             let data: { [k: string]: any } = {};
 
+            data.reportingDate = {
+              label: dataSet.createdAt ? dataSet.createdAt.toString() : ''
+            };
+
             data.additiveName = {
               value: dataSet.additiveId ? dataSet.additiveId : '',
               label: dataSet.additiveName ? dataSet.additiveName : ''
@@ -260,6 +265,10 @@ class ReportModel {
 
           formulationData && formulationData.length && formulationData.forEach((dataSet: any) => {
             let data: { [k: string]: any } = {};
+
+            data.reportingDate = {
+              label: dataSet.createdAt ? dataSet.createdAt.toString() : ''
+            };
 
             data.formulationName = {
               value: dataSet.formulationId ? dataSet.formulationId : '',
@@ -592,10 +601,10 @@ class ReportModel {
             data.objective ={
               label: dataSet.objective ? dataSet.objective : 'N/A'
             }
-            data.inference ={
+            data.inference = {
               label: dataSet.inference ? dataSet.inference : 'N/A'
             }
-            data.workflowStatus ={
+            data.workflowStatus = {
               label: dataSet.workflowStatus ? dataSet.workflowStatus : 'N/A'
             }
             data.formulationCreatedOn = {
@@ -652,10 +661,8 @@ class ReportModel {
           reworkReportData && reworkReportData.length && reworkReportData.forEach((dataSet: any) => {
             let data: { [k: string]: any } = {};
 
-            let statusLabel = (STATUS_OPTION.find((status) => dataSet.status == status.value)).label;
-
             data.reportingDate = {
-              label: dataSet.ReportingDate ? moment(dataSet.ReportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
+              label: dataSet.ReportingDate ? dataSet.ReportingDate.toString() : '',
             };
 
             data.assignedTo = {
@@ -678,14 +685,14 @@ class ReportModel {
               label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
             };
 
-            data.workStatus = {
+            data.toStatus = {
               value: dataSet.workStatus ? dataSet.workStatus : '',
               label: dataSet.workStatusName ? dataSet.workStatusName.toString() : ''
             };
 
-            data.status = {
-              value: Number.isInteger(dataSet.status) ? dataSet.status : '',
-              label: statusLabel ? statusLabel : '-'
+            data.fromStatus = {
+              value: dataSet.previousWorkStatus ? dataSet.previousWorkStatus : '',
+              label: dataSet.previousWorkStatusName ? dataSet.previousWorkStatusName : '-'
             };
 
             data.assignedBy = {
@@ -735,7 +742,7 @@ class ReportModel {
             let data: { [k: string]: any } = {};
 
             data.reportingDate = {
-              label: dataSet.reportingDate ? moment(dataSet.reportingDate.toString()).format("DD-MM-YYYY hh:mm:ss A") : '',
+              label: dataSet.reportingDate ? dataSet.reportingDate.toString() : '',
             };
 
             data.user = {

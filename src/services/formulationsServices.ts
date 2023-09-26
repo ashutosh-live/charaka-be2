@@ -70,6 +70,10 @@ class productFormulation {
           primaryKey: true,
           autoIncrement: true,
         },
+        user_product_id:{
+          type:DataTypes.INTEGER,
+          allowNull:false
+        },
         comparison_name: {
           type: DataTypes.STRING,
           allowNull: true,
@@ -317,7 +321,7 @@ class productFormulation {
 
       if (formulationDetailsData.length > 0){
         
-       return callback(false, "PRODUCT0066", formulationDetailsData);
+       return callback(false, "PRODUCT0066", {formulationDetailsData,formulationName,productName,formulationId});
       }
       return callback(error, "GEN0004", null);
 
@@ -1689,15 +1693,17 @@ class productFormulation {
       const yesterday = new Date(today);
       yesterday.setDate(today.getDate() - 1);
       
-      const yesterdayStart = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0);
-      const yesterdayEnd = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
+      const startOfYesterday = moment().subtract(1, 'days').startOf('day').format('YYYY:MM:DD 00:00:00');
+      const endOfYesterday = moment().subtract(1, 'days').endOf('day').format('YYYY:MM:DD 23:59:59');
+
+
       let dateRange;
 
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         dateRange = Sequelize.literal(`(productFormulation.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND productFormulation.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
       }
       else {
-        dateRange = Sequelize.literal(`(productFormulation.created_at >= '${yesterdayStart + ' ' + '00:00:00'}' AND productFormulation.created_at <= '${yesterdayEnd + ' ' + '23:59:59'}')`)
+        dateRange = Sequelize.literal(`(productFormulation.created_at >= '${startOfYesterday}' AND productFormulation.created_at <= '${endOfYesterday}')`)
       };
 
       condition.attributes = [
@@ -1705,6 +1711,7 @@ class productFormulation {
         ["replacement_group_id", "replacementGroupId"],
         ["additives_plant_replacement_id", "additivePlantReplacementId"],
         ["user_product_additives_id", "userProductAdditiveId"],
+        [Sequelize.literal('DATE_FORMAT(`productFormulation`.`created_at`, "%Y-%m-%d")'), 'createdAt'],
         [Sequelize.col("productFormulation.product_id"), "productId"],
         [Sequelize.col("productFormulation.formulation_id"), "formulationId"],
         [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
@@ -1817,7 +1824,7 @@ class productFormulation {
         if (condition.limit) delete condition.limit;
         dateRange = Sequelize.literal(`(created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
 
-        totalResultCount = await this.productFormulation.count({ where: { status: IS_ACTIVE, created_at: dateRange } }).catch(err => console.log(err))
+        totalResultCount = await this.productFormulation.count({ where: { [Op.and]: [{ status: IS_ACTIVE }, dateRange] } }).catch(err => console.log(err))
       };
 
       let formatedData: {[k:string]: any} = {};
@@ -1849,6 +1856,7 @@ class productFormulation {
             userEmail: formulation.userEmail,
             phones: formulation.phones,
             replacement: replacement,
+            createdAt: formulation.createdAt
           };
         } else {
 
@@ -1976,11 +1984,12 @@ class productFormulation {
           () => {}
         );
       });
-
-
+   
+      const  newData = JSON.parse(JSON.stringify(productFormulationWorkflowLogObj));
+      const formulationWorkflowDetail ={...newData,formulationName,productName}
       return callback(
         false,
-        productFormulationWorkflowLogObj,
+        formulationWorkflowDetail,
         "PRODUCT00115"
       );
     } catch (error) {
@@ -2629,7 +2638,7 @@ class productFormulation {
 
   public async compareProductFormulations(productId: number, formulationIds: number[], parameters: string[], callback: Function): Promise<any> {
     try {
-      if((formulationIds && formulationIds.length === 2) && (parameters && parameters.length > 0)) {
+      if((formulationIds && formulationIds.length > 1) && (parameters && parameters.length > 0)) {
         const productFormulationDetailsData = await this.productFormulationDetails.findAll({
           where: {
             formulation_id: { [Op.in]: formulationIds }
@@ -2914,6 +2923,7 @@ class productFormulation {
         {
           comparison_name: comparisonName,
           formulation_ids: extractIds,
+          user_product_id:productId,
           comparison_factors: extractComparedIds,
           created_by: userId,
           updated_by: userId
@@ -2980,6 +2990,23 @@ class productFormulation {
       
     } catch (error) {
       createLog(error, 'getActivityLog', null, "productsModel");
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getComparedFormulationsList(productId: number, callback: Function): Promise<any> {
+    try {
+      if (productId) {
+        const comparedFormulationList = await this.compareFormulation.findAll({
+          where: {
+            user_product_id:productId
+          },
+        });
+        return callback(false, comparedFormulationList, "PRODUCT00130");
+      }
+      return callback(true, null, "GEN0004");
+    } catch (error) {
+      createLog(error, 'getComparedFormulationsList', { "productId": productId }, "productsModel");
       return callback(true, null, "GEN0004");
     }
   }

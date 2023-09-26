@@ -4686,6 +4686,7 @@ class productModel {
         ["additive_id", "additiveId"],
         ["product_category", "productCategory"],
         ["additives_plant_replacement_id", "additivesPlantReplacementId"],
+        [Sequelize.literal('DATE_FORMAT(`additives_replacements_tag`.`created_at`, "%Y-%m-%d")'), 'createdAt'],
         [Sequelize.col("productAdditiveName.name"), "additiveName"],
         [Sequelize.col("tagsAdditivePlantReplacement.replacement_type"), "replacementType"],
         [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions->plant.id"), "plantId"],
