@@ -4232,11 +4232,23 @@ class AdditivesController {
                                             });
                                         });
                                         
-                                        additivesModel.addAdditivesSampleSheet(additiveData.additiveId, files, function (error: boolean, code: string) {
+                                        additivesModel.addAdditivesSampleSheet(additiveData.additiveId, files, function (error: boolean, code: string, data: any) {
+                                            let responseData = [];
+                                            data.forEach((element: any) => {
+                                                responseData.push({
+                                                    "additiveId": element.additive_id,
+                                                    "additiveFileId": element.id,
+                                                    "fileName": element.file_name,
+                                                    "filePath": element.file_path,
+                                                    "status": element.status,
+                                                    "animalUltra": element.animal_ultra,
+                                                    "createdBy": element.created_by
+                                                });
+                                            });
                                             if (error) {
                                                 return apiResponse.ErrorResponse(response, code);
                                             } else {
-                                                return apiResponse.successResponse(response, code );
+                                                return apiResponse.successResponseWithData(response, code, responseData);
                                             }
                                         });
                                     }
@@ -4325,11 +4337,23 @@ class AdditivesController {
                                             });
                                         });
 
-                                        additivesModel.addAdditivesSampleSheet(additiveData.additiveId, files, function (error: boolean, code: string) {
+                                        additivesModel.addAdditivesSampleSheet(additiveData.additiveId, files, function (error: boolean, code: string, data: any) {
+                                            let responseData = [];
+                                            data.forEach((element: any) => {
+                                                responseData.push({
+                                                    "additiveId": element.additive_id,
+                                                    "additiveFileId": element.id,
+                                                    "fileName": element.file_name,
+                                                    "filePath": element.file_path,
+                                                    "status": element.status,
+                                                    "animalUltra": element.animal_ultra,
+                                                    "createdBy": element.created_by
+                                                });
+                                            });
                                             if (error) {
                                                 return apiResponse.ErrorResponse(response, code);
                                             } else {
-                                                return apiResponse.successResponse(response, code);
+                                                return apiResponse.successResponseWithData(response, code, responseData);
                                             }
                                         });
                                     }

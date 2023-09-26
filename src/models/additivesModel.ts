@@ -3917,9 +3917,10 @@ class Additives {
               as: "additiveUploadSheets",
               attributes: [
                 ["id", "id"],
+                ["additive_id", "additiveId"],
                 ["animal_ultra", "animalultra"],
                 ["file_path", "filePath"],
-                ["file_name", "fileName"]
+                ["file_name", "fileName"],
               ],
               required: false,
               where: {
@@ -3963,9 +3964,10 @@ class Additives {
               as: "additiveUploadSheets",
               attributes: [
                 ["id", "id"],
+                ["additive_id", "additiveId"],
                 ["animal_ultra", "animalultra"],
                 ["file_path", "filePath"],
-                ["file_name", "fileName"]
+                ["file_name", "fileName"],
               ],
               required: false,
               where: {
@@ -8383,12 +8385,12 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     try {
       let error = false;
 
-      await this.additiveUploadSheets.bulkCreate(files);
+      let addedFiles = await this.additiveUploadSheets.bulkCreate(files);
 
-      if (error) {
+      if (!addedFiles) {
         return callback(error, "GEN0014");
       }
-      return callback(error, "ADTIVE0094");
+      return callback(error, "ADTIVE0094", addedFiles);
 
     } catch (error) {
       console.log(error)
