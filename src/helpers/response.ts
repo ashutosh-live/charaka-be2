@@ -86,6 +86,10 @@ const responseCode = {
         code: 'GEN0020',
         msg: 'Records already exists.'
     },
+    'GEN0021': {
+        code: 'GEN0021',
+        msg: 'File not found.'
+    },
 
 
     // validation error code
@@ -926,6 +930,10 @@ const responseCode = {
     'ADTIVE0098': {
         code: 'ADTIVE0098',
         msg: 'Invalid property type.'
+    },
+    'ADTIVE0099': {
+        code: 'ADTIVE0099',
+        msg: 'Additive sheet deleted successfully.'
     },
 
     //

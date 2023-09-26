@@ -68,3 +68,6 @@ export const ULTRA_PROCESSED_HEALTH_LABEL = "ultraProcessedHealth";
 export const ANIMAL_INGREDIENT_LABEL = "animalIngredient";
 export const ULTRA_INGREDIENT_LABEL = "ultraIngredient";
 export const ADDITIVE_DETAIL_PROPERTY = "additiveProperty"
+
+export const IS_ANIMAL_BASED_UPLOAD = 1;
+export const IS_ULTRA_BASED_UPLOAD = 2;

@@ -24,8 +24,8 @@ import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMa
 import {
   REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, IS_INACTIVE,
   IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION, IS_ACTIVE_OR_INACTIVE, ADDITIVE_DETAIL_LABEL, PHYSICO_CHEMICAL_LABEL,
-  ORGANOLEPTIC_LABEL, SUSTAINABILITY_LABEL, ANIMAL_USE_HEALTH_LABEL, ULTRA_PROCESSED_HEALTH_LABEL, ANIMAL_INGREDIENT_LABEL, ULTRA_INGREDIENT_LABEL, ADDITIVE_DETAIL_PROPERTY
-} from "../helpers/constant"
+  ORGANOLEPTIC_LABEL, SUSTAINABILITY_LABEL, ANIMAL_USE_HEALTH_LABEL, ULTRA_PROCESSED_HEALTH_LABEL, ANIMAL_INGREDIENT_LABEL, ULTRA_INGREDIENT_LABEL, ADDITIVE_DETAIL_PROPERTY,
+  IS_ULTRA_BASED_UPLOAD, IS_ANIMAL_BASED_UPLOAD} from "../helpers/constant"
 
 import { SUSTAINABILITY, ANIMAL_USE_HEALTH, ULTRA_PROCESSED_HEALTH, ADDITIVE_DETAIL, ORGANOLEPTIC, PHYSICO_CHEMICAL, ANIMAL_INGREDIENT, ULTRA_INGREDIENT } from "../helpers/additiveGroupMapping";
 
@@ -1928,7 +1928,7 @@ class Additives {
         file_path: {
           type: DataTypes.STRING,
         },
-        default: {
+        animal_ultra: {
           type: DataTypes.INTEGER,
         },
         status: {
@@ -1952,6 +1952,7 @@ class Additives {
       },
       {
         timestamps: false,
+        freezeTableName: true
       }
     );
 
@@ -3916,12 +3917,15 @@ class Additives {
               as: "additiveUploadSheets",
               attributes: [
                 ["id", "id"],
+                ["animal_ultra", "animalultra"],
                 ["file_path", "filePath"],
                 ["file_name", "fileName"]
               ],
               required: false,
               where: {
-                status: IS_ACTIVE
+                status: IS_ACTIVE,
+                animal_ultra: IS_ANIMAL_BASED_UPLOAD,
+                additive_id: additiveId
               }
             },
             {
@@ -3959,12 +3963,15 @@ class Additives {
               as: "additiveUploadSheets",
               attributes: [
                 ["id", "id"],
+                ["animal_ultra", "animalultra"],
                 ["file_path", "filePath"],
                 ["file_name", "fileName"]
               ],
               required: false,
               where: {
-                status: IS_ACTIVE
+                status: IS_ACTIVE,
+                animal_ultra: IS_ULTRA_BASED_UPLOAD,
+                additive_id: additiveId
               }
             },
             {
@@ -8376,14 +8383,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     try {
       let error = false;
 
-      await this.additiveUploadSheets.update({ status: IS_INACTIVE },
-        {
-          where: {
-            additive_id: additiveId,
-            status: IS_ACTIVE
-          }
-        }).catch(err => { error = true, console.log(err) });
-
       await this.additiveUploadSheets.bulkCreate(files);
 
       if (error) {
@@ -8429,7 +8428,45 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     if (propertyType == ADDITIVE_DETAIL_LABEL) {
       return ADDITIVE_DETAIL
     }
-  }
+  };
+
+
+  public async deleteAdditiveSheets(additiveId: number, sheetId: number, callback: Function): Promise<any> {
+    try {
+
+      let validateFile = await this.additiveUploadSheets.findOne({
+        where: {
+          id: sheetId,
+          additive_id: additiveId,
+          status: IS_ACTIVE,
+        }
+      });
+
+      validateFile = JSON.parse(JSON.stringify(validateFile));
+      if (!validateFile) return callback(true, "GEN0021");
+
+     await this.additiveUploadSheets.destroy({
+        where: {
+          id: sheetId,
+          additive_id: additiveId,
+          status: IS_ACTIVE,
+        }
+      });
+
+      return callback(false, "ADTIVE0099");
+
+    } catch (error) {
+      console.log(error)
+      createLog(error, "deleteAdditiveSheets",
+        {
+          additiveId: additiveId,
+          sheetId: sheetId
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  };
 }
 
 export default new Additives();
