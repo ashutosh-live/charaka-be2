@@ -70,6 +70,10 @@ class productFormulation {
           primaryKey: true,
           autoIncrement: true,
         },
+        user_product_id:{
+          type:DataTypes.INTEGER,
+          allowNull:false
+        },
         comparison_name: {
           type: DataTypes.STRING,
           allowNull: true,
@@ -2914,6 +2918,7 @@ class productFormulation {
         {
           comparison_name: comparisonName,
           formulation_ids: extractIds,
+          user_product_id:productId,
           comparison_factors: extractComparedIds,
           created_by: userId,
           updated_by: userId
@@ -2980,6 +2985,24 @@ class productFormulation {
       
     } catch (error) {
       createLog(error, 'getActivityLog', null, "productsModel");
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getComparedFormulationsList(user_id: number,productId: number, callback: Function): Promise<any> {
+    try {
+      if (!productId) return callback(true, 'PRODUCT0005', null);
+      if (user_id) {
+        const comparedFormulationList = await this.compareFormulation.findAll({
+          where: {
+            user_product_id:productId
+          },
+        });
+        return callback(false, comparedFormulationList, "PRODUCT00130");
+      }
+      return callback(true, null, "GEN0004");
+    } catch (error) {
+      createLog(error, 'getComparedFormulationsList', { "user_id": user_id }, "productsModel");
       return callback(true, null, "GEN0004");
     }
   }
