@@ -2081,8 +2081,22 @@ class productFormulation {
       ];
 
       condition.where = {
-        "$productFormulation.status$": 1,
-        "$productFormulation.created_at$": dateRange
+        [Op.and]: [
+          {
+            "$productFormulation.status$": 1,
+            "$productFormulation.created_at$": dateRange,
+          },
+          {
+            [Op.or]: [
+              {
+                "$productFormulation.formulationProductName.is_test$": 0
+              },
+              {
+                "$productFormulation.formulationProductName.is_test$": null
+              }
+            ]
+          }
+        ]
       };
 
       // if (Object.keys(userWhereCondition)) {
@@ -2312,8 +2326,22 @@ class productFormulation {
       ];
 
       condition.where = {
-        "$productFormulation.status$": 1,
-        "$productFormulation.created_at$": dateRange
+        [Op.and]: [
+          {
+            "$productFormulation.status$": 1,
+            "$productFormulation.created_at$": dateRange,
+          },
+          {
+            [Op.or]: [
+              {
+                "$productFormulation.formulationProductName.is_test$": 0
+              },
+              {
+                "$productFormulation.formulationProductName.is_test$": null
+              }
+            ]
+          }
+        ]
       };
      
       // condition.order = [["productName", "ASC"]];
@@ -2923,7 +2951,7 @@ class productFormulation {
         {
           comparison_name: comparisonName,
           formulation_ids: extractIds,
-          user_product_id:productId,
+          user_product_id: productId,
           comparison_factors: extractComparedIds,
           created_by: userId,
           updated_by: userId
