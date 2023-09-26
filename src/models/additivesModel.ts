@@ -3916,7 +3916,7 @@ class Additives {
               model: this.additiveUploadSheets,
               as: "additiveUploadSheets",
               attributes: [
-                ["id", "id"],
+                ["id", "additiveFileId"],
                 ["additive_id", "additiveId"],
                 ["animal_ultra", "animalultra"],
                 ["file_path", "filePath"],
@@ -3963,7 +3963,7 @@ class Additives {
               model: this.additiveUploadSheets,
               as: "additiveUploadSheets",
               attributes: [
-                ["id", "id"],
+                ["id", "additiveFileId"],
                 ["additive_id", "additiveId"],
                 ["animal_ultra", "animalultra"],
                 ["file_path", "filePath"],
