@@ -1462,7 +1462,7 @@ const responseCode = {
     },
     'PRODUCT0131': {
         code: 'PRODUCT00131',
-        msg: 'Compared Formulations doesnt exists'
+        msg: 'Compared Formulations Not Found.'
     },
     'PRODUCT00132': {
         code: 'PRODUCT00132',
