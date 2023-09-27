@@ -25,7 +25,7 @@ import {
   REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, IS_INACTIVE,
   IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION, IS_ACTIVE_OR_INACTIVE, ADDITIVE_DETAIL_LABEL, PHYSICO_CHEMICAL_LABEL,
   ORGANOLEPTIC_LABEL, SUSTAINABILITY_LABEL, ANIMAL_USE_HEALTH_LABEL, ULTRA_PROCESSED_HEALTH_LABEL, ANIMAL_INGREDIENT_LABEL, ULTRA_INGREDIENT_LABEL, ADDITIVE_DETAIL_PROPERTY,
-  IS_ULTRA_BASED_UPLOAD, IS_ANIMAL_BASED_UPLOAD} from "../helpers/constant"
+  IS_ULTRA_BASED_UPLOAD, IS_ANIMAL_BASED_UPLOAD, ADDITIVE_FILE_PATH} from "../helpers/constant"
 
 import { SUSTAINABILITY, ANIMAL_USE_HEALTH, ULTRA_PROCESSED_HEALTH, ADDITIVE_DETAIL, ORGANOLEPTIC, PHYSICO_CHEMICAL, ANIMAL_INGREDIENT, ULTRA_INGREDIENT } from "../helpers/additiveGroupMapping";
 
@@ -3941,6 +3941,10 @@ class Additives {
 
         additiveIngredients = JSON.parse(JSON.stringify(additiveIngredients));
 
+        additiveIngredients && additiveIngredients.additiveUploadSheets && additiveIngredients.additiveUploadSheets.length && additiveIngredients.additiveUploadSheets.forEach((file: any) => {
+          file.filePath = process.env.S3_BUCKET_URL + ADDITIVE_FILE_PATH + additiveId + '/' + file.filePath
+        });
+
         additiveIngredients && additiveIngredients.description ? (data.description = additiveIngredients.description) : data.description = '';
         additiveIngredients && additiveIngredients.animalReferences ? (data.animalReferences = additiveIngredients.animalReferences) : data.animalReferences = '';
         additiveIngredients && additiveIngredients.animalOrigin ? (data.animalOrigin = additiveIngredients.animalOrigin) : data.animalOrigin = '';
@@ -3953,7 +3957,7 @@ class Additives {
       if (request.body && request.body.ultraIngredient) {
         let data: { [k: string]: any } = {};
 
-        let additiveIngredients = await this.additives.findOne({
+        let ultraIngredient = await this.additives.findOne({
           attributes: [
             ["description", "description"],
             [Sequelize.col("additiveProperties.ultra_references"), "ultraReferences"]
@@ -3986,11 +3990,15 @@ class Additives {
           where: { id: additiveId }
         });
 
-        additiveIngredients = JSON.parse(JSON.stringify(additiveIngredients));
+        ultraIngredient = JSON.parse(JSON.stringify(ultraIngredient));
 
-        additiveIngredients && additiveIngredients.description ? (data.description = additiveIngredients.description) : data.description = '';
-        additiveIngredients && additiveIngredients.ultraReferences ? (data.ultraReferences = additiveIngredients.ultraReferences) : data.ultraReferences = '';
-        additiveIngredients && additiveIngredients.additiveUploadSheets ? (data.additiveUploadSheets = additiveIngredients.additiveUploadSheets) : data.additiveUploadSheets = [];
+        ultraIngredient && ultraIngredient.additiveUploadSheets && ultraIngredient.additiveUploadSheets.length && ultraIngredient.additiveUploadSheets.forEach((file: any) => {
+          file.filePath = process.env.S3_BUCKET_URL + ADDITIVE_FILE_PATH + additiveId + '/' + file.filePath
+        });
+
+        ultraIngredient && ultraIngredient.description ? (data.description = ultraIngredient.description) : data.description = '';
+        ultraIngredient && ultraIngredient.ultraReferences ? (data.ultraReferences = ultraIngredient.ultraReferences) : data.ultraReferences = '';
+        ultraIngredient && ultraIngredient.additiveUploadSheets ? (data.additiveUploadSheets = ultraIngredient.additiveUploadSheets) : data.additiveUploadSheets = [];
 
         responsedata.ultraIngredient = data;
       };

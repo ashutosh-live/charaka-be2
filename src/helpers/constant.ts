@@ -71,3 +71,4 @@ export const ADDITIVE_DETAIL_PROPERTY = "additiveProperty"
 
 export const IS_ANIMAL_BASED_UPLOAD = 1;
 export const IS_ULTRA_BASED_UPLOAD = 2;
+export const ADDITIVE_FILE_PATH = '/additiveSheet/files/'
