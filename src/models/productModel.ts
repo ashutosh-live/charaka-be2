@@ -1607,6 +1607,10 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
+        total_weight: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
         updated_by: {
           type: DataTypes.INTEGER,
           allowNull: false,
