@@ -1460,6 +1460,14 @@ const responseCode = {
         code: 'PRODUCT00130',
         msg: 'Get Compared Formulations fetch successfully'
     },
+    'PRODUCT0131': {
+        code: 'PRODUCT00131',
+        msg: 'Compared Formulations doesnt exists'
+    },
+    'PRODUCT00132': {
+        code: 'PRODUCT00132',
+        msg: 'Compared Formulations deleted Successfully'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
