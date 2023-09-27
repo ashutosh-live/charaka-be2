@@ -632,6 +632,21 @@ class product {
           }
         })
       }
+
+      if (productData.product_additives) {
+        for (let data of productData.product_additives) {
+          if (data.plant_functionality_id !== null) {
+            let queryObject = { id: data.plant_functionality_id, status: 1 };
+            let findFunctionalityData = await this.functionalities.findOne({
+              where: queryObject
+            });
+            let functionalityName = JSON.parse(JSON.stringify(findFunctionalityData));
+            if (functionalityName.id === data.plant_functionality_id) {
+              data.linked_plant_functionality = functionalityName.name;
+            }
+          }
+        }
+      }
       replacementData = JSON.parse(JSON.stringify(replacementData));
       replacementData && replacementData.forEach((data) => {
         let additiveIndex = productData.product_additives && productData.product_additives.findIndex(object => {
@@ -944,6 +959,20 @@ public async searchPlantPreparationByKeyword(keyword: string, page: number, size
             },
             required: false,
           },
+          {
+            model: this.plantsFunctionalities,
+            as: "plantsFunctionalities1",
+            attributes: ["id", "plant_id", "plant_part_id", "plant_sub_part", "functionality_id", "explanation"],
+            required: false,
+            include: [
+              {
+                model: this.functionalities,
+                as: "functionality",
+                attributes: [["id", "functionality_id"], ["name", "functionality_name"]],
+                required: false,
+              },
+            ],
+          },
         ],
       },
       {
@@ -996,7 +1025,6 @@ public async searchPlantPreparationByKeyword(keyword: string, page: number, size
         required: false,
       },
     ];
-
     // Add dynamic 'where' condition for 'plants' association based on the presence of 'keyword'
     if (keyword) {
       condition.include[0].where = {
@@ -1016,7 +1044,19 @@ public async searchPlantPreparationByKeyword(keyword: string, page: number, size
     condition.offset = offset;
 
     // Use findAndCountAll to get the count and the rows
-    const rows = await this.plantsExtraction.findAll(condition);
+    let rows = await this.plantsExtraction.findAll(condition);
+    rows = JSON.parse(JSON.stringify(rows))
+    rows = rows.map((data)=>{
+      const { plant, plantParts } = data;
+      const { id } = plantParts;
+      const { plantsFunctionalities1 } = plant;
+      if (id && plantsFunctionalities1) {
+        plant.plantsFunctionalities1 = plantsFunctionalities1
+        .filter(({ plant_part_id })=>plant_part_id === id);
+      }
+      data.plant = plant;
+      return data;
+    })
     const count = rows.length;
     // Return the count and matching rows to the callback
     return callback(false, { count, rows }, "PRODUCT00124");
