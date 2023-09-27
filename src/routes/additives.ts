@@ -104,6 +104,9 @@ class Additives {
         this.router.get("/product-categories-lookup", this.additivesController.getProductCategories());
         this.router.get("/get-additive-replacement-tags/:additiveId/:additiveReplacementId", this.additivesController.getAdditivePlantReplacementTags());
         this.router.get("/additive-assignment-filters-list", this.additivesController.additiveAssignmentFilterList());
+        this.router.post("/upload-additive-sheets/animal/:additiveId", upload.any(), this.additivesController.uploadSheetForAnimalBasedAdditives());
+        this.router.post("/upload-additive-sheets/ultra/:additiveId", upload.any(), this.additivesController.uploadSheetForUltraBasedAdditives());
+        this.router.delete("/delete-additive-sheets/:sampleSheetId", this.additivesController.deleteAdditiveSheets());
 
         return this.router;
     }

@@ -86,6 +86,10 @@ const responseCode = {
         code: 'GEN0020',
         msg: 'Records already exists.'
     },
+    'GEN0021': {
+        code: 'GEN0021',
+        msg: 'File not found.'
+    },
 
 
     // validation error code
@@ -902,6 +906,34 @@ const responseCode = {
     'ADTIVE0092': {
         code: 'ADTIVE0092',
         msg: 'Error while making additive task.'
+    },
+    'ADTIVE0093': {
+        code: 'ADTIVE0093',
+        msg: 'Maximum files limit reached'
+    },
+    'ADTIVE0094': {
+        code: 'ADTIVE0094',
+        msg: 'Additive sheet added successfully'
+    },
+    'ADTIVE0095': {
+        code: 'ADTIVE0095',
+        msg: 'Please select a file before submit.'
+    },
+    'ADTIVE0096': {
+        code: 'ADTIVE0096',
+        msg: 'Invalid property name.'
+    },
+    'ADTIVE0097': {
+        code: 'ADTIVE0097',
+        msg: 'Invalid property value.'
+    },
+    'ADTIVE0098': {
+        code: 'ADTIVE0098',
+        msg: 'Invalid property type.'
+    },
+    'ADTIVE0099': {
+        code: 'ADTIVE0099',
+        msg: 'Additive sheet deleted successfully.'
     },
 
     //
