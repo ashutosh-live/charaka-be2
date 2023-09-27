@@ -4373,7 +4373,7 @@ class AdditivesController {
 
        /**
      * @swagger
-     * /additives/delete-additive-sheets/{additiveId}/{sampleSheetId}:
+     * /additives/delete-additive-sheets/{sampleSheetId}:
      *   delete:
      *     tags:
      *       - AdditivesController
@@ -4382,11 +4382,6 @@ class AdditivesController {
      *     produces:
      *       - application/json
      *     parameters:
-     *       - in: path
-     *         name: additiveId
-     *         schema:
-     *           type: integer
-     *         required: true
      *       - in: path
      *         name: sampleSheetId
      *         schema:
@@ -4413,10 +4408,9 @@ class AdditivesController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         
-                        let additiveId = +request.params.additiveId;
                         let sheetId = +request.params.sampleSheetId;
 
-                        additivesModel.deleteAdditiveSheets(additiveId, sheetId, function (error: boolean, code: string) {
+                        additivesModel.deleteAdditiveSheets(sheetId, function (error: boolean, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

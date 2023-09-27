@@ -8441,13 +8441,12 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
   };
 
 
-  public async deleteAdditiveSheets(additiveId: number, sheetId: number, callback: Function): Promise<any> {
+  public async deleteAdditiveSheets(sheetId: number, callback: Function): Promise<any> {
     try {
 
       let validateFile = await this.additiveUploadSheets.findOne({
         where: {
           id: sheetId,
-          additive_id: additiveId,
           status: IS_ACTIVE,
         }
       });
@@ -8458,7 +8457,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
      await this.additiveUploadSheets.destroy({
         where: {
           id: sheetId,
-          additive_id: additiveId,
           status: IS_ACTIVE,
         }
       });
@@ -8469,7 +8467,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       console.log(error)
       createLog(error, "deleteAdditiveSheets",
         {
-          additiveId: additiveId,
           sheetId: sheetId
         },
         "additivesModel"
