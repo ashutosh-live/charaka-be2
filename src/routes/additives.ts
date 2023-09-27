@@ -106,7 +106,7 @@ class Additives {
         this.router.get("/additive-assignment-filters-list", this.additivesController.additiveAssignmentFilterList());
         this.router.post("/upload-additive-sheets/animal/:additiveId", upload.any(), this.additivesController.uploadSheetForAnimalBasedAdditives());
         this.router.post("/upload-additive-sheets/ultra/:additiveId", upload.any(), this.additivesController.uploadSheetForUltraBasedAdditives());
-        this.router.delete("/delete-additive-sheets/:additiveId/:sheetId", this.additivesController.deleteAdditiveSheets());
+        this.router.delete("/delete-additive-sheets/:additiveId/:sampleSheetId", this.additivesController.deleteAdditiveSheets());
 
         return this.router;
     }

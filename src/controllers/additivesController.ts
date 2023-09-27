@@ -4373,7 +4373,7 @@ class AdditivesController {
 
        /**
      * @swagger
-     * /additives/delete-additive-sheets/{additiveId}/{sheetId}:
+     * /additives/delete-additive-sheets/{additiveId}/{sampleSheetId}:
      *   delete:
      *     tags:
      *       - AdditivesController
@@ -4388,7 +4388,7 @@ class AdditivesController {
      *           type: integer
      *         required: true
      *       - in: path
-     *         name: sheetId
+     *         name: sampleSheetId
      *         schema:
      *           type: integer
      *         required: true
@@ -4414,7 +4414,7 @@ class AdditivesController {
                     } else {
                         
                         let additiveId = +request.params.additiveId;
-                        let sheetId = +request.params.sheetId;
+                        let sheetId = +request.params.sampleSheetId;
 
                         additivesModel.deleteAdditiveSheets(additiveId, sheetId, function (error: boolean, code: string) {
                             if (error) {
