@@ -2232,12 +2232,15 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productReplacementService.AddProductReplacementToList(user_id, parseInt(request.params.productId), parseInt(request.params.additivePlantReplacementId), function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            productReplacementService.AddProductReplacementToList(user_id, parseInt(productDetails.id), parseInt(request.params.additivePlantReplacementId), function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
                         })
                     }
 
@@ -3571,13 +3574,16 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
-                        productModel.searchPlantsReplacementSuggestions(user_id, parseInt(request.params.productId), additivesId, function (error: boolean, data: any, code: string) {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            productModel.searchPlantsReplacementSuggestions(user_id, parseInt(productDetails.id), additivesId, function (error: boolean, data: any, code: string) {
 
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
+                                if (!error) {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
 
-                            return apiResponse.unauthorizedResponse(response, code);
+                                return apiResponse.unauthorizedResponse(response, code);
+                            })
                         })
 
                     }
@@ -4537,12 +4543,15 @@ class ProductsController {
                         const user_id = +request.headers.userId;
                         let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
                         const keyword: string = '';
-                        replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), additivesId, keyword, function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(productDetails.id), additivesId, keyword, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
                         })
                     }
 
@@ -5989,6 +5998,80 @@ return [
 
             } catch (err) {
                 createLog(err, 'getComparedFormulationsList', null, "ProductsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
+
+ /**
+         * @swagger
+         * /products/{productId}/compared-formulation-delete:
+         *   delete:
+         *     tags:
+         *       - ProductsController
+         *     summary: Delete Compared Formulations
+         *     parameters:
+         *       - in: path
+         *         name: productId
+         *         schema:
+         *         type: integer
+         *         required: true
+         *         description:  product Id
+         *       - name: body
+         *         description: object
+         *         in: body
+         *         required: true
+         *         schema:
+         *           type: object
+         *           required:
+         *             - comparedFormulationIds
+         *           properties:
+         *             comparedFormulationIds:
+         *               type: array
+         *               items:
+         *                  type: number
+         *       - name: token
+         *         in: header
+         *         type: string
+         *         required: false
+         *         description: token
+         *     responses:
+         *       200:
+         *         description:  Delete Compared Formulation Successfully.
+         *
+         */
+
+ public deleteComparedFormulation(): any {
+    return [
+        authenticateJWT,
+        this.productsValidation.deleteComparedFormulation(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const user_id = +request.headers.userId;
+                    const ids = request.body.comparedFormulationIds;
+                    const roleId = (request.headers.userRole as string[]).map(val => +val);
+                    const productId = +request.params.productId;
+                    productService.checkIfProductExistsToUser(user_id, roleId,productId).then((product) => {
+                    productFormulationService.deleteComparedFormulation(product.id,ids, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponse(response, code);
+                        }
+                    })
+                }).catch((err) => {
+                    return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                });
+                }
+            } catch (err: any) {
+                createLog(err, 'deleteComparedFormulation', null, "productsController");
                 return apiResponse.ErrorResponse(response, "GEN0004");
             }
         }

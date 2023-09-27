@@ -4373,7 +4373,7 @@ class productModel {
     try {
       let error = false;
       const findProduct = await this.product.findOne({
-        where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
+        where: { [Op.and]: [{ id: productId, status: 1 }] },
       });
       if (!findProduct) {
         error = !findProduct;

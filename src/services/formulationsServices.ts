@@ -2081,8 +2081,22 @@ class productFormulation {
       ];
 
       condition.where = {
-        "$productFormulation.status$": 1,
-        "$productFormulation.created_at$": dateRange
+        [Op.and]: [
+          {
+            "$productFormulation.status$": 1,
+            "$productFormulation.created_at$": dateRange,
+          },
+          {
+            [Op.or]: [
+              {
+                "$productFormulation.formulationProductName.is_test$": 0
+              },
+              {
+                "$productFormulation.formulationProductName.is_test$": null
+              }
+            ]
+          }
+        ]
       };
 
       // if (Object.keys(userWhereCondition)) {
@@ -2312,8 +2326,22 @@ class productFormulation {
       ];
 
       condition.where = {
-        "$productFormulation.status$": 1,
-        "$productFormulation.created_at$": dateRange
+        [Op.and]: [
+          {
+            "$productFormulation.status$": 1,
+            "$productFormulation.created_at$": dateRange,
+          },
+          {
+            [Op.or]: [
+              {
+                "$productFormulation.formulationProductName.is_test$": 0
+              },
+              {
+                "$productFormulation.formulationProductName.is_test$": null
+              }
+            ]
+          }
+        ]
       };
      
       // condition.order = [["productName", "ASC"]];
@@ -2923,7 +2951,7 @@ class productFormulation {
         {
           comparison_name: comparisonName,
           formulation_ids: extractIds,
-          user_product_id:productId,
+          user_product_id: productId,
           comparison_factors: extractComparedIds,
           created_by: userId,
           updated_by: userId
@@ -3002,11 +3030,51 @@ class productFormulation {
             user_product_id:productId
           },
         });
-        return callback(false, comparedFormulationList, "PRODUCT00130");
+        const promises = comparedFormulationList.map(async (el) => {
+          const formulationIds = el.formulation_ids.split(',');
+          let formulationData = await this.productFormulation.findAll({
+            where: {
+              formulation_id: { [Op.in]: formulationIds },
+            },
+            attributes: ['formulation_name'],
+          });
+          el.dataValues.formulation_names = formulationData.map(item => item.formulation_name).join(',');
+          return el; 
+        
+        });
+        const updatedComparedFormulationList = await Promise.all(promises);
+        return callback(false, updatedComparedFormulationList, "PRODUCT00130");
       }
       return callback(true, null, "GEN0004");
     } catch (error) {
       createLog(error, 'getComparedFormulationsList', { "productId": productId }, "productsModel");
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async deleteComparedFormulation(
+    productId:number,
+    ids: number[],
+    callback: Function
+  ): Promise<any> {
+    try {
+      let check = false;
+     let checkData = await  this.compareFormulation.destroy({
+        where: {
+          [Op.and]: {
+            id: {
+              [Op.in]: ids
+          },
+            user_product_id: productId,
+          },
+        },
+      });
+      if (!checkData) {
+        check = !checkData;
+        return callback(check, null, "PRODUCT0131");
+      }
+      return callback(check, null, "PRODUCT00132");
+    } catch (error) {
       return callback(true, null, "GEN0004");
     }
   }
