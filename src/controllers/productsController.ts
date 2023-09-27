@@ -2232,12 +2232,15 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productReplacementService.AddProductReplacementToList(user_id, parseInt(request.params.productId), parseInt(request.params.additivePlantReplacementId), function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            productReplacementService.AddProductReplacementToList(user_id, parseInt(productDetails.id), parseInt(request.params.additivePlantReplacementId), function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
                         })
                     }
 
@@ -3571,13 +3574,16 @@ class ProductsController {
                     } else {
                         const user_id = +request.headers.userId;
                         let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
-                        productModel.searchPlantsReplacementSuggestions(user_id, parseInt(request.params.productId), additivesId, function (error: boolean, data: any, code: string) {
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            productModel.searchPlantsReplacementSuggestions(user_id, parseInt(productDetails.id), additivesId, function (error: boolean, data: any, code: string) {
 
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
+                                if (!error) {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
 
-                            return apiResponse.unauthorizedResponse(response, code);
+                                return apiResponse.unauthorizedResponse(response, code);
+                            })
                         })
 
                     }
@@ -4537,12 +4543,15 @@ class ProductsController {
                         const user_id = +request.headers.userId;
                         let additivesId = request.body && request.body.additivesId ? request.body.additivesId : [];
                         const keyword: string = '';
-                        replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(request.params.productId), additivesId, keyword, function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            replacementGroupsService.SearchProductReplacementsWithTags(user_id, parseInt(productDetails.id), additivesId, keyword, function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
                         })
                     }
 

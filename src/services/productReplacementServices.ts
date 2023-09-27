@@ -61,7 +61,7 @@ class productReplacement {
       let error = false;
       let productAdditiveReplacementData: any, data: any;
       const findProduct = await this.product.findOne({
-        where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
+        where: { [Op.and]: [{ id: productId, status: 1 }] },
       });
       const findAdditivePlantReplacement =
         await this.additivesPlantReplacements.findOne({
