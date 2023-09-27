@@ -92,6 +92,9 @@ class Products {
         this.router.post("/:productId/save-compared-formulation", this.productsController.saveComparedFormulation());
         this.router.get("/:productId/search-plant-preparation", this.productsController.searchPlantPreparationByKeyword());
         this.router.get("/:productId/product-formulation-activity-log/:formulationId", this.productsController.activityLogForProductFormulation());
+        this.router.get("/:productId/compared-formulation-list", this.productsController.getComparedFormulationsList());
+        this.router.delete("/:productId/compared-formulation-delete", this.productsController.deleteComparedFormulation());
+        
         return this.router;
     }
 }

@@ -171,9 +171,12 @@ class productModel {
         },
         additive_id: {
           type: DataTypes.INTEGER,
-          allowNull: false,
+          allowNull: true,
         },
         plant_extraction_id: {
+          type: DataTypes.INTEGER,
+        },
+        plant_functionality_id :{
           type: DataTypes.INTEGER,
         },
         status: {
@@ -2459,6 +2462,25 @@ class productModel {
       as: "additivesPlantReplacements",
     });
 
+    this.plants.hasMany(this.plantsFunctionalities, {
+      as: "plantsFunctionalities1",
+      foreignKey: "plant_id",
+    })
+
+    this.plantsFunctionalities.belongsTo(this.plants, {
+      foreignKey: "plant_id",
+    })
+
+    /*this.plantsParts.hasMany(this.plantsFunctionalities, {
+      as: "plantsFunctionalities2",
+      foreignKey: "plant_part_id",
+    })
+
+    this.plantsFunctionalities.belongsTo(this.plantsParts, {
+      //as: "plantsFunctionalities2",
+      foreignKey: "plant_part_id",
+    });*/
+
     this.additivesPlantReplacements.belongsTo(this.plantsExtraction, {
       foreignKey: "plant_extraction_id",
       as: "plantExtractions",
@@ -2791,9 +2813,10 @@ class productModel {
     );
   }
 
-  public async searchAndAddBulkProductAdditives(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number, addIngredient: string, callback: Function): Promise<any> {
+  public async searchAndAddBulkProductAdditives(user_id: number, productId: number, productAdditiveId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number, is_plant_linked:any, addIngredient: string, callback: Function): Promise<any> {
     try {
       let error = false;
+      let newUserProductAdditives;
       let ingredientsSpace = ingredients.map(str => str.replace(/\s+/g, ''));
       const findProduct = await this.product.findOne({
         where: {
@@ -3007,6 +3030,7 @@ class productModel {
               additive_id: obj.additive_id,
               status: 1,
               plant_extraction_id: extractionId ? extractionId : null ,
+              is_plant_linked: is_plant_linked ? is_plant_linked : null
             }));
             let FilterExistInDatabse = SearchedAdditives.filter((obj: any) =>
               lowerCaseNames.includes(obj.name.toLowerCase()) ||
@@ -3018,6 +3042,7 @@ class productModel {
               additive_id: obj.id,
               status: 1,
               plant_extraction_id: extractionId ? extractionId : null,
+              is_plant_linked: is_plant_linked ? is_plant_linked: null
             }));
             let FilterNotExistInDatabse = CheckNotSearchedAdditives.filter(
               (value: any) =>
@@ -3029,15 +3054,32 @@ class productModel {
               additive_id: null,
               status: 1,
               plant_extraction_id: extractionId ? extractionId : null,
+              is_plant_linked: is_plant_linked ? is_plant_linked : null
             }));
             let InsertBulkNotSearchedProductAdditives: any = [
               ...FilterExistInDatabse,
               ...FilterExistSynonymInDatabase,
               ...FilterNotExistInDatabse,
             ];
-            const newUserProductAdditives = await this.productAdditives.bulkCreate(
-              InsertBulkNotSearchedProductAdditives
-            );
+            if(InsertBulkNotSearchedProductAdditives.length === 1 && (productAdditiveId)){
+              newUserProductAdditives = await this.productAdditives.update(
+                InsertBulkNotSearchedProductAdditives[0],
+                {
+                  where :{
+                    id : productAdditiveId
+                  }
+                }
+              );
+            }else{
+              await this.deleteProductAdditive(
+                user_id,
+                productId,
+                productAdditiveId
+              );
+              newUserProductAdditives = await this.productAdditives.bulkCreate(
+                InsertBulkNotSearchedProductAdditives
+              );
+            }
             const userProductAdditiveIds = newUserProductAdditives.filter(dd => dd.additive_id).map(obj => obj.additive_id);
             let getAdditiveReplacementData = [];
             if(userProductAdditiveIds.length){
@@ -3104,9 +3146,10 @@ class productModel {
         return callback(true, null, "GEN0004");
     }
   }
-  public async updateProductAdditive(user_id: number, productId: number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number,is_plant_linked:any, addIngredient: string, callback: Function): Promise<any> {
+  /*public async updateProductAdditive(user_id: number, productId: number, additiveId:number, appName: string, flagName: string, label_image: any[], ingredients: string[], extractionId : number,is_plant_linked:any, addIngredient: string, callback: Function): Promise<any> {
     try {
       let error = false;
+      let newUserProductAdditives;
       let ingredientsSpace = ingredients.map(str => str.replace(/\s+/g, ''));
       const findProduct = await this.product.findOne({
         where: {
@@ -3351,9 +3394,26 @@ class productModel {
               ...FilterExistSynonymInDatabase,
               ...FilterNotExistInDatabse,
             ];
-            const newUserProductAdditives = await this.productAdditives.bulkCreate(
-              InsertBulkNotSearchedProductAdditives
-            );
+            if(InsertBulkNotSearchedProductAdditives.length === 1){
+              newUserProductAdditives = await this.productAdditives.update(
+                InsertBulkNotSearchedProductAdditives[0],
+                {
+                  where :{
+                    id : additiveId
+                  }
+                }
+              );
+  
+            }else{
+              await this.deleteProductAdditive(
+                user_id,
+                productId,
+                additiveId
+              );
+              newUserProductAdditives = await this.productAdditives.bulkCreate(
+                InsertBulkNotSearchedProductAdditives
+              );
+            }
             const userProductAdditiveIds = newUserProductAdditives.filter(dd => dd.additive_id).map(obj => obj.additive_id);
             let getAdditiveReplacementData = [];
             if(userProductAdditiveIds.length){
@@ -3419,7 +3479,7 @@ class productModel {
 
         return callback(true, null, "GEN0004");
     }
-  }
+  }*/
   
   public async editProductAdditive(
     user_id: number,
@@ -3429,14 +3489,15 @@ class productModel {
     callback: Function
   ): Promise<any> {
     try {
-      await this.deleteProductAdditive(
+      /*await this.deleteProductAdditive(
         user_id,
         productAdditive.user_product_id,
         productAdditive.id
-      );
-      await this.updateProductAdditive(
+      );*/
+      await this.searchAndAddBulkProductAdditives(
         user_id,
         productAdditive.user_product_id,
+        productAdditive.id,
         appName,
         flagName,
         [],
@@ -3466,7 +3527,7 @@ class productModel {
     callback: Function
   ): Promise<any> {
     try {
-     const {user_product_id,id ,extraction_id,is_plant_linked} = productAdditive
+     const {user_product_id,id ,extraction_id,is_plant_linked,functionality_id} = productAdditive
       let error = false;
       const findProduct = await this.product.findOne({
         where: {
@@ -3501,9 +3562,11 @@ class productModel {
         return callback(error, null, "PRODUCT0038");
       }else{
         const findextrationId = extraction_id ? extraction_id : null;
+
         const data =  await this.productAdditives.update(
           { plant_extraction_id: findextrationId,
-            is_plant_linked
+            is_plant_linked,
+            plant_functionality_id : functionality_id
           },
           {
             where: {
@@ -4314,7 +4377,7 @@ class productModel {
     try {
       let error = false;
       const findProduct = await this.product.findOne({
-        where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
+        where: { [Op.and]: [{ id: productId, status: 1 }] },
       });
       if (!findProduct) {
         error = !findProduct;
@@ -4651,6 +4714,7 @@ class productModel {
         ["additive_id", "additiveId"],
         ["product_category", "productCategory"],
         ["additives_plant_replacement_id", "additivesPlantReplacementId"],
+        [Sequelize.literal('DATE_FORMAT(`additives_replacements_tag`.`created_at`, "%Y-%m-%d")'), 'createdAt'],
         [Sequelize.col("productAdditiveName.name"), "additiveName"],
         [Sequelize.col("tagsAdditivePlantReplacement.replacement_type"), "replacementType"],
         [Sequelize.col("tagsAdditivePlantReplacement->plantExtractions->plant.id"), "plantId"],

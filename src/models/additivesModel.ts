@@ -21,10 +21,13 @@ import plantsModel from "./plantsModel";
 import responseCode from "../helpers/response";
 import { createLog } from "./loggerModel";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
-import { json } from "body-parser";
-import { off } from "process";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL,IS_INACTIVE,
-IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION, IS_ACTIVE_OR_INACTIVE } from "../helpers/constant"
+import {
+  REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, IS_INACTIVE,
+  IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION, IS_ACTIVE_OR_INACTIVE, ADDITIVE_DETAIL_LABEL, PHYSICO_CHEMICAL_LABEL,
+  ORGANOLEPTIC_LABEL, SUSTAINABILITY_LABEL, ANIMAL_USE_HEALTH_LABEL, ULTRA_PROCESSED_HEALTH_LABEL, ANIMAL_INGREDIENT_LABEL, ULTRA_INGREDIENT_LABEL, ADDITIVE_DETAIL_PROPERTY,
+  IS_ULTRA_BASED_UPLOAD, IS_ANIMAL_BASED_UPLOAD, ADDITIVE_FILE_PATH} from "../helpers/constant"
+
+import { SUSTAINABILITY, ANIMAL_USE_HEALTH, ULTRA_PROCESSED_HEALTH, ADDITIVE_DETAIL, ORGANOLEPTIC, PHYSICO_CHEMICAL, ANIMAL_INGREDIENT, ULTRA_INGREDIENT } from "../helpers/additiveGroupMapping";
 
 class Additives {
   private additives;
@@ -63,6 +66,11 @@ class Additives {
   private additiveGroupReplacementProperties;
   private additiveTaskAssignee;
   private plantsFunctionalities;
+  private additiveProperties;
+  private additiveUploadSheets;
+  private additiveAnimalBasedHealthProperties;
+  private additiveUltraprocessedHealthProperties;
+  private additiveSustainabilityProperties;
 
   constructor() {
     this.additives = db.define(
@@ -115,6 +123,12 @@ class Additives {
         is_animal_based: {
           type: DataTypes.INTEGER,
           defaultValue: 0,
+        },
+        description: {
+          type: DataTypes.STRING,
+        },
+        is_original: {
+          type: DataTypes.INTEGER,
         },
         status: {
           type: DataTypes.INTEGER,
@@ -1730,6 +1744,267 @@ class Additives {
       }
     );
 
+    this.additiveSustainabilityProperties = db.define(
+      "additive_sustainability_properties",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        carbon_foot_print: {
+          type: DataTypes.STRING,
+        },
+        additional_comments: {
+          type: DataTypes.STRING,
+        },
+        energy_consumptions: {
+          type: DataTypes.STRING,
+        },
+        water_consumptions: {
+          type: DataTypes.STRING,
+        },
+        land_consumptions: {
+          type: DataTypes.STRING,
+        },
+        references: {
+          type: DataTypes.STRING,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
+    this.additiveUltraprocessedHealthProperties = db.define(
+      "additive_ultraprocessed_health_properties",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        no_of_prosess_steps: {
+          type: DataTypes.INTEGER,
+        },
+        temperature: {
+          type: DataTypes.STRING,
+        },
+        pressure: {
+          type: DataTypes.STRING,
+        },
+        chemical_residues_name: {
+          type: DataTypes.STRING,
+        },
+        chemical_residues_amount: {
+          type: DataTypes.INTEGER,
+        },
+        nutrition_before_processing: {
+          type: DataTypes.STRING,
+        },
+        nutrition_after_processing: {
+          type: DataTypes.STRING,
+        },
+        food_uses: {
+          type: DataTypes.STRING,
+        },
+        other_uses: {
+          type: DataTypes.STRING,
+        },
+        health_impact: {
+          type: DataTypes.STRING,
+        },
+        references: {
+          type: DataTypes.STRING,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
+    this.additiveAnimalBasedHealthProperties = db.define(
+      "additive_animal_based_health_properties",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        food_uses: {
+          type: DataTypes.STRING,
+        },
+        other_uses: {
+          type: DataTypes.STRING,
+        },
+        health_impact: {
+          type: DataTypes.STRING,
+        },
+        references: {
+          type: DataTypes.STRING,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
+    this.additiveUploadSheets = db.define(
+      "additive_uploaded_sheets",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        file_name: {
+          type: DataTypes.STRING,
+        },
+        file_path: {
+          type: DataTypes.STRING,
+        },
+        animal_ultra: {
+          type: DataTypes.INTEGER,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
+      }
+    );
+
+    this.additiveProperties = db.define(
+      "additives_properties",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        animal_origin: {
+          type: DataTypes.STRING,
+        },
+        secondary_functionality: {
+          type: DataTypes.STRING,
+        },
+        references: {
+          type: DataTypes.STRING,
+        },
+        ultra_references: {
+          type: DataTypes.STRING,
+        },
+        animal_references: {
+          type: DataTypes.STRING,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
     this.users.hasOne(this.usersProfiles, {
       as: "usersProfiles",
       foreignKey: "user_id",
@@ -1968,65 +2243,64 @@ class Additives {
     this.additiveTaskAssignee.belongsTo(this.researchStages, { foreignKey: 'workStatus', targetKey: 'id', as: 'assigneeResearchStages' });
     this.additiveTaskAssignee.belongsTo(this.researchStages, { foreignKey: 'previous_workStatus', targetKey: 'id', as: 'assigneePreviousResearchStatus' });
 
-    // this.additivesReplacements.belongsTo(this.status, {
-    //   foreignKey: 'replacement_status', // foreign key in 'additives_plant_replacements' table
-    //   targetKey: 'id', // primary key in 'statuses' table
-    //   as: 'additiveReplacementStatus',
+     this.additives.hasMany(this.additiveUploadSheets,
+      {
+        foreignKey: "additive_id",
+        targetKey: "additive_id",
+        as: "additiveUploadSheets",
+      }
+    );
+
+    this.additiveAnimalBasedHealthProperties.belongsTo(this.additives, {
+      foreignKey: "additive_id", as: "additiveAnimalBasedHealthProperties",
+    });
+
+    // this.additiveUltraprocessedHealthProperties.belongsTo(this.additives, {
+    //   foreignKey: "additive_id", as: "additiveUltraprocessedHealthProperties",
     // });
 
-    // this.status.hasMany(this.additivesReplacements, {
-    //   foreignKey: 'replacement_status', // foreign key in 'additives_plant_replacements' table
-    //   as: 'additivesPlantReplacements',
-    // });
-
-    // this.additivesReplacements.hasMany(this.additiveReplacementTags, {
-    //   foreignKey: 'additives_plant_replacement_id', // foreign key in 'additiveReplacementTags' table
-    //   as: 'additiveReplacementTags1',
-    // });
-
-    // this.additiveReplacementTags.belongsTo(this.additivesReplacements, {
-    //   foreignKey: 'additives_plant_replacement_id', // foreign key in 'additives_replacements_tag' table
-    //   targetKey: 'id', // primary key in 'additives_plant_replacements' table
-    //   as: 'additiveReplacement',
-    // });
+    this.additives.belongsTo(this.additiveProperties, {
+      foreignKey: "id", targetKey: "additive_id", as: "additiveProperties",
+    });
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
     try {
       let check = true;
-
-      let propertyObject = this.getPropertyObject(request.body.propertyType);
+      let error = false;
 
       if (request.body.propertyName) {
+
+        let propertyNameArray = this.getPropertyMappingObject(request.body.propertyType);
+        if (!propertyNameArray) return callback(true, 'ADTIVE0098');
+
+        let propertyNameObject = propertyNameArray.find((property) => property.propertyName == request.body.propertyName);
+
+        if (!propertyNameObject) return callback(true, "ADTIVE0096");
+        let propertyObject = this.getPropertyObject(propertyNameObject.dbTabel);
+
         let setDb: { [k: string]: any } = {};
 
         let whereSet: { [key: string]: any } = {
           additive_id: request.body.additiveId,
         };
 
-        if (request.body.propertyType.toLowerCase() == "additivedetail") {
+        if (request.body.propertyType == ADDITIVE_DETAIL_LABEL) {
           whereSet = { id: request.body.additiveId };
-        }
+        };
 
         let additiveSet = await propertyObject.findOne({
           where: whereSet,
         });
 
         if (additiveSet !== null) {
-          let whereSet: { [key: string]: any } = {
-            additive_id: request.body.additiveId,
-          };
 
-          if (request.body.propertyType.toLowerCase() == "additivedetail") {
-            whereSet = { id: request.body.additiveId };
-          }
-
-          setDb[request.body.propertyName] = request.body.propertyValue;
+          setDb[propertyNameObject.dbName] = request.body.propertyValue;
           setDb["updated_by"] = request.headers.userId || 0;
 
           let returnData = await propertyObject.update(setDb, {
             where: whereSet,
-          });
+          }).catch(err => error = true);
 
           if (returnData !== null) {
             check = false;
@@ -2034,16 +2308,20 @@ class Additives {
         } else {
           setDb["additive_id"] = request.body.additiveId;
           setDb["created_by"] = request.headers.userId || 0;
-          setDb[request.body.propertyName] = request.body.propertyValue;
-          let returnData = await propertyObject.create(setDb);
+          setDb[propertyNameObject.dbName] = request.body.propertyValue;
+          let returnData = await propertyObject.create(setDb).catch(err => error = true);
 
           if (returnData !== null) {
             check = false;
           }
         }
+      };
+
+      if (error) {
+        return callback(true, "ADTIVE0097");
       }
 
-      return callback(check);
+      return callback(check, "GEN0006");
     } catch (error) {
       createLog(
         error,
@@ -2051,7 +2329,7 @@ class Additives {
         request.body,
         "additivesModel"
       );
-      console.log(error);
+      console.log('--->', error);
 
       return callback(true);
     }
@@ -2426,6 +2704,8 @@ class Additives {
           ["enumber", "enumber"],
           ["status", "currentStatus"],
           ["functionality_id", "functionalityId"],
+          ["is_animal_based", "isAnimalBased"],
+          ["is_ultraprocessed", "isUltraprocessed"],
           ["created_by", "createdBy"],
           ["created_at", "createdAt"],
           ["updated_by", "updatedBy"],
@@ -2753,6 +3033,16 @@ class Additives {
           label: dataSet.comment,
         };
 
+        data.isUltraprocessed = {
+          value: dataSet.isUltraprocessed !== null ? dataSet.isUltraprocessed : '',
+          label: dataSet.isUltraprocessed !== null ? dataSet.isUltraprocessed : '' ,
+        };
+
+        data.isAnimalBased = {
+          value: dataSet.isAnimalBased !== null ? dataSet.isAnimalBased : '',
+          label: dataSet.isAnimalBased !== null ? dataSet.isAnimalBased : '' ,
+        };
+
         tempData.rowList.push({
           id: dataSet.additiveId,
           data: data,
@@ -2872,16 +3162,28 @@ class Additives {
     }
   }
 
-  private getPropertyObject(propertyType: string) {
-    if (propertyType.toLowerCase() == "physicochemical") {
+  private getPropertyObject(dbTableLabel: string) {
+    if (dbTableLabel == PHYSICO_CHEMICAL_LABEL) {
       return this.additivesPhysico;
     }
-    if (propertyType.toLowerCase() == "organoleptic") {
+    if (dbTableLabel == ORGANOLEPTIC_LABEL) {
       return this.additivesOrganoleptic;
     }
-    if (propertyType.toLowerCase() == "additivedetail") {
+    if (dbTableLabel == ADDITIVE_DETAIL_LABEL) {
       return this.additives;
     }
+    if (dbTableLabel == SUSTAINABILITY_LABEL) {
+      return this.additiveSustainabilityProperties;
+    }
+    if (dbTableLabel == ANIMAL_USE_HEALTH_LABEL) {
+      return this.additiveAnimalBasedHealthProperties;
+    }
+    if (dbTableLabel == ULTRA_PROCESSED_HEALTH_LABEL) {
+      return this.additiveUltraprocessedHealthProperties;
+    }
+    if (dbTableLabel == ADDITIVE_DETAIL_PROPERTY) {
+      return this.additiveProperties;
+    } 
   }
 
   public async getStatusList(callback: Function): Promise<any> {
@@ -3406,6 +3708,8 @@ class Additives {
           ["functionality_id", "functionalityId"],
           ["product_category_id", "productCategoryId"],
           ["food_category_id", "foodCategoryId"],
+          ["is_animal_based", "isAnimalBased"],
+          ["is_ultraprocessed", "isUltraprocessed"],
           [Sequelize.col("functionalities.name"), "functionalityName"],
           [Sequelize.col("productCategory.name"), "productCategoryName"],
           [Sequelize.col("foodCategory.name"), "foodCategoryName"],
@@ -3452,6 +3756,12 @@ class Additives {
       additivesData && additivesData.status
         ? (responsedata.additiveStatus = additivesData.status)
         : null;
+      additivesData && Number.isInteger(additivesData.isAnimalBased)
+        ? (responsedata.isAnimalBased = additivesData.isAnimalBased)
+        : '';
+      additivesData && Number.isInteger(additivesData.isUltraprocessed)
+        ? (responsedata.isUltraprocessed = additivesData.isUltraprocessed)
+        : '';
 
       if (request.body && request.body.additiveDetail) {
         responsedata.additiveDetail = {
@@ -3590,7 +3900,207 @@ class Additives {
         organoleptic = JSON.parse(JSON.stringify(organoleptic));
 
         responsedata.organoleptic = organoleptic;
-      }
+      };
+
+      if (request.body && request.body.animalIngredient) {
+        let data: { [k: string]: any } = {};
+
+        let additiveIngredients = await this.additives.findOne({
+          attributes: [
+            ["description", "description"],
+            [Sequelize.col("additiveProperties.animal_origin"), "animalOrigin"],
+            [Sequelize.col("additiveProperties.animal_references"), "animalReferences"]
+          ],
+          include: [
+            {
+              model: this.additiveUploadSheets,
+              as: "additiveUploadSheets",
+              attributes: [
+                ["id", "sampleSheetId"],
+                ["additive_id", "additiveId"],
+                ["animal_ultra", "sampleSheetType"],
+                ["file_path", "filePath"],
+                ["file_name", "fileName"],
+              ],
+              required: false,
+              where: {
+                status: IS_ACTIVE,
+                animal_ultra: IS_ANIMAL_BASED_UPLOAD,
+                additive_id: additiveId
+              }
+            },
+            {
+              model: this.additiveProperties,
+              as: "additiveProperties",
+              attributes: [],
+              required: false,
+            }
+          ],
+          where: { id: additiveId }
+        });
+
+        additiveIngredients = JSON.parse(JSON.stringify(additiveIngredients));
+
+        additiveIngredients && additiveIngredients.additiveUploadSheets && additiveIngredients.additiveUploadSheets.length && additiveIngredients.additiveUploadSheets.forEach((file: any) => {
+          file.filePath = process.env.S3_BUCKET_URL + ADDITIVE_FILE_PATH + additiveId + '/' + file.filePath
+        });
+
+        additiveIngredients && additiveIngredients.description ? (data.description = additiveIngredients.description) : data.description = '';
+        additiveIngredients && additiveIngredients.animalReferences ? (data.animalReferences = additiveIngredients.animalReferences) : data.animalReferences = '';
+        additiveIngredients && additiveIngredients.animalOrigin ? (data.animalOrigin = additiveIngredients.animalOrigin) : data.animalOrigin = '';
+        additiveIngredients && additiveIngredients.additiveUploadSheets ? (data.additiveUploadSheets = additiveIngredients.additiveUploadSheets) : data.additiveUploadSheets = [];
+
+        responsedata.animalIngredient = data;
+      };
+
+
+      if (request.body && request.body.ultraIngredient) {
+        let data: { [k: string]: any } = {};
+
+        let ultraIngredient = await this.additives.findOne({
+          attributes: [
+            ["description", "description"],
+            [Sequelize.col("additiveProperties.ultra_references"), "ultraReferences"]
+          ],
+          include: [
+            {
+              model: this.additiveUploadSheets,
+              as: "additiveUploadSheets",
+              attributes: [
+                ["id", "sampleSheetId"],
+                ["additive_id", "additiveId"],
+                ["animal_ultra", "sampleSheetType"],
+                ["file_path", "filePath"],
+                ["file_name", "fileName"],
+              ],
+              required: false,
+              where: {
+                status: IS_ACTIVE,
+                animal_ultra: IS_ULTRA_BASED_UPLOAD,
+                additive_id: additiveId
+              }
+            },
+            {
+              model: this.additiveProperties,
+              as: "additiveProperties",
+              attributes: [],
+              required: false
+            }
+          ],
+          where: { id: additiveId }
+        });
+
+        ultraIngredient = JSON.parse(JSON.stringify(ultraIngredient));
+
+        ultraIngredient && ultraIngredient.additiveUploadSheets && ultraIngredient.additiveUploadSheets.length && ultraIngredient.additiveUploadSheets.forEach((file: any) => {
+          file.filePath = process.env.S3_BUCKET_URL + ADDITIVE_FILE_PATH + additiveId + '/' + file.filePath
+        });
+
+        ultraIngredient && ultraIngredient.description ? (data.description = ultraIngredient.description) : data.description = '';
+        ultraIngredient && ultraIngredient.ultraReferences ? (data.ultraReferences = ultraIngredient.ultraReferences) : data.ultraReferences = '';
+        ultraIngredient && ultraIngredient.additiveUploadSheets ? (data.additiveUploadSheets = ultraIngredient.additiveUploadSheets) : data.additiveUploadSheets = [];
+
+        responsedata.ultraIngredient = data;
+      };
+
+      if (request.body && request.body.sustainability) {
+        let data: { [k: string]: any } = {};
+
+        let sustainability = await this.additiveSustainabilityProperties.findOne({
+          attributes: [
+            ["carbon_foot_print", "carbonFootPrint"],
+            ["energy_consumptions", "energyConsumptions"],
+            ["land_consumptions", "landConsumptions"],
+            ["water_consumptions", "waterConsumptions"],
+            ["additional_comments", "additionalComments"],
+            ["references", "references"]
+          ],
+          where: {
+            additive_id: additiveId
+          }
+        }).catch(error => console.log(error));
+
+        sustainability = JSON.parse(JSON.stringify(sustainability));
+
+        sustainability && sustainability.carbonFootPrint ? (data.carbonFootPrint = sustainability.carbonFootPrint) : data.carbonFootPrint = '';
+        sustainability && sustainability.energyConsumptions ? (data.energyConsumptions = sustainability.energyConsumptions) : data.energyConsumptions = '';
+        sustainability && sustainability.landConsumptions ? (data.landConsumptions = sustainability.landConsumptions) : data.landConsumptions = '';
+        sustainability && sustainability.waterConsumptions ? (data.waterConsumptions = sustainability.waterConsumptions) : data.waterConsumptions = '';
+        sustainability && sustainability.additionalComments ? (data.additionalComments = sustainability.additionalComments) : data.additionalComments = '';
+        sustainability && sustainability.references ? (data.references = sustainability.references) : data.references = '';
+
+        responsedata.sustainability = data;
+      };
+
+      if (request.body && request.body.animalUseHealth) {
+        let data: { [k: string]: any } = {};
+
+        let animalUseHealth = await this.additiveAnimalBasedHealthProperties.findOne({
+          attributes: [
+            ["food_uses", "foodUses"],
+            ["other_uses", "otherUses"],
+            ["health_impact", "healthImpact"],
+            //[Sequelize.col("additiveAnimalBasedHealthProperties.references"), "references"]
+          ],
+          include: [
+            {
+              model: this.additives,
+              as: "additiveAnimalBasedHealthProperties",
+              attributes: [],
+              required: false,
+            }
+          ],
+          where: {
+            additive_id: additiveId
+          }
+        });
+
+        animalUseHealth = JSON.parse(JSON.stringify(animalUseHealth));
+
+        animalUseHealth && animalUseHealth.foodUses ? (data.foodUses = animalUseHealth.foodUses) : data.foodUses = '';
+        animalUseHealth && animalUseHealth.otherUses ? (data.otherUses = animalUseHealth.otherUses) : data.otherUses = '';
+        animalUseHealth && animalUseHealth.healthImpact ? (data.healthImpact = animalUseHealth.healthImpact) : data.healthImpact = '';
+        //animalUseHealth && animalUseHealth.references ? (data.references = animalUseHealth.references) : data.references = '';
+
+        responsedata.animalUseHealth = data;
+      };
+
+      if (request.body && request.body.ultraProcessedHealth) {
+        let data: { [k: string]: any } = {};
+
+        let ultraProcessedHealth = await this.additiveUltraprocessedHealthProperties.findOne({
+          attributes: [
+            ["no_of_prosess_steps", "noOfProsessSteps"],
+            ["temperature", "temperature"],
+            ["pressure", "pressure"],
+            ["nutrition_before_processing", "nutritionBeforeProcessing"],
+            ["nutrition_after_processing", "nutritionAfterProcessing"],
+            ["food_uses", "foodUses"],
+            ["other_uses", "otherUses"],
+            ["health_impact", "healthImpact"],
+            ["chemical_residues_name", "chemicalResiduesName"],
+            ["chemical_residues_amount", "chemicalResiduesAmount"]
+          ],
+          where: {
+            additive_id: additiveId
+          }
+        }).catch(error=> console.log(error));
+
+        ultraProcessedHealth = JSON.parse(JSON.stringify(ultraProcessedHealth));
+
+        ultraProcessedHealth && ultraProcessedHealth.noOfProsessSteps ? (data.noOfProsessSteps = ultraProcessedHealth.noOfProsessSteps) : data.noOfProsessSteps = '';
+        ultraProcessedHealth && ultraProcessedHealth.temperature ? (data.temperature = ultraProcessedHealth.temperature) : data.temperature = '';
+        ultraProcessedHealth && ultraProcessedHealth.pressure ? (data.pressure = ultraProcessedHealth.pressure) : data.pressure = '';
+        ultraProcessedHealth && ultraProcessedHealth.nutritionBeforeProcessing ? (data.nutritionBeforeProcessing = ultraProcessedHealth.nutritionBeforeProcessing) : data.nutritionBeforeProcessing = '';
+        ultraProcessedHealth && ultraProcessedHealth.nutritionAfterProcessing ? (data.nutritionAfterProcessing = ultraProcessedHealth.nutritionAfterProcessing) : data.nutritionAfterProcessing = '';
+        ultraProcessedHealth && ultraProcessedHealth.foodUses ? (data.foodUses = ultraProcessedHealth.foodUses) : data.foodUses = '';
+        ultraProcessedHealth && ultraProcessedHealth.otherUses ? (data.otherUses = ultraProcessedHealth.otherUses) : data.otherUses = '';
+        ultraProcessedHealth && ultraProcessedHealth.healthImpact ? (data.healthImpact = ultraProcessedHealth.healthImpact) : data.healthImpact = '';
+        ultraProcessedHealth && ultraProcessedHealth.chemicalResiduesName ? (data.chemicalResiduesName = ultraProcessedHealth.chemicalResiduesName) : data.chemicalResiduesName = '';
+        ultraProcessedHealth && ultraProcessedHealth.chemicalResiduesAmount ? (data.chemicalResiduesAmount = ultraProcessedHealth.chemicalResiduesAmount) : data.chemicalResiduesAmount = '';
+
+        responsedata.ultraProcessedHealth = data;
+      };
 
       return callback(check, responsedata, "ADTIVE0003");
     } catch (error) {
@@ -5146,11 +5656,11 @@ class Additives {
       if (userCondition && userCondition.startDate && userCondition.endDate) {
         userWhereCondition = Sequelize.literal(`(additives_activity_logs.created_at >= '${userCondition.startDate + ' ' + '00:00:00'}' AND additives_activity_logs.created_at <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
 
-        } else {
-          let createdAtTime = moment()
+      } else {
+        let createdAtTime = moment()
           .subtract(1, "month")
           .format("YYYY-MM-DD 00:00:00");
-          userWhereCondition = Sequelize.literal(`(additives_activity_logs.created_at >= '${createdAtTime + ' ' + '00:00:00'}')`)
+        userWhereCondition = Sequelize.literal(`(additives_activity_logs.created_at >= '${createdAtTime}')`)
       }
       
 
@@ -7879,6 +8389,91 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
   };
 
 
+  public async addAdditivesSampleSheet(additiveId: any, files: Array<any>, callback: Function): Promise<any> {
+    try {
+      let error = false;
+
+      let addedFiles = await this.additiveUploadSheets.bulkCreate(files);
+
+      if (!addedFiles) {
+        return callback(error, "GEN0014");
+      }
+      return callback(error, "ADTIVE0094", addedFiles);
+
+    } catch (error) {
+      console.log(error)
+      createLog(error, "addAdditivesSampleSheet",
+        {
+          additiveId: additiveId,
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  };
+
+  private getPropertyMappingObject(propertyType: string) {
+    
+    if (propertyType == PHYSICO_CHEMICAL_LABEL) {
+      return PHYSICO_CHEMICAL;
+    };
+    if (propertyType == ORGANOLEPTIC_LABEL) {
+      return ORGANOLEPTIC;
+    }
+    if (propertyType == SUSTAINABILITY_LABEL) {
+      return SUSTAINABILITY;
+    }
+    if (propertyType == ANIMAL_USE_HEALTH_LABEL) {
+      return ANIMAL_USE_HEALTH;
+    }
+    if (propertyType == ULTRA_PROCESSED_HEALTH_LABEL) {
+      return ULTRA_PROCESSED_HEALTH
+    }
+    if (propertyType == ANIMAL_INGREDIENT_LABEL) {
+      return ANIMAL_INGREDIENT
+    }
+    if (propertyType == ULTRA_INGREDIENT_LABEL) {
+      return ULTRA_INGREDIENT
+    }
+    if (propertyType == ADDITIVE_DETAIL_LABEL) {
+      return ADDITIVE_DETAIL
+    }
+  };
+
+
+  public async deleteAdditiveSheets(sheetId: number, callback: Function): Promise<any> {
+    try {
+
+      let validateFile = await this.additiveUploadSheets.findOne({
+        where: {
+          id: sheetId,
+          status: IS_ACTIVE,
+        }
+      });
+
+      validateFile = JSON.parse(JSON.stringify(validateFile));
+      if (!validateFile) return callback(true, "GEN0021");
+
+     await this.additiveUploadSheets.destroy({
+        where: {
+          id: sheetId,
+          status: IS_ACTIVE,
+        }
+      });
+
+      return callback(false, "ADTIVE0099");
+
+    } catch (error) {
+      console.log(error)
+      createLog(error, "deleteAdditiveSheets",
+        {
+          sheetId: sheetId
+        },
+        "additivesModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  };
 }
 
 export default new Additives();

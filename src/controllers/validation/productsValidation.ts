@@ -239,7 +239,17 @@ class AddProduct {
         
         ]
     }
-
+    public getComparedFormulationList() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null.")
+        ]
+    }
+    public deleteComparedFormulation() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+            body("comparedFormulationIds").isArray().notEmpty().withMessage("Formulation IDs must be a non-empty array."),
+        ]
+    }
 }
 
 
