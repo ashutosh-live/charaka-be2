@@ -5995,6 +5995,80 @@ return [
     ]
 }
 
+ /**
+         * @swagger
+         * /products/{productId}/compared-formulation-delete:
+         *   delete:
+         *     tags:
+         *       - ProductsController
+         *     summary: Delete Compared Formulations
+         *     parameters:
+         *       - in: path
+         *         name: productId
+         *         schema:
+         *         type: integer
+         *         required: true
+         *         description:  product Id
+         *       - name: body
+         *         description: object
+         *         in: body
+         *         required: true
+         *         schema:
+         *           type: object
+         *           required:
+         *             - comparedFormulationIds
+         *           properties:
+         *             comparedFormulationIds:
+         *               type: array
+         *               items:
+         *                  type: number
+         *       - name: token
+         *         in: header
+         *         type: string
+         *         required: false
+         *         description: token
+         *     responses:
+         *       200:
+         *         description:  Delete Compared Formulation Successfully.
+         *
+         */
+
+ public deleteComparedFormulation(): any {
+    return [
+        authenticateJWT,
+        this.productsValidation.deleteComparedFormulation(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const user_id = +request.headers.userId;
+                    const ids = request.body.comparedFormulationIds;
+                    const roleId = (request.headers.userRole as string[]).map(val => +val);
+                    const productId = +request.params.productId;
+                    productService.checkIfProductExistsToUser(user_id, roleId,productId).then((product) => {
+                    productFormulationService.deleteComparedFormulation(product.id,ids, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponse(response, code);
+                        }
+                    })
+                }).catch((err) => {
+                    return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                });
+                }
+            } catch (err: any) {
+                createLog(err, 'deleteComparedFormulation', null, "productsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
+
 }
 
 export default ProductsController;
