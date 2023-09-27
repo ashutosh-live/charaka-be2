@@ -4237,11 +4237,11 @@ class AdditivesController {
                                             data.forEach((element: any) => {
                                                 responseData.push({
                                                     "additiveId": element.additive_id,
-                                                    "additiveFileId": element.id,
+                                                    "sampleSheetId": element.id,
                                                     "fileName": element.file_name,
                                                     "filePath": element.file_path,
                                                     "status": element.status,
-                                                    "animalUltra": element.animal_ultra,
+                                                    "sampleSheetType": element.animal_ultra,
                                                     "createdBy": element.created_by
                                                 });
                                             });
@@ -4342,11 +4342,11 @@ class AdditivesController {
                                             data.forEach((element: any) => {
                                                 responseData.push({
                                                     "additiveId": element.additive_id,
-                                                    "additiveFileId": element.id,
+                                                    "sampleSheetId": element.id,
                                                     "fileName": element.file_name,
                                                     "filePath": element.file_path,
                                                     "status": element.status,
-                                                    "animalUltra": element.animal_ultra,
+                                                    "sampleSheetType": element.animal_ultra,
                                                     "createdBy": element.created_by
                                                 });
                                             });
