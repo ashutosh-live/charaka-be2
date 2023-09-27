@@ -201,9 +201,9 @@ class ReportController {
      *         in: query
      *         type: string
      *         required: false
-     *       - name: productCategoryName
+     *       - name: productCategoryId
      *         in: query
-     *         type: string
+     *         type: number
      *         required: false
      *       - name: token
      *         in: header
@@ -232,7 +232,7 @@ class ReportController {
                             startDate: request.body.startDate ? request.body.startDate : 0,
                             endDate: request.body.endDate ? request.body.endDate : 0,
                             productName : request.query.productName ? request.query.productName : null,
-                            productCategoryName : request.query.productCategoryName ? request.query.productCategoryName : null,
+                            productCategoryId : request.query.productCategoryId ? request.query.productCategoryId : null,
                         };
                         reportModel.getCharakaReportData(reportData, request, function (error: boolean, code: string, data: any) {
                             if (error) {

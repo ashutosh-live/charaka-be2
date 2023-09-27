@@ -458,7 +458,7 @@ class ReportModel {
       condition.startDate = reportData.startDate ? reportData.startDate : null;
       condition.endDate = reportData.endDate ? reportData.endDate : null;
       condition.productName = reportData.productName ? reportData.productName : null;
-      condition.productCategoryName = reportData.productCategoryName ? reportData.productCategoryName : null;
+      condition.productCategoryId = reportData.productCategoryId ? reportData.productCategoryId : null;
       switch (reportData.reportSlug) {
         case FORMULATION_REPORT:
           await this.getCharakaEmailReportCronProductFormulation(condition, function (error: boolean, productFormulationData) {
@@ -582,6 +582,11 @@ class ReportModel {
             data.productName = {
               value: dataSet.productId ? dataSet.productId : '',
               label: dataSet.productName ? dataSet.productName.toString() : ''
+            };
+
+            
+            data.productCategory = {
+              label: dataSet.productCategory ? dataSet.productCategory : ''
             };
 
             data.productCreatedBy = {

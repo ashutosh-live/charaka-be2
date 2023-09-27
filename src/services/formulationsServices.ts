@@ -2308,6 +2308,8 @@ class productFormulation {
         [Sequelize.literal("CONCAT(`productFormulation->formulationCreatedBy`.`first_name`, ' ', `productFormulation->formulationCreatedBy`.`last_name`)"), 'formulationCreatedBy'],
         [Sequelize.literal("CONCAT(`productFormulation->formulationProductName->product_users`.`first_name`, ' ', `productFormulation->formulationProductName->product_users`.`last_name`)"), 'productCreatedBy'],
         [Sequelize.col("productFormulation->formulationProductName.created_at"), "productCreatedOn"],
+        [Sequelize.col("productFormulation->formulationProductName->product_category.id"), "productCategoryId"],
+        [Sequelize.col("productFormulation->formulationProductName->product_category.name"), "productCategory"],
         [Sequelize.col("productFormulation.updated_at"), "lastUpdatedOn"],
         [Sequelize.col("productFormulation.created_at"), "createdOn"],
         [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
@@ -2324,11 +2326,9 @@ class productFormulation {
           [Op.like]: `%${userCondition.productName}%`,
         };
       }
-      if (userCondition.productCategoryName) {
-        condition.where['$productFormulation.formulationProductName.product_category.name$'] = {
-          [Op.like]: `%${userCondition.productCategoryName}%`,
+      if (userCondition.productCategoryId) {
+        condition.where['$productFormulation.formulationProductName.product_category.id$'] = userCondition.productCategoryId
         };
-      }
       
      
       // condition.order = [["productName", "ASC"]];
@@ -2448,6 +2448,7 @@ class productFormulation {
             productCreatedBy: formulation.productCreatedBy,
             formulationCreatedBy: formulation.formulationCreatedBy,
             productCreatedOn: formulation.productCreatedOn,
+            productCategory : formulation.productCategory,
             lastUpdatedOn: formulation.lastUpdatedOn,
             createdOn:formulation.createdOn,
             replacement: replacement,
