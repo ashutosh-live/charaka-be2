@@ -4376,13 +4376,6 @@ class productModel {
   ): Promise<any> {
     try {
       let error = false;
-      const findProduct = await this.product.findOne({
-        where: { [Op.and]: [{ id: productId, status: 1 }] },
-      });
-      if (!findProduct) {
-        error = !findProduct;
-        return callback(error, null, "PRODUCT0007");
-      } else {
         const FindAdditivesPlantsReplacements =
           await this.additivesPlantReplacements.findAll({
             where: { additive_id: { [Op.in]: additivesId } },
@@ -4548,7 +4541,6 @@ class productModel {
           })
         }
         return callback(false, {count: FindAdditivesPlantsReplacements2.length, rows: FindAdditivesPlantsReplacements2}, "PRODUCT0032");
-      }
       }
     } catch (error) {
       createLog(error, 'SearchProductReplacements', {

@@ -2295,12 +2295,15 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const user_id = +request.headers.userId;
-                        productReplacementService.deleteProductReplacement(user_id, parseInt(request.params.productId), parseInt(request.params.productReplacementId), function (error: boolean, data: any, code: string) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponse(response, code);
-                            }
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            productReplacementService.deleteProductReplacement(user_id, parseInt(productDetails.id), parseInt(request.params.productReplacementId), function (error: boolean, data: any, code: string) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponse(response, code);
+                                }
+                            })
                         })
 
                     }

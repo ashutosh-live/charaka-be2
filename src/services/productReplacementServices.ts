@@ -60,9 +60,6 @@ class productReplacement {
     try {
       let error = false;
       let productAdditiveReplacementData: any, data: any;
-      const findProduct = await this.product.findOne({
-        where: { [Op.and]: [{ id: productId, status: 1 }] },
-      });
       const findAdditivePlantReplacement =
         await this.additivesPlantReplacements.findOne({
           where: { id: additivePlantReplacementId },
@@ -79,9 +76,7 @@ class productReplacement {
             ],
           },
         });
-      if (!findProduct) {
-        error = !findProduct;
-      } else if (!findAdditivePlantReplacement) {
+      if (!findAdditivePlantReplacement) {
         error = !findAdditivePlantReplacement;
       } else if (findDuplicateResult) {
         await this.productAdditiveReplacements.update(
@@ -129,15 +124,13 @@ class productReplacement {
       return callback(
         error,
         data,
-        !findProduct && !findAdditivePlantReplacement
+        !findAdditivePlantReplacement
           ? "PRODUCT0005"
-          : !findProduct
-            ? "PRODUCT0007"
-            : !findAdditivePlantReplacement
-              ? "PRODUCT0004"
-              : findDuplicateResult
-                ? "PRODUCT0006"
-                : "PRODUCT0033"
+          :!findAdditivePlantReplacement
+            ? "PRODUCT0004"
+            : findDuplicateResult
+              ? "PRODUCT0006"
+              : "PRODUCT0033"
       );
     } catch (error) {
       createLog(error, 'AddProductReplacementToList', {
@@ -154,9 +147,6 @@ class productReplacement {
   ): Promise<any> {
     try {
       let error = false;
-      const findProduct = await this.product.findOne({
-        where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
-      });
       const findProductAdditiveReplacement =
         await this.productAdditiveReplacements.findOne({
           where: {
@@ -169,10 +159,7 @@ class productReplacement {
             ],
           },
         });
-      if (!findProduct) {
-        error = !findProduct;
-        return callback(error, null, "PRODUCT0007");
-      } else if (!findProductAdditiveReplacement) {
+       if (!findProductAdditiveReplacement) {
         error = !findProductAdditiveReplacement;
         return callback(error, null, "PRODUCT0037");
       } else {
