@@ -197,14 +197,10 @@ class ReportController {
      *               type: number
      *             endDate: 
      *               type: number
-     *       - name: productName 
-     *         in: query
-     *         type: string
-     *         required: false
-     *       - name: productCategoryId
-     *         in: query
-     *         type: number
-     *         required: false
+     *             productName: 
+     *               type: string
+     *             productCategoryId: 
+     *               type: number
      *       - name: token
      *         in: header
      *         type: string
@@ -231,8 +227,8 @@ class ReportController {
                             reportSlug: request.body.reportType,
                             startDate: request.body.startDate ? request.body.startDate : 0,
                             endDate: request.body.endDate ? request.body.endDate : 0,
-                            productName : request.query.productName ? request.query.productName : null,
-                            productCategoryId : request.query.productCategoryId ? request.query.productCategoryId : null,
+                            productName : request.body.productName ? request.body.productName : null,
+                            productCategoryId : request.body.productCategoryId ? request.body.productCategoryId : 0,
                         };
                         reportModel.getCharakaReportData(reportData, request, function (error: boolean, code: string, data: any) {
                             if (error) {
