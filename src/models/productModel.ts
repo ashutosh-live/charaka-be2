@@ -4400,8 +4400,9 @@ class productModel {
           
           
 			let [FindAdditivesPlantsReplacementsSuggestions, metaData] = await db.query(
-                "select additives.id as additive_id,additives.functionality_id,plants_extractions.id as plants_extractions_id, plants_extractions.plant_id,plants_extractions.plant_part_id,form_id"
+                "select additives.id as additive_id,additives.functionality_id,plants_extractions.id as plants_extractions_id, plants_extractions.plant_id,plants_extractions.plant_part_id,form_id, additives_plant_replacements.id as id "
                 + " from additives"
+                + "   join additives_plant_replacements on additives_plant_replacements.additive_id=additives.id"
                 + "   join plants_functionalities on plants_functionalities.functionality_id= additives.functionality_id"
                 + "   join plants_extractions on plants_extractions.plant_id = plants_functionalities.plant_id "
                 + "      and plants_extractions.id NOT IN (select plant_extraction_id from additives_plant_replacements where additive_id=additives.id)"
@@ -4410,7 +4411,6 @@ class productModel {
 
 			);
       FindAdditivesPlantsReplacementsSuggestions = JSON.parse(JSON.stringify(FindAdditivesPlantsReplacementsSuggestions));
-          
           const allPlantParts = await this.plantsParts.findAll({
             attributes: ["id","name"],
             where: {status:1}
@@ -4454,7 +4454,6 @@ class productModel {
               "status",
             ],
           })
-          
           allPlantPartsArr = JSON.parse(JSON.stringify(allPlantParts))
           allFormsArr = JSON.parse(JSON.stringify(allForms))
           allProductAdditiveArr= JSON.parse(JSON.stringify(productAdditive))
@@ -4468,7 +4467,6 @@ class productModel {
           let allplantsOrganolepticArr = []
 
           if(FindAdditivesPlantsReplacementsSuggestions){
-            console.log(FindAdditivesPlantsReplacementsSuggestions)
             FindAdditivesPlantsReplacementsSuggestions.forEach( data => {
               plantIds.push(data["plant_id"])
             })         
