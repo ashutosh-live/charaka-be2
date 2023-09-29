@@ -2195,66 +2195,69 @@ class productFormulation {
 
       let formatedData: {[k:string]: any} = {};
 
-      formulationData && formulationData.length && formulationData.forEach(async(formulation: any) => {
-        let replacement = '';
-        if (!formatedData[parseInt(formulation.formulationId)]) {
-          if (formulation.replacementGroupName) {
-            replacement += formulation.replacementGroupName + " " + formulation.percentage + " " +"%";
-          };
-
-          if (formulation.additiveName) {
-            replacement += formulation.additiveName + " " + formulation.percentage + " " +"%";
-          };
-
-          if (formulation.additivePlantName) {
-            replacement += formulation.additivePlantName + " " + formulation.percentage + " " +"%";
-          };
-
-          let numberOfFormulation = await this.productFormulation.count({
-            where: 
-            { 
-              status: IS_ACTIVE,
-              product_id : formulation.productId,
-              created_at: dateRange,
-              created_by : formulation.idOfFormulationCreatedBy ,
-            },
-          }).catch(err => console.log(err))
-
-
-          formatedData[formulation.formulationId] = {
-            formulationId: formulation.formulationId,
-            productId: formulation.productId,
-            replacementGroupId: formulation.replacementGroupId,
-            additivePlantReplacementId: formulation.additivePlantReplacementId,
-            userProductAdditiveId: formulation.userProductAdditiveId,
-            //formulationName: formulation.formulationName,
-            productName: formulation.productName,
-            productCreatedBy: formulation.productCreatedBy,
-            formulationCreatedBy: formulation.formulationCreatedBy,
-            productCreatedOn: formulation.productCreatedOn,
-            lastUpdatedOn: formulation.lastUpdatedOn,
-            replacement: replacement,
-            numberOfFormulation : numberOfFormulation
-          };
-        } else {
-          if (formulation.replacementGroupName) {
-            replacement += formulation.replacementGroupName + " " + formulation.percentage + " " +"%";
-          };
-
-          if (formulation.additiveName) {
-            replacement += formulation.additiveName + " " + formulation.percentage + " " +"%";
-          };
-
-          if (formulation.additivePlantName) {
-            replacement += formulation.additivePlantName + " " + formulation.percentage + " " +"%";
-          };       
-
-          if (formatedData[parseInt(formulation.formulationId)].replacement !== null) {
-            formatedData[parseInt(formulation.formulationId)].replacement += " " + replacement;
+      if (formulationData && formulationData.length) {
+        for (let i = 0; i < formulationData.length; i++) {
+          const formulation = formulationData[i];
+          let replacement = '';
+          if (!formatedData[parseInt(formulation.formulationId)]) {
+            if (formulation.replacementGroupName) {
+              replacement += formulation.replacementGroupName + " " + formulation.percentage + " " +"%";
+            }
+  
+            if (formulation.additiveName) {
+              replacement += formulation.additiveName + " " + formulation.percentage + " " +"%";
+            }
+  
+            if (formulation.additivePlantName) {
+              replacement += formulation.additivePlantName + " " + formulation.percentage + " " +"%";
+            }
+  
+            let numberOfFormulation = await this.productFormulation.count({
+              where: 
+              { 
+                status: IS_ACTIVE,
+                product_id : formulation.productId,
+                created_at: dateRange,
+                created_by : formulation.idOfFormulationCreatedBy ,
+              },
+            }).catch(err => console.log(err))
+  
+  
+            formatedData[formulation.formulationId] = {
+              formulationId: formulation.formulationId,
+              productId: formulation.productId,
+              replacementGroupId: formulation.replacementGroupId,
+              additivePlantReplacementId: formulation.additivePlantReplacementId,
+              userProductAdditiveId: formulation.userProductAdditiveId,
+              //formulationName: formulation.formulationName,
+              productName: formulation.productName,
+              productCreatedBy: formulation.productCreatedBy,
+              formulationCreatedBy: formulation.formulationCreatedBy,
+              productCreatedOn: formulation.productCreatedOn,
+              lastUpdatedOn: formulation.lastUpdatedOn,
+              replacement: replacement,
+              numberOfFormulation : numberOfFormulation
+            };
+          } else {
+            if (formulation.replacementGroupName) {
+              replacement += formulation.replacementGroupName + " " + formulation.percentage + " " +"%";
+            }
+  
+            if (formulation.additiveName) {
+              replacement += formulation.additiveName + " " + formulation.percentage + " " +"%";
+            }
+  
+            if (formulation.additivePlantName) {
+              replacement += formulation.additivePlantName + " " + formulation.percentage + " " +"%";
+            }    
+  
+            if (formatedData[parseInt(formulation.formulationId)].replacement !== null) {
+              formatedData[parseInt(formulation.formulationId)].replacement += " " + replacement;
+            }
           }
         }
         
-      });
+      }
 
       if (userCondition) {
         if (condition.offset) delete condition.offset;
