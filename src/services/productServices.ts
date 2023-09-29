@@ -632,6 +632,21 @@ class product {
           }
         })
       }
+
+      if (productData.product_additives) {
+        for (let data of productData.product_additives) {
+          if (data.plant_functionality_id !== null) {
+            let queryObject = { id: data.plant_functionality_id, status: 1 };
+            let findFunctionalityData = await this.functionalities.findOne({
+              where: queryObject
+            });
+            let functionalityName = JSON.parse(JSON.stringify(findFunctionalityData));
+            if (functionalityName.id === data.plant_functionality_id) {
+              data.linked_plant_functionality = functionalityName.name;
+            }
+          }
+        }
+      }
       replacementData = JSON.parse(JSON.stringify(replacementData));
       replacementData && replacementData.forEach((data) => {
         let additiveIndex = productData.product_additives && productData.product_additives.findIndex(object => {

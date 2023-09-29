@@ -28,8 +28,8 @@ class AdditivesPlants {
 					});
 			}),
 			body("propertyType").custom((value) => {
-				let tables = ["physicochemical", "organoleptic", "additivedetail"];				
-				if (tables.indexOf(value.toLowerCase()) === -1) {
+				let tables = ["physicoChemical", "organoleptic", "additiveDetail", "animalIngredient", "ultraIngredient", "sustainability", "animalUseHealth", "ultraProcessedHealth"];				
+				if (tables.indexOf(value) === -1) {
 					return Promise.reject("Invalid property Type");
 				}
 				return Promise.resolve(false);

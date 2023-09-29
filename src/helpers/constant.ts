@@ -57,8 +57,18 @@ export const QUALITY_REVIEW_PENDING = 4
 export const QUALITY_REVIEW_COMPLETE = 5
 export const RESEARCH_PENDING = 2
 
-export const FORMULATION_RESULT_REPORT = "formulationResult"
+export const FORMULATION_RESULT_REPORT = "formulationResult";
 
+export const ADDITIVE_DETAIL_LABEL = "additiveDetail";
+export const PHYSICO_CHEMICAL_LABEL = "physicoChemical";
+export const ORGANOLEPTIC_LABEL = "organoleptic";
+export const SUSTAINABILITY_LABEL = "sustainability";
+export const ANIMAL_USE_HEALTH_LABEL = "animalUseHealth";
+export const ULTRA_PROCESSED_HEALTH_LABEL = "ultraProcessedHealth";
+export const ANIMAL_INGREDIENT_LABEL = "animalIngredient";
+export const ULTRA_INGREDIENT_LABEL = "ultraIngredient";
+export const ADDITIVE_DETAIL_PROPERTY = "additiveProperty"
 
-
-
+export const IS_ANIMAL_BASED_UPLOAD = 1;
+export const IS_ULTRA_BASED_UPLOAD = 2;
+export const ADDITIVE_FILE_PATH = '/additiveSheet/files/'
