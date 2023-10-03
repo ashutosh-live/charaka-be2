@@ -13,6 +13,7 @@ import * as moment from 'moment';
 import productModel from "../models/productModel";
 import { IS_ACTIVE } from "../helpers/constant";
 import productTeamMemberServices from "./productTeamMemberServices";
+import { any } from "async";
 
 class productFormulation {
   private productFormulation;
@@ -2701,12 +2702,14 @@ class productFormulation {
             ["formulation_id", "formulationId"],
             [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
             [Sequelize.col("productFormulation.objective"), "objective"],
+            [Sequelize.col("productFormulation.inference"), "inference"],
             [Sequelize.col("productFormulation.created_at"), "createdAt"],
             [Sequelize.col("productFormulation.productformulationkpi.id"), "kpi_id"],
             [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_id"), "kpi_lookup_id"],
             [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_result"), "kpi_result"],
             [Sequelize.col("productFormulation.productformulationkpi.productKpiLookup.name"), "kpi_name"],
             [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_value"), "kpi_value"],
+            [Sequelize.col("productFormulation.productformulationkpi.observation_log"), "observation_log"],
             ["additive_id", "additiveId"],
             [Sequelize.col("productFormulationLogs.id"),
               "log_id"],
@@ -2910,13 +2913,17 @@ class productFormulation {
                   created_at: item.dataValues.createdAt
                 }));
               } else if (parameter === "kpi") {
-                formulationResult[parameter] = formulationData.map((item: any) => ({
+                formulationResult[parameter] = {};
+                formulationResult[parameter]["objective"] = formulationData[0].dataValues.objective;
+                formulationResult[parameter]["inference"] =  formulationData[0].dataValues.inference;
+                formulationResult[parameter]["kpis"] = 
+                formulationData.map((item: any) => ({
                   kpi_id: item.dataValues.kpi_id,
                   kpi_lookup_id: item.dataValues.kpi_lookup_id,
-                  objective: item.dataValues.objective,
                   kpi_name: item.dataValues.kpi_name,
                   kpi_result: item.dataValues.kpi_result,
                   kpi_value: item.dataValues.kpi_value,
+                  observation_log: item.dataValues.observation_log,
                   created_at: item.dataValues.createdAt
                 })).filter((value: any, index: number, self: any[]) => value.kpi_id !== null && self.findIndex((obj) => obj.kpi_id === value.kpi_id) === index);
               } else if (["image", "video"].includes(parameter)) {
