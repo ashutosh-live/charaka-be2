@@ -401,6 +401,7 @@ class productFormulation {
           [Sequelize.col("productFormulation.prepration_steps"), "preparationSteps"],
           [Sequelize.col("productFormulation.objective"), "objective"],
           [Sequelize.col("productFormulation.inference"), "inference"],
+          [Sequelize.col("productFormulation.total_weight"), "total_weight"],
           [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
           [Sequelize.col("productFormulation.is_base_formulation"), "is_base_formulation"],
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
@@ -697,7 +698,8 @@ class productFormulation {
                 toggle :true,
                 isBaseformulation: data.is_base_formulation,
                 isBaseFormulationExist:!! data.baseFormulationName,
-                createdBy: data.createdBy
+                createdBy: data.createdBy,
+                total_weight:data.total_weight
               }
             }else{
               obj = {
@@ -722,7 +724,8 @@ class productFormulation {
                 toggle :false,
                 isBaseformulation: data.is_base_formulation,
                 isBaseFormulationExist:!!data.baseFormulationName,
-                createdBy: data.createdBy
+                createdBy: data.createdBy,
+                total_weight:data.total_weight
                }
             }
             productFormulationOutput.push(obj);
@@ -778,6 +781,7 @@ class productFormulation {
         inference:data.inference,
         approved_by_user_id: data.approvedByUserId,
         formulation_result: data.formulationResult,
+        total_weight:data.total_weight,
         updated_by: userId,
         updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
       },
