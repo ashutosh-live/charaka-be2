@@ -284,7 +284,7 @@ export const ULTRA_PROCESSED_HEALTH = [
 export const ADDITIVE_DETAIL = [
   {
     dbName: "name",
-    propertyName: "name",
+    propertyName: "additiveName",
     dbTabel: ADDITIVE_DETAIL_LABEL
   },
   {
@@ -294,7 +294,7 @@ export const ADDITIVE_DETAIL = [
   },
   {
     dbName: "enumber",
-    propertyName: "enumber",
+    propertyName: "eNumber",
     dbTabel: ADDITIVE_DETAIL_LABEL
   },
   {
@@ -411,7 +411,7 @@ export const PHYSICO_CHEMICAL = [
   },
   {
     dbName: "pka",
-    propertyName: "PKA",
+    propertyName: "pka",
     dbTabel: PHYSICO_CHEMICAL_LABEL
   },
   {
