@@ -13,7 +13,6 @@ import * as moment from 'moment';
 import productModel from "../models/productModel";
 import { IS_ACTIVE } from "../helpers/constant";
 import productTeamMemberServices from "./productTeamMemberServices";
-import { any } from "async";
 
 class productFormulation {
   private productFormulation;
