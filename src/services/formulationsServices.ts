@@ -2704,12 +2704,12 @@ class productFormulation {
             [Sequelize.col("productFormulation.objective"), "objective"],
             [Sequelize.col("productFormulation.inference"), "inference"],
             [Sequelize.col("productFormulation.created_at"), "createdAt"],
-            [Sequelize.col("productFormulation.productformulationkpi.id"), "kpi_id"],
-            [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_id"), "kpi_lookup_id"],
-            [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_result"), "kpi_result"],
-            [Sequelize.col("productFormulation.productformulationkpi.productKpiLookup.name"), "kpi_name"],
-            [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_value"), "kpi_value"],
-            [Sequelize.col("productFormulation.productformulationkpi.observation_log"), "observation_log"],
+            // [Sequelize.col("productFormulation.productformulationkpi.id"), "kpi_id"],
+            // [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_id"), "kpi_lookup_id"],
+            // [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_result"), "kpi_result"],
+            // [Sequelize.col("productFormulation.productformulationkpi.productKpiLookup.name"), "kpi_name"],
+            // [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_value"), "kpi_value"],
+            // [Sequelize.col("productFormulation.productformulationkpi.observation_log"), "observation_log"],
             ["additive_id", "additiveId"],
             [Sequelize.col("productFormulationLogs.id"),
               "log_id"],
@@ -2733,7 +2733,7 @@ class productFormulation {
           include: [
             {
               model: this.productFormulation,
-              attributes: [],
+              attributes: ["formulation_id"],
               as: "productFormulation",
               required: false,
               include: [
@@ -2753,13 +2753,13 @@ class productFormulation {
                 },
                 {
                   model: this.productformulationkpi,
-                  attributes: [],
+                  attributes: ["id", "user_product_kpi_lookup_id", "user_product_kpi_lookup_result", "user_product_kpi_lookup_value", "observation_log","created_at"],
                   as: "productformulationkpi",
                   required: false,
                   include: [
                     {
                       model: this.productKpiLookup,
-                      attributes: [],
+                      attributes: ["id", "name"],
                       as: "productKpiLookup",
                       required: false,
                     }
@@ -2876,7 +2876,7 @@ class productFormulation {
         
             const formulationResult: any = {}; // Create an object to store parameter data
             const formulationName = formulationData[0].dataValues.formulationName; // Extract formulationName once
-        
+            let formulationData1;
             for (const parameter of parameters) {
               if (parameter === "weight") {
                 formulationResult[parameter] = formulationData.map((item: any) => ({
@@ -2916,15 +2916,16 @@ class productFormulation {
                 formulationResult[parameter] = {};
                 formulationResult[parameter]["objective"] = formulationData[0].dataValues.objective;
                 formulationResult[parameter]["inference"] =  formulationData[0].dataValues.inference;
+                formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulation"]["productformulationkpi"]))
                 formulationResult[parameter]["kpis"] = 
-                formulationData.map((item: any) => ({
-                  kpi_id: item.dataValues.kpi_id,
-                  kpi_lookup_id: item.dataValues.kpi_lookup_id,
-                  kpi_name: item.dataValues.kpi_name,
-                  kpi_result: item.dataValues.kpi_result,
-                  kpi_value: item.dataValues.kpi_value,
-                  observation_log: item.dataValues.observation_log,
-                  created_at: item.dataValues.createdAt
+                formulationData1.map((item: any) => ({
+                  kpi_id: item.id,
+                  kpi_lookup_id: item.user_product_kpi_lookup_id,
+                  kpi_name: item.productKpiLookup[0]["name"],
+                  kpi_result: item.user_product_kpi_lookup_result,
+                  kpi_value: item.user_product_kpi_lookup_value,
+                  observation_log: item.observation_log,
+                  created_at: item.created_at
                 })).filter((value: any, index: number, self: any[]) => value.kpi_id !== null && self.findIndex((obj) => obj.kpi_id === value.kpi_id) === index);
               } else if (["image", "video"].includes(parameter)) {
                 const validImageExtensions = ['png', 'jpg', 'jpeg', 'webp'];
