@@ -2712,9 +2712,9 @@ class productFormulation {
             ["additive_id", "additiveId"],
             [Sequelize.col("productFormulationLogs.id"),
               "log_id"],
-            [Sequelize.col("productFormulationLogs.productFormulationLogsFiles.id"), "file_id"],
-            [Sequelize.col("productFormulationLogs.productFormulationLogsFiles.file"), "file"],
-            [Sequelize.col("productFormulationLogs.productFormulationLogsFiles.user_product_formulation_log_id"), "userProductFormulationLogId"],
+            // [Sequelize.col("productFormulationLogs.productFormulationLogsFiles.id"), "file_id"],
+            // [Sequelize.col("productFormulationLogs.productFormulationLogsFiles.file"), "file"],
+            // [Sequelize.col("productFormulationLogs.productFormulationLogsFiles.user_product_formulation_log_id"), "userProductFormulationLogId"],
             [Sequelize.col("productAdditives.additive_name"), "additiveName"],
             [Sequelize.col("productAdditives.plant_extraction_id"), "extractionId"],
             [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
@@ -2768,19 +2768,19 @@ class productFormulation {
             },
             {
               model: this.productFormulation,
-              attributes: [],
+              attributes: ["formulation_id"],
               as: "baseFormulation",
               required: false,
             },
             {
               model: this.productformulationLogs,
-              attributes: [],
+              attributes: ["id", "user_product_formulation_id"],
               as: "productFormulationLogs",
               required: false,
               include: [
                 {
                   model: this.productFormulationLogsFiles,
-                  attributes: [],
+                  attributes: ["id", "user_product_formulation_log_id", "file"],
                   as: "productFormulationLogsFiles",
                   required: false,
                 }
@@ -2850,12 +2850,6 @@ class productFormulation {
               required: false,
             },
           ],
-        });
-
-        const productFormulationLogFilesData = await this.productFormulationLogsFiles.findAll({
-          where: {
-            user_product_formulation_log_id: { [Op.in]: productFormulationDetailsData.map((item)=>item.dataValues.userProductFormulationLogId) }
-          },
         });
 
         function extractDataAndCompare(data: any, reqParams: any): any {
@@ -2930,11 +2924,11 @@ class productFormulation {
                 const validImageExtensions = ['png', 'jpg', 'jpeg', 'webp'];
                 const validVideoExtensions = ['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'];
                 const fileExtensions = parameter === "video" ? validVideoExtensions : parameter === "image" ? validImageExtensions : [];
-                const files = productFormulationLogFilesData.filter((item)=>item.dataValues.user_product_formulation_log_id === formulationData[0].dataValues.userProductFormulationLogId)
-                .map((obj: any) => ({
-                    file_id: obj.dataValues.id,
-                    file: obj.dataValues.file,
-                    user_product_formulation_log_id: obj.dataValues.user_product_formulation_log_id
+                formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulationLogs"]["productFormulationLogsFiles"]))
+                const files = formulationData1.map((obj: any) => ({
+                    file_id: obj.id,
+                    file: obj.file,
+                    user_product_formulation_log_id: obj.user_product_formulation_log_id
                   })).filter((value: any, index: number, self: any[]) => {
                     if(value.file_id !== null){
                     const isUnique = self.findIndex((obj) => obj.file_id === value.file_id) === index;
