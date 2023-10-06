@@ -2666,6 +2666,7 @@ class productModel {
 
   public async deleteImageProduct(
     productId: number,
+    userId: number,
     imageIds: Array<number>,
     callback?: Function
   ) {
@@ -2678,7 +2679,11 @@ class productModel {
         deleteWhereObj["id"] = imageIds;
       }
       await this.productPhoto.update(
-        { status: 0 },
+        { 
+          status: 0,
+          updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated_by: userId,
+        },
         {
           where: deleteWhereObj,
         }
@@ -2780,10 +2785,15 @@ class productModel {
   }
 
   private async updatePreviousProductAdditivesStatus(
-    productId: number
+    productId: number,
+    userId : number
   ): Promise<any> {
     return await this.productAdditives.update(
-      { status: 0 },
+      { 
+        status: 0,
+        updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        updated_by: userId,
+       },
       {
         where: {
           [Op.and]: [
@@ -2798,10 +2808,15 @@ class productModel {
   }
   private async updateExistedProductAdditivesNamesStatus(
     productId: number,
+    userId: number,
     ingredients: string[]
   ): Promise<any> {
     return await this.productAdditives.update(
-      { status: 1 },
+      { 
+        status: 1,
+        updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        updated_by: userId,
+       },
       {
         where: {
           [Op.and]: [
@@ -2858,11 +2873,12 @@ class productModel {
           const FindExistingProductAdditivesByProductId =
             await this.findProductAdditivesByProductId(productId);
           if (FindExistingProductAdditivesByProductId.length > 0) {
-            await this.updatePreviousProductAdditivesStatus(productId);
+            await this.updatePreviousProductAdditivesStatus(productId, user_id);
           }
         }
         await this.updateExistedProductAdditivesNamesStatus(
           productId,
+          user_id,
           ingredients
         );
         const SearchedProductAdditives =
@@ -3068,7 +3084,11 @@ class productModel {
             ];
             if(InsertBulkNotSearchedProductAdditives.length === 1 && (productAdditiveId)){
               newUserProductAdditives = await this.productAdditives.update(
-                InsertBulkNotSearchedProductAdditives[0],
+                {
+                ...InsertBulkNotSearchedProductAdditives[0],
+                updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                updated_by: user_id,
+                },
                 {
                   where :{
                     id : productAdditiveId
@@ -3082,7 +3102,15 @@ class productModel {
                 productAdditiveId
               );
               newUserProductAdditives = await this.productAdditives.bulkCreate(
-                InsertBulkNotSearchedProductAdditives
+                InsertBulkNotSearchedProductAdditives.map((NotSearchedProductAdditive)=>{
+                  return {
+                    ...NotSearchedProductAdditive,
+                    created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                    created_by: user_id,
+                    updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                    updated_by: user_id,
+                  }
+                })
               );
             }
             const userProductAdditiveIds = newUserProductAdditives.filter(dd => dd.additive_id).map(obj => obj.additive_id);
@@ -3569,9 +3597,12 @@ class productModel {
         const findextrationId = extraction_id ? extraction_id : null;
 
         const data =  await this.productAdditives.update(
-          { plant_extraction_id: findextrationId,
+          { 
+            plant_extraction_id: findextrationId,
             is_plant_linked,
-            plant_functionality_id : functionality_id
+            plant_functionality_id : functionality_id,
+            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            updated_by: user_id,
           },
           {
             where: {
@@ -3701,7 +3732,11 @@ class productModel {
         return callback(error, null, "PRODUCT0007");
       } else {
         await this.productPhoto.update(
-          { default_image: false },
+          { 
+            default_image: false,
+            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            updated_by: user_id
+          },
           {
             where: {
               [Op.and]: [
@@ -3717,7 +3752,11 @@ class productModel {
           }
         );
         await this.productPhoto.update(
-          { default_image: true },
+          { 
+            default_image: true,
+            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            updated_by: user_id
+          },
           {
             where: {
               [Op.and]: [
@@ -4321,7 +4360,7 @@ class productModel {
  
 
 
-  public async saveComment(commentObj, callback: Function): Promise<any> {
+  public async saveComment(commentObj, userId, callback: Function): Promise<any> {
     try {
       const findProduct = await this.comment.findOne({
         where: {
@@ -4335,6 +4374,8 @@ class productModel {
         const commentData = await this.comment.update(
           {
             comment: commentObj.comment,
+            updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            updated_by : userId,
           },
           {
             where: {

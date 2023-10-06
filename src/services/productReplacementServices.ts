@@ -80,7 +80,11 @@ class productReplacement {
         error = !findAdditivePlantReplacement;
       } else if (findDuplicateResult) {
         await this.productAdditiveReplacements.update(
-          { status: 1 },
+          { 
+            status: 1,
+            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            updated_by: user_id,
+          },
           {
             where: {
               [Op.and]: [
@@ -110,6 +114,10 @@ class productReplacement {
           await this.productAdditiveReplacements.create({
             user_product_id: productId,
             additives_plant_replacement_id: additivePlantReplacementId,
+            created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            created_by: user_id,
+            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            updated_by: user_id,
           });
       }
       if (productAdditiveReplacementData) {
@@ -169,7 +177,11 @@ class productReplacement {
           status: 1,
         };
         await this.productAdditiveReplacements.update(
-          { status: 0 },
+          {
+            status: 0,
+            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            updated_by: user_id,
+           },
           {
             where: deleteWhereObj,
           }
@@ -182,7 +194,7 @@ class productReplacement {
       return callback(true, null, "GEN0004");
     }
   }
-  public async AddProductReplacementLog(replacementLogData: any, callback: Function): Promise<any> {
+  public async AddProductReplacementLog(replacementLogData: any, userId: number, callback: Function): Promise<any> {
     try {
       let error = false;
       let productReplacementLogObj: any = {};
@@ -219,9 +231,13 @@ class productReplacement {
         productReplacementLogObj = await this.productReplacementLogs.create({
           user_product_id: replacementLogData.productId,
           user_product_additive_replacement_id:
-            replacementLogData.productAdditiveReplacementId,
+          replacementLogData.productAdditiveReplacementId,
           comment: replacementLogData.comment,
           status: replacementLogData.status,
+          created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          created_by: userId,
+          updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated_by: userId,
         });
       }
       return callback(
@@ -241,6 +257,7 @@ class productReplacement {
 
   public async saveDataForFilesAndTags(
     replacementLogId: number,
+    userId: number,
     files: Array<any>,
     tags: string[],
     callback: Function
@@ -250,6 +267,7 @@ class productReplacement {
         await this.saveFilesDataForProductReplacement(files);
         await this.saveTagsForProductReplacement(
           replacementLogId,
+          userId,
           tags,
           function (error: boolean, data: any, code: string) {
             if (error) {
@@ -274,6 +292,7 @@ class productReplacement {
         } else if (replacementLogId && tags.length > 0) {
           await this.saveTagsForProductReplacement(
             replacementLogId,
+            userId,
             tags,
             function (error: boolean, data: any, code: string) {
               if (error) {
@@ -313,6 +332,7 @@ class productReplacement {
   }
   public async saveTagsForProductReplacement(
     replacementLogId: number,
+    userId: number,
     tags: string[],
     callback: Function
   ): Promise<any> {
@@ -340,6 +360,10 @@ class productReplacement {
         user_product_replacement_log_id: replacementLogId,
         tag: tagName,
         status: 1,
+        created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        created_by: userId,
+        updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        updated_by: userId,
       }));
       await this.productReplacementLogsTags.bulkCreate(TagsDataObj);
       return callback(false, null, "PRODUCT0036");
@@ -426,6 +450,7 @@ class productReplacement {
   }
   public async updateProductReplacementLog(
     replacementLogData: any,
+    userId: number,
     callback: Function
   ): Promise<any> {
     try {
@@ -439,7 +464,7 @@ class productReplacement {
                 id: replacementLogData.id,
                 user_product_id: replacementLogData.productId,
                 user_product_additive_replacement_id:
-                  replacementLogData.productAdditiveReplacementId,
+                replacementLogData.productAdditiveReplacementId,
                 status: 1,
               },
             ],
@@ -464,8 +489,11 @@ class productReplacement {
       } else {
         let productreplacementLogDataObj: { [k: string]: any } = {};
 
-        if (replacementLogData.comment) {
-          productreplacementLogDataObj.comment = replacementLogData.comment;
+        if (replacementLogData.comment) 
+        {
+          productreplacementLogDataObj.comment = replacementLogData.comment,
+          productreplacementLogDataObj.updated_at = moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          productreplacementLogDataObj.updated_by = userId
         }
         updateProductReplacementLogObj =
           await this.productReplacementLogs.update(
@@ -477,7 +505,7 @@ class productReplacement {
                     id: replacementLogData.id,
                     user_product_id: replacementLogData.productId,
                     user_product_additive_replacement_id:
-                      replacementLogData.productAdditiveReplacementId,
+                    replacementLogData.productAdditiveReplacementId,
                     status: 1,
                   },
                 ],
@@ -504,6 +532,7 @@ class productReplacement {
 
   public async updateDataForFilesAndTags(
     replacementLogId: number,
+    userId: number,
     files: Array<any>,
     tags: string[],
     fileIds: number[],
@@ -514,10 +543,12 @@ class productReplacement {
         await this.updateFilesDataForProductReplacement(files);
         await this.deleteProductReplacementFilesOnUpdate(
           replacementLogId,
+          userId,
           fileIds
         );
         await this.updateTagsForProductReplacement(
           replacementLogId,
+          userId,
           tags,
           function (error: boolean, data: any, code: string) {
             if (error) {
@@ -532,10 +563,12 @@ class productReplacement {
           await this.updateFilesDataForProductReplacement(files);
           await this.deleteProductReplacementFilesOnUpdate(
             replacementLogId,
+            userId,
             fileIds
           );
           await this.updateTagsForProductReplacement(
             replacementLogId,
+            userId,
             tags,
             function (error: boolean, data: any, code: string) {
               if (error) {
@@ -549,6 +582,7 @@ class productReplacement {
           await this.updateFilesDataForProductReplacement(files);
           await this.updateTagsForProductReplacement(
             replacementLogId,
+            userId,
             tags,
             function (error: boolean, data: any, code: string) {
               if (error) {
@@ -561,6 +595,7 @@ class productReplacement {
         } else if (files.length > 0 && fileIds.length > 0) {
           await this.deleteProductReplacementFilesOnUpdate(
             replacementLogId,
+            userId,
             fileIds
           );
           await this.updateFilesDataForProductReplacement(
@@ -576,10 +611,12 @@ class productReplacement {
         } else if (replacementLogId && tags.length > 0 && fileIds.length > 0) {
           await this.deleteProductReplacementFilesOnUpdate(
             replacementLogId,
+            userId,
             fileIds
           );
           await this.updateTagsForProductReplacement(
             replacementLogId,
+            userId,
             tags,
             function (error: boolean, data: any, code: string) {
               if (error) {
@@ -593,6 +630,7 @@ class productReplacement {
           await this.updateFilesDataForProductReplacement(files);
           await this.updateTagsForProductReplacement(
             replacementLogId,
+            userId,
             tags,
             function (error: boolean, data: any, code: string) {
               if (error) {
@@ -616,6 +654,7 @@ class productReplacement {
         } else if (replacementLogId && tags.length > 0) {
           await this.updateTagsForProductReplacement(
             replacementLogId,
+            userId,
             tags,
             function (error: boolean, data: any, code: string) {
               if (error) {
@@ -628,6 +667,7 @@ class productReplacement {
         } else if (replacementLogId && tags.length === 0) {
           await this.updateTagsForProductReplacement(
             replacementLogId,
+            userId,
             tags,
             function (error: boolean, data: any, code: string) {
               if (error) {
@@ -640,6 +680,7 @@ class productReplacement {
         } else if (fileIds.length > 0) {
           await this.deleteProductReplacementFilesOnUpdate(
             replacementLogId,
+            userId,
             fileIds,
             function (error: boolean, data: any, code: string) {
               if (error) {
@@ -680,12 +721,17 @@ class productReplacement {
 
   public async deleteProductReplacementFilesOnUpdate(
     replacementLogId: number,
+    userId: number,
     fileIds: number[],
     callback?: Function
   ): Promise<any> {
     try {
       await this.productReplacementLogsFiles.update(
-        { status: 0 },
+        { 
+          status: 0,
+          updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated_by: userId,
+        },
         {
           where: {
             [Op.and]: [
@@ -708,12 +754,17 @@ class productReplacement {
   }
   public async updateTagsForProductReplacement(
     replacementLogId: number,
+    userId: number, 
     tags: string[],
     callback: Function
   ): Promise<any> {
     try {
       await this.productReplacementLogsTags.update(
-        { status: 0 },
+        { 
+          status: 0,
+          updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated_by: userId,
+        },
         {
           where: {
             [Op.and]: [
@@ -729,7 +780,11 @@ class productReplacement {
         }
       );
       await this.productReplacementLogsTags.update(
-        { status: 1 },
+        { 
+          status: 1,
+          updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated_by: userId,
+        },
         {
           where: {
             [Op.and]: [
@@ -766,6 +821,10 @@ class productReplacement {
         user_product_replacement_log_id: replacementLogId,
         tag: tagName,
         status: 1,
+        created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        created_by: userId,
+        updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        updated_by: userId,
       }));
       await this.productReplacementLogsTags.bulkCreate(TagsDataObj);
       return callback(false, null, "PRODUCT0040");

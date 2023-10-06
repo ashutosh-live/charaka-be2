@@ -332,12 +332,16 @@ class product {
         return callback(check, null, "PRODUCT0007");
       } else {
         await this.product.update(
-          { status: 0 },
+          { 
+            status: 0,
+            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            updated_by: user_id,
+           },
           {
             where: { [Op.and]: [{ id: productId, user_id, status: 1 }] },
           }
         );
-        await this.deleteImageProduct(productId, []);
+        await this.deleteImageProduct(productId, user_id, []);
         return callback(check, null, "PRODUCT0015");
       }
     } catch (error) {
@@ -348,6 +352,7 @@ class product {
 
   public async deleteImageProduct(
     productId: number,
+    userId: number,
     imageIds: Array<number>,
     callback?: Function
   ) {
@@ -360,7 +365,11 @@ class product {
         deleteWhereObj["id"] = imageIds;
       }
       await this.productPhoto.update(
-        { status: 0 },
+        { 
+          status: 0,
+          updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated_by: userId
+        },
         {
           where: deleteWhereObj,
         }

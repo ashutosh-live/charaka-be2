@@ -1190,11 +1190,11 @@ class productFormulation {
       return callback(true, 'GEN0004', "null");
     }
   }
-  public async saveDataForFormulationFilesAndTags(formulationLogId: number, files: Array<any>, tags: string[], callback: Function): Promise<any> {
+  public async saveDataForFormulationFilesAndTags(formulationLogId: number, userId: number, files: Array<any>, tags: string[], callback: Function): Promise<any> {
     try {
       if (files.length > 0 && tags.length > 0) {
         await this.saveFilesDataForProductFormulation(files);
-        await this.saveTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
+        await this.saveTagsForProductFormulation(formulationLogId, userId, tags, function (error: boolean, data: any, code: string) {
           if (error) {
             return callback(true, null, "GEN0004");
           } else {
@@ -1215,7 +1215,7 @@ class productFormulation {
             }
           );
         } else if (formulationLogId && tags.length > 0) {
-          await this.saveTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
+          await this.saveTagsForProductFormulation(formulationLogId, userId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
@@ -1235,7 +1235,7 @@ class productFormulation {
       return callback(true, null, "GEN0004");
     }
   }
-  public async saveTagsForProductFormulation(formulationLogId: number, tags: string[], callback: Function): Promise<any> {
+  public async saveTagsForProductFormulation(formulationLogId: number, userId:number, tags: string[], callback: Function): Promise<any> {
     try {
       const findLogTag = await this.productFormulationLogsTags.findAll({
         where: {
@@ -1260,6 +1260,8 @@ class productFormulation {
         user_product_formulation_log_id: formulationLogId,
         tag: tagName,
         status: 1,
+        "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+        "created_by": userId,
       }));
       await this.productFormulationLogsTags.bulkCreate(TagsDataObj);
       return callback(false, null, "PRODUCT0080");
@@ -1359,12 +1361,12 @@ class productFormulation {
       return callback(true, null, "GEN0004");
     }
   }
-  public async updateDataForFormulationFilesAndTags(formulationLogId: number, files: Array<any>, tags: string[], fileIds: number[], callback: Function): Promise<any> {
+  public async updateDataForFormulationFilesAndTags(formulationLogId: number, userId: number, files: Array<any>, tags: string[], fileIds: number[], callback: Function): Promise<any> {
     try {
       if (files.length > 0 && tags.length > 0 && fileIds.length > 0) {
         await this.updateFilesDataForProductFormulation(files);
         await this.deleteProductFormulationFilesOnUpdate(formulationLogId, fileIds);
-        await this.updateTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
+        await this.updateTagsForProductFormulation(formulationLogId, userId, tags, function (error: boolean, data: any, code: string) {
           if (error) {
             return callback(true, null, "GEN0004");
           } else {
@@ -1376,7 +1378,7 @@ class productFormulation {
         if (files.length > 0 && tags.length === 0 && fileIds.length > 0) {
           await this.updateFilesDataForProductFormulation(files);
           await this.deleteProductFormulationFilesOnUpdate(formulationLogId, fileIds);
-          await this.updateTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
+          await this.updateTagsForProductFormulation(formulationLogId, userId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
@@ -1386,7 +1388,7 @@ class productFormulation {
           );
         } else if (files.length > 0 && tags.length === 0) {
           await this.updateFilesDataForProductFormulation(files);
-          await this.updateTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
+          await this.updateTagsForProductFormulation(formulationLogId, userId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
@@ -1406,7 +1408,7 @@ class productFormulation {
           );
         } else if (formulationLogId && tags.length > 0 && fileIds.length > 0) {
           await this.deleteProductFormulationFilesOnUpdate(formulationLogId, fileIds);
-          await this.updateTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
+          await this.updateTagsForProductFormulation(formulationLogId, userId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
@@ -1416,7 +1418,7 @@ class productFormulation {
           );
         } else if (files.length > 0 && tags.length > 0) {
           await this.updateFilesDataForProductFormulation(files);
-          await this.updateTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
+          await this.updateTagsForProductFormulation(formulationLogId, userId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
@@ -1434,7 +1436,7 @@ class productFormulation {
           }
           );
         } else if (formulationLogId && tags.length > 0) {
-          await this.updateTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
+          await this.updateTagsForProductFormulation(formulationLogId, userId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
@@ -1443,7 +1445,7 @@ class productFormulation {
           }
           );
         } else if (formulationLogId && tags.length === 0) {
-          await this.updateTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
+          await this.updateTagsForProductFormulation(formulationLogId, userId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
@@ -1514,10 +1516,14 @@ class productFormulation {
     }
   }
 
-  public async updateTagsForProductFormulation(formulationLogId: number, tags: string[], callback: Function): Promise<any> {
+  public async updateTagsForProductFormulation(formulationLogId: number, userId: number, tags: string[], callback: Function): Promise<any> {
     try {
       await this.productFormulationLogsTags.update(
-        { status: 0 },
+        { 
+          status: 0,
+          updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated__by: userId,
+        },
         {
           where: {
             [Op.and]: [
@@ -1533,7 +1539,11 @@ class productFormulation {
         }
       );
       await this.productFormulationLogsTags.update(
-        { status: 1 },
+        { 
+          status: 1,
+          updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+          updated__by: userId, 
+        },
         {
           where: {
             [Op.and]: [

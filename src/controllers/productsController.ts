@@ -127,6 +127,9 @@ class ProductsController {
                                                 "default_image": request.files[index].fieldname === 'default_image' ? true : false,
                                                 "status": 1,
                                                 "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                                "created_by":   +request.headers.userId,
+                                                "updated_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                                "updated_by":  +request.headers.userId,
                                             });
                                         });
                                         productService.saveFileData(productObj.user_id, productObj.id, files, function (error: boolean, filesData: any, fileCode: string) {
@@ -1192,7 +1195,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        productModel.deleteImageProduct(request.body.product_id, request.body.image_ids, function (error: boolean, data: any, code: string) {
+                        productModel.deleteImageProduct(request.body.product_id, +request.headers.userId, request.body.image_ids, function (error: boolean, data: any, code: string) {
                             if (!error) {
                                 return apiResponse.successResponse(response, code);
                             }
@@ -2393,7 +2396,7 @@ class ProductsController {
                             if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
-                                productReplacementService.AddProductReplacementLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+                                productReplacementService.AddProductReplacementLog(ReplacementDataForLogs, user_id, function (error: boolean, replacementLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
@@ -2411,10 +2414,15 @@ class ProductsController {
                                                         files.push({
                                                             "user_product_replacement_log_id": replacementLogDataObj.id,
                                                             "file": name,
-                                                            "status": 1
+                                                            "status": 1,
+                                                            "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                                            "created_by":   +request.headers.userId,
+                                                            "updated_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                                            "updated_by":  +request.headers.userId,
+
                                                         });
                                                     });
-                                                    productReplacementService.saveDataForFilesAndTags(replacementLogDataObj.id, files, tags, function (error: boolean, data: any, code: string) {
+                                                    productReplacementService.saveDataForFilesAndTags(replacementLogDataObj.id, user_id, files, tags, function (error: boolean, data: any, code: string) {
                                                         if (error) {
                                                             return apiResponse.ErrorResponse(response, code);
                                                         } else {
@@ -2424,7 +2432,7 @@ class ProductsController {
                                                 }
                                             });
                                         } else {
-                                            productReplacementService.saveDataForFilesAndTags(replacementLogDataObj.id, [], tags, function (error: boolean, data: any, code: string) {
+                                            productReplacementService.saveDataForFilesAndTags(replacementLogDataObj.id, user_id, [], tags, function (error: boolean, data: any, code: string) {
                                                 if (error) {
                                                     return apiResponse.ErrorResponse(response, code);
                                                 } else {
@@ -2609,7 +2617,7 @@ class ProductsController {
                             if (+request.files.length > maxFileLimit) {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                             } else {
-                                productReplacementService.updateProductReplacementLog(ReplacementDataForLogs, function (error: boolean, replacementLogDataObj: any, code: string) {
+                                productReplacementService.updateProductReplacementLog(ReplacementDataForLogs, user_id, function (error: boolean, replacementLogDataObj: any, code: string) {
                                     if (error) {
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
@@ -2627,10 +2635,12 @@ class ProductsController {
                                                         files.push({
                                                             "user_product_replacement_log_id": ReplacementDataForLogs.id,
                                                             "file": name,
-                                                            "status": 1
+                                                            "status": 1,
+                                                            "updated_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                                            "updated_by": user_id,
                                                         });
                                                     });
-                                                    productReplacementService.updateDataForFilesAndTags(ReplacementDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                    productReplacementService.updateDataForFilesAndTags(ReplacementDataForLogs.id, user_id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
                                                         if (error) {
                                                             return apiResponse.ErrorResponse(response, code);
                                                         } else {
@@ -2640,7 +2650,7 @@ class ProductsController {
                                                 }
                                             });
                                         } else {
-                                            productReplacementService.updateDataForFilesAndTags(ReplacementDataForLogs.id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
+                                            productReplacementService.updateDataForFilesAndTags(ReplacementDataForLogs.id, user_id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
                                                 if (error) {
                                                     return apiResponse.ErrorResponse(response, code);
                                                 } else {
@@ -2772,8 +2782,12 @@ class ProductsController {
                             let productData = {
                                 user_product_id: product.id,
                                 comment: request.body.comment,
+                                created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                updated_at : moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                updated_by : +request.headers.userId,
+                                created_by: +request.headers.userId,
                             };
-                            productModel.saveComment(productData, function (error: boolean, data: any, code: string) {
+                            productModel.saveComment(productData, +request.headers.userId, function (error: boolean, data: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
@@ -4104,10 +4118,12 @@ class ProductsController {
                                                         files.push({
                                                             "user_product_formulation_log_id": formulationLogData.id,
                                                             "file": name,
-                                                            "status": 1
+                                                            "status": 1,
+                                                            "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                                            "created_by": +request.headers.userId,
                                                         });
                                                     });
-                                                    productFormulationService.saveDataForFormulationFilesAndTags(formulationLogData.id, files, tags, function (error: boolean, data: any, code: string) {
+                                                    productFormulationService.saveDataForFormulationFilesAndTags(formulationLogData.id, userId, files, tags, function (error: boolean, data: any, code: string) {
                                                         if (error) {
                                                             return apiResponse.ErrorResponse(response, code);
                                                         } else {
@@ -4117,7 +4133,7 @@ class ProductsController {
                                                 }
                                             });
                                         } else {
-                                            productFormulationService.saveDataForFormulationFilesAndTags(formulationLogData.id, [], tags, function (error: boolean, data: any, code: string) {
+                                            productFormulationService.saveDataForFormulationFilesAndTags(formulationLogData.id, userId, [], tags, function (error: boolean, data: any, code: string) {
                                                 if (error) {
                                                     return apiResponse.ErrorResponse(response, code);
                                                 } else {
@@ -4324,7 +4340,7 @@ class ProductsController {
                                                             status: 1
                                                         });
                                                     });
-                                                    productFormulationService.updateDataForFormulationFilesAndTags(formulationDataForLogs.id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
+                                                    productFormulationService.updateDataForFormulationFilesAndTags(formulationDataForLogs.id, user_id, files, tags, fileIds, function (error: boolean, data: any, code: string) {
                                                         if (error) {
                                                             return apiResponse.ErrorResponse(response, code);
                                                         } else {
@@ -4334,7 +4350,7 @@ class ProductsController {
                                                 }
                                             });
                                         } else {
-                                            productFormulationService.updateDataForFormulationFilesAndTags(formulationDataForLogs.id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
+                                            productFormulationService.updateDataForFormulationFilesAndTags(formulationDataForLogs.id, user_id, [], tags, fileIds, function (error: boolean, data: any, code: string) {
                                                 if (error) {
                                                     return apiResponse.ErrorResponse(response, code);
                                                 } else {
