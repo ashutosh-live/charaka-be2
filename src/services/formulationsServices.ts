@@ -2674,6 +2674,21 @@ class productFormulation {
                   measurement_type: objValue.measurement_type
                 };            
             }
+            if (key == "additiveIds" && objKey != null) {
+              const weight = objValue.weight ? objValue.weight : null;
+              const percent = objValue.percent ? objValue.percent :0;
+              const additive_id = objValue.additiveId ? objValue.additiveId : null;
+                obj = {
+                  formulation_id: additiveReplacementGroup.formulation_id,
+                  replacement_group_id: 0,
+                  additives_plant_replacement_id: 0,
+                  user_product_additives_id: objKey ? parseInt(objKey) : 0,
+                  weight: weight ,
+                  percentage: percent,
+                  additive_id,
+                  measurement_type: objValue.measurement_type
+                };            
+            }
             productFormulationArray.push(obj);
           })
         });
