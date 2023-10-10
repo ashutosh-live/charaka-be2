@@ -1110,8 +1110,8 @@ class productFormulation {
 
         const productformulationkpi = productFormulation.productformulationkpi.map((productformulationkpi) => {
           delete productformulationkpi.id;
-          delete productformulationkpi.user_product_kpi_lookup_value;
-          delete productformulationkpi.user_product_kpi_lookup_result;
+          //delete productformulationkpi.user_product_kpi_lookup_value;
+          //delete productformulationkpi.user_product_kpi_lookup_result;
           delete productformulationkpi.observation_log;
           productformulationkpi.user_product_formulation_id = newProductFormulation.formulation_id;
           return productformulationkpi;

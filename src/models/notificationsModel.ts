@@ -62,6 +62,7 @@ class NotificationsModel {
               status: 1
             }]
           },
+          order: [["created_at", "DESC"]],
         });
         return callback(false, notificationsList, "NOTIFICATION0001");
       }
