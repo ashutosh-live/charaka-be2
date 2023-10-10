@@ -2071,7 +2071,7 @@ class productFormulation {
         [Sequelize.col("formulationProductName.id"), "productId"],
         [Sequelize.col("user_product_formulations.formulation_id"), "formulationId"],
         [Sequelize.col("user_product_formulations.formulation_name"), "formulationName"],
-        [Sequelize.col("user_product_formulations.created_by"), "formulationCreatedBy"],
+        [Sequelize.col("user_product_formulations.created_by"), "formulationCreatedById"],
         [Sequelize.col("user_product_formulations.updated_at"), "formulationUpdatedAt"],
         [Sequelize.col("formulationProductName.product_name"), "productName"],
         [Sequelize.col("formulationProductName.created_at"), "productCreatedOn"],
@@ -2127,7 +2127,8 @@ class productFormulation {
         },
       ];
 
-      condition.group = ['formulationCreatedBy','productId']
+      condition.group = ['formulationCreatedById','productId']
+      condition.order = ['productId']
 
       if (userCondition && userCondition.limit) {
         condition.limit = userCondition.limit;
