@@ -2221,10 +2221,9 @@ class productFormulation {
         [Sequelize.col("user_product_formulations.inference"), "inference"],
         [Sequelize.col("user_product_formulations.workflow_status"), "workflowStatus"],
         [Sequelize.col("user_product_formulations.created_at"), "formulationCreatedAt"],
-        [Sequelize.fn('group_concat',Sequelize.col("productformulationkpi->productKpiLookup.name")), "kpis"],
         [Sequelize.col("user_product_formulations.formulation_result"), "formulationResult"],
-        [Sequelize.fn('MAX',Sequelize.col("user_product_formulations.updated_at")), "lastUpdatedOn"],
-        [Sequelize.fn('MAX',Sequelize.col("user_product_formulations.created_at")), "createdOn"],
+        [Sequelize.col("user_product_formulations.updated_at"), "lastUpdatedOn"],
+        [Sequelize.col("user_product_formulations.created_at"), "createdOn"],
       ];
       condition.where = {
         [Op.and]: [
@@ -2283,20 +2282,6 @@ class productFormulation {
           attributes: [],
           required: false
         },
-        {
-          model: this.productformulationkpi,
-          as: "productformulationkpi",
-          attributes: [],
-          required: false,
-          include: [
-            {
-              model: this.productKpiLookup,
-              as: "productKpiLookup",
-              attributes: [],
-              required: false
-            }
-          ]
-        },
       ];
 
 
@@ -2310,7 +2295,14 @@ class productFormulation {
 
       let formulationData = await this.productFormulation.findAll(condition).catch(err => console.log(err));
       formulationData = JSON.parse(JSON.stringify(formulationData));
-      
+
+      let [kpis]: any = await db.query(
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify
+         FROM user_product_formulation_kpi up 
+         JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${formulationData.length ? `where up.user_product_formulation_id IN (${formulationData.map(val => val.formulationId)})` : ''} `
+      ).catch(err => console.log(err))
+      let totalResultCount;
+
       let formatedData: {[k:string]: any} = {};
       let i=0;
       formulationData && formulationData.length && formulationData.forEach((formulation: any) => {
@@ -2330,7 +2322,9 @@ class productFormulation {
           inference: formulation.inference,
           workflowStatus: formulation.workflowStatus,
           formulationResult:formulation.formulationResult?formulation.formulationResult:0,
-          kpiData:formulation.kpis,
+          kpiData:kpis.filter(kp => {
+            return kp.user_product_formulation_id === formulation.formulationId
+          }),
         };
       });
       if (userCondition) {
