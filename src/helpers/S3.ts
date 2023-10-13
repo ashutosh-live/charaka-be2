@@ -92,7 +92,7 @@ class S3 {
                     (!response || (response && response.error != true)) ? callback(null, true) : callback(response.msg, null);
                 },
                 limits: {
-                    fileSize: (25 * 1024 * 1024)
+                    fileSize: (100 * 1024 * 1024)
                 }
             }).any();
 

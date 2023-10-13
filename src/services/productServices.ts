@@ -36,6 +36,7 @@ class product {
   private plantExtractionSample;
   private labSamples;
   private plantsPhysico;
+  private productFile;
   constructor() {
     this.product = productModel.product
     this.productPhoto = productModel.productPhoto;
@@ -61,6 +62,7 @@ class product {
     this.plantExtractionSample= productModel.plantExtractionSample;
     this.labSamples = productModel.labSamples;
     this.plantsPhysico = productModel.plantsPhysico;
+    this.productFile = productModel.productFile;
   }
 
   public async addProduct(product: any, callback: Function) {
@@ -588,6 +590,14 @@ class product {
             ],
           },
           {
+            model: this.productFile,
+            as: "product_files",
+            required: false,
+            where: {
+              status: 1,
+            },
+          },
+          {
             model: this.productPhoto,
             as: "product_photos",
             required: false,
@@ -1067,6 +1077,46 @@ public async searchPlantPreparationByKeyword(keyword: string, page: number, size
   }
 }
 
+public async saveFilesDataForProduct(files: Array<any>, callback?: Function): Promise<any> {
+  try {
+    await this.productFile.bulkCreate(files);
+    return callback && callback(false, null, "PRODUCT00133");
+  } catch (error) {
+    createLog(error, 'saveFilesDataForProduct', {
+      "files": files
+    }, "productsModel");
+    return callback && callback(true, null, "GEN0004");
+  }
 }
 
+
+public async deleteDocumentProduct(
+  userId: number,
+  productId: number,
+  documentIds: Array<number>,
+  callback?: Function
+) {
+  try {
+    await this.productFile.update(
+      { 
+        status: 0,
+        updated_by : userId 
+      },
+      {
+        where: {
+          user_product_id: productId,
+          status: 1,
+          id : {
+            [Op.in]: documentIds
+          }
+        }
+      }
+    );
+    return callback && callback(false, null, "PRODUCT00134");
+  } catch (error) {
+    createLog(error, 'deleteDocumentProduct', { "documentIds": documentIds, "productId": productId }, "productsModel");
+    return callback && callback(true, null, "GEN0004");
+  }
+}
+}
 export default new product()

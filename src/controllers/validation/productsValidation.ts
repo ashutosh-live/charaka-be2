@@ -250,6 +250,16 @@ class AddProduct {
             body("comparedFormulationIds").isArray().notEmpty().withMessage("Formulation IDs must be a non-empty array."),
         ]
     }
+    public deleteProductDocuments() {
+        return [
+            body("product_id").isNumeric().withMessage("Product id must be integer."),
+            body("document_ids").isArray().notEmpty().isNumeric()
+                .withMessage("Document ids must be a non empty array of integers."),
+
+            // Sanitize fields.
+            body("product_id").escape(),
+        ]
+    }
 }
 
 

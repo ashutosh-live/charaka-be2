@@ -6081,6 +6081,176 @@ return [
     ]
 }
 
+/**
+     * @swagger
+     * /products/add-document/{productId}:
+     *   post:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *       Add products Api
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: path
+     *         name: productId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: formData
+     *         name: document1
+     *         type: file
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: product documents uploaded Successfully
+     * 
+     */
+
+public addDocumentProduct(): any {
+    return [
+        authenticateJWT,
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const user_id = +request.headers.userId;
+                    let productId = parseInt(request.params.productId)
+                    let subFolderName = randomstring.generate({
+                        length: 6,
+                        charset: 'alphabetic'
+                    });
+                    // Limit number of files
+                    const maxFileLimit = parseInt(process.env.MAX_PRODUCT_DOCUMENTS_LIMIT);
+                    if (+request.files.length > maxFileLimit) {
+                        return apiResponse.ErrorResponse(response, 'PRODUCT00135');
+                    } else {
+                        if (!request.files.length) {
+                            return apiResponse.ErrorResponse(response, 'PRODUCT0016');
+                        }
+                    }
+                    const maxFileSizeLimit = parseInt(process.env.PRODUCT_DOCUMENT_MAX_SIZE_LIMIT);
+                    let haveMaxLimitExceededFiles = false;
+                    for (let i = 0; i < +request.files.length; i++) {
+                        if (request.files[i].size > (+maxFileSizeLimit) * 1024000) {
+                            haveMaxLimitExceededFiles = true;
+                        }
+                    }
+
+                    if (haveMaxLimitExceededFiles) {
+                        return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                    }
+                    s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/Documents', subFolderName, request, response, ['docs'], productId, async function (err: any, docName: any) {
+                        if (err) {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                        } else {
+                            let files = [];
+                            docName.forEach(function (name, index) {
+                                files.push({
+                                    "user_product_id": productId,
+                                    "file_path": name,
+                                    "status": 1,
+                                    "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                    "created_by": user_id,
+                                    "updated_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                    "updated_by": user_id,
+                                });
+
+                            });
+
+                            productService.saveFilesDataForProduct( files, function (error: boolean, data: any, code: string) {
+                                if (!error) {
+                                    return apiResponse.successResponseWithData(response, code, files);
+                                } else {
+                                    return apiResponse.ErrorResponse(response, code);
+                                }
+                            });
+                        }
+                    });
+                }
+            } catch (err) {
+                createLog(err, 'addDocumentProduct', null, "productsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
+
+/**
+     * @swagger
+     * /products/product-documents:
+     *   delete:
+     *     tags:
+     *       - ProductsController
+     *     summary: Delete product documents by document ID
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           required:
+     *             - product_id
+     *             - document_ids
+     *           properties:
+     *             product_id:
+     *               type: number
+     *             document_ids:
+     *               type: array
+     *               items:
+     *                  type: number
+     *                  required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Product document Deleted Successfully.
+     *
+     */
+
+public deleteDocumentProduct(): any {
+    return [
+        authenticateJWT,
+        this.productsValidation.deleteProductDocuments(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const userId = +request.headers.userId
+                    const productId = request.body.product_id;
+                    const documentIds = request.body.document_ids;
+                    productService.deleteDocumentProduct(userId, productId, documentIds , function (error: boolean, data: any, code: string) {
+                        if (!error) {
+                            return apiResponse.successResponse(response, code);
+                        }
+                        return apiResponse.ErrorResponse(response, code);
+                    })
+                }
+
+            } catch (err) {
+                createLog(err, 'deleteDocumentProduct', null, "productsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
+
+
 }
 
 export default ProductsController;
