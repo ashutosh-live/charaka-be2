@@ -57,11 +57,9 @@ class NotificationsModel {
       if (user_id) {
         const notificationsList = await this.notifications.findAll({
           where: {
-            [Op.and]: [{
               user_id,
-              status: 1
-            }]
           },
+          order: [["created_at", "DESC"]],
         });
         return callback(false, notificationsList, "NOTIFICATION0001");
       }

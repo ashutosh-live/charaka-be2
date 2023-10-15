@@ -1468,6 +1468,18 @@ const responseCode = {
         code: 'PRODUCT00132',
         msg: 'Compared Formulations deleted Successfully'
     },
+    'PRODUCT00133': {
+        code: 'PRODUCT00133',
+        msg: 'Product document added successfully.'
+    },
+    'PRODUCT00134': {
+        code: 'PRODUCT00134',
+        msg: ' Product document deleted successfully'
+    },
+    'PRODUCT00135': {
+        code: 'PRODUCT00135',
+        msg: 'Product documents above 100 mb not allowed'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',

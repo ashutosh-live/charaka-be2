@@ -62,6 +62,7 @@ class productModel {
   public company;
   public plantExtractionSample;
   public labSamples;
+  public productFile;
 
   constructor() {
 
@@ -2356,6 +2357,51 @@ class productModel {
         }
       );
 
+      this.productFile = db.define(
+        "user_product_file",
+        {
+          id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+          },
+          user_product_id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          file_path: {
+            type: DataTypes.STRING,
+            allowNull: false,
+          },
+          status: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 1,
+          },
+          created_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+          },
+          created_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+            allowNull: false,
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+          },
+          updated_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+          },
+        },
+        {
+          timestamps: false,
+          freezeTableName: true,
+        }
+      );
+  
+
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
 
@@ -2661,6 +2707,12 @@ class productModel {
     this.productAdditives.belongsTo(this.plantsExtraction, {
       foreignKey: 'plant_extraction_id',
     });
+
+    this.product.hasMany(this.productFile, {
+      foreignKey: "user_product_id",
+      as: "product_files",
+    });
+    this.productFile.belongsTo(this.product, { foreignKey: "id" });
   }
 
 
