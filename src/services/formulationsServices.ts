@@ -1954,14 +1954,10 @@ class productFormulation {
         }
 
         for (let i=0; i<(productFormulation.productformulationkpi).length; i++){
-          const {user_product_kpi_lookup_value, user_product_kpi_lookup_result, observation_log } = productFormulation.productformulationkpi[i];
+          const {observation_log } = productFormulation.productformulationkpi[i];
           const {is_quantify} = productFormulation.productformulationkpi[i].productKpiLookup;
-          if(!user_product_kpi_lookup_value){
+          if (is_quantify && !(observation_log)){
             return callback(true, null, 'PRODUCT00138')
-          }else if (!user_product_kpi_lookup_result ){
-            return callback(true, null, 'PRODUCT00139')
-          }else if (is_quantify && !(observation_log)){
-            return callback(true, null, 'PRODUCT00140')
           }
         }
         
