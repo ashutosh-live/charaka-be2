@@ -1907,11 +1907,29 @@ class productFormulation {
         where: {
           formulation_id: formulationId,
           product_id: productId,
+          status: 1
         },
+        include :[
+          {
+            model: this.productformulationkpi,
+            attributes: ["user_product_kpi_lookup_id", "user_product_kpi_lookup_value","user_product_kpi_lookup_result", "observation_log"],
+            as: "productformulationkpi",
+            required: false,   
+            include: [
+            {
+              model: this.productKpiLookup,
+              attributes: ["id", "is_quantify"],
+              as: "productKpiLookup",
+              required: false,
+            }]
+          } 
+        ]
       })
       if (!productFormulation) {
         return callback(true, null, 'PRODUCT0062');
-      } 
+      }
+      console.log(productFormulation);
+
       let previousStatusData =  await this.productformulationWorkflowLogs.findAll({
         attributes: [
           ["workflow_status", "last_Status"],
@@ -1922,9 +1940,33 @@ class productFormulation {
         order : [['created_at', 'DESC']]
       })
       previousStatusData = JSON.parse(JSON.stringify(previousStatusData));
+      
       if(previousStatusData.length>0){
-        console.log(previousStatusData);
         previousWorkflowStatus = previousStatusData[0]['last_Status']
+      }
+      const  {prepration_steps, inference } = productFormulation;
+
+      if((previousWorkflowStatus== "Approved") && data.workflowStatus == "documentation_complete"){
+
+        if(!prepration_steps){
+          return callback(true, null, 'PRODUCT00136')
+        }else if(!inference){
+          return callback(true, null, 'PRODUCT00137')
+        }
+
+        for (let i=0; i<(productFormulation.productformulationkpi).length; i++){
+          const {user_product_kpi_lookup_value, user_product_kpi_lookup_result, observation_log } = productFormulation.productformulationkpi[i];
+          const {is_quantify} = productFormulation.productformulationkpi[i].productKpiLookup;
+          console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>:", is_quantify )
+          if(!user_product_kpi_lookup_value){
+            return callback(true, null, 'PRODUCT00138')
+          }else if (!user_product_kpi_lookup_result ){
+            return callback(true, null, 'PRODUCT00139')
+          }else if (is_quantify && !(observation_log)){
+            return callback(true, null, 'PRODUCT00140')
+          }
+        }
+        
       }
         productFormulationWorkflowLogObj = await this.productformulationWorkflowLogs.create({
           user_product_formulation_id: formulationId,
