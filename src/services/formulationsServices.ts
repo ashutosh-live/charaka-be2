@@ -699,7 +699,12 @@ class productFormulation {
                 isBaseformulation: data.is_base_formulation,
                 isBaseFormulationExist:!! data.baseFormulationName,
                 createdBy: data.createdBy,
-                total_weight:data.total_weight
+                total_weight:data.total_weight,
+                approvedByUserId:data.approvedByUserId,
+                preparedByUserId:data.preparedByUserId,
+                conductedByUserId:data.conductedByUserId,
+                preparationSteps:data.preparationSteps,
+                inference:data.inference
               }
             }else{
               obj = {
@@ -725,7 +730,12 @@ class productFormulation {
                 isBaseformulation: data.is_base_formulation,
                 isBaseFormulationExist:!!data.baseFormulationName,
                 createdBy: data.createdBy,
-                total_weight:data.total_weight
+                total_weight:data.total_weight,
+                approvedByUserId:data.approvedByUserId,
+                preparedByUserId:data.preparedByUserId,
+                conductedByUserId:data.conductedByUserId,
+                preparationSteps:data.preparationSteps,
+                inference:data.inference
                }
             }
             productFormulationOutput.push(obj);
