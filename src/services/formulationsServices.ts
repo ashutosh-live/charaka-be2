@@ -1928,7 +1928,6 @@ class productFormulation {
       if (!productFormulation) {
         return callback(true, null, 'PRODUCT0062');
       }
-      console.log(productFormulation);
 
       let previousStatusData =  await this.productformulationWorkflowLogs.findAll({
         attributes: [
@@ -1957,7 +1956,6 @@ class productFormulation {
         for (let i=0; i<(productFormulation.productformulationkpi).length; i++){
           const {user_product_kpi_lookup_value, user_product_kpi_lookup_result, observation_log } = productFormulation.productformulationkpi[i];
           const {is_quantify} = productFormulation.productformulationkpi[i].productKpiLookup;
-          console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>:", is_quantify )
           if(!user_product_kpi_lookup_value){
             return callback(true, null, 'PRODUCT00138')
           }else if (!user_product_kpi_lookup_result ){
