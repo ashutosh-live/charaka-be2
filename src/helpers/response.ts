@@ -1480,6 +1480,26 @@ const responseCode = {
         code: 'PRODUCT00135',
         msg: 'Product documents above 100 mb not allowed'
     },
+    'PRODUCT00136': {
+        code: 'PRODUCT00136',
+        msg: 'Please add formulation prepration steps first'
+    },
+    'PRODUCT00137': {
+        code: 'PRODUCT00137',
+        msg: 'Please add formulation inference first'
+    },
+    'PRODUCT00138': {
+        code: 'PRODUCT00138',
+        msg: 'Please add kpis value first'
+    },
+    'PRODUCT00139': {
+        code: 'PRODUCT00139',
+        msg: 'Please add kpis result first'
+    },
+    'PRODUCT00140': {
+        code: 'PRODUCT00140',
+        msg: 'Please add kpis observation log first'
+    },
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
