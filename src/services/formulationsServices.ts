@@ -2123,8 +2123,8 @@ class productFormulation {
         [Sequelize.col("formulationProductName.created_at"), "productCreatedOn"],
         [Sequelize.literal("CONCAT(`formulationCreatedBy`.`first_name`, ' ', `formulationCreatedBy`.`last_name`)"), 'formulationCreatedByName'],
         [Sequelize.literal("CONCAT(`formulationProductName->product_users`.`first_name`, ' ', `formulationProductName->product_users`.`last_name`)"), 'productCreatedBy'],
-        [Sequelize.fn('COUNT',Sequelize.col("user_product_formulations.formulation_id")), "numberOfFormulation"],      ];
-
+        [Sequelize.fn('COUNT',Sequelize.col("user_product_formulations.formulation_id")), "numberOfFormulation"],
+        [Sequelize.fn('GROUP_CONCAT', Sequelize.col("user_product_formulations.workflow_status")), "formulationWorkflowStatusList"],],
       condition.where = {
         [Op.and]: [
           {
@@ -2200,7 +2200,8 @@ class productFormulation {
             formulationCreatedBy: formulation.formulationCreatedByName,
             productCreatedOn: formulation.productCreatedOn,
             lastUpdatedOn: formulation.formulationUpdatedAt,
-            numberOfFormulation : formulation.numberOfFormulation
+            numberOfFormulation : formulation.numberOfFormulation,
+            workflowStatusList: formulation.formulationWorkflowStatusList,
           };
         });
        
