@@ -274,7 +274,7 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
             if (productKPIData === null) {
                 check = true;
             }
-            return callback(check, productKPIData, "PRODUCT0094")
+            return callback(check, productKPIData, "PRODUCT00139")
 
         } catch (error) {
             return callback(true, error, "GEN0004")
