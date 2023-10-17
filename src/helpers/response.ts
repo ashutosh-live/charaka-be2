@@ -1490,16 +1490,13 @@ const responseCode = {
     },
     'PRODUCT00138': {
         code: 'PRODUCT00138',
-        msg: 'Please add kpis value first'
+        msg: 'Please add kpis observation log first'
     },
     'PRODUCT00139': {
         code: 'PRODUCT00139',
-        msg: 'Please add kpis result first'
+        msg: 'Fetched kpis of the product.'
     },
-    'PRODUCT00140': {
-        code: 'PRODUCT00140',
-        msg: 'Please add kpis observation log first'
-    },
+    
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
