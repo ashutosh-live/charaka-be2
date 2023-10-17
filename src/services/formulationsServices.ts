@@ -1394,7 +1394,7 @@ class productFormulation {
             }
           }
           );
-        } else if (files.length > 0 && tags.length === 0) {
+        } else if (files.length > 0 && tags.length === 0) {    
           await this.updateFilesDataForProductFormulation(files);
           await this.updateTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
@@ -1452,8 +1452,8 @@ class productFormulation {
             }
           }
           );
-        } else if (formulationLogId && tags.length === 0) {
-          await this.updateTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
+        }else if (fileIds.length > 0 && formulationLogId && tags.length === 0) {
+          await this.deleteProductFormulationFilesOnUpdate(formulationLogId, fileIds, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
@@ -1461,8 +1461,8 @@ class productFormulation {
             }
           }
           );
-        } else if (fileIds.length > 0) {
-          await this.deleteProductFormulationFilesOnUpdate(formulationLogId, fileIds, function (error: boolean, data: any, code: string) {
+        }else if (formulationLogId && tags.length === 0) {
+          await this.updateTagsForProductFormulation(formulationLogId, tags, function (error: boolean, data: any, code: string) {
             if (error) {
               return callback(true, null, "GEN0004");
             } else {
