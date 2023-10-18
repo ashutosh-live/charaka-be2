@@ -532,23 +532,23 @@ class ReportModel {
             };
 
             data.Draft = {
-              label: dataSet.DraftCount ? dataSet.DraftCount : ''
+              label: dataSet.DraftCount ? dataSet.DraftCount : 0
             };
 
             data.Approved = {
-              label: dataSet.ApprovedCount ? dataSet.ApprovedCount : ''
+              label: dataSet.ApprovedCount ? dataSet.ApprovedCount : 0
             };
 
             data.Rejected = {
-              label: dataSet.RejectedCount ? dataSet.RejectedCount : ''
+              label: dataSet.RejectedCount ? dataSet.RejectedCount : 0
             };
 
             data.Documentation_Complete = {
-              label: dataSet.documentation_completeCount ? dataSet.documentation_completeCount : ''
+              label: dataSet.documentation_completeCount ? dataSet.documentation_completeCount : 0
             };
 
             data.Trial_Complete = {
-              label: dataSet.trial_completeCount ? dataSet.trial_completeCount : ''
+              label: dataSet.trial_completeCount ? dataSet.trial_completeCount : 0
             };
 
             data.lastUpdatedOn = {
