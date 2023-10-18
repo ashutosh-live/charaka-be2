@@ -26,7 +26,7 @@ const dailyFormulationReports = () => {
 }
 
 const formulationStatusNotification = () => {
-  cron.schedule('0 * * * *', () => {
+  cron.schedule('30 17 * * *', () => {
     cronController.overdueStatusCronProductFormulation(() => { });
   });
 }
