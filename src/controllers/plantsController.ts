@@ -5151,7 +5151,7 @@ class PlantsController {
                         updatedBy: request.headers.userId,
                     };
 
-                    let labValidation:updateLabSampleValidation={
+                    let labValidation: updateLabSampleValidation = {
                         observation_inputs: request.body.labValidation.observation_inputs,
                         ph: request.body.labValidation.ph,
                         ohc: request.body.labValidation.ohc,

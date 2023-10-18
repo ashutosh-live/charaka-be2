@@ -1580,6 +1580,9 @@ class Plants {
         disposal_status: {
           type: DataTypes.INTEGER,
         },
+        total_quantity: {
+          type: DataTypes.INTEGER,
+        },
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
@@ -7539,6 +7542,19 @@ class Plants {
 
       if (labSampleValidationSet.observation_inputs !== null) {
         dbSet.observation_inputs = labSampleValidationSet.observation_inputs;
+        let quantity = 0;
+
+        labSampleValidationSet.observation_inputs && labSampleValidationSet.observation_inputs.inventory &&
+          labSampleValidationSet.observation_inputs.inventory.inventoryData.length
+          && labSampleValidationSet.observation_inputs.inventory.inventoryData.forEach((input: any) => {
+            if (input.quantity) {
+              quantity += input.quantity;
+            }
+          });
+
+        if (quantity) {
+          dbSet.total_quantity = quantity;
+        };
       }
 
       if (labSampleValidationSet.ph !== null) {
