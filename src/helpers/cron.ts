@@ -25,4 +25,11 @@ const dailyFormulationReports = () => {
   });
 }
 
-export default { dailyReportCron, weeklyEnergyDrinkReport, dailyFormulationReports };
+const dailyFormulationStatusNotification = () => {
+  cron.schedule('30 17 * * *', () => {
+    cronController.overdueStatusCronProductFormulation(() => { });
+  });
+}
+
+
+export default { dailyReportCron, weeklyEnergyDrinkReport, dailyFormulationReports, dailyFormulationStatusNotification };
