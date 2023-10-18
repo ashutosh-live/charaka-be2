@@ -30,7 +30,7 @@ import {
 import { SUSTAINABILITY, ANIMAL_USE_HEALTH, ULTRA_PROCESSED_HEALTH, ADDITIVE_DETAIL, ORGANOLEPTIC, PHYSICO_CHEMICAL, ANIMAL_INGREDIENT, ULTRA_INGREDIENT } from "../helpers/additiveGroupMapping";
 
 class Additives {
-  private additives;
+  public additives;
   private users;
   private additivesTasks;
   private researchStages;
@@ -2253,6 +2253,10 @@ class Additives {
 
     this.additiveAnimalBasedHealthProperties.belongsTo(this.additives, {
       foreignKey: "additive_id", as: "additiveAnimalBasedHealthProperties",
+    });
+
+    this.additivesReplacements.belongsTo(this.plantsExtraction, {
+      foreignKey: "plant_extraction_id", as: "additivesReplacementsExtraction",
     });
 
     // this.additiveUltraprocessedHealthProperties.belongsTo(this.additives, {

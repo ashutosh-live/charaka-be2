@@ -33,7 +33,7 @@ class Plants {
   private plantsTasks;
   private researchStages;
   private plantsRegions;
-  private plantsParts;
+  public plantsParts;
   private plantsFunctionalities;
   private status;
   private plantsImages;
@@ -48,7 +48,7 @@ class Plants {
   private usersProfiles;
   private functionalities;
   private source;
-  private forms;
+  public forms;
   private subParts;
   private plantsExtraction;
   private plantsPartsForms;

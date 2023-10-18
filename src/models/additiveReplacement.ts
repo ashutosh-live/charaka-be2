@@ -6,6 +6,7 @@ import * as _ from "lodash";
 import { Request, Response } from "express";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import additivesModel from "./additivesModel";
+import plantModel from "./plantsModel";
 import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant"
 
 
@@ -24,6 +25,9 @@ class AdditiveReplacement {
   private foodCategory;
   private productCategory;
   private status;
+  private additives;
+  private forms;
+  private plantParts;
 
     constructor() {
 
@@ -667,6 +671,9 @@ class AdditiveReplacement {
 
       this.foodCategory = additivesModel.foodCategory;
       this.productCategory = additivesModel.productCategory;
+      this.additives = additivesModel.additives;
+      this.forms = plantModel.forms;
+      this.plantParts = plantModel.plantsParts;
 
         this.additiveReplacementGroupDetails.hasOne(this.additiveReplacementGroup, {
             as: "additiveReplacementGroup",
@@ -727,6 +734,10 @@ class AdditiveReplacement {
       });
 
       this.additivesReplacements.belongsTo(this.status, {foreignKey: 'replacement_status', targetKey: 'id',as: 'additiveReplacementStatus'});
+      this.additivesReplacements.belongsTo(this.additives, {foreignKey: 'additive_id', targetKey: 'id',as: 'additiveReplacementAdditive'});
+      this.additivesReplacements.belongsTo(this.plantsExtraction, {foreignKey: 'plant_extraction_id', targetKey: 'id',as: 'additiveReplacementExtraction'});
+      this.plantsExtraction.belongsTo(this.forms, {foreignKey: 'form_id', targetKey: 'id',as: 'additiveReplacementForm'});
+      this.plantsExtraction.belongsTo(this.plantParts, {foreignKey: 'plant_part_id', targetKey: 'id',as: 'additiveReplacementPlantPart'});
 
     }
 
@@ -2438,7 +2449,144 @@ class AdditiveReplacement {
 
       return callback(true, "GEN0007", null);
     }
-  }
+  };
+
+  public async getDuplicateReplacements(replacementId: number, request: Request, callback: Function): Promise<any> {
+    try {
+
+      let limit =  request && request.body.limit ? request.body.limit : 5;
+      let page = request && request.body.page || 1;
+      let offset = 0 + (page - 1) * limit;
+
+      let replacementDetails = await this.additivesReplacements.findOne({
+        attributes: [
+          ['plant_extraction_id', 'plantExtractionId'],
+          ['plant_functionality_id', 'plantFunctionalityId']
+        ],
+        where: {
+          id: replacementId
+        },
+      }).catch(error => console.log(error));
+
+      replacementDetails = JSON.parse(JSON.stringify(replacementDetails));
+
+      if (!replacementDetails) return callback(true, 'ADTIVE0101');
+
+      let additiveReplacementDetails;
+      let responseData: { [key: string]: any } = {};
+      responseData.page = page;
+
+      if (replacementDetails) {
+        additiveReplacementDetails = await this.additivesReplacements.findAll({
+          attributes: [
+            ['id', 'id'],
+            ['replacement_type', 'replacementType'],
+            [Sequelize.col('additiveReplacementAdditive.id'), 'additiveId'],
+            [Sequelize.col('additiveReplacementAdditive.name'), 'additiveName'],
+            [Sequelize.col('additiveReplacementExtraction->plants.id'), 'plantId'],
+            [Sequelize.col('additiveReplacementExtraction->plants.name'), 'plantName'],
+            [Sequelize.col('additiveReplacementExtraction->additiveReplacementForm.id'), 'formId'],
+            [Sequelize.col('additiveReplacementExtraction->additiveReplacementForm.name'), 'formName'],
+            [Sequelize.col('additiveReplacementExtraction->additiveReplacementPlantPart.id'), 'plantPartId'],
+            [Sequelize.col('additiveReplacementExtraction->additiveReplacementPlantPart.name'), 'plantPartName'],
+          ],
+          where: {
+            plant_extraction_id: replacementDetails.plantExtractionId,
+            plant_functionality_id: replacementDetails.plantFunctionalityId
+          },
+          include: [
+            {
+              model: this.additives,
+              as: "additiveReplacementAdditive",
+              attributes: [],
+              required: false,
+            },
+            {
+              model: this.plantsExtraction,
+              as: "additiveReplacementExtraction",
+              attributes: [],
+              required: false,
+              include: [
+                {
+                  model: this.plants,
+                  as: "plants",
+                  attributes: [],
+                  required: false,
+                },
+                {
+                  model: this.forms,
+                  as: "additiveReplacementForm",
+                  attributes: [],
+                  required: false,
+                },
+                {
+                  model: this.plantParts,
+                  as: "additiveReplacementPlantPart",
+                  attributes: [],
+                  required: false,
+                },
+              ]
+            },
+            {
+              model: this.status,
+              as: "additiveReplacementStatus",
+              attributes: [],
+              required: false,
+            },
+          ],
+          limit: limit,
+          offset: offset
+        });
+  
+        additiveReplacementDetails = JSON.parse(JSON.stringify(additiveReplacementDetails));
+        responseData.totalResultCount = additiveReplacementDetails.length ? additiveReplacementDetails.length : 0;
+        responseData.rowList = [];
+
+        additiveReplacementDetails && additiveReplacementDetails.length && additiveReplacementDetails.forEach((replacement: any) => {
+          let dataSet: { [k: string]: any } = {};
+
+          dataSet.replacementType = {
+            lebel: replacement.replacementType ? replacement.replacementType : ''
+          };
+
+          dataSet.additiveName = {
+            value: replacement.additiveId ? replacement.additiveId : '',
+            lebel: replacement.additiveName ? replacement.additiveName : ''
+          };
+
+          dataSet.plantName = {
+            value: replacement.plantId ? replacement.plantId : '',
+            lebel: replacement.plantName ? replacement.plantName : ''
+          };
+
+          dataSet.formName = {
+            value: replacement.formId ? replacement.formId : '',
+            lebel: replacement.formName ? replacement.formName : ''
+          };
+
+          dataSet.plantPartName = {
+            value: replacement.plantPartId ? replacement.plantPartId : '',
+            lebel: replacement.plantPartName ? replacement.plantPartName : ''
+          };
+
+  
+          responseData.rowList.push(dataSet)
+        })
+      };
+
+      return callback(false, "ADTIVE0100", responseData);
+
+    } catch (error) {
+      console.log(error)
+      createLog(error, "deleteAdditiveSheets",
+        {
+          replacementId: replacementId
+        },
+        "additiveReplacementModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  };
 
 }
 

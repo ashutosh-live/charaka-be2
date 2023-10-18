@@ -1042,7 +1042,59 @@ class AdditiveReplacementController {
                 }
             }
         ]
-    }
+    };
+
+       /**
+     * @swagger
+     * /additives/get-duplicate-additives/{additiveReplacementId}:
+     *   get:
+     *     tags:
+     *       - AdditivesReplacementController
+     *     summary: Get additive replacement duplicate list
+     *     parameters:
+     *       - in: path
+     *         name: additiveReplacementId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Duplicate Replacement Displayed Successfully.
+     */
+
+
+       public getDuplicateReplacements(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let replacementId = +request.params.additiveReplacementId;
+
+                        additiveReplacement.getDuplicateReplacements(replacementId, request, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    createLog(err, 'getDuplicateReplacements', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
 
 }
 
