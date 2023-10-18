@@ -531,8 +531,24 @@ class ReportModel {
               label: dataSet.numberOfFormulation ? dataSet.numberOfFormulation : 0
             };
 
-            data.workflowStatusList = {
-              label: dataSet.workflowStatusList ? dataSet.workflowStatusList : ''
+            data.Draft = {
+              label: dataSet.DraftCount ? dataSet.DraftCount : ''
+            };
+
+            data.Approved = {
+              label: dataSet.ApprovedCount ? dataSet.ApprovedCount : ''
+            };
+
+            data.Rejected = {
+              label: dataSet.RejectedCount ? dataSet.RejectedCount : ''
+            };
+
+            data.Documentation_Complete = {
+              label: dataSet.documentation_completeCount ? dataSet.documentation_completeCount : ''
+            };
+
+            data.Trial_Complete = {
+              label: dataSet.trial_completeCount ? dataSet.trial_completeCount : ''
             };
 
             data.lastUpdatedOn = {
