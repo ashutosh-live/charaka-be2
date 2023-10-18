@@ -32,6 +32,7 @@ class App {
 		cron.dailyReportCron();
 		cron.dailyFormulationReports();
 		cron.weeklyEnergyDrinkReport();
+		cron.dailyFormulationStatusNotification();
 	}
 
 	private config(): void | any{
