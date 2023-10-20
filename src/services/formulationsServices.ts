@@ -2811,7 +2811,7 @@ class productFormulation {
                 const validImageExtensions = ['png', 'jpg', 'jpeg', 'webp'];
                 const validVideoExtensions = ['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'];
                 const fileExtensions = parameter === "video" ? validVideoExtensions : parameter === "image" ? validImageExtensions : [];
-                formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulationLogs"]["productFormulationLogsFiles"]))
+                formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulationLogs"]? formulationData[0]["productFormulationLogs"]["productFormulationLogsFiles"]: []))
                 const files = formulationData1.map((obj: any) => ({
                     file_id: obj.id,
                     file: obj.file,
