@@ -937,7 +937,7 @@ const responseCode = {
     },
     'ADTIVE0100': {
         code: 'ADTIVE0100',
-        msg: 'Duplicate replacement displayed successfully.'
+        msg: 'Other replacement displayed successfully.'
     },
     'ADTIVE0101': {
         code: 'PADTIVE0101',
