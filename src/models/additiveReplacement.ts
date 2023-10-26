@@ -2481,6 +2481,7 @@ class AdditiveReplacement {
           attributes: [
             ['id', 'id'],
             ['replacement_type', 'replacementType'],
+            ['replacement_status', 'replacementStatus'],
             [Sequelize.col('additiveReplacementAdditive.id'), 'additiveId'],
             [Sequelize.col('additiveReplacementAdditive.name'), 'additiveName'],
             [Sequelize.col('additiveReplacementExtraction->plants.id'), 'plantId'],
@@ -2546,27 +2547,32 @@ class AdditiveReplacement {
           let dataSet: { [k: string]: any } = {};
 
           dataSet.replacementType = {
-            lebel: replacement.replacementType ? replacement.replacementType : ''
+            label: replacement.replacementType ? replacement.replacementType : ''
           };
 
           dataSet.additiveName = {
             value: replacement.additiveId ? replacement.additiveId : '',
-            lebel: replacement.additiveName ? replacement.additiveName : ''
+            label: replacement.additiveName ? replacement.additiveName : ''
           };
 
           dataSet.plantName = {
             value: replacement.plantId ? replacement.plantId : '',
-            lebel: replacement.plantName ? replacement.plantName : ''
+            label: replacement.plantName ? replacement.plantName : ''
           };
 
           dataSet.formName = {
             value: replacement.formId ? replacement.formId : '',
-            lebel: replacement.formName ? replacement.formName : ''
+            label: replacement.formName ? replacement.formName : ''
           };
 
           dataSet.plantPartName = {
             value: replacement.plantPartId ? replacement.plantPartId : '',
-            lebel: replacement.plantPartName ? replacement.plantPartName : ''
+            label: replacement.plantPartName ? replacement.plantPartName : ''
+          };
+
+          dataSet.status = {
+            value: replacement.replacementStatus ? replacement.replacementStatus : '',
+            label: replacement.replacementStatus ? replacement.replacementStatus : ''
           };
 
   
