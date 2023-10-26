@@ -2576,8 +2576,10 @@ class AdditiveReplacement {
             label: replacement.replacementStatusLabel ? replacement.replacementStatusLabel : ''
           };
 
-  
-          responseData.rowList.push(dataSet)
+          responseData.rowList.push({
+            id: replacement.id,
+            data: dataSet
+          })
         })
       };
 
