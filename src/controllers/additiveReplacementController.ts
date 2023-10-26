@@ -1046,7 +1046,7 @@ class AdditiveReplacementController {
 
        /**
      * @swagger
-     * /additives/get-duplicate-additives/{additiveReplacementId}:
+     * /additives/get-other-additives/{additiveReplacementId}:
      *   get:
      *     tags:
      *       - AdditivesReplacementController
@@ -1068,7 +1068,7 @@ class AdditiveReplacementController {
      */
 
 
-       public getDuplicateReplacements(): any {
+       public getOtherReplacements(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -1080,7 +1080,7 @@ class AdditiveReplacementController {
                     } else {
                         let replacementId = +request.params.additiveReplacementId;
 
-                        additiveReplacement.getDuplicateReplacements(replacementId, request, function (error: boolean, code: string, data: any) {
+                        additiveReplacement.getOtherReplacements(replacementId, request, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -1089,7 +1089,7 @@ class AdditiveReplacementController {
                         })
                     }
                 } catch (err) {
-                    createLog(err, 'getDuplicateReplacements', null, "additiveReplacementController");
+                    createLog(err, 'getOtherReplacements', null, "additiveReplacementController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }
