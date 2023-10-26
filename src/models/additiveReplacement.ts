@@ -2451,7 +2451,7 @@ class AdditiveReplacement {
     }
   };
 
-  public async getDuplicateReplacements(replacementId: number, request: Request, callback: Function): Promise<any> {
+  public async getOtherReplacements(replacementId: number, request: Request, callback: Function): Promise<any> {
     try {
 
       let limit =  request && request.body.limit ? request.body.limit : 5;
