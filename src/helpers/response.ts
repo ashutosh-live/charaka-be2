@@ -935,6 +935,14 @@ const responseCode = {
         code: 'ADTIVE0099',
         msg: 'Additive sheet deleted successfully.'
     },
+    'ADTIVE0100': {
+        code: 'ADTIVE0100',
+        msg: 'Duplicate replacement displayed successfully.'
+    },
+    'ADTIVE0101': {
+        code: 'PADTIVE0101',
+        msg: 'Invalid additive plant replacement id'
+    },
 
     //
     'REGION0001': {
