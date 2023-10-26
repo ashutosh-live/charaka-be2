@@ -2124,7 +2124,11 @@ class productFormulation {
         [Sequelize.literal("CONCAT(`formulationCreatedBy`.`first_name`, ' ', `formulationCreatedBy`.`last_name`)"), 'formulationCreatedByName'],
         [Sequelize.literal("CONCAT(`formulationProductName->product_users`.`first_name`, ' ', `formulationProductName->product_users`.`last_name`)"), 'productCreatedBy'],
         [Sequelize.fn('COUNT',Sequelize.col("user_product_formulations.formulation_id")), "numberOfFormulation"],
-        [Sequelize.fn('GROUP_CONCAT', Sequelize.col("user_product_formulations.workflow_status")), "formulationWorkflowStatusList"],],
+        [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "Draft" THEN 1 END')), 'DraftCount'],
+        [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "Approved" THEN 1 END')), 'ApprovedCount'],
+        [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "Rejected" THEN 1 END')), 'RejectedCount'],
+        [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "documentation_complete" THEN 1 END')), 'documentation_completeCount'],
+        [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "trial_complete" THEN 1 END')), 'trial_completeCount'],],
       condition.where = {
         [Op.and]: [
           {
@@ -2201,7 +2205,12 @@ class productFormulation {
             productCreatedOn: formulation.productCreatedOn,
             lastUpdatedOn: formulation.formulationUpdatedAt,
             numberOfFormulation : formulation.numberOfFormulation,
-            workflowStatusList: formulation.formulationWorkflowStatusList,
+            DraftCount : formulation.DraftCount,
+            ApprovedCount : formulation.ApprovedCount,
+            RejectedCount : formulation.RejectedCount,
+            documentation_completeCount : formulation.documentation_completeCount,
+            trial_completeCount : formulation.trial_completeCount,
+           
           };
         });
        
@@ -2802,7 +2811,7 @@ class productFormulation {
                 const validImageExtensions = ['png', 'jpg', 'jpeg', 'webp'];
                 const validVideoExtensions = ['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'];
                 const fileExtensions = parameter === "video" ? validVideoExtensions : parameter === "image" ? validImageExtensions : [];
-                formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulationLogs"]["productFormulationLogsFiles"]))
+                formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulationLogs"]? formulationData[0]["productFormulationLogs"]["productFormulationLogsFiles"]: []))
                 const files = formulationData1.map((obj: any) => ({
                     file_id: obj.id,
                     file: obj.file,

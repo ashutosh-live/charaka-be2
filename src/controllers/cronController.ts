@@ -7,6 +7,10 @@ import productModel from "../models/productModel";
 import * as xlsx from "xlsx";
 import productFormulationService from "../services/formulationsServices";
 import template from "../helpers/template";
+import productCategoryModel from "src/models/productCategoryModel";
+import { Op } from "sequelize";
+import notificationsModel from "../models/notificationsModel";
+import productTeamMemberServices from "../services/productTeamMemberServices";
 class CronController {
   private emailTemplates;
 
@@ -349,6 +353,71 @@ class CronController {
       }
     });
   }
+
+  public async overdueStatusCronProductFormulation( callback: Function): Promise<any>  {
+    const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000); // 48 hours ago
+    const seventyTwoHoursAgo = new Date(Date.now() - 72 * 60 * 60 * 1000); // 24 hours ago
+    let overdueFormulations = await productModel.productFormulation.findAll({
+        where: {
+          workflow_status: 'Approved',
+          status :1
+        },
+        include: [
+          {
+            model : productModel.productformulationWorkflowLogs,
+            where : {
+              [Op.and] :{
+                workflow_status: 'Approved',
+              updated_at: {
+                [Op.and] :{
+                  [Op.lte]: fortyEightHoursAgo,
+                  [Op.gte]: seventyTwoHoursAgo,
+                }
+              },
+              }            
+            },
+            attributes : ["workflow_status", "updated_at"],
+            as : "productFormulationWorkflowLogs",
+            required : true
+          },
+          {
+            model: productModel.product,
+            as: "formulationProductName",
+            attributes: ['product_name'],
+            required: false,
+          }
+        ]
+      });
+    overdueFormulations = JSON.parse(JSON.stringify(overdueFormulations));
+    let allNotifications: any = [];
+    for (const formulation of overdueFormulations) {
+      // Check if the status hasn't changed to "documentation complete"
+      if (formulation.workflow_status !== 'documentation_complete') {
+        
+        const notificationText = `The ${formulation.formulation_name} Formulation of ${formulation.formulationProductName.product_name} Product has not been Document Complete `;
+        let teamMembers: any = await (new Promise((resolve)=>{
+          productTeamMemberServices.getProductTeamMembers(formulation.product_id, function(err, data){
+            resolve(err ? [] : data);
+          });
+        }));
+        let userIds = [];
+        userIds = teamMembers.map(data => data.user_id);
+        // Make an HTTP request to create notification API endpoint with the notification_text
+        const notifs: any = await (new Promise((resolve)=>{
+          notificationsModel.addNotificationByUserId(userIds, notificationText, function(err, result){
+            if (err) {
+              console.log(err);
+            }
+            resolve(err ? [] : result);
+            // return callback(false, result, code);
+          });
+        }));
+        allNotifications = allNotifications.concat(notifs);
+      }
+    }
+    return callback(false, allNotifications, "NOTIFICATION0004");
+  };
+
 }
 
 export default CronController;
