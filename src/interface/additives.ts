@@ -24,18 +24,23 @@ interface AdditiveFoodCat{
 }
 
 interface AdditiveReplacement{
-    additiveId: number|string,
-    plantFunctionalityId: number|string,
-    plantExtractionId: number|string,
+    additiveId: number | string,
+    plantFunctionalityId: number | string,
+    plantExtractionId: number | string,
     productCategory: Array<any>,
-    foodCategory : Array<any>,
-    createdBy: number|any
+    foodCategory: Array<any>,
+    replacementType: string | any,
+    replacementStatus: string | any,
+    createdBy: number | any,
+    comment: string | any
 }
 
 interface AdditiveUpdateReplacement{
     additiveReplacementId: number|string,
     plantFunctionalityId: number|string,
     plantExtractionId: number|string,
+    replacementType: string | any,
+    replacementStatus: string | any,
     updatedBy: number|any
 }
 

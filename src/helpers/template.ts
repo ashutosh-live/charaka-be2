@@ -5,7 +5,7 @@ import * as mailer from "../helpers/mailer";
 
 class Template{
 
-    private emailTemplates;
+    public emailTemplates;
 
     constructor(){
 

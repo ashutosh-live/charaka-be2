@@ -16,6 +16,33 @@ class AddProduct {
             body("product_description").escape(),
         ]
     }
+    public addProductTeamMember() {
+        return [
+            body("user_product_id").isNumeric().withMessage("Invalid Product."),
+            body("teamMembers").isArray().notEmpty().withMessage('Please add team members'),
+
+            // Sanitize fields.
+            body("user_product_id").escape(),
+        ]
+    }
+    public addProductKPI() {
+        return [
+            body("kpi").isArray().notEmpty().withMessage('Please add kpis'),
+            body("user_product_id").isNumeric().withMessage("Invalid Product."),
+            // Sanitize fields.
+            body("user_product_id").escape(),
+        ]
+    }
+    public editProductTeamMember() {
+        return [
+            body("teamMembers").isArray().notEmpty().withMessage('Please add team members'),
+        ]
+    }
+    public editProductKPI() {
+        return [
+            body("kpiUpdate").isArray().notEmpty().withMessage('Please add product kpi'),
+        ]
+    }
 
     public deleteProductImages() {
         return [
@@ -119,8 +146,13 @@ class AddProduct {
         return [
             check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
             check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
-            body("comment").isLength({ min: 100 }).trim().withMessage("Formulation comment should be minimum of 100 characters."),
+            body("objective").isLength({ min: 20 }).trim().withMessage("Formulation objective should be minimum of 20 characters."),
 
+        ]
+    }
+    public addBaseFormulationUpdate() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null.")
         ]
     }
 
@@ -136,7 +168,96 @@ class AddProduct {
             body('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
             body('ingredientName').isString().trim().withMessage("Ingredient Name Should be string and can not be null."),
             body('email').isString().isEmail().trim().withMessage("Email Should be string and can not be null."),
-            body("comment").notEmpty().isString().withMessage("Comment must be a non empty string")
+            body("feedback_key").isString().trim().notEmpty().withMessage("Feedback reason must be a non empty string"),
+            body("feedback").isString().trim().notEmpty().withMessage("Feedback comment must be a non empty string").isLength({ max: 120 }).withMessage("Feedback comment should be maximum of 120 characters."),
+        ]
+    }
+    public addSensoryEvaluation() {
+        return [
+            body("sensoryEvaluations").isArray().notEmpty().withMessage('Please add sensory evaluations.')
+        ]
+    }
+
+    public addFormulationTrials() {
+        return [
+            body("formulationTrials").isArray().notEmpty().withMessage('Please add formulation trials.')
+        ]
+    }
+
+    public editSensoryEvaluation() {
+        return [
+            body("sensroyEvaluationData").isArray().notEmpty().withMessage('Please add sensory evaluations')
+        ]
+    }
+
+    public editFormulationTrial() {
+        return [
+            body("formulationTrials").isArray().notEmpty().withMessage('Please add sensory evaluations')
+        ]
+    }
+    public deleteProductKpi() {
+        return [
+            body("kpisIds").isArray().notEmpty().withMessage("KPIs IDs must be a non-empty array.")
+        ];
+    }
+
+    public formulationWorkflowStatusValidation() {
+        return [
+            check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+            body("workflowStatus").isString().custom((value, {req}) => {
+                return new Promise(function (resolve, reject) {
+                    if (['Draft', 'Reject'].includes(value) && !req.body.comment) {
+                        reject(`Comment is required for ${value} status`);
+                    }
+                    resolve(false);
+				});
+        }),
+        ]
+    }
+    public formulationGroupKpiValidation() {
+        return [
+            check('formulationKpiId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Kpi Should be numeric and can not be null."),
+            check('formulationId').optional().isNumeric().trim().notEmpty().withMessage("Formulation Should be numeric and can not be null."),
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+        ]
+    }
+
+    public compareProductFormulationValidation() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+            body("formulationIds").isArray().notEmpty().withMessage("Formulation IDs must be a non-empty array."),
+            body("parameters").isArray().notEmpty().withMessage("parameters must be a non-empty array.")
+        ]
+    }
+    public saveComparedFormualtions() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+            body('comparisonName').isString().notEmpty().trim().withMessage("Comparison Name must be a non-empty string."),
+            body("formulationIds").isArray().notEmpty().withMessage("Formulation IDs must be a non-empty array."),
+            body("comparedFormulations").isArray().notEmpty().withMessage("Formulation IDs must be a non-empty array."),
+        
+        ]
+    }
+    public getComparedFormulationList() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null.")
+        ]
+    }
+    public deleteComparedFormulation() {
+        return [
+            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
+            body("comparedFormulationIds").isArray().notEmpty().withMessage("Formulation IDs must be a non-empty array."),
+        ]
+    }
+    public deleteProductDocuments() {
+        return [
+            body("product_id").isNumeric().withMessage("Product id must be integer."),
+            body("document_ids").isArray().notEmpty().isNumeric()
+                .withMessage("Document ids must be a non empty array of integers."),
+
+            // Sanitize fields.
+            body("product_id").escape(),
         ]
     }
 }

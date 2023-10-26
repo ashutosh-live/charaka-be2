@@ -40,11 +40,15 @@ class Additives {
 
 
         this.router.get("/filters-list",this.additivesController.getFiltersList());
+        this.router.get("/replacement-filters-list",this.additivesController.getReplacementFiltersList());
 
         this.router.put("/update-task",this.additivesController.updateAdditiveTask());
         this.router.get("/get-additive-count",this.additivesController.getAdditiveCount());
         this.router.get("/search",this.additivesController.seachAdditives());
 
+        this.router.post("/assign-with-categories",this.additivesController.assignTaskWithCategory());
+        this.router.post("/assign-with-categories-list/:additiveId",this.additivesController.assignTaskWithCategoryList());
+        this.router.put("/update-work-status/:additiveAssignmentId",this.additivesController.updateWorkStatusForAssignedWithCategories());
 
         this.router.post("/add-regions",this.additivesController.addAdditivesRegions());
         this.router.get("/get-regions-list/:additiveId",this.additivesController.getAdditivesRegionsList());
@@ -99,6 +103,11 @@ class Additives {
         this.router.get("/food-categories-lookup", this.additivesController.getFoodCategories());
         this.router.get("/product-categories-lookup", this.additivesController.getProductCategories());
         this.router.get("/get-additive-replacement-tags/:additiveId/:additiveReplacementId", this.additivesController.getAdditivePlantReplacementTags());
+        this.router.get("/additive-assignment-filters-list", this.additivesController.additiveAssignmentFilterList());
+        this.router.post("/upload-additive-sheets/animal/:additiveId", upload.any(), this.additivesController.uploadSheetForAnimalBasedAdditives());
+        this.router.post("/upload-additive-sheets/ultra/:additiveId", upload.any(), this.additivesController.uploadSheetForUltraBasedAdditives());
+        this.router.delete("/delete-additive-sheets/:sampleSheetId", this.additivesController.deleteAdditiveSheets());
+
         return this.router;
     }
 }

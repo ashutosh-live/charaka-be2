@@ -408,7 +408,7 @@ class AdditiveReplacementController {
                         let tags: string[] = request.body && request.body.tags ? request.body.tags.split(",") : [];
                         // Limit number of files
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if (request.files.length > maxFileLimit) {
+                        if (+request.files.length > maxFileLimit) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
 
@@ -423,7 +423,7 @@ class AdditiveReplacementController {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
 
-                                    if (request.files.length > 0) {
+                                    if (+request.files.length > 0) {
                                         let subFolderName = randomstring.generate({
                                             length: 6,
                                             charset: 'alphabetic'
@@ -559,14 +559,14 @@ class AdditiveReplacementController {
                         // Limit number of files
 
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if (request.files.length > maxFileLimit) {
+                        if (+request.files.length > maxFileLimit) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         } else {
                             additiveReplacement.updateAdditiveReplacementGroupLog(ReplacementDataForLogs, user_id, function (error: boolean, replacementLogDataObj: any, code: string) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
-                                    if (request.files.length > 0) {
+                                    if (+request.files.length > 0) {
                                         let subFolderName = randomstring.generate({
                                             length: 6,
                                             charset: 'alphabetic'
@@ -808,18 +808,21 @@ class AdditiveReplacementController {
                         const userId = +request.headers.userId;
                         let additveId = +request.params.additiveId;
                         let additiveReplacementId = +request.params.additiveReplacementId;
+                        let comment = request.body.comment ? request.body.comment : '';
 
                         let dataSet = {
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
+                            replacementType: request.body.replacementType ? request.body.replacementType : null,
+                            replacementStatus: request.body.status ? request.body.status : null,
                         }
 
-                        additiveReplacement.updateAdditiveReplacementTags(additveId, additiveReplacementId, userId, dataSet, function (error: boolean, code: string, data: any) {
+                        additiveReplacement.updateAdditiveReplacementTags(additveId, additiveReplacementId, userId, dataSet, comment, function (error: boolean, code: string) {
 
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                return apiResponse.successResponseWithData(response, code, data);
+                                return apiResponse.successResponse(response, code);
                             }
                         })
                     }
@@ -1039,7 +1042,59 @@ class AdditiveReplacementController {
                 }
             }
         ]
-    }
+    };
+
+       /**
+     * @swagger
+     * /additiveReplacements/get-other-additives/{additiveReplacementId}:
+     *   get:
+     *     tags:
+     *       - AdditivesReplacementController
+     *     summary: Get other additive replacement
+     *     parameters:
+     *       - in: path
+     *         name: additiveReplacementId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Other Replacement Displayed Successfully.
+     */
+
+
+       public getOtherReplacements(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let replacementId = +request.params.additiveReplacementId;
+
+                        additiveReplacement.getOtherReplacements(replacementId, request, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    createLog(err, 'getOtherReplacements', null, "additiveReplacementController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
 
 }
 

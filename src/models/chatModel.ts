@@ -12,9 +12,10 @@ import { log } from "util";
 import { result } from "lodash";
 import { ChatRoomList, ChatGroupUser } from "src/interface/chat";
 import * as logger from "../lib/logger";
+import { IS_ACTIVE } from "../helpers/constant";
 
 class Chat {
-  private chatRooms;
+  public chatRooms;
   private chatRoomUsers;
   private users;
   private usersProfiles;
@@ -161,6 +162,10 @@ class Chat {
         },
         updated_by: {
           type: DataTypes.INTEGER,
+        },
+        company_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
         },
       },
       {
@@ -632,7 +637,7 @@ class Chat {
           [Sequelize.literal("''"), "chatRoomId"],
           [Sequelize.literal("''"), "latestMessage"],
           [Sequelize.literal("''"), "lastUsedDate"],
-          [Sequelize.literal("''"), "unreadCount"],
+          [Sequelize.literal("0"), "unreadCount"],
           [Sequelize.literal("''"), "createdBy"],
           [Sequelize.literal("''"), "chatRoomUserStatus"],
           [Sequelize.literal("''"), "chatRoomPic"],
@@ -977,7 +982,123 @@ class Chat {
       this.createLog(error, 'changeGroupImage', data);       
       return callback(true, "GEN0004", null);
     }
-  }
+  };
+
+  public async createGroupForProduct(userList: Array<any>, productId: number, productName: string, userId: number, callback: Function): Promise<any> {
+    try {
+
+      let error = false;
+
+      if (userList.length) {
+
+        let chatRoomDescription = "Room_Users_";
+
+        userList = _.uniq(userList);
+
+        userList.forEach((user: any) => {
+          chatRoomDescription += user;
+        });
+
+        let chatRoomData: { [k: string]: any } = {
+          chatRoomName: productName,
+          chatRoomDescription: `Product_id_${productId}`,
+          createdBy: userId,
+          updatedBy: userId,
+          chatRoomType: 1,
+          lastUsedDate: Date.now()
+        };  
+
+        let chatRoom = await this.chatRooms.create(chatRoomData).catch(error => console.log(error));
+
+        chatRoom = JSON.parse(JSON.stringify(chatRoom));
+
+        let userToAddInChatRoom = [];
+
+        userList.forEach((user) => {
+          let obj = {
+            chatRoomId: chatRoom.crId,
+            userId: user,
+            chatRoomUserStatus: IS_ACTIVE
+          };
+
+          userToAddInChatRoom.push(obj);
+        });
+
+        if (userToAddInChatRoom.length) {
+          let chatRoomUser = await this.chatRoomUsers.bulkCreate(userToAddInChatRoom).catch(error => console.log(error));
+          chatRoomUser = JSON.parse(JSON.stringify(chatRoomUser));
+          if (!chatRoomUser.length) {
+            error = true;
+          }
+        }
+      };
+
+      return callback(error);
+
+    } catch (error) {
+      this.createLog(error, 'createGroupForProduct', userList);       
+      return callback(true, "GEN0004", null);
+    }
+  };
+
+  //Function used for add users in already created group for product;
+
+  public async editUserForProductGroup(userList: Array<any>, chatRoomId: number, userId: number, callback: Function): Promise<any> {
+    try {
+
+      let error = false;
+      let userToAddInChatRoom = [];
+      userList = _.uniq(userList);
+
+      let chatRoomUserValidation = await this.chatRoomUsers.findAll({
+        attributes: [["userId","userId"]],
+        where: {
+          chatRoomId: chatRoomId,
+          userId: {
+            [Op.in] : userList
+          }
+        }
+      }).catch(err => console.log(err));
+
+      chatRoomUserValidation = JSON.parse(JSON.stringify(chatRoomUserValidation));
+      let userFinalList
+      if (chatRoomUserValidation.length) {
+        let duplicateUser = chatRoomUserValidation.map((user: any) => {
+          return user.userId
+        });
+
+        userFinalList = userList.filter((user) => !duplicateUser.includes(user));
+      }
+
+      if (!userFinalList) {
+        userFinalList = userList
+      }
+
+      userFinalList.forEach((user) => {
+        let obj = {
+          chatRoomId: chatRoomId,
+          userId: user,
+          chatRoomUserStatus: IS_ACTIVE
+        };
+
+        userToAddInChatRoom.push(obj);
+      });
+
+      if (userToAddInChatRoom.length) {
+        let chatRoomUser = await this.chatRoomUsers.bulkCreate(userToAddInChatRoom).catch(error => console.log(error));
+        chatRoomUser = JSON.parse(JSON.stringify(chatRoomUser));
+        if (!chatRoomUser.length) {
+          error = true;
+        }
+      };
+
+    return callback(error);
+
+    } catch (error) {
+      this.createLog(error, 'editUserForProductGroup', userList);       
+      return callback(true, "GEN0004", null);
+    }
+  };
 }
 
 export default new Chat();

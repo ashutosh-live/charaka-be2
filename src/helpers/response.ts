@@ -86,6 +86,10 @@ const responseCode = {
         code: 'GEN0020',
         msg: 'Records already exists.'
     },
+    'GEN0021': {
+        code: 'GEN0021',
+        msg: 'File not found.'
+    },
 
 
     // validation error code
@@ -497,10 +501,29 @@ const responseCode = {
         msg: 'Plant marked as original successfully'
     },
     'PLANT0062': {
-        code: 'PRODUCT0062',
+        code: 'PLANT0062',
         msg: 'Plant marked as duplicate successfully.'
     },
-
+    'PLANT0063': {
+        code: 'PLANT0063',
+        msg: 'Plant lab samples displayed successfully.'
+    },
+    'PLANT0064': {
+        code: 'PLANT0064',
+        msg: 'Lab sample latest id fetched successfully.'
+    },
+    'PLANT0065': {
+        code: 'PLANT0065',
+        msg: 'Lab sample no fetched successfully.'
+    },
+    'PLANT0066': {
+        code: 'PLANT0066',
+        msg: 'Geographical list fetched successfully.'
+    },
+    'PLANT0067': {
+        code: 'PLANT0067',
+        msg: 'Please select a file before submit.'
+    },
 
 
     'LABSAMPLE0001': {
@@ -510,6 +533,10 @@ const responseCode = {
     'LABSAMPLE0002': {
         code: 'LABSAMPLE0002',
         msg: 'Sample Lab Validation updated successfully'
+    },
+    'LABSAMPLE0003': {
+        code: 'LABSAMPLE0003',
+        msg: 'Invalid lab sample id'
     },
 
     'ADTIVE0001': {
@@ -864,6 +891,59 @@ const responseCode = {
         code: 'ADTIVE0088',
         msg: 'Additive replacement group disaprpove successfully.'
     },
+    'ADTIVE0089': {
+        code: 'ADTIVE0089',
+        msg: 'Task list displayed successfully.'
+    },
+    'ADTIVE0090': {
+        code: 'ADTIVE0090',
+        msg: 'Additive task assigned does not exists.'
+    },
+    'ADTIVE0091': {
+        code: 'ADTIVE0091',
+        msg: 'Status updated successfully.'
+    },
+    'ADTIVE0092': {
+        code: 'ADTIVE0092',
+        msg: 'Error while making additive task.'
+    },
+    'ADTIVE0093': {
+        code: 'ADTIVE0093',
+        msg: 'Maximum files limit reached'
+    },
+    'ADTIVE0094': {
+        code: 'ADTIVE0094',
+        msg: 'Additive sheet added successfully'
+    },
+    'ADTIVE0095': {
+        code: 'ADTIVE0095',
+        msg: 'Please select a file before submit.'
+    },
+    'ADTIVE0096': {
+        code: 'ADTIVE0096',
+        msg: 'Invalid property name.'
+    },
+    'ADTIVE0097': {
+        code: 'ADTIVE0097',
+        msg: 'Invalid property value.'
+    },
+    'ADTIVE0098': {
+        code: 'ADTIVE0098',
+        msg: 'Invalid property type.'
+    },
+    'ADTIVE0099': {
+        code: 'ADTIVE0099',
+        msg: 'Additive sheet deleted successfully.'
+    },
+    'ADTIVE0100': {
+        code: 'ADTIVE0100',
+        msg: 'Other replacement displayed successfully.'
+    },
+    'ADTIVE0101': {
+        code: 'PADTIVE0101',
+        msg: 'Invalid additive plant replacement id'
+    },
+
     //
     'REGION0001': {
         code: 'REGION0001',
@@ -1219,12 +1299,212 @@ const responseCode = {
         code: 'PRODUCT0088',
         msg: 'Group log not provided.'
     },
+    'PRODUCT0089': {
+        code: 'PRODUCT0089',
+        msg: 'Product replacement group duplicate created successfully.'
+    },
+    'PRODUCT0090': {
+        code: 'PRODUCT0090',
+        msg: 'Product replacement formulation duplicate created successfully.'
+    },
+    'PRODUCT0091': {
+        code: 'PRODUCT0091',
+        msg: 'Could not create Product replacement group duplicate'
+    },
+    'PRODUCT0092': {
+        code: 'PRODUCT0092',
+        msg: 'Could not create Product replacement formulation duplicate'
+    },
+    'PRODUCT0093': {
+        code: 'PRODUCT0093',
+        msg: 'Products team members roles list Successfully'
+    },
+    'PRODUCT0094': {
+        code: 'PRODUCT0094',
+        msg: 'Products team members list Successfully'
+    },
+    'PRODUCT0095': {
+        code: 'PRODUCT0095',
+        msg: 'Products team members added Successfully'
+    },
+    'PRODUCT0096': {
+        code: 'PRODUCT0096',
+        msg: 'Products team members edited Successfully'
+    },
+    'PRODUCT0097': {
+        code: 'PRODUCT0097',
+        msg: 'Products team member deleted Successfully'
+    },
+    'PRODUCT0098': {
+        code: 'PRODUCT0098',
+        msg: 'Products team member not found'
+    },
+    'PRODUCT0099': {
+        code: 'PRODUCT0099',
+        msg: 'Products team members deleted Successfully'
+    },
+    'PRODUCT0100': {
+        code: 'PRODUCT00100',
+        msg: 'Member doesnt exists'
+    },
+    'PRODUCT0101': {
+        code: 'PRODUCT00101',
+        msg: 'KPI Listing list Successfully'
+    },
 
-
-
-
-
-
+    'PRODUCT0102': {
+        code: 'PRODUCT00101',
+        msg: 'Create SensoryEvaluation Successfully '
+    },
+    'PRODUCT00400': {
+        code: 'PRODUCT00400',
+        msg: 'Invalid to SensoryEvaluation'
+    },
+    'PRODUCT00103': {
+        code: 'PRODUCT00103',
+        msg: 'get sensory evaluation Successfully'
+    },
+    'PRODUCT0104': {
+        code: 'PRODUCT00104',
+        msg: 'product doesnt exists'
+    },
+    'PRODUCT0105': {
+        code: 'PRODUCT00100',
+        msg: 'Sensory Evaluation does not exists'
+    },
+    'PRODUCT00106': {
+        code: 'PRODUCT00106',
+        msg: 'Sensory Eavluation edited Successfully'
+    },
+    'PRODUCT00107': {
+        code: 'PRODUCT00107',
+        msg: 'Sensory Evaluation deleted Successfully'
+    },
+    'PRODUCT0108': {
+        code: 'PRODUCT00108',
+        msg: 'Sensory Evaluation doesnt exists'
+    },
+    'PRODUCT00109': {
+        code: 'PRODUCT00109',
+        msg: 'Formulation trial deleted Successfully'
+    },
+    'PRODUCT00110': {
+        code: 'PRODUCT00110',
+        msg: 'kpi deleted Successfully'
+    },
+    'PRODUCT00111': {
+        code: 'PRODUCT00111',
+        msg: 'Kpi doesnt exists'
+    },
+    'PRODUCT00112': {
+        code: 'PRODUCT0011',
+        msg: 'Product doesnt edit'
+    },
+    'PRODUCT00113': {
+        code: 'PRODUCT00113',
+        msg: 'Something went wrong while adding Feedback'
+    },
+    'PRODUCT00114': {
+        code: 'PRODUCT00114',
+        msg: 'Not authorised to change status of this formulation'
+    },
+    'PRODUCT00115': {
+        code: 'PRODUCT00115',
+        msg: 'Product formulation workflow status updated successfully.'
+    },
+    'PRODUCT00116': {
+        code: 'PRODUCT00116',
+        msg: 'Formulation workflow log fetched successfully.'
+    },
+    'PRODUCT00117': {
+        code: 'PRODUCT00117',
+        msg: 'Formulation workflow status log has not been updated'
+    },
+    'PRODUCT00118': {
+        code: 'PRODUCT00118',
+        msg: 'Invalid formulation Kpi id.'
+    },
+    'PRODUCT00119': {
+        code: 'PRODUCT00119',
+        msg: 'Formulation Kpi deleted successfully.'
+    },
+    'PRODUCT00120': {
+        code: 'PRODUCT00120',
+        msg: 'Base Formulation name already exists.'
+    },
+    'PRODUCT00121': {
+        code: 'PRODUCT00121',
+        msg: 'Error while creating base formulation group.'
+    },
+    'PRODUCT00122': {
+        code: 'PRODUCT00122',
+        msg: 'Base Product formulation created successfully.'
+    },
+    'PRODUCT00123': {
+        code: 'PRODUCT00123',
+        msg: 'Plant Preparation add successfully'
+    },
+    'PRODUCT00124': {
+        code: 'PRODUCT00124',
+        msg: 'Product formulation comparison details fetched successfully.'
+    },
+    'PRODUCT00125': {
+        code: 'PRODUCT00125',
+        msg: 'This additive cannot be deleted as it is used in product formulation.'
+    },
+    'PRODUCT00126': {
+        code: 'PRODUCT00126',
+        msg: 'Formulation activity log fetched successfully.'
+    },
+    'PRODUCT00128': {
+        code: 'PRODUCT00128',
+        msg: 'Save ComparedFormulation successfully'
+    },
+    'PRODUCT00129': {
+        code: 'PRODUCT00129',
+        msg: 'Select two formulations and one parameter atleast to compare.'
+    },
+    'PRODUCT00130': {
+        code: 'PRODUCT00130',
+        msg: 'Get Compared Formulations fetch successfully'
+    },
+    'PRODUCT0131': {
+        code: 'PRODUCT00131',
+        msg: 'Compared Formulations Not Found.'
+    },
+    'PRODUCT00132': {
+        code: 'PRODUCT00132',
+        msg: 'Compared Formulations deleted Successfully'
+    },
+    'PRODUCT00133': {
+        code: 'PRODUCT00133',
+        msg: 'Product document added successfully.'
+    },
+    'PRODUCT00134': {
+        code: 'PRODUCT00134',
+        msg: ' Product document deleted successfully'
+    },
+    'PRODUCT00135': {
+        code: 'PRODUCT00135',
+        msg: 'Product documents above 100 mb not allowed'
+    },
+    'PRODUCT00136': {
+        code: 'PRODUCT00136',
+        msg: 'Please add formulation prepration steps first'
+    },
+    'PRODUCT00137': {
+        code: 'PRODUCT00137',
+        msg: 'Please add formulation inference first'
+    },
+    'PRODUCT00138': {
+        code: 'PRODUCT00138',
+        msg: 'Please add kpis observation log first'
+    },
+    'PRODUCT00139': {
+        code: 'PRODUCT00139',
+        msg: 'Fetched kpis of the product.'
+    },
+    
     // for chat response code
     'CHAT0001': {
         code: 'CHAT0001',
@@ -1387,6 +1667,54 @@ const responseCode = {
     'PROJECT0002' : {
         code: 'PROJECT0002',
         msg: 'Unable to load project setting'
+    },
+
+    'REPORT0001' : {
+        code: 'REPORT0001',
+        msg: 'Report list displayed successfully'
+    },
+    'REPORT0002' : {
+        code: 'REPORT0002',
+        msg: 'Report data displayed successfully'
+    },
+    'REPORT0003' : {
+        code: 'REPORT0003',
+        msg: 'Please select a valid option'
+    },
+    'REPORT0004': {
+        code: 'REPORT0004',
+        msg: 'Formulation Result Report displayed successfully'
+    },
+    'REPORT0005': {
+        code: 'REPORT0005',
+        msg: 'Research report fetched successfully'
+    },
+    'REPORT0006': {
+        code: 'REPORT0006',
+        msg: 'Rework report fetched successfully'
+    },
+    'REPORT0007': {
+        code: 'REPORT0007',
+        msg: 'Please select report research stages'
+    },
+
+
+
+    'NOTIFICATION0001':{
+        code: 'NOTIFICATION0001',
+        msg: 'Notifications fetched successfully'
+    },
+    'NOTIFICATION0002':{
+        code: 'NOTIFICATION0002',
+        msg: 'Notification not found'
+    },
+    'NOTIFICATION0003':{
+        code: 'NOTIFICATION0003',
+        msg: 'Notification updated successfully'
+    },
+    'NOTIFICATION0004': {
+        code: 'NOTIFICATION0004',
+        msg: 'Notification added successfully'
     }
     
 }

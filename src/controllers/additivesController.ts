@@ -16,7 +16,7 @@ import { conforms } from 'lodash';
 import responseCode from "../helpers/response";
 import {createLog} from "../models/loggerModel";
 import projectModel from 'src/models/projectModel';
-
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, IS_ACTIVE, IS_ANIMAL_BASED_UPLOAD, IS_ULTRA_BASED_UPLOAD } from "../helpers/constant"
 
 class AdditivesController {
     private additivesValidation: AdditivesValidation;
@@ -51,9 +51,21 @@ class AdditivesController {
      *           properties:
      *             additiveDetail:
      *               type: boolean
+     *             animalIngredient:
+     *               type: boolean
+     *             ultraIngredient:
+     *               type: boolean
+     *             additiveName:
+     *               type: boolean
      *             physicoChemical:
      *               type: boolean
      *             organoleptic:
+     *               type: boolean
+     *             sustainability:
+     *               type: boolean
+     *             animalUsehealth:
+     *               type: boolean
+     *             ultraProcessedHealth:
      *               type: boolean
      *       - name: token
      *         in: header
@@ -149,13 +161,13 @@ class AdditivesController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         
-                        additivesModel.updateAdditiveProperties(request, function (error: boolean, data: any) {
+                        additivesModel.updateAdditiveProperties(request, function (error: boolean, code: string) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "GEN0006", data);
+                                return apiResponse.successResponse(response, code);
                             }
 
-                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                            return apiResponse.ErrorResponse(response, code);
                         })
 
 
@@ -872,8 +884,9 @@ class AdditivesController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+                        let userId = +request.headers.userId || 0;
 
-                        additivesModel.getFiltersList(function (error, data, code) {
+                        additivesModel.getFiltersList(userId, function (error, data, code) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -2715,7 +2728,10 @@ class AdditivesController {
                             plantExtractionId: request.body.plantExtractionId,
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
-                            createdBy: request.headers.userId || 0
+                            replacementType: request.body.replacementType ? request.body.replacementType : SECONDARY_REPLACEMENT_TYPE,
+                            replacementStatus: request.body.status ? request.body.status : [],
+                            createdBy: request.headers.userId || 0,
+                            comment: request.body.comment ? request.body.comment : ''
                         };
 
                         additivesModel.addReplacement(additiveData, function (error: boolean,data: any) {
@@ -2791,6 +2807,8 @@ class AdditivesController {
                             additiveReplacementId: request.params.additiveReplacementId,
                             plantFunctionalityId: request.body.plantFunctionalityId ? request.body.plantFunctionalityId : null,
                             plantExtractionId: request.body.plantExtractionId ? request.body.plantExtractionId : null,
+                            replacementType: request.body.replacementType ? request.body.replacementType : null,
+                            replacementStatus: request.body.status ? request.body.status : null,
                             updatedBy: request.headers.userId || 0
                         };
 
@@ -3849,8 +3867,565 @@ class AdditivesController {
                 }
             }
         ]
+    };
+
+
+      /**
+     * @swagger
+     * /additives/assign-with-categories:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update Assign task with categories
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: Array
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: array
+     *           items:
+     *             type: object
+     *             required:
+     *               - assignedTo
+     *             properties:
+     *               additiveTaskId:
+     *                 type: number
+     *               assignedTo:
+     *                 type: number
+     *               comment:
+     *                 type: string
+     *               productCategory:
+     *                 type: number
+     *               foodCategory:
+     *                 type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Task assigned Successfully.
+     * 
+     */
+
+      public assignTaskWithCategory(): any{
+        return [
+            authenticateJWT,
+            this.additivesValidation.additiveTaskWithCategoryList(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.assignTaskWithCategory(request, function (error: boolean) {
+
+                            if (!error) {
+                                return apiResponse.successResponse(response, "ADTIVE0005");
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'assignTaskWithCategory', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+    
+     /**
+     * @swagger
+     * /additives/assign-with-categories-list/{additiveId}:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update Assign task with categories
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: body
+     *         required: false
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Task List Displayed Successfully.
+     * 
+     */
+
+     public assignTaskWithCategoryList(): any{
+        return [
+            authenticateJWT,
+            //this.additivesValidation.additiveTaskWithCategory(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let additiveId = +request.params.additiveId;
+
+                        additivesModel.assignTaskWithCategoryList(additiveId, request, function (error: boolean, code: string, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");   
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'assignTaskWithCategoryList', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+    
+     /**
+     * @swagger
+     * /additives/update-work-status/{additiveAssignmentId}:
+     *   put:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update Update work status for assigned with categories
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: body
+     *         required: false
+     *         schema:
+     *           type: object
+     *           properties:
+     *             workStatus:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Work status updated Successfully.
+     * 
+     */
+
+     public updateWorkStatusForAssignedWithCategories(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let additiveAssignmentId = +request.params.additiveAssignmentId;
+                        let assignData: { [k: string]: any } = {};
+
+                        assignData.workStatus = +request.body.workStatus;
+                        assignData.additiveId = +request.body.additiveId ? +request.body.additiveId : 0;
+                        assignData.comment = request.body.comment ? request.body.comment : '';
+
+                        additivesModel.updateWorkStatusForAssignedWithCategories(request, additiveAssignmentId, assignData, function (error: boolean, code: string) {
+                            console.log(error, code)
+                            if (!error) {
+                                return apiResponse.successResponse(response, code);
+                            }
+                            return apiResponse.ErrorResponse(response, code);   
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'updateWorkStatusForAssignedWithCategories', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }   
+
+      /**
+     * @swagger
+     * /additives/replacement-filters-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get replacement filters list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get replacement filters list
+     *     responses:
+     *       200:
+     *         description: Filters list display Successfully.
+     * 
+     */
+
+      public getReplacementFiltersList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let userId = +request.headers.userId || 0;
+
+                        additivesModel.getReplacementFiltersList(function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getReplacementFiltersList', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
     }
 
+      /**
+     * @swagger
+     * /additives/additive-assignment-filters-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Additive Get additive assignment filters
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additive assignment filters fetched successfully
+     * 
+     */
+
+      public additiveAssignmentFilterList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.additiveAssignmentFilterList(function (error: boolean, data: any, code: string,) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'additiveAssignmentFilterList', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    };
+
+      /**
+     * @swagger
+     * /additives/upload-additive-sheets/animal/{additiveId}:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Additives Sheet upload
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: formData
+     *         name: csv
+     *         type: file
+     *         description: File uploaded Successfully
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: File uploaded Successfully
+     * 
+     */       
+
+
+    public uploadSheetForAnimalBasedAdditives(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const userId: number = +request.headers.userId || 0;
+                        // Limit number of files
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+
+                        if (+request.files.length > maxFileLimit) {
+                            return apiResponse.ErrorResponse(response, 'ADTIVE0093');
+                        } else {
+                            let additiveData = {
+                                additiveId: +request.params.additiveId,
+                            }
+
+                            if (+request.files.length > 0) {
+                                let subFolderName = randomstring.generate({
+                                    length: 6,
+                                    charset: 'alphabetic'
+                                });
+
+                                s3.uploadFileToLocalAndSaveToS3('uploadAdditiveSheet', 'additiveSheet/files', subFolderName, request, response, ['files'], additiveData.additiveId, async function (err: any, docName: any) {
+                                    if (err) {
+                                        return apiResponse.ErrorResponse(response, "GEN0014");
+                                    } else {
+                                        let files = [];
+                                        docName.forEach(function (name, index) {
+                                            files.push({
+                                                "additive_id": additiveData.additiveId,
+                                                "file_name": request.files[index].originalname,
+                                                "file_path": name,
+                                                "status": IS_ACTIVE,
+                                                "animal_ultra": IS_ANIMAL_BASED_UPLOAD,
+                                                "created_by": userId,
+                                                "updated_by": userId
+
+                                            });
+                                        });
+                                        
+                                        additivesModel.addAdditivesSampleSheet(additiveData.additiveId, files, function (error: boolean, code: string, data: any) {
+                                            let responseData = [];
+                                            data.forEach((element: any) => {
+                                                responseData.push({
+                                                    "additiveId": element.additive_id,
+                                                    "sampleSheetId": element.id,
+                                                    "fileName": element.file_name,
+                                                    "filePath": element.file_path,
+                                                    "status": element.status,
+                                                    "sampleSheetType": element.animal_ultra,
+                                                    "createdBy": element.created_by
+                                                });
+                                            });
+                                            if (error) {
+                                                return apiResponse.ErrorResponse(response, code);
+                                            } else {
+                                                return apiResponse.successResponseWithData(response, code, responseData);
+                                            }
+                                        });
+                                    }
+                                });
+                            } else {
+                                return apiResponse.ErrorResponse(response, "ADTIVE0095");
+                            }
+                        }
+                    }
+                } catch (err) {
+                    createLog(err, 'uploadSheetForAdditives', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+
+         /**
+     * @swagger
+     * /additives/upload-additive-sheets/ultra/{additiveId}:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Additives Sheet upload
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: formData
+     *         name: csv
+     *         type: file
+     *         description: File uploaded Successfully
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: File uploaded Successfully
+     * 
+     */       
+
+
+    public uploadSheetForUltraBasedAdditives(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const userId: number = +request.headers.userId || 0;
+                        // Limit number of files
+                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
+
+                        if (+request.files.length > maxFileLimit) {
+                            return apiResponse.ErrorResponse(response, 'ADTIVE0093');
+                        } else {
+                            let additiveData = {
+                                additiveId: +request.params.additiveId,
+                            }
+
+                            if (+request.files.length > 0) {
+                                let subFolderName = randomstring.generate({
+                                    length: 6,
+                                    charset: 'alphabetic'
+                                });
+
+                                s3.uploadFileToLocalAndSaveToS3('uploadAdditiveSheet', 'additiveSheet/files', subFolderName, request, response, ['files'], additiveData.additiveId, async function (err: any, docName: any) {
+                                    if (err) {
+                                        return apiResponse.ErrorResponse(response, "GEN0014");
+                                    } else {
+                                        let files = [];
+                                        docName.forEach(function (name, index) {
+                                            files.push({
+                                                "additive_id": additiveData.additiveId,
+                                                "file_name": request.files[index].originalname,
+                                                "file_path": name,
+                                                "status": IS_ACTIVE,
+                                                "animal_ultra": IS_ULTRA_BASED_UPLOAD,
+                                                "created_by": userId,
+                                                "updated_by": userId,
+                                            });
+                                        });
+
+                                        additivesModel.addAdditivesSampleSheet(additiveData.additiveId, files, function (error: boolean, code: string, data: any) {
+                                            let responseData = [];
+                                            data.forEach((element: any) => {
+                                                responseData.push({
+                                                    "additiveId": element.additive_id,
+                                                    "sampleSheetId": element.id,
+                                                    "fileName": element.file_name,
+                                                    "filePath": element.file_path,
+                                                    "status": element.status,
+                                                    "sampleSheetType": element.animal_ultra,
+                                                    "createdBy": element.created_by
+                                                });
+                                            });
+                                            if (error) {
+                                                return apiResponse.ErrorResponse(response, code);
+                                            } else {
+                                                return apiResponse.successResponseWithData(response, code, responseData);
+                                            }
+                                        });
+                                    }
+                                });
+                            } else {
+                                return apiResponse.ErrorResponse(response, "ADTIVE0095");
+                            }
+                        }
+                    }
+                } catch (err) {
+                    createLog(err, 'uploadSheetForAdditives', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
+       /**
+     * @swagger
+     * /additives/delete-additive-sheets/{sampleSheetId}:
+     *   delete:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Delete Additives sheets
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: path
+     *         name: sampleSheetId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additives sheets deleted Successfully.
+     * 
+     */
+
+       public deleteAdditiveSheets(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        let sheetId = +request.params.sampleSheetId;
+
+                        additivesModel.deleteAdditiveSheets(sheetId, function (error: boolean, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponse(response, code);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'deleteAdditiveSheets', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 export default AdditivesController;

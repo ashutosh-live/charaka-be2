@@ -1,4 +1,4 @@
-import { body,check }  from  "express-validator";
+import { body,check ,param}  from  "express-validator";
 import foodCategoryModel from  "../../models/foodCategoryModel";
 import additivesModel from  "../../models/additivesModel";
 import plantsModel from  "../../models/plantsModel";
@@ -28,8 +28,8 @@ class AdditivesPlants {
 					});
 			}),
 			body("propertyType").custom((value) => {
-				let tables = ["physicochemical", "organoleptic", "additivedetail"];				
-				if (tables.indexOf(value.toLowerCase()) === -1) {
+				let tables = ["physicoChemical", "organoleptic", "additiveDetail", "animalIngredient", "ultraIngredient", "sustainability", "animalUseHealth", "ultraProcessedHealth"];				
+				if (tables.indexOf(value) === -1) {
 					return Promise.reject("Invalid property Type");
 				}
 				return Promise.resolve(false);
@@ -386,8 +386,8 @@ class AdditivesPlants {
 					});
 				});
 			}),
-			body("productCategory").optional(),
-			body("foodCategory").optional()
+			body("productCategory").isArray().notEmpty().withMessage("Product category is required"),
+			body("foodCategory").isArray().notEmpty().withMessage("Food category is required")
 		]
 	}
 
@@ -443,6 +443,53 @@ class AdditivesPlants {
 						});
 					});
 			}),
+		]
+	}
+
+
+	public additiveTaskWithCategory() {
+		return [
+			body("*.additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					additivesModel.additiveIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['ADTIVE0007'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("*.assignedTo").optional().isNumeric().withMessage("User Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					userModel.userIsExist(value, function (error, data) {
+						if (error) {
+							reject(responseCode['VAL0004'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+			body("*.comment").optional().isLength({ min: 1, max: 500 }).withMessage("Comment length should be less then 500 characters."),
+		]
+	}
+
+
+	public additiveTaskWithCategoryList() {
+		return [
+			param("*.additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
+				return new Promise(function (resolve, reject) {
+					additivesModel.additiveIdIsExist(value, function (error, data) {
+						if (!error) {
+							reject(responseCode['ADTIVE0007'].msg);
+						} else {
+							resolve(false);
+						}
+					});
+				});
+			}),
+
 		]
 	}
 

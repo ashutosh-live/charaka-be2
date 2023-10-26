@@ -196,7 +196,7 @@ class FoodCategory {
 		try {
 			let check = false;
 
-			let foodCategoriesData = await this.foodCategory.findAll();
+			let foodCategoriesData = await this.foodCategory.findAll({where:{status:1}});
 			foodCategoriesData = JSON.parse(JSON.stringify(foodCategoriesData));
 			if (foodCategoriesData === null) {
 				check = true;
