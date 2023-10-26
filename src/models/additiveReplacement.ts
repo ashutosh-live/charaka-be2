@@ -2546,9 +2546,18 @@ class AdditiveReplacement {
 
         additiveReplacementDetails && additiveReplacementDetails.length && additiveReplacementDetails.forEach((replacement: any) => {
           let dataSet: { [k: string]: any } = {};
+          let replacementType;
+          
+          if (replacement.replacementType && replacement.replacementType == PRIMARY_REPLACEMENT_TYPE) {
+            replacementType = PRIMARY_REPLACEMENT_TYPE_LABEL
+          };
+
+          if (replacement.replacementType && replacement.replacementType == SECONDARY_REPLACEMENT_TYPE) {
+            replacementType = SECONDARY_REPLACEMENT_TYPE_LABEL
+          };
 
           dataSet.replacementType = {
-            label: replacement.replacementType ? replacement.replacementType : ''
+            label: replacementType ? replacementType : ''
           };
 
           dataSet.additiveName = {
