@@ -1050,7 +1050,7 @@ class AdditiveReplacementController {
      *   get:
      *     tags:
      *       - AdditivesReplacementController
-     *     summary: Get other replacement list
+     *     summary: Get other additive replacement
      *     parameters:
      *       - in: path
      *         name: additiveReplacementId
