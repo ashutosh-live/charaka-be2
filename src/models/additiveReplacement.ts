@@ -7,7 +7,7 @@ import { Request, Response } from "express";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import additivesModel from "./additivesModel";
 import plantModel from "./plantsModel";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, COMPLETED_STATUS_LABEL, REWORK_PENDING_STATUS_LABEL } from "../helpers/constant"
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant"
 
 
 class AdditiveReplacement {
@@ -2482,6 +2482,7 @@ class AdditiveReplacement {
             ['id', 'id'],
             ['replacement_type', 'replacementType'],
             ['replacement_status', 'replacementStatus'],
+            [Sequelize.col('additiveReplacementStatus.name'), 'replacementStatusLabel'],
             [Sequelize.col('additiveReplacementAdditive.id'), 'additiveId'],
             [Sequelize.col('additiveReplacementAdditive.name'), 'additiveName'],
             [Sequelize.col('additiveReplacementExtraction->plants.id'), 'plantId'],
@@ -2545,15 +2546,6 @@ class AdditiveReplacement {
 
         additiveReplacementDetails && additiveReplacementDetails.length && additiveReplacementDetails.forEach((replacement: any) => {
           let dataSet: { [k: string]: any } = {};
-          let replacementStatus;
-
-          if (replacement.replacementStatus && replacement.replacementStatus == REWORK_PENDING_STATUS) {
-            replacementStatus = REWORK_PENDING_STATUS_LABEL
-          };
-
-          if (replacement.replacementStatus && replacement.replacementStatus == COMPLETED_STATUS) {
-            replacementStatus = COMPLETED_STATUS_LABEL
-          };
 
           dataSet.replacementType = {
             label: replacement.replacementType ? replacement.replacementType : ''
@@ -2581,7 +2573,7 @@ class AdditiveReplacement {
 
           dataSet.status = {
             value: replacement.replacementStatus ? replacement.replacementStatus : '',
-            label: replacementStatus ? replacementStatus : ''
+            label: replacement.replacementStatusLabel ? replacement.replacementStatusLabel : ''
           };
 
   
