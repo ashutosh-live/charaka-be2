@@ -1046,11 +1046,11 @@ class AdditiveReplacementController {
 
        /**
      * @swagger
-     * /additives/get-other-additives/{additiveReplacementId}:
+     * /additiveReplacements/get-other-additives/{additiveReplacementId}:
      *   get:
      *     tags:
      *       - AdditivesReplacementController
-     *     summary: Get additive replacement duplicate list
+     *     summary: Get other additive replacement
      *     parameters:
      *       - in: path
      *         name: additiveReplacementId
@@ -1064,7 +1064,7 @@ class AdditiveReplacementController {
      *         description: token
      *     responses:
      *       200:
-     *         description: Duplicate Replacement Displayed Successfully.
+     *         description: Other Replacement Displayed Successfully.
      */
 
 
