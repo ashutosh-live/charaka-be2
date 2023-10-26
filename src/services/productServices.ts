@@ -548,6 +548,26 @@ class product {
                     as: 'plant',
                     attributes:['id','name'],
                   },
+                  {
+                    model: this.plantExtractionSample,
+                    as: "extractionSample",
+                    attributes: ["lab_sample_id", "status"],
+                    where: {
+                      status: 1,
+                    },
+                    required: false,
+                    include : [
+                      {
+                        model: this.labSamples,
+                        as: "labSamples",
+                        attributes: ["sample_name","sample_no"],
+                        /*where: {
+                          status: 1,
+                        },*/
+                        required: false,
+                      }
+                    ]
+                  },
                 ],
                 where:{
                   status:1

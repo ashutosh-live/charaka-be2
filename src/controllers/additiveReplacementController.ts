@@ -1046,11 +1046,11 @@ class AdditiveReplacementController {
 
        /**
      * @swagger
-     * /additives/get-duplicate-additives/{additiveReplacementId}:
+     * /additiveReplacements/get-other-additives/{additiveReplacementId}:
      *   get:
      *     tags:
      *       - AdditivesReplacementController
-     *     summary: Get additive replacement duplicate list
+     *     summary: Get other additive replacement
      *     parameters:
      *       - in: path
      *         name: additiveReplacementId
@@ -1064,11 +1064,11 @@ class AdditiveReplacementController {
      *         description: token
      *     responses:
      *       200:
-     *         description: Duplicate Replacement Displayed Successfully.
+     *         description: Other Replacement Displayed Successfully.
      */
 
 
-       public getDuplicateReplacements(): any {
+       public getOtherReplacements(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -1080,7 +1080,7 @@ class AdditiveReplacementController {
                     } else {
                         let replacementId = +request.params.additiveReplacementId;
 
-                        additiveReplacement.getDuplicateReplacements(replacementId, request, function (error: boolean, code: string, data: any) {
+                        additiveReplacement.getOtherReplacements(replacementId, request, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -1089,7 +1089,7 @@ class AdditiveReplacementController {
                         })
                     }
                 } catch (err) {
-                    createLog(err, 'getDuplicateReplacements', null, "additiveReplacementController");
+                    createLog(err, 'getOtherReplacements', null, "additiveReplacementController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

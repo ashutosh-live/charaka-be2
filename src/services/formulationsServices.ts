@@ -207,6 +207,7 @@ class productFormulation {
             if (key == "userProductadditiveIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent :0;
+              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
                 obj = {
                   formulation_id: additiveReplacementGroup.formulation_id,
                   replacement_group_id: 0,
@@ -214,6 +215,7 @@ class productFormulation {
                   user_product_additives_id: objKey ? parseInt(objKey) : 0,
                   weight: weight ,
                   percentage: percent,
+                lab_sample_id : labSampleId,
                   measurement_type: objValue.measurement_type
                 };            
             }
@@ -930,6 +932,7 @@ class productFormulation {
             if (key == "userProductadditiveIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent :0;
+              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: 0,
@@ -937,6 +940,7 @@ class productFormulation {
                 user_product_additives_id: objKey ? parseInt(objKey) : 0,
                 weight: weight ,
                 percentage: percent,
+                lab_sample_id : labSampleId,
                 measurement_type: objValue.measurement_type
               };
             }
@@ -2811,7 +2815,7 @@ class productFormulation {
                 const validImageExtensions = ['png', 'jpg', 'jpeg', 'webp'];
                 const validVideoExtensions = ['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'];
                 const fileExtensions = parameter === "video" ? validVideoExtensions : parameter === "image" ? validImageExtensions : [];
-                formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulationLogs"]["productFormulationLogsFiles"]))
+                formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulationLogs"]? formulationData[0]["productFormulationLogs"]["productFormulationLogsFiles"]: []))
                 const files = formulationData1.map((obj: any) => ({
                     file_id: obj.id,
                     file: obj.file,
