@@ -2586,6 +2586,10 @@ class AdditiveReplacement {
             label: replacement.replacementStatusLabel ? replacement.replacementStatusLabel : ''
           };
 
+          dataSet.comment = {
+            value: replacement.comment ? replacement.comment : '',
+            label: replacement.comment ? replacement.comment : ''
+          };          
           responseData.rowList.push({
             id: replacement.id,
             data: dataSet
