@@ -2482,6 +2482,7 @@ class AdditiveReplacement {
             ['id', 'id'],
             ['replacement_type', 'replacementType'],
             ['replacement_status', 'replacementStatus'],
+            ['comment', 'comment'],
             [Sequelize.col('additiveReplacementStatus.name'), 'replacementStatusLabel'],
             [Sequelize.col('additiveReplacementAdditive.id'), 'additiveId'],
             [Sequelize.col('additiveReplacementAdditive.name'), 'additiveName'],
