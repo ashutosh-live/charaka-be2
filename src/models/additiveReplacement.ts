@@ -2482,6 +2482,7 @@ class AdditiveReplacement {
             ['id', 'id'],
             ['replacement_type', 'replacementType'],
             ['replacement_status', 'replacementStatus'],
+            ['comment', 'comment'],
             [Sequelize.col('additiveReplacementStatus.name'), 'replacementStatusLabel'],
             [Sequelize.col('additiveReplacementAdditive.id'), 'additiveId'],
             [Sequelize.col('additiveReplacementAdditive.name'), 'additiveName'],
@@ -2585,6 +2586,10 @@ class AdditiveReplacement {
             label: replacement.replacementStatusLabel ? replacement.replacementStatusLabel : ''
           };
 
+          dataSet.comment = {
+            value: replacement.comment ? replacement.comment : '',
+            label: replacement.comment ? replacement.comment : ''
+          };          
           responseData.rowList.push({
             id: replacement.id,
             data: dataSet
