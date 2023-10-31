@@ -2267,13 +2267,7 @@ class Additives {
       foreignKey: "id", targetKey: "additive_id", as: "additiveProperties",
     });
 
-    // this.additiveTaskAssignee.hasMany(this.additives, {
-    //   foreignKey: "id", targetKey: "id", as: "additiveTaskAssignee",
-    // });
 
-    // this.additives.belongsTo(this.additiveTaskAssignee, {
-    //   foreignKey: "id", targetKey: "additive_id", as: "additiveTaskAssignee1",
-    // });
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -2747,12 +2741,6 @@ class Additives {
             attributes: [],
             required: false,
           },
-          // {
-          //   model: this.additiveTaskAssignee,
-          //   as: "additiveTaskAssignee1",
-          //   attributes: [],
-          //   required: false,
-          // },
         ],
         offset: offset,
         limit: parseInt(limit),
@@ -2815,9 +2803,11 @@ class Additives {
           request.body.lastUpdatedBy;
       }
 
-      // if (request.body.categoryStatus) {
-      //   additiveWhereCondition["$additiveTaskAssignee1.workStatus$"] = request.body.categoryStatus
-      // }
+      if (parseInt(request.body.categoryStatus)) {
+        let [additiveIds, metaData] = await db.query("select DISTINCT additive_id FROM additives_tasks_assignee where workStatus = " + request.body.categoryStatus + " and status = " + IS_ACTIVE);
+        additiveIds = additiveIds.map((item: any) => item.additive_id);
+        additiveWhereCondition["$additives.id$"] = additiveIds;
+      }
 
       if (request.body.dueDate) {
         request.body.dueDate = request.body.dueDate.split("-");
