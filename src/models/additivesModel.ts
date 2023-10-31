@@ -8647,6 +8647,11 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         filterOptionsMap.lastUpdatedBy = { options: userData };
         filterOptionsMap.foodCategoryAssignedTo = { options: userData };
       }
+
+      if (status !== null) {
+        filterOptionsMap.categoryStatus = { options: status };
+      };
+
  
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
     } catch (error) {
