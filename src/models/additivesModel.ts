@@ -2862,11 +2862,11 @@ class Additives {
         //console.log('food category assign to', request.body.foodCategoryAssignedTo)
       }
 
-      if (request.body.isUltraprocessed || request.params && request.params.type == "isUltraprocessed") {
+      if (request.body.isUltraprocessed || request.params && request.params.type == "animal-based") {
         additiveWhereCondition.is_ultraprocessed = request.body && request.body.isUltraprocessed ? request.body.isUltraprocessed : additiveWhereCondition.is_ultraprocessed = 1;
       };
 
-      if (request.body.isAnimalBased || request.params && request.params.type == "isAnimalBased") {
+      if (request.body.isAnimalBased || request.params && request.params.type == "ultra-processed") {
         additiveWhereCondition.is_animal_based = request.body && request.body.isAnimalBased ? request.body.isAnimalBased : additiveWhereCondition.is_animal_based = 1;
       };
 
@@ -8503,11 +8503,11 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       condition.group = ["additives.status"];
 
-      if (additiveType && additiveType == "isUltraprocessed") {
+      if (additiveType && additiveType == "ultra-processed") {
         additiveWhereCondition.is_ultraprocessed = 1;
       };
 
-      if (additiveType && additiveType == "isAnimalBased") {
+      if (additiveType && additiveType == "animal-based") {
         additiveWhereCondition.is_animal_based = 1;
       };
 
