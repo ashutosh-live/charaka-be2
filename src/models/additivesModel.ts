@@ -8533,6 +8533,132 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     }
   };
 
+  public async getAnimalUltraFiltersList(userId: number, additiveType: string, callback: Function): Promise<any> {
+    try {
+      let check = false;
+      let filterOptionsMap: { [k: string]: any } = {};
+
+      let productCategory = await this.productCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      productCategory = JSON.parse(JSON.stringify(productCategory));
+
+      if (productCategory !== null) {
+        filterOptionsMap.productCategory = { options: productCategory };
+      }
+
+      let foodCategory = await this.foodCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      foodCategory = JSON.parse(JSON.stringify(foodCategory));
+
+      if (foodCategory !== null) {
+        filterOptionsMap.foodCategory = { options: foodCategory };
+      }
+
+      let functionalities = await this.functionalities.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      functionalities = JSON.parse(JSON.stringify(functionalities));
+
+      if (functionalities !== null) {
+        filterOptionsMap.function = { options: functionalities };
+      }
+
+      let status = await this.researchStages.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      status = JSON.parse(JSON.stringify(status));
+
+      if (status !== null) {
+        filterOptionsMap.currentStatus = { options: status };
+      }
+
+      let userData = await this.users.findAll({
+        attributes: [
+          ["id", "value"],
+          [
+            Sequelize.fn(
+              "CONCAT",
+              Sequelize.fn("COALESCE", Sequelize.col("first_name"), ""),
+              " ",
+              Sequelize.fn("COALESCE", Sequelize.col("last_name"), "")
+            ),
+            "label",
+          ],
+        ],
+        include: [
+          {
+            model: this.usersRoles,
+            as: "usersRoles",
+            attributes: [],
+            required: true,
+          },
+        ],
+        group: ["value"],
+        where: {
+          status: 1,
+          "$usersRoles.role_id$": {
+            [Op.ne]: process.env.DEFAULT_ROLE_ID,
+          },
+        },
+      });
+
+      userData = JSON.parse(JSON.stringify(userData));
+
+      if (userData !== null) {
+        userData.forEach((user: any) => {
+          if (user.value == userId) {
+            user.default = true;
+          }
+        });
+        filterOptionsMap.assignedTo = { options: userData };
+        filterOptionsMap.lastUpdatedBy = { options: userData };
+        filterOptionsMap.foodCategoryAssignedTo = { options: userData };
+      }
+
+      if (additiveType == "ultra-processed") {
+        filterOptionsMap.isAnimalBased = {
+          options: IS_ANIMAL_BASED
+        }
+      };
+
+      if (additiveType == "animal-based") {
+        filterOptionsMap.isUltraprocessed = {
+          options: IS_ULTRAPROCESSED
+        };
+      };
+ 
+      return callback(check, { filterOptionsMap }, "ADTIVE0034");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getAnimalFiltersList", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  };
+
+
 }
 
 export default new Additives();

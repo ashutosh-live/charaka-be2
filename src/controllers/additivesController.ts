@@ -4568,6 +4568,56 @@ class AdditivesController {
         ]
     };
 
+
+    /**
+     * @swagger
+     * /additives/filters-list/{type}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get filters list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get filters list
+     *     responses:
+     *       200:
+     *         description: Filters list display Successfully.
+     * 
+     */
+
+    public getAnimalUltraFiltersList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let userId = +request.headers.userId || 0;
+                        let additiveType = request.params.type;
+
+                        additivesModel.getAnimalUltraFiltersList(userId, additiveType, function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getAnimalUltraFiltersList', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
 }
 
 export default AdditivesController;

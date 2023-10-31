@@ -109,6 +109,7 @@ class Additives {
         this.router.post("/upload-additive-sheets/ultra/:additiveId", upload.any(), this.additivesController.uploadSheetForUltraBasedAdditives());
         this.router.delete("/delete-additive-sheets/:sampleSheetId", this.additivesController.deleteAdditiveSheets());
         this.router.get("/get-additive-count/:type",this.additivesController.getAdditiveTypeCount());
+        this.router.get("/filters-list/:type",this.additivesController.getAnimalUltraFiltersList());
 
         return this.router;
     }
