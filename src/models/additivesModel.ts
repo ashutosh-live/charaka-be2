@@ -2266,6 +2266,14 @@ class Additives {
     this.additives.belongsTo(this.additiveProperties, {
       foreignKey: "id", targetKey: "additive_id", as: "additiveProperties",
     });
+
+    // this.additiveTaskAssignee.hasMany(this.additives, {
+    //   foreignKey: "id", targetKey: "id", as: "additiveTaskAssignee",
+    // });
+
+    // this.additives.belongsTo(this.additiveTaskAssignee, {
+    //   foreignKey: "id", targetKey: "additive_id", as: "additiveTaskAssignee1",
+    // });
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -2739,6 +2747,12 @@ class Additives {
             attributes: [],
             required: false,
           },
+          // {
+          //   model: this.additiveTaskAssignee,
+          //   as: "additiveTaskAssignee1",
+          //   attributes: [],
+          //   required: false,
+          // },
         ],
         offset: offset,
         limit: parseInt(limit),
@@ -2800,6 +2814,10 @@ class Additives {
         additiveWhereCondition["$additives_task.updated_by$"] =
           request.body.lastUpdatedBy;
       }
+
+      // if (request.body.categoryStatus) {
+      //   additiveWhereCondition["$additiveTaskAssignee1.workStatus$"] = request.body.categoryStatus
+      // }
 
       if (request.body.dueDate) {
         request.body.dueDate = request.body.dueDate.split("-");
@@ -3680,6 +3698,9 @@ class Additives {
         options: IS_ANIMAL_BASED
       }
 
+      if (status !== null) {
+        filterOptionsMap.categoryStatus = { options: status };
+      };
 
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
     } catch (error) {
