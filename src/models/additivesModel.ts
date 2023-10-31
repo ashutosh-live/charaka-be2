@@ -8657,18 +8657,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         filterOptionsMap.lastUpdatedBy = { options: userData };
         filterOptionsMap.foodCategoryAssignedTo = { options: userData };
       }
-
-      if (additiveType == "ultra-processed") {
-        filterOptionsMap.isAnimalBased = {
-          options: IS_ANIMAL_BASED
-        }
-      };
-
-      if (additiveType == "animal-based") {
-        filterOptionsMap.isUltraprocessed = {
-          options: IS_ULTRAPROCESSED
-        };
-      };
  
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
     } catch (error) {
