@@ -541,7 +541,7 @@ class AdditivesController {
                 }
             }
         ]
-    }
+    };
 
 
     /**
@@ -1022,7 +1022,7 @@ class AdditivesController {
                 }
             }
         ]
-    }
+    };
 
     // /**
     //  * @swagger
@@ -4425,7 +4425,149 @@ class AdditivesController {
                 }
             }
         ]
-    }
+    };
+
+     /**
+     * @swagger
+     * /additives/get-additive-list/{type}:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Get Additives type List Api
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             searchColumnList:
+     *               type: array
+     *               items:
+     *                 type: string
+     *             searchString:
+     *               type: string
+     *             currentStatus:
+     *               type: number
+     *             productCategory:
+     *               type: number
+     *             foodCategory:
+     *               type: number
+     *             function:
+     *               type: number
+     *             taskStatus:
+     *               type: number
+     *             lastUpdatedBy:
+     *               type: number
+     *             assignedFrom:
+     *               type: number
+     *             assignedTo:
+     *               type: number
+     *             assignedPeriod:
+     *               type: string
+     *             lastUpdatedPeriod:
+     *               type: string
+     *             dueDate:
+     *               type: string
+     *             sortKey:
+     *               type: string
+     *             sortOrder:
+     *               type: string
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Additive list display Successfully
+     * 
+     */
+
+     public getAdditiveTypeTaskList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getAdditiveTaskList(request, function (error: boolean, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0004", data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getAdditiveTaskList', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
+     /**
+     * @swagger
+     * /additives/get-additive-count/{type}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get a additives count
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get a additives count
+     *     responses:
+     *       200:
+     *         description: Get additives count Successfully.
+     * 
+     */
+
+     public getAdditiveTypeCount(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        let additiveType = request.params.type;
+                        additivesModel.getAdditiveTypeCount(additiveType, function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getAdditiveTypeCount', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
 }
 
 export default AdditivesController;

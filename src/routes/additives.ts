@@ -28,6 +28,7 @@ class Additives {
 
         this.router.put("/update-status/:additiveId",this.additivesController.updateAdditiveStatus());
         this.router.post("/get-additive-list",this.additivesController.getAdditiveTaskList());
+        this.router.post("/get-additive-list/:type",this.additivesController.getAdditiveTypeTaskList());
 
         this.router.post("/get-activity-log/:additiveId",this.additivesController.getActivityLog());
 
@@ -107,6 +108,7 @@ class Additives {
         this.router.post("/upload-additive-sheets/animal/:additiveId", upload.any(), this.additivesController.uploadSheetForAnimalBasedAdditives());
         this.router.post("/upload-additive-sheets/ultra/:additiveId", upload.any(), this.additivesController.uploadSheetForUltraBasedAdditives());
         this.router.delete("/delete-additive-sheets/:sampleSheetId", this.additivesController.deleteAdditiveSheets());
+        this.router.get("/get-additive-count/:type",this.additivesController.getAdditiveTypeCount());
 
         return this.router;
     }

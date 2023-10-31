@@ -2862,14 +2862,14 @@ class Additives {
         //console.log('food category assign to', request.body.foodCategoryAssignedTo)
       }
 
-      if (request.body.isUltraprocessed) {
-        additiveWhereCondition.is_ultraprocessed = request.body.isUltraprocessed;
-      }
+      if (request.body.isUltraprocessed || request.params && request.params.type == "isUltraprocessed") {
+        additiveWhereCondition.is_ultraprocessed = request.body && request.body.isUltraprocessed ? request.body.isUltraprocessed : additiveWhereCondition.is_ultraprocessed = 1;
+      };
 
-      if (request.body.isAnimalBased) {
-        additiveWhereCondition.is_animal_based = request.body.isAnimalBased;
-      }
-    
+      if (request.body.isAnimalBased || request.params && request.params.type == "isAnimalBased") {
+        additiveWhereCondition.is_animal_based = request.body && request.body.isAnimalBased ? request.body.isAnimalBased : additiveWhereCondition.is_animal_based = 1;
+      };
+
       if (Object.keys(assignmentWhereCondition).length > 0) {
         assignmentWhereCondition.status = 1;
         let multipleAssignment = await this.additiveTaskAssignee.findAll({
@@ -8478,6 +8478,61 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       return callback(true, null, "GEN0004");
     }
   };
+
+
+  public async getAdditiveTypeCount(additiveType: String, callback: Function): Promise<any> {
+    try {
+      
+      let condition: { [k: string]: any } = {};
+      let additiveWhereCondition: { [k: string]: any } = {};
+
+      condition.attributes = [
+        ["status", "statusId"],
+        [Sequelize.col("researchStages.name"), "statusName"],
+        [Sequelize.fn("COUNT", "additives.id"), "count"]
+      ];
+      
+      condition.include = [
+        {
+          model: this.researchStages,
+          as: "researchStages",
+          attributes: [],
+          required: true,
+        },
+      ];
+
+      condition.group = ["additives.status"];
+
+      if (additiveType && additiveType == "isUltraprocessed") {
+        additiveWhereCondition.is_ultraprocessed = 1;
+      };
+
+      if (additiveType && additiveType == "isAnimalBased") {
+        additiveWhereCondition.is_animal_based = 1;
+      };
+
+      if (Object.keys(additiveWhereCondition).length) {
+        condition.where = additiveWhereCondition;
+      }
+
+      let additivesCount = await this.additives.findAll(condition);
+      const totalCount = await this.additives.count();
+
+      additivesCount = JSON.parse(JSON.stringify(additivesCount));
+
+      additivesCount.forEach((data) => {
+        data.percentage = ((data.count / totalCount) * 100).toFixed(2);
+      });
+
+      return callback(false, additivesCount, "ADTIVE0026");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getAdditiveTypeCount", null, "additivesModel");
+
+      return callback(true, null, "GEN0004");
+    }
+  };
+
 }
 
 export default new Additives();
