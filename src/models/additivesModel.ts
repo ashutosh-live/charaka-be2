@@ -2266,6 +2266,8 @@ class Additives {
     this.additives.belongsTo(this.additiveProperties, {
       foreignKey: "id", targetKey: "additive_id", as: "additiveProperties",
     });
+
+
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -2801,6 +2803,12 @@ class Additives {
           request.body.lastUpdatedBy;
       }
 
+      if (Number.isInteger(request.body.categoryStatus)) {
+        let [additiveIds, metaData] = await db.query("select DISTINCT additive_id FROM additives_tasks_assignee where workStatus = " + request.body.categoryStatus + " and status = " + IS_ACTIVE);
+        additiveIds = additiveIds.map((item: any) => item.additive_id);
+        additiveWhereCondition["$additives.id$"] = additiveIds;
+      }
+
       if (request.body.dueDate) {
         request.body.dueDate = request.body.dueDate.split("-");
         if (request.body.dueDate[0] && request.body.dueDate[1]) {
@@ -2862,14 +2870,14 @@ class Additives {
         //console.log('food category assign to', request.body.foodCategoryAssignedTo)
       }
 
-      if (request.body.isUltraprocessed) {
-        additiveWhereCondition.is_ultraprocessed = request.body.isUltraprocessed;
-      }
+      if (request.body.isUltraprocessed || request.params && request.params.type == "animal-based") {
+        additiveWhereCondition.is_ultraprocessed = request.body && request.body.isUltraprocessed ? request.body.isUltraprocessed : additiveWhereCondition.is_ultraprocessed = 1;
+      };
 
-      if (request.body.isAnimalBased) {
-        additiveWhereCondition.is_animal_based = request.body.isAnimalBased;
-      }
-    
+      if (request.body.isAnimalBased || request.params && request.params.type == "ultra-processed") {
+        additiveWhereCondition.is_animal_based = request.body && request.body.isAnimalBased ? request.body.isAnimalBased : additiveWhereCondition.is_animal_based = 1;
+      };
+
       if (Object.keys(assignmentWhereCondition).length > 0) {
         assignmentWhereCondition.status = 1;
         let multipleAssignment = await this.additiveTaskAssignee.findAll({
@@ -3680,6 +3688,9 @@ class Additives {
         options: IS_ANIMAL_BASED
       }
 
+      if (status !== null) {
+        filterOptionsMap.categoryStatus = { options: status };
+      };
 
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
     } catch (error) {
@@ -8478,6 +8489,180 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       return callback(true, null, "GEN0004");
     }
   };
+
+
+  public async getAdditiveTypeCount(additiveType: String, callback: Function): Promise<any> {
+    try {
+      
+      let condition: { [k: string]: any } = {};
+      let additiveWhereCondition: { [k: string]: any } = {};
+
+      condition.attributes = [
+        ["status", "statusId"],
+        [Sequelize.col("researchStages.name"), "statusName"],
+        [Sequelize.fn("COUNT", "additives.id"), "count"]
+      ];
+      
+      condition.include = [
+        {
+          model: this.researchStages,
+          as: "researchStages",
+          attributes: [],
+          required: true,
+        },
+      ];
+
+      condition.group = ["additives.status"];
+
+      if (additiveType && additiveType == "ultra-processed") {
+        additiveWhereCondition.is_ultraprocessed = 1;
+      };
+
+      if (additiveType && additiveType == "animal-based") {
+        additiveWhereCondition.is_animal_based = 1;
+      };
+
+      if (Object.keys(additiveWhereCondition).length) {
+        condition.where = additiveWhereCondition;
+      }
+
+      let additivesCount = await this.additives.findAll(condition);
+      const totalCount = await this.additives.count();
+
+      additivesCount = JSON.parse(JSON.stringify(additivesCount));
+
+      additivesCount.forEach((data) => {
+        data.percentage = ((data.count / totalCount) * 100).toFixed(2);
+      });
+
+      return callback(false, additivesCount, "ADTIVE0026");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getAdditiveTypeCount", null, "additivesModel");
+
+      return callback(true, null, "GEN0004");
+    }
+  };
+
+  public async getAnimalUltraFiltersList(userId: number, additiveType: string, callback: Function): Promise<any> {
+    try {
+      let check = false;
+      let filterOptionsMap: { [k: string]: any } = {};
+
+      let productCategory = await this.productCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      productCategory = JSON.parse(JSON.stringify(productCategory));
+
+      if (productCategory !== null) {
+        filterOptionsMap.productCategory = { options: productCategory };
+      }
+
+      let foodCategory = await this.foodCategory.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      foodCategory = JSON.parse(JSON.stringify(foodCategory));
+
+      if (foodCategory !== null) {
+        filterOptionsMap.foodCategory = { options: foodCategory };
+      }
+
+      let functionalities = await this.functionalities.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      functionalities = JSON.parse(JSON.stringify(functionalities));
+
+      if (functionalities !== null) {
+        filterOptionsMap.function = { options: functionalities };
+      }
+
+      let status = await this.researchStages.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      status = JSON.parse(JSON.stringify(status));
+
+      if (status !== null) {
+        filterOptionsMap.currentStatus = { options: status };
+      }
+
+      let userData = await this.users.findAll({
+        attributes: [
+          ["id", "value"],
+          [
+            Sequelize.fn(
+              "CONCAT",
+              Sequelize.fn("COALESCE", Sequelize.col("first_name"), ""),
+              " ",
+              Sequelize.fn("COALESCE", Sequelize.col("last_name"), "")
+            ),
+            "label",
+          ],
+        ],
+        include: [
+          {
+            model: this.usersRoles,
+            as: "usersRoles",
+            attributes: [],
+            required: true,
+          },
+        ],
+        group: ["value"],
+        where: {
+          status: 1,
+          "$usersRoles.role_id$": {
+            [Op.ne]: process.env.DEFAULT_ROLE_ID,
+          },
+        },
+      });
+
+      userData = JSON.parse(JSON.stringify(userData));
+
+      if (userData !== null) {
+        userData.forEach((user: any) => {
+          if (user.value == userId) {
+            user.default = true;
+          }
+        });
+        filterOptionsMap.assignedTo = { options: userData };
+        filterOptionsMap.lastUpdatedBy = { options: userData };
+        filterOptionsMap.foodCategoryAssignedTo = { options: userData };
+      }
+
+      if (status !== null) {
+        filterOptionsMap.categoryStatus = { options: status };
+      };
+
+ 
+      return callback(check, { filterOptionsMap }, "ADTIVE0034");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getAnimalFiltersList", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  };
+
+
 }
 
 export default new Additives();
