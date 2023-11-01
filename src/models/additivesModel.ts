@@ -2803,7 +2803,7 @@ class Additives {
           request.body.lastUpdatedBy;
       }
 
-      if (parseInt(request.body.categoryStatus)) {
+      if (Number.isInteger(request.body.categoryStatus)) {
         let [additiveIds, metaData] = await db.query("select DISTINCT additive_id FROM additives_tasks_assignee where workStatus = " + request.body.categoryStatus + " and status = " + IS_ACTIVE);
         additiveIds = additiveIds.map((item: any) => item.additive_id);
         additiveWhereCondition["$additives.id$"] = additiveIds;
