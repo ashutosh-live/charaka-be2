@@ -747,7 +747,6 @@ class AdditiveReplacement {
       this.additivesReplacements.belongsTo(this.plantsExtraction, {foreignKey: 'plant_extraction_id', targetKey: 'id',as: 'additiveReplacementExtraction'});
       this.plantsExtraction.belongsTo(this.forms, {foreignKey: 'form_id', targetKey: 'id',as: 'additiveReplacementForm'});
       this.plantsExtraction.belongsTo(this.plantParts, {foreignKey: 'plant_part_id', targetKey: 'id',as: 'additiveReplacementPlantPart'});
-      this.additiveReplacementTags.belongsTo(this.foodCategory, {foreignKey: 'food_category', targetKey: 'id',as: 'additiveReplacementTagFood'});
 
     }
 
@@ -2183,16 +2182,7 @@ class AdditiveReplacement {
               ["product_category", "productCategory"],
               ["food_category", "foodCategory"],
               ["comment", "comment"],
-              ["replacement_status", "status"],
-              [Sequelize.col("additiveReplacementTagFood.name"), "foodCategoryLabel"]
-            ],
-            include: [
-              {
-                model: this.foodCategory,
-                as: "additiveReplacementTagFood",
-                required: false,
-                attributes: []
-              }
+              ["replacement_status", "status"]
             ],
             where: {
               additive_id: additiveId,
@@ -2217,14 +2207,12 @@ class AdditiveReplacement {
           data.productCategory
             ? productCategory.push({
               value: data.productCategory,
-              label: data.foodCategoryLabel,
               comment: data.comment,
               status: data.status,
             })
             : null;
           data.foodCategory ? foodCategory.push({
             value: data.foodCategory,
-            label: data.foodCategoryLabel,
             comment: data.comment,
             status: data.status,
           }) : null;
