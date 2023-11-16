@@ -950,6 +950,16 @@ class ProductsController {
      *         type: integer
      *         required: false
      *         description: Get products list by limit
+     *       - name: foodCategory
+     *         in: query
+     *         type: number
+     *         required: false
+     *         description: food category Id
+     *       - name: productCategory
+     *         in: query
+     *         type: number
+     *         required: false
+     *         description: product category Id
      *       - name: token
      *         in: header
      *         type: string
@@ -971,6 +981,7 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
+                        console.log("typee",typeof request.query.foodCategory,typeof request.query.productCategory)
                         const user_id = +request.headers.userId;
                         const roleId = (request.headers.userRole as string[]).map(val => +val);
                         const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
@@ -1913,6 +1924,16 @@ class ProductsController {
     *         type: integer
     *         required: false
     *         description: Get shared products list by page
+    *       - name: foodCategory
+    *         in: query
+    *         type: number
+    *         required: false
+    *         description: food category Id
+    *       - name: productCategory
+    *         in: query
+    *         type: number
+    *         required: false
+    *         description: product category Id
     *       - name: limit
     *         in: query
     *         type: integer
