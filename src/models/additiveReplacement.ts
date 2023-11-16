@@ -2206,12 +2206,14 @@ class AdditiveReplacement {
             data.additivesPlantReplacementId;
           data.productCategory
             ? productCategory.push({
+              dataId: data.id,
               value: data.productCategory,
               comment: data.comment,
               status: data.status,
             })
             : null;
           data.foodCategory ? foodCategory.push({
+            dataId: data.id,
             value: data.foodCategory,
             comment: data.comment,
             status: data.status,
