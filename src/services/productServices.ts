@@ -756,9 +756,10 @@ class product {
       let check = false;
       let userAuthorisedCategories = [];
       let filterByproductCategoryids =[];
-      if(product_category_Ids && product_category_Ids.length>0)
+    
+      if(product_category_Ids)
       {
-        filterByproductCategoryids =product_category_Ids.split(",").map(Number);
+        filterByproductCategoryids = product_category_Ids.split(",").map(Number);
       }
       const isCharakaAdmin = roleId.includes(+process.env.USERS_ROLES_CHARAKA_ADMIN)
       const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
