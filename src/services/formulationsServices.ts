@@ -2125,7 +2125,6 @@ class productFormulation {
         [Sequelize.fn('MAX',Sequelize.col("user_product_formulations.updated_at")), "formulationUpdatedAt"],
         [Sequelize.col("formulationProductName.product_name"), "productName"],
         [Sequelize.col("formulationProductName.created_at"), "productCreatedOn"],
-        [Sequelize.literal("CONCAT(`formulationCreatedBy`.`first_name`, ' ', `formulationCreatedBy`.`last_name`)"), 'formulationCreatedByName'],
         [Sequelize.literal("CONCAT(`formulationProductName->product_users`.`first_name`, ' ', `formulationProductName->product_users`.`last_name`)"), 'productCreatedBy'],
         [Sequelize.fn('COUNT',Sequelize.col("user_product_formulations.formulation_id")), "numberOfFormulation"],
         [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "Draft" THEN 1 END')), 'DraftCount'],
@@ -2171,16 +2170,10 @@ class productFormulation {
               required: false
             },
           ]
-        },
-        {
-          model: this.users,
-          as: "formulationCreatedBy",
-          attributes: [],
-          required: false
-        },
+        }
       ];
 
-      condition.group = ['formulationCreatedById','productId']
+      condition.group = ['productId']
       condition.order = ['productId']
 
       if (userCondition && userCondition.limit) {
@@ -2205,7 +2198,6 @@ class productFormulation {
             productId: formulation.productId,
             productName: formulation.productName,
             productCreatedBy: formulation.productCreatedBy,
-            formulationCreatedBy: formulation.formulationCreatedByName,
             productCreatedOn: formulation.productCreatedOn,
             lastUpdatedOn: formulation.formulationUpdatedAt,
             numberOfFormulation : formulation.numberOfFormulation,
