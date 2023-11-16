@@ -981,7 +981,6 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        console.log("typee",typeof request.query.foodCategory,typeof request.query.productCategory)
                         const user_id = +request.headers.userId;
                         const roleId = (request.headers.userRole as string[]).map(val => +val);
                         const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
