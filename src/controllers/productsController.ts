@@ -950,6 +950,16 @@ class ProductsController {
      *         type: integer
      *         required: false
      *         description: Get products list by limit
+     *       - name: foodCategory
+     *         in: query
+     *         type: number
+     *         required: false
+     *         description: food category Id
+     *       - name: productCategory
+     *         in: query
+     *         type: number
+     *         required: false
+     *         description: product category Id
      *       - name: token
      *         in: header
      *         type: string
@@ -977,8 +987,9 @@ class ProductsController {
                         const page: number = request.query.page ? +request.query.page : null;
                         const limit: number = request.query.limit ? +request.query.limit : null;
                         const isTest: boolean = request.query.isTest ? JSON.parse(request.query.isTest as string) : null
-
-                        productService.getProductsList(user_id, roleId, keyword, isTest, page, limit, function (error: boolean, data: any, code: string) {
+                        const product_category_Ids: any = request.query.productCategory ? request.query.productCategory : null;
+                        const food_category_id:number = request.query.foodCategory ? +request.query.foodCategory : null;
+                        productService.getProductsList(user_id, roleId, keyword,product_category_Ids,food_category_id, isTest, page, limit, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -1912,6 +1923,16 @@ class ProductsController {
     *         type: integer
     *         required: false
     *         description: Get shared products list by page
+    *       - name: foodCategory
+    *         in: query
+    *         type: number
+    *         required: false
+    *         description: food category Id
+    *       - name: productCategory
+    *         in: query
+    *         type: number
+    *         required: false
+    *         description: product category Id
     *       - name: limit
     *         in: query
     *         type: integer
@@ -1942,8 +1963,9 @@ class ProductsController {
                         const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
                         const page: number = request.query.page ? +request.query.page : null;
                         const limit: number = request.query.limit ? +request.query.limit : null;
-
-                        productModel.getSharedProductsList(user_id, keyword, page, limit, function (error: boolean, data: any, code: string) {
+                        const product_category_id :number = request.query.productCategory ?   +request.query.productCategory :null;
+                        const food_category_id : number = request.query.foodCategory ? +request.query.foodCategory : null;
+                        productModel.getSharedProductsList(user_id, product_category_id,food_category_id,keyword, page, limit, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
