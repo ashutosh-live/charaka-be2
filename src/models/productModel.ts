@@ -3980,6 +3980,8 @@ class productModel {
 
   public async getSharedProductsList(
     user_id: number,
+    product_category_id:number,
+    food_category_id:number,
     keyword: string,
     page: number,
     size: number,
@@ -4010,6 +4012,18 @@ class productModel {
               ...(keyword
                 ? { product_name: { [Op.like]: `%${keyword}%` } }
                 : {}),
+                ...(product_category_id ? 
+                  {
+                    product_category_id: {
+                      [Op.eq]: product_category_id
+                    },
+                  }:{}),
+                ...(food_category_id ? 
+                  {
+                    food_category_id: {
+                      [Op.eq]: food_category_id
+                    },
+                  }:{})
             },
             required: true,
             include: [

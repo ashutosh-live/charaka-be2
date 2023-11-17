@@ -745,6 +745,8 @@ class product {
     user_id: number,
     roleId: number[],
     keyword: string,
+    product_category_Ids:any,
+    food_category_id:number,
     isTest: boolean,
     page: number,
     size: number,
@@ -753,6 +755,12 @@ class product {
     try {
       let check = false;
       let userAuthorisedCategories = [];
+      let filterByproductCategoryids =[];
+    
+      if(product_category_Ids)
+      {
+        filterByproductCategoryids = product_category_Ids.split(",").map(Number);
+      }
       const isCharakaAdmin = roleId.includes(+process.env.USERS_ROLES_CHARAKA_ADMIN)
       const limit = size ? size : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
       const offset =
@@ -763,8 +771,7 @@ class product {
           if (!isCharakaAdmin) {
             userAuthorisedCategories = await this.getUserAuthorisedCategories(user_id); 
           }
-
-      const queryCheck = keyword
+      const queryCheck = keyword || filterByproductCategoryids.length >0 || food_category_id
         ? {
             where: {
               [Op.or]: [
@@ -808,15 +815,25 @@ class product {
             ],
               [Op.and]: [
                 {
-                  product_name: {
-                    [Op.like]: `%${keyword}%`,
-                  },
+                  ...(
+                    keyword ?{
+                      product_name: {
+                        [Op.like]: `%${keyword}%`,
+                      }
+                    } : {}
+                  ),
                   status: 1,
-                  ...(userAuthorisedCategories.length ? {
+                  ...(userAuthorisedCategories.length || filterByproductCategoryids.length ? {
                     product_category_id: {
-                      [Op.in]: userAuthorisedCategories,
+                      [Op.in]: filterByproductCategoryids.length>0 ? filterByproductCategoryids : userAuthorisedCategories,
                     },
                   }: {}),
+                  ...(food_category_id ? 
+                    {
+                      food_category_id: {
+                        [Op.eq]: food_category_id
+                      },
+                    }:{})
                 },
               ],
             },
