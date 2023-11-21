@@ -98,6 +98,15 @@ class AdditiveReplacement {
           food_category: {
             type: DataTypes.INTEGER,
           },
+          comment: {
+            type: DataTypes.TEXT,
+          },
+          replacement_type: {
+            type: DataTypes.INTEGER,
+          },
+          replacement_status: {
+            type: DataTypes.INTEGER,
+          },
           updated_at: {
             type: DataTypes.DATE,
           },
@@ -2172,6 +2181,8 @@ class AdditiveReplacement {
               ["additives_plant_replacement_id", "additivesPlantReplacementId"],
               ["product_category", "productCategory"],
               ["food_category", "foodCategory"],
+              ["comment", "comment"],
+              ["replacement_status", "status"]
             ],
             where: {
               additive_id: additiveId,
@@ -2194,9 +2205,19 @@ class AdditiveReplacement {
           responseSet.additivesPlantReplacementId =
             data.additivesPlantReplacementId;
           data.productCategory
-            ? productCategory.push(data.productCategory)
+            ? productCategory.push({
+              dataId: data.id,
+              value: data.productCategory,
+              comment: data.comment,
+              status: data.status,
+            })
             : null;
-          data.foodCategory ? foodCategory.push(data.foodCategory) : null;
+          data.foodCategory ? foodCategory.push({
+            dataId: data.id,
+            value: data.foodCategory,
+            comment: data.comment,
+            status: data.status,
+          }) : null;
         });
 
       responseSet.productCategory = productCategory;
@@ -2347,7 +2368,6 @@ class AdditiveReplacement {
     replacementId: number,
     userId: number,
     dataSet,
-    comment: string,
     callback: Function
   ): Promise<any> {
     try {
@@ -2379,6 +2399,7 @@ class AdditiveReplacement {
               dbSet.replacement_status = dataSet.replacementStatus;
             }
 
+            dbSet.comment = dataSet.comment;
             dbSet.updated_by = userId;
 
             if (Object.keys(dbSet).length) {
@@ -2398,8 +2419,9 @@ class AdditiveReplacement {
                   obj = {
                     additive_id: additiveId,
                     additives_plant_replacement_id: data.id,
-                    product_category:
-                      key.value !== undefined ? key.value : null,
+                    product_category: key.value !== undefined ? key.value : null,
+                    comment: key.comment,
+                    replacement_status: key.status,
                     created_by: userId,
                     updated_by: userId,
                   };
@@ -2412,24 +2434,15 @@ class AdditiveReplacement {
                     additive_id: additiveId,
                     additives_plant_replacement_id: data.id,
                     food_category: key.value !== undefined ? key.value : null,
+                    comment: key.comment,
+                    replacement_status: key.status,
                     created_by: userId,
                     updated_by: userId,
                   };
                   output.push(obj);
                 });
-
-              await this.additiveReplacementTags
-                .bulkCreate(output)
-                .then(async () => {
-                    await this.additivesReplacements.update({
-                      comment: comment
-                    }, {
-                      where: {
-                        id: replacementId,
-                        additive_id: additiveId
-                      }
-                    })
-                })
+                console.log(output,'output')
+              await this.additiveReplacementTags.bulkCreate(output)
                 .catch((err) => console.log(err));
             }
 

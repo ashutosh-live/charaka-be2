@@ -1990,6 +1990,15 @@ class productModel {
         food_category: {
           type: DataTypes.INTEGER,
         },
+        comment: {
+          type: DataTypes.TEXT,
+        },
+        replacement_type: {
+          type: DataTypes.INTEGER,
+        },
+        replacement_status: {
+          type: DataTypes.INTEGER,
+        },
         updated_at: {
           type: DataTypes.DATE,
         },

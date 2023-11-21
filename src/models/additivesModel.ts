@@ -1211,6 +1211,15 @@ class Additives {
         food_category: {
           type: DataTypes.INTEGER,
         },
+        comment: {
+          type: DataTypes.TEXT,
+        },
+        replacement_type: {
+          type: DataTypes.INTEGER,
+        },
+        replacement_status: {
+          type: DataTypes.INTEGER,
+        },
         updated_at: {
           type: DataTypes.DATE,
         },
@@ -5130,6 +5139,8 @@ class Additives {
                 additive_id: additiveSet.additiveId,
                 additives_plant_replacement_id: additiveData.id,
                 product_category: key.value !== undefined ? key.value : null,
+                comment: key.comment,
+                replacement_status: key.status,
                 created_by: additiveSet.createdBy,
                 updated_by: additiveSet.createdBy,
               };
@@ -5142,6 +5153,8 @@ class Additives {
                 additive_id: additiveSet.additiveId,
                 additives_plant_replacement_id: additiveData.id,
                 food_category: key.value !== undefined ? key.value : null,
+                comment: key.comment,
+                replacement_status: key.status,
                 created_by: additiveSet.createdBy,
                 updated_by: additiveSet.createdBy,
               };
