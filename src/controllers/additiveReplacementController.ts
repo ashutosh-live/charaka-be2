@@ -808,16 +808,16 @@ class AdditiveReplacementController {
                         const userId = +request.headers.userId;
                         let additveId = +request.params.additiveId;
                         let additiveReplacementId = +request.params.additiveReplacementId;
-                        let comment = request.body.comment ? request.body.comment : '';
 
                         let dataSet = {
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
                             replacementType: request.body.replacementType ? request.body.replacementType : null,
                             replacementStatus: request.body.status ? request.body.status : null,
-                        }
+                            comment: request.body.comment ? request.body.comment : ''
+                        };
 
-                        additiveReplacement.updateAdditiveReplacementTags(additveId, additiveReplacementId, userId, dataSet, comment, function (error: boolean, code: string) {
+                        additiveReplacement.updateAdditiveReplacementTags(additveId, additiveReplacementId, userId, dataSet, function (error: boolean, code: string) {
 
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
