@@ -6359,18 +6359,12 @@ public saveFormulationTest(): any {
 
     /**
       * @swagger
-      * /products/{productId}/{formulationId}/test/{testId}:
+      * /products/{formulationId}/test/{testId}:
       *   get:
       *     tags:
       *       - ProductsController
       *     summary: Get Formulation Test
       *     parameters:
-      *       - in: path
-      *         name: productId
-      *         schema:
-      *         type: integer
-      *         required: true
-      *         description:  product Id
       *       - in: path
       *         name: formulationId
       *         schema:
@@ -6395,7 +6389,7 @@ public saveFormulationTest(): any {
 
    public getFormulationTest(): any {
     return [
-        authenticateJWT,
+        //authenticateJWT,
         this.productsValidation.getFormulationTest(),
         async (request: Request, response: Response) => {
             try {
@@ -6404,12 +6398,8 @@ public saveFormulationTest(): any {
                     // Display sanitized values/errors messages.
                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                 } else {
-                    const user_id = +request.headers.userId;
-                    const roleId = (request.headers.userRole as string[]).map(val => +val);
-                    const productId = +request.params.productId;
                     const formulationId = +request.params.formulationId;
                     const testId = +request.params.testId;
-                    productService.checkIfProductExistsToUser(user_id, roleId,productId).then((product) => {
                     productFormulationService.getFormulationTestByTestId( formulationId, testId, function (error: boolean, data: any, code: string) {
                         if (error) {
                             return apiResponse.ErrorResponse(response, code);
@@ -6417,10 +6407,6 @@ public saveFormulationTest(): any {
                             return apiResponse.successResponseWithData(response, code, data);
                         }
                     })
-                }).catch((err) => {
-                    return apiResponse.ErrorResponse(response, "PRODUCT0007");
-
-                });
                 }
 
             } catch (err) {
