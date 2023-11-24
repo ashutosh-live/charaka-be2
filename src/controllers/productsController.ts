@@ -6272,6 +6272,91 @@ public deleteDocumentProduct(): any {
     ]
 }
 
+/**
+* @swagger
+* /products/{productId}/{formulationId}/save-formulation-test:
+*   post:
+*     tags:
+*       - ProductsController
+*     summary: Save formulation Test
+*     parameters:
+*       - in: path
+*         name: productId
+*         schema:
+*           type: integer
+*         required: true
+*         description: product Id
+*       - in: path
+*         name: formulationId
+*         schema:
+*           type: integer
+*         required: true
+*         description: formulation Id
+*       - in: body
+*         name: body
+*         schema:
+*           type: object
+*           required:
+*             - Name
+*             - Type
+*             - formulationIds
+*           properties:
+*            Name:
+*               type: string
+*            Type:
+*               type: string
+*            formulationIds:
+*               type: array
+*               items: 
+*                  type: number
+*       - name: token
+*         in: header
+*         type: string
+*         required: false
+*         description: token
+*     responses:
+*       200:
+*         description: Save formulation Test successfully
+*/
+
+public saveFormulationTest(): any {
+    return [
+        authenticateJWT,
+        this.productsValidation.saveFormualtionTest(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const user_id = +request.headers.userId;
+                    const productId : number= parseInt(request.params.productId);
+                    const formulationId: number = parseInt(request.params.formulationId);
+                    const roleId = (request.headers.userRole as string[]).map(val => +val);
+                    const Name: string = request.body.Name || "";
+                    const Type: string = request.body.Type || "";
+                    const formulationIds: number[] = request.body.formulationIds || [];
+                    productService.checkIfProductExistsToUser(user_id, roleId, (productId)).then((product) => {
+                        productFormulationService.saveFormulationTest(product.id, formulationId, user_id, Name, Type, formulationIds, function (error: boolean, data: any, code: string,) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }).catch((err) => {
+                        return apiResponse.ErrorResponse(response, "PRODUCT0007");
+    
+                    });
+                }
+            } catch (err) {
+                createLog(err, 'saveFormulationTest', null, "productsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }]
+    }
+
 
 }
 

@@ -260,6 +260,23 @@ class AddProduct {
             body("product_id").escape(),
         ]
     }
+
+    public saveFormualtionTest() {
+        return [
+            check('formulationId').isNumeric().trim().withMessage("Formulation Id Should be numeric and can not be null."),
+            body('Name').isString().notEmpty().trim().withMessage("Test Name must be a non-empty string."),
+            body("formulationIds").isArray().withMessage("Formulation IDs must be a array."),
+            body("Type").isString().custom((value, {req}) => {
+                return new Promise(function (resolve, reject) {
+                    if (!(['duoTrio', 'Trianle'].includes(value)) && !req.body.type) {
+                        reject(`Type is required for ${value} test`);
+                    }
+                    resolve(false);
+				});
+        }),
+        
+        ]
+    }
 }
 
 

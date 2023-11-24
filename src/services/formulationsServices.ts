@@ -39,6 +39,7 @@ class productFormulation {
   private labSamples;
   private compareFormulation;
   private productCategory;
+  private productFormulationTest;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -64,6 +65,7 @@ class productFormulation {
     this.plantExtractionSample= productModel.plantExtractionSample;
     this.labSamples = productModel.labSamples;
     this.productCategory = productModel.productCategory;
+    this.productFormulationTest = productModel.productFormulationTest;
     this.compareFormulation = db.define(
       "formulation_comparison",
       {
@@ -2988,6 +2990,36 @@ class productFormulation {
       return callback(true, null, "GEN0004");
     }
   }
+
+  public async saveFormulationTest (productId: number, formulationId: number, userId: number, name: string, type: string, formulationIds: number[], callback: Function ): Promise<any> {
+    try{
+      // Convert all_formulation_ids array to comma-separated string
+    const allFormulationIdsString = formulationIds.join(',');
+
+    // Create URL from name and formulation_id
+    const urlName = name.replace(/\s+/g, '-');
+    const url = `test/${formulationId}/${urlName}`;
+
+    // Create a new record
+    const newProductFormulationTest = await this.productFormulationTest.create({
+      name,
+      type,
+      primary_formulation_id : formulationId,
+      all_formulation_ids: allFormulationIdsString,
+      url,
+      created_by : userId,
+      updated_by: userId
+    }).catch(err => console.log(err));
+    if(!newProductFormulationTest){
+      return callback(true, null,  "PRODUCT00143");
+    } 
+    return callback(false, newProductFormulationTest, "PRODUCT00140");
+  } catch (error) {
+    console.error(error)
+    return callback(true, null,  "GEN0004");
+  }
+
+} 
 
 }
 

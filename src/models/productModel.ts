@@ -63,6 +63,7 @@ class productModel {
   public plantExtractionSample;
   public labSamples;
   public productFile;
+  public productFormulationTest;
 
   constructor() {
 
@@ -2409,7 +2410,62 @@ class productModel {
           freezeTableName: true,
         }
       );
-  
+
+      this.productFormulationTest = db.define(
+        "user_product_formulation_test",
+        {
+          id: {
+            type: DataTypes.BIGINT,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true
+          },
+          name: {
+            type: DataTypes.STRING,
+            defaultValue: null
+          },
+          type: {
+            type: DataTypes.STRING,
+            allowNull: false
+          },
+          primary_formulation_id: {
+            type: DataTypes.BIGINT,
+            allowNull: true
+          },
+          all_formulation_ids: {
+            type: DataTypes.STRING,
+            allowNull: true
+          },
+          url: {
+            type: DataTypes.STRING,
+            allowNull: true
+          },
+          created_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+            allowNull: true
+          },
+          updated_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+            allowNull: true
+          },
+          created_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW
+          }
+        },
+          {
+            timestamps: false,
+            freezeTableName: true,
+          },
+        
+      )
+      this.productFormulationTest.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id'});
+      this.productFormulation.hasOne(this.productFormulationTest, { as: 'productFormulationTest', foreignKey: 'primary_formulation_id' });
+    
 
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });

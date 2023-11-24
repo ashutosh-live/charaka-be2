@@ -1504,6 +1504,22 @@ const responseCode = {
         code: 'PRODUCT00139',
         msg: 'Fetched kpis of the product.'
     },
+    'PRODUCT00140': {
+        code: 'PRODUCT00140',
+        msg: 'Formualtion test saved successfully'
+    },
+    'PRODUCT00141': {
+        code: 'PRODUCT00141',
+        msg: 'Details of formualtion test fetched successfully'
+    },
+    'PRODUCT00142': {
+        code: 'PRODUCT00142',
+        msg: 'Formualtion test results saved successfully'
+    },
+    'PRODUCT00143': {
+        code: 'PRODUCT00141',
+        msg: 'Error occured while creating formualtion test'
+    },
     
     // for chat response code
     'CHAT0001': {
