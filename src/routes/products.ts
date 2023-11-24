@@ -97,6 +97,7 @@ class Products {
         this.router.post("/add-document/:productId", upload.any(), this.productsController.addDocumentProduct());
         this.router.delete("/product-documents", this.productsController.deleteDocumentProduct());
         this.router.post("/:productId/:formulationId/save-formulation-test", this.productsController.saveFormulationTest());
+        this.router.get("/:productId/test/:url", this.productsController.getFormulationTest());
         return this.router;
     }
 }

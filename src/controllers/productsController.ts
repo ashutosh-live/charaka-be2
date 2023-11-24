@@ -6357,6 +6357,73 @@ public saveFormulationTest(): any {
         }]
     }
 
+    /**
+      * @swagger
+      * /products/{productId}/test/{url}:
+      *   get:
+      *     tags:
+      *       - ProductsController
+      *     summary: Get Formulation Test
+      *     parameters:
+      *       - in: path
+      *         name: productId
+      *         schema:
+      *         type: integer
+      *         required: true
+      *         description:  product Id
+      *       - in: path
+      *         name: url
+      *         schema:
+      *         type: string
+      *         required: true
+      *         description:  url
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: false
+      *         description: Token
+      *     responses:
+      *       200:
+      *         description: Formulation test Fetched Successfully.
+      */
+
+   public getFormulationTest(): any {
+    return [
+        authenticateJWT,
+        this.productsValidation.getFormulationTest(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const user_id = +request.headers.userId;
+                    const roleId = (request.headers.userRole as string[]).map(val => +val);
+                    const productId = +request.params.productId;
+                    const url = request.params.url;
+                    productService.checkIfProductExistsToUser(user_id, roleId,productId).then((product) => {
+                    productFormulationService.getFormulationTestByUrl( url, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })
+                }).catch((err) => {
+                    return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                });
+                }
+
+            } catch (err) {
+                createLog(err, 'getComparedFormulationsList', null, "ProductsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
+
 
 }
 

@@ -1520,6 +1520,10 @@ const responseCode = {
         code: 'PRODUCT00141',
         msg: 'Error occured while creating formualtion test'
     },
+    'PRODUCT00144': {
+        code: 'PRODUCT00144',
+        msg:  'Formualtion test not found'
+    },
     
     // for chat response code
     'CHAT0001': {

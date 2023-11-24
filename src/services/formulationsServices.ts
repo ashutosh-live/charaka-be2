@@ -3021,6 +3021,37 @@ class productFormulation {
 
 } 
 
+public async getFormulationTestByUrl(url: string, callback: Function): Promise<any> {
+  try {
+    // Assuming the URL format is 'test/{primary_formulation_id}/{name}'
+    // and that 'name' does not contain additional '/' characters
+    const urlParts = url.split('/');
+    if (urlParts.length < 3 || urlParts[0] !== 'test') {
+      return callback(true, null, "Invalid URL format");
+    }
+
+    const primaryFormulationId = parseInt(urlParts[1]);
+    const name = urlParts[2].replace(/-/g, ' ');
+
+    const productFormulationTest = await this.productFormulationTest.findOne({
+      where: {
+        primary_formulation_id: primaryFormulationId,
+        name: name,
+      }
+    });
+
+    if (!productFormulationTest) {
+      return callback(true, null, 'PRODUCT00144');
+    }
+
+    return callback(false, productFormulationTest, "PRODUCT00141");
+  } catch (error) {
+    console.error(error);
+    return callback(true, null, "GEN0004");
+  }
+}
+
+
 }
 
 export default new productFormulation()
