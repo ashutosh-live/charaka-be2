@@ -6359,7 +6359,7 @@ public saveFormulationTest(): any {
 
     /**
       * @swagger
-      * /products/{productId}/test/{url}:
+      * /products/{productId}/{formulationId}/test/{testId}:
       *   get:
       *     tags:
       *       - ProductsController
@@ -6372,11 +6372,17 @@ public saveFormulationTest(): any {
       *         required: true
       *         description:  product Id
       *       - in: path
-      *         name: url
+      *         name: formulationId
       *         schema:
       *         type: string
       *         required: true
-      *         description:  url
+      *         description:  formulation Id
+      *       - in: path
+      *         name: testId
+      *         schema:
+      *         type: string
+      *         required: true
+      *         description:  test Id
       *       - name: token
       *         in: header
       *         type: string
@@ -6401,9 +6407,10 @@ public saveFormulationTest(): any {
                     const user_id = +request.headers.userId;
                     const roleId = (request.headers.userRole as string[]).map(val => +val);
                     const productId = +request.params.productId;
-                    const url = request.params.url;
+                    const formulationId = +request.params.formulationId;
+                    const testId = +request.params.testId;
                     productService.checkIfProductExistsToUser(user_id, roleId,productId).then((product) => {
-                    productFormulationService.getFormulationTestByUrl( url, function (error: boolean, data: any, code: string) {
+                    productFormulationService.getFormulationTestByTestId( formulationId, testId, function (error: boolean, data: any, code: string) {
                         if (error) {
                             return apiResponse.ErrorResponse(response, code);
                         } else {
