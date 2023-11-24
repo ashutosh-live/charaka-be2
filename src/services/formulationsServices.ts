@@ -40,6 +40,7 @@ class productFormulation {
   private compareFormulation;
   private productCategory;
   private productFormulationTest;
+  private productFormulationTestResult;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -66,6 +67,7 @@ class productFormulation {
     this.labSamples = productModel.labSamples;
     this.productCategory = productModel.productCategory;
     this.productFormulationTest = productModel.productFormulationTest;
+    this.productFormulationTestResult = productModel.productFormulationTestResult;
     this.compareFormulation = db.define(
       "formulation_comparison",
       {
@@ -3051,7 +3053,43 @@ public async getFormulationTestByUrl(url: string, callback: Function): Promise<a
   }
 }
 
+  public async getFormulationTestResult(testId: number, callback: Function): Promise<void> {
+    try {
+      const testResults = await this.productFormulationTestResult.findAll({
+        where: { user_product_formulation_test_id: testId }
+      });
 
+      if (!testResults || testResults.length === 0) {
+        return callback(true, null, 'PRODUCT00145');
+      }
+
+      return callback(false, testResults, 'PRODUCT00142');
+    } catch (error) {
+      console.error(error);
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getFormulationTestList(formulationId: number, callback: Function): Promise<any> {
+    try {
+      console.log("formulation id :", formulationId)
+      const productFormulationTestList = await this.productFormulationTest.findAll({
+        where: {
+          primary_formulation_id: formulationId,
+        }
+      });
+  
+      if (!productFormulationTestList) {
+        return callback(true, null, 'PRODUCT00146');
+      }
+  
+      return callback(false, productFormulationTestList, "PRODUCT00147");
+    } catch (error) {
+      console.error(error);
+      return callback(true, null, "GEN0004");
+    }
+  }
 }
+
 
 export default new productFormulation()

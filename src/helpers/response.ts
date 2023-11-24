@@ -1524,6 +1524,18 @@ const responseCode = {
         code: 'PRODUCT00144',
         msg:  'Formualtion test not found'
     },
+    'PRODUCT00145': {
+        code: 'PRODUCT00145',
+        msg:  'No results found for the given test ID.'
+    },
+    'PRODUCT00146': {
+        code: 'PRODUCT00146',
+        msg: 'Error occured while fetching formualtion tests list'
+    },
+    'PRODUCT00147': {
+        code: 'PRODUCT00147',
+        msg: 'Formualtion test list fetched successfully'
+    },
     
     // for chat response code
     'CHAT0001': {

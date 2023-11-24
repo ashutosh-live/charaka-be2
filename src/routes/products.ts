@@ -98,6 +98,8 @@ class Products {
         this.router.delete("/product-documents", this.productsController.deleteDocumentProduct());
         this.router.post("/:productId/:formulationId/save-formulation-test", this.productsController.saveFormulationTest());
         this.router.get("/:productId/test/:url", this.productsController.getFormulationTest());
+        this.router.get("/:productId/test-Result/:testId", this.productsController.getFormulationTestResult());
+        this.router.get("/:productId/:formulationId/test-list", this.productsController.getListOfFormulationTest());
         return this.router;
     }
 }
