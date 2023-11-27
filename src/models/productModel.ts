@@ -4042,7 +4042,7 @@ class productModel {
                 where: {
                   status: 1,
                 },
-                required: false,
+                required: true,
                 attributes: [
                   ["id", "id"],
                   ["email", "email"],
