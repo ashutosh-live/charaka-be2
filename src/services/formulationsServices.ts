@@ -3046,7 +3046,7 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
 
   public async getFormulationTestResult(testId: number, callback: Function): Promise<void> {
     try {
-      const testResults = await this.productFormulationTestResult.findAll({
+      const testResults = await this.productFormulationTestResult.findOne({
         where: { user_product_formulation_test_id: testId }
       });
 
@@ -3054,7 +3054,7 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
         return callback(true, null, 'PRODUCT00145');
       }
 
-      return callback(false, testResults, 'PRODUCT00142');
+      return callback(false, testResults, 'PRODUCT00141');
     } catch (error) {
       console.error(error);
       return callback(true, null, "GEN0004");
