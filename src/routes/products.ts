@@ -100,6 +100,7 @@ class Products {
         this.router.get("/:formulationId/test/:testId", this.productsController.getFormulationTest());
         this.router.get("/:productId/test-Result/:testId", this.productsController.getFormulationTestResult());
         this.router.get("/:productId/:formulationId/test-list", this.productsController.getListOfFormulationTest());
+        this.router.post("/:productId/:formulationId/:testId/save-formulation-test-result", this.productsController.saveFormulationTestResult());
         return this.router;
     }
 }

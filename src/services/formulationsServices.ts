@@ -3063,7 +3063,6 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
 
   public async getFormulationTestList(formulationId: number, callback: Function): Promise<any> {
     try {
-      console.log("formulation id :", formulationId)
       const productFormulationTestList = await this.productFormulationTest.findAll({
         where: {
           primary_formulation_id: formulationId,
@@ -3076,6 +3075,36 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
   
       return callback(false, productFormulationTestList, "PRODUCT00147");
     } catch (error) {
+      console.error(error);
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async saveFormulationTestResult (productId: number, formulationId: number, testId: number, userId:number, data, callback: Function ): Promise<any> {
+    try{
+      // Deconstruct Data to get individual fields
+      const { user_name, user_email, observation, comment } = data;
+
+      // Create the test result
+      const newTestResult = await this.productFormulationTestResult.create({
+        user_product_formulation_test_id: testId,
+        selected_formulation_id: formulationId,
+        user_name,
+        user_email,
+        user_id : userId,
+        observation,
+        comment,
+        created_by: userId, 
+        updated_by: userId,
+      });
+      if (!newTestResult) {
+        return callback(true, null, 'PRODUCT00148');
+      }
+
+      // If creation is successful, call the callback with success
+      return callback(false, newTestResult, "PRODUCT00142");
+    } catch (error) {
+      // If there's an error, call the callback with the error
       console.error(error);
       return callback(true, null, "GEN0004");
     }

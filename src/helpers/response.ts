@@ -1536,6 +1536,10 @@ const responseCode = {
         code: 'PRODUCT00147',
         msg: 'Formualtion test list fetched successfully'
     },
+    'PRODUCT00148': {
+        code: 'PRODUCT00148',
+        msg: 'Error occured while saving formualtion test result'
+    },
     
     // for chat response code
     'CHAT0001': {

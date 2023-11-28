@@ -6552,6 +6552,97 @@ public getListOfFormulationTest(): any {
 }
 
 
+/**
+* @swagger
+* /products/{productId}/{formulationId}/{testId}/save-formulation-test-result:
+*   post:
+*     tags:
+*       - ProductsController
+*     summary: Save formulation Test Result
+*     parameters:
+*       - in: path
+*         name: productId
+*         schema:
+*           type: integer
+*         required: true
+*         description: product Id
+*       - in: path
+*         name: formulationId
+*         schema:
+*           type: integer
+*         required: true
+*         description: formulation Id
+*       - in: path
+*         name: testId
+*         schema:
+*           type: integer
+*         required: true
+*         description: test Id
+*       - in: body
+*         name: body
+*         schema:
+*           type: object
+*           required:
+*            - user_name,
+*            - user_email,
+*            - observation,
+*            - comment,
+*            - created_by,
+*            - updated_by,
+*           properties:
+*            user_name:
+*               type: string
+*            user_email:
+*               type: string
+*            observation:
+*               type: string
+*            comment:
+*               type: string
+*            created_by:
+*               type: string
+*            updated_by:
+*               type: string
+*       - name: token
+*         in: header
+*         type: string
+*         required: false
+*         description: token
+*     responses:
+*       200:
+*         description: Save formulation Test successfully
+*/
+
+public saveFormulationTestResult(): any {
+    return [
+        authenticateJWT,
+        this.productsValidation.saveFormualtionTestResult(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const userId = +request.headers.userId;
+                    const productId : number= parseInt(request.params.productId);
+                    const formulationId: number = parseInt(request.params.formulationId);
+                    const testId : number= parseInt(request.params.testId);
+                    productFormulationService.saveFormulationTestResult(productId, formulationId, testId, userId, request.body, function (error: boolean, data: any, code: string,) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                             return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })
+                }
+            } catch (err) {
+                createLog(err, 'saveFormulationTestResult', null, "productsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }]
+    }
+
+
 }
 
 export default ProductsController;
