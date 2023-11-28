@@ -2993,7 +2993,7 @@ class productFormulation {
     }
   }
 
-  public async saveFormulationTest (productId: number, formulationId: number, userId: number, name: string, type: string, formulationIds: number[], callback: Function ): Promise<any> {
+  public async saveFormulationTest ( formulationId: number, userId: number, name: string, type: string, formulationIds: number[], callback: Function ): Promise<any> {
     try{
       // Convert all_formulation_ids array to comma-separated string
     const allFormulationIdsString = formulationIds.join(',');

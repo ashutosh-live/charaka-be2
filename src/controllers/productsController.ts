@@ -18,7 +18,7 @@ import productReplacementService from '../services/productReplacementServices'
 import replacementGroupsService from '../services/replacementGroupServices';
 import replacementGroupLogsService from '../services/replacementGroupLogService';
 import productTeamMemberService from '../services/productTeamMemberServices'
-
+import * as jwt from "jsonwebtoken";
 class ProductsController {
     private productsValidation: productsValidation;
 
@@ -6244,7 +6244,6 @@ public addDocumentProduct(): any {
 
 public deleteDocumentProduct(): any {
     return [
-        authenticateJWT,
         this.productsValidation.deleteProductDocuments(),
         async (request: Request, response: Response) => {
             try {
@@ -6274,18 +6273,12 @@ public deleteDocumentProduct(): any {
 
 /**
 * @swagger
-* /products/{productId}/{formulationId}/save-formulation-test:
+* /products/{formulationId}/save-formulation-test:
 *   post:
 *     tags:
 *       - ProductsController
 *     summary: Save formulation Test
 *     parameters:
-*       - in: path
-*         name: productId
-*         schema:
-*           type: integer
-*         required: true
-*         description: product Id
 *       - in: path
 *         name: formulationId
 *         schema:
@@ -6321,7 +6314,7 @@ public deleteDocumentProduct(): any {
 
 public saveFormulationTest(): any {
     return [
-        authenticateJWT,
+        //authenticateJWT,
         this.productsValidation.saveFormualtionTest(),
         async (request: Request, response: Response) => {
             try {
@@ -6330,27 +6323,29 @@ public saveFormulationTest(): any {
                     // Display sanitized values/errors messages.
                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                 } else {
+                    if(request.cookies.token || request.headers.token ){
+                        const authHeader = request.cookies.token || request.headers.token;
+                        jwt.verify(authHeader, process.env.JWT_SECRET, (err, user) => {
+                            request.headers.userId = user.id;
+                            request.headers.userRole = user.roleIds;
+                        });
+                    }
                     const user_id = +request.headers.userId;
-                    const productId : number= parseInt(request.params.productId);
                     const formulationId: number = parseInt(request.params.formulationId);
-                    const roleId = (request.headers.userRole as string[]).map(val => +val);
                     const Name: string = request.body.Name || "";
                     const Type: string = request.body.Type || "";
                     const formulationIds: number[] = request.body.formulationIds || [];
-                    productService.checkIfProductExistsToUser(user_id, roleId, (productId)).then((product) => {
-                        productFormulationService.saveFormulationTest(product.id, formulationId, user_id, Name, Type, formulationIds, function (error: boolean, data: any, code: string,) {
-                            if (error) {
-                                return apiResponse.ErrorResponse(response, code);
-                            } else {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-                        })
-                    }).catch((err) => {
-                        return apiResponse.ErrorResponse(response, "PRODUCT0007");
-    
-                    });
+                    console.log("userId is :", user_id)
+                    productFormulationService.saveFormulationTest(formulationId, user_id, Name, Type, formulationIds, function (error: boolean, data: any, code: string,) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })    
                 }
             } catch (err) {
+                console.error(err)
                 createLog(err, 'saveFormulationTest', null, "productsController");
                 return apiResponse.ErrorResponse(response, "GEN0004");
             }
@@ -6574,7 +6569,7 @@ public getListOfFormulationTest(): any {
 
 public saveFormulationTestResult(): any {
     return [
-        authenticateJWT,
+        //authenticateJWT,
         this.productsValidation.saveFormualtionTestResult(),
         async (request: Request, response: Response) => {
             try {
@@ -6583,6 +6578,13 @@ public saveFormulationTestResult(): any {
                     // Display sanitized values/errors messages.
                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                 } else {
+                    if(request.cookies.token || request.headers.token ){
+                        const authHeader = request.cookies.token || request.headers.token;
+                        jwt.verify(authHeader, process.env.JWT_SECRET, (err, user) => {
+                            request.headers.userId = user.id;
+                            request.headers.userRole = user.roleIds;
+                        });
+                    }
                     const userId = +request.headers.userId;
                     const formulationId: number = parseInt(request.params.formulationId);
                     const testId : number= parseInt(request.params.testId);

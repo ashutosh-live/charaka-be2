@@ -96,7 +96,7 @@ class Products {
         this.router.delete("/:productId/compared-formulation-delete", this.productsController.deleteComparedFormulation());
         this.router.post("/add-document/:productId", upload.any(), this.productsController.addDocumentProduct());
         this.router.delete("/product-documents", this.productsController.deleteDocumentProduct());
-        this.router.post("/:productId/:formulationId/save-formulation-test", this.productsController.saveFormulationTest());
+        this.router.post("/:formulationId/save-formulation-test", this.productsController.saveFormulationTest());
         this.router.get("/:formulationId/test/:testId", this.productsController.getFormulationTest());
         this.router.get("/test-Result/:testId", this.productsController.getFormulationTestResult());
         this.router.get("/:formulationId/test-list", this.productsController.getListOfFormulationTest());
