@@ -288,14 +288,12 @@ class AddProduct {
 
     public getFormulationTestResult() {
         return [
-            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
             check('testId').isString().trim().withMessage("Test Id Should be numeric and can not be null.")
         ]
     }
 
     public getFormulationTestList() {
         return [
-            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
             check('formulationId').isNumeric().trim().withMessage("Formulation Id Should be numeric and can not be null.")
         ]
     }
@@ -303,7 +301,6 @@ class AddProduct {
     public saveFormualtionTestResult() {
         return [
             check('formulationId').isNumeric().trim().withMessage("Formulation Id Should be numeric and can not be null."),
-            check('productId').isNumeric().trim().withMessage("Product Id Should be numeric and can not be null."),
             check('testId').isString().trim().withMessage("Test Id Should be numeric and can not be null.")
         
         ]

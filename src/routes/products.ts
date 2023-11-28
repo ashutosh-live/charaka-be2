@@ -98,9 +98,9 @@ class Products {
         this.router.delete("/product-documents", this.productsController.deleteDocumentProduct());
         this.router.post("/:productId/:formulationId/save-formulation-test", this.productsController.saveFormulationTest());
         this.router.get("/:formulationId/test/:testId", this.productsController.getFormulationTest());
-        this.router.get("/:productId/test-Result/:testId", this.productsController.getFormulationTestResult());
-        this.router.get("/:productId/:formulationId/test-list", this.productsController.getListOfFormulationTest());
-        this.router.post("/:productId/:formulationId/:testId/save-formulation-test-result", this.productsController.saveFormulationTestResult());
+        this.router.get("/test-Result/:testId", this.productsController.getFormulationTestResult());
+        this.router.get("/:formulationId/test-list", this.productsController.getListOfFormulationTest());
+        this.router.post("/:formulationId/:testId/save-formulation-test-result", this.productsController.saveFormulationTestResult());
         return this.router;
     }
 }

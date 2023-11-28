@@ -6419,18 +6419,12 @@ public saveFormulationTest(): any {
 
 /**
       * @swagger
-      * /products/{productId}/test-Result/{testId}:
+      * /products/test-Result/{testId}:
       *   get:
       *     tags:
       *       - ProductsController
       *     summary: Get Formulation Test
       *     parameters:
-      *       - in: path
-      *         name: productId
-      *         schema:
-      *         type: integer
-      *         required: true
-      *         description:  product Id
       *       - in: path
       *         name: testId
       *         schema:
@@ -6449,7 +6443,7 @@ public saveFormulationTest(): any {
 
 public getFormulationTestResult(): any {
     return [
-        authenticateJWT,
+        //authenticateJWT,
         this.productsValidation.getFormulationTestResult(),
         async (request: Request, response: Response) => {
             try {
@@ -6458,11 +6452,7 @@ public getFormulationTestResult(): any {
                     // Display sanitized values/errors messages.
                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                 } else {
-                    const user_id = +request.headers.userId;
-                    const roleId = (request.headers.userRole as string[]).map(val => +val);
-                    const productId = +request.params.productId;
                     const testId = +request.params.testId;
-                    productService.checkIfProductExistsToUser(user_id, roleId,productId).then((product) => {
                     productFormulationService.getFormulationTestResult( testId, function (error: boolean, data: any, code: string) {
                         if (error) {
                             return apiResponse.ErrorResponse(response, code);
@@ -6470,10 +6460,6 @@ public getFormulationTestResult(): any {
                             return apiResponse.successResponseWithData(response, code, data);
                         }
                     })
-                }).catch((err) => {
-                    return apiResponse.ErrorResponse(response, "PRODUCT0007");
-
-                });
                 }
 
             } catch (err) {
@@ -6486,18 +6472,12 @@ public getFormulationTestResult(): any {
 
 /**
       * @swagger
-      * /products/{productId}/{formulationId}/test-list:
+      * /products/{formulationId}/test-list:
       *   get:
       *     tags:
       *       - ProductsController
       *     summary: Get Formulation Test List
       *     parameters:
-      *       - in: path
-      *         name: productId
-      *         schema:
-      *         type: integer
-      *         required: true
-      *         description:  product Id
       *       - in: path
       *         name: formulationId
       *         schema:
@@ -6516,7 +6496,7 @@ public getFormulationTestResult(): any {
 
 public getListOfFormulationTest(): any {
     return [
-        authenticateJWT,
+        //authenticateJWT,
         this.productsValidation.getFormulationTestList(),
         async (request: Request, response: Response) => {
             try {
@@ -6525,11 +6505,7 @@ public getListOfFormulationTest(): any {
                     // Display sanitized values/errors messages.
                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                 } else {
-                    const user_id = +request.headers.userId;
-                    const roleId = (request.headers.userRole as string[]).map(val => +val);
-                    const productId = +request.params.productId;
                     const formulationId = +request.params.formulationId;
-                    productService.checkIfProductExistsToUser(user_id, roleId,productId).then((product) => {
                     productFormulationService.getFormulationTestList( formulationId, function (error: boolean, data: any, code: string) {
                         if (error) {
                             return apiResponse.ErrorResponse(response, code);
@@ -6537,10 +6513,6 @@ public getListOfFormulationTest(): any {
                             return apiResponse.successResponseWithData(response, code, data);
                         }
                     })
-                }).catch((err) => {
-                    return apiResponse.ErrorResponse(response, "PRODUCT0007");
-
-                });
                 }
 
             } catch (err) {
@@ -6554,18 +6526,12 @@ public getListOfFormulationTest(): any {
 
 /**
 * @swagger
-* /products/{productId}/{formulationId}/{testId}/save-formulation-test-result:
+* /products/{formulationId}/{testId}/save-formulation-test-result:
 *   post:
 *     tags:
 *       - ProductsController
 *     summary: Save formulation Test Result
 *     parameters:
-*       - in: path
-*         name: productId
-*         schema:
-*           type: integer
-*         required: true
-*         description: product Id
 *       - in: path
 *         name: formulationId
 *         schema:
@@ -6587,8 +6553,6 @@ public getListOfFormulationTest(): any {
 *            - user_email,
 *            - observation,
 *            - comment,
-*            - created_by,
-*            - updated_by,
 *           properties:
 *            user_name:
 *               type: string
@@ -6597,10 +6561,6 @@ public getListOfFormulationTest(): any {
 *            observation:
 *               type: string
 *            comment:
-*               type: string
-*            created_by:
-*               type: string
-*            updated_by:
 *               type: string
 *       - name: token
 *         in: header
@@ -6624,10 +6584,9 @@ public saveFormulationTestResult(): any {
                     return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                 } else {
                     const userId = +request.headers.userId;
-                    const productId : number= parseInt(request.params.productId);
                     const formulationId: number = parseInt(request.params.formulationId);
                     const testId : number= parseInt(request.params.testId);
-                    productFormulationService.saveFormulationTestResult(productId, formulationId, testId, userId, request.body, function (error: boolean, data: any, code: string,) {
+                    productFormulationService.saveFormulationTestResult(formulationId, testId, userId, request.body, function (error: boolean, data: any, code: string,) {
                         if (error) {
                             return apiResponse.ErrorResponse(response, code);
                         } else {

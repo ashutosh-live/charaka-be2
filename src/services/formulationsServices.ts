@@ -3080,7 +3080,7 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
     }
   }
 
-  public async saveFormulationTestResult (productId: number, formulationId: number, testId: number, userId:number, data, callback: Function ): Promise<any> {
+  public async saveFormulationTestResult (formulationId: number, testId: number, userId:number, data: any, callback: Function ): Promise<any> {
     try{
       // Deconstruct Data to get individual fields
       const { user_name, user_email, observation, comment } = data;
