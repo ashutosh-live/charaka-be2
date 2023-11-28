@@ -63,6 +63,7 @@ class productModel {
   public plantExtractionSample;
   public labSamples;
   public productFile;
+  public productVariant;
 
   constructor() {
 
@@ -2387,6 +2388,41 @@ class productModel {
             type: DataTypes.INTEGER,
             allowNull: false,
             defaultValue: 1,
+          },
+          created_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+          },
+          created_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+            allowNull: false,
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+          },
+          updated_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+          },
+        },
+        {
+          timestamps: false,
+          freezeTableName: true,
+        }
+      );
+
+      this.productVariant = db.define(
+        "user_product_variant",
+        {
+          id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+          },
+          variant_name: {
+            type: DataTypes.STRING,
+            allowNull: true,
           },
           created_at: {
             type: DataTypes.DATE,

@@ -671,8 +671,6 @@ class ProductsController {
      *        add kpi to a product
      *      produces:
      *        - application/json
-     * 
-     * 
      *      parameters:
      *      - in: body
      *        name: body
@@ -692,6 +690,8 @@ class ProductsController {
      *                         kpi_value:
      *                             type: string
      *                     example: {user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string'}
+     *             variant_name:
+     *                 type: string
      *             user_product_id:
      *                 type: number
      *      - name: token
@@ -716,7 +716,8 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const { user_product_id, kpi } = request.body;
+                        const userId = +request.headers.userId
+                        const { user_product_id, variant_name, kpi } = request.body;
                         const kpiData = kpi.map((val) => {
                             return {
                                 user_product_id: parseInt(user_product_id),
@@ -727,18 +728,17 @@ class ProductsController {
                                 createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                             }
                         })
-                        productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
+                        productKPIModel.addProductKPI(variant_name, kpiData, userId, function (error: boolean, data: any, code: string) {
                             if (error) {
-                           
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                          
                                 return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
                     };
                 } catch (error) {
-                    createLog(error, 'addTeamMembersToProduct', null, "productsController");
+                    console.error(error)
+                    createLog(error, 'addkpiToProduct', null, "productsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -6271,7 +6271,6 @@ public deleteDocumentProduct(): any {
         }
     ]
 }
-
 
 }
 

@@ -9,6 +9,7 @@ class productKPI {
     private productEvalutionary;
     private productFormulationTrials;
     private sensoryEvaluationKpi;
+    private productVariant;
     constructor() {
         this.productKpiLookup = db.define("user_product_kpi_lookup", {
             id: {
@@ -56,6 +57,10 @@ class productKPI {
             user_product_id: {
                 type: DataTypes.INTEGER,
                 allowNull: false,
+            },
+            user_product_variant_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
             },
             user_product_kpi_lookup_id: {
                 type: DataTypes.INTEGER,
@@ -178,6 +183,41 @@ class productKPI {
             freezeTableName: true
         })
 
+        this.productVariant = db.define(
+            "user_product_variant",
+            {
+              id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true,
+              },
+              variant_name: {
+                type: DataTypes.STRING,
+                allowNull: true,
+              },
+              created_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW,
+              },
+              created_by: {
+                type: DataTypes.BIGINT.UNSIGNED,
+                allowNull: false,
+              },
+              updated_at: {
+                type: DataTypes.DATE,
+                defaultValue: DataTypes.NOW,
+              },
+              updated_by: {
+                type: DataTypes.BIGINT.UNSIGNED,
+              },
+            },
+            {
+              timestamps: false,
+              freezeTableName: true,
+            }
+          );
+
         this.productKpi.hasOne(this.productKpiLookup, {
             foreignKey: "id",
             sourceKey: "user_product_kpi_lookup_id",
@@ -281,17 +321,29 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
         }
     }
 
-    public async addProductKPI(kpiData: any, callback: Function): Promise<any> {
+    public async addProductKPI(variant_name:string, kpiData: any, userId: number, callback: Function): Promise<any> {
         try {
             let check = false;
+            let productVariantData = await this.productVariant.create(
+                {
+                    variant_name: variant_name,
+                    created_by: userId,
+                    created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                    updated_by: userId,
+                    updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                }
+            );
+            kpiData[0]["user_product_variant_id"] = productVariantData.id;
             let productKPIData = await this.productKpi.bulkCreate(kpiData);
             productKPIData = JSON.parse(JSON.stringify(productKPIData));
             if (productKPIData === null) {
                 check = true;
+                return callback(true, null, "GEN0004")
             }
-            return callback(check, productKPIData, "PRODUCT0095")
+            return callback(check, {productVariantData, productKPIData}, "PRODUCT0095")
 
         } catch (error) {
+            console.error(error)
             return callback(true, null, "GEN0004")
         }
     }

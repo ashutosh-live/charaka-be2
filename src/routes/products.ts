@@ -96,7 +96,6 @@ class Products {
         this.router.delete("/:productId/compared-formulation-delete", this.productsController.deleteComparedFormulation());
         this.router.post("/add-document/:productId", upload.any(), this.productsController.addDocumentProduct());
         this.router.delete("/product-documents", this.productsController.deleteDocumentProduct());
-        
         return this.router;
     }
 }
