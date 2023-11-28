@@ -1504,6 +1504,42 @@ const responseCode = {
         code: 'PRODUCT00139',
         msg: 'Fetched kpis of the product.'
     },
+    'PRODUCT00140': {
+        code: 'PRODUCT00140',
+        msg: 'Formualtion test saved successfully'
+    },
+    'PRODUCT00141': {
+        code: 'PRODUCT00141',
+        msg: 'Details of formualtion test fetched successfully'
+    },
+    'PRODUCT00142': {
+        code: 'PRODUCT00142',
+        msg: 'Formualtion test results saved successfully'
+    },
+    'PRODUCT00143': {
+        code: 'PRODUCT00141',
+        msg: 'Error occured while creating formualtion test'
+    },
+    'PRODUCT00144': {
+        code: 'PRODUCT00144',
+        msg:  'Formualtion test not found'
+    },
+    'PRODUCT00145': {
+        code: 'PRODUCT00145',
+        msg:  'No results found for the given test ID.'
+    },
+    'PRODUCT00146': {
+        code: 'PRODUCT00146',
+        msg: 'Error occured while fetching formualtion tests list'
+    },
+    'PRODUCT00147': {
+        code: 'PRODUCT00147',
+        msg: 'Formualtion test list fetched successfully'
+    },
+    'PRODUCT00148': {
+        code: 'PRODUCT00148',
+        msg: 'Error occured while saving formualtion test result'
+    },
     
     // for chat response code
     'CHAT0001': {

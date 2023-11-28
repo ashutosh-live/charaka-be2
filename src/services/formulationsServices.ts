@@ -39,6 +39,8 @@ class productFormulation {
   private labSamples;
   private compareFormulation;
   private productCategory;
+  private productFormulationTest;
+  private productFormulationTestResult;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -64,6 +66,8 @@ class productFormulation {
     this.plantExtractionSample= productModel.plantExtractionSample;
     this.labSamples = productModel.labSamples;
     this.productCategory = productModel.productCategory;
+    this.productFormulationTest = productModel.productFormulationTest;
+    this.productFormulationTestResult = productModel.productFormulationTestResult;
     this.compareFormulation = db.define(
       "formulation_comparison",
       {
@@ -2989,6 +2993,123 @@ class productFormulation {
     }
   }
 
+  public async saveFormulationTest ( formulationId: number, userId: number, name: string, type: string, formulationIds: number[], callback: Function ): Promise<any> {
+    try{
+      // Convert all_formulation_ids array to comma-separated string
+    const allFormulationIdsString = formulationIds.join(',');
+
+    // Create URL from name and formulation_id
+    const urlName = name.replace(/\s+/g, '-');
+    const url = `test/${formulationId}/${urlName}`;
+
+    // Create a new record
+    const newProductFormulationTest = await this.productFormulationTest.create({
+      name,
+      type,
+      primary_formulation_id : formulationId,
+      all_formulation_ids: allFormulationIdsString,
+      url,
+      created_by : userId,
+      updated_by: userId
+    }).catch(err => console.log(err));
+    if(!newProductFormulationTest){
+      return callback(true, null,  "PRODUCT00143");
+    } 
+    return callback(false, newProductFormulationTest, "PRODUCT00140");
+  } catch (error) {
+    console.error(error)
+    return callback(true, null,  "GEN0004");
+  }
+
+} 
+
+public async getFormulationTestByTestId(formulationId: number, testId: number, callback: Function): Promise<any> {
+  try {
+
+    const productFormulationTest = await this.productFormulationTest.findOne({
+      where: {
+        primary_formulation_id: formulationId,
+        id: testId,
+      }
+    });
+
+    if (!productFormulationTest) {
+      return callback(true, null, 'PRODUCT00144');
+    }
+
+    return callback(false, productFormulationTest, "PRODUCT00141");
+  } catch (error) {
+    console.error(error);
+    return callback(true, null, "GEN0004");
+  }
 }
+
+  public async getFormulationTestResult(testId: number, callback: Function): Promise<void> {
+    try {
+      const testResults = await this.productFormulationTestResult.findOne({
+        where: { user_product_formulation_test_id: testId }
+      });
+
+      if (!testResults || testResults.length === 0) {
+        return callback(false, null, 'PRODUCT00145');
+      }
+
+      return callback(false, testResults, 'PRODUCT00141');
+    } catch (error) {
+      console.error(error);
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getFormulationTestList(formulationId: number, callback: Function): Promise<any> {
+    try {
+      const productFormulationTestList = await this.productFormulationTest.findAll({
+        where: {
+          primary_formulation_id: formulationId,
+        }
+      });
+  
+      if (!productFormulationTestList) {
+        return callback(true, null, 'PRODUCT00146');
+      }
+  
+      return callback(false, productFormulationTestList, "PRODUCT00147");
+    } catch (error) {
+      console.error(error);
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async saveFormulationTestResult (formulationId: number, testId: number, userId:number, data: any, callback: Function ): Promise<any> {
+    try{
+      // Deconstruct Data to get individual fields
+      const { user_name, user_email, observation, comment } = data;
+
+      // Create the test result
+      const newTestResult = await this.productFormulationTestResult.create({
+        user_product_formulation_test_id: testId,
+        selected_formulation_id: formulationId,
+        user_name,
+        user_email,
+        user_id : userId,
+        observation,
+        comment,
+        created_by: userId, 
+        updated_by: userId,
+      });
+      if (!newTestResult) {
+        return callback(true, null, 'PRODUCT00148');
+      }
+
+      // If creation is successful, call the callback with success
+      return callback(false, newTestResult, "PRODUCT00142");
+    } catch (error) {
+      // If there's an error, call the callback with the error
+      console.error(error);
+      return callback(true, null, "GEN0004");
+    }
+  }
+}
+
 
 export default new productFormulation()
