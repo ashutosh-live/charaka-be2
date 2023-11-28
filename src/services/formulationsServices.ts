@@ -3051,7 +3051,7 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
       });
 
       if (!testResults || testResults.length === 0) {
-        return callback(true, null, 'PRODUCT00145');
+        return callback(false, null, 'PRODUCT00145');
       }
 
       return callback(false, testResults, 'PRODUCT00141');
