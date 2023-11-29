@@ -7602,6 +7602,7 @@ class Additives {
       let offset = 0 + (page - 1) * limit;
       let condition: { [k: string]: any } = {};
       let additiveWhereCondition : { [k: string]: any } = {};
+      let replacementCountSet: { [key: string]: any } = {};
 
       condition.attributes = [
         ["id", "assignmentId"],
@@ -7632,7 +7633,50 @@ class Additives {
         },
       ];
 
-      additiveWhereCondition.additive_id = additiveId;
+      if (additiveId) {
+        additiveWhereCondition.additive_id = additiveId;
+      } else {
+        condition.include.push(
+          {
+            model: this.additives,
+            as: "assignedToAdditive",
+            attributes: [],
+            required: false,
+            include: [
+              {
+                model: this.functionalities,
+                as: "functionalities",
+                attributes: [],
+                required: false,
+              }
+            ]
+          },
+        );
+
+        condition.attributes.push(
+          [Sequelize.col("assignedToAdditive.id"), "additiveId"],
+          [Sequelize.col("assignedToAdditive.name"), "additiveName"],
+          [Sequelize.col("assignedToAdditive.enumber"), "eNumber"],
+          [Sequelize.col("assignedToAdditive.functionality_id"), "functionalityId"],
+          [Sequelize.col("assignedToAdditive->functionalities.name"), "functionalityName"]
+        );
+
+        let replacementCounts = await this.additivesReplacements.findAll({
+          attributes: [
+            ["additive_id", "additiveId"],
+            [
+              Sequelize.fn("COUNT", "additives_plant_replacements.additive_id"),
+              "count",
+            ],
+          ],
+          group: ["additives_plant_replacements.additive_id"],
+        });
+        replacementCounts = JSON.parse(JSON.stringify(replacementCounts));
+
+        replacementCounts.forEach((element) => {
+          replacementCountSet[element.additiveId] = element.count;
+        });
+      }
 
       if (Number.isInteger(request.body.userStatus)) {
         if (request.body.userStatus !== IS_ACTIVE_OR_INACTIVE) { //If Status is 2 is not to apply filter to display all Active and Inactive, 
@@ -7642,6 +7686,10 @@ class Additives {
 
       if (Number.isInteger(request.body.foodCategory)) {
         additiveWhereCondition.food_category_id = request.body.foodCategory
+      };
+
+      if (Number.isInteger(request.body.assignedBy)) {
+        additiveWhereCondition.updated_by = request.body.assignedBy
       };
 
       if (Number.isInteger(request.body.workStatus)) {
@@ -7742,6 +7790,35 @@ class Additives {
               : '',
         };
 
+        dataSet.additiveName = {
+          value: data.additiveId ? data.additiveId : '',
+          label: data.additiveName ? data.additiveName : ''
+        };
+
+        dataSet.eNumber = {
+          value: data.eNumber ? data.eNumber : '',
+          label: data.eNumber ? data.eNumber : ''
+        };
+
+        dataSet.functionality = {
+          value: data.functionalityId ? data.functionalityId : '',
+          label: data.functionalityName ? data.functionalityName : ''
+        };
+
+        dataSet.functionality = {
+          value: data.functionalityId ? data.functionalityId : '',
+          label: data.functionalityName ? data.functionalityName : ''
+        };
+
+        dataSet.plantReplacement = {
+          value: replacementCountSet && replacementCountSet[dataSet.additiveId]
+            ? replacementCountSet[dataSet.additiveId]
+            : 0,
+          label:
+            replacementCountSet && (replacementCountSet[dataSet.additiveId]
+              ? replacementCountSet[dataSet.additiveId]
+              : 0) + "",
+        };
 
         dataSet.lastUpdatedBy = {
           label: userObj[data.taskUpdatedBy]
@@ -8372,7 +8449,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
   };
 
 
-  public async additiveAssignmentFilterList(callback: Function): Promise<any> {
+  public async additiveAssignmentFilterList(userId: number, callback: Function): Promise<any> {
     try {
       let check = false;
       let filterOptionsMap: { [k: string]: any } = {};
@@ -8405,6 +8482,47 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
 
       if (workStatus !== null) {
         filterOptionsMap.workStatus = { options: workStatus };
+      }
+
+      let userData = await this.users.findAll({
+        attributes: [
+          ["id", "value"],
+          [
+            Sequelize.fn(
+              "CONCAT",
+              Sequelize.fn("COALESCE", Sequelize.col("first_name"), ""),
+              " ",
+              Sequelize.fn("COALESCE", Sequelize.col("last_name"), "")
+            ),
+            "label",
+          ],
+        ],
+        include: [
+          {
+            model: this.usersRoles,
+            as: "usersRoles",
+            attributes: [],
+            required: true,
+          },
+        ],
+        group: ["value"],
+        where: {
+          status: 1,
+          "$usersRoles.role_id$": {
+            [Op.ne]: process.env.DEFAULT_ROLE_ID,
+          },
+        },
+      });
+
+      userData = JSON.parse(JSON.stringify(userData));
+
+      if (userData !== null) {
+        userData.forEach((user: any) => {
+          if (user.value == userId) {
+            user.default = true;
+          }
+        });
+        filterOptionsMap.assignedBy = { options: userData };
       }
 
       return callback(check, { filterOptionsMap }, "ADTIVE0034");

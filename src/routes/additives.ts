@@ -110,6 +110,7 @@ class Additives {
         this.router.delete("/delete-additive-sheets/:sampleSheetId", this.additivesController.deleteAdditiveSheets());
         this.router.get("/get-additive-count/:type",this.additivesController.getAdditiveTypeCount());
         this.router.get("/filters-list/:type",this.additivesController.getAnimalUltraFiltersList());
+        this.router.post("/assign-with-categories-list",this.additivesController.assignTaskWithCategoryListDashboard());
 
         return this.router;
     }
