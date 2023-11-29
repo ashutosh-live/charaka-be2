@@ -3083,12 +3083,12 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
   public async saveFormulationTestResult (formulationId: number, testId: number, userId:number, data: any, callback: Function ): Promise<any> {
     try{
       // Deconstruct Data to get individual fields
-      const { user_name, user_email, observation, comment } = data;
+      const { user_name, user_email, observation, comment, selectedSample } = data;
 
       // Create the test result
       const newTestResult = await this.productFormulationTestResult.create({
         user_product_formulation_test_id: testId,
-        selected_formulation_id: formulationId,
+        selected_formulation_id: selectedSample,
         user_name,
         user_email,
         user_id : userId,
