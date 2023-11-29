@@ -4017,6 +4017,10 @@ class ProductsController {
 *         in: query
 *         type: string
 *         required: false
+*       - name: workflow_status
+*         in: query
+*         type: string
+*         required: false
 *       - name: formulation_result 
 *         in: query
 *         type: number
@@ -4068,13 +4072,14 @@ class ProductsController {
                         const formulationResult = request.query.formulation_result != null ? request.query.formulation_result : null;
                         const tags = request.query.tags ? request.query.tags : null;
                         const formulationName = request.query.formulation_name ? request.query.formulation_name : null;
+                        const workflowStatus = request.query.workflow_status ? request.query.workflow_status : null;
                         const startDate = request.query.start_date ? request.query.start_date : null;
                         const endDate = request.query.end_date ? request.query.end_date : null;
                         const kpiNames = request.query.kpi_name ? request.query.kpi_name : null;
                         const kpiResults = request.query.kpi_result ? request.query.kpi_result : null;
                         const sortKey = request.query.sortKey ? request.query.sortKey : null;
                         const sortOrder = request.query.sortOrder ? request.query.sortOrder : null;
-                        productFormulationService.getFormulationForProduct(productId, {formulationResult, tags, formulationName, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder}, function (error: boolean, code: string, data: any) {
+                        productFormulationService.getFormulationForProduct(productId, {formulationResult, tags, formulationName, workflowStatus, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder}, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -6668,6 +6673,133 @@ public saveFormulationTestResult(): any {
         }]
     }
 
+
+    /**
+     * @swagger
+     * /products/{productId}/variant:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get all variants
+     *     parameters:
+     *       - name: productId 
+     *         in: path
+     *         schema:
+     *           type: number
+     *         required: false
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get variant list Successfully.
+     * 
+     */
+
+    public variantList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            productKPIModel.getVariants( function (error, data, code) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            console.error(err)
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                        });
+
+                    }
+
+                } catch (err) {
+                    createLog(err, 'variantList', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/{productId}/{variantId}/variant-kpis:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get all kpis for a variant
+     *     parameters:
+     *       - name: productId 
+     *         in: path
+     *         schema:
+     *           type: integer
+     *         required: false
+     *       - name: variantId 
+     *         in: path
+     *         schema:
+     *           type: integer
+     *         required: false
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get variant's Kpi list Successfully.
+     * 
+     */
+
+    public variantKpisList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const variantId = parseInt(request.params.variantId)
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            productKPIModel.getVariantKpis(variantId, function (error, data, code) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                        });
+
+                    }
+
+                } catch (err) {
+                    createLog(err, 'variantList', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

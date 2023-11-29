@@ -342,7 +342,7 @@ class productFormulation {
   }
   public async getFormulationForProduct(productId: number, queryParams: any, callback: Function): Promise<any> {
     try {
-      const {formulationResult, tags, formulationName, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder} = queryParams;
+      const {formulationResult, tags, formulationName, workflowStatus, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder} = queryParams;
       const whereClause = {};
 
       let sortingSet = [Sequelize.literal("productFormulation.created_at"), "DESC"];
@@ -383,6 +383,12 @@ class productFormulation {
       whereClause['$productFormulation.created_at$'] = {
         [Op.gte]: startDate,
         [Op.lte]: endOfDay,
+      };
+    }
+
+    if (workflowStatus) {
+      whereClause['$productFormulation.workflow_status$'] = {
+        [Op.like]: `%${workflowStatus}%`,
       };
     }
 

@@ -1545,8 +1545,16 @@ const responseCode = {
         msg: 'Kpis for product added successfully'
     },
     'PRODUCT00150': {
-        code: 'PRODUCT0010',
+        code: 'PRODUCT00150',
         msg: 'Kpis for product updated successfully'
+    },
+    'PRODUCT00151': {
+        code: 'PRODUCT00151',
+        msg: 'Fetched variant list successfully'
+    },
+    'PRODUCT00152': {
+        code: 'PRODUCT00152',
+        msg: 'Fetched kpis list related to variant successfully'
     },
 
     

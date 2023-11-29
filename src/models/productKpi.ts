@@ -222,8 +222,15 @@ class productKPI {
         });
         this.productKpiLookup.belongsTo(this.productKpi, { foreignKey: "id" });
 
-this.productEvalutionary.belongsTo(this.sensoryEvaluationKpi, { foreignKey: 'sensory_evaluation_kpi_id' });
-this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'sensory_evaluation_kpi_id' });
+        this.productEvalutionary.belongsTo(this.sensoryEvaluationKpi, { foreignKey: 'sensory_evaluation_kpi_id' });
+        this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'sensory_evaluation_kpi_id' });
+
+        this.productKpi.hasOne(this.productVariant, {
+            foreignKey: "id",
+            sourceKey: "user_product_variant_id",
+            as: "productKPIVariant",
+        });
+        this.productVariant.belongsTo(this.productKpi, { foreignKey: "id" });
 
         this.productFormulationTrials = db.define('user_product_sensory_trials', {
             id: {
@@ -304,6 +311,12 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
                     as: 'productKPIDetails',
                     required: true,
                     attributes: ["name", "id", 'is_quantify'],
+                },
+                {
+                    model: this.productVariant,
+                    as: 'productKPIVariant',
+                    required: true,
+                    attributes: ["variant_name", "id"],
                 }],
                 where: { user_product_id: id },
             });
@@ -677,12 +690,47 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
         } catch (error) {
           return callback(true, null, "GEN0004");
         }
-      }
+    }
+
+    public async getVariants( callback: Function): Promise<any> {
+        try {
+            let check = false;
+
+            let variantListingData = await this.productVariant.findAll();
+            variantListingData = JSON.parse(JSON.stringify(variantListingData));
+
+            if (variantListingData === null) {
+                check = true;
+            }
+            return callback(check, variantListingData, "PRODUCT00151")
+
+        } catch (error) {
+            return callback(true, null, "GEN0004")
+        }
+    }
+
+    public async getVariantKpis( variantId: number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+            let productKPIData = await this.productKpi.findAll({
+                include: [{
+                    model: this.productKpiLookup,
+                    as: 'productKPIDetails',
+                    required: true,
+                    attributes: ["name", "id", 'is_quantify'],
+                }],
+                where: { user_product_variant_id: variantId },
+            });
+             //productKPIData = JSON.parse(JSON.stringify(productKPIData));
+            if (productKPIData === null) {
+                check = true;
+            }
+            return callback(check, productKPIData, "PRODUCT00152")
+        } catch (error) {
+            return callback(true, null, "GEN0004")
+        }
+    }
 }
-
-
-
-
 
 
 export default new productKPI();
