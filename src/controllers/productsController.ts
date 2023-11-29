@@ -661,48 +661,49 @@ class ProductsController {
             }
         ]
     }
-    /**
-     * @swagger
-     * /products/add-product-kpi:
-     *   post:
-     *      tags:
-     *        - ProductsController
-     *      description:
-     *        add kpi to a product
-     *      produces:
-     *        - application/json
-     * 
-     * 
-     *      parameters:
-     *      - in: body
-     *        name: body
-     *        required: true
-     *        schema:
-     *          type: object
-     *          properties:
-     *             kpi:
-     *                 type: array
-     *                 items:
-     *                     type: object
-     *                     properties:
-     *                         user_product_kpi_lookup_id:
-     *                             type: number
-     *                         kpi_level:
-     *                             type: number
-     *                         kpi_value:
-     *                             type: string
-     *                     example: {user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string'}
-     *             user_product_id:
-     *                 type: number
-     *      - name: token
-     *        in: header
-     *        type: string
-     *        required: false
-     *        description: token
-     * responses:
-     *   200:
-     *     description: Product KPI added successfully.
-     */
+
+        /**
+    * @swagger
+    * /products/add-product-kpi:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: add kpi to a product
+    *     parameters:
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *            - kpi,
+    *            - user_product_id,
+    *           properties:
+    *             kpi:
+    *                 type: array
+    *                 items:
+    *                     type: object
+    *                     properties:
+    *                         variantName:
+    *                             type: string
+    *                         user_product_kpi_lookup_id:
+    *                             type: number
+    *                         kpi_level:
+    *                             type: number
+    *                         kpi_value:
+    *                             type: string
+    *                     example: {variantName : 'string', user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string'}
+    *             user_product_id:
+    *                 type: number
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product KPI added successfully.
+    */
+
 
     public addProductKPI(): any {
         return [
@@ -717,28 +718,40 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const { user_product_id, kpi } = request.body;
-                        const kpiData = kpi.map((val) => {
-                            return {
-                                user_product_id: parseInt(user_product_id),
-                                user_product_kpi_lookup_id: parseInt(val.user_product_kpi_lookup_id),
-                                kpi_level: parseInt(val.kpi_level),
-                                kpi_value: val.kpi_value,
-                                createdBy: request.headers.userId,
-                                createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
-                            }
-                        })
-                        productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
+                        const variantNames = kpi.map(k => k.variantName);
+
+                        productKPIModel.saveVariants(variantNames,  +request.headers.userId, async (error, variantIdMap) => {
                             if (error) {
-                           
-                                return apiResponse.ErrorResponse(response, code);
+                                console.error(error)
+                                return apiResponse.ErrorResponse(response, "GEN0004");
                             } else {
-                          
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
+                                const kpiData = kpi.map((val) => {
+                                    return {
+                                        user_product_id: parseInt(user_product_id),
+                                        user_product_kpi_lookup_id: parseInt(val.user_product_kpi_lookup_id),
+                                        kpi_level: parseInt(val.kpi_level),
+                                        kpi_value: val.kpi_value,
+                                        user_product_variant_id: variantIdMap[val.variantName], 
+                                        createdBy: request.headers.userId,
+                                        createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                                    }
+                                })
+                                productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
+                                    if (error) {
+                                
+                                        return apiResponse.ErrorResponse(response, code);
+                                    } else {
+                                
+                                        return apiResponse.successResponseWithData(response, code, data);
+                                    }
+                                })
+                            };
                         })
-                    };
+                    
+                    }
                 } catch (error) {
-                    createLog(error, 'addTeamMembersToProduct', null, "productsController");
+                    console.error(error)
+                    createLog(error, 'addKpisToProduct', null, "productsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }

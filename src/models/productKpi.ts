@@ -9,6 +9,7 @@ class productKPI {
     private productEvalutionary;
     private productFormulationTrials;
     private sensoryEvaluationKpi;
+    private productVariant;
     constructor() {
         this.productKpiLookup = db.define("user_product_kpi_lookup", {
             id: {
@@ -56,6 +57,10 @@ class productKPI {
             user_product_id: {
                 type: DataTypes.INTEGER,
                 allowNull: false,
+            },
+            user_product_variant_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
             },
             user_product_kpi_lookup_id: {
                 type: DataTypes.INTEGER,
@@ -178,6 +183,38 @@ class productKPI {
             freezeTableName: true
         })
 
+        this.productVariant = db.define("user_product_variant", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            variant_name: {
+                type: DataTypes.STRING,
+                allowNull: true,
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false,
+            freezeTableName: true
+        });
+
+
         this.productKpi.hasOne(this.productKpiLookup, {
             foreignKey: "id",
             sourceKey: "user_product_kpi_lookup_id",
@@ -278,6 +315,31 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
 
         } catch (error) {
             return callback(true, error, "GEN0004")
+        }
+    }
+
+    public async saveVariants(variantNames: string[], userId: number,  callback: Function): Promise<void> {
+        try {
+            const variantIdMap = {};
+    
+            for (const name of variantNames) {
+                let variant = await this.productVariant.findOne({
+                    where: { variant_name: name }
+                });
+    
+                if (!variant) {
+                    variant = await this.productVariant.create({
+                        variant_name: name,
+                        created_by: userId
+                    });
+                }
+    
+                variantIdMap[name] = variant.id;
+            }
+    
+            return callback(false, variantIdMap);
+        } catch (error) {
+            return callback(true, null);
         }
     }
 
