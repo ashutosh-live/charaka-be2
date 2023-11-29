@@ -1540,6 +1540,15 @@ const responseCode = {
         code: 'PRODUCT00148',
         msg: 'Error occured while saving formualtion test result'
     },
+    'PRODUCT00149': {
+        code: 'PRODUCT00149',
+        msg: 'Kpis for product added successfully'
+    },
+    'PRODUCT00150': {
+        code: 'PRODUCT0010',
+        msg: 'Kpis for product updated successfully'
+    },
+
     
     // for chat response code
     'CHAT0001': {

@@ -704,7 +704,51 @@ class ProductsController {
     *         description: Product KPI added successfully.
     */
 
-
+    /**
+     * @swagger
+     * /products/add-product-kpi:
+     *   put:
+     *     tags:
+     *       - ProductsController
+     *     description:
+     *       Add Product KPI Api
+     *     parameters:
+     *       - in: body
+     *         name: body
+     *         schema:
+     *           type: object
+     *           required:
+     *            - kpi,
+     *            - user_product_id,
+     *           properties:
+     *             kpi:
+     *                 type: array
+     *                 items:
+     *                     type: object
+     *                     properties:
+     *                         variantName:
+     *                             type: string
+     *                         id:
+     *                             type: number
+     *                         user_product_kpi_lookup_id:
+     *                             type: number
+     *                         kpi_level:
+     *                             type: number
+     *                         kpi_value:
+     *                             type: string
+     *                     example: {variantName : 'string', id: 1, user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string'}
+     *             user_product_id:
+     *                  type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Product KPI added successfully.
+     * 
+     */
     public addProductKPI(): any {
         return [
             authenticateJWT,
@@ -767,30 +811,38 @@ class ProductsController {
      *       - ProductsController
      *     description:
      *       Edit Product KPI Api
-     *     produces:
-     *       - application/json
      *     parameters:
-     *      - in: body
-     *        name: body
-     *        required: true
-     *        schema:
-     *          type: object
-     *          properties:
-     *             id:
-     *                 type: number
-     *             user_product_id:
-     *                 type: number
-     *             user_product_kpi_lookup_id:
-     *                 type: number
-     *             kpi_level:
-     *                 type: number
-     *             kpi_value:
-     *                 type: string
-     *      - name: token
-     *        in: header
-     *        type: string
-     *        required: false
-     *        description: token
+     *       - in: body
+     *         name: body
+     *         schema:
+     *           type: object
+     *           required:
+     *            - kpi,
+     *            - user_product_id,
+     *           properties:
+     *             kpi:
+     *                 type: array
+     *                 items:
+     *                     type: object
+     *                     properties:
+     *                         variantName:
+     *                             type: string
+     *                         id:
+     *                             type: number
+     *                         user_product_kpi_lookup_id:
+     *                             type: number
+     *                         kpi_level:
+     *                             type: number
+     *                         kpi_value:
+     *                             type: string
+     *                         user_product_id:
+     *                             type: number
+     *                     example: {variantName : 'string', id: 1, user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string', 'user_product_id': 0}
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product KPI updated Successfully
@@ -799,7 +851,7 @@ class ProductsController {
     public editProductKPIByID(): any {
         return [
             authenticateJWT,
-            this.productsValidation.editProductKPI(),
+            //this.productsValidation.editProductKPI(),
             async (request: Request, response: Response) => {
                 try {
                     // Extract the validation errors from a request.
@@ -808,9 +860,8 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
-                        const { kpiUpdate} = request.body;
-                        productKPIModel.editProductKPI(kpiUpdate, +request.headers.userId, function (error: boolean, data: any, code: string) {
+                        const { kpi} = request.body;
+                        productKPIModel.editProductKPI(kpi, +request.headers.userId, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -819,6 +870,7 @@ class ProductsController {
                         })
                     };
                 } catch (error) {
+                    console.error(error)
                     createLog(error, 'editProduct', null, "productsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");

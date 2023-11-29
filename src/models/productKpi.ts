@@ -351,7 +351,7 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
             if (productKPIData === null) {
                 check = true;
             }
-            return callback(check, productKPIData, "PRODUCT0095")
+            return callback(check, productKPIData, "PRODUCT00149")
 
         } catch (error) {
             return callback(true, null, "GEN0004")
@@ -477,47 +477,53 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
 
     public async editProductKPI(kpiData: any, id: number, callback: Function): Promise<any> {
         try {
-            let check = false;
-            // const productKPIExists = await this.productKpi.findOne({
-            //     where: { id },
-            // });
-            // if (!productKPIExists) {
-            //     check = !productKPIExists;
-            //     return callback(check, null, "PRODUCT0100");
-            // }
-            // let productKPIUpdate = await this.productKpi.update(kpiData, {
-            //     where: {
-            //         id: id,
-            //     }
-            // })
-            // productKPIUpdate = JSON.parse(JSON.stringify(productKPIUpdate));
-            // if (productKPIUpdate === null) {
-            //     check = true;
-            // }
-      
-            const dataPromise = kpiData.map(val => {
-               
-                return this.productKpi.update({
-                  user_product_id: +val.user_product_id,
-                  user_product_kpi_lookup_id: +val.user_product_kpi_lookup_id,
-                  kpi_level: +val.kpi_level,
-                  kpi_value: val.kpi_value,
-                  updated_by: +id,
-                  updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            let isVariantUniqueToKPI;    
+            let productKPIUpdate;
+            for (const val of kpiData) {
+                let variant;
+                const existingVariant = await this.productVariant.findOne({
+                    where: { variant_name: val.variantName }
+                });
+                variant = existingVariant
+
+                // Check if this variant is associated with other KPIs
+                if(existingVariant){
+                    isVariantUniqueToKPI = await this.productKpi.count({
+                        where: {
+                            user_product_variant_id:  existingVariant.id ,
+                            id: { [Op.ne]: val.id } // Exclude the current KPI being updated
+                        }
+                    }) === 0;
+                }
+                
+
+                if (existingVariant && isVariantUniqueToKPI) {
+                    // Update the existing variant if it's unique to this KPI
+                    await existingVariant.update({ variant_name: val.variantName });
+                    variant = existingVariant;
+                } else if (!existingVariant ) {
+                    // Create new variant if it doesn't exist
+                    variant = await this.productVariant.create({
+                        variant_name: val.variantName,
+                        created_by: +id
+                    });
+                }
+                productKPIUpdate = await this.productKpi.update({
+                    user_product_id: +val.user_product_id,
+                    user_product_kpi_lookup_id: +val.user_product_kpi_lookup_id,
+                    kpi_level: +val.kpi_level,
+                    kpi_value: val.kpi_value,
+                    user_product_variant_id: variant.id,
+                    updated_by: +id,
+                    updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                 }, {
-                  where: { id: val.id }
-                })
-              })
-             
-              let productKPIUpdate = await Promise.all(dataPromise);
-              productKPIUpdate = JSON.parse(JSON.stringify(productKPIUpdate));
-              if (productKPIUpdate === null) {
-                check = true;
-              }
-            return callback(check, productKPIUpdate, "PRODUCT0096")
+                    where: { id: val.id }
+                });
+            }
+                return callback(false, productKPIUpdate, "PRODUCT00150")
 
         } catch (error) {
-
+            console.error(error)
             return callback(true, null, "GEN0004")
         }
     }
