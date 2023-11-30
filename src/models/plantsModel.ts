@@ -4616,72 +4616,234 @@ class Plants {
     }
   }
 
-  public async searchPlantsReplacementSuggestions(
-    additiveId: number,
-    request: Request,
-    callback: Function
-  ): Promise<any> {
-    try {
-      let [plantData, metaData] = await db.query(
-        " Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf" +
-          " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id" +
-          " JOIN functionalities AS f ON f.id = pf.functionality_id " +
-          " JOIN plants AS plant ON plant.id = pf.plant_id " +
-          " JOIN additives ON additives.functionality_id =  pf.functionality_id " +
-          " WHERE additives.id =" +
-          additiveId +
-          " AND plant.id NOT IN (Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " +
-          additiveId +
-          ")" +
-          " ORDER BY pe.created_at, plant.id DESC LIMIT 3"
-      );
+//   public async searchPlantsReplacementSuggestions(
+//     additiveId: number,
+//     request: Request,
+//     callback: Function
+//   ): Promise<any> {
+//     try {
+//       let [plantData, metaData] = await db.query(
+//         " Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf" +
+//           " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id" +
+//           " JOIN functionalities AS f ON f.id = pf.functionality_id " +
+//           " JOIN plants AS plant ON plant.id = pf.plant_id " +
+//           " JOIN additives ON additives.functionality_id =  pf.functionality_id " +
+//           " WHERE additives.id =" +
+//           additiveId +
+//           " AND plant.id NOT IN (Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " +
+//           additiveId +
+//           ")" +
+//           " ORDER BY pe.created_at, plant.id DESC LIMIT 3"
+//       );
 
-      plantData = JSON.parse(JSON.stringify(plantData));
+//       plantData = JSON.parse(JSON.stringify(plantData));
 
-      let dataSet: { [k: string]: any } = {};
-      dataSet.page = 0;
-      dataSet.totalResultCount = plantData.length;
-      dataSet.rowList = [];
+//       let dataSet: { [k: string]: any } = {};
+//       dataSet.page = 0;
+//       dataSet.totalResultCount = plantData.length;
+//       dataSet.rowList = [];
 
-      if (plantData.length > 0 && plantData !== null) {
-        plantData.forEach((element: any) => {
-          let tempData: { [k: string]: any } = {};
-          tempData.plantId = {
-            value: element.plantId,
-            label: element.plantId.toString(),
-          };
-          tempData.plantName = {
-            value: element.plantId,
-            label: element.plantName,
-          };
-          tempData.functionalityName = {
-            value: element.functionalityId,
-            label: element.functionalityName,
-          };
-          tempData.plantPartName = {
-            value: element.plantPartId,
-            label: element.plantPartName,
-          };
+//       if (plantData.length > 0 && plantData !== null) {
+//         plantData.forEach((element: any) => {
+//           let tempData: { [k: string]: any } = {};
+//           tempData.plantId = {
+//             value: element.plantId,
+//             label: element.plantId.toString(),
+//           };
+//           tempData.plantName = {
+//             value: element.plantId,
+//             label: element.plantName,
+//           };
+//           tempData.functionalityName = {
+//             value: element.functionalityId,
+//             label: element.functionalityName,
+//           };
+//           tempData.plantPartName = {
+//             value: element.plantPartId,
+//             label: element.plantPartName,
+//           };
 
-          dataSet.rowList.push({
-            id: element.plantId,
-            data: tempData,
-          });
-        });
-      }
+//           dataSet.rowList.push({
+//             id: element.plantId,
+//             data: tempData,
+//           });
+//         });
+//       }
 
-      return callback(false, dataSet);
-    } catch (error) {
-      console.log(error);
-      createLog(
-        error,
-        "searchPlantsReplacementSuggestions",
-        { additiveId: additiveId },
-        "plantModel"
-      );
-      return callback(true, error);
-    }
-  }
+//       return callback(false, dataSet);
+//     } catch (error) {
+//       console.log(error);
+//       createLog(
+//         error,
+//         "searchPlantsReplacementSuggestions",
+//         { additiveId: additiveId },
+//         "plantModel"
+//       );
+//       return callback(true, error);
+//     }
+//   }
+
+
+	public async searchPlantsReplacementSuggestions(additiveId: number, request: Request, callback: Function): Promise<any> {
+		try {
+
+			// let [plantData, metaData] = await db.query(
+			// 	"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
+			// );
+
+			if (!additiveId) return callback(true, null);
+
+			let suggestionWhereCondition: { [k: string]: any } = {};
+
+			suggestionWhereCondition["$additives.id$"] = additiveId;
+			suggestionWhereCondition["$plants1.id$"] = { [Op.notIn]: Sequelize.literal("(Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " + additiveId + ")") }
+
+			if (request.body) {
+				for (var key in request.body) {
+					if (request.body.hasOwnProperty(key)) {
+						let plant = PLANT_PROPERTY.find(plant => key == plant.ID);
+
+						if (plant && plant.type == "number" || plant.type == "decimalNegativePositive") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = request.body[key];
+						if (plant && plant.type == "string") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.like]: `${request.body[key]}` };
+
+					}
+				}
+			};
+
+			// request.body.length > 0 && request.body.forEach(data => {
+			// 	console.log(data);
+			// 	let mapIndex = PLANT_PROPERTY.findIndex(plant => data.filter == plant.ID);
+
+			// 	if (mapIndex > -1) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] = Math.abs(data.value) == NaN ? { [Op.like]: `%${data.value}%` } : { [Op.like]: `%${Math.abs(data.value)}%` };
+			// });
+
+			let plantData = await this.plantsFunctionalities.findAll({
+				attributes: [
+					[Sequelize.col("plants1.id"), "plantId"],
+					[Sequelize.col("plants1.name"), "plantName"],
+					[Sequelize.col("functionalities.name"), "functionalityName"],
+					[Sequelize.col("functionalities.id"), "functionalityId"],
+					[Sequelize.col("plantsParts.name"), "plantPartName"],
+					[Sequelize.col("plantsParts.id"), "plantPartId"],
+					[Sequelize.col("plants_physicochemical_properties.boiling_point"), "bp"],
+
+				],
+				group: ['plantId'],
+				include: [
+					{
+						model: this.plantsParts,
+						as: "plantsParts",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.functionalities,
+						as: "functionalities",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plants,
+						as: "plants1",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsPhysico,
+						as: "plants_physicochemical_properties",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsOrganoleptic,
+						as: "plants_organoleptic_sensory_properties",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsNutrional,
+						as: "plants_nutrional_properties",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsSustainability,
+						as: "plants_sustainabilities",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsAyurveda,
+						as: "plants_ayurvedas",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.plantsToxicity,
+						as: "plants_toxicologies",
+						attributes: [],
+						required: false,
+					},
+					{
+						model: this.additives,
+						as: "additives",
+						attributes: [],
+						required: false,
+					},
+
+
+				],
+				order: [
+					[Sequelize.literal("plantsParts.created_at"), "DESC"],
+					[Sequelize.literal("plants1.id"), "DESC"]
+				],
+				limit: 3,
+				where: suggestionWhereCondition
+			});
+
+			plantData = JSON.parse(JSON.stringify(plantData));
+
+			let dataSet: { [k: string]: any } = {};
+			dataSet.page = 0;
+			dataSet.totalResultCount = plantData.length;
+			dataSet.rowList = [];
+
+			if (plantData.length > 0 && plantData !== null) {
+				plantData.forEach((element: any) => {
+					let tempData: { [k: string]: any } = {};
+					tempData.plantId = {
+						value: element.plantId,
+						label: element.plantId.toString()
+					}
+					tempData.plantName = {
+						value: element.plantId,
+						label: element.plantName
+					}
+					tempData.functionalityName = {
+						value: element.functionalityId,
+						label: element.functionalityName
+					}
+					tempData.plantPartName = {
+						value: element.plantPartId,
+						label: element.plantPartName
+					}
+
+					dataSet.rowList.push({
+						id: element.plantId,
+						data: tempData
+					});
+
+				});
+			}
+
+			return callback(false, dataSet)
+
+		} catch (error) {
+			console.log(error);
+
+			return callback(true, error)
+		}
+	}
 
   public async saveFileData(files, callback: Function): Promise<any> {
     try {
