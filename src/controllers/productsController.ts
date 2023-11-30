@@ -704,51 +704,6 @@ class ProductsController {
     *         description: Product KPI added successfully.
     */
 
-    /**
-     * @swagger
-     * /products/add-product-kpi:
-     *   put:
-     *     tags:
-     *       - ProductsController
-     *     description:
-     *       Add Product KPI Api
-     *     parameters:
-     *       - in: body
-     *         name: body
-     *         schema:
-     *           type: object
-     *           required:
-     *            - kpi,
-     *            - user_product_id,
-     *           properties:
-     *             kpi:
-     *                 type: array
-     *                 items:
-     *                     type: object
-     *                     properties:
-     *                         variantName:
-     *                             type: string
-     *                         id:
-     *                             type: number
-     *                         user_product_kpi_lookup_id:
-     *                             type: number
-     *                         kpi_level:
-     *                             type: number
-     *                         kpi_value:
-     *                             type: string
-     *                     example: {variantName : 'string', id: 1, user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string'}
-     *             user_product_id:
-     *                  type: number
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: false
-     *         description: token
-     *     responses:
-     *       200:
-     *         description: Product KPI added successfully.
-     * 
-     */
     public addProductKPI(): any {
         return [
             authenticateJWT,
@@ -782,7 +737,6 @@ class ProductsController {
                                 })
                                 productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
                                     if (error) {
-                                
                                         return apiResponse.ErrorResponse(response, code);
                                     } else {
                                 
@@ -817,10 +771,9 @@ class ProductsController {
      *         schema:
      *           type: object
      *           required:
-     *            - kpi,
-     *            - user_product_id,
+     *            - kpiUpdate,
      *           properties:
-     *             kpi:
+     *             kpiUpdate:
      *                 type: array
      *                 items:
      *                     type: object
@@ -860,8 +813,8 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        const { kpi} = request.body;
-                        productKPIModel.editProductKPI(kpi, +request.headers.userId, function (error: boolean, data: any, code: string) {
+                        const { kpiUpdate} = request.body;
+                        productKPIModel.editProductKPI(kpiUpdate, +request.headers.userId, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
