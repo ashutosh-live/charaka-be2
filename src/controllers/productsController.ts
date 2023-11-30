@@ -6618,6 +6618,7 @@ public getListOfFormulationTest(): any {
 *            - user_email,
 *            - observation,
 *            - comment,
+*            - selectedSample,
 *           properties:
 *            user_name:
 *               type: string
@@ -6627,6 +6628,8 @@ public getListOfFormulationTest(): any {
 *               type: string
 *            comment:
 *               type: string
+*            selectedSample:
+*               type: number
 *       - name: token
 *         in: header
 *         type: string
