@@ -7688,7 +7688,7 @@ class Additives {
         additiveWhereCondition.food_category_id = request.body.foodCategory
       };
 
-      if (Number.isInteger(request.body.assignedBy)) {
+      if (!additiveId && Number.isInteger(request.body.assignedBy)) {
         additiveWhereCondition.updated_by = request.body.assignedBy
       };
 
