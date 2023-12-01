@@ -18,7 +18,7 @@ import productReplacementService from '../services/productReplacementServices'
 import replacementGroupsService from '../services/replacementGroupServices';
 import replacementGroupLogsService from '../services/replacementGroupLogService';
 import productTeamMemberService from '../services/productTeamMemberServices'
-
+import * as jwt from "jsonwebtoken";
 class ProductsController {
     private productsValidation: productsValidation;
 
@@ -950,6 +950,16 @@ class ProductsController {
      *         type: integer
      *         required: false
      *         description: Get products list by limit
+     *       - name: foodCategory
+     *         in: query
+     *         type: number
+     *         required: false
+     *         description: food category Id
+     *       - name: productCategory
+     *         in: query
+     *         type: number
+     *         required: false
+     *         description: product category Id
      *       - name: token
      *         in: header
      *         type: string
@@ -977,8 +987,9 @@ class ProductsController {
                         const page: number = request.query.page ? +request.query.page : null;
                         const limit: number = request.query.limit ? +request.query.limit : null;
                         const isTest: boolean = request.query.isTest ? JSON.parse(request.query.isTest as string) : null
-
-                        productService.getProductsList(user_id, roleId, keyword, isTest, page, limit, function (error: boolean, data: any, code: string) {
+                        const product_category_Ids: any = request.query.productCategory ? request.query.productCategory : null;
+                        const food_category_id:number = request.query.foodCategory ? +request.query.foodCategory : null;
+                        productService.getProductsList(user_id, roleId, keyword,product_category_Ids,food_category_id, isTest, page, limit, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -1912,6 +1923,16 @@ class ProductsController {
     *         type: integer
     *         required: false
     *         description: Get shared products list by page
+    *       - name: foodCategory
+    *         in: query
+    *         type: number
+    *         required: false
+    *         description: food category Id
+    *       - name: productCategory
+    *         in: query
+    *         type: number
+    *         required: false
+    *         description: product category Id
     *       - name: limit
     *         in: query
     *         type: integer
@@ -1942,8 +1963,9 @@ class ProductsController {
                         const keyword: string = request.query.keyword ? request.query.keyword.toString() : null;
                         const page: number = request.query.page ? +request.query.page : null;
                         const limit: number = request.query.limit ? +request.query.limit : null;
-
-                        productModel.getSharedProductsList(user_id, keyword, page, limit, function (error: boolean, data: any, code: string) {
+                        const product_category_id :number = request.query.productCategory ?   +request.query.productCategory :null;
+                        const food_category_id : number = request.query.foodCategory ? +request.query.foodCategory : null;
+                        productModel.getSharedProductsList(user_id, product_category_id,food_category_id,keyword, page, limit, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -6222,7 +6244,6 @@ public addDocumentProduct(): any {
 
 public deleteDocumentProduct(): any {
     return [
-        authenticateJWT,
         this.productsValidation.deleteProductDocuments(),
         async (request: Request, response: Response) => {
             try {
@@ -6249,6 +6270,341 @@ public deleteDocumentProduct(): any {
         }
     ]
 }
+
+/**
+* @swagger
+* /products/{formulationId}/save-formulation-test:
+*   post:
+*     tags:
+*       - ProductsController
+*     summary: Save formulation Test
+*     parameters:
+*       - in: path
+*         name: formulationId
+*         schema:
+*           type: integer
+*         required: true
+*         description: formulation Id
+*       - in: body
+*         name: body
+*         schema:
+*           type: object
+*           required:
+*             - Name
+*             - Type
+*             - formulationIds
+*           properties:
+*            Name:
+*               type: string
+*            Type:
+*               type: string
+*            formulationIds:
+*               type: array
+*               items: 
+*                  type: number
+*       - name: token
+*         in: header
+*         type: string
+*         required: false
+*         description: token
+*     responses:
+*       200:
+*         description: Save formulation Test successfully
+*/
+
+public saveFormulationTest(): any {
+    return [
+        //authenticateJWT,
+        this.productsValidation.saveFormualtionTest(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    if(request.cookies.token || request.headers.token ){
+                        const authHeader = request.cookies.token || request.headers.token;
+                        jwt.verify(authHeader, process.env.JWT_SECRET, (err, user) => {
+                            request.headers.userId = user.id;
+                            request.headers.userRole = user.roleIds;
+                        });
+                    }
+                    const user_id = +request.headers.userId;
+                    const formulationId: number = parseInt(request.params.formulationId);
+                    const Name: string = request.body.Name || "";
+                    const Type: string = request.body.Type || "";
+                    const formulationIds: number[] = request.body.formulationIds || [];
+                    console.log("userId is :", user_id)
+                    productFormulationService.saveFormulationTest(formulationId, user_id, Name, Type, formulationIds, function (error: boolean, data: any, code: string,) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })    
+                }
+            } catch (err) {
+                console.error(err)
+                createLog(err, 'saveFormulationTest', null, "productsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }]
+    }
+
+    /**
+      * @swagger
+      * /products/{formulationId}/test/{testId}:
+      *   get:
+      *     tags:
+      *       - ProductsController
+      *     summary: Get Formulation Test
+      *     parameters:
+      *       - in: path
+      *         name: formulationId
+      *         schema:
+      *         type: string
+      *         required: true
+      *         description:  formulation Id
+      *       - in: path
+      *         name: testId
+      *         schema:
+      *         type: string
+      *         required: true
+      *         description:  test Id
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: false
+      *         description: Token
+      *     responses:
+      *       200:
+      *         description: Formulation test Fetched Successfully.
+      */
+
+   public getFormulationTest(): any {
+    return [
+        //authenticateJWT,
+        this.productsValidation.getFormulationTest(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const formulationId = +request.params.formulationId;
+                    const testId = +request.params.testId;
+                    productFormulationService.getFormulationTestByTestId( formulationId, testId, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })
+                }
+
+            } catch (err) {
+                createLog(err, 'getComparedFormulationsList', null, "ProductsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
+
+/**
+      * @swagger
+      * /products/test-Result/{testId}:
+      *   get:
+      *     tags:
+      *       - ProductsController
+      *     summary: Get Formulation Test
+      *     parameters:
+      *       - in: path
+      *         name: testId
+      *         schema:
+      *         type: string
+      *         required: true
+      *         description:  Test Id
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: false
+      *         description: Token
+      *     responses:
+      *       200:
+      *         description: Formulation test Result Fetched Successfully.
+      */
+
+public getFormulationTestResult(): any {
+    return [
+        //authenticateJWT,
+        this.productsValidation.getFormulationTestResult(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const testId = +request.params.testId;
+                    productFormulationService.getFormulationTestResult( testId, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })
+                }
+
+            } catch (err) {
+                createLog(err, 'getComparedFormulationsList', null, "ProductsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
+
+/**
+      * @swagger
+      * /products/{formulationId}/test-list:
+      *   get:
+      *     tags:
+      *       - ProductsController
+      *     summary: Get Formulation Test List
+      *     parameters:
+      *       - in: path
+      *         name: formulationId
+      *         schema:
+      *         type: string
+      *         required: true
+      *         description:  formulation Id
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: false
+      *         description: Token
+      *     responses:
+      *       200:
+      *         description: Formulation test list Fetched Successfully.
+      */
+
+public getListOfFormulationTest(): any {
+    return [
+        //authenticateJWT,
+        this.productsValidation.getFormulationTestList(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    const formulationId = +request.params.formulationId;
+                    productFormulationService.getFormulationTestList( formulationId, function (error: boolean, data: any, code: string) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                            return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })
+                }
+
+            } catch (err) {
+                createLog(err, 'getComparedFormulationsList', null, "ProductsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }
+    ]
+}
+
+
+/**
+* @swagger
+* /products/{formulationId}/{testId}/save-formulation-test-result:
+*   post:
+*     tags:
+*       - ProductsController
+*     summary: Save formulation Test Result
+*     parameters:
+*       - in: path
+*         name: formulationId
+*         schema:
+*           type: integer
+*         required: true
+*         description: formulation Id
+*       - in: path
+*         name: testId
+*         schema:
+*           type: integer
+*         required: true
+*         description: test Id
+*       - in: body
+*         name: body
+*         schema:
+*           type: object
+*           required:
+*            - user_name,
+*            - user_email,
+*            - observation,
+*            - comment,
+*            - selectedSample,
+*           properties:
+*            user_name:
+*               type: string
+*            user_email:
+*               type: string
+*            observation:
+*               type: string
+*            comment:
+*               type: string
+*            selectedSample:
+*               type: number
+*       - name: token
+*         in: header
+*         type: string
+*         required: false
+*         description: token
+*     responses:
+*       200:
+*         description: Save formulation Test successfully
+*/
+
+public saveFormulationTestResult(): any {
+    return [
+        //authenticateJWT,
+        this.productsValidation.saveFormualtionTestResult(),
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                    return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                } else {
+                    if(request.cookies.token || request.headers.token ){
+                        const authHeader = request.cookies.token || request.headers.token;
+                        jwt.verify(authHeader, process.env.JWT_SECRET, (err, user) => {
+                            request.headers.userId = user.id;
+                            request.headers.userRole = user.roleIds;
+                        });
+                    }
+                    const userId = +request.headers.userId;
+                    const formulationId: number = parseInt(request.params.formulationId);
+                    const testId : number= parseInt(request.params.testId);
+                    productFormulationService.saveFormulationTestResult(formulationId, testId, userId, request.body, function (error: boolean, data: any, code: string,) {
+                        if (error) {
+                            return apiResponse.ErrorResponse(response, code);
+                        } else {
+                             return apiResponse.successResponseWithData(response, code, data);
+                        }
+                    })
+                }
+            } catch (err) {
+                createLog(err, 'saveFormulationTestResult', null, "productsController");
+                return apiResponse.ErrorResponse(response, "GEN0004");
+            }
+        }]
+    }
 
 
 }

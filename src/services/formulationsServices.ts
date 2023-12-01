@@ -39,6 +39,8 @@ class productFormulation {
   private labSamples;
   private compareFormulation;
   private productCategory;
+  private productFormulationTest;
+  private productFormulationTestResult;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -64,6 +66,8 @@ class productFormulation {
     this.plantExtractionSample= productModel.plantExtractionSample;
     this.labSamples = productModel.labSamples;
     this.productCategory = productModel.productCategory;
+    this.productFormulationTest = productModel.productFormulationTest;
+    this.productFormulationTestResult = productModel.productFormulationTestResult;
     this.compareFormulation = db.define(
       "formulation_comparison",
       {
@@ -207,6 +211,7 @@ class productFormulation {
             if (key == "userProductadditiveIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent :0;
+              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
                 obj = {
                   formulation_id: additiveReplacementGroup.formulation_id,
                   replacement_group_id: 0,
@@ -214,6 +219,7 @@ class productFormulation {
                   user_product_additives_id: objKey ? parseInt(objKey) : 0,
                   weight: weight ,
                   percentage: percent,
+                lab_sample_id : labSampleId,
                   measurement_type: objValue.measurement_type
                 };            
             }
@@ -930,6 +936,7 @@ class productFormulation {
             if (key == "userProductadditiveIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent :0;
+              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: 0,
@@ -937,6 +944,7 @@ class productFormulation {
                 user_product_additives_id: objKey ? parseInt(objKey) : 0,
                 weight: weight ,
                 percentage: percent,
+                lab_sample_id : labSampleId,
                 measurement_type: objValue.measurement_type
               };
             }
@@ -2121,7 +2129,6 @@ class productFormulation {
         [Sequelize.fn('MAX',Sequelize.col("user_product_formulations.updated_at")), "formulationUpdatedAt"],
         [Sequelize.col("formulationProductName.product_name"), "productName"],
         [Sequelize.col("formulationProductName.created_at"), "productCreatedOn"],
-        [Sequelize.literal("CONCAT(`formulationCreatedBy`.`first_name`, ' ', `formulationCreatedBy`.`last_name`)"), 'formulationCreatedByName'],
         [Sequelize.literal("CONCAT(`formulationProductName->product_users`.`first_name`, ' ', `formulationProductName->product_users`.`last_name`)"), 'productCreatedBy'],
         [Sequelize.fn('COUNT',Sequelize.col("user_product_formulations.formulation_id")), "numberOfFormulation"],
         [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "Draft" THEN 1 END')), 'DraftCount'],
@@ -2167,16 +2174,10 @@ class productFormulation {
               required: false
             },
           ]
-        },
-        {
-          model: this.users,
-          as: "formulationCreatedBy",
-          attributes: [],
-          required: false
-        },
+        }
       ];
 
-      condition.group = ['formulationCreatedById','productId']
+      condition.group = ['productId']
       condition.order = ['productId']
 
       if (userCondition && userCondition.limit) {
@@ -2201,7 +2202,6 @@ class productFormulation {
             productId: formulation.productId,
             productName: formulation.productName,
             productCreatedBy: formulation.productCreatedBy,
-            formulationCreatedBy: formulation.formulationCreatedByName,
             productCreatedOn: formulation.productCreatedOn,
             lastUpdatedOn: formulation.formulationUpdatedAt,
             numberOfFormulation : formulation.numberOfFormulation,
@@ -2993,6 +2993,123 @@ class productFormulation {
     }
   }
 
+  public async saveFormulationTest ( formulationId: number, userId: number, name: string, type: string, formulationIds: number[], callback: Function ): Promise<any> {
+    try{
+      // Convert all_formulation_ids array to comma-separated string
+    const allFormulationIdsString = formulationIds.join(',');
+
+    // Create URL from name and formulation_id
+    const urlName = name.replace(/\s+/g, '-');
+    const url = `test/${formulationId}/${urlName}`;
+
+    // Create a new record
+    const newProductFormulationTest = await this.productFormulationTest.create({
+      name,
+      type,
+      primary_formulation_id : formulationId,
+      all_formulation_ids: allFormulationIdsString,
+      url,
+      created_by : userId,
+      updated_by: userId
+    }).catch(err => console.log(err));
+    if(!newProductFormulationTest){
+      return callback(true, null,  "PRODUCT00143");
+    } 
+    return callback(false, newProductFormulationTest, "PRODUCT00140");
+  } catch (error) {
+    console.error(error)
+    return callback(true, null,  "GEN0004");
+  }
+
+} 
+
+public async getFormulationTestByTestId(formulationId: number, testId: number, callback: Function): Promise<any> {
+  try {
+
+    const productFormulationTest = await this.productFormulationTest.findOne({
+      where: {
+        primary_formulation_id: formulationId,
+        id: testId,
+      }
+    });
+
+    if (!productFormulationTest) {
+      return callback(true, null, 'PRODUCT00144');
+    }
+
+    return callback(false, productFormulationTest, "PRODUCT00141");
+  } catch (error) {
+    console.error(error);
+    return callback(true, null, "GEN0004");
+  }
 }
+
+  public async getFormulationTestResult(testId: number, callback: Function): Promise<void> {
+    try {
+      const testResults = await this.productFormulationTestResult.findOne({
+        where: { user_product_formulation_test_id: testId }
+      });
+
+      if (!testResults || testResults.length === 0) {
+        return callback(false, null, 'PRODUCT00145');
+      }
+
+      return callback(false, testResults, 'PRODUCT00141');
+    } catch (error) {
+      console.error(error);
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getFormulationTestList(formulationId: number, callback: Function): Promise<any> {
+    try {
+      const productFormulationTestList = await this.productFormulationTest.findAll({
+        where: {
+          primary_formulation_id: formulationId,
+        }
+      });
+  
+      if (!productFormulationTestList) {
+        return callback(true, null, 'PRODUCT00146');
+      }
+  
+      return callback(false, productFormulationTestList, "PRODUCT00147");
+    } catch (error) {
+      console.error(error);
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async saveFormulationTestResult (formulationId: number, testId: number, userId:number, data: any, callback: Function ): Promise<any> {
+    try{
+      // Deconstruct Data to get individual fields
+      const { user_name, user_email, observation, comment, selectedSample } = data;
+
+      // Create the test result
+      const newTestResult = await this.productFormulationTestResult.create({
+        user_product_formulation_test_id: testId,
+        selected_formulation_id: selectedSample,
+        user_name,
+        user_email,
+        user_id : userId,
+        observation,
+        comment,
+        created_by: userId, 
+        updated_by: userId,
+      });
+      if (!newTestResult) {
+        return callback(true, null, 'PRODUCT00148');
+      }
+
+      // If creation is successful, call the callback with success
+      return callback(false, newTestResult, "PRODUCT00142");
+    } catch (error) {
+      // If there's an error, call the callback with the error
+      console.error(error);
+      return callback(true, null, "GEN0004");
+    }
+  }
+}
+
 
 export default new productFormulation()

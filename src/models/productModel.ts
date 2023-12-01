@@ -63,6 +63,8 @@ class productModel {
   public plantExtractionSample;
   public labSamples;
   public productFile;
+  public productFormulationTest;
+  public productFormulationTestResult;
 
   constructor() {
 
@@ -1990,6 +1992,15 @@ class productModel {
         food_category: {
           type: DataTypes.INTEGER,
         },
+        comment: {
+          type: DataTypes.TEXT,
+        },
+        replacement_type: {
+          type: DataTypes.INTEGER,
+        },
+        replacement_status: {
+          type: DataTypes.INTEGER,
+        },
         updated_at: {
           type: DataTypes.DATE,
         },
@@ -2400,7 +2411,131 @@ class productModel {
           freezeTableName: true,
         }
       );
-  
+
+      this.productFormulationTest = db.define(
+        "user_product_formulation_test",
+        {
+          id: {
+            type: DataTypes.BIGINT,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true
+          },
+          name: {
+            type: DataTypes.STRING,
+            defaultValue: null
+          },
+          type: {
+            type: DataTypes.STRING,
+            allowNull: false
+          },
+          primary_formulation_id: {
+            type: DataTypes.BIGINT,
+            allowNull: true
+          },
+          all_formulation_ids: {
+            type: DataTypes.STRING,
+            allowNull: true
+          },
+          url: {
+            type: DataTypes.STRING,
+            allowNull: true
+          },
+          created_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+            allowNull: true
+          },
+          updated_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+            allowNull: true
+          },
+          created_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW
+          }
+        },
+        {
+          timestamps: false,
+          freezeTableName: true,
+        },   
+      ),
+
+      this.productFormulationTestResult= db.define(
+        "user_product_formulation_test_result",
+        {
+        id: {
+          type: DataTypes.BIGINT,
+          allowNull: false,
+          primaryKey: true,
+          autoIncrement: true
+        },
+        user_product_formulation_test_id: {
+          type: DataTypes.BIGINT,
+          allowNull: false,
+        },
+        user_name: {
+          type: DataTypes.STRING,
+          allowNull: false
+        },
+        user_email: {
+          type: DataTypes.STRING,
+          allowNull: false
+        },
+        user_id: {
+          type: DataTypes.BIGINT,
+          allowNull: true
+        },
+        selected_formulation_id: {
+          type: DataTypes.BIGINT,
+          allowNull: false
+        },
+        observation: {
+          type: DataTypes.STRING,
+          allowNull: true
+        },
+        comment: {
+          type: DataTypes.STRING,
+          allowNull: true
+        },
+        created_by: {
+          type: DataTypes.BIGINT,
+          allowNull: true
+        },
+        updated_by: {
+          type: DataTypes.BIGINT,
+          allowNull: true
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW
+        }
+      },{
+        timestamps: false,
+        freezeTableName: true,
+        }, 
+      );
+
+    this.productFormulationTest.hasOne(this.productFormulationTestResult, {
+        foreignKey: 'user_product_formulation_test_id',
+        as: 'testResult',
+      });
+      
+    this.productFormulationTestResult.belongsTo(this.productFormulationTest, {
+        foreignKey: 'user_product_formulation_test_id',
+        as: 'productTest', 
+      });
+
+    this.productFormulationTest.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id'});
+    this.productFormulation.hasOne(this.productFormulationTest, { as: 'productFormulationTest', foreignKey: 'primary_formulation_id' });
+    
 
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
@@ -3980,6 +4115,8 @@ class productModel {
 
   public async getSharedProductsList(
     user_id: number,
+    product_category_id:number,
+    food_category_id:number,
     keyword: string,
     page: number,
     size: number,
@@ -4010,6 +4147,18 @@ class productModel {
               ...(keyword
                 ? { product_name: { [Op.like]: `%${keyword}%` } }
                 : {}),
+                ...(product_category_id ? 
+                  {
+                    product_category_id: {
+                      [Op.eq]: product_category_id
+                    },
+                  }:{}),
+                ...(food_category_id ? 
+                  {
+                    food_category_id: {
+                      [Op.eq]: food_category_id
+                    },
+                  }:{})
             },
             required: true,
             include: [

@@ -1581,7 +1581,7 @@ class Plants {
           type: DataTypes.INTEGER,
         },
         total_quantity: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.FLOAT,
         },
         created_at: {
           type: DataTypes.DATE,
@@ -7542,19 +7542,11 @@ class Plants {
 
       if (labSampleValidationSet.observation_inputs !== null) {
         dbSet.observation_inputs = labSampleValidationSet.observation_inputs;
-        let quantity = 0;
 
-        labSampleValidationSet.observation_inputs && labSampleValidationSet.observation_inputs.inventory &&
-          labSampleValidationSet.observation_inputs.inventory.inventoryData.length
-          && labSampleValidationSet.observation_inputs.inventory.inventoryData.forEach((input: any) => {
-            if (input.quantity) {
-              quantity += input.quantity;
-            }
-          });
-
-        if (quantity) {
-          dbSet.total_quantity = quantity;
-        };
+        if (labSampleValidationSet.observation_inputs && labSampleValidationSet.observation_inputs.inventory &&
+          labSampleValidationSet.observation_inputs.inventory.totalQuantity) {
+            dbSet.total_quantity = labSampleValidationSet.observation_inputs.inventory.totalQuantity;
+        }
       }
 
       if (labSampleValidationSet.ph !== null) {

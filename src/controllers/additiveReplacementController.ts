@@ -808,16 +808,16 @@ class AdditiveReplacementController {
                         const userId = +request.headers.userId;
                         let additveId = +request.params.additiveId;
                         let additiveReplacementId = +request.params.additiveReplacementId;
-                        let comment = request.body.comment ? request.body.comment : '';
 
                         let dataSet = {
                             productCategory: request.body.productCategory || [],
                             foodCategory: request.body.foodCategory || [],
                             replacementType: request.body.replacementType ? request.body.replacementType : null,
                             replacementStatus: request.body.status ? request.body.status : null,
-                        }
+                            comment: request.body.comment ? request.body.comment : ''
+                        };
 
-                        additiveReplacement.updateAdditiveReplacementTags(additveId, additiveReplacementId, userId, dataSet, comment, function (error: boolean, code: string) {
+                        additiveReplacement.updateAdditiveReplacementTags(additveId, additiveReplacementId, userId, dataSet, function (error: boolean, code: string) {
 
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
@@ -1046,11 +1046,11 @@ class AdditiveReplacementController {
 
        /**
      * @swagger
-     * /additives/get-other-additives/{additiveReplacementId}:
+     * /additiveReplacements/get-other-additives/{additiveReplacementId}:
      *   get:
      *     tags:
      *       - AdditivesReplacementController
-     *     summary: Get additive replacement duplicate list
+     *     summary: Get other additive replacement
      *     parameters:
      *       - in: path
      *         name: additiveReplacementId
@@ -1064,7 +1064,7 @@ class AdditiveReplacementController {
      *         description: token
      *     responses:
      *       200:
-     *         description: Duplicate Replacement Displayed Successfully.
+     *         description: Other Replacement Displayed Successfully.
      */
 
 
