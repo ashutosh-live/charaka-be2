@@ -7603,6 +7603,7 @@ class Additives {
       let condition: { [k: string]: any } = {};
       let additiveWhereCondition : { [k: string]: any } = {};
       let replacementCountSet: { [key: string]: any } = {};
+      let conditionCheck = false;
 
       condition.attributes = [
         ["id", "assignmentId"],
@@ -7655,12 +7656,38 @@ class Additives {
         );
 
         condition.attributes.push(
+          ["status", "currentStatus"],
           [Sequelize.col("assignedToAdditive.id"), "additiveId"],
           [Sequelize.col("assignedToAdditive.name"), "additiveName"],
           [Sequelize.col("assignedToAdditive.enumber"), "eNumber"],
           [Sequelize.col("assignedToAdditive.functionality_id"), "functionalityId"],
           [Sequelize.col("assignedToAdditive->functionalities.name"), "functionalityName"]
         );
+
+        if (request.body.searchColumnList && request.body.searchString) {
+          let tempArSet = [];
+          request.body.searchColumnList.forEach((columnName) => {
+           
+            let tempData: { [k: string]: any } = {};
+            if (columnName == "additiveName") {
+              tempData["$assignedToAdditive.name$"] = {
+                [Op.like]: "%" + request.body.searchString + "%",
+              };
+            }
+            if (columnName == "enumber") {
+              tempData["$assignedToAdditive.enumber$"] = {
+                [Op.eq]: request.body.searchString,
+              };
+            }
+  
+            if (Object.keys(tempData).length) tempArSet.push(tempData);
+          });
+  
+          if (tempArSet.length) {
+            conditionCheck = true;
+            additiveWhereCondition = { [Op.or]: tempArSet };
+          }
+        };
 
         let replacementCounts = await this.additivesReplacements.findAll({
           attributes: [
@@ -7697,10 +7724,24 @@ class Additives {
         additiveWhereCondition.workStatus = request.body.workStatus;
       };
 
+      if (Number.isInteger(request.body.function)) {
+        additiveWhereCondition["$assignedToAdditive.functionality_id$"] = request.body.function;
+      };
+
+      if (Number.isInteger(request.body.assignedTo)) {
+        additiveWhereCondition.assigned_to = request.body.assignedTo;
+      };
+
+      if (Number.isInteger(request.body.lastUpdatedBy)) {
+        additiveWhereCondition.updated_by = request.body.lastUpdatedBy;
+      };
 
       condition.offset = offset;
       condition.limit = limit;
-      condition.where = additiveWhereCondition
+      if (Object.keys(additiveWhereCondition).length || conditionCheck) {
+        condition.where = additiveWhereCondition;
+      };
+
       condition.order = [['updated_at', 'DESC']];
 
       let additiveAssineData
@@ -7796,19 +7837,19 @@ class Additives {
           label: data.additiveName ? data.additiveName : ''
         };
 
-        dataSet.eNumber = {
+        dataSet.enumber = {
           value: data.eNumber ? data.eNumber : '',
           label: data.eNumber ? data.eNumber : ''
         };
 
-        dataSet.functionality = {
+        dataSet.function = {
           value: data.functionalityId ? data.functionalityId : '',
           label: data.functionalityName ? data.functionalityName : ''
         };
 
-        dataSet.functionality = {
-          value: data.functionalityId ? data.functionalityId : '',
-          label: data.functionalityName ? data.functionalityName : ''
+        dataSet.currentStatus = {
+          value: data.currentStatus ? data.currentStatus : '',
+          label: data.currentStatus ? STATUS_OPTION.find(status => status.value == data.currentStatus).label : ''
         };
 
         dataSet.plantReplacement = {
@@ -7856,7 +7897,7 @@ class Additives {
         };
 
         tempData.rowList.push({
-          id: data.assignmentId,
+          id: additiveId ? data.assignmentId : data.additiveId,
           data: dataSet,
         })
       });
@@ -8541,6 +8582,22 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
           }
         });
         filterOptionsMap.assignedBy = { options: userData };
+        filterOptionsMap.assignedTo = { options: userData };
+        filterOptionsMap.lastUpdatedBy = { options: userData };
+      };
+
+      let functionalities = await this.functionalities.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      functionalities = JSON.parse(JSON.stringify(functionalities));
+
+      if (functionalities !== null) {
+        filterOptionsMap.function = { options: functionalities };
       }
 
       return callback(check, { filterOptionsMap }, "ADTIVE0034");
