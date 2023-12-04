@@ -7868,9 +7868,9 @@ class Additives {
             ? moment(data.taskcreatedAt).format("x")
             : data.taskcreatedAt,
           avatar:
-            userObj[dataSet.createdBy] &&
-              userObj[dataSet.createdBy].avatar
-              ? userObj[dataSet.createdBy].avatar
+            userObj[data.createdBy] &&
+              userObj[data.createdBy].avatar
+              ? userObj[data.createdBy].avatar
               : '',
         };
 
@@ -7885,9 +7885,9 @@ class Additives {
             ? moment(data.taskUpdatedAt).format("x")
             : data.taskUpdatedAt,
           avatar:
-            userObj[dataSet.taskUpdatedBy] &&
-              userObj[dataSet.taskUpdatedBy].avatar
-              ? userObj[dataSet.taskUpdatedBy].avatar
+            userObj[data.taskUpdatedBy] &&
+              userObj[data.taskUpdatedBy].avatar
+              ? userObj[data.taskUpdatedBy].avatar
               : '',
         };
 
