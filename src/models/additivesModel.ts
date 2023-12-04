@@ -7858,7 +7858,7 @@ class Additives {
               : 0) + "",
         };
 
-        dataSet.assignedBy = {
+        dataSet.lastUpdatedBy = {
           label: userObj[data.createdBy]
             ? userObj[data.createdBy].first_name +
             (userObj[data.createdBy].last_name
@@ -7872,23 +7872,6 @@ class Additives {
             userObj[data.createdBy] &&
               userObj[data.createdBy].avatar
               ? userObj[data.createdBy].avatar
-              : '',
-        };
-
-        dataSet.lastUpdatedBy = {
-          label: userObj[data.taskUpdatedBy]
-            ? userObj[data.taskUpdatedBy].first_name +
-            (userObj[data.taskUpdatedBy].last_name
-              ? " " + userObj[data.taskUpdatedBy].last_name
-              : "")
-            : null,
-          date: data.taskUpdatedAt
-            ? moment(data.taskUpdatedAt).format("x")
-            : data.taskUpdatedAt,
-          avatar:
-            userObj[data.taskUpdatedBy] &&
-              userObj[data.taskUpdatedBy].avatar
-              ? userObj[data.taskUpdatedBy].avatar
               : '',
         };
 
