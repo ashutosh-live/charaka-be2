@@ -7613,6 +7613,7 @@ class Additives {
         [Sequelize.col("foodCategory2.name"), "foodCategory"],
         ["assigned_to", "taskAssignedTo"],
         ["comments", "comment"],
+        ["created_by", "createdBy"],
         ["created_at", "taskcreatedAt"],
         ["updated_by", "taskUpdatedBy"],
         ["updated_at", "taskUpdatedAt"]
@@ -7689,7 +7690,7 @@ class Additives {
       };
 
       if (!additiveId && Number.isInteger(request.body.assignedBy)) {
-        additiveWhereCondition.updated_by = request.body.assignedBy
+        additiveWhereCondition.created_by = request.body.assignedBy
       };
 
       if (Number.isInteger(request.body.workStatus)) {
@@ -7717,7 +7718,7 @@ class Additives {
 
       let userIds = [];
       additiveAssineData && additiveAssineData.length && additiveAssineData.forEach((dataSet) => {
-        userIds.push(dataSet.taskUpdatedBy, dataSet.taskAssignedTo);
+        userIds.push(dataSet.taskUpdatedBy, dataSet.taskAssignedTo, dataSet.createdBy);
       });
 
       let usersDetail = await this.users.findAll({
@@ -7818,6 +7819,23 @@ class Additives {
             replacementCountSet && (replacementCountSet[dataSet.additiveId]
               ? replacementCountSet[dataSet.additiveId]
               : 0) + "",
+        };
+
+        dataSet.assignedBy = {
+          label: userObj[data.createdBy]
+            ? userObj[data.createdBy].first_name +
+            (userObj[data.createdBy].last_name
+              ? " " + userObj[data.createdBy].last_name
+              : "")
+            : null,
+          date: data.taskcreatedAt
+            ? moment(data.taskcreatedAt).format("x")
+            : data.taskcreatedAt,
+          avatar:
+            userObj[dataSet.createdBy] &&
+              userObj[dataSet.createdBy].avatar
+              ? userObj[dataSet.createdBy].avatar
+              : '',
         };
 
         dataSet.lastUpdatedBy = {
