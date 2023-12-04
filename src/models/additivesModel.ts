@@ -7664,6 +7664,7 @@ class Additives {
           [Sequelize.col("assignedToAdditive->functionalities.name"), "functionalityName"]
         );
 
+        additiveWhereCondition.status = IS_ACTIVE;
         if (request.body.searchColumnList && request.body.searchString) {
           let tempArSet = [];
           request.body.searchColumnList.forEach((columnName) => {
