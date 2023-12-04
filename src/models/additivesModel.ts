@@ -7847,18 +7847,13 @@ class Additives {
           label: data.functionalityName ? data.functionalityName : ''
         };
 
-        dataSet.currentStatus = {
-          value: data.currentStatus ? data.currentStatus : '',
-          label: data.currentStatus ? STATUS_OPTION.find(status => status.value == data.currentStatus).label : ''
-        };
-
         dataSet.plantReplacement = {
-          value: replacementCountSet && replacementCountSet[dataSet.additiveId]
-            ? replacementCountSet[dataSet.additiveId]
+          value: replacementCountSet && replacementCountSet[data.additiveId]
+            ? replacementCountSet[data.additiveId]
             : 0,
           label:
-            replacementCountSet && (replacementCountSet[dataSet.additiveId]
-              ? replacementCountSet[dataSet.additiveId]
+            replacementCountSet && (replacementCountSet[data.additiveId]
+              ? replacementCountSet[data.additiveId]
               : 0) + "",
         };
 
