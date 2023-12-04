@@ -342,7 +342,7 @@ class productFormulation {
   }
   public async getFormulationForProduct(productId: number, queryParams: any, callback: Function): Promise<any> {
     try {
-      const {formulationResult, tags, formulationName, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder} = queryParams;
+      const {formulationResult, tags, formulationName, workflowStatus, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder} = queryParams;
       const whereClause = {};
 
       let sortingSet = [Sequelize.literal("productFormulation.created_at"), "DESC"];
@@ -383,6 +383,12 @@ class productFormulation {
       whereClause['$productFormulation.created_at$'] = {
         [Op.gte]: startDate,
         [Op.lte]: endOfDay,
+      };
+    }
+
+    if (workflowStatus) {
+      whereClause['$productFormulation.workflow_status$'] = {
+        [Op.like]: `%${workflowStatus}%`,
       };
     }
 
@@ -3083,12 +3089,12 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
   public async saveFormulationTestResult (formulationId: number, testId: number, userId:number, data: any, callback: Function ): Promise<any> {
     try{
       // Deconstruct Data to get individual fields
-      const { user_name, user_email, observation, comment } = data;
+      const { user_name, user_email, observation, comment, selectedSample } = data;
 
       // Create the test result
       const newTestResult = await this.productFormulationTestResult.create({
         user_product_formulation_test_id: testId,
-        selected_formulation_id: formulationId,
+        selected_formulation_id: selectedSample,
         user_name,
         user_email,
         user_id : userId,
