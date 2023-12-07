@@ -3036,14 +3036,32 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
       where: {
         primary_formulation_id: formulationId,
         id: testId,
-      }
+      },
+      include :[{
+        model: this.productFormulation,
+        attributes: ['formulation_id', 'formulation_name'],
+        as: "primaryProductFormulation",
+        required: false,
+      },
+    ]
     });
 
     if (!productFormulationTest) {
       return callback(true, null, 'PRODUCT00144');
     }
 
-    return callback(false, productFormulationTest, "PRODUCT00141");
+    const allFormulationIds = productFormulationTest.all_formulation_ids.split(','); // Assuming IDs are comma-separated
+    console.log("allFormulationIds:", allFormulationIds)
+    const allFormulations = await this.productFormulation.findAll({
+        where: { formulation_id: {
+          [Op.in]:  allFormulationIds
+         },
+        },
+        attributes: ['formulation_id', 'formulation_name'],
+    });
+
+
+    return callback(false, {productFormulationTest, allFormulations}, "PRODUCT00141");
   } catch (error) {
     console.error(error);
     return callback(true, null, "GEN0004");
