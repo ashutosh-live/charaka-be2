@@ -3032,7 +3032,7 @@ class productFormulation {
 public async getFormulationTestByTestId(formulationId: number, testId: number, callback: Function): Promise<any> {
   try {
 
-    const productFormulationTest = await this.productFormulationTest.findOne({
+    let productFormulationTest = await this.productFormulationTest.findOne({
       where: {
         primary_formulation_id: formulationId,
         id: testId,
@@ -3051,7 +3051,7 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
     }
 
     const allFormulationIds = productFormulationTest.all_formulation_ids.split(','); // Assuming IDs are comma-separated
-    console.log("allFormulationIds:", allFormulationIds)
+    console.log("allFormulationIds:", productFormulationTest)
     const allFormulations = await this.productFormulation.findAll({
         where: { formulation_id: {
           [Op.in]:  allFormulationIds
@@ -3059,9 +3059,11 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
         },
         attributes: ['formulation_id', 'formulation_name'],
     });
+    productFormulationTest = JSON.parse(JSON.stringify(productFormulationTest))
+   
+    productFormulationTest["allFormulations"]= allFormulations
 
-
-    return callback(false, {productFormulationTest, allFormulations}, "PRODUCT00141");
+    return callback(false, productFormulationTest, "PRODUCT00141");
   } catch (error) {
     console.error(error);
     return callback(true, null, "GEN0004");
