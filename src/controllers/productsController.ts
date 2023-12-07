@@ -3686,10 +3686,15 @@ class ProductsController {
     *                type: string
     *             objective:
     *                type: string
-    *             formulationKPIData:
+     *             formulationKPIData:
     *                type: array
     *                items:
-    *                   type: number
+    *                   type: object
+    *                   properties:
+    *                     id:
+    *                       type: number
+    *                     user_product_variant_id:
+    *                       type: number
     *             formulationData:
     *                type: object
     *                properties:
@@ -3811,6 +3816,8 @@ class ProductsController {
     *                   type: object
     *                   properties:
     *                     id:
+    *                       type: number
+    *                     user_product_variant_id:
     *                       type: number
     *                     user_product_kpi_lookup_id:
     *                       type: number
@@ -6667,7 +6674,7 @@ public saveFormulationTestResult(): any {
                         const user_id = +request.headers.userId;
                         const roleId = (request.headers.userRole as string[]).map(val => +val);
                         productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
-                            productKPIModel.getVariants( function (error, data, code) {
+                            productKPIModel.getVariants( productDetails.id, function (error, data, code) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
@@ -6734,7 +6741,7 @@ public saveFormulationTestResult(): any {
                         const variantId = parseInt(request.params.variantId)
                         const roleId = (request.headers.userRole as string[]).map(val => +val);
                         productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
-                            productKPIModel.getVariantKpis(variantId, function (error, data, code) {
+                            productKPIModel.getVariantKpis(productDetails.id, variantId, function (error, data, code) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
