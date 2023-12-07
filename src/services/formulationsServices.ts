@@ -3050,8 +3050,7 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
       return callback(true, null, 'PRODUCT00144');
     }
 
-    const allFormulationIds = productFormulationTest.all_formulation_ids.split(','); // Assuming IDs are comma-separated
-    console.log("allFormulationIds:", productFormulationTest)
+    const allFormulationIds = productFormulationTest.all_formulation_ids.split(','); 
     const allFormulations = await this.productFormulation.findAll({
         where: { formulation_id: {
           [Op.in]:  allFormulationIds
