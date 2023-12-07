@@ -3057,16 +3057,35 @@ class productFormulation {
 public async getFormulationTestByTestId(formulationId: number, testId: number, callback: Function): Promise<any> {
   try {
 
-    const productFormulationTest = await this.productFormulationTest.findOne({
+    let productFormulationTest = await this.productFormulationTest.findOne({
       where: {
         primary_formulation_id: formulationId,
         id: testId,
-      }
+      },
+      include :[{
+        model: this.productFormulation,
+        attributes: ['formulation_id', 'formulation_name'],
+        as: "primaryProductFormulation",
+        required: false,
+      },
+    ]
     });
 
     if (!productFormulationTest) {
       return callback(true, null, 'PRODUCT00144');
     }
+
+    const allFormulationIds = productFormulationTest.all_formulation_ids.split(','); 
+    const allFormulations = await this.productFormulation.findAll({
+        where: { formulation_id: {
+          [Op.in]:  allFormulationIds
+         },
+        },
+        attributes: ['formulation_id', 'formulation_name'],
+    });
+    productFormulationTest = JSON.parse(JSON.stringify(productFormulationTest))
+   
+    productFormulationTest["allFormulations"]= allFormulations
 
     return callback(false, productFormulationTest, "PRODUCT00141");
   } catch (error) {
