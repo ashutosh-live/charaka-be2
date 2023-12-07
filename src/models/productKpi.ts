@@ -699,12 +699,31 @@ class productKPI {
         }
     }
 
-    public async getVariants( callback: Function): Promise<any> {
+    public async getVariants( productId:number, callback: Function): Promise<any> {
         try {
             let check = false;
+            let kpisOfProduct = await this.productKpi.findAll({
+                where :{
+                    user_product_id : productId
+                }
+            })
+            
+            let varientsIds = kpisOfProduct.map(x => x.user_product_variant_id)
+            // Create a Set to store unique IDs
+            const uniqueIdsSet = new Set(varientsIds);
 
-            let variantListingData = await this.productVariant.findAll();
-            variantListingData = JSON.parse(JSON.stringify(variantListingData));
+            // Convert the Set back to an array
+            const uniqueVarientsIdsArray = Array.from(uniqueIdsSet);
+
+            let variantListingData = await this.productVariant.findAll({
+                where: {
+                    id :{
+                        [Op.in] : uniqueVarientsIdsArray
+                    }    
+                }    
+            }).catch(err => console.log(err));
+                
+            //variantListingData = JSON.parse(JSON.stringify(variantListingData));
 
             if (variantListingData === null) {
                 check = true;
@@ -712,11 +731,12 @@ class productKPI {
             return callback(check, variantListingData, "PRODUCT00151")
 
         } catch (error) {
+            console.error(error)
             return callback(true, null, "GEN0004")
         }
     }
 
-    public async getVariantKpis( variantId: number, callback: Function): Promise<any> {
+    public async getVariantKpis( productId: number, variantId: number, callback: Function): Promise<any> {
         try {
             let check = false;
             let productKPIData = await this.productKpi.findAll({
@@ -726,7 +746,8 @@ class productKPI {
                     required: true,
                     attributes: ["name", "id", 'is_quantify'],
                 }],
-                where: { user_product_variant_id: variantId },
+                where: { user_product_variant_id: variantId,
+                user_product_id : productId},
             });
              //productKPIData = JSON.parse(JSON.stringify(productKPIData));
             if (productKPIData === null) {
