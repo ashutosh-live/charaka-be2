@@ -4707,10 +4707,10 @@ class Plants {
 					if (request.body.hasOwnProperty(key)) {
 						let plant = PLANT_PROPERTY.find(plant => key == plant.ID);
 
-            if (!plant) return callback(true, '');
-
-            let minValue = parseInt(request.body[key].min);
-            let maxValue = parseInt(request.body[key].max);
+            if (!plant) return callback(true, 'PLANT0068');
+            
+            let minValue = parseFloat(request.body[key].min);
+            let maxValue = parseFloat(request.body[key].max);
 
             const [min, max] = minValue > maxValue ? [maxValue, minValue] : [minValue, maxValue];
 

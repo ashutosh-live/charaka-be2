@@ -133,7 +133,7 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'emulsion_stability',
+        ID: 'emulsionStability',
         DbName: 'emulsion_stability',
         DbTable: "plants_physicochemical_properties",
         Label: 'Emulsion Stability (%)',

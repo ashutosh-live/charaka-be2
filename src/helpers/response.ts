@@ -524,6 +524,10 @@ const responseCode = {
         code: 'PLANT0067',
         msg: 'Please select a file before submit.'
     },
+    'PLANT0068': {
+        code: 'PLANT0068',
+        msg: 'Invalid field paramter.'
+    },
 
 
     'LABSAMPLE0001': {
