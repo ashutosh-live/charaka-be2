@@ -168,7 +168,7 @@ export const PLANT_PROPERTY = [
         type: 'number'  
     },
     {
-        ID: 'oil_holding_capacity',
+        ID: 'oilHoldingCapacity',
         DbName: 'oil_holding_capacity',
         DbTable: "plants_physicochemical_properties",
         Label: 'Oil Holding Capacity (%)',
