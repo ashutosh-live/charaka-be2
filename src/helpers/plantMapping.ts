@@ -191,6 +191,7 @@ export const PLANT_PROPERTY = [
     {
         ID: 'zetaPotential',
         DbName: 'zeta_potential',
+        DbTable: "plants_physicochemical_properties",
         Label: 'Zeta Potential',
         Type: 'decimalNegativePositive',
     },
