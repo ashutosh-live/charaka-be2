@@ -9,6 +9,7 @@ class productKPI {
     private productEvalutionary;
     private productFormulationTrials;
     private sensoryEvaluationKpi;
+    private productVariant;
     constructor() {
         this.productKpiLookup = db.define("user_product_kpi_lookup", {
             id: {
@@ -56,6 +57,10 @@ class productKPI {
             user_product_id: {
                 type: DataTypes.INTEGER,
                 allowNull: false,
+            },
+            user_product_variant_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
             },
             user_product_kpi_lookup_id: {
                 type: DataTypes.INTEGER,
@@ -178,6 +183,38 @@ class productKPI {
             freezeTableName: true
         })
 
+        this.productVariant = db.define("user_product_variant", {
+            id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                autoIncrement: true,
+                primaryKey: true
+            },
+            variant_name: {
+                type: DataTypes.STRING,
+                allowNull: true,
+            },
+            created_at: {
+                type: DataTypes.DATE,
+                allowNull: false,
+                defaultValue: DataTypes.NOW
+            },
+            created_by: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+            },
+            updated_at: {
+                type: DataTypes.DATE
+            },
+            updated_by: {
+                type: DataTypes.INTEGER,
+            },
+        }, {
+            timestamps: false,
+            freezeTableName: true
+        });
+
+
         this.productKpi.hasOne(this.productKpiLookup, {
             foreignKey: "id",
             sourceKey: "user_product_kpi_lookup_id",
@@ -185,8 +222,15 @@ class productKPI {
         });
         this.productKpiLookup.belongsTo(this.productKpi, { foreignKey: "id" });
 
-this.productEvalutionary.belongsTo(this.sensoryEvaluationKpi, { foreignKey: 'sensory_evaluation_kpi_id' });
-this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'sensory_evaluation_kpi_id' });
+        this.productEvalutionary.belongsTo(this.sensoryEvaluationKpi, { foreignKey: 'sensory_evaluation_kpi_id' });
+        this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'sensory_evaluation_kpi_id' });
+
+        this.productKpi.hasOne(this.productVariant, {
+            foreignKey: "id",
+            sourceKey: "user_product_variant_id",
+            as: "productKPIVariant",
+        });
+        this.productVariant.belongsTo(this.productKpi, { foreignKey: "id" });
 
         this.productFormulationTrials = db.define('user_product_sensory_trials', {
             id: {
@@ -267,6 +311,12 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
                     as: 'productKPIDetails',
                     required: true,
                     attributes: ["name", "id", 'is_quantify'],
+                },
+                {
+                    model: this.productVariant,
+                    as: 'productKPIVariant',
+                    required: false,
+                    attributes: ["variant_name", "id"],
                 }],
                 where: { user_product_id: id },
             });
@@ -281,6 +331,31 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
         }
     }
 
+    public async saveVariants(variantNames: string[], userId: number,  callback: Function): Promise<void> {
+        try {
+            const variantIdMap = {};
+    
+            for (const name of variantNames) {
+                let variant = await this.productVariant.findOne({
+                    where: { variant_name: name }
+                });
+    
+                if (!variant) {
+                    variant = await this.productVariant.create({
+                        variant_name: name,
+                        created_by: userId
+                    });
+                }
+    
+                variantIdMap[name] = variant.id;
+            }
+    
+            return callback(false, variantIdMap);
+        } catch (error) {
+            return callback(true, null);
+        }
+    }
+
     public async addProductKPI(kpiData: any, callback: Function): Promise<any> {
         try {
             let check = false;
@@ -289,7 +364,7 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
             if (productKPIData === null) {
                 check = true;
             }
-            return callback(check, productKPIData, "PRODUCT0095")
+            return callback(check, productKPIData, "PRODUCT00149")
 
         } catch (error) {
             return callback(true, null, "GEN0004")
@@ -415,47 +490,60 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
 
     public async editProductKPI(kpiData: any, id: number, callback: Function): Promise<any> {
         try {
-            let check = false;
-            // const productKPIExists = await this.productKpi.findOne({
-            //     where: { id },
-            // });
-            // if (!productKPIExists) {
-            //     check = !productKPIExists;
-            //     return callback(check, null, "PRODUCT0100");
-            // }
-            // let productKPIUpdate = await this.productKpi.update(kpiData, {
-            //     where: {
-            //         id: id,
-            //     }
-            // })
-            // productKPIUpdate = JSON.parse(JSON.stringify(productKPIUpdate));
-            // if (productKPIUpdate === null) {
-            //     check = true;
-            // }
-      
-            const dataPromise = kpiData.map(val => {
-               
-                return this.productKpi.update({
-                  user_product_id: +val.user_product_id,
-                  user_product_kpi_lookup_id: +val.user_product_kpi_lookup_id,
-                  kpi_level: +val.kpi_level,
-                  kpi_value: val.kpi_value,
-                  updated_by: +id,
-                  updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            let isFirstVariantUniqueToKPI;    
+            let productKPIUpdate;
+            for (const val of kpiData) {
+                let variant;
+                const existingVariant = await this.productVariant.findOne({
+                    where: { variant_name: val.variantName }
+                });
+
+                // Check if this variant is associated with other KPIs
+                if(existingVariant){
+                    variant = existingVariant
+                } else {
+                    let kpi = await this.productKpi.findOne({
+                        where: { id: val.id }
+                    });
+
+                    const existingFirstVariant = await this.productVariant.findOne({
+                        where: { id: kpi.user_product_variant_id}
+                    });
+                    isFirstVariantUniqueToKPI = await this.productKpi.count({
+                        where: {
+                            user_product_variant_id:  existingFirstVariant.id ,
+                            id: { [Op.ne]: val.id } // Exclude the current KPI being updated
+                        }
+                    });
+                    if (isFirstVariantUniqueToKPI=== 0) {
+                        // Update the existing variant if it's unique to this KPI
+                        await existingFirstVariant.update({ variant_name: val.variantName });
+                        variant = existingFirstVariant;
+                    }else {
+                        // Create new variant if it doesn't exist
+                        variant = await this.productVariant.create({
+                            variant_name: val.variantName,
+                            created_by: +id
+                        });
+                    }
+                }
+                
+                productKPIUpdate = await this.productKpi.update({
+                    user_product_id: +val.user_product_id,
+                    user_product_kpi_lookup_id: +val.user_product_kpi_lookup_id,
+                    kpi_level: +val.kpi_level,
+                    kpi_value: val.kpi_value,
+                    user_product_variant_id: variant.id,
+                    updated_by: +id,
+                    updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                 }, {
-                  where: { id: val.id }
-                })
-              })
-             
-              let productKPIUpdate = await Promise.all(dataPromise);
-              productKPIUpdate = JSON.parse(JSON.stringify(productKPIUpdate));
-              if (productKPIUpdate === null) {
-                check = true;
-              }
-            return callback(check, productKPIUpdate, "PRODUCT0096")
+                    where: { id: val.id }
+                });
+            }
+                return callback(false, productKPIUpdate, "PRODUCT00150")
 
         } catch (error) {
-
+            console.error(error)
             return callback(true, null, "GEN0004")
         }
     }
@@ -609,12 +697,68 @@ this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'senso
         } catch (error) {
           return callback(true, null, "GEN0004");
         }
-      }
+    }
+
+    public async getVariants( productId:number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+            let kpisOfProduct = await this.productKpi.findAll({
+                where :{
+                    user_product_id : productId
+                }
+            })
+            
+            let varientsIds = kpisOfProduct.map(x => x.user_product_variant_id)
+            // Create a Set to store unique IDs
+            const uniqueIdsSet = new Set(varientsIds);
+
+            // Convert the Set back to an array
+            const uniqueVarientsIdsArray = Array.from(uniqueIdsSet);
+
+            let variantListingData = await this.productVariant.findAll({
+                where: {
+                    id :{
+                        [Op.in] : uniqueVarientsIdsArray
+                    }    
+                }    
+            }).catch(err => console.log(err));
+                
+            //variantListingData = JSON.parse(JSON.stringify(variantListingData));
+
+            if (variantListingData === null) {
+                check = true;
+            }
+            return callback(check, variantListingData, "PRODUCT00151")
+
+        } catch (error) {
+            console.error(error)
+            return callback(true, null, "GEN0004")
+        }
+    }
+
+    public async getVariantKpis( productId: number, variantId: number, callback: Function): Promise<any> {
+        try {
+            let check = false;
+            let productKPIData = await this.productKpi.findAll({
+                include: [{
+                    model: this.productKpiLookup,
+                    as: 'productKPIDetails',
+                    required: true,
+                    attributes: ["name", "id", 'is_quantify'],
+                }],
+                where: { user_product_variant_id: variantId,
+                user_product_id : productId},
+            });
+             //productKPIData = JSON.parse(JSON.stringify(productKPIData));
+            if (productKPIData === null) {
+                check = true;
+            }
+            return callback(check, productKPIData, "PRODUCT00152")
+        } catch (error) {
+            return callback(true, null, "GEN0004")
+        }
+    }
 }
-
-
-
-
 
 
 export default new productKPI();

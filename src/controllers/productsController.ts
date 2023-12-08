@@ -661,48 +661,48 @@ class ProductsController {
             }
         ]
     }
-    /**
-     * @swagger
-     * /products/add-product-kpi:
-     *   post:
-     *      tags:
-     *        - ProductsController
-     *      description:
-     *        add kpi to a product
-     *      produces:
-     *        - application/json
-     * 
-     * 
-     *      parameters:
-     *      - in: body
-     *        name: body
-     *        required: true
-     *        schema:
-     *          type: object
-     *          properties:
-     *             kpi:
-     *                 type: array
-     *                 items:
-     *                     type: object
-     *                     properties:
-     *                         user_product_kpi_lookup_id:
-     *                             type: number
-     *                         kpi_level:
-     *                             type: number
-     *                         kpi_value:
-     *                             type: string
-     *                     example: {user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string'}
-     *             user_product_id:
-     *                 type: number
-     *      - name: token
-     *        in: header
-     *        type: string
-     *        required: false
-     *        description: token
-     * responses:
-     *   200:
-     *     description: Product KPI added successfully.
-     */
+
+        /**
+    * @swagger
+    * /products/add-product-kpi:
+    *   post:
+    *     tags:
+    *       - ProductsController
+    *     summary: add kpi to a product
+    *     parameters:
+    *       - in: body
+    *         name: body
+    *         schema:
+    *           type: object
+    *           required:
+    *            - kpi,
+    *            - user_product_id,
+    *           properties:
+    *             kpi:
+    *                 type: array
+    *                 items:
+    *                     type: object
+    *                     properties:
+    *                         variantName:
+    *                             type: string
+    *                         user_product_kpi_lookup_id:
+    *                             type: number
+    *                         kpi_level:
+    *                             type: number
+    *                         kpi_value:
+    *                             type: string
+    *                     example: {variantName : 'string', user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string'}
+    *             user_product_id:
+    *                 type: number
+    *       - name: token
+    *         in: header
+    *         type: string
+    *         required: false
+    *         description: token
+    *     responses:
+    *       200:
+    *         description: Product KPI added successfully.
+    */
 
     public addProductKPI(): any {
         return [
@@ -717,28 +717,39 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const { user_product_id, kpi } = request.body;
-                        const kpiData = kpi.map((val) => {
-                            return {
-                                user_product_id: parseInt(user_product_id),
-                                user_product_kpi_lookup_id: parseInt(val.user_product_kpi_lookup_id),
-                                kpi_level: parseInt(val.kpi_level),
-                                kpi_value: val.kpi_value,
-                                createdBy: request.headers.userId,
-                                createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
-                            }
-                        })
-                        productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
+                        const variantNames = kpi.map(k => k.variantName);
+
+                        productKPIModel.saveVariants(variantNames,  +request.headers.userId, async (error, variantIdMap) => {
                             if (error) {
-                           
-                                return apiResponse.ErrorResponse(response, code);
+                                console.error(error)
+                                return apiResponse.ErrorResponse(response, "GEN0004");
                             } else {
-                          
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
+                                const kpiData = kpi.map((val) => {
+                                    return {
+                                        user_product_id: parseInt(user_product_id),
+                                        user_product_kpi_lookup_id: parseInt(val.user_product_kpi_lookup_id),
+                                        kpi_level: parseInt(val.kpi_level),
+                                        kpi_value: val.kpi_value,
+                                        user_product_variant_id: variantIdMap[val.variantName], 
+                                        createdBy: request.headers.userId,
+                                        createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                                    }
+                                })
+                                productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
+                                    if (error) {
+                                        return apiResponse.ErrorResponse(response, code);
+                                    } else {
+                                
+                                        return apiResponse.successResponseWithData(response, code, data);
+                                    }
+                                })
+                            };
                         })
-                    };
+                    
+                    }
                 } catch (error) {
-                    createLog(error, 'addTeamMembersToProduct', null, "productsController");
+                    console.error(error)
+                    createLog(error, 'addKpisToProduct', null, "productsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
@@ -754,30 +765,37 @@ class ProductsController {
      *       - ProductsController
      *     description:
      *       Edit Product KPI Api
-     *     produces:
-     *       - application/json
      *     parameters:
-     *      - in: body
-     *        name: body
-     *        required: true
-     *        schema:
-     *          type: object
-     *          properties:
-     *             id:
-     *                 type: number
-     *             user_product_id:
-     *                 type: number
-     *             user_product_kpi_lookup_id:
-     *                 type: number
-     *             kpi_level:
-     *                 type: number
-     *             kpi_value:
-     *                 type: string
-     *      - name: token
-     *        in: header
-     *        type: string
-     *        required: false
-     *        description: token
+     *       - in: body
+     *         name: body
+     *         schema:
+     *           type: object
+     *           required:
+     *            - kpiUpdate,
+     *           properties:
+     *             kpiUpdate:
+     *                 type: array
+     *                 items:
+     *                     type: object
+     *                     properties:
+     *                         variantName:
+     *                             type: string
+     *                         id:
+     *                             type: number
+     *                         user_product_kpi_lookup_id:
+     *                             type: number
+     *                         kpi_level:
+     *                             type: number
+     *                         kpi_value:
+     *                             type: string
+     *                         user_product_id:
+     *                             type: number
+     *                     example: {variantName : 'string', id: 1, user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string', 'user_product_id': 0}
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
      *     responses:
      *       200:
      *         description: Product KPI updated Successfully
@@ -786,7 +804,7 @@ class ProductsController {
     public editProductKPIByID(): any {
         return [
             authenticateJWT,
-            this.productsValidation.editProductKPI(),
+            //this.productsValidation.editProductKPI(),
             async (request: Request, response: Response) => {
                 try {
                     // Extract the validation errors from a request.
@@ -795,7 +813,6 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
                         const { kpiUpdate} = request.body;
                         productKPIModel.editProductKPI(kpiUpdate, +request.headers.userId, function (error: boolean, data: any, code: string) {
                             if (error) {
@@ -806,6 +823,7 @@ class ProductsController {
                         })
                     };
                 } catch (error) {
+                    console.error(error)
                     createLog(error, 'editProduct', null, "productsController");
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
@@ -3668,10 +3686,15 @@ class ProductsController {
     *                type: string
     *             objective:
     *                type: string
-    *             formulationKPIData:
+     *             formulationKPIData:
     *                type: array
     *                items:
-    *                   type: number
+    *                   type: object
+    *                   properties:
+    *                     id:
+    *                       type: number
+    *                     user_product_variant_id:
+    *                       type: number
     *             formulationData:
     *                type: object
     *                properties:
@@ -3793,6 +3816,8 @@ class ProductsController {
     *                   type: object
     *                   properties:
     *                     id:
+    *                       type: number
+    *                     user_product_variant_id:
     *                       type: number
     *                     user_product_kpi_lookup_id:
     *                       type: number
@@ -3952,6 +3977,10 @@ class ProductsController {
 *         in: query
 *         type: string
 *         required: false
+*       - name: workflow_status
+*         in: query
+*         type: string
+*         required: false
 *       - name: formulation_result 
 *         in: query
 *         type: number
@@ -4003,13 +4032,14 @@ class ProductsController {
                         const formulationResult = request.query.formulation_result != null ? request.query.formulation_result : null;
                         const tags = request.query.tags ? request.query.tags : null;
                         const formulationName = request.query.formulation_name ? request.query.formulation_name : null;
+                        const workflowStatus = request.query.workflow_status ? request.query.workflow_status : null;
                         const startDate = request.query.start_date ? request.query.start_date : null;
                         const endDate = request.query.end_date ? request.query.end_date : null;
                         const kpiNames = request.query.kpi_name ? request.query.kpi_name : null;
                         const kpiResults = request.query.kpi_result ? request.query.kpi_result : null;
                         const sortKey = request.query.sortKey ? request.query.sortKey : null;
                         const sortOrder = request.query.sortOrder ? request.query.sortOrder : null;
-                        productFormulationService.getFormulationForProduct(productId, {formulationResult, tags, formulationName, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder}, function (error: boolean, code: string, data: any) {
+                        productFormulationService.getFormulationForProduct(productId, {formulationResult, tags, formulationName, workflowStatus, startDate, endDate, kpiNames, kpiResults, sortKey, sortOrder}, function (error: boolean, code: string, data: any) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -6606,6 +6636,133 @@ public saveFormulationTestResult(): any {
         }]
     }
 
+
+    /**
+     * @swagger
+     * /products/{productId}/variant:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get all variants
+     *     parameters:
+     *       - name: productId 
+     *         in: path
+     *         schema:
+     *           type: number
+     *         required: false
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get variant list Successfully.
+     * 
+     */
+
+    public variantList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            productKPIModel.getVariants( productDetails.id, function (error, data, code) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            console.error(err)
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                        });
+
+                    }
+
+                } catch (err) {
+                    createLog(err, 'variantList', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    /**
+     * @swagger
+     * /products/{productId}/{variantId}/variant-kpis:
+     *   get:
+     *     tags:
+     *       - ProductsController
+     *     summary: Get all kpis for a variant
+     *     parameters:
+     *       - name: productId 
+     *         in: path
+     *         schema:
+     *           type: integer
+     *         required: false
+     *       - name: variantId 
+     *         in: path
+     *         schema:
+     *           type: integer
+     *         required: false
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: false
+     *         description: token
+     *     responses:
+     *       200:
+     *         description: Get variant's Kpi list Successfully.
+     * 
+     */
+
+    public variantKpisList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const variantId = parseInt(request.params.variantId)
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
+                            productKPIModel.getVariantKpis(productDetails.id, variantId, function (error, data, code) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                        });
+
+                    }
+
+                } catch (err) {
+                    createLog(err, 'variantList', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 
 }
 

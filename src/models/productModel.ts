@@ -65,7 +65,8 @@ class productModel {
   public productFile;
   public productFormulationTest;
   public productFormulationTestResult;
-
+  public productVariant;
+  public productKpi;
   constructor() {
 
     this.product = db.define(
@@ -1676,6 +1677,10 @@ class productModel {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
+      user_product_variant_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
       user_product_kpi_lookup_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
@@ -2523,6 +2528,43 @@ class productModel {
         }, 
       );
 
+      this.productVariant = db.define("user_product_variant", {
+        id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true
+        },
+        variant_name: {
+            type: DataTypes.STRING,
+            allowNull: true,
+        },
+        created_at: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW
+        },
+        created_by: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+        },
+        updated_at: {
+            type: DataTypes.DATE
+        },
+        updated_by: {
+            type: DataTypes.INTEGER,
+        },
+    }, {
+        timestamps: false,
+        freezeTableName: true
+    });
+
+      this.productformulationkpi.hasOne(this.productVariant, {
+        foreignKey: "id",
+        sourceKey: "user_product_variant_id",
+        as: "productFormulationKPIVariant",
+    });
+    this.productVariant.belongsTo(this.productformulationkpi, { foreignKey: "id" });
     this.productFormulationTest.hasOne(this.productFormulationTestResult, {
         foreignKey: 'user_product_formulation_test_id',
         as: 'testResult',
@@ -2533,9 +2575,7 @@ class productModel {
         as: 'productTest', 
       });
 
-    this.productFormulationTest.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id'});
-    this.productFormulation.hasOne(this.productFormulationTest, { as: 'productFormulationTest', foreignKey: 'primary_formulation_id' });
-    
+    this.productFormulationTest.hasOne(this.productFormulation, {as: 'primaryProductFormulation', foreignKey: 'formulation_id', sourceKey: 'primary_formulation_id',});
 
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
