@@ -1,6 +1,6 @@
 export const PLANT_PROPERTY = [
     {
-        ID: 'melting_freezing_point',
+        ID: 'meltingFreezingPoint',
         DbName: 'melting_freezing_point',
         DbTable: "plants_physicochemical_properties",
         Label: 'Melting Freezing Point (degree C)',
@@ -14,7 +14,7 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'ph_maximum_concentration',
+        ID: 'phMaximumConcentration',
         DbName: 'ph_maximum_concentration',
         DbTable: "plants_physicochemical_properties",
         Label: 'Ph Maximum Concentration',
@@ -91,7 +91,7 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'mic_mlc_microbial',
+        ID: 'micMlcMicrobial',
         DbName: 'mic_mlc_microbial',
         DbTable: "plants_physicochemical_properties",
         Label: 'Mic Mlc Microbial',
@@ -126,7 +126,7 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'antioxidant_acitivity',
+        ID: 'antioxidantAcitivity',
         DbName: 'antioxidant_acitivity',
         DbTable: "plants_physicochemical_properties",
         Label: 'Antioxidant Acitivity',
@@ -140,7 +140,7 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'emulsion_ability',
+        ID: 'emulsionAbility',
         DbName: 'emulsion_ability',
         DbTable: "plants_physicochemical_properties",
         Label: 'Emulsion ability (%)',
@@ -161,7 +161,7 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'water_holding_capacity',
+        ID: 'waterHoldingCapacity',
         DbName: 'water_holding_capacity',
         DbTable: "plants_physicochemical_properties",
         Label: 'Water Holding Capacity (%)',
@@ -175,7 +175,7 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'least_gelation_concentration',
+        ID: 'leastGelationConcentration',
         DbName: 'least_gelation_concentration',
         DbTable: "plants_physicochemical_properties",
         Label: 'Least Gelation Concentration',
@@ -189,7 +189,7 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'zeta_potential',
+        ID: 'zetaPotential',
         DbName: 'zeta_potential',
         Label: 'Zeta Potential',
         Type: 'decimalNegativePositive',
@@ -496,21 +496,21 @@ export const PLANT_PROPERTY = [
         type: 'string'
     },
     {
-        ID: 'titrable_acidity',
+        ID: 'titrableAcidity',
         DbName: 'titrable_acidity',
         DbTable: "plants_physicochemical_properties",
         Label: 'Titrable acidity',
         type: 'number'
     },
     {
-        ID: 'relative_sweetness',
+        ID: 'relativeSweetness',
         DbName: 'relative_sweetness',
         DbTable: "plants_physicochemical_properties",
         Label: 'Relative Sweetness',
         type: 'number'
     },
     {
-        ID: 'glycemic_index',
+        ID: 'glycemicIndex',
         DbName: 'glycemic_index',
         DbTable: "plants_physicochemical_properties",
         Label: 'Glycemic Index',

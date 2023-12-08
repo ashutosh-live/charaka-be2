@@ -4708,14 +4708,20 @@ class Plants {
 						let plant = PLANT_PROPERTY.find(plant => key == plant.ID);
 
             if (!plant) return callback(true, '');
-            if (request.body[key].min && request.body[key].max) { //If both min and max value are coming then we are finding range
-              suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.between]: [parseInt(request.body[key].min), parseInt(request.body[key].max)] };
+
+            let minValue = parseInt(request.body[key].min);
+            let maxValue = parseInt(request.body[key].max);
+
+            const [min, max] = minValue > maxValue ? [maxValue, minValue] : [minValue, maxValue];
+
+            if (min && max) { //If both min and max value are coming then we are finding range
+              suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.between]: [min, max] };
             } else {
-              if (request.body[key].min || request.body[key].max) { //If only min or max value then finding absolute value of the parameter
-                suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = parseInt(request.body[key].min) ? parseInt(request.body[key].min) : parseInt(request.body[key].max);
+              if (min || max) { //If only min or max value then finding absolute value of the parameter
+                suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = min ? min : max;
               };
             };
-                       
+
             //if (plant && plant.type == "number" || plant.type == "decimalNegativePositive") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.between]: [parseInt(request.body[key].min), parseInt(request.body[key].max)] };
 						//if (plant && plant.type == "string") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.like]: `${request.body[key]}` };
 
