@@ -1,6 +1,6 @@
 export const PLANT_PROPERTY = [
     {
-        ID: 'meltingFreezingPoint',
+        ID: 'melting_freezing_point',
         DbName: 'melting_freezing_point',
         DbTable: "plants_physicochemical_properties",
         Label: 'Melting Freezing Point (degree C)',
@@ -14,10 +14,17 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'phMaximumConcentration',
+        ID: 'ph_maximum_concentration',
         DbName: 'ph_maximum_concentration',
         DbTable: "plants_physicochemical_properties",
         Label: 'Ph Maximum Concentration',
+        type: 'number'
+    },
+    {
+        ID: 'hlb',
+        DbName: 'hlb',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'HLB',
         type: 'number'
     },
     {
@@ -84,7 +91,7 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'micMlcMicrobial',
+        ID: 'mic_mlc_microbial',
         DbName: 'mic_mlc_microbial',
         DbTable: "plants_physicochemical_properties",
         Label: 'Mic Mlc Microbial',
@@ -171,7 +178,7 @@ export const PLANT_PROPERTY = [
         ID: 'least_gelation_concentration',
         DbName: 'least_gelation_concentration',
         DbTable: "plants_physicochemical_properties",
-        Label: 'Least Gelation Concentration (%)',
+        Label: 'Least Gelation Concentration',
         type: 'number'
     },
     {
@@ -182,7 +189,7 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'zetaPotential',
+        ID: 'zeta_potential',
         DbName: 'zeta_potential',
         Label: 'Zeta Potential',
         Type: 'decimalNegativePositive',
@@ -487,5 +494,26 @@ export const PLANT_PROPERTY = [
         DbTable: "plants_toxicologies",
         Label: 'Explanation',
         type: 'string'
+    },
+    {
+        ID: 'titrable_acidity',
+        DbName: 'titrable_acidity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'Titrable acidity',
+        type: 'number'
+    },
+    {
+        ID: 'relative_sweetness',
+        DbName: 'relative_sweetness',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'Relative Sweetness',
+        type: 'number'
+    },
+    {
+        ID: 'glycemic_index',
+        DbName: 'glycemic_index',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'Glycemic Index',
+        type: 'number'
     },
 ];

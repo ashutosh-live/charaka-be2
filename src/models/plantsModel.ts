@@ -2195,6 +2195,9 @@ class Plants {
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
 
+    this.plantsPhysico.belongsTo(this.plantsExtraction, {as: "physicoPlantsExtraction", foreignKey: "plant_extraction_id", targetKey: "id"});
+    this.plantsExtraction.belongsTo(this.plantsParts, {as: "extractionPlantPart", foreignKey: "plant_part_id", targetKey: "id"});
+
     this.labSamples.belongsTo(this.geographical, { foreignKey: 'geographical_area_id', as: "geographicalLabel" });
   }
 
@@ -4692,30 +4695,33 @@ class Plants {
 			// );
 
 			if (!additiveId) return callback(true, null);
+      let page = request.body.page || 1;
 
 			let suggestionWhereCondition: { [k: string]: any } = {};
 
 			suggestionWhereCondition["$additives.id$"] = additiveId;
 			suggestionWhereCondition["$plants1.id$"] = { [Op.notIn]: Sequelize.literal("(Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " + additiveId + ")") }
-
+      
 			if (request.body) {
 				for (var key in request.body) {
 					if (request.body.hasOwnProperty(key)) {
 						let plant = PLANT_PROPERTY.find(plant => key == plant.ID);
 
-						if (plant && plant.type == "number" || plant.type == "decimalNegativePositive") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = request.body[key];
-						if (plant && plant.type == "string") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.like]: `${request.body[key]}` };
+            if (!plant) return callback(true, '');
+            if (request.body[key].min && request.body[key].max) { //If both min and max value are coming then we are finding range
+              suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.between]: [parseInt(request.body[key].min), parseInt(request.body[key].max)] };
+            } else {
+              if (request.body[key].min || request.body[key].max) { //If only min or max value then finding absolute value of the parameter
+                suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = parseInt(request.body[key].min) ? parseInt(request.body[key].min) : parseInt(request.body[key].max);
+              };
+            };
+                       
+            //if (plant && plant.type == "number" || plant.type == "decimalNegativePositive") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.between]: [parseInt(request.body[key].min), parseInt(request.body[key].max)] };
+						//if (plant && plant.type == "string") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.like]: `${request.body[key]}` };
 
 					}
 				}
 			};
-
-			// request.body.length > 0 && request.body.forEach(data => {
-			// 	console.log(data);
-			// 	let mapIndex = PLANT_PROPERTY.findIndex(plant => data.filter == plant.ID);
-
-			// 	if (mapIndex > -1) suggestionWhereCondition[`$${PLANT_PROPERTY[mapIndex].DbTable}.${PLANT_PROPERTY[mapIndex].DbName}$`] = Math.abs(data.value) == NaN ? { [Op.like]: `%${data.value}%` } : { [Op.like]: `%${Math.abs(data.value)}%` };
-			// });
 
 			let plantData = await this.plantsFunctionalities.findAll({
 				attributes: [
@@ -4723,10 +4729,12 @@ class Plants {
 					[Sequelize.col("plants1.name"), "plantName"],
 					[Sequelize.col("functionalities.name"), "functionalityName"],
 					[Sequelize.col("functionalities.id"), "functionalityId"],
-					[Sequelize.col("plantsParts.name"), "plantPartName"],
-					[Sequelize.col("plantsParts.id"), "plantPartId"],
+          [Sequelize.col("plantsParts.name"), "plantPartName1"],
+          [Sequelize.col("plantsParts.id"), "plantPartId1"],
+					[Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantPart.name"), "plantPartName2"],
+					[Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantPart.id"), "plantPartId2"],
 					[Sequelize.col("plants_physicochemical_properties.boiling_point"), "bp"],
-
+          [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction.id"), "plantExtractionId"],
 				],
 				group: ['plantId'],
 				include: [
@@ -4753,36 +4761,22 @@ class Plants {
 						as: "plants_physicochemical_properties",
 						attributes: [],
 						required: false,
-					},
-					{
-						model: this.plantsOrganoleptic,
-						as: "plants_organoleptic_sensory_properties",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsNutrional,
-						as: "plants_nutrional_properties",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsSustainability,
-						as: "plants_sustainabilities",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsAyurveda,
-						as: "plants_ayurvedas",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsToxicity,
-						as: "plants_toxicologies",
-						attributes: [],
-						required: false,
+            include: [
+              {
+                model: this.plantsExtraction,
+                as: "physicoPlantsExtraction",
+                attributes: [],
+                required: false,
+                include: [
+                  {
+                    model: this.plantsParts,
+                    as: "extractionPlantPart",
+                    attributes: [],
+                    required: false,
+                  },
+                ]
+              },
+            ]
 					},
 					{
 						model: this.additives,
@@ -4803,14 +4797,16 @@ class Plants {
 
 			plantData = JSON.parse(JSON.stringify(plantData));
 
-			let dataSet: { [k: string]: any } = {};
-			dataSet.page = 0;
+      let dataSet: { [k: string]: any } = {};
+			dataSet.page = page;
 			dataSet.totalResultCount = plantData.length;
 			dataSet.rowList = [];
 
 			if (plantData.length > 0 && plantData !== null) {
 				plantData.forEach((element: any) => {
 					let tempData: { [k: string]: any } = {};
+          console.log(element.plantPartName1,'element.plantPartName1');
+          console.log(element.plantPartName2,'element.plantPartName2');
 					tempData.plantId = {
 						value: element.plantId,
 						label: element.plantId.toString()
@@ -4823,9 +4819,9 @@ class Plants {
 						value: element.functionalityId,
 						label: element.functionalityName
 					}
-					tempData.plantPartName = {
-						value: element.plantPartId,
-						label: element.plantPartName
+					tempData.plantPartName = { //Showing plant part on the basis of filter
+						value: element.plantPartId2 ? element.plantPartId2 : element.plantPartId1 ? element.plantPartId1 : '', 
+						label: element.plantPartName2 ? element.plantPartName2 : element.plantPartName1 ? element.plantPartName1 : ''
 					}
 
 					dataSet.rowList.push({
@@ -8065,7 +8061,7 @@ public async getPlantSubParts(callback: Function): Promise<any> {
       );
       return callback(true, null, "GEN0004");
     }
-  }
+  };
 
 }
 
