@@ -41,6 +41,8 @@ class productFormulation {
   private productCategory;
   private productFormulationTest;
   private productFormulationTestResult;
+  private productVariant;
+  private productKpi;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -68,6 +70,8 @@ class productFormulation {
     this.productCategory = productModel.productCategory;
     this.productFormulationTest = productModel.productFormulationTest;
     this.productFormulationTestResult = productModel.productFormulationTestResult;
+    this.productVariant = productModel.productVariant;
+    this.productKpi = productModel.productKpi;
     this.compareFormulation = db.define(
       "formulation_comparison",
       {
@@ -169,7 +173,7 @@ class productFormulation {
         })
         const kpisSelected = data.formulationKPIData.map(val => {
           return {
-            user_product_kpi_lookup_id: val, user_product_formulation_id: additiveReplacementGroup.formulation_id, created_by: userId,
+            user_product_kpi_lookup_id: val.value,  user_product_formulation_id: additiveReplacementGroup.formulation_id, user_product_variant_id: val.user_product_variant_id, created_by: userId,
             updated_by: userId
           }
         })
@@ -604,7 +608,7 @@ class productFormulation {
       }
 
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_variant_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify, pv.variant_name FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id LEFT JOIN user_product_variant pv ON up.user_product_variant_id = pv.id  ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
       ).catch(err => console.log(err))
 
       let kpiResultDict: any = {};
@@ -817,13 +821,34 @@ class productFormulation {
       if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
 
       let updateProductFormulationLogObj: any = {}, productFormulationKPI;
-      
-      const kpisUpdate = data.formulationKPIData.map(val => {
-        return db.query(
 
-          `
-          UPDATE user_product_formulation_kpi SET user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value || ''}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},observation_log='${val.observation_log || ''}',is_tested_in_external_lab='${val.is_tested_in_external_lab || 'n'}',updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
-          `)
+      await this.productformulationkpi.destroy({
+          where: {
+            user_product_formulation_id: formulationId
+          }
+        }).catch(err => console.log(err));
+      
+        for (const val of data.formulationKPIData){
+          
+          const kpisUpdate = await this.productformulationkpi.create({
+              user_product_formulation_id: formulationId,
+              user_product_variant_id :val.user_product_variant_id || "",
+              user_product_kpi_lookup_id :val.user_product_kpi_lookup_id,
+              user_product_kpi_lookup_value: val.user_product_kpi_lookup_value || '',
+              user_product_kpi_lookup_result: val.user_product_kpi_lookup_result,
+              observation_log: val.observation_log || '',
+              is_tested_in_external_lab: val.is_tested_in_external_lab || 'n',
+              created_by: userId,
+              updated_by:userId
+          })
+        }
+      
+      // const kpisUpdate = data.formulationKPIData.map(val => {
+      //   return db.query(
+
+      //     `
+      //     UPDATE user_product_formulation_kpi SET user_product_variant_id=${val.user_product_variant_id || ""}, user_product_kpi_lookup_id=${val.user_product_kpi_lookup_id},user_product_kpi_lookup_value='${val.user_product_kpi_lookup_value || ''}',user_product_kpi_lookup_result=${val.user_product_kpi_lookup_result},observation_log='${val.observation_log || ''}',is_tested_in_external_lab='${val.is_tested_in_external_lab || 'n'}',updated_by=${userId},updated_at='${new Date().toISOString().replace('T', ' ').substring(0, 19)}' WHERE (id = ${val.id})
+      //     `)
 
 
         // {user_product_kpi_lookup_id: val.user_product_kpi_lookup_id, user_product_kpi_lookup_value: val.user_product_kpi_lookup_value, user_product_kpi_lookup_result: val.user_product_kpi_lookup_result, updated_by: userId,
@@ -837,8 +862,8 @@ class productFormulation {
         //     ],
         //   }
         // })
-      })
-      productFormulationKPI = await Promise.all(kpisUpdate).catch(err => console.log(err))
+      //})
+      //productFormulationKPI = await Promise.all(kpisUpdate).catch(err => console.log(err))
 
       let productFormulationLogDataObj: { [k: string]: any } = {};
 
@@ -1613,7 +1638,7 @@ class productFormulation {
       });
 
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_variant_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
       ).catch(err => console.log(err))
       //   let productKPIData = JSON.parse(JSON.stringify(results));
       if (productKPIData === null) {
@@ -2814,7 +2839,7 @@ class productFormulation {
                   created_at: item.created_at
                 })).filter((value: any, index: number, self: any[]) => value.kpi_id !== null && self.findIndex((obj) => obj.kpi_id === value.kpi_id) === index);
               } else if (["image", "video"].includes(parameter)) {
-                const validImageExtensions = ['png', 'jpg', 'jpeg', 'webp'];
+                const validImageExtensions = ['png', 'jpg', 'jpeg', 'webp','jfif'];
                 const validVideoExtensions = ['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'];
                 const fileExtensions = parameter === "video" ? validVideoExtensions : parameter === "image" ? validImageExtensions : [];
                 formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulationLogs"]? formulationData[0]["productFormulationLogs"]["productFormulationLogsFiles"]: []))
@@ -3032,16 +3057,35 @@ class productFormulation {
 public async getFormulationTestByTestId(formulationId: number, testId: number, callback: Function): Promise<any> {
   try {
 
-    const productFormulationTest = await this.productFormulationTest.findOne({
+    let productFormulationTest = await this.productFormulationTest.findOne({
       where: {
         primary_formulation_id: formulationId,
         id: testId,
-      }
+      },
+      include :[{
+        model: this.productFormulation,
+        attributes: ['formulation_id', 'formulation_name'],
+        as: "primaryProductFormulation",
+        required: false,
+      },
+    ]
     });
 
     if (!productFormulationTest) {
       return callback(true, null, 'PRODUCT00144');
     }
+
+    const allFormulationIds = productFormulationTest.all_formulation_ids.split(','); 
+    const allFormulations = await this.productFormulation.findAll({
+        where: { formulation_id: {
+          [Op.in]:  allFormulationIds
+         },
+        },
+        attributes: ['formulation_id', 'formulation_name'],
+    });
+    productFormulationTest = JSON.parse(JSON.stringify(productFormulationTest))
+   
+    productFormulationTest["allFormulations"]= allFormulations
 
     return callback(false, productFormulationTest, "PRODUCT00141");
   } catch (error) {
