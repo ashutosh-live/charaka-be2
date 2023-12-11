@@ -7589,7 +7589,7 @@ class Additives {
             },
           },
         });
-        console.log(insertData,'insertData')
+
         await this.additiveTaskAssignee.bulkCreate(insertData).catch(err => console.log(err));
     
         return callback(false);
