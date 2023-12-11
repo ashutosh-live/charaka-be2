@@ -1667,6 +1667,10 @@ class Additives {
         comments: {
           type: DataTypes.TEXT,
         },
+        due_date: {
+          type: DataTypes.DATE,
+          //allowNull: false,       
+        },
         updated_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
@@ -7539,6 +7543,9 @@ class Additives {
             workStatus: element.workStatus,
             previous_workStatus: previous_workStatus,
             status: 1,
+            due_date: element.dueDate
+              ? moment(element.dueDate).format("YYYY-MM-DD HH:mm:ss")
+              : null,
             created_by: request.headers.userId,
             updated_by: request.headers.userId
           });
@@ -7582,6 +7589,7 @@ class Additives {
             },
           },
         });
+        console.log(insertData,'insertData')
         await this.additiveTaskAssignee.bulkCreate(insertData).catch(err => console.log(err));
     
         return callback(false);
