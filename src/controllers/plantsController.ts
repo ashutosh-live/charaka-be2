@@ -2066,7 +2066,7 @@ class PlantsController {
 
     /**
       * @swagger
-      * /plants/search-plant-replacement-suggestion/{additiveId}:
+      * /plants/search-plant-replacement-suggestion/{plantId}/{additiveId}:
       *   post:
       *     tags:
       *       - PlantsController
@@ -2074,6 +2074,10 @@ class PlantsController {
       *     parameters:
       *       - in: path
       *         name: additiveId
+      *         schema:
+      *           type: integer
+      *       - in: path
+      *         name: plantId
       *         schema:
       *           type: integer
       *         required: true
@@ -5698,69 +5702,6 @@ class PlantsController {
                     }
                 } catch (err) {
                     createLog(err, 'addSheetForLabSamples', null, "plantsController");
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    };
-
-      /**
-      * @swagger
-      * /plants/search-plant-replacement-suggestion/{additiveId}/{plantId}:
-      *   post:
-      *     tags:
-      *       - PlantsController
-      *     summary: Get a plants replacement suggestion
-      *     parameters:
-      *       - in: path
-      *         name: additiveId
-      *         schema:
-      *           type: integer
-      *         required: true
-      *       - in: path
-      *         name: plantId
-      *         schema:
-      *           type: integer
-      *         required: true
-      *       - name: token
-      *         in: header
-      *         type: string
-      *         required: true
-      *         description: Get a plants list suggestion for replacement.
-      *     responses:
-      *       200:
-      *         description: Plant suggestion list display Successfully.
-      * 
-      */
-
-
-      public searchPlantsReplacementSuggestionsWithPlantId(): any {
-        return [
-            authenticateJWT,
-            //this.plantsValidation.plantReplacementSuggestion(),
-
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.additiveId), request, function (error: boolean, data: any) {
-
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0059", data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
-                        })
-
-                    }
-
-                } catch (err) {
-                    createLog(err, 'searchPlantsReplacementSuggestions', null, "plantsController");
-                    console.log(err)
                     return apiResponse.ErrorResponse(response, "GEN0004");
                 }
             }

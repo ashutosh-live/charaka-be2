@@ -4736,8 +4736,7 @@ class Plants {
         }
       };
 
-
-      if (request.params && request.params.plantId) {
+      if (request.params && request.params.plantId && parseInt(request.params.plantId)) {
         suggestionWhereCondition["$plants1.id$"] = parseInt(request.params.plantId);
         const originalCondition = { ...suggestionWhereCondition };
         suggestionWhereCondition = {            //here we are modifying whole query if we are getting plant id
