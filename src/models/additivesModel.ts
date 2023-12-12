@@ -25,7 +25,8 @@ import {
   REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, IS_INACTIVE,
   IS_ULTRAPROCESSED, IS_ANIMAL_BASED, IS_ACTIVE, QUALITY_REVIEW_PENDING, RESEARCH_PENDING, STATUS_OPTION, IS_ACTIVE_OR_INACTIVE, ADDITIVE_DETAIL_LABEL, PHYSICO_CHEMICAL_LABEL,
   ORGANOLEPTIC_LABEL, SUSTAINABILITY_LABEL, ANIMAL_USE_HEALTH_LABEL, ULTRA_PROCESSED_HEALTH_LABEL, ANIMAL_INGREDIENT_LABEL, ULTRA_INGREDIENT_LABEL, ADDITIVE_DETAIL_PROPERTY,
-  IS_ULTRA_BASED_UPLOAD, IS_ANIMAL_BASED_UPLOAD, ADDITIVE_FILE_PATH} from "../helpers/constant"
+  IS_ULTRA_BASED_UPLOAD, IS_ANIMAL_BASED_UPLOAD, ADDITIVE_FILE_PATH, QUALITY_REVIEW_COMPLETE
+} from "../helpers/constant"
 
 import { SUSTAINABILITY, ANIMAL_USE_HEALTH, ULTRA_PROCESSED_HEALTH, ADDITIVE_DETAIL, ORGANOLEPTIC, PHYSICO_CHEMICAL, ANIMAL_INGREDIENT, ULTRA_INGREDIENT } from "../helpers/additiveGroupMapping";
 
@@ -7492,7 +7493,11 @@ class Additives {
 
   public async getPreAdditiveTaskAssignee(additiveId:Number, food_category_id:Number,workStatus:Number, callback: Function): Promise<any> {
     let preAdditiveTaskAssignee = await this.additiveTaskAssignee.findOne({
-      attributes: ['workStatus'],
+      attributes: [
+        ["workStatus", "workStatus"],
+        ["assigned_to", "assignedTo"],
+        ["due_date", "dueDate"]
+      ],
       where: {
             additive_id: additiveId,
             food_category_id: food_category_id,
@@ -7507,9 +7512,8 @@ class Additives {
      
       preAdditiveTaskAssignee = JSON.parse(JSON.stringify(preAdditiveTaskAssignee));
 
-      console.log(preAdditiveTaskAssignee,'preAdditiveTaskAssignee')
       if(preAdditiveTaskAssignee){   
-        return callback(false, preAdditiveTaskAssignee.workStatus);
+        return callback(false, preAdditiveTaskAssignee);
       }else{
         return callback(true, "error");
       }
@@ -7523,25 +7527,50 @@ class Additives {
       // request.body.forEach(async (element) => {
       for (const element of request.body) {
         let previous_workStatus = null;
+        let assignedTo = null;
+        let dueDate = null;
         if (element.additiveId) {
-           if (element.foodCategory) {
-             await this.getPreAdditiveTaskAssignee(element.additiveId, element.foodCategory,element.workStatus, function (error: boolean,previousWorkstatus:Number) {
-              if(!error){
-                previous_workStatus = previousWorkstatus;
+          if (element.foodCategory) {
+            await this.getPreAdditiveTaskAssignee(element.additiveId, element.foodCategory, element.workStatus, function (error: boolean, data: any) {
+              if (!error) {
+                previous_workStatus = data.workStatus;
+                assignedTo = data.assignedTo;
+                dueDate = data.dueDate;
               }
-             })             
+            })
+          };
+
+          if (element.workStatus == QUALITY_REVIEW_COMPLETE) {
+            insertData.push({
+              additive_id: element.additiveId,
+              food_category_id: element.foodCategory ? element.foodCategory : null,
+              assigned_to: assignedTo ? assignedTo : null,
+              comments: element.comment ? element.comment : null,
+              due_date: dueDate ? dueDate : null,
+              workStatus: element.workStatus ? element.workStatus : null,
+              previous_workStatus: previous_workStatus ? previous_workStatus : null,
+              status: IS_ACTIVE,
+              created_by: request.headers.userId,
+              updated_by: request.headers.userId
+            });
+          } else {
+            if (!element.assignedTo || !element.workStatus || !element.foodCategory) {
+              return callback(true, "ADTIVE0102")
+            };
+
+            insertData.push({
+              additive_id: element.additiveId,
+              food_category_id: element.foodCategory ? element.foodCategory : null,
+              assigned_to: element.assignedTo,
+              comments: element.comment ? element.comment : null,
+              workStatus: element.workStatus,
+              previous_workStatus: previous_workStatus ? previous_workStatus : null,
+              status: IS_ACTIVE,
+              due_date: element.dueDate ? element.dueDate : null,
+              created_by: request.headers.userId,
+              updated_by: request.headers.userId
+            });
           }
-          insertData.push({
-            additive_id: element.additiveId,
-            food_category_id: element.foodCategory ? element.foodCategory : null,
-            assigned_to: element.assignedTo,
-            comments: element.comment ? element.comment : null,
-            workStatus: element.workStatus,
-            previous_workStatus: previous_workStatus,
-            status: 1,
-            created_by: request.headers.userId,
-            updated_by: request.headers.userId
-          });
           additiveIds.push(element.additiveId)
           foodCategory = element.foodCategory
         };
@@ -7568,7 +7597,7 @@ class Additives {
           if (additiveWithoutTask.includes(element.additiveId)) {
             element.stage = element.workStatus;
             await this.updateAdditiveTask(request, function (error) { // if additive task not created, we first are creating task
-              if (error) return callback(true)
+              if (error) return callback(true, "ADTIVE0092");
             })
           }
         });
@@ -7584,7 +7613,7 @@ class Additives {
         });
         await this.additiveTaskAssignee.bulkCreate(insertData).catch(err => console.log(err));
     
-        return callback(false);
+        return callback(false, "ADTIVE0005");
       }
     } catch (error) {
       createLog(error, "assignTaskWithCategory", request.body, "additivesModel");
@@ -7894,7 +7923,6 @@ class Additives {
 
     try {
   
-      console.log(replacementIds,'replacementIds')
 
      let returnSet =  await this.additiveReplacementTags.findAll({
       attributes: [
@@ -7984,12 +8012,12 @@ class Additives {
 
       if (!additiveTaskAssigneeData) return callback(true, 'ADTIVE0090');
       previous_workStatus = null;
-      if(assignData.workStatus && assignData.workStatus!=additiveTaskAssigneeData.workStatus){
-        await this.getPreAdditiveTaskAssignee(assignData.additiveId, additiveTaskAssigneeData.food_category_id,assignDataUpdate.workStatus, function (error: boolean,previousWorkstatus:Number) {
-          if(!error){
-            previous_workStatus = previousWorkstatus;
+      if (assignData.workStatus && assignData.workStatus != additiveTaskAssigneeData.workStatus) {
+        await this.getPreAdditiveTaskAssignee(assignData.additiveId, additiveTaskAssigneeData.food_category_id, assignDataUpdate.workStatus, function (error: boolean, data: any) {
+          if (!error) {
+            previous_workStatus = data.workStatus;
           }
-         }) 
+        }); 
         let insertData = {
           additive_id: assignData.additiveId,
           food_category_id: additiveTaskAssigneeData.food_category_id,

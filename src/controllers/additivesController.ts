@@ -3924,13 +3924,11 @@ class AdditivesController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        additivesModel.assignTaskWithCategory(request, function (error: boolean) {
-
+                        additivesModel.assignTaskWithCategory(request, function (error: boolean, code: string) {
                             if (!error) {
-                                return apiResponse.successResponse(response, "ADTIVE0005");
+                                return apiResponse.successResponse(response, code);
                             }
-
-                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                            return apiResponse.ErrorResponse(response, code);
                         })
                     }
 
