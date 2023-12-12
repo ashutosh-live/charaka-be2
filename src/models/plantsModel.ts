@@ -4694,7 +4694,7 @@ class Plants {
       // 	"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
       // );
 
-      if (!additiveId) return callback(true, null);
+      if (!additiveId) return callback(true, "ADTIVE0007");
       let page = request.body.page || 1;
 
       let suggestionWhereCondition: { [k: string]: any } = {};
@@ -4728,29 +4728,13 @@ class Plants {
                 suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = min ? min : max;
               };
             };
-
-            //if (plant && plant.type == "number" || plant.type == "decimalNegativePositive") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.between]: [parseInt(request.body[key].min), parseInt(request.body[key].max)] };
-            //if (plant && plant.type == "string") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.like]: `${request.body[key]}` };
-
           }
         }
       };
 
       if (request.params && request.params.plantId && parseInt(request.params.plantId)) {
-        const originalCondition = { ...suggestionWhereCondition };
         suggestionWhereCondition["$plants1.id$"] = parseInt(request.params.plantId);
-        suggestionWhereCondition = {            //here we are modifying whole query if we are getting plant id
-          [Op.or]: [                            // if the plantid is present we will give result according to it,
-            {                                   // if not we are giving suggestion with the logic
-              [Op.and]: [suggestionWhereCondition]
-            },
-            {
-              ...originalCondition
-            }
-          ]
-        };
       };
-
 
       condition.attributes = [
         [Sequelize.col("plants1.id"), "plantId"],
@@ -4831,14 +4815,10 @@ class Plants {
       dataSet.page = page;
       dataSet.totalResultCount = plantData.length;
       dataSet.rowList = [];
-      let check = false;
 
       if (plantData.length > 0 && plantData !== null) {
         plantData.forEach((element: any) => {
 
-          if (!check && parseInt(request.params.plantId) && element.plantId == parseInt(request.params.plantId)) {
-            check = true
-          };
           let tempData: { [k: string]: any } = {};
 
           tempData.plantId = {
@@ -4864,12 +4844,10 @@ class Plants {
           });
 
         });
-        if (parseInt(request.params.plantId) && !check) {
-          dataSet.plantSearchMessage = "Plant doesn't meet the filter criteria"
-        };
+     
       }
 
-      return callback(false, dataSet)
+      return callback(false, dataSet.rowList.length ? "PLANT0059" : "GEN0009", dataSet);
 
     } catch (error) {
       console.log(error);

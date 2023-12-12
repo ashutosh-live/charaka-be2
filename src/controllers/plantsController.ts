@@ -2106,13 +2106,13 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.additiveId), request, function (error: boolean, data: any) {
+                        plantsModel.searchPlantsReplacementSuggestions(parseInt(request.params.additiveId), request, function (error: boolean, code: string, data: any) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "PLANT0059", data);
+                                return apiResponse.successResponseWithData(response, code, data);
                             }
 
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                            return apiResponse.ErrorResponse(response, code);
                         })
 
                     }
