@@ -4737,12 +4737,12 @@ class Plants {
       };
 
       if (request.params && request.params.plantId && parseInt(request.params.plantId)) {
-        suggestionWhereCondition["$plants1.id$"] = parseInt(request.params.plantId);
         const originalCondition = { ...suggestionWhereCondition };
+        suggestionWhereCondition["$plants1.id$"] = parseInt(request.params.plantId);
         suggestionWhereCondition = {            //here we are modifying whole query if we are getting plant id
           [Op.or]: [                            // if the plantid is present we will give result according to it,
             {                                   // if not we are giving suggestion with the logic
-              [Op.and]: [originalCondition]
+              [Op.and]: [suggestionWhereCondition]
             },
             {
               ...originalCondition
@@ -4831,13 +4831,14 @@ class Plants {
       dataSet.page = page;
       dataSet.totalResultCount = plantData.length;
       dataSet.rowList = [];
-
-      if (request.params && Number.isInteger(request.params.plantId)) {
-        let idCheck = plantData.some(obj => obj.plantId === request.params.plantId);
-      };
+      let check = false;
 
       if (plantData.length > 0 && plantData !== null) {
         plantData.forEach((element: any) => {
+
+          if (!check && parseInt(request.params.plantId) && element.plantId == parseInt(request.params.plantId)) {
+            check = true
+          };
           let tempData: { [k: string]: any } = {};
 
           tempData.plantId = {
@@ -4863,6 +4864,9 @@ class Plants {
           });
 
         });
+        if (parseInt(request.params.plantId) && !check) {
+          dataSet.plantSearchMessage = "Plant doesn't meet the filter criteria"
+        };
       }
 
       return callback(false, dataSet)
