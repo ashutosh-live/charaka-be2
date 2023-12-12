@@ -490,16 +490,16 @@ class Plants {
           defaultValue: DataTypes.NOW,
         },
         /*created_by: {
-				type: DataTypes.INTEGER,
-				allowNull: false,
-			},*/
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },*/
         updated_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
         },
         /*updated_by: {
-				type: DataTypes.INTEGER,
-			},*/
+        type: DataTypes.INTEGER,
+      },*/
       },
       {
         timestamps: false,
@@ -1442,10 +1442,10 @@ class Plants {
     );
 
     /*
-		>>>>>
-		plants_extractions_lab_validations and suppliers
-		>>>>
-		*/
+    >>>>>
+    plants_extractions_lab_validations and suppliers
+    >>>>
+    */
 
     this.labSamples = db.define(
       "lab_samples",
@@ -1477,9 +1477,9 @@ class Plants {
           type: DataTypes.STRING,
         },
         /*supplier_id: {
-				type: DataTypes.INTEGER,
-				allowNull: true,
-			},*/
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },*/
         sample_no: {
           type: DataTypes.INTEGER,
           allowNull: true,
@@ -1643,28 +1643,28 @@ class Plants {
       foreignKey: "lab_sample_id",
     });
     /*
-				this.plants.hasOne(this.labSamples, {
-					foreignKey: {
-						name: 'plant_id',
-						type: DataTypes.BIGINT.UNSIGNED
-					}
-				});
-				this.labSamples.belongsTo(this.plants, {
-					foreignKey: {
-						name: 'plant_id',
-						type: DataTypes.BIGINT.UNSIGNED
-					}
-				});
-				
-						this.forms.hasOne(this.labSamples, { foreignKey: 'form_id' });
-						this.labSamples.belongsTo(this.forms, { foreignKey: 'form_id' });
-				
-						this.subParts.hasOne(this.labSamples, { foreignKey: 'plant_sub_part_id' });
-						this.labSamples.belongsTo(this.subParts, { foreignKey: 'plant_sub_part_id' });
-				
-						this.plantsParts.hasOne(this.labSamples, { foreignKey: 'plant_part_id' });
-						this.labSamples.belongsTo(this.plantsParts, { foreignKey: 'plant_part_id' });
-	*/
+        this.plants.hasOne(this.labSamples, {
+          foreignKey: {
+            name: 'plant_id',
+            type: DataTypes.BIGINT.UNSIGNED
+          }
+        });
+        this.labSamples.belongsTo(this.plants, {
+          foreignKey: {
+            name: 'plant_id',
+            type: DataTypes.BIGINT.UNSIGNED
+          }
+        });
+      	
+            this.forms.hasOne(this.labSamples, { foreignKey: 'form_id' });
+            this.labSamples.belongsTo(this.forms, { foreignKey: 'form_id' });
+      	
+            this.subParts.hasOne(this.labSamples, { foreignKey: 'plant_sub_part_id' });
+            this.labSamples.belongsTo(this.subParts, { foreignKey: 'plant_sub_part_id' });
+      	
+            this.plantsParts.hasOne(this.labSamples, { foreignKey: 'plant_part_id' });
+            this.labSamples.belongsTo(this.plantsParts, { foreignKey: 'plant_part_id' });
+  */
     this.labSamples.hasOne(this.plants, {
       as: "plants",
       foreignKey: "id",
@@ -2195,8 +2195,8 @@ class Plants {
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
 
-    this.plantsPhysico.belongsTo(this.plantsExtraction, {as: "physicoPlantsExtraction", foreignKey: "plant_extraction_id", targetKey: "id"});
-    this.plantsExtraction.belongsTo(this.plantsParts, {as: "extractionPlantPart", foreignKey: "plant_part_id", targetKey: "id"});
+    this.plantsPhysico.belongsTo(this.plantsExtraction, { as: "physicoPlantsExtraction", foreignKey: "plant_extraction_id", targetKey: "id" });
+    this.plantsExtraction.belongsTo(this.plantsParts, { as: "extractionPlantPart", foreignKey: "plant_part_id", targetKey: "id" });
 
     this.labSamples.belongsTo(this.geographical, { foreignKey: 'geographical_area_id', as: "geographicalLabel" });
   }
@@ -2786,8 +2786,8 @@ class Plants {
                 : null,
             label:
               activityLog.taskAssigner &&
-              activityLog.taskAssigner != "" &&
-              userObj[activityLog.taskAssigner]
+                activityLog.taskAssigner != "" &&
+                userObj[activityLog.taskAssigner]
                 ? userObj[activityLog.taskAssigner].name
                 : null,
             date:
@@ -2796,8 +2796,8 @@ class Plants {
                 : null,
             avatar:
               activityLog.taskAssigner &&
-              activityLog.taskAssigner != "" &&
-              userObj[activityLog.taskAssigner]
+                activityLog.taskAssigner != "" &&
+                userObj[activityLog.taskAssigner]
                 ? userObj[activityLog.taskAssigner].avatar
                 : null,
           };
@@ -2809,8 +2809,8 @@ class Plants {
                 : null,
             label:
               activityLog.taskAssignedTo &&
-              activityLog.taskAssignedTo != "" &&
-              userObj[activityLog.taskAssignedTo]
+                activityLog.taskAssignedTo != "" &&
+                userObj[activityLog.taskAssignedTo]
                 ? userObj[activityLog.taskAssignedTo].name
                 : null,
             date:
@@ -2819,8 +2819,8 @@ class Plants {
                 : null,
             avatar:
               activityLog.taskAssignedTo &&
-              activityLog.taskAssignedTo != "" &&
-              userObj[activityLog.taskAssignedTo]
+                activityLog.taskAssignedTo != "" &&
+                userObj[activityLog.taskAssignedTo]
                 ? userObj[activityLog.taskAssignedTo].avatar
                 : null,
           };
@@ -2876,8 +2876,8 @@ class Plants {
                 : null,
             avatar:
               activityLog.createdBy &&
-              activityLog.createdBy != "" &&
-              userObj[activityLog.createdBy]
+                activityLog.createdBy != "" &&
+                userObj[activityLog.createdBy]
                 ? userObj[activityLog.createdBy].avatar
                 : null,
           };
@@ -3676,9 +3676,9 @@ class Plants {
         data.assignedTo = {
           label: userObj[dataSet.assignedTo]
             ? userObj[dataSet.assignedTo].first_name +
-              (userObj[dataSet.assignedTo].last_name
-                ? " " + userObj[dataSet.assignedTo].last_name
-                : "")
+            (userObj[dataSet.assignedTo].last_name
+              ? " " + userObj[dataSet.assignedTo].last_name
+              : "")
             : null,
           date: dataSet.taskAssignedAt
             ? moment(dataSet.taskAssignedAt).format("x")
@@ -3692,16 +3692,16 @@ class Plants {
         data.lastUpdatedBy = {
           label: userObj[dataSet.taskUpdatedBy]
             ? userObj[dataSet.taskUpdatedBy].first_name +
-              (userObj[dataSet.taskUpdatedBy].last_name
-                ? " " + userObj[dataSet.taskUpdatedBy].last_name
-                : "")
+            (userObj[dataSet.taskUpdatedBy].last_name
+              ? " " + userObj[dataSet.taskUpdatedBy].last_name
+              : "")
             : null,
           date: dataSet.taskUpdatedAt
             ? moment(dataSet.taskUpdatedAt).format("x")
             : dataSet.taskUpdatedAt,
           avatar:
             userObj[dataSet.taskUpdatedBy] &&
-            userObj[dataSet.taskUpdatedBy].avatar
+              userObj[dataSet.taskUpdatedBy].avatar
               ? userObj[dataSet.taskUpdatedBy].avatar
               : null,
         };
@@ -4619,233 +4619,261 @@ class Plants {
     }
   }
 
-//   public async searchPlantsReplacementSuggestions(
-//     additiveId: number,
-//     request: Request,
-//     callback: Function
-//   ): Promise<any> {
-//     try {
-//       let [plantData, metaData] = await db.query(
-//         " Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf" +
-//           " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id" +
-//           " JOIN functionalities AS f ON f.id = pf.functionality_id " +
-//           " JOIN plants AS plant ON plant.id = pf.plant_id " +
-//           " JOIN additives ON additives.functionality_id =  pf.functionality_id " +
-//           " WHERE additives.id =" +
-//           additiveId +
-//           " AND plant.id NOT IN (Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " +
-//           additiveId +
-//           ")" +
-//           " ORDER BY pe.created_at, plant.id DESC LIMIT 3"
-//       );
+  //   public async searchPlantsReplacementSuggestions(
+  //     additiveId: number,
+  //     request: Request,
+  //     callback: Function
+  //   ): Promise<any> {
+  //     try {
+  //       let [plantData, metaData] = await db.query(
+  //         " Select DISTINCT(plant.id) AS plantId, plant.name AS plantName, f.name AS functionalityName, f.id AS functionalityId, pe.name AS plantPartName, pe.id AS plantPartId from plants_functionalities AS pf" +
+  //           " JOIN plants_parts AS pe ON pe.id = pf.plant_part_id" +
+  //           " JOIN functionalities AS f ON f.id = pf.functionality_id " +
+  //           " JOIN plants AS plant ON plant.id = pf.plant_id " +
+  //           " JOIN additives ON additives.functionality_id =  pf.functionality_id " +
+  //           " WHERE additives.id =" +
+  //           additiveId +
+  //           " AND plant.id NOT IN (Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " +
+  //           additiveId +
+  //           ")" +
+  //           " ORDER BY pe.created_at, plant.id DESC LIMIT 3"
+  //       );
 
-//       plantData = JSON.parse(JSON.stringify(plantData));
+  //       plantData = JSON.parse(JSON.stringify(plantData));
 
-//       let dataSet: { [k: string]: any } = {};
-//       dataSet.page = 0;
-//       dataSet.totalResultCount = plantData.length;
-//       dataSet.rowList = [];
+  //       let dataSet: { [k: string]: any } = {};
+  //       dataSet.page = 0;
+  //       dataSet.totalResultCount = plantData.length;
+  //       dataSet.rowList = [];
 
-//       if (plantData.length > 0 && plantData !== null) {
-//         plantData.forEach((element: any) => {
-//           let tempData: { [k: string]: any } = {};
-//           tempData.plantId = {
-//             value: element.plantId,
-//             label: element.plantId.toString(),
-//           };
-//           tempData.plantName = {
-//             value: element.plantId,
-//             label: element.plantName,
-//           };
-//           tempData.functionalityName = {
-//             value: element.functionalityId,
-//             label: element.functionalityName,
-//           };
-//           tempData.plantPartName = {
-//             value: element.plantPartId,
-//             label: element.plantPartName,
-//           };
+  //       if (plantData.length > 0 && plantData !== null) {
+  //         plantData.forEach((element: any) => {
+  //           let tempData: { [k: string]: any } = {};
+  //           tempData.plantId = {
+  //             value: element.plantId,
+  //             label: element.plantId.toString(),
+  //           };
+  //           tempData.plantName = {
+  //             value: element.plantId,
+  //             label: element.plantName,
+  //           };
+  //           tempData.functionalityName = {
+  //             value: element.functionalityId,
+  //             label: element.functionalityName,
+  //           };
+  //           tempData.plantPartName = {
+  //             value: element.plantPartId,
+  //             label: element.plantPartName,
+  //           };
 
-//           dataSet.rowList.push({
-//             id: element.plantId,
-//             data: tempData,
-//           });
-//         });
-//       }
+  //           dataSet.rowList.push({
+  //             id: element.plantId,
+  //             data: tempData,
+  //           });
+  //         });
+  //       }
 
-//       return callback(false, dataSet);
-//     } catch (error) {
-//       console.log(error);
-//       createLog(
-//         error,
-//         "searchPlantsReplacementSuggestions",
-//         { additiveId: additiveId },
-//         "plantModel"
-//       );
-//       return callback(true, error);
-//     }
-//   }
+  //       return callback(false, dataSet);
+  //     } catch (error) {
+  //       console.log(error);
+  //       createLog(
+  //         error,
+  //         "searchPlantsReplacementSuggestions",
+  //         { additiveId: additiveId },
+  //         "plantModel"
+  //       );
+  //       return callback(true, error);
+  //     }
+  //   }
 
 
-	public async searchPlantsReplacementSuggestions(additiveId: number, request: Request, callback: Function): Promise<any> {
-		try {
+  public async searchPlantsReplacementSuggestions(additiveId: number, request: Request, callback: Function): Promise<any> {
+    try {
 
-			// let [plantData, metaData] = await db.query(
-			// 	"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
-			// );
+      // let [plantData, metaData] = await db.query(
+      // 	"Select DISTINCT(plant.id) as plantId, plant.name as plantName, f.name as functionalityName, f.id as functionalityId, pe.name as plantPartName, pe.id as plantPartId from plants_functionalities as pf join plants_parts as pe on pe.id = pf.plant_part_id join functionalities as f on f.id = pf.functionality_id join plants as plant on plant.id = pf.plant_id where pf.functionality_id = " + functionalitiesId + " order by pe.created_at, plant.id desc limit 3"
+      // );
 
-			if (!additiveId) return callback(true, null);
+      if (!additiveId) return callback(true, null);
       let page = request.body.page || 1;
 
-			let suggestionWhereCondition: { [k: string]: any } = {};
+      let suggestionWhereCondition: { [k: string]: any } = {};
+      let condition: { [k: string]: any } = {};
 
-			suggestionWhereCondition["$additives.id$"] = additiveId;
-			suggestionWhereCondition["$plants1.id$"] = { [Op.notIn]: Sequelize.literal("(Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " + additiveId + ")") }
-      
-			if (request.body) {
-				for (var key in request.body) {
-					if (request.body.hasOwnProperty(key)) {
-						let plant = PLANT_PROPERTY.find(plant => key == plant.ID);
+      suggestionWhereCondition["$additives.id$"] = additiveId;
+      //suggestionWhereCondition["$plants1.id$"] = { [Op.notIn]: Sequelize.literal("(Select plant_id from plants_extractions join additives_plant_replacements as apr on apr.plant_extraction_id = plants_extractions.id where apr.additive_id = " + additiveId + ")") }
+      suggestionWhereCondition["$plants_physicochemical_properties.plant_extraction_id$"] = {
+        [Op.notIn]: Sequelize.literal(`(SELECT pe.id FROM plants_extractions AS pe JOIN additives_plant_replacements AS apr ON apr.plant_extraction_id = pe.id WHERE apr.additive_id = ${additiveId})`)
+      };
+
+
+      if (request.body) {
+        for (var key in request.body) {
+          if (request.body.hasOwnProperty(key)) {
+            let plant = PLANT_PROPERTY.find(plant => key == plant.ID);
 
             if (!plant) return callback(true, 'PLANT0068');
-            
+
             let minValue = parseFloat(request.body[key].min);
             let maxValue = parseFloat(request.body[key].max);
 
             const [min, max] = minValue > maxValue ? [maxValue, minValue] : [minValue, maxValue];
 
             if (min && max) { //If both min and max value are coming then we are finding range
+              condition.group = [Sequelize.literal('plantExtractionId')];
               suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.between]: [min, max] };
             } else {
               if (min || max) { //If only min or max value then finding absolute value of the parameter
+                condition.group = [Sequelize.literal('plantExtractionId')];
                 suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = min ? min : max;
               };
             };
 
             //if (plant && plant.type == "number" || plant.type == "decimalNegativePositive") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.between]: [parseInt(request.body[key].min), parseInt(request.body[key].max)] };
-						//if (plant && plant.type == "string") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.like]: `${request.body[key]}` };
+            //if (plant && plant.type == "string") suggestionWhereCondition[`$${plant.DbTable}.${plant.DbName}$`] = { [Op.like]: `${request.body[key]}` };
 
-					}
-				}
-			};
-
-			let plantData = await this.plantsFunctionalities.findAll({
-				attributes: [
-					[Sequelize.col("plants1.id"), "plantId"],
-					[Sequelize.col("plants1.name"), "plantName"],
-					[Sequelize.col("functionalities.name"), "functionalityName"],
-					[Sequelize.col("functionalities.id"), "functionalityId"],
-          [Sequelize.col("plantsParts.name"), "plantPartName1"],
-          [Sequelize.col("plantsParts.id"), "plantPartId1"],
-					[Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantPart.name"), "plantPartName2"],
-					[Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantPart.id"), "plantPartId2"],
-					[Sequelize.col("plants_physicochemical_properties.boiling_point"), "bp"],
-          [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction.id"), "plantExtractionId"],
-				],
-				group: ['plantId'],
-				include: [
-					{
-						model: this.plantsParts,
-						as: "plantsParts",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.functionalities,
-						as: "functionalities",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plants,
-						as: "plants1",
-						attributes: [],
-						required: false,
-					},
-					{
-						model: this.plantsPhysico,
-						as: "plants_physicochemical_properties",
-						attributes: [],
-						required: false,
-            include: [
-              {
-                model: this.plantsExtraction,
-                as: "physicoPlantsExtraction",
-                attributes: [],
-                required: false,
-                include: [
-                  {
-                    model: this.plantsParts,
-                    as: "extractionPlantPart",
-                    attributes: [],
-                    required: false,
-                  },
-                ]
-              },
-            ]
-					},
-					{
-						model: this.additives,
-						as: "additives",
-						attributes: [],
-						required: false,
-					},
+          }
+        }
+      };
 
 
-				],
-				order: [
-					[Sequelize.literal("plantsParts.created_at"), "DESC"],
-					[Sequelize.literal("plants1.id"), "DESC"]
-				],
-				limit: 3,
-				where: suggestionWhereCondition
-			});
+      if (request.params && request.params.plantId) {
+        suggestionWhereCondition["$plants1.id$"] = parseInt(request.params.plantId);
+        const originalCondition = { ...suggestionWhereCondition };
+        suggestionWhereCondition = {            //here we are modifying whole query if we are getting plant id
+          [Op.or]: [                            // if the plantid is present we will give result according to it,
+            {                                   // if not we are giving suggestion with the logic
+              [Op.and]: [originalCondition]
+            },
+            {
+              ...originalCondition
+            }
+          ]
+        };
+      };
 
-			plantData = JSON.parse(JSON.stringify(plantData));
+
+      condition.attributes = [
+        [Sequelize.col("plants1.id"), "plantId"],
+        [Sequelize.col("plants1.name"), "plantName"],
+        [Sequelize.col("functionalities.name"), "functionalityName"],
+        [Sequelize.col("functionalities.id"), "functionalityId"],
+        [Sequelize.col("plantsParts.name"), "plantPartName1"],
+        [Sequelize.col("plantsParts.id"), "plantPartId1"],
+        [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantPart.name"), "plantPartName2"],
+        [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantPart.id"), "plantPartId2"],
+        [Sequelize.col("plants_physicochemical_properties.boiling_point"), "bp"],
+        [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction.id"), "plantExtractionId"],
+      ];
+
+      condition.include = [
+        {
+          model: this.plantsParts,
+          as: "plantsParts",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.functionalities,
+          as: "functionalities",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.plants,
+          as: "plants1",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.plantsPhysico,
+          as: "plants_physicochemical_properties",
+          attributes: [],
+          required: false,
+          include: [
+            {
+              model: this.plantsExtraction,
+              as: "physicoPlantsExtraction",
+              attributes: [],
+              required: false,
+              group: ["id"],
+              include: [
+                {
+                  model: this.plantsParts,
+                  as: "extractionPlantPart",
+                  attributes: [],
+                  required: false,
+                },
+              ]
+            },
+          ]
+        },
+        {
+          model: this.additives,
+          as: "additives",
+          attributes: [],
+          required: false,
+        },
+      ];
+
+      condition.order = [
+        [Sequelize.literal("plantsParts.created_at"), "DESC"],
+        [Sequelize.literal("plants1.id"), "DESC"]
+      ];
+
+      condition.limit = 10;
+      condition.where = suggestionWhereCondition;
+
+      let plantData = await this.plantsFunctionalities.findAll(condition);
+
+      plantData = JSON.parse(JSON.stringify(plantData));
 
       let dataSet: { [k: string]: any } = {};
-			dataSet.page = page;
-			dataSet.totalResultCount = plantData.length;
-			dataSet.rowList = [];
+      dataSet.page = page;
+      dataSet.totalResultCount = plantData.length;
+      dataSet.rowList = [];
 
-			if (plantData.length > 0 && plantData !== null) {
-				plantData.forEach((element: any) => {
-					let tempData: { [k: string]: any } = {};
-          console.log(element.plantPartName1,'element.plantPartName1');
-          console.log(element.plantPartName2,'element.plantPartName2');
-					tempData.plantId = {
-						value: element.plantId,
-						label: element.plantId.toString()
-					}
-					tempData.plantName = {
-						value: element.plantId,
-						label: element.plantName
-					}
-					tempData.functionalityName = {
-						value: element.functionalityId,
-						label: element.functionalityName
-					}
-					tempData.plantPartName = { //Showing plant part on the basis of filter
-						value: element.plantPartId2 ? element.plantPartId2 : element.plantPartId1 ? element.plantPartId1 : '', 
-						label: element.plantPartName2 ? element.plantPartName2 : element.plantPartName1 ? element.plantPartName1 : ''
-					}
+      if (request.params && Number.isInteger(request.params.plantId)) {
+        let idCheck = plantData.some(obj => obj.plantId === request.params.plantId);
+      };
 
-					dataSet.rowList.push({
-						id: element.plantId,
-						data: tempData
-					});
+      if (plantData.length > 0 && plantData !== null) {
+        plantData.forEach((element: any) => {
+          let tempData: { [k: string]: any } = {};
 
-				});
-			}
+          tempData.plantId = {
+            value: element.plantId,
+            label: element.plantId.toString()
+          }
+          tempData.plantName = {
+            value: element.plantId,
+            label: element.plantName
+          }
+          tempData.functionalityName = {
+            value: element.functionalityId,
+            label: element.functionalityName
+          }
+          tempData.plantPartName = { //Showing plant part on the basis of filter
+            value: element.plantPartId2 ? element.plantPartId2 : element.plantPartId1 ? element.plantPartId1 : '',
+            label: element.plantPartName2 ? element.plantPartName2 : element.plantPartName1 ? element.plantPartName1 : ''
+          }
 
-			return callback(false, dataSet)
+          dataSet.rowList.push({
+            id: element.plantId,
+            data: tempData
+          });
 
-		} catch (error) {
-			console.log(error);
+        });
+      }
 
-			return callback(true, error)
-		}
-	}
+      return callback(false, dataSet)
+
+    } catch (error) {
+      console.log(error);
+
+      return callback(true, error)
+    }
+  }
 
   public async saveFileData(files, callback: Function): Promise<any> {
     try {
@@ -5917,7 +5945,7 @@ class Plants {
 
       let plantData = await this.plantsExtraction.create(dbSet);
       plantData = JSON.parse(JSON.stringify(plantData));
-      
+
       if (plantData) {
         if (plantSet.labSample.length) {
           let plantSampleData = [];
@@ -5968,70 +5996,70 @@ class Plants {
           : parseInt(process.env.DEFAULT_RECORDS_OFFSET);
       const queryCheck = keyword
         ? {
-            attributes: [
-              "id",
-              "name",
-              "scientific_name",
-              "family",
-              "edible_use",
-              "edible_parts",
-              "remarks",
-              "comment",
-              "source_database",
-              "status",
-              "created_at",
-              "created_by",
-              "updated_at",
-              "updated_by",
-            ],
-            where: {
-              name: {
-                [Op.like]: `%${keyword}%`,
-              },
+          attributes: [
+            "id",
+            "name",
+            "scientific_name",
+            "family",
+            "edible_use",
+            "edible_parts",
+            "remarks",
+            "comment",
+            "source_database",
+            "status",
+            "created_at",
+            "created_by",
+            "updated_at",
+            "updated_by",
+          ],
+          where: {
+            name: {
+              [Op.like]: `%${keyword}%`,
             },
-            include: [
-              {
-                model: this.plantsImages,
-                as: "plantsImages",
-                where: { status: 1 },
-                required: false,
-              },
-            ],
-            order: [["id", "DESC"]],
-            distinct: true,
-            limit,
-            offset,
-          }
+          },
+          include: [
+            {
+              model: this.plantsImages,
+              as: "plantsImages",
+              where: { status: 1 },
+              required: false,
+            },
+          ],
+          order: [["id", "DESC"]],
+          distinct: true,
+          limit,
+          offset,
+        }
         : {
-            attributes: [
-              "id",
-              "name",
-              "scientific_name",
-              "family",
-              "edible_use",
-              "edible_parts",
-              "remarks",
-              "comment",
-              "source_database",
-              "status",
-              "created_at",
-              "created_by",
-              "updated_at",
-              "updated_by",
-            ],
-            include: [
-              {
-                model: this.plantsImages,
-                as: "plantsImages",
-                where: { status: 1 },
-                required: false,
-              },
-            ],
-            order: [["id", "DESC"]],
-            distinct: true,
-            limit,
-            offset,
-          };
+          attributes: [
+            "id",
+            "name",
+            "scientific_name",
+            "family",
+            "edible_use",
+            "edible_parts",
+            "remarks",
+            "comment",
+            "source_database",
+            "status",
+            "created_at",
+            "created_by",
+            "updated_at",
+            "updated_by",
+          ],
+          include: [
+            {
+              model: this.plantsImages,
+              as: "plantsImages",
+              where: { status: 1 },
+              required: false,
+            },
+          ],
+          order: [["id", "DESC"]],
+          distinct: true,
+          limit,
+          offset,
+        };
       let plantsData = await this.plants.findAndCountAll(queryCheck);
       plantsData = JSON.parse(JSON.stringify(plantsData));
 
@@ -6233,7 +6261,7 @@ class Plants {
           plant.extractionSample.forEach((sample: any) => {
             labSampleId.push(sample.lab_sample_id);
           });
-  
+
           let labData = await this.labSamples.findAll({
             attributes: [
               ["id", "value"],
@@ -6243,11 +6271,11 @@ class Plants {
               id: labSampleId,
             },
           });
-  
-         // let labData = await labDataPromise;
-  
+
+          // let labData = await labDataPromise;
+
           labData = JSON.parse(JSON.stringify(labData));
-  
+
           labData && labData.length && labData.forEach((data) => {
             if (plant.plantExtractionLabSampleStr) {
               plant.plantExtractionLabSampleStr += ", " + data.label.toString();
@@ -6260,7 +6288,7 @@ class Plants {
 
         }
       });
-  
+
       await Promise.all(labSamplePromises);
 
       let dataSet: { [k: string]: any } = {};
@@ -6748,7 +6776,7 @@ class Plants {
         }
         if (
           !objData[moment(element.reportingDate).format("DD-MM-YYYY")][
-            element.userId
+          element.userId
           ]
         ) {
           objData[moment(element.reportingDate).format("DD-MM-YYYY")][
@@ -6757,7 +6785,7 @@ class Plants {
         }
         if (
           !objData[moment(element.reportingDate).format("DD-MM-YYYY")][
-            element.userId
+          element.userId
           ]["plants"]
         ) {
           objData[moment(element.reportingDate).format("DD-MM-YYYY")][
@@ -6779,8 +6807,8 @@ class Plants {
           moment(element.reportingDate).format("DD-MM-YYYY")
         ][element.userId]["plants"]["reviewed"]
           ? objData[moment(element.reportingDate).format("DD-MM-YYYY")][
-              element.userId
-            ]["plants"]["reviewed"]
+          element.userId
+          ]["plants"]["reviewed"]
           : 0;
 
         // if(element.status == 4){
@@ -7405,7 +7433,7 @@ class Plants {
           tempData.ph = {
             label:
               data?.lab_samples_validation?.ph >= 0 &&
-              data?.lab_samples_validation?.ph !== null
+                data?.lab_samples_validation?.ph !== null
                 ? String(data?.lab_samples_validation?.ph)
                 : "",
           };
@@ -7413,7 +7441,7 @@ class Plants {
           tempData.ohc = {
             label:
               data?.lab_samples_validation?.ohc >= 0 &&
-              data?.lab_samples_validation?.ohc !== null
+                data?.lab_samples_validation?.ohc !== null
                 ? String(data.lab_samples_validation.ohc)
                 : "",
           };
@@ -7421,7 +7449,7 @@ class Plants {
           tempData.lgc = {
             label:
               data?.lab_samples_validation?.lgc >= 0 &&
-              data?.lab_samples_validation?.lgc !== null
+                data?.lab_samples_validation?.lgc !== null
                 ? String(data.lab_samples_validation.lgc)
                 : "",
           };
@@ -7429,7 +7457,7 @@ class Plants {
           tempData.dsg = {
             label:
               data?.lab_samples_validation?.dsg >= 0 &&
-              data?.lab_samples_validation?.dsg !== null
+                data?.lab_samples_validation?.dsg !== null
                 ? String(data.lab_samples_validation.dsg)
                 : "",
           };
@@ -7437,7 +7465,7 @@ class Plants {
           tempData.whc = {
             label:
               data?.lab_samples_validation?.whc >= 0 &&
-              data?.lab_samples_validation?.whc !== null
+                data?.lab_samples_validation?.whc !== null
                 ? String(data.lab_samples_validation.whc)
                 : "",
           };
@@ -7445,7 +7473,7 @@ class Plants {
           tempData.bd = {
             label:
               data?.lab_samples_validation?.bd >= 0 &&
-              data?.lab_samples_validation?.bd !== null
+                data?.lab_samples_validation?.bd !== null
                 ? String(data.lab_samples_validation.bd)
                 : "",
           };
@@ -7453,7 +7481,7 @@ class Plants {
           tempData.fc = {
             label:
               data?.lab_samples_validation?.fc >= 0 &&
-              data?.lab_samples_validation?.fc !== null
+                data?.lab_samples_validation?.fc !== null
                 ? String(data.lab_samples_validation.fc)
                 : "",
           };
@@ -7461,7 +7489,7 @@ class Plants {
           tempData.fs = {
             label:
               data?.lab_samples_validation?.fs >= 0 &&
-              data?.lab_samples_validation?.fs !== null
+                data?.lab_samples_validation?.fs !== null
                 ? String(data.lab_samples_validation.fs)
                 : "",
           };
@@ -7469,7 +7497,7 @@ class Plants {
           tempData.ec = {
             label:
               data?.lab_samples_validation?.ec >= 0 &&
-              data?.lab_samples_validation?.ec !== null
+                data?.lab_samples_validation?.ec !== null
                 ? String(data.lab_samples_validation.ec)
                 : "",
           };
@@ -7477,14 +7505,14 @@ class Plants {
           tempData.es = {
             label:
               data?.lab_samples_validation?.es >= 0 &&
-              data?.lab_samples_validation?.es !== null
+                data?.lab_samples_validation?.es !== null
                 ? String(data.lab_samples_validation.es)
                 : "",
           };
           tempData.moisture = {
             label:
               data?.lab_samples_validation?.moisture >= 0 &&
-              data?.lab_samples_validation?.moisture !== null
+                data?.lab_samples_validation?.moisture !== null
                 ? String(data.lab_samples_validation.moisture)
                 : "",
           };
@@ -7494,7 +7522,7 @@ class Plants {
           };
 
           tempData.geographicalArea = {
-            label: data.geographicalLabel && data.geographicalLabel.geographical_area ? String(data.geographicalLabel.geographical_area): '',
+            label: data.geographicalLabel && data.geographicalLabel.geographical_area ? String(data.geographicalLabel.geographical_area) : '',
             value: data.geographical_area_id ? data.geographical_area_id : ''
           };
 
@@ -7526,59 +7554,59 @@ class Plants {
   ): Promise<any> {
     try {
       await this.getLatestLabSampleNo().then(async (sampleNo) => {
-      let dbSet = {
-        sample_no: sampleNo,
-        plant_id: labSampleSet.plantId,
-        plant_part_id: labSampleSet.plantPartId,
-        form_id: labSampleSet.formId,
-        plant_sub_part_id: labSampleSet.plantSubPartId,
-        preparation: labSampleSet.preparation,
-        geographical_area_id: labSampleSet.geographicalArea,
-        supplier_id: labSampleSet.supplierId,
-        status: 1,
-        created_by: labSampleSet.createdBy,
-      }
-      this.labSamples
-      .create(dbSet)
-      .then(async (labSampleData) => {
-        let error = true;
-        if (labSampleData.id) {
-          error = false;
-          let labSampleValidationData = {
-            lab_sample_id: labSampleData.id,
-            observation_inputs: null,
-            ph: null,
-            ohc: null,
-            dsg: null,
-            whc: null,
-            bd: null,
-            fc: null,
-            fs: null,
-            lgc: null,
-            moisture: null,
-            analysisStatus: null,
-            disposalStatus: null,
-            createdBy: labSampleSet.createdBy,
-          };
-
-          try {
-            let labSamplesValidationData =
-              await this.labSamplesValidation.create(labSampleValidationData);
-            if (labSamplesValidationData.id) {
-              error = false;
-            }
-          } catch (err) {
-            error = true;
-            console.log("labSampleValidationData create error", err);
-          }
+        let dbSet = {
+          sample_no: sampleNo,
+          plant_id: labSampleSet.plantId,
+          plant_part_id: labSampleSet.plantPartId,
+          form_id: labSampleSet.formId,
+          plant_sub_part_id: labSampleSet.plantSubPartId,
+          preparation: labSampleSet.preparation,
+          geographical_area_id: labSampleSet.geographicalArea,
+          supplier_id: labSampleSet.supplierId,
+          status: 1,
+          created_by: labSampleSet.createdBy,
         }
-        return callback(error, labSampleData.id);
-      }).catch((err) => {
-        console.log("labSamples create error", err);
-        return callback(true, err);
+        this.labSamples
+          .create(dbSet)
+          .then(async (labSampleData) => {
+            let error = true;
+            if (labSampleData.id) {
+              error = false;
+              let labSampleValidationData = {
+                lab_sample_id: labSampleData.id,
+                observation_inputs: null,
+                ph: null,
+                ohc: null,
+                dsg: null,
+                whc: null,
+                bd: null,
+                fc: null,
+                fs: null,
+                lgc: null,
+                moisture: null,
+                analysisStatus: null,
+                disposalStatus: null,
+                createdBy: labSampleSet.createdBy,
+              };
+
+              try {
+                let labSamplesValidationData =
+                  await this.labSamplesValidation.create(labSampleValidationData);
+                if (labSamplesValidationData.id) {
+                  error = false;
+                }
+              } catch (err) {
+                error = true;
+                console.log("labSampleValidationData create error", err);
+              }
+            }
+            return callback(error, labSampleData.id);
+          }).catch((err) => {
+            console.log("labSamples create error", err);
+            return callback(true, err);
+          });
+
       });
-    
-    });
 
 
     } catch (error) {
@@ -7709,7 +7737,7 @@ class Plants {
 
         if (labSampleValidationSet.observation_inputs && labSampleValidationSet.observation_inputs.inventory &&
           labSampleValidationSet.observation_inputs.inventory.totalQuantity) {
-            dbSet.total_quantity = labSampleValidationSet.observation_inputs.inventory.totalQuantity;
+          dbSet.total_quantity = labSampleValidationSet.observation_inputs.inventory.totalQuantity;
         }
       }
 
@@ -7891,69 +7919,69 @@ class Plants {
 
   public async getLatestLabSampleId(callback: Function): Promise<any> {
     try {
-      
+
       //let sampleNo = this.getLatestLabSampleNo().then.toString;
       console.log(this.getLatestLabSampleNo().then())
       await this.getLatestLabSampleNo().then(async (data) => {
-        let sampleNo=data;
+        let sampleNo = data;
         return callback(false, "PLANT0064", {
-        sampleNo: sampleNo,
-      });
+          sampleNo: sampleNo,
+        });
       })
-      
+
     } catch (error) {
       createLog(error, "getLatestLabSampleId", null, "plantModel");
       return callback(true, "GEN0004", null);
     }
   }
 
-  public async getLatestLabSampleNo(){
+  public async getLatestLabSampleNo() {
     let currentYear = new Date().getFullYear();
-      let latestSampleId;
-      let labId = await this.labSamples.findOne({
-        attributes: ["id", ["sample_no", "sampleNo"]],
-        where: {
-          sample_no: {
-          [Op.like]: "%" + currentYear + "%"
-          }
-        },
-        limit: 1,
-        order: [["id", "DESC"]],
-      });
-
-      if(labId){
-        labId = JSON.parse(JSON.stringify(labId));
-         latestSampleId = parseInt(labId.sampleNo.split('/')[3]) + 1;
-      }else{
-         latestSampleId =1;
-      }
-     
-      console.log(`TLGC/LABVAL/${currentYear}/` + latestSampleId);
-      return `TLGC/LABVAL/${currentYear}/` + latestSampleId;
-
-  }
-public async getPlantSubParts(callback: Function): Promise<any> {
-  try {
-    let check = false;
-  
-    let subParts = await this.subParts.findAll({
-      attributes: [
-        ['id', "value"],
-        ['name', "label"],
-      ],
+    let latestSampleId;
+    let labId = await this.labSamples.findOne({
+      attributes: ["id", ["sample_no", "sampleNo"]],
       where: {
-        status: 1
-      }
+        sample_no: {
+          [Op.like]: "%" + currentYear + "%"
+        }
+      },
+      limit: 1,
+      order: [["id", "DESC"]],
     });
-    subParts = JSON.parse(JSON.stringify(subParts));
-    return callback(check, subParts, "PLANT0046")
 
-  } catch (error) {
-    console.log(error);
-    createLog(error, 'getPlantFormWithPlantPart', null, "plantModel");
-    return callback(true, null, "PLANT0002")
+    if (labId) {
+      labId = JSON.parse(JSON.stringify(labId));
+      latestSampleId = parseInt(labId.sampleNo.split('/')[3]) + 1;
+    } else {
+      latestSampleId = 1;
+    }
+
+    console.log(`TLGC/LABVAL/${currentYear}/` + latestSampleId);
+    return `TLGC/LABVAL/${currentYear}/` + latestSampleId;
+
   }
-};
+  public async getPlantSubParts(callback: Function): Promise<any> {
+    try {
+      let check = false;
+
+      let subParts = await this.subParts.findAll({
+        attributes: [
+          ['id', "value"],
+          ['name', "label"],
+        ],
+        where: {
+          status: 1
+        }
+      });
+      subParts = JSON.parse(JSON.stringify(subParts));
+      return callback(check, subParts, "PLANT0046")
+
+    } catch (error) {
+      console.log(error);
+      createLog(error, 'getPlantFormWithPlantPart', null, "plantModel");
+      return callback(true, null, "PLANT0002")
+    }
+  };
 
   public async getLabSampleNoList(callback: Function): Promise<any> {
     try {
@@ -7976,7 +8004,7 @@ public async getPlantSubParts(callback: Function): Promise<any> {
       return callback(true, null, "PLANT0002");
     }
   };
-  public async getLabSampleNoListById(plantId: number,callback: Function): Promise<any> {
+  public async getLabSampleNoListById(plantId: number, callback: Function): Promise<any> {
     try {
       let labSampleData = await this.labSamples.findAll({
         attributes: [
@@ -8050,12 +8078,12 @@ public async getPlantSubParts(callback: Function): Promise<any> {
 
       let response = {
         id: labSampleId,
-        sampleSheet:files[0].originalName,
+        sampleSheet: files[0].originalName,
         sampleSheetPath: process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + labSampleId + "/" + files[0].file
       }
 
       return callback(false, "LABSAMPLE0002", response);
-      
+
     } catch (error) {
       createLog(
         error,
