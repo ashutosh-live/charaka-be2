@@ -3924,13 +3924,11 @@ class AdditivesController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        additivesModel.assignTaskWithCategory(request, function (error: boolean) {
-
+                        additivesModel.assignTaskWithCategory(request, function (error: boolean, code: string) {
                             if (!error) {
-                                return apiResponse.successResponse(response, "ADTIVE0005");
+                                return apiResponse.successResponse(response, code);
                             }
-
-                            return apiResponse.unauthorizedResponse(response, "GEN0007");
+                            return apiResponse.ErrorResponse(response, code);
                         })
                     }
 
@@ -3961,6 +3959,12 @@ class AdditivesController {
      *             page:
      *               type: number
      *             limit:
+     *               type: number
+     *             foodCategory:
+     *               type: number
+     *             userStatus:
+     *               type: number
+     *             workStatus:
      *               type: number
      *       - name: token
      *         in: header
@@ -4144,8 +4148,9 @@ class AdditivesController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
-                        additivesModel.additiveAssignmentFilterList(function (error: boolean, data: any, code: string,) {
+                        let userId = +request.headers.userId || 0;
+                        
+                        additivesModel.additiveAssignmentFilterList(userId, function (error: boolean, data: any, code: string,) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
@@ -4618,6 +4623,72 @@ class AdditivesController {
         ]
     };
 
+      /**
+     * @swagger
+     * /additives/assign-with-categories-list:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update Assign task with categories dashboard
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: body
+     *         required: false
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *             foodCategory:
+     *               type: number
+     *             assignedBy:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Task List Displayed Successfully.
+     * 
+     */
+
+      public assignTaskWithCategoryListDashboard(): any{
+        return [
+            authenticateJWT,
+            //this.additivesValidation.additiveTaskWithCategory(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.assignTaskWithCategoryList(null, request, function (error: boolean, code: string, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.unauthorizedResponse(response, "GEN0007");   
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'assignTaskWithCategoryListDashboard', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
+    
+    
 }
 
 export default AdditivesController;
