@@ -636,7 +636,7 @@ class replacementGroups {
         additiveReplacementTags = await this.additiveReplacementTags.findAll({
           where: {
             additive_id: { [Op.in]: productAdditivesIds },
-            product_category : { [Op.in]: userAuthorisedCategories }
+           
           },
           include: [
             {
@@ -644,6 +644,9 @@ class replacementGroups {
               as: "productCategory",
               attributes: ["id", "name", "status"],
               required: false,
+              where:{
+                product_category : { [Op.in]: userAuthorisedCategories }
+              }
             },
             {
               model: this.foodCategory,
