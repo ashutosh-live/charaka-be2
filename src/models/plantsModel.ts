@@ -4747,6 +4747,7 @@ class Plants {
         [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantPart.id"), "plantPartId2"],
         [Sequelize.col("plants_physicochemical_properties.boiling_point"), "bp"],
         [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction.id"), "plantExtractionId"],
+        [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction.preparation"), "preparation"],
       ];
 
       condition.include = [
@@ -4836,6 +4837,10 @@ class Plants {
           tempData.plantPartName = { //Showing plant part on the basis of filter
             value: element.plantPartId2 ? element.plantPartId2 : element.plantPartId1 ? element.plantPartId1 : '',
             label: element.plantPartName2 ? element.plantPartName2 : element.plantPartName1 ? element.plantPartName1 : ''
+          }
+
+          tempData.preparation = {
+            label: element.preparation ? element.preparation : ""
           }
 
           dataSet.rowList.push({
