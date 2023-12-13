@@ -778,6 +778,8 @@ class ProductsController {
      *                 items:
      *                     type: object
      *                     properties:
+     *                         user_product_variant_id:
+     *                             type: number
      *                         variantName:
      *                             type: string
      *                         id:
@@ -790,7 +792,7 @@ class ProductsController {
      *                             type: string
      *                         user_product_id:
      *                             type: number
-     *                     example: {variantName : 'string', id: 1, user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string', 'user_product_id': 0}
+     *                     example: {user_product_variant_id: 1, variantName : 'string', id: 1, user_product_kpi_lookup_id: 1, kpi_level: 0, kpi_value: 'string', 'user_product_id': 0}
      *       - name: token
      *         in: header
      *         type: string
