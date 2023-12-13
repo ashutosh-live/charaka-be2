@@ -534,7 +534,7 @@ class productKPI {
                     user_product_kpi_lookup_id: +val.user_product_kpi_lookup_id,
                     kpi_level: +val.kpi_level,
                     kpi_value: val.kpi_value,
-                    user_product_variant_id: variant? variant.id : null,
+                    user_product_variant_id: variant && Object.keys(variant).length > 0 ? variant.id : null,
                     updated_by: +id,
                     updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                 }, {
