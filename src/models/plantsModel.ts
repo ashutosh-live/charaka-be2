@@ -2197,6 +2197,8 @@ class Plants {
 
     this.plantsPhysico.belongsTo(this.plantsExtraction, { as: "physicoPlantsExtraction", foreignKey: "plant_extraction_id", targetKey: "id" });
     this.plantsExtraction.belongsTo(this.plantsParts, { as: "extractionPlantPart", foreignKey: "plant_part_id", targetKey: "id" });
+    this.plantsExtraction.belongsTo(this.subParts, { as: "extractionPlantSubPart", foreignKey: "plant_sub_part_id", targetKey: "id" });
+    this.plantsExtraction.belongsTo(this.forms, { as: "extractionPlantPartForms", foreignKey: "form_id", targetKey: "id" });
 
     this.labSamples.belongsTo(this.geographical, { foreignKey: 'geographical_area_id', as: "geographicalLabel" });
   }
@@ -4748,6 +4750,10 @@ class Plants {
         [Sequelize.col("plants_physicochemical_properties.boiling_point"), "bp"],
         [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction.id"), "plantExtractionId"],
         [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction.preparation"), "preparation"],
+        [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantSubPart.id"), "plantSubPartId"],
+        [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantSubPart.name"), "plantSubPartName"],
+        [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantPartForms.id"), "plantPartFormId"],
+        [Sequelize.col("plants_physicochemical_properties->physicoPlantsExtraction->extractionPlantPartForms.name"), "plantPartFormName"],
       ];
 
       condition.include = [
@@ -4785,6 +4791,18 @@ class Plants {
                 {
                   model: this.plantsParts,
                   as: "extractionPlantPart",
+                  attributes: [],
+                  required: false,
+                },
+                {
+                  model: this.subParts,
+                  as: "extractionPlantSubPart",
+                  attributes: [],
+                  required: false,
+                },
+                {
+                  model: this.forms,
+                  as: "extractionPlantPartForms",
                   attributes: [],
                   required: false,
                 },
@@ -4838,9 +4856,20 @@ class Plants {
             value: element.plantPartId2 ? element.plantPartId2 : element.plantPartId1 ? element.plantPartId1 : '',
             label: element.plantPartName2 ? element.plantPartName2 : element.plantPartName1 ? element.plantPartName1 : ''
           }
-
           tempData.preparation = {
             label: element.preparation ? element.preparation : ""
+          }
+          tempData.plantSubPart = {
+            value: element.plantSubPartId ? element.plantSubPartId : "",
+            label: element.plantSubPartName ? element.plantSubPartName : ""
+          }
+          tempData.plantPartForm = {
+            value: element.plantPartFormId ? element.plantPartFormId : "",
+            label: element.plantPartFormName ? element.plantPartFormName : ""
+          }
+          tempData.plantExtraction = {
+            value: element.plantExtractionId ? element.plantExtractionId : "",
+            label: element.plantExtractionId ? element.plantExtractionId.toString() : ""
           }
 
           dataSet.rowList.push({
