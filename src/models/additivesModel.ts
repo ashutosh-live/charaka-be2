@@ -5363,86 +5363,86 @@ class Additives {
                 value:
                   replacementData && replacementData.plantId
                     ? replacementData.plantId
-                    : null,
+                    : "",
                 label:
                   replacementData && replacementData.plantName
                     ? replacementData.plantName
-                    : null,
+                    : "",
               },
               plantPart: {
                 value:
                   replacementData && replacementData.plantPartId
                     ? replacementData.plantPartId
-                    : null,
+                    : "",
                 label:
                   replacementData && replacementData.plantPartName
                     ? replacementData.plantPartName
-                    : null,
+                    : "",
               },
               plantForm: {
                 value:
                   replacementData && replacementData.formId
                     ? replacementData.formId
-                    : null,
+                    : "",
                 label:
                   replacementData && replacementData.formName
                     ? replacementData.formName
-                    : null,
+                    : "",
               },
               preparation: {
                 value: additiveReplacement[key].plant_extraction_id,
                 label:
                   replacementData && replacementData.preparation
                     ? replacementData.preparation
-                    : null,
+                    : "",
               },
               functionality: {
                 value:
                   functionalityData && functionalityData.functionalityId
                     ? functionalityData.functionalityId
-                    : null,
+                    : "",
                 label:
                   functionalityData && functionalityData.functionalityName
                     ? functionalityData.functionalityName
-                    : null,
+                    : "",
               },
               source: {
                 value:
                   functionalityData && functionalityData.sourceId
                     ? functionalityData.sourceId
-                    : null,
+                    : "",
                 label:
                   functionalityData && functionalityData.sourceName
                     ? functionalityData.sourceName
-                    : null,
+                    : "",
               },
               sourceLink: {
                 label:
                   functionalityData && functionalityData.sourceLink
                     ? functionalityData.sourceLink
-                    : null,
+                    : "",
               },
               explanation: {
                 label:
                   functionalityData && functionalityData.explanation
                     ? functionalityData.explanation
-                    : null,
+                    : "",
               },
               bioActiveCompounds: {
                 label:
                   functionalityData && functionalityData.bioActiveCompounds
                     ? functionalityData.bioActiveCompounds
-                    : null,
+                    : "",
               },
               plantImage: {
                 value:
                   replacementData && replacementData.imageId
                     ? replacementData.imageId
-                    : null,
+                    : "",
                 label:
                   replacementData && replacementData.plantImage
                     ? replacementData.plantImage
-                    : null,
+                    : "",
               },
               comment: {
                 label:
@@ -5466,6 +5466,30 @@ class Additives {
                     : "",
                 label: additiveReplacement[key] && additiveReplacement[key].replacement_status
                     ? additiveReplacement[key].replacement_status
+                    : "",
+              },
+              scientificName: {
+                label:
+                  replacementData && replacementData.scientificName
+                    ? replacementData.scientificName
+                    : "",
+              },
+              family: {
+                label:
+                  replacementData && replacementData.family
+                    ? replacementData.family
+                    : "",
+              },
+              edibleUse: {
+                label:
+                  replacementData && replacementData.edibleUse
+                    ? replacementData.edibleUse
+                    : "",
+              },
+              edibleParts: {
+                label:
+                  replacementData && replacementData.edibleParts
+                    ? replacementData.edibleParts
                     : "",
               },
             },
