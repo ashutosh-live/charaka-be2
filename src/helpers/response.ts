@@ -524,6 +524,10 @@ const responseCode = {
         code: 'PLANT0067',
         msg: 'Please select a file before submit.'
     },
+    'PLANT0068': {
+        code: 'PLANT0068',
+        msg: 'Invalid field paramter.'
+    },
 
 
     'LABSAMPLE0001': {
@@ -940,8 +944,12 @@ const responseCode = {
         msg: 'Other replacement displayed successfully.'
     },
     'ADTIVE0101': {
-        code: 'PADTIVE0101',
+        code: 'ADTIVE0101',
         msg: 'Invalid additive plant replacement id'
+    },
+    'ADTIVE0102': {
+        code: 'ADTIVE0102',
+        msg: 'Please select required fields.'
     },
 
     //
