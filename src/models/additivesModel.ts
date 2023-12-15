@@ -5363,86 +5363,86 @@ class Additives {
                 value:
                   replacementData && replacementData.plantId
                     ? replacementData.plantId
-                    : null,
+                    : 0,
                 label:
                   replacementData && replacementData.plantName
                     ? replacementData.plantName
-                    : null,
+                    : "",
               },
               plantPart: {
                 value:
                   replacementData && replacementData.plantPartId
                     ? replacementData.plantPartId
-                    : null,
+                    : 0,
                 label:
                   replacementData && replacementData.plantPartName
                     ? replacementData.plantPartName
-                    : null,
+                    : "",
               },
               plantForm: {
                 value:
                   replacementData && replacementData.formId
                     ? replacementData.formId
-                    : null,
+                    : 0,
                 label:
                   replacementData && replacementData.formName
                     ? replacementData.formName
-                    : null,
+                    : "",
               },
               preparation: {
                 value: additiveReplacement[key].plant_extraction_id,
                 label:
                   replacementData && replacementData.preparation
                     ? replacementData.preparation
-                    : null,
+                    : "",
               },
               functionality: {
                 value:
                   functionalityData && functionalityData.functionalityId
                     ? functionalityData.functionalityId
-                    : null,
+                    : 0,
                 label:
                   functionalityData && functionalityData.functionalityName
                     ? functionalityData.functionalityName
-                    : null,
+                    : "",
               },
               source: {
                 value:
                   functionalityData && functionalityData.sourceId
                     ? functionalityData.sourceId
-                    : null,
+                    : 0,
                 label:
                   functionalityData && functionalityData.sourceName
                     ? functionalityData.sourceName
-                    : null,
+                    : "",
               },
               sourceLink: {
                 label:
                   functionalityData && functionalityData.sourceLink
                     ? functionalityData.sourceLink
-                    : null,
+                    : "",
               },
               explanation: {
                 label:
                   functionalityData && functionalityData.explanation
                     ? functionalityData.explanation
-                    : null,
+                    : "",
               },
               bioActiveCompounds: {
                 label:
                   functionalityData && functionalityData.bioActiveCompounds
                     ? functionalityData.bioActiveCompounds
-                    : null,
+                    : "",
               },
               plantImage: {
                 value:
                   replacementData && replacementData.imageId
                     ? replacementData.imageId
-                    : null,
+                    : 0,
                 label:
                   replacementData && replacementData.plantImage
                     ? replacementData.plantImage
-                    : null,
+                    : "",
               },
               comment: {
                 label:
@@ -5454,7 +5454,7 @@ class Additives {
                 value:
                   additiveReplacement[key] && additiveReplacement[key].replacement_type
                     ? additiveReplacement[key].replacement_type
-                    : "",
+                    : 0,
                 label: additiveReplacement[key] && additiveReplacement[key].replacement_type && additiveReplacement[key].replacement_type == PRIMARY_REPLACEMENT_TYPE
                   ? PRIMARY_REPLACEMENT_TYPE_LABEL
                   : additiveReplacement[key] && additiveReplacement[key].replacement_type && additiveReplacement[key].replacement_type == SECONDARY_REPLACEMENT_TYPE
@@ -5463,9 +5463,43 @@ class Additives {
               status: {
                 value: additiveReplacement[key] && additiveReplacement[key].status
                     ? additiveReplacement[key].status
-                    : "",
+                    : 0,
                 label: additiveReplacement[key] && additiveReplacement[key].replacement_status
                     ? additiveReplacement[key].replacement_status
+                    : "",
+              },
+              scientificName: {
+                label:
+                  replacementData && replacementData.scientificName
+                    ? replacementData.scientificName
+                    : "",
+              },
+              family: {
+                label:
+                  replacementData && replacementData.family
+                    ? replacementData.family
+                    : "",
+              },
+              edibleUse: {
+                label:
+                  replacementData && replacementData.edibleUse
+                    ? replacementData.edibleUse
+                    : "",
+              },
+              edibleParts: {
+                label:
+                  replacementData && replacementData.edibleParts
+                    ? replacementData.edibleParts
+                    : "",
+              },
+              plantSubPart: {
+                value:
+                  replacementData && replacementData.subPartId
+                    ? replacementData.subPartId
+                    : 0,
+                label:
+                  replacementData && replacementData.subPartName
+                    ? replacementData.subPartName
                     : "",
               },
             },

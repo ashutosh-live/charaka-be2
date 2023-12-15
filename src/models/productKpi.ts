@@ -367,6 +367,7 @@ class productKPI {
             return callback(check, productKPIData, "PRODUCT00149")
 
         } catch (error) {
+            console.error(error)
             return callback(true, null, "GEN0004")
         }
     }
@@ -484,56 +485,56 @@ class productKPI {
         } catch (error) {
           return callback(true, null, "GEN0004");
         }
-      }
-
-
+    }
 
     public async editProductKPI(kpiData: any, id: number, callback: Function): Promise<any> {
         try {
-            let isFirstVariantUniqueToKPI;    
-            let productKPIUpdate;
+            let isFirstVariantUniqueToKPI:any;    
+            let productKPIUpdate:any;
+            let variant = null;
             for (const val of kpiData) {
-                let variant;
-                const existingVariant = await this.productVariant.findOne({
-                    where: { variant_name: val.variantName }
-                });
-
-                // Check if this variant is associated with other KPIs
-                if(existingVariant){
-                    variant = existingVariant
-                } else {
-                    let kpi = await this.productKpi.findOne({
-                        where: { id: val.id }
+                if(val.variantName && val.user_product_variant_id){
+                    variant = await this.productVariant.findOne({
+                        where: { id: val.user_product_variant_id}
                     });
-
+                } else if(val.variantName && !(val.user_product_variant_id)){
+                    
+                    // Check if this variant is associated with other KPIs
                     const existingFirstVariant = await this.productVariant.findOne({
-                        where: { id: kpi.user_product_variant_id}
+                        where: {variant_name: val.variantName}
                     });
-                    isFirstVariantUniqueToKPI = await this.productKpi.count({
-                        where: {
-                            user_product_variant_id:  existingFirstVariant.id ,
-                            id: { [Op.ne]: val.id } // Exclude the current KPI being updated
+                    if(existingFirstVariant){
+                        isFirstVariantUniqueToKPI = await this.productKpi.count({
+                            where: {
+                                user_product_variant_id: existingFirstVariant.id ,
+                                id: { [Op.ne]: val.id } // Exclude the current KPI being updated
+                            }
+                        });
+                        if (isFirstVariantUniqueToKPI=== 0) {
+                            // Update the existing variant if it's unique to this KPI
+                            await existingFirstVariant.update({ variant_name: val.variantName });
+                            variant = existingFirstVariant;
+                        }else {
+                            // Create new variant if it doesn't exist
+                            variant= await this.productVariant.create({
+                                variant_name: val.variantName,
+                                created_by: +id
+                            });
                         }
-                    });
-                    if (isFirstVariantUniqueToKPI=== 0) {
-                        // Update the existing variant if it's unique to this KPI
-                        await existingFirstVariant.update({ variant_name: val.variantName });
-                        variant = existingFirstVariant;
                     }else {
                         // Create new variant if it doesn't exist
-                        variant = await this.productVariant.create({
+                        variant= await this.productVariant.create({
                             variant_name: val.variantName,
                             created_by: +id
                         });
                     }
-                }
-                
+                }                
                 productKPIUpdate = await this.productKpi.update({
                     user_product_id: +val.user_product_id,
                     user_product_kpi_lookup_id: +val.user_product_kpi_lookup_id,
                     kpi_level: +val.kpi_level,
                     kpi_value: val.kpi_value,
-                    user_product_variant_id: variant.id,
+                    user_product_variant_id: variant && Object.keys(variant).length > 0 ? variant.id : null,
                     updated_by: +id,
                     updatedAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
                 }, {
