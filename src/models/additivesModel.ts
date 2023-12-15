@@ -5363,7 +5363,7 @@ class Additives {
                 value:
                   replacementData && replacementData.plantId
                     ? replacementData.plantId
-                    : "",
+                    : 0,
                 label:
                   replacementData && replacementData.plantName
                     ? replacementData.plantName
@@ -5373,7 +5373,7 @@ class Additives {
                 value:
                   replacementData && replacementData.plantPartId
                     ? replacementData.plantPartId
-                    : "",
+                    : 0,
                 label:
                   replacementData && replacementData.plantPartName
                     ? replacementData.plantPartName
@@ -5383,7 +5383,7 @@ class Additives {
                 value:
                   replacementData && replacementData.formId
                     ? replacementData.formId
-                    : "",
+                    : 0,
                 label:
                   replacementData && replacementData.formName
                     ? replacementData.formName
@@ -5400,7 +5400,7 @@ class Additives {
                 value:
                   functionalityData && functionalityData.functionalityId
                     ? functionalityData.functionalityId
-                    : "",
+                    : 0,
                 label:
                   functionalityData && functionalityData.functionalityName
                     ? functionalityData.functionalityName
@@ -5410,7 +5410,7 @@ class Additives {
                 value:
                   functionalityData && functionalityData.sourceId
                     ? functionalityData.sourceId
-                    : "",
+                    : 0,
                 label:
                   functionalityData && functionalityData.sourceName
                     ? functionalityData.sourceName
@@ -5438,7 +5438,7 @@ class Additives {
                 value:
                   replacementData && replacementData.imageId
                     ? replacementData.imageId
-                    : "",
+                    : 0,
                 label:
                   replacementData && replacementData.plantImage
                     ? replacementData.plantImage
@@ -5454,7 +5454,7 @@ class Additives {
                 value:
                   additiveReplacement[key] && additiveReplacement[key].replacement_type
                     ? additiveReplacement[key].replacement_type
-                    : "",
+                    : 0,
                 label: additiveReplacement[key] && additiveReplacement[key].replacement_type && additiveReplacement[key].replacement_type == PRIMARY_REPLACEMENT_TYPE
                   ? PRIMARY_REPLACEMENT_TYPE_LABEL
                   : additiveReplacement[key] && additiveReplacement[key].replacement_type && additiveReplacement[key].replacement_type == SECONDARY_REPLACEMENT_TYPE
@@ -5463,7 +5463,7 @@ class Additives {
               status: {
                 value: additiveReplacement[key] && additiveReplacement[key].status
                     ? additiveReplacement[key].status
-                    : "",
+                    : 0,
                 label: additiveReplacement[key] && additiveReplacement[key].replacement_status
                     ? additiveReplacement[key].replacement_status
                     : "",
@@ -5490,6 +5490,16 @@ class Additives {
                 label:
                   replacementData && replacementData.edibleParts
                     ? replacementData.edibleParts
+                    : "",
+              },
+              plantSubPart: {
+                value:
+                  replacementData && replacementData.subPartId
+                    ? replacementData.subPartId
+                    : 0,
+                label:
+                  replacementData && replacementData.subPartName
+                    ? replacementData.subPartName
                     : "",
               },
             },

@@ -6116,6 +6116,8 @@ class Plants {
           [Sequelize.col("plantsParts.name"), "plantPartName"],
           [Sequelize.col("plantsImages1.id"), "imageId"],
           [Sequelize.col("plantsImages1.file_path"), "plantImage"],
+          [Sequelize.col("subParts.id"), "subPartId"],
+          [Sequelize.col("subParts.name"), "subPartName"],
         ],
         include: [
           {
@@ -6135,6 +6137,12 @@ class Plants {
             as: "plantsParts",
             attributes: [],
             required: true,
+          },
+          {
+            model: this.subParts,
+            as: "subParts",
+            attributes: [],
+            required: false,
           },
           {
             model: this.plantsImages,
