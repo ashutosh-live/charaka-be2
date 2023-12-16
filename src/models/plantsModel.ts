@@ -6108,10 +6108,16 @@ class Plants {
           ["preparation", "preparation"],
           ["status", "status"],
           [Sequelize.col("plants.name"), "plantName"],
+          [Sequelize.col("plants.scientific_name"), "scientificName"],
+          [Sequelize.col("plants.family"), "family"],
+          [Sequelize.col("plants.edible_use"), "edibleUse"],
+          [Sequelize.col("plants.edible_parts"), "edibleParts"],
           [Sequelize.col("forms.name"), "formName"],
           [Sequelize.col("plantsParts.name"), "plantPartName"],
           [Sequelize.col("plantsImages1.id"), "imageId"],
           [Sequelize.col("plantsImages1.file_path"), "plantImage"],
+          [Sequelize.col("subParts.id"), "subPartId"],
+          [Sequelize.col("subParts.name"), "subPartName"],
         ],
         include: [
           {
@@ -6131,6 +6137,12 @@ class Plants {
             as: "plantsParts",
             attributes: [],
             required: true,
+          },
+          {
+            model: this.subParts,
+            as: "subParts",
+            attributes: [],
+            required: false,
           },
           {
             model: this.plantsImages,
