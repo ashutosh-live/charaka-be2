@@ -717,36 +717,36 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const { user_product_id, kpi } = request.body;
-                        const variantNames = kpi.map(k => k.variantName);
+                        let variantNames = [];
+                        variantNames = kpi.map(k => k.variantName ? k.variantName : null);
+                            productKPIModel.saveVariants(variantNames, +request.headers.userId, async (error, variantIdMap) => {
+                                if (error) {
+                                    console.error(error)
+                                    return apiResponse.ErrorResponse(response, "GEN0004");
+                                } else {
+                                    const kpiData = kpi.map((val) => {
+                                        return {
+                                            user_product_id: parseInt(user_product_id),
+                                            user_product_kpi_lookup_id: parseInt(val.user_product_kpi_lookup_id),
+                                            kpi_level: parseInt(val.kpi_level),
+                                            kpi_value: val.kpi_value,
+                                            user_product_variant_id: val.variantName ? variantIdMap[val.variantName] : null ,
+                                            createdBy: request.headers.userId,
+                                            createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                                        }
+                                    })
+                                    productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
+                                        if (error) {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        } else {
 
-                        productKPIModel.saveVariants(variantNames,  +request.headers.userId, async (error, variantIdMap) => {
-                            if (error) {
-                                console.error(error)
-                                return apiResponse.ErrorResponse(response, "GEN0004");
-                            } else {
-                                const kpiData = kpi.map((val) => {
-                                    return {
-                                        user_product_id: parseInt(user_product_id),
-                                        user_product_kpi_lookup_id: parseInt(val.user_product_kpi_lookup_id),
-                                        kpi_level: parseInt(val.kpi_level),
-                                        kpi_value: val.kpi_value,
-                                        user_product_variant_id: variantIdMap[val.variantName], 
-                                        createdBy: request.headers.userId,
-                                        createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
-                                    }
-                                })
-                                productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
-                                    if (error) {
-                                        return apiResponse.ErrorResponse(response, code);
-                                    } else {
-                                
-                                        return apiResponse.successResponseWithData(response, code, data);
-                                    }
-                                })
-                            };
-                        })
-                    
+                                            return apiResponse.successResponseWithData(response, code, data);
+                                        }
+                                    })
+                                }
+                            })
                     }
+
                 } catch (error) {
                     console.error(error)
                     createLog(error, 'addKpisToProduct', null, "productsController");
