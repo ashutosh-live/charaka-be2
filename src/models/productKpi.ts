@@ -336,19 +336,22 @@ class productKPI {
             const variantIdMap = {};
     
             for (const name of variantNames) {
-                let variant = await this.productVariant.findOne({
-                    where: { variant_name: name }
-                });
-    
-                if (!variant) {
-                    variant = await this.productVariant.create({
-                        variant_name: name,
-                        created_by: userId
+                if(name){
+                    let variant = await this.productVariant.findOne({
+                        where: { variant_name: name }
                     });
+        
+                    if (!variant) {
+                        variant = await this.productVariant.create({
+                            variant_name: name,
+                            created_by: userId
+                        });
+                    }
+        
+                    variantIdMap[name] = variant.id;
                 }
-    
-                variantIdMap[name] = variant.id;
-            }
+                }
+                
     
             return callback(false, variantIdMap);
         } catch (error) {
@@ -540,6 +543,7 @@ class productKPI {
                 }, {
                     where: { id: val.id }
                 });
+                variant = null;
             }
                 return callback(false, productKPIUpdate, "PRODUCT00150")
 
