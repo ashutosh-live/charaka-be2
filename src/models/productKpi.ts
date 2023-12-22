@@ -543,6 +543,7 @@ class productKPI {
                 }, {
                     where: { id: val.id }
                 });
+                variant = null;
             }
                 return callback(false, productKPIUpdate, "PRODUCT00150")
 
