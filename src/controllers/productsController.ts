@@ -6202,7 +6202,7 @@ public addDocumentProduct(): any {
                     if (haveMaxLimitExceededFiles) {
                         return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                     }
-                    s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/Documents', subFolderName, request, response, ['docs'], productId, async function (err: any, docName: any) {
+                    s3.uploadProductFileToLocalAndSaveToS3('uploadProductDocs', 'products/Documents', subFolderName, request, response, ['docs'], productId, async function (err: any, docName: any) {
                         if (err) {
                             return apiResponse.ErrorResponse(response, "PRODUCT0010");
                         } else {
