@@ -7574,37 +7574,23 @@ class Additives {
             })
           };
 
-          if (element.workStatus == QUALITY_REVIEW_COMPLETE) {
-            insertData.push({
-              additive_id: element.additiveId,
-              food_category_id: element.foodCategory ? element.foodCategory : null,
-              assigned_to: assignedTo ? assignedTo : null,
-              comments: element.comment ? element.comment : null,
-              due_date: dueDate ? dueDate : null,
-              workStatus: element.workStatus ? element.workStatus : null,
-              previous_workStatus: previous_workStatus ? previous_workStatus : null,
-              status: IS_ACTIVE,
-              created_by: request.headers.userId,
-              updated_by: request.headers.userId
-            });
-          } else {
-            if (!element.assignedTo || !element.workStatus || !element.foodCategory) {
-              return callback(true, "ADTIVE0102")
-            };
+          if (!element.assignedTo || !element.workStatus || !element.foodCategory) {
+            return callback(true, "ADTIVE0102")
+          };
 
-            insertData.push({
-              additive_id: element.additiveId,
-              food_category_id: element.foodCategory ? element.foodCategory : null,
-              assigned_to: element.assignedTo,
-              comments: element.comment ? element.comment : null,
-              workStatus: element.workStatus,
-              previous_workStatus: previous_workStatus ? previous_workStatus : null,
-              status: IS_ACTIVE,
-              due_date: element.dueDate ? element.dueDate : null,
-              created_by: request.headers.userId,
-              updated_by: request.headers.userId
-            });
-          }
+          insertData.push({
+            additive_id: element.additiveId,
+            food_category_id: element.foodCategory ? element.foodCategory : null,
+            assigned_to: element.assignedTo,
+            comments: element.comment ? element.comment : null,
+            workStatus: element.workStatus,
+            previous_workStatus: previous_workStatus ? previous_workStatus : null,
+            status: IS_ACTIVE,
+            due_date: element.dueDate ? element.dueDate : null,
+            created_by: request.headers.userId,
+            updated_by: request.headers.userId
+          });
+
           additiveIds.push(element.additiveId)
           foodCategory = element.foodCategory
         };
