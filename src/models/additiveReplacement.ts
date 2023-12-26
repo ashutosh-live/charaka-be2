@@ -2419,12 +2419,15 @@ class AdditiveReplacement {
               let output = [];
               let foodCategoryIds = [];
               let productCategoryIds = [];
+              let productCheck = false;
+              let foodCheck = false;
 
               dataSet.productCategory.length > 0 &&
                 dataSet.productCategory.forEach((key) => {
                   let obj: { [key: string]: any } = {};
                   if (key.status == COMPLETED_STATUS && key.value !== undefined) {
                     productCategoryIds.push(key.value);
+                    productCheck = true;
                   };
 
                   obj = {
@@ -2443,6 +2446,7 @@ class AdditiveReplacement {
                   let obj: { [key: string]: any } = {};
                   if (key.status == COMPLETED_STATUS && key.value !== undefined) {
                     foodCategoryIds.push(key.value);
+                    foodCheck = true;
                   };
 
                   obj = {
@@ -2479,8 +2483,8 @@ class AdditiveReplacement {
                   where: {
                     additives_plant_replacement_id: repacementIds,
                     [Op.or]: {
-                      product_category: TEMP_PRODUCT_CATEGORY , //TEMP_PRODUCT_CATEGORY,
-                      food_category: TEMP_FOOD_CATEGORY, //TEMP_FOOD_CATEGORY
+                      product_category: productCheck ? TEMP_PRODUCT_CATEGORY : [], //TEMP_PRODUCT_CATEGORY,
+                      food_category: foodCheck ? TEMP_FOOD_CATEGORY : [], //TEMP_FOOD_CATEGORY
                     }
                   }
                 }).catch(error => console.log(error));
