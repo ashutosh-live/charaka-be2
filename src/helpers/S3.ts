@@ -119,6 +119,93 @@ class S3 {
         });
     }
 
+    private returnProductDocsResultingData(localFolderPathArray) {
+        for(const localFolderPath of localFolderPathArray){
+            if (fs.existsSync(localFolderPath)){
+                const files = fs.readdirSync(localFolderPath);
+                if (files && files.length == 0) {
+                    if (fs.existsSync(localFolderPath)){
+                        fs.rmdirSync(localFolderPath);
+                    }
+                }
+            }
+        }
+    }
+
+    public uploadProductFilesS3(folderPath, localFolderName, subFolderArray, id, callback) {
+        try {
+            let mainThis = this;
+            let uploadedFiles = [];
+            let rejectedFiles = [];
+            let updatedFileNames = [];
+            let localFolderPathArray = [];
+            const uploadPromises = subFolderArray.map((subFolderName)=>{
+                return new Promise((resolve)=>{
+                    let localFolderPath = './uploads/' + localFolderName + '/' + subFolderName + '/';
+                    localFolderPathArray.push(localFolderPath);
+                    if (fs.existsSync(localFolderPath)) {
+    
+                        async.forEachSeries(fs.readdirSync(localFolderPath), async function (file, callback2) {
+                            
+                            const lastSlashIndex = subFolderName.lastIndexOf('/');
+    
+                            // Extract the substring before the last slash and include the  last slash itself
+                            const substringBeforeLastSlash = subFolderName.substring(0, lastSlashIndex + 1);
+                            
+                            let key = (id) ? folderPath + "/" + id + "/" + substringBeforeLastSlash + file : folderPath + "/" + file;
+    
+                            if (fs.existsSync(localFolderPath + file)) {
+                                const fileContent = fs.readFileSync(localFolderPath + file);
+                                // Setting up S3 upload parameters
+                                let params: any = {
+                                    Bucket: mainThis.bucket,
+                                    Key: key, // File name you want to save as in S3
+                                    Body: fileContent
+                                };
+        
+                                var s3 = new aws.S3();
+                                s3.upload(params, async function (err, data) {
+                                    
+        
+                                    if (err) {
+                                        rejectedFiles.push(file);
+                                        mainThis.deleteLocalFiles(localFolderPath, file);
+                                        callback2();
+                                    }else{
+                                        uploadedFiles.push(file);
+                                        const parts = localFolderPath.split('/');
+                                        const updatedFileName = `${parts[4]}` + "/" + `${parts[5]}` + "/" +`${file}`;
+                                        updatedFileNames.push(updatedFileName);
+
+                                        mainThis.deleteLocalFiles(localFolderPath, file);
+                                        callback2();
+                                    }
+                                });
+                            } else {
+                                rejectedFiles.push(file);
+                                callback2();
+                            }
+                        }, async function () {
+                            resolve(null);
+                        });
+                    } else {
+                        resolve(null);
+                    }
+                });
+            });
+            /* Finished the second series, now we mark the iteration of first series done */
+            mainThis.returnProductDocsResultingData(localFolderPathArray);
+            return Promise.all(uploadPromises).then(()=>{
+                return callback(null, updatedFileNames, rejectedFiles);
+            });
+           
+        } catch (error) {
+            
+            return callback(true,error);
+        }
+
+    }
+
     public uploadFilesS3(folderPath, localFolderName, subFolderName, id, callback) {
 
         let mainThis = this;
@@ -227,6 +314,83 @@ class S3 {
                 callback(errorObj.msg, null)
             }
         } catch (err) {
+            return callback(err, null);
+        }
+    }
+
+
+    uploadProductFileToLocalAndSaveToS3(localFolderName, s3BucketFolder, subFolderName, request, response, extTypes, id, callback) {
+        try {
+            let subFolder2Name;
+            let subFolder3Name; 
+            let thisRef; 
+            let subFolderArray = []
+            for (let i = 0; i < request.files.length; i++) {
+                const file = request.files[i];
+                var errorObj = null;
+                const parts = file.fieldname.split('/');
+
+                // Assign values to subFolder2 and subFolder3
+                 subFolder2Name = parts[1]; 
+                 subFolder3Name = parts[2]; 
+            
+                thisRef = this;
+                var root = './uploads';
+                if (!fs.existsSync(root)) {
+                    fs.mkdirSync(root);
+                }
+                var dir = root + '/' + localFolderName + '/';
+                if (!fs.existsSync(dir)) {
+                    fs.mkdirSync(dir);
+                }
+                dir = root + '/' + localFolderName + '/original/';
+                if (!fs.existsSync(dir)) {
+                    fs.mkdirSync(dir);
+                }
+                
+                dir = root + '/' + localFolderName + '/original/' + subFolder2Name + '/' ;
+                if (!fs.existsSync(dir)) {
+                    fs.mkdirSync(dir);
+                }
+                dir = root + '/' + localFolderName + '/original/' + subFolder2Name + '/'  + subFolder3Name + '/';
+                if (!fs.existsSync(dir)) {
+                    fs.mkdirSync(dir);
+                }
+                dir = root + '/' + localFolderName + '/original/' + subFolder2Name + '/'  + subFolder3Name + '/' + subFolderName + '/';
+                if (!fs.existsSync(dir)) {
+                    fs.mkdirSync(dir);
+                }
+                var errorObj = null;
+                
+                extTypes.forEach(function (extType, index) {
+                    if (errorObj == null || (errorObj.error != true)) {
+                        errorObj = thisRef.fileValidation(file, extType);
+                    }
+                });
+                console.error(errorObj)
+                if (errorObj == null || (errorObj.error != true)) {
+                        let convFileName = Date.now() + randomstring.generate({ length: 4, charset: 'alphabetic' }) + path.extname(file.originalname);
+                        if (file.originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1) {
+                            convFileName = Date.now() + randomstring.generate({ length: 4, charset: 'alphabetic' }) + 'default' + path.extname(file.originalname);
+                        }
+                        fs.writeFileSync(dir + convFileName, file.buffer);
+                    const subFolderPath = `${subFolder2Name}` + "/" +`${subFolder3Name}`+ "/" + subFolderName;
+                    if (!subFolderArray.includes(subFolderPath)) {
+                        subFolderArray.push(subFolderPath);
+                    }
+                }
+            }
+                    thisRef.uploadProductFilesS3(s3BucketFolder, `${localFolderName}/original`, subFolderArray, id, function (err, docName) {
+                        if(err){
+                            return callback(err, null);
+                        }else{
+                            return callback(null, docName);
+                        }
+                    });
+        
+           
+        } catch (err) {
+            console.error(err)
             return callback(err, null);
         }
     }
