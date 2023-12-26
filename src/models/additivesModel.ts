@@ -7529,8 +7529,8 @@ class Additives {
     let preAdditiveTaskAssignee = await this.additiveTaskAssignee.findOne({
       attributes: [
         ["workStatus", "workStatus"],
-        ["assigned_to", "assignedTo"],
-        ["due_date", "dueDate"]
+        // ["assigned_to", "assignedTo"],
+        // ["due_date", "dueDate"]
       ],
       where: {
             additive_id: additiveId,
@@ -7549,7 +7549,7 @@ class Additives {
       if(preAdditiveTaskAssignee){   
         return callback(false, preAdditiveTaskAssignee);
       }else{
-        return callback(true, "error");
+        return callback(true);
       }
   }
   public async assignTaskWithCategory(request: Request, callback: Function): Promise<any> {
@@ -7561,15 +7561,13 @@ class Additives {
       // request.body.forEach(async (element) => {
       for (const element of request.body) {
         let previous_workStatus = null;
-        let assignedTo = null;
-        let dueDate = null;
         if (element.additiveId) {
           if (element.foodCategory) {
             await this.getPreAdditiveTaskAssignee(element.additiveId, element.foodCategory, element.workStatus, function (error: boolean, data: any) {
               if (!error) {
                 previous_workStatus = data.workStatus;
-                assignedTo = data.assignedTo;
-                dueDate = data.dueDate;
+                //assignedTo = data.assignedTo;
+                //dueDate = data.dueDate;
               }
             })
           };
@@ -7578,9 +7576,9 @@ class Additives {
             insertData.push({
               additive_id: element.additiveId,
               food_category_id: element.foodCategory ? element.foodCategory : null,
-              assigned_to: assignedTo ? assignedTo : null,
+              assigned_to: request.headers.userId || 0,
               comments: element.comment ? element.comment : null,
-              due_date: dueDate ? dueDate : null,
+              due_date: Date.now(),
               workStatus: element.workStatus ? element.workStatus : null,
               previous_workStatus: previous_workStatus ? previous_workStatus : null,
               status: IS_ACTIVE,
