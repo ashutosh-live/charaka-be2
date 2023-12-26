@@ -7,7 +7,8 @@ import { Request, Response } from "express";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import additivesModel from "./additivesModel";
 import plantModel from "./plantsModel";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant"
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL
+,TEMP_PRODUCT_CATEGORY,TEMP_FOOD_CATEGORY, TEMP_FUNCTIONALITY } from "../helpers/constant"
 
 
 class AdditiveReplacement {
@@ -2372,6 +2373,7 @@ class AdditiveReplacement {
   ): Promise<any> {
     try {
       let error = true;
+      let extractionId: number;
 
       await this.additivesReplacements
         .findOne({
@@ -2383,6 +2385,8 @@ class AdditiveReplacement {
         })
         .then(async (data) => {
           if (data && data.id) {
+            extractionId = data.plant_extraction_id;
+
             await this.additiveReplacementTags.destroy({
               where: {
                 additive_id: additiveId,
@@ -2413,9 +2417,16 @@ class AdditiveReplacement {
 
             if (dataSet.productCategory.length || dataSet.foodCategory.length) {
               let output = [];
+              let foodCategoryIds = [];
+              let productCategoryIds = [];
+
               dataSet.productCategory.length > 0 &&
                 dataSet.productCategory.forEach((key) => {
                   let obj: { [key: string]: any } = {};
+                  if (key.status == COMPLETED_STATUS && key.value !== undefined) {
+                    productCategoryIds.push(key.value);
+                  };
+
                   obj = {
                     additive_id: additiveId,
                     additives_plant_replacement_id: data.id,
@@ -2430,6 +2441,10 @@ class AdditiveReplacement {
               dataSet.foodCategory.length > 0 &&
                 dataSet.foodCategory.forEach((key) => {
                   let obj: { [key: string]: any } = {};
+                  if (key.status == COMPLETED_STATUS && key.value !== undefined) {
+                    foodCategoryIds.push(key.value);
+                  };
+
                   obj = {
                     additive_id: additiveId,
                     additives_plant_replacement_id: data.id,
@@ -2441,9 +2456,36 @@ class AdditiveReplacement {
                   };
                   output.push(obj);
                 });
-                console.log(output,'output')
-              await this.additiveReplacementTags.bulkCreate(output)
+
+                await this.additiveReplacementTags.bulkCreate(output)
                 .catch((err) => console.log(err));
+
+              if (foodCategoryIds.length || productCategoryIds.length) {
+               let additiveData = await this.additives.findOne({ attributes: ["functionality_id"], where: { id: additiveId }, raw:true });
+
+               if (additiveData?.functionality_id == TEMP_FUNCTIONALITY) {
+                let repacementIds = await this.additivesReplacements.findAll({
+                  attributes: ["id"],
+                  where: {
+                    plant_extraction_id: extractionId
+                  },
+                  raw: true
+                }).then((replacementData: any) => replacementData.map((data: any) => data.id));
+
+                await this.additiveReplacementTags.update({
+                  replacement_status: COMPLETED_STATUS,
+                  updated_by: process.env.SYSTEM_ADMIN
+                }, {
+                  where: {
+                    additives_plant_replacement_id: repacementIds,
+                    [Op.or]: {
+                      product_category: TEMP_PRODUCT_CATEGORY , //TEMP_PRODUCT_CATEGORY,
+                      food_category: TEMP_FOOD_CATEGORY, //TEMP_FOOD_CATEGORY
+                    }
+                  }
+                }).catch(error => console.log(error));
+               };
+              }
             }
 
             error = false;
