@@ -417,6 +417,7 @@ class AdditiveReplacement {
             },
             {
               timestamps: false,
+              freezeTableName: true
             }
           );
       
@@ -748,7 +749,13 @@ class AdditiveReplacement {
       this.additivesReplacements.belongsTo(this.plantsExtraction, {foreignKey: 'plant_extraction_id', targetKey: 'id',as: 'additiveReplacementExtraction'});
       this.plantsExtraction.belongsTo(this.forms, {foreignKey: 'form_id', targetKey: 'id',as: 'additiveReplacementForm'});
       this.plantsExtraction.belongsTo(this.plantParts, {foreignKey: 'plant_part_id', targetKey: 'id',as: 'additiveReplacementPlantPart'});
-
+ 
+      this.additivesReplacements.belongsTo(this.additiveReplacementTags, {
+        foreignKey: 'id',
+        targetKey: 'additives_plant_replacement_id',
+        as: 'additiveReplacement'
+      });
+      
     }
 
     public async createAdditiveReplacementGroup(additiveId, userId, data, callback: Function): Promise<any> {
@@ -2425,7 +2432,7 @@ class AdditiveReplacement {
               dataSet.productCategory.length > 0 &&
                 dataSet.productCategory.forEach((key) => {
                   let obj: { [key: string]: any } = {};
-                  if (key.status == COMPLETED_STATUS && key.value !== undefined) {
+                  if (dataSet.replacementStatus == COMPLETED_STATUS && key.value !== undefined) {
                     productCategoryIds.push(key.value);
                     productCheck = true;
                   };
@@ -2444,7 +2451,7 @@ class AdditiveReplacement {
               dataSet.foodCategory.length > 0 &&
                 dataSet.foodCategory.forEach((key) => {
                   let obj: { [key: string]: any } = {};
-                  if (key.status == COMPLETED_STATUS && key.value !== undefined) {
+                  if (dataSet.replacementStatus == COMPLETED_STATUS && key.value !== undefined) {
                     foodCategoryIds.push(key.value);
                     foodCheck = true;
                   };
@@ -2464,31 +2471,53 @@ class AdditiveReplacement {
                 await this.additiveReplacementTags.bulkCreate(output)
                 .catch((err) => console.log(err));
 
-              if (foodCategoryIds.length || productCategoryIds.length) {
+              if (dataSet.replacementStatus == COMPLETED_STATUS && foodCategoryIds.length || productCategoryIds.length) {
                let additiveData = await this.additives.findOne({ attributes: ["functionality_id"], where: { id: additiveId }, raw:true });
 
                if (additiveData?.functionality_id == TEMP_FUNCTIONALITY) {
                 let repacementIds = await this.additivesReplacements.findAll({
                   attributes: ["id"],
+                  raw: true,
+                  include: [
+                    {
+                      model: this.additiveReplacementTags,
+                      as: "additiveReplacement",
+                      required: false,
+                    },
+                  ],
                   where: {
-                    plant_extraction_id: extractionId
-                  },
-                  raw: true
-                }).then((replacementData: any) => replacementData.map((data: any) => data.id));
-
-                await this.additiveReplacementTags.update({
-                  replacement_status: COMPLETED_STATUS,
-                  updated_by: process.env.SYSTEM_ADMIN
-                }, {
-                  where: {
-                    additives_plant_replacement_id: repacementIds,
+                    plant_extraction_id: extractionId,
+                    id: { [Op.ne]: data.id },
+                    replacement_status: { [Op.ne]: COMPLETED_STATUS },
                     [Op.or]: {
-                      product_category: productCheck ? TEMP_PRODUCT_CATEGORY : [], //TEMP_PRODUCT_CATEGORY,
-                      food_category: foodCheck ? TEMP_FOOD_CATEGORY : [], //TEMP_FOOD_CATEGORY
+                      '$additiveReplacement.product_category$': productCheck ? TEMP_PRODUCT_CATEGORY : [],
+                      '$additiveReplacement.food_category$': foodCheck ? TEMP_FOOD_CATEGORY : [],
                     }
-                  }
-                }).catch(error => console.log(error));
-               };
+                  },
+                }).then((replacementData: any) => replacementData.map((data: any) => data.id)).catch(error=> console.log(error));
+
+                // await this.additiveReplacementTags.update({
+                //   replacement_status: COMPLETED_STATUS,
+                //   updated_by: process.env.SYSTEM_ADMIN
+                // }, {
+                //   where: {
+                //     additives_plant_replacement_id: repacementIds,
+                //     [Op.or]: {
+                //       product_category: productCheck ? TEMP_PRODUCT_CATEGORY : [], //TEMP_PRODUCT_CATEGORY,
+                //       food_category: foodCheck ? TEMP_FOOD_CATEGORY : [], //TEMP_FOOD_CATEGORY
+                //     }
+                //   }
+                // }).catch(error => console.log(error));
+
+                await this.additivesReplacements.update({
+                    replacement_status: COMPLETED_STATUS,
+                    updated_by: process.env.SYSTEM_ADMIN
+                  }, {
+                    where: {
+                      id: _.uniq(repacementIds)
+                    }
+                  }).catch(error => console.log(error));
+                };
               }
             }
 
