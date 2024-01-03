@@ -645,7 +645,7 @@ class replacementGroups {
               attributes: ["id", "name", "status"],
               required: false,
               where:{
-                product_category : { [Op.in]: userAuthorisedCategories }
+                id : { [Op.in]: userAuthorisedCategories }
               }
             },
             {
