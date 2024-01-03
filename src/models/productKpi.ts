@@ -6,9 +6,9 @@ class productKPI {
 
     private productKpiLookup;
     private productKpi;
-    private productEvalutionary;
-    private productFormulationTrials;
-    private sensoryEvaluationKpi;
+    public productEvalutionary;
+    public productFormulationTrials;
+    public sensoryEvaluationKpi;
     private productVariant;
     constructor() {
         this.productKpiLookup = db.define("user_product_kpi_lookup", {
