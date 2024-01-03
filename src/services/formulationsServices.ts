@@ -14,7 +14,6 @@ import productModel from "../models/productModel";
 import productKpiModel from "../models/productKpi";
 import { IS_ACTIVE } from "../helpers/constant";
 import productTeamMemberServices from "./productTeamMemberServices";
-import e = require("express");
 
 class productFormulation {
   private productFormulation;
