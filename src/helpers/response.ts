@@ -1566,7 +1566,7 @@ const responseCode = {
     },
     'PRODUCT00153': {
         code: 'PRODUCT00153',
-        msg: 'Formualtion test already saved for this user.'
+        msg: 'Formulation test has already been submitted for this user.'
     },
 
     
