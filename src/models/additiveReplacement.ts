@@ -28,6 +28,7 @@ class AdditiveReplacement {
   private additives;
   private forms;
   private plantParts;
+  private functionalities;
 
     constructor() {
 
@@ -679,6 +680,7 @@ class AdditiveReplacement {
             }
           );
 
+      this.functionalities = additivesModel.functionalities;
       this.foodCategory = additivesModel.foodCategory;
       this.productCategory = additivesModel.productCategory;
       this.additives = additivesModel.additives;
@@ -753,6 +755,12 @@ class AdditiveReplacement {
         foreignKey: 'id',
         targetKey: 'additives_plant_replacement_id',
         as: 'additiveReplacement'
+      });
+
+      this.additivesReplacements.belongsTo(this.functionalities, {
+        foreignKey: 'plant_functionality_id',
+        targetKey: 'id',
+        as: 'additiveReplacementFunctionalities'
       });
       
     }
@@ -2380,7 +2388,8 @@ class AdditiveReplacement {
     try {
       let error = true;
       let extractionId: number;
-
+      let functionalitityId: number;
+      
       await this.additivesReplacements
         .findOne({
           where: {
@@ -2392,6 +2401,7 @@ class AdditiveReplacement {
         .then(async (data) => {
           if (data && data.id) {
             extractionId = data.plant_extraction_id;
+            functionalitityId = data.plant_functionality_id;
 
             await this.additiveReplacementTags.destroy({
               where: {
@@ -2401,11 +2411,11 @@ class AdditiveReplacement {
             });
             let dbSet: {[k:string] :any} = {};
 
-            if (dataSet.replacementType) {
+            if (dataSet.replacementType !== null) {
               dbSet.replacement_type = dataSet.replacementType;
             }
 
-            if (dataSet.replacementStatus) {
+            if (dataSet.replacementStatus !== null) {
               dbSet.replacement_status = dataSet.replacementStatus;
             }
 
@@ -2441,7 +2451,7 @@ class AdditiveReplacement {
                     additives_plant_replacement_id: data.id,
                     product_category: key.value !== undefined ? key.value : null,
                     comment: key.comment,
-                    replacement_status: key.status,
+                    replacement_status: key.status ? key.status : null,
                     created_by: userId,
                     updated_by: userId,
                   };
@@ -2460,7 +2470,7 @@ class AdditiveReplacement {
                     additives_plant_replacement_id: data.id,
                     food_category: key.value !== undefined ? key.value : null,
                     comment: key.comment,
-                    replacement_status: key.status,
+                    replacement_status: key.status ? key.status : null,
                     created_by: userId,
                     updated_by: userId,
                   };
@@ -2470,29 +2480,37 @@ class AdditiveReplacement {
                 await this.additiveReplacementTags.bulkCreate(output)
                 .catch((err) => console.log(err));
 
-              if (foodCheck || productCheck && foodCategoryIds.length || productCategoryIds.length) {
+                if (foodCheck || productCheck && foodCategoryIds.length || productCategoryIds.length) {
 
                 let repacementIds = await this.additivesReplacements.findAll({
-                  attributes: ["id"],
+                 attributes: ["id"],
                   raw: true,
                   include: [
                     {
                       model: this.additiveReplacementTags,
                       as: "additiveReplacement",
                       required: false,
+                      include: []
                     },
                   ],
                   where: {
                     plant_extraction_id: extractionId,
                     id: { [Op.ne]: data.id },
-                    "$additiveReplacement.replacement_status$": { [Op.ne]: COMPLETED_STATUS },
-                    [Op.or]: {
+                    plant_functionality_id: functionalitityId,
+                    "$additiveReplacement.replacement_status$": {
+                      [Op.or]: [
+                        { [Op.ne]: COMPLETED_STATUS },
+                        null
+                      ]
+                    },
+                    [Op.or]:
+                    {
                       '$additiveReplacement.product_category$': productCategoryIds,
                       '$additiveReplacement.food_category$': foodCategoryIds
                     }
                   },
                 }).then((replacementData: any) => replacementData.map((data: any) => data.id)).catch(error=> console.log(error));
-
+                console.log(repacementIds,'repacementIds-------->>')
                 await this.additiveReplacementTags.update({
                   replacement_status: COMPLETED_STATUS,
                   updated_by: process.env.SYSTEM_ADMIN

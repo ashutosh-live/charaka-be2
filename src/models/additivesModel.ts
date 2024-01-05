@@ -47,7 +47,7 @@ class Additives {
   private additivesReplacements;
   private additivesReplacementsRegions;
   public foodCategory;
-  private functionalities;
+  public functionalities;
   private additivesProductCategories;
   public productCategory;
   private additivesSynonyms;
@@ -1102,6 +1102,7 @@ class Additives {
       },
       {
         timestamps: false,
+        freezeTableName: true
       }
     );
 
@@ -5126,14 +5127,17 @@ class Additives {
       };
 
       let additiveData = await this.additivesReplacements.create(dbSet);
-      let extractionId;
+      let extractionId: number;
+      let functionalitityId: number;
+      
       if (additiveData.id) {
         if (
           additiveSet.productCategory.length ||
           additiveSet.foodCategory.length
         ) {
           extractionId = additiveData.plant_extraction_id;
-
+          functionalitityId = additiveData.plant_functionality_id;
+          
           let output = [];
           let foodCategoryIds = [];
           let productCategoryIds = [];
@@ -5202,7 +5206,13 @@ class Additives {
                   where: {
                     plant_extraction_id: extractionId,
                     id: { [Op.ne]: additiveData.id },
-                    "$additiveReplacementTags1.replacement_status$": { [Op.ne]: COMPLETED_STATUS },
+                    plant_functionality_id: functionalitityId,
+                    "$additiveReplacement.replacement_status$": {
+                      [Op.or]: [
+                        { [Op.ne]: COMPLETED_STATUS },
+                        null
+                      ]
+                    },
                     [Op.or]: {
                       '$additiveReplacementTags1.product_category$': productCategoryIds,
                       '$additiveReplacementTags1.food_category$': foodCategoryIds
