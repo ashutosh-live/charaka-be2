@@ -2485,7 +2485,7 @@ class AdditiveReplacement {
                   where: {
                     plant_extraction_id: extractionId,
                     id: { [Op.ne]: data.id },
-                    replacement_status: { [Op.ne]: COMPLETED_STATUS },
+                    "$additiveReplacement.replacement_status$": { [Op.ne]: COMPLETED_STATUS },
                     [Op.or]: {
                       '$additiveReplacement.product_category$': productCategoryIds,
                       '$additiveReplacement.food_category$': foodCategoryIds
