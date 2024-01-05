@@ -2496,7 +2496,7 @@ class productModel {
         },
         selected_formulation_id: {
           type: DataTypes.BIGINT,
-          allowNull: false
+          allowNull: true
         },
         observation: {
           type: DataTypes.STRING,

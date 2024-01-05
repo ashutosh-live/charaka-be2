@@ -11,6 +11,7 @@ import { createLog } from "../models/loggerModel"
 // import additiveReplacementModel from "../models/additiveReplacement";
 import * as moment from 'moment';
 import productModel from "../models/productModel";
+import productKpiModel from "../models/productKpi";
 import { IS_ACTIVE } from "../helpers/constant";
 import productTeamMemberServices from "./productTeamMemberServices";
 
@@ -43,6 +44,9 @@ class productFormulation {
   private productFormulationTestResult;
   private productVariant;
   private productKpi;
+  private productSensoryEvaluations;
+  private sensoryEvaluationKpi;
+  private sensoryTrials;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -72,6 +76,9 @@ class productFormulation {
     this.productFormulationTestResult = productModel.productFormulationTestResult;
     this.productVariant = productModel.productVariant;
     this.productKpi = productModel.productKpi;
+    this.productSensoryEvaluations = productKpiModel.productEvalutionary;
+    this.sensoryEvaluationKpi = productKpiModel.sensoryEvaluationKpi;
+    this.sensoryTrials = productKpiModel.productFormulationTrials;
     this.compareFormulation = db.define(
       "formulation_comparison",
       {
@@ -3064,7 +3071,7 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
       },
       include :[{
         model: this.productFormulation,
-        attributes: ['formulation_id', 'formulation_name'],
+        attributes: ['formulation_id', 'formulation_name', 'product_id'],
         as: "primaryProductFormulation",
         required: false,
       },
@@ -3083,9 +3090,26 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
         },
         attributes: ['formulation_id', 'formulation_name'],
     });
+    let allSensoryEvaluations;
+    if(productFormulationTest?.primaryProductFormulation?.product_id){
+      allSensoryEvaluations = await this.productSensoryEvaluations.findAll({
+        where: {
+          user_product_id: productFormulationTest?.primaryProductFormulation?.product_id
+        },
+        attributes: ['id', 'user_product_id', 
+        [Sequelize.col("sensory_evaluation_kpi.id"), "sensory_evaluation_kpi_id"],
+        [Sequelize.col("sensory_evaluation_kpi.sensory_evaluation_kpi"), "sensory_evaluation_kpi_name"]
+      ],
+        include: [{ model: this.sensoryEvaluationKpi, attributes:[] }]
+      })
+    }
+    if(allSensoryEvaluations.length === 0) {
+      allSensoryEvaluations = [];
+    }
     productFormulationTest = JSON.parse(JSON.stringify(productFormulationTest))
    
-    productFormulationTest["allFormulations"]= allFormulations
+    productFormulationTest["allFormulations"]= allFormulations;
+    productFormulationTest["allSensoryEvaluations"]= allSensoryEvaluations;
 
     return callback(false, productFormulationTest, "PRODUCT00141");
   } catch (error) {
@@ -3133,29 +3157,54 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
   public async saveFormulationTestResult (formulationId: number, testId: number, userId:number, data: any, callback: Function ): Promise<any> {
     try{
       // Deconstruct Data to get individual fields
-      const { user_name, user_email, observation, comment, selectedSample } = data;
-
-      // Create the test result
-      const newTestResult = await this.productFormulationTestResult.create({
-        user_product_formulation_test_id: testId,
-        selected_formulation_id: selectedSample,
-        user_name,
-        user_email,
-        user_id : userId,
-        observation,
-        comment,
-        created_by: userId, 
-        updated_by: userId,
-      });
-      if (!newTestResult) {
-        return callback(true, null, 'PRODUCT00148');
+      const { user_name, user_email, observation, comment, selectedSample, sensoryKpiValue } = data;
+      if(user_email){
+        const fetchUser = await this.users.findOne({
+          where: {
+          email: user_email
+        }})
+        const isResultAlreadySaved = await this.productFormulationTestResult.findOne({
+          where: {
+          user_email
+        }});
+        if(isResultAlreadySaved){
+          return callback(true, null, 'PRODUCT00153');
+        } else {
+          // Create the test result
+          const newTestResult = await this.productFormulationTestResult.create({
+            user_product_formulation_test_id: testId,
+            selected_formulation_id: selectedSample,
+            user_name,
+            user_email,
+            user_id : fetchUser && fetchUser.id,
+            observation,
+            comment,
+            created_by: fetchUser && fetchUser.id, 
+            updated_by: fetchUser && fetchUser.id,
+          });
+          if(sensoryKpiValue && sensoryKpiValue.length > 0) {
+            const sensoryArray = sensoryKpiValue.map((obj: any) => {
+              return {
+                ...obj,
+                sensory_evaluation_kpi_user_id: fetchUser && fetchUser.id,
+                created_by: fetchUser && fetchUser.id, 
+                updated_by: fetchUser && fetchUser.id,
+              }
+            })
+            await this.sensoryTrials.bulkCreate(sensoryArray)
+          }
+          if (!newTestResult) {
+            return callback(true, null, 'PRODUCT00148');
+          }
+          // If creation is successful, call the callback with success
+          return callback(false, newTestResult, "PRODUCT00142");
+        }
+      } else {
+        return callback(true, null, "GEN0004");
       }
 
-      // If creation is successful, call the callback with success
-      return callback(false, newTestResult, "PRODUCT00142");
     } catch (error) {
       // If there's an error, call the callback with the error
-      console.error(error);
       return callback(true, null, "GEN0004");
     }
   }
