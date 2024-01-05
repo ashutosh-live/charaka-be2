@@ -5127,8 +5127,15 @@ class Additives {
       };
 
       let additiveData = await this.additivesReplacements.create(dbSet);
+      let functionalityData = await this.additives.findOne({
+        attributes: [["functionality_id", "functionalityId"]],
+        where: {
+          id: additiveSet.additiveId,
+        },
+        raw: true
+      }).catch(error => console.log(error));
+
       let extractionId: number;
-      let functionalitityId: number;
       
       if (additiveData.id) {
         if (
@@ -5136,7 +5143,6 @@ class Additives {
           additiveSet.foodCategory.length
         ) {
           extractionId = additiveData.plant_extraction_id;
-          functionalitityId = additiveData.plant_functionality_id;
           
           let output = [];
           let foodCategoryIds = [];
@@ -5201,13 +5207,20 @@ class Additives {
                       model: this.additiveReplacementTags,
                       as: "additiveReplacementTags1",
                       required: false,
+                      attributes: [],
+                    },
+                    {
+                      model: this.additives,
+                      as: "additiveTaskAssigneAdditives",
+                      required: false,
+                      attributes: [],
                     },
                   ],
                   where: {
                     plant_extraction_id: extractionId,
                     id: { [Op.ne]: additiveData.id },
-                    plant_functionality_id: functionalitityId,
-                    "$additiveReplacement.replacement_status$": {
+                    "$additiveTaskAssigneAdditives.functionality_id$": functionalityData.functionalityId,
+                    "$additiveReplacementTags1.replacement_status$": {
                       [Op.or]: [
                         { [Op.ne]: COMPLETED_STATUS },
                         null

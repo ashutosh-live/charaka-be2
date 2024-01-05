@@ -757,10 +757,10 @@ class AdditiveReplacement {
         as: 'additiveReplacement'
       });
 
-      this.additivesReplacements.belongsTo(this.functionalities, {
-        foreignKey: 'plant_functionality_id',
+      this.additivesReplacements.belongsTo(this.additives, {
+        foreignKey: 'additive_id',
         targetKey: 'id',
-        as: 'additiveReplacementFunctionalities'
+        as: 'additiveReplacementFunctionality'
       });
       
     }
@@ -2388,7 +2388,7 @@ class AdditiveReplacement {
     try {
       let error = true;
       let extractionId: number;
-      let functionalitityId: number;
+      let functionalityData;
       
       await this.additivesReplacements
         .findOne({
@@ -2401,7 +2401,6 @@ class AdditiveReplacement {
         .then(async (data) => {
           if (data && data.id) {
             extractionId = data.plant_extraction_id;
-            functionalitityId = data.plant_functionality_id;
 
             await this.additiveReplacementTags.destroy({
               where: {
@@ -2409,6 +2408,15 @@ class AdditiveReplacement {
                 additives_plant_replacement_id: replacementId,
               },
             });
+
+           functionalityData = await this.additives.findOne({
+              attributes: [["functionality_id", "functionalityId"]],
+              where: {
+                id: additiveId,
+              },
+              raw: true
+            }).catch(error => console.log(error));
+
             let dbSet: {[k:string] :any} = {};
 
             if (dataSet.replacementType !== null) {
@@ -2490,13 +2498,19 @@ class AdditiveReplacement {
                       model: this.additiveReplacementTags,
                       as: "additiveReplacement",
                       required: false,
-                      include: []
+                      attributes: [],
+                    },
+                    {
+                      model: this.additives,
+                      as: "additiveReplacementFunctionality",
+                      required: false,
+                      attributes: [],
                     },
                   ],
                   where: {
                     plant_extraction_id: extractionId,
                     id: { [Op.ne]: data.id },
-                    plant_functionality_id: functionalitityId,
+                    "$additiveReplacementFunctionality.functionality_id$": functionalityData.functionalityId,
                     "$additiveReplacement.replacement_status$": {
                       [Op.or]: [
                         { [Op.ne]: COMPLETED_STATUS },
@@ -2510,7 +2524,7 @@ class AdditiveReplacement {
                     }
                   },
                 }).then((replacementData: any) => replacementData.map((data: any) => data.id)).catch(error=> console.log(error));
-                console.log(repacementIds,'repacementIds-------->>')
+
                 await this.additiveReplacementTags.update({
                   replacement_status: COMPLETED_STATUS,
                   updated_by: process.env.SYSTEM_ADMIN
