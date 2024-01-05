@@ -5126,16 +5126,26 @@ class Additives {
       };
 
       let additiveData = await this.additivesReplacements.create(dbSet);
-
+      let extractionId;
       if (additiveData.id) {
         if (
           additiveSet.productCategory.length ||
           additiveSet.foodCategory.length
         ) {
+          extractionId = additiveData.plant_extraction_id;
+
           let output = [];
+          let foodCategoryIds = [];
+          let productCategoryIds = [];
+          let productCheck = false;
+          let foodCheck = false;
           additiveSet.productCategory.length > 0 &&
             additiveSet.productCategory.forEach((key) => {
               let obj: { [key: string]: any } = {};
+              if (key.status == COMPLETED_STATUS && key.value !== undefined) {
+                productCategoryIds.push(key.value);
+                productCheck = true;
+              };
               obj = {
                 additive_id: additiveSet.additiveId,
                 additives_plant_replacement_id: additiveData.id,
@@ -5150,6 +5160,10 @@ class Additives {
           additiveSet.foodCategory.length > 0 &&
             additiveSet.foodCategory.forEach((key) => {
               let obj: { [key: string]: any } = {};
+              if (key.status == COMPLETED_STATUS && key.value !== undefined) {
+                foodCategoryIds.push(key.value);
+                foodCheck = true;
+              };
               obj = {
                 additive_id: additiveSet.additiveId,
                 additives_plant_replacement_id: additiveData.id,
@@ -5171,10 +5185,43 @@ class Additives {
             }).catch((err) => console.log(err));
           }
 
-            await this.additiveReplacementTags
-            .bulkCreate(output)
-            .then((data) => {
-              if (!data) return callback(true, null);
+          await this.additiveReplacementTags
+            .bulkCreate(output).then(async () => {
+
+              if (foodCheck || productCheck && foodCategoryIds.length || productCategoryIds.length) {
+                let repacementIds = await this.additivesReplacements.findAll({
+                  attributes: ["id"],
+                  raw: true,
+                  include: [
+                    {
+                      model: this.additiveReplacementTags,
+                      as: "additiveReplacementTags1",
+                      required: false,
+                    },
+                  ],
+                  where: {
+                    plant_extraction_id: extractionId,
+                    id: { [Op.ne]: additiveData.id },
+                    "$additiveReplacementTags1.replacement_status$": { [Op.ne]: COMPLETED_STATUS },
+                    [Op.or]: {
+                      '$additiveReplacementTags1.product_category$': productCategoryIds,
+                      '$additiveReplacementTags1.food_category$': foodCategoryIds
+                    }
+                  },
+                }).then((replacementData: any) => replacementData.map((data: any) => data.id)).catch(error=> console.log(error));
+
+                await this.additiveReplacementTags.update({
+                  replacement_status: COMPLETED_STATUS,
+                  updated_by: process.env.SYSTEM_ADMIN
+                }, {
+                  where: {
+                    additives_plant_replacement_id: repacementIds,
+                    [Op.or]: {
+                      product_category: productCheck ? productCategoryIds : [],
+                      food_category: foodCheck ? foodCategoryIds : [],
+                    }
+                  }
+                }).catch(error => console.log(error));              }
             })
             .catch((err) => console.log(err));
         }
