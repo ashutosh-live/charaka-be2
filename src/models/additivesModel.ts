@@ -5160,8 +5160,8 @@ class Additives {
                 additive_id: additiveSet.additiveId,
                 additives_plant_replacement_id: additiveData.id,
                 product_category: key.value !== undefined ? key.value : null,
-                comment: key.comment,
-                replacement_status: key.status,
+                comment: key.comment ? key.comment : '',
+                replacement_status: key.status ? key.status : null,
                 created_by: additiveSet.createdBy,
                 updated_by: additiveSet.createdBy,
               };
@@ -5178,8 +5178,8 @@ class Additives {
                 additive_id: additiveSet.additiveId,
                 additives_plant_replacement_id: additiveData.id,
                 food_category: key.value !== undefined ? key.value : null,
-                comment: key.comment,
-                replacement_status: key.status,
+                comment: key.comment ? key.comment : '',
+                replacement_status: key.status ? key.status : null,
                 created_by: additiveSet.createdBy,
                 updated_by: additiveSet.createdBy,
               };
