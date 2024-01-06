@@ -1564,6 +1564,10 @@ const responseCode = {
         code: 'PRODUCT00152',
         msg: 'Fetched kpis list related to variant successfully'
     },
+    'PRODUCT00153': {
+        code: 'PRODUCT00153',
+        msg: 'Formulation test has already been submitted for this user.'
+    },
 
     
     // for chat response code

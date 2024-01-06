@@ -47,7 +47,7 @@ class Additives {
   private additivesReplacements;
   private additivesReplacementsRegions;
   public foodCategory;
-  private functionalities;
+  public functionalities;
   private additivesProductCategories;
   public productCategory;
   private additivesSynonyms;
@@ -1102,6 +1102,7 @@ class Additives {
       },
       {
         timestamps: false,
+        freezeTableName: true
       }
     );
 
@@ -5126,22 +5127,41 @@ class Additives {
       };
 
       let additiveData = await this.additivesReplacements.create(dbSet);
+      let functionalityData = await this.additives.findOne({
+        attributes: [["functionality_id", "functionalityId"]],
+        where: {
+          id: additiveSet.additiveId,
+        },
+        raw: true
+      }).catch(error => console.log(error));
 
+      let extractionId: number;
+      
       if (additiveData.id) {
         if (
           additiveSet.productCategory.length ||
           additiveSet.foodCategory.length
         ) {
+          extractionId = additiveData.plant_extraction_id;
+          
           let output = [];
+          let foodCategoryIds = [];
+          let productCategoryIds = [];
+          let productCheck = false;
+          let foodCheck = false;
           additiveSet.productCategory.length > 0 &&
             additiveSet.productCategory.forEach((key) => {
               let obj: { [key: string]: any } = {};
+              if (key.status == COMPLETED_STATUS && key.value !== undefined) {
+                productCategoryIds.push(key.value);
+                productCheck = true;
+              };
               obj = {
                 additive_id: additiveSet.additiveId,
                 additives_plant_replacement_id: additiveData.id,
                 product_category: key.value !== undefined ? key.value : null,
-                comment: key.comment,
-                replacement_status: key.status,
+                comment: key.comment ? key.comment : '',
+                replacement_status: key.status ? key.status : null,
                 created_by: additiveSet.createdBy,
                 updated_by: additiveSet.createdBy,
               };
@@ -5150,12 +5170,16 @@ class Additives {
           additiveSet.foodCategory.length > 0 &&
             additiveSet.foodCategory.forEach((key) => {
               let obj: { [key: string]: any } = {};
+              if (key.status == COMPLETED_STATUS && key.value !== undefined) {
+                foodCategoryIds.push(key.value);
+                foodCheck = true;
+              };
               obj = {
                 additive_id: additiveSet.additiveId,
                 additives_plant_replacement_id: additiveData.id,
                 food_category: key.value !== undefined ? key.value : null,
-                comment: key.comment,
-                replacement_status: key.status,
+                comment: key.comment ? key.comment : '',
+                replacement_status: key.status ? key.status : null,
                 created_by: additiveSet.createdBy,
                 updated_by: additiveSet.createdBy,
               };
@@ -5171,10 +5195,56 @@ class Additives {
             }).catch((err) => console.log(err));
           }
 
-            await this.additiveReplacementTags
-            .bulkCreate(output)
-            .then((data) => {
-              if (!data) return callback(true, null);
+          await this.additiveReplacementTags
+            .bulkCreate(output).then(async () => {
+
+              if (foodCheck || productCheck && foodCategoryIds.length || productCategoryIds.length) {
+                let repacementIds = await this.additivesReplacements.findAll({
+                  attributes: ["id"],
+                  raw: true,
+                  include: [
+                    {
+                      model: this.additiveReplacementTags,
+                      as: "additiveReplacementTags1",
+                      required: false,
+                      attributes: [],
+                    },
+                    {
+                      model: this.additives,
+                      as: "additiveTaskAssigneAdditives",
+                      required: false,
+                      attributes: [],
+                    },
+                  ],
+                  where: {
+                    plant_extraction_id: extractionId,
+                    id: { [Op.ne]: additiveData.id },
+                    "$additiveTaskAssigneAdditives.functionality_id$": functionalityData.functionalityId,
+                    "$additiveReplacementTags1.replacement_status$": {
+                      [Op.or]: [
+                        { [Op.ne]: COMPLETED_STATUS },
+                        null
+                      ]
+                    },
+                    [Op.or]: {
+                      '$additiveReplacementTags1.product_category$': productCategoryIds,
+                      '$additiveReplacementTags1.food_category$': foodCategoryIds
+                    }
+                  },
+                }).then((replacementData: any) => replacementData.map((data: any) => data.id)).catch(error=> console.log(error));
+
+                await this.additiveReplacementTags.update({
+                  replacement_status: COMPLETED_STATUS,
+                  updated_by: process.env.SYSTEM_ADMIN
+                }, {
+                  where: {
+                    additives_plant_replacement_id: repacementIds,
+                    [Op.or]: {
+                      product_category: productCheck ? productCategoryIds : [],
+                      food_category: foodCheck ? foodCategoryIds : [],
+                    }
+                  }
+                }).catch(error => console.log(error));              }
             })
             .catch((err) => console.log(err));
         }
@@ -7529,8 +7599,8 @@ class Additives {
     let preAdditiveTaskAssignee = await this.additiveTaskAssignee.findOne({
       attributes: [
         ["workStatus", "workStatus"],
-        ["assigned_to", "assignedTo"],
-        ["due_date", "dueDate"]
+        // ["assigned_to", "assignedTo"],
+        // ["due_date", "dueDate"]
       ],
       where: {
             additive_id: additiveId,
@@ -7549,7 +7619,7 @@ class Additives {
       if(preAdditiveTaskAssignee){   
         return callback(false, preAdditiveTaskAssignee);
       }else{
-        return callback(true, "error");
+        return callback(true);
       }
   }
   public async assignTaskWithCategory(request: Request, callback: Function): Promise<any> {
@@ -7561,15 +7631,13 @@ class Additives {
       // request.body.forEach(async (element) => {
       for (const element of request.body) {
         let previous_workStatus = null;
-        let assignedTo = null;
-        let dueDate = null;
         if (element.additiveId) {
           if (element.foodCategory) {
             await this.getPreAdditiveTaskAssignee(element.additiveId, element.foodCategory, element.workStatus, function (error: boolean, data: any) {
               if (!error) {
                 previous_workStatus = data.workStatus;
-                assignedTo = data.assignedTo;
-                dueDate = data.dueDate;
+                //assignedTo = data.assignedTo;
+                //dueDate = data.dueDate;
               }
             })
           };
@@ -7578,9 +7646,9 @@ class Additives {
             insertData.push({
               additive_id: element.additiveId,
               food_category_id: element.foodCategory ? element.foodCategory : null,
-              assigned_to: assignedTo ? assignedTo : null,
+              assigned_to: request.headers.userId || 0,
               comments: element.comment ? element.comment : null,
-              due_date: dueDate ? dueDate : null,
+              due_date: Date.now(),
               workStatus: element.workStatus ? element.workStatus : null,
               previous_workStatus: previous_workStatus ? previous_workStatus : null,
               status: IS_ACTIVE,
