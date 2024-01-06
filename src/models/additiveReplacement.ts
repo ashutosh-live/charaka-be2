@@ -28,6 +28,7 @@ class AdditiveReplacement {
   private additives;
   private forms;
   private plantParts;
+  private functionalities;
 
     constructor() {
 
@@ -416,6 +417,7 @@ class AdditiveReplacement {
             },
             {
               timestamps: false,
+              freezeTableName: true
             }
           );
       
@@ -678,6 +680,7 @@ class AdditiveReplacement {
             }
           );
 
+      this.functionalities = additivesModel.functionalities;
       this.foodCategory = additivesModel.foodCategory;
       this.productCategory = additivesModel.productCategory;
       this.additives = additivesModel.additives;
@@ -747,7 +750,19 @@ class AdditiveReplacement {
       this.additivesReplacements.belongsTo(this.plantsExtraction, {foreignKey: 'plant_extraction_id', targetKey: 'id',as: 'additiveReplacementExtraction'});
       this.plantsExtraction.belongsTo(this.forms, {foreignKey: 'form_id', targetKey: 'id',as: 'additiveReplacementForm'});
       this.plantsExtraction.belongsTo(this.plantParts, {foreignKey: 'plant_part_id', targetKey: 'id',as: 'additiveReplacementPlantPart'});
+ 
+      this.additivesReplacements.belongsTo(this.additiveReplacementTags, {
+        foreignKey: 'id',
+        targetKey: 'additives_plant_replacement_id',
+        as: 'additiveReplacement'
+      });
 
+      this.additivesReplacements.belongsTo(this.additives, {
+        foreignKey: 'additive_id',
+        targetKey: 'id',
+        as: 'additiveReplacementFunctionality'
+      });
+      
     }
 
     public async createAdditiveReplacementGroup(additiveId, userId, data, callback: Function): Promise<any> {
@@ -2372,7 +2387,9 @@ class AdditiveReplacement {
   ): Promise<any> {
     try {
       let error = true;
-
+      let extractionId: number;
+      let functionalityData;
+      
       await this.additivesReplacements
         .findOne({
           where: {
@@ -2383,19 +2400,30 @@ class AdditiveReplacement {
         })
         .then(async (data) => {
           if (data && data.id) {
+            extractionId = data.plant_extraction_id;
+
             await this.additiveReplacementTags.destroy({
               where: {
                 additive_id: additiveId,
                 additives_plant_replacement_id: replacementId,
               },
             });
+
+           functionalityData = await this.additives.findOne({
+              attributes: [["functionality_id", "functionalityId"]],
+              where: {
+                id: additiveId,
+              },
+              raw: true
+            }).catch(error => console.log(error));
+
             let dbSet: {[k:string] :any} = {};
 
-            if (dataSet.replacementType) {
+            if (dataSet.replacementType !== null) {
               dbSet.replacement_type = dataSet.replacementType;
             }
 
-            if (dataSet.replacementStatus) {
+            if (dataSet.replacementStatus !== null) {
               dbSet.replacement_status = dataSet.replacementStatus;
             }
 
@@ -2413,15 +2441,25 @@ class AdditiveReplacement {
 
             if (dataSet.productCategory.length || dataSet.foodCategory.length) {
               let output = [];
+              let foodCategoryIds = [];
+              let productCategoryIds = [];
+              let productCheck = false;
+              let foodCheck = false;
+
               dataSet.productCategory.length > 0 &&
                 dataSet.productCategory.forEach((key) => {
                   let obj: { [key: string]: any } = {};
+                  if (key.status == COMPLETED_STATUS && key.value !== undefined) {
+                    productCategoryIds.push(key.value);
+                    productCheck = true;
+                  };
+
                   obj = {
                     additive_id: additiveId,
                     additives_plant_replacement_id: data.id,
                     product_category: key.value !== undefined ? key.value : null,
                     comment: key.comment,
-                    replacement_status: key.status,
+                    replacement_status: key.status ? key.status : null,
                     created_by: userId,
                     updated_by: userId,
                   };
@@ -2430,20 +2468,86 @@ class AdditiveReplacement {
               dataSet.foodCategory.length > 0 &&
                 dataSet.foodCategory.forEach((key) => {
                   let obj: { [key: string]: any } = {};
+                  if (key.status == COMPLETED_STATUS && key.value !== undefined) {
+                    foodCategoryIds.push(key.value);
+                    foodCheck = true;
+                  };
+
                   obj = {
                     additive_id: additiveId,
                     additives_plant_replacement_id: data.id,
                     food_category: key.value !== undefined ? key.value : null,
                     comment: key.comment,
-                    replacement_status: key.status,
+                    replacement_status: key.status ? key.status : null,
                     created_by: userId,
                     updated_by: userId,
                   };
                   output.push(obj);
                 });
-                console.log(output,'output')
-              await this.additiveReplacementTags.bulkCreate(output)
+
+                await this.additiveReplacementTags.bulkCreate(output)
                 .catch((err) => console.log(err));
+
+                if (foodCheck || productCheck && foodCategoryIds.length || productCategoryIds.length) {
+
+                let repacementIds = await this.additivesReplacements.findAll({
+                 attributes: ["id"],
+                  raw: true,
+                  include: [
+                    {
+                      model: this.additiveReplacementTags,
+                      as: "additiveReplacement",
+                      required: false,
+                      attributes: [],
+                    },
+                    {
+                      model: this.additives,
+                      as: "additiveReplacementFunctionality",
+                      required: false,
+                      attributes: [],
+                    },
+                  ],
+                  where: {
+                    plant_extraction_id: extractionId,
+                    id: { [Op.ne]: data.id },
+                    "$additiveReplacementFunctionality.functionality_id$": functionalityData.functionalityId,
+                    "$additiveReplacement.replacement_status$": {
+                      [Op.or]: [
+                        { [Op.ne]: COMPLETED_STATUS },
+                        null
+                      ]
+                    },
+                    [Op.or]:
+                    {
+                      '$additiveReplacement.product_category$': productCategoryIds,
+                      '$additiveReplacement.food_category$': foodCategoryIds
+                    }
+                  },
+                }).then((replacementData: any) => replacementData.map((data: any) => data.id)).catch(error=> console.log(error));
+
+                await this.additiveReplacementTags.update({
+                  replacement_status: COMPLETED_STATUS,
+                  updated_by: process.env.SYSTEM_ADMIN
+                }, {
+                  where: {
+                    additives_plant_replacement_id: repacementIds,
+                    [Op.or]: {
+                      product_category: productCheck ? productCategoryIds : [],
+                      food_category: foodCheck ? foodCategoryIds : [],
+                    }
+                  }
+                }).catch(error => console.log(error));
+
+                //  await this.additiveReplacementTags.update({
+                //   replacement_status: COMPLETED_STATUS,
+                //    updated_by: process.env.SYSTEM_ADMIN
+                //  }, {
+                //     where: {
+                //       additives_plant_replacement_id: _.uniq(repacementIds)
+                //     }
+                //   }).catch(error => console.log(error));
+               // };
+              }
             }
 
             error = false;
