@@ -357,15 +357,11 @@ class productFormulation {
       const whereClause = {};
 
       let sortingSet = [Sequelize.literal("productFormulation.created_at"), "DESC"];
-      if (sortKey && sortOrder) {
-        if (sortKey == "formulation_name") {
-          sortingSet = [Sequelize.literal("productFormulation.formulation_name"), sortOrder];
-        }
 
-        if (sortKey == "created_at") {
-          sortingSet = [Sequelize.literal("productFormulation.created_at"), sortOrder];
-        }
+      if (sortKey == "created_at" && sortOrder) {
+        sortingSet = [Sequelize.literal("productFormulation.created_at"), sortOrder];
       }
+    
 
     if (tags && tags.length > 0) { 
       const tagsArray = tags.split(',').map((tag) => tag.trim());
@@ -764,6 +760,16 @@ class productFormulation {
             productFormulationOutput.push(obj);
           }
         })
+      }
+
+      function naturalSort(a, b, sortOrder= 'ASC') {
+        const result= a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+        return sortOrder === 'DESC' ? -result : result;
+      }
+
+      if(sortKey == "formulation_name" && sortOrder)
+      {
+        productFormulationOutput.sort((a, b) => naturalSort(a.formulationName, b.formulationName, sortOrder));
       }
 
       return callback(false, 'PRODUCT0071', productFormulationOutput);
