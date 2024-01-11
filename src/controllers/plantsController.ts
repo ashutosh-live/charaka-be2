@@ -5781,7 +5781,7 @@ class PlantsController {
                                                     if (!error) {
                                                         return apiResponse.successResponse(response, "LABSAMPLE0002");
                                                     } else {
-                                                        return apiResponse.ErrorResponse(response, "")
+                                                        return apiResponse.ErrorResponse(response, "GEN0004");
                                                     }
                                                 })
                                             };
