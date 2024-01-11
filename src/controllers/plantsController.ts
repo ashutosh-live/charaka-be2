@@ -5777,7 +5777,7 @@ class PlantsController {
                                                         //inventory.sampleDocument = request.files[fieldIndex].originalname;
                                                     }
                                                 });
-                                                plantsModel.updateLabSampleInventoryValidation(labSampleId, inventoryObservationData, function (error: boolean) {
+                                                plantsModel.updateLabSampleInventoryValidation(labSampleId, inventoryObservationData.observationInputs, function (error: boolean) {
                                                     if (!error) {
                                                         return apiResponse.successResponse(response, "LABSAMPLE0002");
                                                     } else {
