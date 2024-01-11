@@ -263,6 +263,10 @@ class productKPI {
                 type: DataTypes.DATE,
                 allowNull: true,
             },
+            user_product_formulation_test_result_id :{
+                type: DataTypes.INTEGER,
+                allowNull: true
+            },
             created_at: {
                 type: DataTypes.DATE,
                 allowNull: false,

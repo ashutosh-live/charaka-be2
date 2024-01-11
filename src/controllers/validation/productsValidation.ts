@@ -268,7 +268,7 @@ class AddProduct {
             //body("formulationIds").isArray().withMessage("Formulation IDs must be a array."),
             body("Type").isString().custom((value, {req}) => {
                 return new Promise(function (resolve, reject) {
-                    if (!(['duoTrio', 'Trianle', 'Hedonic'].includes(value)) && !req.body.type) {
+                    if (!(['duoTrio', 'Triangle', 'Hedonic'].includes(value)) && !req.body.type) {
                         reject(`Type is required for ${value} test`);
                     }
                     resolve(false);
@@ -301,7 +301,15 @@ class AddProduct {
     public saveFormualtionTestResult() {
         return [
             check('formulationId').isNumeric().trim().withMessage("Formulation Id Should be numeric and can not be null."),
-            check('testId').isString().trim().withMessage("Test Id Should be numeric and can not be null.")
+            check('testId').isString().trim().withMessage("Test Id Should be numeric and can not be null."),
+            body("feedback_type").isString().custom((value, {req}) => {
+                return new Promise(function (resolve, reject) {
+                    if (value && !(['good', 'bad'].includes(value))) {
+                        reject(`Valid feedBack type is required `);
+                    }
+                    resolve(false);
+				});
+            })
         
         ]
     }

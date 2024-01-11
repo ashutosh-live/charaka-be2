@@ -2521,6 +2521,10 @@ class productModel {
         updated_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW
+        },
+        feedback_type :{
+          type: DataTypes.STRING,
+          allowNull: true
         }
       },{
         timestamps: false,

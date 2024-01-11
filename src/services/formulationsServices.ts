@@ -3163,7 +3163,7 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
   public async saveFormulationTestResult (formulationId: number, testId: number, userId:number, data: any, callback: Function ): Promise<any> {
     try{
       // Deconstruct Data to get individual fields
-      const { user_name, user_email, observation, comment, selectedSample, sensoryKpiValue } = data;
+      const { user_name, user_email, observation, comment, selectedSample, sensoryKpiValue, feedback_type } = data;
       if(user_email){
         const fetchUser = await this.users.findOne({
           where: {
@@ -3185,6 +3185,7 @@ public async getFormulationTestByTestId(formulationId: number, testId: number, c
             user_id : fetchUser && fetchUser.id,
             observation,
             comment,
+            feedback_type,
             created_by: fetchUser && fetchUser.id, 
             updated_by: fetchUser && fetchUser.id,
           });
