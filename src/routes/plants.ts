@@ -136,6 +136,7 @@ class Plants {
         this.router.get("/get-lab-samples/:plantId", this.plantsController.getLabSampleNoListByPlantId());
         this.router.get("/get-geographical-area-list", this.plantsController.getGeographicalAreaList());
         this.router.post("/save-sample-sheet/:labSampleId", upload.any(), this.plantsController.addSheetForLabSamples());
+        this.router.post("/save-inventory-documents/:labSampleId", upload.any(), this.plantsController.saveInventoryDocuments());
 
         return this.router;
     }

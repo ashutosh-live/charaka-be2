@@ -528,6 +528,15 @@ const responseCode = {
         code: 'PLANT0068',
         msg: 'Invalid field paramter.'
     },
+    'PLANT0069': {
+        code: 'PLANT0069',
+        msg: `Please select a file to upload.`
+    },
+    'PLANT0070': {
+        code: 'PLANT0070',
+        msg: `Error while updating lab validation.`
+    },
+     
 
 
     'LABSAMPLE0001': {

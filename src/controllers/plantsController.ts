@@ -5708,6 +5708,96 @@ class PlantsController {
         ]
     };
 
+       /**
+     * @swagger
+     * /plants/save-inventory-documents/{labSampleId}:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     description:
+     *       Lab Sample Sheet
+     *     consumes:
+     *       - multipart/form-data
+     *     parameters:
+     *       - in: path
+     *         name: labSampleId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - in: formData
+     *         name: csv
+     *         type: file
+     *         description: File uploaded Successfully
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: File uploaded Successfully
+     * 
+     */
+
+       public saveInventoryDocuments(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                       
+                        if (+request.files.length > 0) {
+                            let labSampleId = +request.params.labSampleId;
+
+                                let filedIds = Array.isArray(request.files) && request.files.map((file) => {
+                                    return parseInt(file.fieldname)
+                                });
+
+                                let subFolderName = randomstring.generate({
+                                    length: 6,
+                                    charset: 'alphabetic'
+                                });
+                                s3.uploadFileToLocalAndSaveToS3('uploadLabSampleSheet', 'labSamplesInventory/files', subFolderName, request, response, ['files'], labSampleId, async function (err: any, docName: any) {
+                                    if (err) {
+                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                    } else {
+                                        plantsModel.getLabValidationFromId(labSampleId, function (error: boolean, inventoryObservationData: any) {
+                                            if (!error) {
+
+                                                inventoryObservationData.observationInputs.inventory.inventoryData.map((inventory: any) => {
+                                                    let fileDataId = filedIds.length && filedIds.find((fieldId: number) => fieldId == inventory.dataId);
+                                                    if (Number.isInteger(fileDataId)) {
+                                                        let fieldIndex = filedIds.findIndex((fieldId: number) => fieldId == fileDataId)
+                                                        if (fieldIndex !== -1 && docName[fieldIndex]) {
+                                                            inventory.sampleDocument = process.env.INVENTORY_FILE_URL + labSampleId + "/" + docName[fieldIndex];
+                                                        };
+                                                        //inventory.sampleDocument = request.files[fieldIndex].originalname;
+                                                    }
+                                                });
+                                                plantsModel.updateLabSampleInventoryValidation(labSampleId, inventoryObservationData, function (error: boolean) {
+                                                    if (!error) {
+                                                        return apiResponse.successResponse(response, "LABSAMPLE0002");
+                                                    } else {
+                                                        return apiResponse.ErrorResponse(response, "")
+                                                    }
+                                                })
+                                            };
+                                        });
+                                    }
+                                });
+                        }
+                    }
+                } catch (err) {
+                    createLog(err, 'addSheetForLabSamples', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
 }
 
 export default PlantsController;
