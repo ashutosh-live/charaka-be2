@@ -5760,14 +5760,13 @@ class PlantsController {
                                     length: 6,
                                     charset: 'alphabetic'
                                 });
-                                s3.uploadFileToLocalAndSaveToS3('uploadLabSampleSheet', 'labSamplesInventory/files', subFolderName, request, response, ['files'], labSampleId, async function (err: any, docName: any) {
+                                s3.uploadFileToLocalAndSaveToS3('uploadLabSampleSheet', process.env.INVENTORY_FILE_URL, subFolderName, request, response, ['files'], labSampleId, async function (err: any, docName: any) {
                                     if (err) {
                                         return apiResponse.ErrorResponse(response, "PRODUCT0010");
                                     } else {
                                         plantsModel.getLabValidationFromId(labSampleId, function (error: boolean, inventoryObservationData: any) {
                                             if (!error) {
-
-                                                inventoryObservationData.observationInputs.inventory.inventoryData.map((inventory: any) => {
+                                                inventoryObservationData?.observationInputs?.inventory?.inventoryData?.map((inventory: any) => {
                                                     let fileDataId = filedIds.length && filedIds.find((fieldId: number) => fieldId == inventory.dataId);
                                                     if (Number.isInteger(fileDataId)) {
                                                         let fieldIndex = filedIds.findIndex((fieldId: number) => fieldId == fileDataId)
@@ -5776,7 +5775,8 @@ class PlantsController {
                                                         };
                                                         //inventory.sampleDocument = request.files[fieldIndex].originalname;
                                                     }
-                                                });
+                                                }); 
+                                             
                                                 plantsModel.updateLabSampleInventoryValidation(labSampleId, inventoryObservationData.observationInputs, function (error: boolean) {
                                                     if (!error) {
                                                         return apiResponse.successResponse(response, "LABSAMPLE0002");
@@ -5788,6 +5788,8 @@ class PlantsController {
                                         });
                                     }
                                 });
+                        } else {
+                            return apiResponse.ErrorResponse(response, "PLANT0069");
                         }
                     }
                 } catch (err) {
