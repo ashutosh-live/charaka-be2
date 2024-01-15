@@ -302,15 +302,6 @@ class AddProduct {
         return [
             check('formulationId').isNumeric().trim().withMessage("Formulation Id Should be numeric and can not be null."),
             check('testId').isString().trim().withMessage("Test Id Should be numeric and can not be null."),
-            body("feedback_type").isString().custom((value, {req}) => {
-                return new Promise(function (resolve, reject) {
-                    if (value && !(['good', 'bad'].includes(value))) {
-                        reject(`Valid feedBack type is required `);
-                    }
-                    resolve(false);
-				});
-            })
-        
         ]
     }
 }
