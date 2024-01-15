@@ -5771,7 +5771,7 @@ class PlantsController {
                                                     if (Number.isInteger(fileDataId)) {
                                                         let fieldIndex = filedIds.findIndex((fieldId: number) => fieldId == fileDataId)
                                                         if (fieldIndex !== -1 && docName[fieldIndex]) {
-                                                            inventory.sampleDocument = process.env.INVENTORY_FILE_URL + labSampleId + "/" + docName[fieldIndex];
+                                                            inventory.sampleDocument = process.env.INVENTORY_FILE_URL + "/" + labSampleId + "/" + docName[fieldIndex];
                                                         };
                                                         //inventory.sampleDocument = request.files[fieldIndex].originalname;
                                                     }
