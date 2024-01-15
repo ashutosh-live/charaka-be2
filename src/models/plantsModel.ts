@@ -7419,6 +7419,9 @@ class Plants {
       if (Object.keys(labSampleData).length) {
         labSampleData.forEach((data) => {
           let tempData: { [k: string]: any } = {};
+          data?.lab_samples_validation?.observation_inputs?.inventory?.inventoryData.forEach((invertory: any) => {
+            invertory.savedInDb = true;
+          });
 
           tempData.labSampleInfo = {
             sampleNo: data.sample_no,
