@@ -759,7 +759,20 @@ class productFormulation {
             }
             productFormulationOutput.push(obj);
           }
-        })
+        });
+
+        productFormulationOutput.forEach((productFormulationOutputEl)=>{
+          productFormulationOutputEl.formulationData.sort((a, b) => {
+            // Determine the key to sort by based on measurement_type
+            const key = a.measurement_type === 'weight' ? 'weight' : 'percentage';
+    
+            // Convert weight/percentage to number for comparison
+            const aValue = parseFloat(a[key]) || 0;
+            const bValue = parseFloat(b[key]) || 0;
+            // Sort in descending order
+           return bValue- aValue;
+          });
+        });
       }
 
       function naturalSort(a, b, sortOrder= 'ASC') {
