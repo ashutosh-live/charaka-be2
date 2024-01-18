@@ -6367,7 +6367,6 @@ public saveFormulationTest(): any {
                     const Name: string = request.body.Name || "";
                     const Type: string = request.body.Type || "";
                     const formulationIds: number[] = request.body.formulationIds || [];
-                    console.log("userId is :", user_id)
                     productFormulationService.saveFormulationTest(formulationId, user_id, Name, Type, formulationIds, function (error: boolean, data: any, code: string,) {
                         if (error) {
                             return apiResponse.ErrorResponse(response, code);
@@ -6581,6 +6580,7 @@ public getListOfFormulationTest(): any {
 *            - observation,
 *            - comment,
 *            - selectedSample,
+*            - feedback_type
 *           properties:
 *            user_name:
 *               type: string
@@ -6592,6 +6592,8 @@ public getListOfFormulationTest(): any {
 *               type: string
 *            selectedSample:
 *               type: number
+*            feedback_type:
+*               type: string
 *       - name: token
 *         in: header
 *         type: string
