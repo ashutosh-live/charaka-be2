@@ -5339,7 +5339,11 @@ class Plants {
           ],
           where: { plant_id: plantId, plant_extraction_id: plantExtractionId },
         });
-
+        plantsPhysico['swelling_capacity'] = plantsPhysico['swelling_capacity'].toString();
+        plantsPhysico['titrable_acidity'] = plantsPhysico['titrable_acidity'].toString();
+        plantsPhysico['relative_sweetness'] = plantsPhysico['relative_sweetness'].toString();
+        plantsPhysico['glycemic_index'] = plantsPhysico['glycemic_index'].toString();
+        plantsPhysico['chelating_activity'] = plantsPhysico['chelating_activity'].toString();
         plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
         if (plantsPhysico && Object.keys(plantsPhysico).length) {
           plantsPhysico.createdAt = plantsPhysico.createdAt
