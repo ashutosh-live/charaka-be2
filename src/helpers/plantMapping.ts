@@ -232,7 +232,7 @@ export const PLANT_PROPERTY = [
     },
     {
         ID: 'greasiness',
-        DbName: 'greasiness (0-5)',
+        DbName: 'greasiness',
         DbTable: "plants_organoleptic_sensory_properties",
         Label: 'Greasiness',
         type: 'number'
@@ -515,6 +515,20 @@ export const PLANT_PROPERTY = [
         DbName: 'glycemic_index',
         DbTable: "plants_physicochemical_properties",
         Label: 'Glycemic Index',
+        type: 'number'
+    },
+    {
+        ID: 'chelatingActivity',
+        DbName: 'chelating_activity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'Chelating Activity',
+        type: 'number'
+    },
+    {
+        ID: 'swellingCapacity',
+        DbName: 'swelling_capacity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'Swelling Capacity',
         type: 'number'
     },
 ];

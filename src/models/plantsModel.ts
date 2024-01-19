@@ -795,16 +795,25 @@ class Plants {
           type: DataTypes.NUMBER,
         },
         relative_sweetness: {
-          type: DataTypes.DECIMAL,
+          type: DataTypes.NUMBER,
         },
         glycemic_index: {
-          type: DataTypes.DECIMAL,
+          type: DataTypes.NUMBER,
         },
         zeta_potential: {
           type: DataTypes.DECIMAL,
         },
         least_gelation_concentration: {
           type: DataTypes.INTEGER,
+        },
+        chelating_activity: {
+          type: DataTypes.NUMBER,
+        },
+        swelling_capacity: {
+          type: DataTypes.NUMBER,
+        },
+        titrable_acidity: {
+          type: DataTypes.NUMBER,
         },
         created_at: {
           type: DataTypes.DATE,
@@ -5309,6 +5318,9 @@ class Plants {
             ["impact", "impact"],
             ["others", "others"],
             ["hlb", "hlb"],
+            ["chelating_activity", "chelating_activity"],
+            ["swelling_capacity", "swelling_capacity"],
+            "titrable_acidity",
             "relative_sweetness",
             "glycemic_index",
             "antioxidant_acitivity",
@@ -5327,7 +5339,11 @@ class Plants {
           ],
           where: { plant_id: plantId, plant_extraction_id: plantExtractionId },
         });
-
+        plantsPhysico['swelling_capacity'] = plantsPhysico['swelling_capacity'].toString();
+        plantsPhysico['titrable_acidity'] = plantsPhysico['titrable_acidity'].toString();
+        plantsPhysico['relative_sweetness'] = plantsPhysico['relative_sweetness'].toString();
+        plantsPhysico['glycemic_index'] = plantsPhysico['glycemic_index'].toString();
+        plantsPhysico['chelating_activity'] = plantsPhysico['chelating_activity'].toString();
         plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
         if (plantsPhysico && Object.keys(plantsPhysico).length) {
           plantsPhysico.createdAt = plantsPhysico.createdAt
@@ -5540,61 +5556,62 @@ class Plants {
     try {
       let check = true;
 
-      let propertyObject = this.getPropertyObject(request.body.propertyType);
+      let propertyObject = this.getPropertyObject(request?.body?.propertyType);
+      let plantObject = PLANT_PROPERTY.find(plant => plant.DbName == request?.body?.propertyName);
 
-      if (request.body.propertyName) {
-        let setDb: { [k: string]: any } = {};
+      if (!plantObject || !propertyObject) {
+        return callback(check, "PLANT0071");
+      };
 
-        let plantsSet = await propertyObject.findOne({
-          where: {
-            plant_id: request.body.plantId,
-            plant_extraction_id: request.body.plantExtractionId,
-          },
-        });
+      let setDb: { [k: string]: any } = {};
 
-        if (plantsSet !== null) {
-          setDb[request.body.propertyName] = request.body.propertyValue;
-          setDb["updated_by"] = request.headers.userId || 0;
+      let plantsSet = await propertyObject.findOne({
+        where: {
+          plant_id: request.body.plantId,
+          plant_extraction_id: request.body.plantExtractionId,
+        },
+      });
 
-          let conditionSet: { [key: string]: any } = {
-            plant_id: request.body.plantId,
-          };
+      if (plantsSet !== null) {
+        setDb[plantObject.DbName] = request.body.propertyValue !== "" ? request.body.propertyValue : null;
+        setDb["updated_by"] = request.headers.userId || 0;
 
-          if (
-            request.body.propertyType.toLowerCase() != "sustainability" ||
-            request.body.propertyType.toLowerCase() != "ayurveda"
-          ) {
-            conditionSet.plant_extraction_id = request.body.plantExtractionId;
-          }
+        let conditionSet: { [key: string]: any } = {
+          plant_id: request.body.plantId,
+        };
 
-          let returnData = await propertyObject.update(setDb, {
-            where: conditionSet,
-          });
+        if (request.body.propertyType.toLowerCase() != "sustainability" || request.body.propertyType.toLowerCase() != "ayurveda") {
+          conditionSet.plant_extraction_id = request.body.plantExtractionId;
+        }
+        console.log(setDb,'----->>>>')
+        let returnData = await propertyObject.update(setDb, {
+          where: conditionSet,
+        }).catch(error => console.log(error));
 
-          if (returnData !== null) {
-            check = false;
-          }
-        } else {
-          setDb["plant_id"] = request.body.plantId;
+        if (returnData !== null) {
+          check = false;
+        }
+      } else {
+        setDb["plant_id"] = request.body.plantId;
 
-          if (
-            request.body.propertyType.toLowerCase() != "sustainability" ||
-            request.body.propertyType.toLowerCase() != "ayurveda"
-          ) {
-            setDb["plant_extraction_id"] = request.body.plantExtractionId;
-          }
+        if (
+          request.body.propertyType.toLowerCase() != "sustainability" ||
+          request.body.propertyType.toLowerCase() != "ayurveda"
+        ) {
+          setDb["plant_extraction_id"] = request.body.plantExtractionId;
+        }
 
-          setDb["created_by"] = request.headers.userId || 0;
-          setDb[request.body.propertyName] = request.body.propertyValue;
-          let returnData = await propertyObject.create(setDb);
+        setDb["created_by"] = request.headers.userId || 0;
+        setDb[request.body.propertyName] = request.body.propertyValue;
+        let returnData = await propertyObject.create(setDb);
 
-          if (returnData !== null) {
-            check = false;
-          }
+        if (returnData !== null) {
+          check = false;
         }
       }
 
-      return callback(check);
+      return callback(check, "GEN0007");
+
     } catch (error) {
       console.log(error);
       createLog(error, "updatePlantProperties", request.body, "plantModel");
