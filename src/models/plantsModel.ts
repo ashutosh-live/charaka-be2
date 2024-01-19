@@ -795,10 +795,10 @@ class Plants {
           type: DataTypes.NUMBER,
         },
         relative_sweetness: {
-          type: DataTypes.DECIMAL,
+          type: DataTypes.NUMBER,
         },
         glycemic_index: {
-          type: DataTypes.DECIMAL,
+          type: DataTypes.NUMBER,
         },
         zeta_potential: {
           type: DataTypes.DECIMAL,
@@ -807,13 +807,13 @@ class Plants {
           type: DataTypes.INTEGER,
         },
         chelating_activity: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.NUMBER,
         },
         swelling_capacity: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.NUMBER,
         },
         titrable_acidity: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.NUMBER,
         },
         created_at: {
           type: DataTypes.DATE,
