@@ -3332,13 +3332,13 @@ class PlantsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
 
-                        plantsModel.updatePlantProperties(request, function (error: boolean, data: any) {
+                        plantsModel.updatePlantProperties(request, function (error: boolean, code: string) {
 
                             if (!error) {
-                                return apiResponse.successResponseWithData(response, "GEN0006", data);
+                                return apiResponse.successResponse(response, "GEN0006");
                             }
 
-                            return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                            return apiResponse.ErrorResponse(response, code);
                         })
 
 
