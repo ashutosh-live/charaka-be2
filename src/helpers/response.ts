@@ -1581,6 +1581,22 @@ const responseCode = {
         code: 'PRODUCT00153',
         msg: 'Formulation test has already been submitted for this user.'
     },
+    'PRODUCT00154': {
+        code: 'PRODUCT00154',
+        msg: 'Duo Trio Evaluation Report Not Found',
+    },
+    'PRODUCT00155': {
+        code: 'PRODUCT00155',
+        msg: 'Formulation Duo Trio Test Report Fetched Successfully.'
+    },
+    'PRODUCT00156': {
+        code: 'PRODUCT00156',
+        msg: 'Triangle Evaluation Report Not Found',
+    },
+    'PRODUCT00157': {
+        code: 'PRODUCT00157',
+        msg: 'Formulation Triangle Test Report Fetched Successfully.',
+    },
 
     
     // for chat response code
