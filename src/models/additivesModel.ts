@@ -5116,6 +5116,13 @@ class Additives {
   ): Promise<any> {
     try {
       let error = true;
+      let functionalityData = await this.additives.findOne({
+        attributes: [["functionality_id", "functionalityId"]],
+        where: {
+          id: additiveSet.additiveId,
+        },
+        raw: true
+      }).catch(error => console.log(error));
 
       let dbSet = {
         additive_id: additiveSet.additiveId,
@@ -5126,15 +5133,56 @@ class Additives {
         created_by: additiveSet.createdBy,
       };
 
-      let additiveData = await this.additivesReplacements.create(dbSet);
-      let functionalityData = await this.additives.findOne({
-        attributes: [["functionality_id", "functionalityId"]],
-        where: {
-          id: additiveSet.additiveId,
-        },
-        raw: true
-      }).catch(error => console.log(error));
+     let additiveData = await this.additivesReplacements.create(dbSet);   
+     let nonTagadditiveId = await db.query("Select id from additives where id !="+additiveSet.additiveId+" and id not in (Select additive_id from additives_replacements_tag where food_category="+process.env.FOOD_CATEGORY_REPLACE_ID+") and functionality_id="+functionalityData.functionalityId+" ");
+      
+      
+      let nonTagadditiveIds = JSON.parse(JSON.stringify(nonTagadditiveId));
 
+       // additiveSet.foodCategory.length > 0 &&
+       for(const key of  additiveSet.foodCategory){
+        //additiveSet.foodCategory.forEach((key) => {
+          
+         if(key.value !== undefined && key.value == process.env.FOOD_CATEGORY_REPLACE_ID){            
+              let tagOutput = [];
+              let replacementOutput = [];
+              
+              //nonTagadditiveIds.length>0 &&  nonTagadditiveIds[0].forEach((additiveId) => {
+                for(const additiveId of  nonTagadditiveIds[0]){
+                 let obj: { [key: string]: any } = {};
+                 let dbSet: { [key: string]: any } = {};
+                 console.log(additiveId["id"]); 
+                 //console.log(additiveId);
+                 dbSet = {
+                  additive_id: additiveId["id"],
+                  plant_functionality_id: additiveSet.plantFunctionalityId,
+                  plant_extraction_id: additiveSet.plantExtractionId,
+                  replacement_type: additiveSet.replacementType,
+                  replacement_status: additiveSet.replacementStatus,
+                  created_by: process.env.SYSTEM_ADMIN,
+                };
+                
+                 let additiveData = await this.additivesReplacements.create(dbSet);   
+                 
+                  obj = {
+                  additive_id: additiveData.additive_id,
+                  additives_plant_replacement_id:additiveData.id,
+                  food_category:  key.value ,
+                  comment: key.comment ? key.comment : '',
+                  replacement_status: key.status ? key.status : null,
+                  created_by: process.env.SYSTEM_ADMIN,
+                  updated_by: process.env.SYSTEM_ADMIN,
+                   
+                };
+                tagOutput.push(obj);
+              }
+               let additiveData =  this.additiveReplacementTags.bulkCreate(tagOutput); 
+              }
+              
+        }
+         
+         
+      
       let extractionId: number;
       
       if (additiveData.id) {
@@ -5156,16 +5204,19 @@ class Additives {
                 productCategoryIds.push(key.value);
                 productCheck = true;
               };
-              obj = {
-                additive_id: additiveSet.additiveId,
-                additives_plant_replacement_id: additiveData.id,
-                product_category: key.value !== undefined ? key.value : null,
-                comment: key.comment ? key.comment : '',
-                replacement_status: key.status ? key.status : null,
-                created_by: additiveSet.createdBy,
-                updated_by: additiveSet.createdBy,
-              };
-              output.push(obj);
+              if(key.value !== undefined && key.value !== "" ){
+                  obj = {
+                  additive_id: additiveSet.additiveId,
+                  additives_plant_replacement_id: additiveData.id,
+                  product_category: key.value !== undefined ? key.value : null,
+                  comment: key.comment ? key.comment : '',
+                  replacement_status: key.status ? key.status : null,
+                  created_by: additiveSet.createdBy,
+                  updated_by: additiveSet.createdBy,
+                };
+                output.push(obj);
+              }
+              
             });
           additiveSet.foodCategory.length > 0 &&
             additiveSet.foodCategory.forEach((key) => {
@@ -5174,16 +5225,18 @@ class Additives {
                 foodCategoryIds.push(key.value);
                 foodCheck = true;
               };
-              obj = {
-                additive_id: additiveSet.additiveId,
-                additives_plant_replacement_id: additiveData.id,
-                food_category: key.value !== undefined ? key.value : null,
-                comment: key.comment ? key.comment : '',
-                replacement_status: key.status ? key.status : null,
-                created_by: additiveSet.createdBy,
-                updated_by: additiveSet.createdBy,
-              };
-              output.push(obj);
+              if(key.value !== undefined && key.value !== "" ){
+                  obj = {
+                    additive_id: additiveSet.additiveId,
+                    additives_plant_replacement_id: additiveData.id,
+                    food_category: key.value !== undefined ? key.value : null,
+                    comment: key.comment ? key.comment : '',
+                    replacement_status: key.status ? key.status : null,
+                    created_by: additiveSet.createdBy,
+                    updated_by: additiveSet.createdBy,
+                  };
+                  output.push(obj);
+              }
             });
 
           if (additiveSet.comment) {

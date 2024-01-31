@@ -103,6 +103,8 @@ class Products {
         this.router.post("/:formulationId/:testId/save-formulation-test-result", this.productsController.saveFormulationTestResult());
         this.router.get("/:productId/variant", this.productsController.variantList());
         this.router.get("/:productId/:variantId/variant-kpis", this.productsController.variantKpisList());
+        this.router.get("/:formulationId/test/:testId/duo-trio-report", this.productsController.getFormulationDuoTrioTestReport());
+        this.router.get("/:formulationId/test/:testId/triangle-report", this.productsController.getFormulationTriangleTestReport());
         return this.router;
     }
 }
