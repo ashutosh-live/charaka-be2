@@ -5134,19 +5134,17 @@ class Additives {
       };
 
     let additiveData = await this.additivesReplacements.create(dbSet);   
-/** 
+
     let nonTagadditiveId = await db.query("Select id from additives where id !="+additiveSet.additiveId+" and id not in (Select additive_id from additives_replacements_tag where food_category="+process.env.FOOD_CATEGORY_REPLACE_ID+") and functionality_id="+functionalityData.functionalityId);
     let nonTagadditiveIds = JSON.parse(JSON.stringify(nonTagadditiveId));
 
        // additiveSet.foodCategory.length > 0 &&
        for(const key of  additiveSet.foodCategory){
-        //additiveSet.foodCategory.forEach((key) => {
-          
+          /** 
          if(key.value !== undefined && key.value == process.env.FOOD_CATEGORY_REPLACE_ID){            
               let tagOutput = [];
               let replacementOutput = [];
               
-              //nonTagadditiveIds.length>0 &&  nonTagadditiveIds[0].forEach((additiveId) => {
                 for(const additiveId of  nonTagadditiveIds[0]){
                  let obj: { [key: string]: any } = {};
                  let dbSet: { [key: string]: any } = {};
@@ -5177,10 +5175,10 @@ class Additives {
               }
                let additiveData =  this.additiveReplacementTags.bulkCreate(tagOutput); 
               }
-              
+              */
         }
          
-      */   
+         
       
       let extractionId: number;
       
