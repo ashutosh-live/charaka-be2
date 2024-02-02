@@ -5134,8 +5134,8 @@ class Additives {
       };
 
     let additiveData = await this.additivesReplacements.create(dbSet);   
-/** 
-    let nonTagadditiveId =  await db.query("Select id from additives where id !="+additiveSet.additiveId+" and id not in (Select additive_id from additives_replacements_tag where food_category="+process.env.FOOD_CATEGORY_REPLACE_ID+") and functionality_id="+functionalityData.functionalityId);
+    if (additiveData.id) {
+    let nonTagadditiveId =  await db.query("Select id from additives where id !="+additiveSet.additiveId+" and id not in (Select additive_id from additives_replacements_tag where food_category="+process.env.FOOD_CATEGORY_REPLACE_ID+") and functionality_id="+functionalityData.functionalityId).catch((err) => console.log(err));;
     let nonTagadditiveIds = JSON.parse(JSON.stringify(nonTagadditiveId));
 
        // additiveSet.foodCategory.length > 0 &&
@@ -5177,8 +5177,8 @@ class Additives {
               }
               
         }
-         */
          
+      }
       
       let extractionId: number;
       
