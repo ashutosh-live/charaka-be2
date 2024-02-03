@@ -2740,7 +2740,7 @@ class AdditivesController {
                                 if (!subError) {
                                     return apiResponse.successResponseWithData(response, "ADTIVE0028",additiveData);
                                 }else{
-                                    return apiResponse.unauthorizedResponse(response, "GEN0007");
+                                    return apiResponse.unauthorizedResponse(subError, "GEN0007");
                                 }
                             })
                          })
