@@ -2734,13 +2734,16 @@ class AdditivesController {
                             comment: request.body.comment ? request.body.comment : ''
                         };
 
-                        additivesModel.addReplacement(additiveData, function (error: boolean,data: any) {
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "ADTIVE0028",data);
-                            }
-
-                            return apiResponse.unauthorizedResponse(response, "GEN0007");
-                        })
+                        additivesModel.addReplacement(additiveData).then(() => {
+                            additivesModel.addBulkReplacement(additiveData, function (subError: boolean,subData: any) {
+                                console.log(subError);
+                                if (!subError) {
+                                    return apiResponse.successResponseWithData(response, "ADTIVE0028",additiveData);
+                                }else{
+                                    return apiResponse.unauthorizedResponse(response, "GEN0007");
+                                }
+                            })
+                         })
 
 
                     }
