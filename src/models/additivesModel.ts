@@ -5167,8 +5167,10 @@ class Additives {
               
                 error = false;
             }
+            console.log(error);
           return callback(error, additiveSet.additiveId);
         } catch (error) {
+          console.log(error);
           createLog(
             error,
             "addBulkReplacement",
