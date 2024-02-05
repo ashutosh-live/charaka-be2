@@ -2679,7 +2679,7 @@ class productModel {
       foreignKey: "user_product_id",
       as: "userProducts",
     });
-    this.sharedProduct.belongsTo(this.users, { foreignKey: "shared_with" });
+    this.sharedProduct.belongsTo(this.users, { targetKey: "id",  foreignKey: "shared_with", as: "shared_product_users",});
 
     this.additivesPlantReplacements.belongsTo(this.productAdditives, {
       foreignKey: "additive_id",
@@ -4207,21 +4207,6 @@ class productModel {
             required: true,
             include: [
               {
-                model: this.users,
-                as: "product_users",
-                where: {
-                  status: 1,
-                },
-                required: true,
-                attributes: [
-                  ["id", "id"],
-                  ["email", "email"],
-                  ["first_name", "first_name"],
-                  ["last_name", "last_name"],
-                  "status",
-                ],
-              },
-              {
                 model: this.productPhoto,
                 as: "product_photos",
                 required: false,
@@ -4230,7 +4215,22 @@ class productModel {
                 },
               },
             ],
-          },
+          }, 
+          {
+            model: this.users,
+            as: "shared_product_users",
+            where: {
+              status: 1,
+            },
+            required: true,
+            attributes: [
+              ["id", "id"],
+              ["email", "email"],
+              ["first_name", "first_name"],
+              ["last_name", "last_name"],
+              "status",
+            ],
+          }
         ],
         distinct: true,
         order: [
@@ -4249,6 +4249,7 @@ class productModel {
       }
       return callback(check, sharedProductsData, "PRODUCT0028");
     } catch (error) {
+      console.log(error);
       createLog(error, 'getSharedProductsList', {
         "userId": user_id, "keyword": keyword
       }, "productsModel");
