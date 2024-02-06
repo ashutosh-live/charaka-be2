@@ -4298,6 +4298,7 @@ class productModel {
             },
             include: {
               model: this.users,
+              as: "shared_product_users",
               where: { status: 1 },
               required: false,
             },
