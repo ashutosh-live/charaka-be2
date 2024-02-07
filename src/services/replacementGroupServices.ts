@@ -692,6 +692,7 @@ class replacementGroups {
             ["id", "plant_id"],
             ["name", "plant_name"],
             ["geo_area", "geo_area"],
+            ["scientific_name", "plant_scientific_name"],
           ],
           include: [
             {
