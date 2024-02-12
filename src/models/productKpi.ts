@@ -514,7 +514,8 @@ class productKPI {
                         isFirstVariantUniqueToKPI = await this.productKpi.count({
                             where: {
                                 user_product_variant_id: existingFirstVariant.id ,
-                                id: { [Op.ne]: val.id } // Exclude the current KPI being updated
+                                id: { [Op.ne]: val.id }, // Exclude the current KPI being updated
+                                user_product_id:{ [Op.ne]: +val.user_product_id }
                             }
                         });
                         if (isFirstVariantUniqueToKPI=== 0) {
