@@ -7606,7 +7606,7 @@ class Plants {
           let tempData: { [k: string]: any } = {};
 
           tempData.labSampleInfo = {
-            sampleNo: data.sample_no,
+            sampleNo: data.sample_no  + "[" + data.forms.name + "," + data.supplier.supplier_name + "]",
             plantPart: data.plant_part_id,
             plantForm: data.form_id,
             plantSubPart: data.plant_sub_part_id,
