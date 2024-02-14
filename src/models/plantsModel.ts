@@ -7532,7 +7532,7 @@ class Plants {
     request: Request,
     callback: Function
   ): Promise<any> {
-    console.log("getLabSampleByPlantId", plantId);
+
     try {
       let check = false;
       //let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
@@ -7606,13 +7606,12 @@ class Plants {
           let tempData: { [k: string]: any } = {};
 
           tempData.labSampleInfo = {
-            sampleNo: data.sample_no,
-            plantPart: data.plant_part_id,
+            sampleNo: data.sample_no  + "[" + data.forms.name + ", " + data.supplier.supplier_name + "]",            plantPart: data.plant_part_id,
             plantForm: data.form_id,
             plantSubPart: data.plant_sub_part_id,
             preparation: data.preparation,
             supplierId: data.supplier_id,
-            plantId: data.id,
+            plantId: data.plant_id,
             geographicalArea: data.geographical_area_id ? data.geographical_area_id : '',
             sampleSheet: data.sample_sheet ? data.sample_sheet : '',
             sampleSheetPath: data.sample_sheet_path ? String(process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + `${data.id}` + "/" + data.sample_sheet_path) : '',
@@ -7730,8 +7729,8 @@ class Plants {
           };
 
           tempData.sampleNo = {
-            label: String(data.sample_no),
-            value: String(data.sample_no),
+            label: String(data.sample_no + "[" + data.forms.name + ", " + data.supplier.supplier_name + "]"),
+            value: String(data.sample_no + "[" + data.forms.name + ", " + data.supplier.supplier_name + "]"),
             toolTip: data?.productFormulationDetails?.map((formulation: any) => {
               return { ...formulation.productFormulation };
             }).filter(Boolean) // Filter out undefined values
@@ -8226,6 +8225,20 @@ class Plants {
         attributes: [
           ["id", "value"],
           ["sample_no", "label"],
+          [Sequelize.col("forms.name"), "formName"],
+        ],
+        include: [
+          {
+            model: this.forms,
+            as: "forms",
+            attributes: [],
+            required: false
+          },
+          {
+            model: this.suppliers,
+            attributes: ["supplier_name"],
+            required: false
+          }
         ],
         where: {
           status: IS_ACTIVE,
@@ -8234,6 +8247,12 @@ class Plants {
       }).catch(error => console.log(error));
 
       labSampleData = JSON.parse(JSON.stringify(labSampleData));
+
+      labSampleData && labSampleData.length && labSampleData.forEach((sample : any) => {
+        sample.label = sample?.label + "[" + sample.formName + ", " + sample?.supplier?.supplier_name  + "]";
+        delete sample.formName;
+        delete sample.supplier;
+      });
       return callback(false, labSampleData, "PLANT0065");
     } catch (error) {
       console.log(error);
