@@ -105,6 +105,7 @@ class Products {
         this.router.get("/:productId/:variantId/variant-kpis", this.productsController.variantKpisList());
         this.router.get("/:formulationId/test/:testId/duo-trio-report", this.productsController.getFormulationDuoTrioTestReport());
         this.router.get("/:formulationId/test/:testId/triangle-report", this.productsController.getFormulationTriangleTestReport());
+        this.router.get("/:formulationId/test/:testId/hedonic-report", this.productsController.getFormulationHedonicTestReport());
         return this.router;
     }
 }
