@@ -142,12 +142,12 @@ class productFormulation {
       as: 'sensoryTrialFormulation', 
     });
 
-    this.sensoryTrials.belongsTo(this.productKpiLookup, {
+    this.sensoryTrials.belongsTo(this.sensoryEvaluationKpi, {
       foreignKey: 'user_product_sensory_evaluation_kpi_id',
       as: 'kpiName', 
     });
 
-    this.productFormulation.hasMany(this.sensoryTrials, { as: 'formulationKpis', foreignKey: 'user_product_formulation_id', targetKey: 'formulation_id' });
+    //this.productFormulation.hasMany(this.sensoryTrials, { as: 'formulationKpis', foreignKey: 'user_product_formulation_id', targetKey: 'formulation_id' });
   }
   public async createFormulation(productId, userId: number, data, callback: Function): Promise<any> {
     try {
@@ -3501,7 +3501,7 @@ class productFormulation {
           },
           attributes: ['user_product_sensory_evaluation_kpi_id', 'sensory_evaluation_kpi_value', 'user_product_formulation_id', 
           [Sequelize.col("sensoryTrialFormulation.formulation_name"), "formulation_name"], 
-          [Sequelize.col("kpiName.name"), "kpi_name"],
+          [Sequelize.col("kpiName.sensory_evaluation_kpi"), "kpi_name"],
           [Sequelize.fn('AVG', Sequelize.cast(Sequelize.col('sensory_evaluation_kpi_value'), 'FLOAT')), 'averageKpiValue']],
           include: [{
             model: this.productFormulation,
@@ -3510,7 +3510,7 @@ class productFormulation {
             required: true,
           },
           {
-            model: this.productKpiLookup,
+            model: this.sensoryEvaluationKpi,
             as: 'kpiName',
             attributes: [],
             required: true,
@@ -3520,7 +3520,7 @@ class productFormulation {
           'user_product_sensory_evaluation_kpi_id', 
           'user_product_formulation_id',
           Sequelize.col("sensoryTrialFormulation.formulation_name"), 
-          Sequelize.col("kpiName.name")
+          Sequelize.col("kpiName.sensory_evaluation_kpi")
         ],
         raw: true
         })
