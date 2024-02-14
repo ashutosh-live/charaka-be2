@@ -3499,7 +3499,7 @@ class productFormulation {
           where: {
             user_product_formulation_id: id
           },
-          attributes: ['sensory_evaluation_kpi_value', 'user_product_formulation_id', 'user_product_formulation_id', 
+          attributes: ['user_product_sensory_evaluation_kpi_id', 'sensory_evaluation_kpi_value', 'user_product_formulation_id', 
           [Sequelize.col("sensoryTrialFormulation.formulation_name"), "formulation_name"], 
           [Sequelize.col("kpiName.name"), "kpi_name"],
           [Sequelize.fn('AVG', Sequelize.cast(Sequelize.col('sensory_evaluation_kpi_value'), 'FLOAT')), 'averageKpiValue']],
@@ -3516,7 +3516,12 @@ class productFormulation {
             required: true,
           },
         ],
-        group: ['user_product_formulation_id'],
+        group: [
+          'user_product_sensory_evaluation_kpi_id', 
+          'user_product_formulation_id',
+          Sequelize.col("sensoryTrialFormulation.formulation_name"), 
+          Sequelize.col("kpiName.name")
+        ],
         raw: true
         })
         averageKpiValueArray.push(...averageKpiValueDetails);
