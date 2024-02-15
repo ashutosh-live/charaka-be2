@@ -3478,14 +3478,13 @@ class productFormulation {
       // Ensure the primary formulation ID is a string if allFormulationIdsArray contains string IDs
       const primaryFormulationIdStr = `${getProductFormulationTest.primary_formulation_id}`;
 
-      // Move the primary formulation ID to the start of the array
       const sortedUniqueFormulationIds = [primaryFormulationIdStr].concat(uniqueFormulationIds.filter(id => id !== primaryFormulationIdStr));
 
       // Generate formulation codes
       const formulationCodes = {};
       sortedUniqueFormulationIds.forEach((id, index) => {
-        // Generate a code from 'a' onwards based on index
-        formulationCodes[id] = String.fromCharCode(97 + index); // 97 is the char code for 'a'
+        // Generate a code from 'A' onwards based on index
+        formulationCodes[id] = String.fromCharCode(65 + index); // 97 is the char code for 'a'
       });
 
       let fetchFormulationDetails = await this.productFormulation.findAll({
