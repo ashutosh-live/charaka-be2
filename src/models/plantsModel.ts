@@ -7606,7 +7606,8 @@ class Plants {
           let tempData: { [k: string]: any } = {};
 
           tempData.labSampleInfo = {
-            sampleNo: data.sample_no  + "[" + data.forms.name + ", " + data.supplier.supplier_name + "]",            plantPart: data.plant_part_id,
+            sampleNo: data.sample_no  + " [" + data.forms.name + ", " + data.supplier.supplier_name + "]",            
+            plantPart: data.plant_part_id,
             plantForm: data.form_id,
             plantSubPart: data.plant_sub_part_id,
             preparation: data.preparation,
@@ -7729,8 +7730,8 @@ class Plants {
           };
 
           tempData.sampleNo = {
-            label: String(data.sample_no + "[" + data.forms.name + ", " + data.supplier.supplier_name + "]"),
-            value: String(data.sample_no + "[" + data.forms.name + ", " + data.supplier.supplier_name + "]"),
+            label: String(data.sample_no + " [" + data.forms.name + ", " + data.supplier.supplier_name + "]"),
+            value: String(data.sample_no + " [" + data.forms.name + ", " + data.supplier.supplier_name + "]"),
             toolTip: data?.productFormulationDetails?.map((formulation: any) => {
               return { ...formulation.productFormulation };
             }).filter(Boolean) // Filter out undefined values
@@ -7857,9 +7858,9 @@ class Plants {
         dbSet.preparation = labSampleSet.preparation;
       }
 
-      if (labSampleSet.sampleNo !== null) {
-        dbSet.sample_no = labSampleSet.sampleNo;
-      }
+      // if (labSampleSet.sampleNo !== null) {
+      //   dbSet.sample_no = labSampleSet.sampleNo;
+      // }
 
       if (labSampleSet.supplierId !== null) {
         dbSet.supplier_id = labSampleSet.supplierId;
@@ -7867,19 +7868,15 @@ class Plants {
 
       if (labSampleSet.geographicalArea !== null) {
         dbSet.geographical_area_id = labSampleSet.geographicalArea;
-      }
+      };
 
       let labSampleData = await this.labSamples.update(dbSet, {
         where: {
           id: labSampleId,
         },
-      });
+      }).catch(error => console.log(error));
 
-      if (labSampleData !== null) {
-        error = false;
-      }
-
-      return callback(error, labSampleData.id);
+      return callback(false, labSampleData.id);
     } catch (error) {
       return callback(true, error);
     }
