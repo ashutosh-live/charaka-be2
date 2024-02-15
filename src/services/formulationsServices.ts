@@ -3475,6 +3475,19 @@ class productFormulation {
       // Combine primary_formulation_id with allFormulationIdsArray and remove duplicates
       const uniqueFormulationIds = [...new Set([...allFormulationIdsArray, `${getProductFormulationTest.primary_formulation_id}`])];
 
+      // Ensure the primary formulation ID is a string if allFormulationIdsArray contains string IDs
+      const primaryFormulationIdStr = `${getProductFormulationTest.primary_formulation_id}`;
+
+      // Move the primary formulation ID to the start of the array
+      const sortedUniqueFormulationIds = [primaryFormulationIdStr].concat(uniqueFormulationIds.filter(id => id !== primaryFormulationIdStr));
+
+      // Generate formulation codes
+      const formulationCodes = {};
+      sortedUniqueFormulationIds.forEach((id, index) => {
+        // Generate a code from 'a' onwards based on index
+        formulationCodes[id] = String.fromCharCode(97 + index); // 97 is the char code for 'a'
+      });
+
       let fetchFormulationDetails = await this.productFormulation.findAll({
         where: {
           formulation_id: {
@@ -3493,6 +3506,12 @@ class productFormulation {
         },
       ]
       })
+
+      // Map over fetchFormulationDetails to include the code
+      let fetchFormulationDetailsWithCodes = fetchFormulationDetails.map(formulation => ({
+        ...formulation.toJSON(), // Assuming Sequelize v5 or above; adjust as needed
+        code: formulationCodes[formulation.formulation_id]
+      }));
 
       for (const id of uniqueFormulationIds){
         averageKpiValueDetails = await this.sensoryTrials.findAll({
@@ -3524,6 +3543,11 @@ class productFormulation {
         ],
         raw: true
         })
+        averageKpiValueDetails = averageKpiValueDetails.map(detail => ({
+          ...detail,
+          code: formulationCodes[detail.user_product_formulation_id] // Attach the code
+        }));
+      
         averageKpiValueArray.push(...averageKpiValueDetails);
       }
 
@@ -3542,7 +3566,7 @@ class productFormulation {
       getProductFormulationTest = JSON.parse(JSON.stringify(getProductFormulationTest))
       getProductFormulationTest["testResults"] = allPanelists || [];
       getProductFormulationTest["allPanelists"] = allPanelists.length || 0;
-      getProductFormulationTest["formulations"] = fetchFormulationDetails || [];
+      getProductFormulationTest["formulations"] = fetchFormulationDetailsWithCodes || [];
       getProductFormulationTest["averageKpiDetails"] = averageKpiValueArray || [];
 
       return callback(false, getProductFormulationTest, "PRODUCT00159");
