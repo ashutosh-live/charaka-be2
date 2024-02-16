@@ -89,6 +89,7 @@ class productFormulation {
     this.productSensoryEvaluations = productKpiModel.productEvalutionary;
     this.sensoryEvaluationKpi = productKpiModel.sensoryEvaluationKpi;
     this.sensoryTrials = productKpiModel.productFormulationTrials;
+    
     this.compareFormulation = db.define(
       "formulation_comparison",
       {
@@ -135,6 +136,18 @@ class productFormulation {
         freezeTableName: true
       }
     );
+
+    this.sensoryTrials.belongsTo(this.productFormulation, {
+      foreignKey: 'user_product_formulation_id',
+      as: 'sensoryTrialFormulation', 
+    });
+
+    this.sensoryTrials.belongsTo(this.sensoryEvaluationKpi, {
+      foreignKey: 'user_product_sensory_evaluation_kpi_id',
+      as: 'kpiName', 
+    });
+
+    //this.productFormulation.hasMany(this.sensoryTrials, { as: 'formulationKpis', foreignKey: 'user_product_formulation_id', targetKey: 'formulation_id' });
   }
   public async createFormulation(productId, userId: number, data, callback: Function): Promise<any> {
     try {
@@ -3432,7 +3445,135 @@ class productFormulation {
       return callback(true, null, "GEN0004");
     }
   }
-}
 
+
+  public async getFormulationHedonicTestReportByTestId(formulationId: number, testId: number, callback: Function): Promise<any> {
+    try {
+      let allPanelists;
+      let averageKpiValueDetails;
+      let averageKpiValueArray = [];
+      let getProductFormulationTest = await this.productFormulationTest.findOne({
+        where: {
+          primary_formulation_id: formulationId,
+          id: testId,
+        },
+        include: [{
+          model: this.productFormulation,
+          attributes: ['formulation_id', 'formulation_name', 'product_id'],
+          as: "primaryProductFormulation",
+          required: false,
+        },
+        ]
+      });
+
+      if (!getProductFormulationTest) {
+        return callback(true, null, 'PRODUCT00158');
+      }
+      // Split the all_formulation_ids string into an array
+      const allFormulationIdsArray = getProductFormulationTest.all_formulation_ids.split(',');
+
+      // Combine primary_formulation_id with allFormulationIdsArray and remove duplicates
+      const uniqueFormulationIds = [...new Set([...allFormulationIdsArray, `${getProductFormulationTest.primary_formulation_id}`])];
+
+      // Ensure the primary formulation ID is a string if allFormulationIdsArray contains string IDs
+      const primaryFormulationIdStr = `${getProductFormulationTest.primary_formulation_id}`;
+
+      const sortedUniqueFormulationIds = [primaryFormulationIdStr].concat(uniqueFormulationIds.filter(id => id !== primaryFormulationIdStr));
+
+      // Generate formulation codes
+      const formulationCodes = {};
+      sortedUniqueFormulationIds.forEach((id, index) => {
+        // Generate a code from 'A' onwards based on index
+        formulationCodes[id] = String.fromCharCode(65 + index); // 97 is the char code for 'a'
+      });
+
+      let fetchFormulationDetails = await this.productFormulation.findAll({
+        where: {
+          formulation_id: {
+            [Op.in]: uniqueFormulationIds
+          },
+          status: 1
+        },
+        attributes: ['formulation_id', 'formulation_name', 'product_id', 
+        [Sequelize.col("formulationProductName.product_name"), "product_name"],
+      ],
+        include: [{
+          model: this.product,
+          as: 'formulationProductName',
+          attributes: [],
+          required: true,
+        },
+      ]
+      })
+
+      // Map over fetchFormulationDetails to include the code
+      let fetchFormulationDetailsWithCodes = fetchFormulationDetails.map(formulation => ({
+        ...formulation.toJSON(), // Assuming Sequelize v5 or above; adjust as needed
+        code: formulationCodes[formulation.formulation_id]
+      }));
+
+      for (const id of uniqueFormulationIds){
+        averageKpiValueDetails = await this.sensoryTrials.findAll({
+          where: {
+            user_product_formulation_id: id
+          },
+          attributes: ['user_product_sensory_evaluation_kpi_id', 'sensory_evaluation_kpi_value', 'user_product_formulation_id', 
+          [Sequelize.col("sensoryTrialFormulation.formulation_name"), "formulation_name"], 
+          [Sequelize.col("kpiName.sensory_evaluation_kpi"), "kpi_name"],
+          [Sequelize.fn('AVG', Sequelize.cast(Sequelize.col('sensory_evaluation_kpi_value'), 'FLOAT')), 'averageKpiValue']],
+          include: [{
+            model: this.productFormulation,
+            as: 'sensoryTrialFormulation',
+            attributes: [],
+            required: true,
+          },
+          {
+            model: this.sensoryEvaluationKpi,
+            as: 'kpiName',
+            attributes: [],
+            required: true,
+          },
+        ],
+        group: [
+          'user_product_sensory_evaluation_kpi_id', 
+          'user_product_formulation_id',
+          Sequelize.col("sensoryTrialFormulation.formulation_name"), 
+          Sequelize.col("kpiName.sensory_evaluation_kpi")
+        ],
+        raw: true
+        })
+        averageKpiValueDetails = averageKpiValueDetails.map(detail => ({
+          ...detail,
+          code: formulationCodes[detail.user_product_formulation_id] // Attach the code
+        }));
+      
+        averageKpiValueArray.push(...averageKpiValueDetails);
+      }
+
+      allPanelists = await this.productFormulationTestResult.findAll({
+        where: {
+          user_product_formulation_test_id: getProductFormulationTest.id,
+        },
+        attributes: ["id", "selected_formulation_id", "user_product_formulation_test_id", "feedback_type"],
+        includes: [{
+          model: this.productFormulationTest,
+          as: "productTest",
+          required: true
+        }]
+      })
+
+      getProductFormulationTest = JSON.parse(JSON.stringify(getProductFormulationTest))
+      getProductFormulationTest["testResults"] = allPanelists || [];
+      getProductFormulationTest["allPanelists"] = allPanelists.length || 0;
+      getProductFormulationTest["formulations"] = fetchFormulationDetailsWithCodes || [];
+      getProductFormulationTest["averageKpiDetails"] = averageKpiValueArray || [];
+
+      return callback(false, getProductFormulationTest, "PRODUCT00159");
+    } catch (error) {
+      console.error(error)
+      return callback(true, null, "GEN0004");
+    }
+  }
+}
 
 export default new productFormulation()
