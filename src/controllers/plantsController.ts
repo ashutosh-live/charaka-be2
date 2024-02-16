@@ -5181,7 +5181,7 @@ class PlantsController {
                             return apiResponse.successResponseWithData(response, "LABSAMPLE0002", data);
                         }
 
-                        return apiResponse.unauthorizedResponse(response, "PLANT0002");
+                        return apiResponse.ErrorResponse(response, "PLANT0002");
                     })
                     // }
                 } catch (error) {
