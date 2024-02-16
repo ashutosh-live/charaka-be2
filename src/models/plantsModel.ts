@@ -7556,8 +7556,6 @@ class Plants {
             model: this.plantsParts,
             as: "plantsParts",
             attributes: ["id", "name"],
-            required: false,
-            where: { status: 1 }
           },
           {
             model: this.subParts,
