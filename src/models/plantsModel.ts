@@ -7606,9 +7606,9 @@ class Plants {
           let tempData: { [k: string]: any } = {};
 
           tempData.labSampleInfo = {
-            sampleNo: data.sample_no,            
+            sampleNo: data?.sample_no,            
             plantPart: data.plant_part_id,
-            plantForm: data.form_id,
+            plantForm: data?.form_id,
             plantSubPart: data.plant_sub_part_id,
             preparation: data.preparation,
             supplierId: data.supplier_id,
@@ -7619,16 +7619,11 @@ class Plants {
           };
 
           if (data?.forms?.name || data?.supplier?.supplier_name) {
-            if (data?.forms?.name && !data?.supplier?.supplier_name) {
-              tempData.labSampleInfo.sampleNo += " [" + data?.forms?.name + "]";
-            };
-
-            if (data?.supplier?.supplier_name && !data?.forms?.name) {
-              tempData.labSampleInfo.sampleNo += " [" + data?.supplier?.supplier_name + "]";
-            };
-            if (data?.supplier?.supplier_name && data?.forms?.name) {
-              tempData.labSampleInfo.sampleNo += " [" + data?.forms?.name + ", " + data?.supplier?.supplier_name + "]";
-            };
+            tempData.labSampleInfo.sampleNo += " [" +
+              (data?.forms?.name ? data?.forms?.name : "") +
+              (data?.forms?.name && data?.supplier?.supplier_name ? ", " : "") +
+              (data?.supplier?.supplier_name ? data?.supplier?.supplier_name : "") +
+              "]";
           };
 
           tempData.plantPart = {
@@ -7647,7 +7642,7 @@ class Plants {
           };
 
           tempData.preparation = {
-            label: data.preparation,
+            label: data.preparation ? data.preparation : '',
           };
 
           tempData.supplier = {
@@ -7743,23 +7738,8 @@ class Plants {
           };
 
           tempData.sampleNo = {
-            label: String(data.sample_no) +
-              (data?.forms?.name || data?.supplier?.supplier_name
-                ? " [" +
-                (data?.forms?.name ? data?.forms?.name : "") +
-                (data?.forms?.name && data?.supplier?.supplier_name ? ", " : "") +
-                (data?.supplier?.supplier_name ? data?.supplier?.supplier_name : "") +
-                "]"
-                : ""),
-
-            value: String(data.sample_no) +
-              (data?.forms?.name || data?.supplier?.supplier_name
-                ? " [" +
-                (data?.forms?.name ? data?.forms?.name : "") +
-                (data?.forms?.name && data?.supplier?.supplier_name ? ", " : "") +
-                (data?.supplier?.supplier_name ? data?.supplier?.supplier_name : "") +
-                "]"
-                : ""),
+            label: tempData?.labSampleInfo?.sampleNo,
+            value: tempData?.labSampleInfo?.sampleNo,
             toolTip: data?.productFormulationDetails?.map((formulation: any) => {
               return { ...formulation.productFormulation };
             }).filter(Boolean) // Filter out undefined values
