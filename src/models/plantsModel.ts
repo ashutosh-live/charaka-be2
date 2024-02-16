@@ -22,6 +22,7 @@ import * as _ from "lodash";
 import plantsModel from "./plantsModel";
 import responseCode from "../helpers/response";
 import { createLog } from "./loggerModel";
+import productModel from "./productModel";
 
 import { PLANT_PROPERTY } from "../helpers/plantMapping";
 import { IS_ACTIVE, IS_INACTIVE } from "../helpers/constant";
@@ -61,7 +62,8 @@ class Plants {
   private labSamples;
   private plantExtractionSample;
   private geographical;
-
+  public productFormulation;
+  public productFormulationDetails;
 
 
   constructor() {
@@ -1865,6 +1867,144 @@ class Plants {
       }
     );
 
+    this.productFormulation = db.define(
+      "user_product_formulations",
+      {
+        formulation_id: {
+          autoIncrement: true,
+          primaryKey: true,
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        formulation_name: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        product_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+        },
+        is_base_formulation: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: 0,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        total_weight: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        prepared_by_user_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,          
+        },
+        conducted_by_user_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,          
+        },
+        approved_by_user_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,          
+        },
+        prepration_steps: {
+          type: DataTypes.STRING,
+          allowNull: true,          
+        },
+        formulation_result: {
+          type: DataTypes.TINYINT,
+          allowNull: true,          
+        },
+        objective: {
+          type: DataTypes.STRING(2048),
+          allowNull: true,
+        },
+        inference: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+        workflow_status: {
+          type: DataTypes.STRING,
+          allowNull: true,  
+        }
+      },
+      {
+        timestamps: false,
+        freezeTableName:true
+      }
+    );
+
+    this.productFormulationDetails = db.define(
+      "user_product_formulation_details",
+      {
+        id: {
+          autoIncrement: true,
+          primaryKey: true,
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        formulation_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        additives_plant_replacement_id: {
+          type: DataTypes.INTEGER,
+        },
+        replacement_group_id: {
+          type: DataTypes.INTEGER,
+        },
+        user_product_additives_id: {
+          type: DataTypes.INTEGER,
+        },
+        base_formulation_id:{
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: null,
+        },
+        percentage: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue:0
+        },
+        weight: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+        additive_id: {
+          type: DataTypes.INTEGER,
+        },
+        measurement_type: {
+          type: DataTypes.ENUM("percentage", "weight"),
+          allowNull: true,
+        },
+        lab_sample_id: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
+      }
+    );
+    
+    
     this.plants.hasOne(this.plantsTasks, {
       as: "plants_task",
       foreignKey: "plant_id",
@@ -2210,6 +2350,12 @@ class Plants {
     this.plantsExtraction.belongsTo(this.forms, { as: "extractionPlantPartForms", foreignKey: "form_id", targetKey: "id" });
 
     this.labSamples.belongsTo(this.geographical, { foreignKey: 'geographical_area_id', as: "geographicalLabel" });
+  
+    this.labSamples.hasMany(this.productFormulationDetails, { as: "productFormulationDetails", foreignKey: "lab_sample_id" });
+    this.productFormulationDetails.belongsTo(this.labSamples, { foreignKey: "id" });
+
+    this.productFormulationDetails.belongsTo(this.productFormulation, { foreignKey: 'formulation_id', targetKey: "formulation_id", as: "productFormulation" });
+
   }
 
   public async addPlants(plantSet: AddPlant, callback: Function): Promise<any> {
@@ -7386,7 +7532,7 @@ class Plants {
     request: Request,
     callback: Function
   ): Promise<any> {
-    console.log("getLabSampleByPlantId", plantId);
+
     try {
       let check = false;
       //let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
@@ -7423,6 +7569,23 @@ class Plants {
             attributes: ["geographical_area"],
             required: false,
           },
+          {
+            model: this.productFormulationDetails,
+            as: "productFormulationDetails",
+            attributes: ["formulation_id"],
+            required: false,
+            include: [
+              {
+                model: this.productFormulation,
+                as: "productFormulation",
+                attributes: [
+                  ["formulation_id", "value"], 
+                  ["formulation_name", "label"]
+                ],
+                required: false,
+              },
+            ]
+          },
         ],
         //offset: offset,
         //limit: parseInt(limit),
@@ -7431,7 +7594,7 @@ class Plants {
       });
 
       labSampleData = JSON.parse(JSON.stringify(labSampleData));
-      //console.log("labSampleData", labSampleData);
+      // console.log("labSampleData", JSON.stringify(labSampleData[0]));
       let dataSet: { [k: string]: any } = {};
       dataSet.page = page;
       dataSet.totalResultCount = await this.labSamples.count({
@@ -7443,13 +7606,13 @@ class Plants {
           let tempData: { [k: string]: any } = {};
 
           tempData.labSampleInfo = {
-            sampleNo: data.sample_no,
+            sampleNo: data.sample_no  + " [" + data.forms.name + ", " + data.supplier.supplier_name + "]",            
             plantPart: data.plant_part_id,
             plantForm: data.form_id,
             plantSubPart: data.plant_sub_part_id,
             preparation: data.preparation,
             supplierId: data.supplier_id,
-            plantId: data.id,
+            plantId: data.plant_id,
             geographicalArea: data.geographical_area_id ? data.geographical_area_id : '',
             sampleSheet: data.sample_sheet ? data.sample_sheet : '',
             sampleSheetPath: data.sample_sheet_path ? String(process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + `${data.id}` + "/" + data.sample_sheet_path) : '',
@@ -7565,9 +7728,13 @@ class Plants {
                 ? String(data.lab_samples_validation.moisture)
                 : "",
           };
+
           tempData.sampleNo = {
-            label: String(data.sample_no),
-            value: String(data.sample_no),
+            label: String(data.sample_no + " [" + data.forms.name + ", " + data.supplier.supplier_name + "]"),
+            value: String(data.sample_no + " [" + data.forms.name + ", " + data.supplier.supplier_name + "]"),
+            toolTip: data?.productFormulationDetails?.map((formulation: any) => {
+              return { ...formulation.productFormulation };
+            }).filter(Boolean) // Filter out undefined values
           };
 
           tempData.geographicalArea = {
@@ -7691,9 +7858,9 @@ class Plants {
         dbSet.preparation = labSampleSet.preparation;
       }
 
-      if (labSampleSet.sampleNo !== null) {
-        dbSet.sample_no = labSampleSet.sampleNo;
-      }
+      // if (labSampleSet.sampleNo !== null) {
+      //   dbSet.sample_no = labSampleSet.sampleNo;
+      // }
 
       if (labSampleSet.supplierId !== null) {
         dbSet.supplier_id = labSampleSet.supplierId;
@@ -7701,19 +7868,15 @@ class Plants {
 
       if (labSampleSet.geographicalArea !== null) {
         dbSet.geographical_area_id = labSampleSet.geographicalArea;
-      }
+      };
 
       let labSampleData = await this.labSamples.update(dbSet, {
         where: {
           id: labSampleId,
         },
-      });
+      }).catch(error => console.log(error));
 
-      if (labSampleData !== null) {
-        error = false;
-      }
-
-      return callback(error, labSampleData.id);
+      return callback(false, labSampleData.id);
     } catch (error) {
       return callback(true, error);
     }
@@ -8058,15 +8221,35 @@ class Plants {
       let labSampleData = await this.labSamples.findAll({
         attributes: [
           ["id", "value"],
-          ["sample_no", "label"]
+          ["sample_no", "label"],
+          [Sequelize.col("forms.name"), "formName"],
+        ],
+        include: [
+          {
+            model: this.forms,
+            as: "forms",
+            attributes: [],
+            required: false
+          },
+          {
+            model: this.suppliers,
+            attributes: ["supplier_name"],
+            required: false
+          }
         ],
         where: {
           status: IS_ACTIVE,
           plant_id: plantId
         }
-      });
+      }).catch(error => console.log(error));
 
       labSampleData = JSON.parse(JSON.stringify(labSampleData));
+
+      labSampleData && labSampleData.length && labSampleData.forEach((sample : any) => {
+        sample.label = sample?.label + "[" + sample.formName + ", " + sample?.supplier?.supplier_name  + "]";
+        delete sample.formName;
+        delete sample.supplier;
+      });
       return callback(false, labSampleData, "PLANT0065");
     } catch (error) {
       console.log(error);
