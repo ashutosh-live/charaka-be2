@@ -7604,8 +7604,16 @@ class Plants {
       if (Object.keys(labSampleData).length) {
         labSampleData.forEach((data) => {
           let tempData: { [k: string]: any } = {};
+          let supplierName = '';
+          console.log( data.supplier);
+          if( data.supplier){
+            console.log( "not null data.supplier");
+            supplierName = data.supplier.supplier_name ;
+          }else{
+            console.log( "null data.supplier");
+          }
           tempData.labSampleInfo = {
-            sampleNo: data.sample_no  + " [" + data.forms.name + ", " +  data.supplier === null? data.supplier.supplier_name : '' + "]",            
+            sampleNo: data.sample_no  + " [" + data.forms.name + ", " + supplierName + "]",            
             plantPart: data.plant_part_id,
             plantForm: data.form_id,
             plantSubPart: data.plant_sub_part_id,
@@ -7729,8 +7737,8 @@ class Plants {
           };
 
           tempData.sampleNo = {
-            label: String(data.sample_no + " [" + data.forms.name + ", " + data.supplier === null ? data.supplier.supplier_name : '' + "]"),
-            value: String(data.sample_no + " [" + data.forms.name + ", " + data.supplier === null ? data.supplier.supplier_name : '' + "]"),
+            label: String(data.sample_no + " [" + data.forms.name + ", " + supplierName + "]"),
+            value: String(data.sample_no + " [" + data.forms.name + ", " + supplierName + "]"),
             toolTip: data?.productFormulationDetails?.map((formulation: any) => {
               return { ...formulation.productFormulation };
             }).filter(Boolean) // Filter out undefined values
