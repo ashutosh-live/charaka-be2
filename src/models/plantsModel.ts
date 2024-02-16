@@ -7556,6 +7556,8 @@ class Plants {
             model: this.plantsParts,
             as: "plantsParts",
             attributes: ["id", "name"],
+            required: false,
+            where: { status: 1 }
           },
           {
             model: this.subParts,
@@ -7591,7 +7593,7 @@ class Plants {
         //limit: parseInt(limit),
         order: [["id", "DESC"]],
         where: { plant_id: plantId },
-      });
+      }).catch(error => console.log(error));
 
       labSampleData = JSON.parse(JSON.stringify(labSampleData));
       // console.log("labSampleData", JSON.stringify(labSampleData[0]));
@@ -7627,8 +7629,8 @@ class Plants {
           };
 
           tempData.plantPart = {
-            value: data.plantsParts.id,
-            label: data.plantsParts.name,
+            value: data?.plantsParts?.id ? data.plantsParts.id : '',
+            label: data?.plantsParts?.name ? data.plantsParts.name : '',
           };
 
           tempData.plantForm = {
