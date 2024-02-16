@@ -7606,9 +7606,9 @@ class Plants {
           let tempData: { [k: string]: any } = {};
 
           tempData.labSampleInfo = {
-            sampleNo: data.sample_no  + " [" + data.forms.name + ", " + data.supplier.supplier_name + "]",            
+            sampleNo: data?.sample_no,            
             plantPart: data.plant_part_id,
-            plantForm: data.form_id,
+            plantForm: data?.form_id,
             plantSubPart: data.plant_sub_part_id,
             preparation: data.preparation,
             supplierId: data.supplier_id,
@@ -7618,14 +7618,22 @@ class Plants {
             sampleSheetPath: data.sample_sheet_path ? String(process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + `${data.id}` + "/" + data.sample_sheet_path) : '',
           };
 
+          if (data?.forms?.name || data?.supplier?.supplier_name) {
+            tempData.labSampleInfo.sampleNo += " [" +
+              (data?.forms?.name ? data?.forms?.name : "") +
+              (data?.forms?.name && data?.supplier?.supplier_name ? ", " : "") +
+              (data?.supplier?.supplier_name ? data?.supplier?.supplier_name : "") +
+              "]";
+          };
+
           tempData.plantPart = {
             value: data.plantsParts.id,
             label: data.plantsParts.name,
           };
 
           tempData.plantForm = {
-            value: data.forms.id,
-            label: data.forms.name,
+            value: data?.forms?.id ? data.forms.id : '',
+            label: data?.forms?.name ? data.forms.name : '',
           };
 
           tempData.plantSubPart = {
@@ -7634,7 +7642,7 @@ class Plants {
           };
 
           tempData.preparation = {
-            label: data.preparation,
+            label: data.preparation ? data.preparation : '',
           };
 
           tempData.supplier = {
@@ -7730,8 +7738,8 @@ class Plants {
           };
 
           tempData.sampleNo = {
-            label: String(data.sample_no + " [" + data.forms.name + ", " + data.supplier.supplier_name + "]"),
-            value: String(data.sample_no + " [" + data.forms.name + ", " + data.supplier.supplier_name + "]"),
+            label: tempData?.labSampleInfo?.sampleNo,
+            value: tempData?.labSampleInfo?.sampleNo,
             toolTip: data?.productFormulationDetails?.map((formulation: any) => {
               return { ...formulation.productFormulation };
             }).filter(Boolean) // Filter out undefined values
@@ -8245,10 +8253,13 @@ class Plants {
 
       labSampleData = JSON.parse(JSON.stringify(labSampleData));
 
-      labSampleData && labSampleData.length && labSampleData.forEach((sample : any) => {
-        sample.label = sample?.label + "[" + sample.formName + ", " + sample?.supplier?.supplier_name  + "]";
-        delete sample.formName;
-        delete sample.supplier;
+      labSampleData && labSampleData.length && labSampleData.forEach((sample: any) => {
+        if (sample.formName || sample.supplier?.supplier_name) {
+          sample.label = sample.label + " [" + (sample.formName ? sample.formName : "") + (sample.formName && sample.supplier?.supplier_name ? ", " : "") + (sample.supplier?.supplier_name ? sample.supplier.supplier_name : "") + "]";
+        }
+
+        delete sample?.formName;
+        delete sample?.supplier;
       });
       return callback(false, labSampleData, "PLANT0065");
     } catch (error) {
