@@ -1597,6 +1597,14 @@ const responseCode = {
         code: 'PRODUCT00157',
         msg: 'Formulation Triangle Test Report Fetched Successfully.',
     },
+    'PRODUCT00158': {
+        code: 'PRODUCT00158',
+        msg: 'Hedonic Evaluation Report Not Found',
+    },
+    'PRODUCT00159': {
+        code: 'PRODUCT00159',
+        msg: 'Formulation Hedonic Test Report Fetched Successfully.',
+    },
 
     
     // for chat response code

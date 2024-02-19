@@ -6900,6 +6900,71 @@ class ProductsController {
         ]
     }
 
+    /**
+      * @swagger
+      * /products/{formulationId}/test/{testId}/hedonic-report:
+      *   get:
+      *     tags:
+      *       - ProductsController
+      *     summary: Get Formulation Test Report
+      *     parameters:
+      *       - in: path
+      *         name: formulationId
+      *         schema:
+      *         type: string
+      *         required: true
+      *         description:  formulation Id
+      *       - in: path
+      *         name: testId
+      *         schema:
+      *         type: string
+      *         required: true
+      *         description:  test Id
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: false
+      *         description: Token
+      *     responses:
+      *       200:
+      *         description: Formulation Hedonic Test Report Fetched Successfully.
+      */
+
+    public getFormulationHedonicTestReport(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.getFormulationTest(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        if (request.cookies.token || request.headers.token) {
+                            const authHeader = request.cookies.token || request.headers.token;
+                            jwt.verify(authHeader, process.env.JWT_SECRET, (err, user) => {
+                                request.headers.userId = user.id;
+                                request.headers.userRole = user.roleIds;
+                            });
+                        }
+                        const formulationId = +request.params.formulationId;
+                        const testId = +request.params.testId;
+                        productFormulationService.getFormulationHedonicTestReportByTestId(formulationId, testId, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    createLog(err, 'getFormulationHedonicTestReport', null, "ProductsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 export default ProductsController;
