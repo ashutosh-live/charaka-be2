@@ -3244,7 +3244,6 @@ class productFormulation {
 
     } catch (error) {
       // If there's an error, call the callback with the error
-      console.log("error123", error)
       return callback(true, null, "GEN0004");
     }
   }
