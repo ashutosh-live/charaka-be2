@@ -3217,7 +3217,7 @@ class productFormulation {
             user_id: fetchUser && fetchUser.id,
             observation,
             comment,
-            feedback_type,
+            feedback_type : feedback_type || null,
             created_by: fetchUser && fetchUser.id,
             updated_by: fetchUser && fetchUser.id,
           });
@@ -3244,6 +3244,7 @@ class productFormulation {
 
     } catch (error) {
       // If there's an error, call the callback with the error
+      console.log("error123", error)
       return callback(true, null, "GEN0004");
     }
   }
