@@ -72,6 +72,9 @@ class Additives {
   private additiveAnimalBasedHealthProperties;
   private additiveUltraprocessedHealthProperties;
   private additiveSustainabilityProperties;
+  private forms;
+  private subParts;
+  private plantsParts;
 
   constructor() {
     this.additives = db.define(
@@ -2016,6 +2019,10 @@ class Additives {
       }
     );
 
+    this.forms = plantsModel.forms;
+    this.subParts = plantsModel.subParts;
+    this.plantsParts = plantsModel.plantsParts;
+
     this.users.hasOne(this.usersProfiles, {
       as: "usersProfiles",
       foreignKey: "user_id",
@@ -2278,7 +2285,14 @@ class Additives {
       foreignKey: "id", targetKey: "additive_id", as: "additiveProperties",
     });
 
+    this.plantsExtraction.hasOne(this.forms, { as: "forms", foreignKey: "id", sourceKey: "form_id", });
+    this.forms.belongsTo(this.plantsExtraction, { as: "plantsExtraction3", foreignKey: "form_id", targetKey: "form_id", });
 
+    this.plantsExtraction.hasOne(this.subParts, { as: "subParts", foreignKey: "id", sourceKey: "plant_sub_part_id", });
+    this.subParts.belongsTo(this.plantsExtraction, { as: "plantsExtraction2", foreignKey: "plant_sub_part_id", targetKey: "plant_sub_part_id", });
+
+    this.plantsExtraction.hasOne(this.plantsParts, { as: "plantsParts", foreignKey: "id", sourceKey: "plant_part_id", });
+    this.plantsParts.belongsTo(this.plantsExtraction, { as: "plantsExtraction4", foreignKey: "plant_part_id", targetKey: "plant_part_id", });
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -9057,6 +9071,161 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       return callback(true, null, "GEN0007");
     }
   };
+
+  public async getPlantPreparations(request: Request, callback: Function): Promise<any> {
+    try {
+      let check = false;
+      let limit = request?.body?.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+      let page = request.body.page || 1;
+      let offset = 0 + (page - 1) * limit;
+      let condition: { [k: string]: any } = {};
+      let whereCondition: { [k: string]: any } = {};
+      let conditionCheck = false;
+
+      let plantForm = request?.body?.formId ? request.body.formId : '';
+      let plantPart = request?.body?.plantPartId ? request.body.plantPartId : ''
+
+      condition.limit = limit;
+      condition.offset = offset;
+      condition.offset = offset;
+      condition.order = [["id", "DESC"]];
+
+      condition.attributes = [
+        ["id", "plantExtractionId"],
+        ["plant_id", "plantId"],
+        ["plant_part_id", "plantPartId"],
+        ["form_id", "formId"],
+        ["plant_sub_part_id", "plantSubPartId"],
+        ["preparation", "preparation"],
+        ["status", "status"],
+        [Sequelize.col("forms.name"), "formName"],
+        [Sequelize.col("plants.name"), "plantName"],
+        [Sequelize.col("subParts.name"), "subPartName"],
+        [Sequelize.col("plantsParts.name"), "plantPartName"],
+      ];
+
+      condition.include = [
+        {
+          model: this.forms,
+          as: "forms",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.subParts,
+          as: "subParts",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.plantsParts,
+          as: "plantsParts",
+          attributes: [],
+          required: true,
+        },
+        {
+          model: this.plants,
+          as: "plants",
+          attributes: [],
+          required: true,
+        }
+      ];
+
+
+      if (request.body.searchColumnList && request.body.searchString) {
+        let tempArSet = [];
+        request.body.searchColumnList.forEach((columnName) => {
+          let tempData: { [k: string]: any } = {};
+          if (columnName == "preparation") {
+            tempData.preparation = {
+              [Op.like]: "%" + request.body.searchString + "%",
+            };
+          }
+          if (columnName == "plantName") {
+            tempData["$plants.name$"] = {
+              [Op.like]: "%" + request.body.searchString + "%",
+            };
+          }
+          if (Object.keys(tempData).length) tempArSet.push(tempData);
+
+        });
+        if (tempArSet.length) {
+          conditionCheck = true;
+
+          whereCondition = { [Op.or]: tempArSet };
+        }
+      };
+
+      whereCondition.status = IS_ACTIVE;
+
+      if (plantForm && Number.isInteger(plantForm)) {
+        whereCondition.form_id = plantForm;
+      };
+
+      if (plantPart && Number.isInteger(plantPart)) {
+        whereCondition.plant_part_id = plantPart;
+      };
+
+      condition.where = whereCondition;
+
+      let plantData = await this.plantsExtraction.findAll(condition).catch(error => console.log(error));
+
+      plantData = JSON.parse(JSON.stringify(plantData));
+
+      let dataSet: { [k: string]: any } = {};
+      dataSet.page = page;
+      dataSet.totalResultCount = await this.plantsExtraction.count({
+        where: { status: IS_ACTIVE},
+      });
+      
+      dataSet.rowList = [];
+      if (Object.keys(plantData).length) {
+        plantData.forEach((data) => {
+          let tempData: { [k: string]: any } = {};
+
+          tempData.plant = {
+            value: data.plantId,
+            label: data.plantName
+          };
+
+          tempData.plantPart = {
+            value: data.plantPartId,
+            label: data.plantPartName,
+          };
+
+          tempData.plantForm = {
+            value: data.formId,
+            label: data.formName,
+          };
+
+          tempData.plantSubPart = {
+            value: data.plantSubPartId,
+            label: data.subPartName,
+          };
+
+          tempData.preparation = {
+            label: data.preparation,
+          };
+
+          dataSet.rowList.push({
+            id: data.plantExtractionId,
+            data: tempData,
+          });
+        });
+      };
+
+      return callback(check, dataSet);
+    } catch (error) {
+      console.log(error);
+      createLog(
+        error,
+        "getPlantPreparations",
+        {  },
+        "plantModel"
+      );
+      return callback(true, null, "PLANT0002");
+    }
+  }
 
 
 }

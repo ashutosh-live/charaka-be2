@@ -964,6 +964,10 @@ const responseCode = {
         code: 'ADTIVE0102',
         msg: 'Please select required fields.'
     },
+    'ADTIVE0103': {
+        code: 'ADTIVE0103',
+        msg: 'Plant preparation display Successfully.'
+    },
 
     //
     'REGION0001': {

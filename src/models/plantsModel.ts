@@ -50,7 +50,7 @@ class Plants {
   private functionalities;
   private source;
   public forms;
-  private subParts;
+  public subParts;
   private plantsExtraction;
   private plantsPartsForms;
   private usersRoles;

@@ -111,6 +111,7 @@ class Additives {
         this.router.get("/get-additive-count/:type",this.additivesController.getAdditiveTypeCount());
         this.router.get("/filters-list/:type",this.additivesController.getAnimalUltraFiltersList());
         this.router.post("/assign-with-categories-list",this.additivesController.assignTaskWithCategoryListDashboard());
+        this.router.post("/plant-preparation-lookup",this.additivesController.getPlantPreparations());
 
         return this.router;
     }

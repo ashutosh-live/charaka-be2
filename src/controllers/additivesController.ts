@@ -4690,7 +4690,74 @@ class AdditivesController {
         ]
     };
 
-    
+      /**
+     * @swagger
+     * /additives/plant-preparation-lookup:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Plant preparation Lookup
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             page:
+     *               type: number
+     *             limit:
+     *               type: number
+     *             searchColumnList:
+     *               type: array
+     *               items:
+     *                 type: string
+     *             searchString:
+     *               type: string
+     *             formId:
+     *               type: number
+     *             plantPartId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get Plant preparation.
+     *     responses:
+     *       200:
+     *         description: Plant preparation display Successfully
+     * 
+     */
+
+      public getPlantPreparations(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        additivesModel.getPlantPreparations(request, function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "ADTIVE0103",data);
+                            }
+
+                            return apiResponse.ErrorResponse(response, "GEN0007");
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getPlantPreparations', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
     
 }
 
