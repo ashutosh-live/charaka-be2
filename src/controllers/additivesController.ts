@@ -4759,6 +4759,51 @@ class AdditivesController {
         ]
     };
     
+
+      /**
+     * @swagger
+     * /additives/preparation-filters-list:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get preparation filters list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Get preparation filters list
+     *     responses:
+     *       200:
+     *         description: Preparation Filters list display Successfully.
+     * 
+     */
+
+      public preparationFiltersList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        additivesModel.preparationFiltersList(function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    createLog(err, 'preparationFiltersList', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
 }
 
 export default AdditivesController;

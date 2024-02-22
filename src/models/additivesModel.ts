@@ -9075,31 +9075,29 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
   public async getPlantPreparations(request: Request, callback: Function): Promise<any> {
     try {
       let check = false;
-      let limit = request?.body?.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+      let limit = parseInt(process.env.DEFAULT_RECORDS_LIMIT);
       let page = request.body.page || 1;
-      let offset = 0 + (page - 1) * limit;
+      //let offset = 0 + (page - 1) * limit;
       let condition: { [k: string]: any } = {};
       let whereCondition: { [k: string]: any } = {};
       let conditionCheck = false;
 
-      let plantForm = request?.body?.formId ? request.body.formId : '';
-      let plantPart = request?.body?.plantPartId ? request.body.plantPartId : ''
+      let plantForm = request?.body?.plantForm ? request.body.plantForm : '';
+      let plantPart = request?.body?.plantPart ? request.body.plantPart : ''
 
       condition.limit = limit;
-      condition.offset = offset;
-      condition.offset = offset;
-      condition.order = [["id", "DESC"]];
+      condition.order = [["created_at", "DESC"]];
 
       condition.attributes = [
         ["id", "plantExtractionId"],
         ["plant_id", "plantId"],
-        ["plant_part_id", "plantPartId"],
-        ["form_id", "formId"],
+        ["plant_part_id", "plantPart"],
+        ["form_id", "plantForm"],
         ["plant_sub_part_id", "plantSubPartId"],
         ["preparation", "preparation"],
         ["status", "status"],
         [Sequelize.col("forms.name"), "formName"],
-        [Sequelize.col("plants.name"), "plantName"],
+        [Sequelize.col("plants.name"), "commonName"],
         [Sequelize.col("subParts.name"), "subPartName"],
         [Sequelize.col("plantsParts.name"), "plantPartName"],
       ];
@@ -9131,7 +9129,6 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
         }
       ];
 
-
       if (request.body.searchColumnList && request.body.searchString) {
         let tempArSet = [];
         request.body.searchColumnList.forEach((columnName) => {
@@ -9141,7 +9138,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
               [Op.like]: "%" + request.body.searchString + "%",
             };
           }
-          if (columnName == "plantName") {
+          if (columnName == "commonName") {
             tempData["$plants.name$"] = {
               [Op.like]: "%" + request.body.searchString + "%",
             };
@@ -9180,35 +9177,35 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       
       dataSet.rowList = [];
       if (Object.keys(plantData).length) {
-        plantData.forEach((data) => {
+        plantData.forEach((data: any) => {
           let tempData: { [k: string]: any } = {};
 
-          tempData.plant = {
-            value: data.plantId,
-            label: data.plantName
+          tempData.commonName = {
+            value: data?.plantId ? data.plantId : '',
+            label: data?.commonName ? data.commonName : ''
           };
 
           tempData.plantPart = {
-            value: data.plantPartId,
-            label: data.plantPartName,
+            value: data?.plantPart ? data.plantPart : '',
+            label: data?.plantPartName ? data.plantPartName : '',
           };
 
           tempData.plantForm = {
-            value: data.formId,
-            label: data.formName,
+            value: data?.plantForm ? data.plantForm : '',
+            label: data?.formName ? data.formName : '',
           };
 
           tempData.plantSubPart = {
-            value: data.plantSubPartId,
-            label: data.subPartName,
+            value: data?.plantSubPartId ? data.plantSubPartId : '',
+            label: data?.subPartName ? data.subPartName : '',
           };
 
           tempData.preparation = {
-            label: data.preparation,
+            label: data?.preparation ? data.preparation : '',
           };
 
           dataSet.rowList.push({
-            id: data.plantExtractionId,
+            id: data?.plantExtractionId,
             data: tempData,
           });
         });
@@ -9220,12 +9217,55 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       createLog(
         error,
         "getPlantPreparations",
-        {  },
+        {},
         "plantModel"
       );
       return callback(true, null, "PLANT0002");
     }
-  }
+  };
+
+
+  public async preparationFiltersList(callback: Function): Promise<any> {
+    try {
+      let check = false;
+      let filterOptionsMap: { [k: string]: any } = {};
+
+      let formData = await this.forms.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      formData = JSON.parse(JSON.stringify(formData));
+
+      if (formData !== null) {
+        filterOptionsMap.plantForm = { options: formData };
+      };
+
+      let plantPartData = await this.plantsParts.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      plantPartData = JSON.parse(JSON.stringify(plantPartData));
+
+      if (plantPartData !== null) {
+        filterOptionsMap.plantPart = { options: plantPartData };
+      };
+
+      return callback(check, { filterOptionsMap }, "ADTIVE0034");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "preparationFiltersList", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  };
 
 
 }
