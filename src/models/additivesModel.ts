@@ -9075,7 +9075,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
   public async getPlantPreparations(request: Request, callback: Function): Promise<any> {
     try {
       let check = false;
-      let limit = parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+      let limit = request?.body?.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
       let page = request.body.page || 1;
       //let offset = 0 + (page - 1) * limit;
       let condition: { [k: string]: any } = {};
@@ -9086,7 +9086,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       let plantPart = request?.body?.plantPart ? request.body.plantPart : ''
 
       condition.limit = limit;
-      condition.order = [["created_at", "DESC"]];
+      condition.order = [["updated_at", "DESC"]];
 
       condition.attributes = [
         ["id", "plantExtractionId"],
