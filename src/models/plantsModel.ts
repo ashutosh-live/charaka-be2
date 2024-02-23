@@ -8536,27 +8536,6 @@ class Plants {
     }
   };
 
-  public async extractionLinkToAdditive(additiveId: Number, plantExtractionId: Number, callback: Function): Promise<any> {
-    try {
-      let check = false;
-
-      await this.additives.update({
-        plant_extraction_id: plantExtractionId
-      }, {
-        where: {
-          id: additiveId
-        }
-      }).catch((error: any) => { check = true, console.log(error) });
-
-      return callback(check);
-    } catch (error) {
-      console.log(error);
-      createLog(error, "extractionLinkToAdditive", null, "plantModel");
-
-      return callback(true, null, "GEN0007");
-    }
-  };
-
 }
 
 export default new Plants();

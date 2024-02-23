@@ -543,12 +543,7 @@ const responseCode = {
     'PLANT0072': {
         code: 'PLANT0072',
         msg: 'Plant extraction list display Successfully.'
-    },
-    'PLANT0073': {
-        code: 'PLANT0073',
-        msg: 'Extraction assigned Successfully.'
-    },
-     
+    },     
 
 
     'LABSAMPLE0001': {
@@ -975,6 +970,10 @@ const responseCode = {
     'ADTIVE0103': {
         code: 'ADTIVE0103',
         msg: 'Plant preparation display Successfully.'
+    },
+    'ADTIVE0104': {
+        code: 'ADTIVE0104',
+        msg: 'Extraction assigned Successfully.'
     },
 
     //

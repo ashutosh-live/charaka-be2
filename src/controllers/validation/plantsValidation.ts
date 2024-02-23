@@ -710,22 +710,6 @@ class AddPlants {
 		];
 	}
 
-	public additivePeparationLink() {
-		return [
-			body("additiveId").isNumeric().withMessage("Additive Id Should be numeric.").custom((value) => {
-				return new Promise(function (resolve, reject) {
-					additivesModel.additiveIdIsExist(value, function (error, data) {
-						if (!error) {
-							reject(responseCode['ADTIVE0007'].msg);
-						} else {
-							resolve(false);
-						}
-					});
-				});
-			}),
-			body("plantExtractionId").isLength({ min: 1 }).withMessage("Preparation is required Field.")]
-	}
-
 	// public plantReplacementSuggestion() {
 	// 	return [
 	// 		// body("boilingPoint").optional().isNumeric().withMessage("Boling point should be numeric"),

@@ -9062,6 +9062,27 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
       return callback(true, null, "GEN0007");
     }
   };
+
+  public async extractionLinkToAdditive(additiveId: Number, plantExtractionId: Number, callback: Function): Promise<any> {
+    try {
+      let check = false;
+
+      await this.additives.update({
+        plant_extraction_id: plantExtractionId
+      }, {
+        where: {
+          id: additiveId
+        }
+      }).catch((error: any) => { check = true, console.log(error) });
+
+      return callback(check);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "extractionLinkToAdditive", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  };
 }
 
 export default new Additives();
