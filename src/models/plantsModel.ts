@@ -8344,7 +8344,7 @@ class Plants {
     try {
       let check = false;
       let limit = request?.body?.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
-      let page = request?.body?.page || 1;
+
       //let offset = 0 + (page - 1) * limit;
       let condition: { [k: string]: any } = {};
       let whereCondition: { [k: string]: any } = {};
@@ -8438,7 +8438,7 @@ class Plants {
       plantData = JSON.parse(JSON.stringify(plantData));
 
       let dataSet: { [k: string]: any } = {};
-      dataSet.page = page;
+
       dataSet.totalResultCount = plantData?.length ? plantData.length : 0
 
       dataSet.rowList = [];
