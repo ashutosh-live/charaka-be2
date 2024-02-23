@@ -9076,7 +9076,7 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     try {
       let check = false;
       let limit = request?.body?.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
-      let page = request.body.page || 1;
+      let page = request?.body?.page || 1;
       //let offset = 0 + (page - 1) * limit;
       let condition: { [k: string]: any } = {};
       let whereCondition: { [k: string]: any } = {};
