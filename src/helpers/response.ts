@@ -413,7 +413,7 @@ const responseCode = {
         msg: 'Plants ayurveda detail displayed successfully'
     },
     'PLANT0040': {
-        code: 'PLANT0039',
+        code: 'PLANT0040',
         msg: 'Filters list displayed successfully'
     },
     'PLANT0041': {
@@ -539,6 +539,14 @@ const responseCode = {
     'PLANT0071': {
         code: 'PLANT0071',
         msg: "Property does not exists."
+    },
+    'PLANT0072': {
+        code: 'PLANT0072',
+        msg: 'Plant extraction list display Successfully.'
+    },
+    'PLANT0073': {
+        code: 'PLANT0073',
+        msg: 'Extraction assigned Successfully.'
     },
      
 
