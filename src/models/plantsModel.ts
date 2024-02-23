@@ -8439,9 +8439,7 @@ class Plants {
 
       let dataSet: { [k: string]: any } = {};
       dataSet.page = page;
-      dataSet.totalResultCount = await this.plantsExtraction.count({
-        where: { status: IS_ACTIVE },
-      });
+      dataSet.totalResultCount = plantData?.length ? plantData.length : 0
 
       dataSet.rowList = [];
       if (Object.keys(plantData).length) {
