@@ -9114,7 +9114,7 @@ class Additives {
     try {
       let check = false;
       //let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
-      let page = request.body.page || 1;
+      // let page = request.body.page || 1;
       //let offset = 0 + (page - 1) * limit;
 
       let additiveData = await this.additives.findOne({
@@ -9228,7 +9228,7 @@ class Additives {
       }
 
       let dataSet: { [k: string]: any } = {};
-      dataSet.page = page;
+
       dataSet.totalResultCount = plantData?.length || 0;
 
       dataSet.rowList = [];
