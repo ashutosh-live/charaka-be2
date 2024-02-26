@@ -3217,7 +3217,7 @@ class productFormulation {
             user_id: fetchUser && fetchUser.id,
             observation,
             comment,
-            feedback_type,
+            feedback_type:feedback_type || null,
             created_by: fetchUser && fetchUser.id,
             updated_by: fetchUser && fetchUser.id,
           });
@@ -3418,7 +3418,7 @@ class productFormulation {
           acc['formulations'].push({ formulationId, count })
       
           if (count !== undefined && feedbackCounts.good !== undefined && feedbackCounts.bad !== undefined) {
-            acc.totalCount += count + feedbackCounts.good + feedbackCounts.bad;
+            acc.totalCount += feedbackCounts.good + feedbackCounts.bad;
           }
       
           if (feedbackCounts.good !== undefined) {
@@ -3546,7 +3546,6 @@ class productFormulation {
           ...detail,
           code: formulationCodes[detail.user_product_formulation_id] // Attach the code
         }));
-      
         averageKpiValueArray.push(...averageKpiValueDetails);
       }
 
