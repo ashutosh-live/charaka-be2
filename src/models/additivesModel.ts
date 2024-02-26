@@ -72,6 +72,9 @@ class Additives {
   private additiveAnimalBasedHealthProperties;
   private additiveUltraprocessedHealthProperties;
   private additiveSustainabilityProperties;
+  private forms;
+  private subParts;
+  private plantsParts;
 
   constructor() {
     this.additives = db.define(
@@ -134,6 +137,9 @@ class Additives {
         status: {
           type: DataTypes.INTEGER,
           defaultValue: 0,
+        },
+        plant_extraction_id: {
+          type: DataTypes.INTEGER,
         },
         created_at: {
           type: DataTypes.DATE,
@@ -2277,7 +2283,6 @@ class Additives {
     this.additives.belongsTo(this.additiveProperties, {
       foreignKey: "id", targetKey: "additive_id", as: "additiveProperties",
     });
-
 
   }
 
@@ -9058,7 +9063,26 @@ private async getProductAndFoodCategoryIds(additiveId: number, request: Request)
     }
   };
 
+  public async extractionLinkToAdditive(additiveId: Number, plantExtractionId: Number, callback: Function): Promise<any> {
+    try {
+      let check = false;
 
+      await this.additives.update({
+        plant_extraction_id: plantExtractionId
+      }, {
+        where: {
+          id: additiveId
+        }
+      }).catch((error: any) => { check = true, console.log(error) });
+
+      return callback(check);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "extractionLinkToAdditive", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  };
 }
 
 export default new Additives();

@@ -413,7 +413,7 @@ const responseCode = {
         msg: 'Plants ayurveda detail displayed successfully'
     },
     'PLANT0040': {
-        code: 'PLANT0039',
+        code: 'PLANT0040',
         msg: 'Filters list displayed successfully'
     },
     'PLANT0041': {
@@ -540,7 +540,10 @@ const responseCode = {
         code: 'PLANT0071',
         msg: "Property does not exists."
     },
-     
+    'PLANT0072': {
+        code: 'PLANT0072',
+        msg: 'Plant extraction list display Successfully.'
+    },     
 
 
     'LABSAMPLE0001': {
@@ -963,6 +966,14 @@ const responseCode = {
     'ADTIVE0102': {
         code: 'ADTIVE0102',
         msg: 'Please select required fields.'
+    },
+    'ADTIVE0103': {
+        code: 'ADTIVE0103',
+        msg: 'Plant preparation display Successfully.'
+    },
+    'ADTIVE0104': {
+        code: 'ADTIVE0104',
+        msg: 'Extraction assigned Successfully.'
     },
 
     //

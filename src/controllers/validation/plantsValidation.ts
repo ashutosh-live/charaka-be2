@@ -8,6 +8,7 @@ import regionModel from '../../models/regionModel';
 import functionalityModel from '../../models/functionalityModel';
 import plantPartsModel from '../../models/plantPartsModel';
 import productCategoryModel from '../../models/productCategoryModel';
+import additivesModel from "../../models/additivesModel";
 
 // valication for registation request
 
