@@ -8365,7 +8365,7 @@ class Plants {
         ["preparation", "preparation"],
         ["status", "status"],
         [Sequelize.col("forms.name"), "formName"],
-        [Sequelize.col("plants.name"), "commonName"],
+        [Sequelize.col("plants.name"), "plantName"],
         [Sequelize.col("subParts.name"), "subPartName"],
         [Sequelize.col("plantsParts.name"), "plantPartName"],
       ];
@@ -8406,7 +8406,7 @@ class Plants {
               [Op.like]: "%" + request.body.searchString + "%",
             };
           }
-          if (columnName == "commonName") {
+          if (columnName == "plantName") {
             tempData["$plants.name$"] = {
               [Op.like]: "%" + request.body.searchString + "%",
             };
@@ -8446,9 +8446,9 @@ class Plants {
         plantData.forEach((data: any) => {
           let tempData: { [k: string]: any } = {};
 
-          tempData.commonName = {
+          tempData.plantName = {
             value: data?.plantId ? data.plantId : '',
-            label: data?.commonName ? data.commonName : ''
+            label: data?.plantName ? data.plantName : ''
           };
 
           tempData.plantPart = {
