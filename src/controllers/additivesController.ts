@@ -4752,6 +4752,63 @@ class AdditivesController {
             }
         ]
     };
+
+      /**
+     * @swagger
+     * /additives/get-plant-extraction/{additiveId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get additive linked extraction
+     *     parameters:
+     *       - in: path
+     *         name: additiveId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Additive linked extraction
+     *     responses:
+     *       200:
+     *         description: Additive linked extraction display Successfully.
+     * 
+     */
+
+      public getPlantExtractionByAdditiveId(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let additiveId = +request.params.additiveId || 0;
+
+                        additivesModel.getPlantExtractionByAdditiveId(additiveId, request, function (error: boolean, code: string, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.ErrorResponse(response, code);
+                        })
+
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getPlantExtractionByAdditiveId', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 export default AdditivesController;

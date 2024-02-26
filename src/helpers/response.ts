@@ -975,6 +975,14 @@ const responseCode = {
         code: 'ADTIVE0104',
         msg: 'Extraction assigned Successfully.'
     },
+    'ADTIVE0105': {
+        code: 'ADTIVE0105',
+        msg: 'Additive linked extraction displayed successfully'
+    },
+    'ADTIVE0106': {
+        code: 'ADTIVE0106',
+        msg: 'No linked preparation found'
+    },
 
     //
     'REGION0001': {

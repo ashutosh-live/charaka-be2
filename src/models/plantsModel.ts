@@ -59,8 +59,8 @@ class Plants {
   private labSamplesValidation;
   private suppliers;
   private additives;
-  private labSamples;
-  private plantExtractionSample;
+  public labSamples;
+  public plantExtractionSample;
   private geographical;
   public productFormulation;
   public productFormulationDetails;
