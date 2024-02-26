@@ -1677,6 +1677,10 @@ class productModel {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
+      user_product_kpi_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },      
       user_product_variant_id: {
         type: DataTypes.INTEGER,
         allowNull: true,
