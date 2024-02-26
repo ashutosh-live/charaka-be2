@@ -877,7 +877,7 @@ class productFormulation {
 
         const kpisUpdate = await this.productformulationkpi.create({
           user_product_formulation_id: formulationId,
-          user_product_kpi_id: val.productkpiId,
+          user_product_kpi_id: val.user_product_kpi_id,
           user_product_variant_id: val.user_product_variant_id || "",
           user_product_kpi_lookup_id: val.user_product_kpi_lookup_id,
           user_product_kpi_lookup_value: val.user_product_kpi_lookup_value || '',
