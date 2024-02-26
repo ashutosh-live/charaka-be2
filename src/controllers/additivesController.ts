@@ -4710,6 +4710,8 @@ class AdditivesController {
      *               type: number
      *             plantExtractionId:
      *               type: number
+     *             unlink:
+     *               type : boolean
      *       - name: token
      *         in: header
      *         type: string
@@ -4734,8 +4736,9 @@ class AdditivesController {
                         
                         let additiveId = +request?.body?.additiveId || 0;
                         let plantExtractionId = +request?.body?.plantExtractionId || 0;
+                        let unlinkPreparation = request?.body?.unlink || false;
 
-                        additivesModel.extractionLinkToAdditive(additiveId, plantExtractionId, function (error: boolean) {
+                        additivesModel.extractionLinkToAdditive(additiveId, plantExtractionId, unlinkPreparation, function (error: boolean) {
 
                             if (!error) {
                                 return apiResponse.successResponse(response, "ADTIVE0104");
@@ -4755,14 +4758,14 @@ class AdditivesController {
 
       /**
      * @swagger
-     * /additives/get-plant-extraction/{additiveId}:
+     * /additives/get-plant-extraction/{extractionId}:
      *   get:
      *     tags:
      *       - AdditivesController
      *     summary: Get additive linked extraction
      *     parameters:
      *       - in: path
-     *         name: additiveId
+     *         name: extractionId
      *         schema:
      *           type: integer
      *         required: true
@@ -4789,9 +4792,9 @@ class AdditivesController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        let additiveId = +request.params.additiveId || 0;
+                        let extractionId = +request.params.extractionId || 0;
 
-                        additivesModel.getPlantExtractionByAdditiveId(additiveId, request, function (error: boolean, code: string, data: any) {
+                        additivesModel.getPlantExtractionByAdditiveId(extractionId, function (error: boolean, code: string, data: any) {
 
                             if (!error) {
                                 return apiResponse.successResponseWithData(response, code, data);

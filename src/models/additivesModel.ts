@@ -77,6 +77,7 @@ class Additives {
   private plantsParts;
   private plantExtractionSample;
   private labSamples;
+  private plantsImages;
 
   constructor() {
     this.additives = db.define(
@@ -2029,6 +2030,7 @@ class Additives {
     this.subParts = plantsModel.subParts;
     this.plantExtractionSample = plantsModel.plantExtractionSample;
     this.labSamples = plantsModel.labSamples;
+    this.plantsImages = plantsModel.plantsImages;
 
     this.users.hasOne(this.usersProfiles, {
       as: "usersProfiles",
@@ -2300,6 +2302,11 @@ class Additives {
     this.plantsExtraction.belongsTo(this.subParts, { as: "plantSubPart", foreignKey: "plant_sub_part_id", targetKey: "id" });
     this.plantsExtraction.belongsTo(this.forms, { as: "plantForms", foreignKey: "form_id", targetKey: "id" });
 
+    this.plants.hasMany(this.plantsImages, {
+      as: "plantsImages",
+      foreignKey: "plant_id",
+    });
+    this.plantsImages.belongsTo(this.plants, {as: "plants", foreignKey: "id" });
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -9085,9 +9092,12 @@ class Additives {
     }
   };
 
-  public async extractionLinkToAdditive(additiveId: Number, plantExtractionId: Number, callback: Function): Promise<any> {
+  public async extractionLinkToAdditive(additiveId: Number, plantExtractionId: Number, unlinkPreparation: Boolean, callback: Function): Promise<any> {
     try {
       let check = false;
+      if (unlinkPreparation) {
+        plantExtractionId = null;
+      };
 
       await this.additives.update({
         plant_extraction_id: plantExtractionId
@@ -9107,8 +9117,7 @@ class Additives {
   };
 
   public async getPlantExtractionByAdditiveId(
-    additiveId: number,
-    request: Request,
+    extractionId: number,
     callback: Function
   ): Promise<any> {
     try {
@@ -9116,19 +9125,6 @@ class Additives {
       //let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
       // let page = request.body.page || 1;
       //let offset = 0 + (page - 1) * limit;
-
-      let additiveData = await this.additives.findOne({
-        attributes: [["plant_extraction_id", "plantExtractionId"]],
-        where: {
-          id: additiveId,
-          plant_extraction_id: {
-            [Op.ne] : null
-          }
-        },
-        raw: true
-      }).catch((error: any) => console.log(error));
-
-     if (!additiveData) return callback(true, "ADTIVE0106", null);
 
       let plantData = await this.plantsExtraction.findAll({
         attributes: [
@@ -9181,11 +9177,33 @@ class Additives {
         order: [["id", "DESC"]],
         where: {
           status: IS_ACTIVE,
-           id: additiveData.plantExtractionId
+           id: extractionId
         },
       }).catch(error => console.log(error));
 
       plantData = JSON.parse(JSON.stringify(plantData));
+
+      let plantIds = []
+      let plantImgData;
+
+      plantData?.length && plantData.forEach((extraction) => plantIds.push(extraction.plantId));
+
+      if (plantIds.length) {
+        plantImgData = await this.plantsImages.findAll({
+          attributes: [
+            ["id", "plantImageId"],
+            ["file_name", "fileName"],
+            ["file_path", "filePath"],
+            ["default", "default"],
+            ["plant_id", "plantId"]
+          ],
+          order: [["default", "DESC"]],
+          where: { plant_id: plantIds, status: 1 },
+        }).catch(error =>  console.log(error));
+
+        plantImgData = JSON.parse(JSON.stringify(plantImgData));
+
+      };
 
       let labSamplePromises = plantData?.length && plantData.map(async (plant: any) => {
         plant.plantExtractionLabSampleStr = "";
@@ -9205,8 +9223,6 @@ class Additives {
               id: labSampleId,
             },
           });
-
-          // let labData = await labDataPromise;
 
           labData = JSON.parse(JSON.stringify(labData));
 
@@ -9235,6 +9251,15 @@ class Additives {
       if (Object.keys(plantData).length) {
         plantData.forEach((data) => {
           let tempData: { [k: string]: any } = {};
+          let imageData = [];
+
+          plantImgData?.length && plantImgData.map((plantimageData) => {
+            
+            if (plantimageData?.plantId == data?.plantId) {
+              let { plantId, ...imageDataItem } = plantimageData;
+              imageData.push(imageDataItem);
+            }
+          });
 
           tempData.plantName = {
             value: data?.plantId ? data?.plantId : '',
@@ -9265,6 +9290,8 @@ class Additives {
           tempData.plantExtractionLabSampleStr = {
             label: data?.plantExtractionLabSampleStr ? data?.plantExtractionLabSampleStr : ''
           }
+          
+          tempData.plantsImages = imageData
 
           dataSet.rowList.push({
             id: data?.plantExtractionId ? data.plantExtractionId : '',
@@ -9275,14 +9302,14 @@ class Additives {
 
       return callback(check, "ADTIVE0105", dataSet);
     } catch (error) {
-      console.log(error);
+      console.log(error,'-->>');
       createLog(
         error,
         "getPlantExtractionByAdditiveId",
-        { additiveId: additiveId },
+        { extractionId: extractionId },
         "additivesModel"
       );
-      return callback(true, null, "GEN0007");
+      return callback(true, "GEN0007",null) ;
     }
   }
 

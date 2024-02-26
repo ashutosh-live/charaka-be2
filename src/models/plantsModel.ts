@@ -37,7 +37,7 @@ class Plants {
   public plantsParts;
   private plantsFunctionalities;
   private status;
-  private plantsImages;
+  public plantsImages;
   private plantsPhysico;
   private plantsNutrional;
   private plantsOrganoleptic;

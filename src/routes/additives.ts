@@ -112,7 +112,7 @@ class Additives {
         this.router.get("/filters-list/:type",this.additivesController.getAnimalUltraFiltersList());
         this.router.post("/assign-with-categories-list",this.additivesController.assignTaskWithCategoryListDashboard());
         this.router.post("/link-extraction-to-additive",this.additivesController.extractionLinkToAdditive());
-        this.router.get("/link-preparation-details/:additiveId", this.additivesController.getPlantExtractionByAdditiveId());
+        this.router.get("/link-preparation-details/:extractionId", this.additivesController.getPlantExtractionByAdditiveId());
 
         return this.router;
     }
