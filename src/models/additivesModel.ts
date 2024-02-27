@@ -2263,7 +2263,7 @@ class Additives {
       targetKey: "id"
     });
 
- 
+
 
     this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'assigned_to', targetKey: 'id', as: 'assigneeUser' });
     this.additiveTaskAssignee.belongsTo(this.users, { foreignKey: 'created_by', targetKey: 'id', as: 'assigneeCreatedBy' });
@@ -2298,15 +2298,20 @@ class Additives {
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
 
-    this.plantsExtraction.belongsTo(this.plantsParts, { as: "plantPart", foreignKey: "plant_part_id", targetKey: "id" });
-    this.plantsExtraction.belongsTo(this.subParts, { as: "plantSubPart", foreignKey: "plant_sub_part_id", targetKey: "id" });
+
+    this.plantsExtraction.hasOne(this.subParts, {as: "subParts", foreignKey: "id", sourceKey: "plant_sub_part_id", });
+    this.subParts.belongsTo(this.plantsExtraction, {as: "plantsExtraction2", foreignKey: "plant_sub_part_id", targetKey: "plant_sub_part_id", });
+
+    this.plantsExtraction.hasOne(this.plantsParts, {as: "plantsParts", foreignKey: "id", sourceKey: "plant_part_id", });
+    this.plantsParts.belongsTo(this.plantsExtraction, {as: "plantsExtraction3", foreignKey: "plant_part_id", targetKey: "plant_part_id",});
+
     this.plantsExtraction.belongsTo(this.forms, { as: "plantForms", foreignKey: "form_id", targetKey: "id" });
 
     this.plants.hasMany(this.plantsImages, {
       as: "plantsImages",
       foreignKey: "plant_id",
     });
-    this.plantsImages.belongsTo(this.plants, {as: "plants", foreignKey: "id" });
+    this.plantsImages.belongsTo(this.plants, { as: "plants", foreignKey: "id" });
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -9092,12 +9097,29 @@ class Additives {
     }
   };
 
-  public async extractionLinkToAdditive(additiveId: Number, plantExtractionId: Number, unlinkPreparation: Boolean, callback: Function): Promise<any> {
+  public async extractionLinkToAdditive(additiveId: Number, plantExtractionId: number, unlinkPreparation: Boolean, callback: Function): Promise<any> {
     try {
       let check = false;
+      let code = "";
+      console.log(unlinkPreparation,'unlinkPreparation')
       if (unlinkPreparation) {
         plantExtractionId = null;
-      };
+        code = "ADTIVE0107";
+      } else {
+
+        await plantsModel.plantExtractionIsExist(plantExtractionId, function (err, data) {
+          if (!err) {
+            code = "PLANT0051";
+            check = true;
+          } else {
+            code = "ADTIVE0104";
+          }
+
+        }).catch(error => console.log(error));
+      }
+      if (check) {
+        return callback(check, code);
+      }
 
       await this.additives.update({
         plant_extraction_id: plantExtractionId
@@ -9105,16 +9127,20 @@ class Additives {
         where: {
           id: additiveId
         }
-      }).catch((error: any) => { check = true, console.log(error) });
+      }).catch((error: any) => {
+        check = true;
+        console.log(error);
+      });
 
-      return callback(check);
+      return callback(check, code);
     } catch (error) {
       console.log(error);
       createLog(error, "extractionLinkToAdditive", null, "additivesModel");
-
+  
       return callback(true, null, "GEN0007");
     }
   };
+  
 
   public async getPlantExtractionByAdditiveId(
     extractionId: number,
@@ -9122,22 +9148,15 @@ class Additives {
   ): Promise<any> {
     try {
       let check = false;
-      //let limit = request.body.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
-      // let page = request.body.page || 1;
-      //let offset = 0 + (page - 1) * limit;
 
-      let plantData = await this.plantsExtraction.findAll({
+      let plantData = await this.plantsExtraction.findOne({
         attributes: [
-          ["id", "plantExtractionId"],
+          ["id", "preparationId"],
           ["plant_id", "plantId"],
-          ["plant_part_id", "plantPartId"],
-          ["form_id", "formId"],
-          ["plant_sub_part_id", "plantSubPartId"],
           ["preparation", "preparation"],
-          ["status", "status"],
-          [Sequelize.col("plantForms.name"), "formName"],
-          [Sequelize.col("plantSubPart.name"), "subPartName"],
-          [Sequelize.col("plantPart.name"), "plantPartName"],
+          [Sequelize.col("plantForms.name"), "plantForm"],
+          [Sequelize.col("subParts.name"), "plantSubPart"],
+          [Sequelize.col("plantsParts.name"), "plantPart"],
           [Sequelize.col("plants.name"), "plantName"],
         ],
         include: [
@@ -9149,21 +9168,15 @@ class Additives {
           },
           {
             model: this.subParts,
-            as: "plantSubPart",
+            as: "subParts",
             attributes: [],
             required: false,
           },
           {
             model: this.plantsParts,
-            as: "plantPart",
+            as: "plantsParts",
             attributes: [],
             required: true,
-          },
-          {
-            model: this.plantExtractionSample,
-            as: "extractionSample",
-            attributes: ["lab_sample_id"],
-            required: false,
           },
           {
             model: this.plants,
@@ -9172,144 +9185,53 @@ class Additives {
             required: false,
           },
         ],
-        //offset: offset,
-        //limit: parseInt(limit),
-        order: [["id", "DESC"]],
         where: {
           status: IS_ACTIVE,
-           id: extractionId
+          id: extractionId
         },
       }).catch(error => console.log(error));
 
       plantData = JSON.parse(JSON.stringify(plantData));
-
-      let plantIds = []
       let plantImgData;
 
-      plantData?.length && plantData.forEach((extraction) => plantIds.push(extraction.plantId));
-
-      if (plantIds.length) {
-        plantImgData = await this.plantsImages.findAll({
+      if (plantData?.plantId) {
+        plantImgData = await this.plantsImages.findOne({
           attributes: [
-            ["id", "plantImageId"],
             ["file_name", "fileName"],
             ["file_path", "filePath"],
-            ["default", "default"],
-            ["plant_id", "plantId"]
           ],
           order: [["default", "DESC"]],
-          where: { plant_id: plantIds, status: 1 },
-        }).catch(error =>  console.log(error));
+          where: {
+            plant_id: plantData?.plantId,
+            status: IS_ACTIVE,
+            default: 1
+          },
+        }).catch(error => console.log(error));
 
         plantImgData = JSON.parse(JSON.stringify(plantImgData));
+     };
 
-      };
+      let responseSet: { [k: string]: any } = {};
 
-      let labSamplePromises = plantData?.length && plantData.map(async (plant: any) => {
-        plant.plantExtractionLabSampleStr = "";
-        plant.labSample = [];
-        if (plant.extractionSample && plant.extractionSample.length) {
-          let labSampleId = [];
-          plant.extractionSample.forEach((sample: any) => {
-            labSampleId.push(sample.lab_sample_id);
-          });
+      responseSet.preparationId = extractionId;
+      responseSet.plantId = plantData?.plantId ? plantData.plantId : '';
+      responseSet.plantName = plantData?.plantName ? plantData.plantName : '';
+      responseSet.plantForm = plantData?.plantForm ? plantData.plantForm : '';
+      responseSet.plantSubPart = plantData?.plantSubPart ? plantData.plantSubPart : '';
+      responseSet.plantPart = plantData?.plantPart ? plantData.plantPart : '';
+      responseSet.preparation = plantData?.preparation ? plantData.preparation : '';
+      responseSet.plantImage = plantImgData?.filePath ? plantImgData?.filePath : '';
 
-          let labData = await this.labSamples.findAll({
-            attributes: [
-              ["id", "value"],
-              ["sample_no", "label"]
-            ],
-            where: {
-              id: labSampleId,
-            },
-          });
-
-          labData = JSON.parse(JSON.stringify(labData));
-
-          labData && labData.length && labData.forEach((data) => {
-            if (plant.plantExtractionLabSampleStr) {
-              plant.plantExtractionLabSampleStr += ", " + data.label.toString();
-            } else {
-              plant.plantExtractionLabSampleStr += data.label.toString();
-            }
-
-          });
-          plant.labSample.push(...labData);
-
-        }
-      });
-
-      if (labSamplePromises?.length) {
-        await Promise.all(labSamplePromises);
-      }
-
-      let dataSet: { [k: string]: any } = {};
-
-      dataSet.totalResultCount = plantData?.length || 0;
-
-      dataSet.rowList = [];
-      if (Object.keys(plantData).length) {
-        plantData.forEach((data) => {
-          let tempData: { [k: string]: any } = {};
-          let imageData = [];
-
-          plantImgData?.length && plantImgData.map((plantimageData) => {
-            
-            if (plantimageData?.plantId == data?.plantId) {
-              let { plantId, ...imageDataItem } = plantimageData;
-              imageData.push(imageDataItem);
-            }
-          });
-
-          tempData.plantName = {
-            value: data?.plantId ? data?.plantId : '',
-            label: data?.plantName ? data?.plantName : '',
-          }
-
-          tempData.plantPart = {
-            value: data?.plantPartId ? data?.plantPartId : '',
-            label: data?.plantPartName ? data?.plantPartName : '',
-          };
-
-          tempData.plantForm = {
-            value: data?.formId ? data?.formId : '',
-            label: data?.formName ? data?.formName : '',
-          };
-
-          tempData.plantSubPart = {
-            value: data?.plantSubPartId ? data?.plantSubPartId : '',
-            label: data?.subPartName ? data?.subPartName : '',
-          };
-
-          tempData.preparation = {
-            label: data?.preparation ? data?.preparation : '',
-          };
-
-          tempData.labSample = data?.labSample ? data?.labSample : ''
-
-          tempData.plantExtractionLabSampleStr = {
-            label: data?.plantExtractionLabSampleStr ? data?.plantExtractionLabSampleStr : ''
-          }
-          
-          tempData.plantsImages = imageData
-
-          dataSet.rowList.push({
-            id: data?.plantExtractionId ? data.plantExtractionId : '',
-            data: tempData,
-          });
-        });
-      }
-
-      return callback(check, "ADTIVE0105", dataSet);
+      return callback(check, "ADTIVE0105", responseSet);
     } catch (error) {
-      console.log(error,'-->>');
+      console.log(error);
       createLog(
         error,
         "getPlantExtractionByAdditiveId",
         { extractionId: extractionId },
         "additivesModel"
       );
-      return callback(true, "GEN0007",null) ;
+      return callback(true, "GEN0007", null);
     }
   }
 

@@ -973,7 +973,7 @@ const responseCode = {
     },
     'ADTIVE0104': {
         code: 'ADTIVE0104',
-        msg: 'Additive preparation updated successfully.'
+        msg: 'Preparation linked successfully.'
     },
     'ADTIVE0105': {
         code: 'ADTIVE0105',
@@ -982,6 +982,10 @@ const responseCode = {
     'ADTIVE0106': {
         code: 'ADTIVE0106',
         msg: 'No linked preparation found'
+    },
+    'ADTIVE0107': {
+        code: 'ADTIVE0107',
+        msg: 'Preparation unlinked successfully.'
     },
 
     //

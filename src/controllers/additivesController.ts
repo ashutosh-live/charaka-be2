@@ -4738,13 +4738,12 @@ class AdditivesController {
                         let plantExtractionId = +request?.body?.plantExtractionId || 0;
                         let unlinkPreparation = request?.body?.unlink || false;
 
-                        additivesModel.extractionLinkToAdditive(additiveId, plantExtractionId, unlinkPreparation, function (error: boolean) {
-
+                        additivesModel.extractionLinkToAdditive(additiveId, plantExtractionId, unlinkPreparation, function (error: boolean, code: string) {
                             if (!error) {
-                                return apiResponse.successResponse(response, "ADTIVE0104");
+                                return apiResponse.successResponse(response, code);
                             }
 
-                            return apiResponse.ErrorResponse(response, "GEN0007");   
+                            return apiResponse.ErrorResponse(response, code);   
                         })
                     }
 
