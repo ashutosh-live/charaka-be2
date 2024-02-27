@@ -4710,6 +4710,8 @@ class AdditivesController {
      *               type: number
      *             plantExtractionId:
      *               type: number
+     *             unlink:
+     *               type : boolean
      *       - name: token
      *         in: header
      *         type: string
@@ -4734,14 +4736,14 @@ class AdditivesController {
                         
                         let additiveId = +request?.body?.additiveId || 0;
                         let plantExtractionId = +request?.body?.plantExtractionId || 0;
+                        let unlinkPreparation = request?.body?.unlink || false;
 
-                        additivesModel.extractionLinkToAdditive(additiveId, plantExtractionId, function (error: boolean) {
-
+                        additivesModel.extractionLinkToAdditive(additiveId, plantExtractionId, unlinkPreparation, function (error: boolean, code: string) {
                             if (!error) {
-                                return apiResponse.successResponse(response, "ADTIVE0104");
+                                return apiResponse.successResponse(response, code);
                             }
 
-                            return apiResponse.ErrorResponse(response, "GEN0007");   
+                            return apiResponse.ErrorResponse(response, code);   
                         })
                     }
 
@@ -4752,6 +4754,63 @@ class AdditivesController {
             }
         ]
     };
+
+      /**
+     * @swagger
+     * /additives/get-plant-extraction/{extractionId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get additive linked extraction
+     *     parameters:
+     *       - in: path
+     *         name: extractionId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Additive linked extraction
+     *     responses:
+     *       200:
+     *         description: Additive linked extraction display Successfully.
+     * 
+     */
+
+      public getPlantExtractionByAdditiveId(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let extractionId = +request.params.extractionId || 0;
+
+                        additivesModel.getPlantExtractionByAdditiveId(extractionId, function (error: boolean, code: string, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.ErrorResponse(response, code);
+                        })
+
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getPlantExtractionByAdditiveId', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 export default AdditivesController;

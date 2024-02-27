@@ -506,17 +506,18 @@ class AdditivesPlants {
 					});
 				});
 			}),
-			body("plantExtractionId").isNumeric().withMessage("Extraction Id Should be numeric.").custom((value) => {
-				return new Promise(function (resolve, reject) {
-					plantsModel.plantExtractionIsExist(value, function (error, data) {
-						if (!error) {
-							reject(responseCode['PLANT0051'].msg);
-						} else {
-							resolve(false);
-						}
-					});
-				});
-			}),
+
+			// body("plantExtractionId").optional().isNumeric().withMessage("Extraction Id Should be numeric.").custom((value) => {
+			// 	return new Promise(function (resolve, reject) {
+			// 		plantsModel.plantExtractionIsExist(value, function (error, data) {
+			// 			if (!error) {
+			// 				reject(responseCode['PLANT0051'].msg);
+			// 			} else {
+			// 				resolve(false);
+			// 			}
+			// 		});
+			// 	});
+			// }),
 		]
 	}
 
