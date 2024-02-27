@@ -53,6 +53,8 @@ export const ENERGY_DRINK_REPORT = "energyDrink"
 export const FORMULATION_REPORT = "formulationReport"
 export const ADDITIVE_ASSIGNMENT_STATUS_CHANGES = "additive-assignment-status-change"
 export const RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT = "research-pending-to-quality-review-pending"
+export const ADMIN_REPORT = "admin_report"
+
 
 export const QUALITY_REVIEW_PENDING = 4
 export const QUALITY_REVIEW_COMPLETE = 5

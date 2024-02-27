@@ -4,13 +4,14 @@ import db from "../helpers/databaseConfig";
 import { createLog } from "./loggerModel";
 import {
   STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE, PRIMARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL
-  , ADDITIVE_ASSIGNMENT_STATUS_CHANGES, FORMULATION_RESULT_REPORT, RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT,
+  , ADDITIVE_ASSIGNMENT_STATUS_CHANGES, FORMULATION_RESULT_REPORT, RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT,ADMIN_REPORT,
   QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS, QUALITY_REVIEW_PENDING, RESEARCH_PENDING
 } from "../helpers/constant";
 import CronController from "../controllers/cronController";
 let cronController = new CronController();
 import productFormulationService from "../services/formulationsServices";
 import productModel from "../models/productModel";
+import adminReport from "../models/adminReportModel";
 import plantsModel from "../models/plantsModel";
 import additivesModel from "../models/additivesModel";
 
@@ -149,6 +150,15 @@ class ReportModel {
             }
           });
           break;
+          case ADMIN_REPORT:
+
+            await this.getAdminReport(condition, function (error: boolean, reportData: any) {
+              if (!error) {
+                console.log(reportData);
+                return callback(false, 'REPORT0002', reportData);
+              }
+            });
+            break;  
         default:
           return callback(true, "REPORT0003" , null);
       }
@@ -161,7 +171,36 @@ class ReportModel {
       return callback(true, error);
     }
   };
+  public async getAdminReport(condition, callback: Function): Promise<any> {
+    try {
 
+      //adminReportData = JSON.parse(JSON.stringify(adminReportData));
+     // adminReport.findAllData(condition, function (error: boolean, weeklyEnergyDrinkData: any) {
+      await adminReport.findAllData(condition, function (error: boolean, adminReportData: any) {
+        
+        if (!error) {
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.totalResultCount = adminReportData.length;
+          tempData.reportSlug = ADMIN_REPORT;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
+          tempData.rowList = adminReportData;
+
+        
+          console.log(tempData);
+          return callback(false, tempData);
+
+        };
+      })
+      
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getAdminReport", { condition: condition }, "adminReportModel");
+
+      return callback(true, error);
+    }
+  };
   public async getEmailReportEnergyDrinks(condition, callback: Function): Promise<any> {
     try {
 
@@ -232,7 +271,7 @@ class ReportModel {
               data: data,
             });
           });
-
+          console.log(tempData);
           return callback(false, tempData);
 
         };
