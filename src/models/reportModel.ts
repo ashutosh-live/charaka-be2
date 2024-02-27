@@ -185,9 +185,51 @@ class ReportModel {
           tempData.reportSlug = ADMIN_REPORT;
           tempData.startDate = condition.startDate;
           tempData.endDate = condition.endDate;
-          tempData.rowList = adminReportData;
+          tempData.rowList = [];
+          
+          adminReportData && adminReportData.length && adminReportData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
 
-        
+            data.total_no_of_plants = {
+              label: dataSet.total_no_of_plants ? dataSet.total_no_of_plants.toString() : ''
+            };
+            data.total_no_of_data_points_in_all_plants = {
+              label: dataSet.total_no_of_data_points_in_all_plants ? dataSet.total_no_of_data_points_in_all_plants.toString() : ''
+            };
+            data.total_no_of_plants_with_10_basic_data_points = {
+              label: dataSet.total_no_of_plants_with_10_basic_data_points ? dataSet.total_no_of_plants_with_10_basic_data_points.toString() : ''
+            };
+            data.total_no_of_functionality = {
+              label: dataSet.total_no_of_functionality ? dataSet.total_no_of_functionality.toString() : ''
+            };
+            data.total_no_of_preparation = {
+              label: dataSet.total_no_of_preparation ? dataSet.total_no_of_preparation.toString() : ''
+            };
+            data.total_no_of_lab_validated_samples = {
+              label: dataSet.total_no_of_lab_validated_samples ? dataSet.total_no_of_lab_validated_samples.toString() : ''
+            };
+            data.total_no_of_data_points_lab_validated_sample = {
+              label: dataSet.total_no_of_data_points_lab_validated_sample ? dataSet.total_no_of_data_points_lab_validated_sample.toString() : ''
+            };
+            data.total_no_of_additives = {
+              label: dataSet.total_no_of_additives ? dataSet.total_no_of_additives.toString() : ''
+            };
+            data.total_no_of_data_points_in_all_additives = {
+              label: dataSet.total_no_of_data_points_in_all_additives ? dataSet.total_no_of_data_points_in_all_additives.toString() : ''
+            };
+            data.total_no_of_replacement = {
+              label: dataSet.total_no_of_replacement ? dataSet.total_no_of_replacement.toString() : ''
+            };
+            data.created_at = {
+              label: dataSet.created_at ? dataSet.created_at.toString() : ''
+            };
+
+            tempData.rowList.push({
+              id: dataSet.id,
+              data: data,
+            });
+
+          })
           console.log(tempData);
           return callback(false, tempData);
 
