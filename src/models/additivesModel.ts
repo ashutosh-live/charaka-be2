@@ -2307,11 +2307,16 @@ class Additives {
 
     this.plantsExtraction.belongsTo(this.forms, { as: "plantForms", foreignKey: "form_id", targetKey: "id" });
 
-    this.plants.hasMany(this.plantsImages, {
-      as: "plantsImages",
+    this.plantsExtraction.hasOne(this.plantsImages, {
+      as: "plantsImages1",
       foreignKey: "plant_id",
+      sourceKey: "plant_id",
     });
-    this.plantsImages.belongsTo(this.plants, { as: "plants", foreignKey: "id" });
+    this.plantsImages.belongsTo(this.plantsExtraction, {
+      as: "plantsExtraction4",
+      foreignKey: "plant_id",
+      targetKey: "plant_id",
+    });
   }
 
   public async updateAdditiveProperties(request: Request, callback: Function): Promise<any> {
@@ -9158,6 +9163,7 @@ class Additives {
           [Sequelize.col("subParts.name"), "plantSubPart"],
           [Sequelize.col("plantsParts.name"), "plantPart"],
           [Sequelize.col("plants.name"), "plantName"],
+          [Sequelize.col("plantsImages1.file_path"), "plantImage"],
         ],
         include: [
           {
@@ -9184,6 +9190,13 @@ class Additives {
             attributes: [],
             required: false,
           },
+          {
+            model: this.plantsImages,
+            as: "plantsImages1",
+            attributes: [],
+            required: false,
+            where: { default: 1 },
+          },
         ],
         where: {
           status: IS_ACTIVE,
@@ -9192,24 +9205,6 @@ class Additives {
       }).catch(error => console.log(error));
 
       plantData = JSON.parse(JSON.stringify(plantData));
-      let plantImgData;
-
-      if (plantData?.plantId) {
-        plantImgData = await this.plantsImages.findOne({
-          attributes: [
-            ["file_name", "fileName"],
-            ["file_path", "filePath"],
-          ],
-          order: [["default", "DESC"]],
-          where: {
-            plant_id: plantData?.plantId,
-            status: IS_ACTIVE,
-            default: 1
-          },
-        }).catch(error => console.log(error));
-
-        plantImgData = JSON.parse(JSON.stringify(plantImgData));
-     };
 
       let responseSet: { [k: string]: any } = {};
 
@@ -9220,7 +9215,7 @@ class Additives {
       responseSet.plantSubPart = plantData?.plantSubPart ? plantData.plantSubPart : '';
       responseSet.plantPart = plantData?.plantPart ? plantData.plantPart : '';
       responseSet.preparation = plantData?.preparation ? plantData.preparation : '';
-      responseSet.plantImage = plantImgData?.filePath ? plantImgData?.filePath : '';
+      responseSet.plantImage = plantData?.plantImage ? plantData?.plantImage : '';
 
       return callback(check, "ADTIVE0105", responseSet);
     } catch (error) {

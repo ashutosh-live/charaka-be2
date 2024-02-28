@@ -8368,6 +8368,8 @@ class Plants {
         [Sequelize.col("plants.name"), "plantName"],
         [Sequelize.col("subParts.name"), "subPartName"],
         [Sequelize.col("plantsParts.name"), "plantPartName"],
+        [Sequelize.col("plantsImages1.id"), "imageId"],
+        [Sequelize.col("plantsImages1.file_path"), "plantImage"],
       ];
 
       condition.include = [
@@ -8394,7 +8396,15 @@ class Plants {
           as: "plants",
           attributes: [],
           required: true,
-        }
+          include: []
+        },
+        {
+          model: this.plantsImages,
+          as: "plantsImages1",
+          attributes: [],
+          required: false,
+          where: { default: 1 },
+        },
       ];
 
       if (request.body.searchColumnList && request.body.searchString) {
@@ -8436,25 +8446,7 @@ class Plants {
       let plantData = await this.plantsExtraction.findAll(condition).catch(error => console.log(error));
 
       plantData = JSON.parse(JSON.stringify(plantData));
-      let plantImgData;
-      //fetch plant image 
-      if (plantData?.plantId) {
-        plantImgData = await this.plantsImages.findOne({
-          attributes: [
-            ["file_name", "fileName"],
-            ["file_path", "filePath"],
-          ],
-          order: [["default", "DESC"]],
-          where: {
-            plant_id: plantData?.plantId,
-            status: IS_ACTIVE,
-            default: 1
-          },
-        }).catch(error => console.log(error));
 
-        plantImgData = JSON.parse(JSON.stringify(plantImgData));
-     }
-      //
       let dataSet: { [k: string]: any } = {};
 
       dataSet.totalResultCount = plantData?.length ? plantData.length : 0
@@ -8489,8 +8481,8 @@ class Plants {
           };
 
           tempData.plantImage = {
-            label: plantImgData?.filePath ? plantImgData?.filePath : '',
-
+            value: data?.imageId ? data.imageId : '',
+            label: data?.plantImage ? data.plantImage : '',
           }
 
           dataSet.rowList.push({
