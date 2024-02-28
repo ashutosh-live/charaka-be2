@@ -4690,8 +4690,127 @@ class AdditivesController {
         ]
     };
 
-    
-    
+    /**
+     * @swagger
+     * /additives/link-extraction-to-additive:
+     *   post:
+     *     tags:
+     *       - AdditivesController
+     *     description:
+     *       Update Assign extraction to additive
+     *     produces:
+     *       - application/json
+     *     parameters:
+     *       - in: body
+     *         required: false
+     *         schema:
+     *           type: object
+     *           properties:
+     *             additiveId:
+     *               type: number
+     *             plantExtractionId:
+     *               type: number
+     *             unlink:
+     *               type : boolean
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *     responses:
+     *       200:
+     *         description: Extraction Assigned Successfully.
+     * 
+     */
+
+       public extractionLinkToAdditive(): any{
+        return [
+            authenticateJWT,
+            this.additivesValidation.additivePeparationLink(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        
+                        let additiveId = +request?.body?.additiveId || 0;
+                        let plantExtractionId = +request?.body?.plantExtractionId || 0;
+                        let unlinkPreparation = request?.body?.unlink || false;
+
+                        additivesModel.extractionLinkToAdditive(additiveId, plantExtractionId, unlinkPreparation, function (error: boolean, code: string) {
+                            if (!error) {
+                                return apiResponse.successResponse(response, code);
+                            }
+
+                            return apiResponse.ErrorResponse(response, code);   
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'extractionLinkToAdditive', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
+      /**
+     * @swagger
+     * /additives/get-plant-extraction/{extractionId}:
+     *   get:
+     *     tags:
+     *       - AdditivesController
+     *     summary: Get additive linked extraction
+     *     parameters:
+     *       - in: path
+     *         name: extractionId
+     *         schema:
+     *           type: integer
+     *         required: true
+     *       - name: body
+     *         description: object
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Additive linked extraction
+     *     responses:
+     *       200:
+     *         description: Additive linked extraction display Successfully.
+     * 
+     */
+
+      public getPlantExtractionByAdditiveId(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        let extractionId = +request.params.extractionId || 0;
+
+                        additivesModel.getPlantExtractionByAdditiveId(extractionId, function (error: boolean, code: string, data: any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+
+                            return apiResponse.ErrorResponse(response, code);
+                        })
+
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getPlantExtractionByAdditiveId', null, "additivesController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
 }
 
 export default AdditivesController;

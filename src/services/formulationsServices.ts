@@ -204,7 +204,7 @@ class productFormulation {
         const kpisSelected = data.formulationKPIData.map(val => {
           return {
             user_product_kpi_lookup_id: val.value, user_product_formulation_id: additiveReplacementGroup.formulation_id, user_product_variant_id: val.user_product_variant_id, created_by: userId,
-            updated_by: userId
+            updated_by: userId,user_product_kpi_id:val.productkpiId
           }
         })
         productFormulationKPI = await this.productformulationkpi.bulkCreate(kpisSelected).catch(err => console.log(err))
@@ -633,7 +633,7 @@ class productFormulation {
       }
 
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_variant_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify, pv.variant_name FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id LEFT JOIN user_product_variant pv ON up.user_product_variant_id = pv.id  ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
+        `SELECT up.id, up.user_product_formulation_id,up.user_product_kpi_id, up.user_product_variant_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify, pv.variant_name FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id LEFT JOIN user_product_variant pv ON up.user_product_variant_id = pv.id  ${productFormulationList.length ? `where up.user_product_formulation_id IN (${productFormulationList.map(val => val.formulationId)})` : ''} `
       ).catch(err => console.log(err))
 
       let kpiResultDict: any = {};
@@ -877,6 +877,7 @@ class productFormulation {
 
         const kpisUpdate = await this.productformulationkpi.create({
           user_product_formulation_id: formulationId,
+          user_product_kpi_id: val.user_product_kpi_id,
           user_product_variant_id: val.user_product_variant_id || "",
           user_product_kpi_lookup_id: val.user_product_kpi_lookup_id,
           user_product_kpi_lookup_value: val.user_product_kpi_lookup_value || '',
@@ -1682,7 +1683,7 @@ class productFormulation {
       });
 
       let [kpis]: any = await db.query(
-        `SELECT up.id, up.user_product_formulation_id, up.user_product_variant_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
+        `SELECT up.id, up.user_product_formulation_id, up.user_product_kpi_id, up.user_product_variant_id, up.user_product_kpi_lookup_id, up.user_product_kpi_lookup_value, up.observation_log, up.is_tested_in_external_lab, up.created_at, up.user_product_kpi_lookup_result, up.updated_at, up.updated_by, up.created_by, u.name, u.is_quantify FROM user_product_formulation_kpi up JOIN user_product_kpi_lookup u ON up.user_product_kpi_lookup_id = u.id where up.user_product_formulation_id = ${id} `
       ).catch(err => console.log(err))
       //   let productKPIData = JSON.parse(JSON.stringify(results));
       if (productKPIData === null) {
@@ -3217,7 +3218,7 @@ class productFormulation {
             user_id: fetchUser && fetchUser.id,
             observation,
             comment,
-            feedback_type,
+            feedback_type:feedback_type || null,
             created_by: fetchUser && fetchUser.id,
             updated_by: fetchUser && fetchUser.id,
           });
@@ -3418,7 +3419,7 @@ class productFormulation {
           acc['formulations'].push({ formulationId, count })
       
           if (count !== undefined && feedbackCounts.good !== undefined && feedbackCounts.bad !== undefined) {
-            acc.totalCount += count + feedbackCounts.good + feedbackCounts.bad;
+            acc.totalCount += feedbackCounts.good + feedbackCounts.bad;
           }
       
           if (feedbackCounts.good !== undefined) {
@@ -3546,7 +3547,6 @@ class productFormulation {
           ...detail,
           code: formulationCodes[detail.user_product_formulation_id] // Attach the code
         }));
-      
         averageKpiValueArray.push(...averageKpiValueDetails);
       }
 

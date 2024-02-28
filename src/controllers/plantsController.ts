@@ -5708,6 +5708,116 @@ class PlantsController {
         ]
     };
 
+      /**
+     * @swagger
+     * /plants/get-extractions-list:
+     *   post:
+     *     tags:
+     *       - PlantsController
+     *     summary: Plant extraction list
+     *     parameters:
+     *       - name: body
+     *         description: object
+     *         in: body
+     *         required: true
+     *         schema:
+     *           type: object
+     *           properties:
+     *             searchColumnList:
+     *               type: array
+     *               items:
+     *                 type: string
+     *             searchString:
+     *               type: string
+     *             formId:
+     *               type: number
+     *             plantPartId:
+     *               type: number
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Plant extraction list.
+     *     responses:
+     *       200:
+     *         description: Plant extraction list display Successfully
+     * 
+     */
+
+      public getPlantExtractions(): any{
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        plantsModel.getPlantExtractions(request, function (error: boolean, data:any) {
+
+                            if (!error) {
+                                return apiResponse.successResponseWithData(response, "PLANT0072",data);
+                            }
+
+                            return apiResponse.ErrorResponse(response, "GEN0007");
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getPlantExtractions', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
+       /**
+     * @swagger
+     * /plants/extraction-filters-list:
+     *   get:
+     *     tags:
+     *       - PlantsController
+     *     summary: Get plant extraction filters list
+     *     parameters:
+     *       - name: token
+     *         in: header
+     *         type: string
+     *         required: true
+     *         description: Plant extraction filters list
+     *     responses:
+     *       200:
+     *         description: Pant extraction filters list display Successfully.
+     * 
+     */
+
+       public extractionFiltersList(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        plantsModel.preparationFiltersList(function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    createLog(err, 'extractionFiltersList', null, "plantsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    };
+
 }
 
 export default PlantsController;

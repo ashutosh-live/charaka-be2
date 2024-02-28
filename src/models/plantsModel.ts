@@ -37,7 +37,7 @@ class Plants {
   public plantsParts;
   private plantsFunctionalities;
   private status;
-  private plantsImages;
+  public plantsImages;
   private plantsPhysico;
   private plantsNutrional;
   private plantsOrganoleptic;
@@ -50,7 +50,7 @@ class Plants {
   private functionalities;
   private source;
   public forms;
-  private subParts;
+  public subParts;
   private plantsExtraction;
   private plantsPartsForms;
   private usersRoles;
@@ -59,8 +59,8 @@ class Plants {
   private labSamplesValidation;
   private suppliers;
   private additives;
-  private labSamples;
-  private plantExtractionSample;
+  public labSamples;
+  public plantExtractionSample;
   private geographical;
   public productFormulation;
   public productFormulationDetails;
@@ -8337,6 +8337,223 @@ class Plants {
         "additiveReplacementModel"
       );
       return callback(true, null, "GEN0004");
+    }
+  };
+
+  public async getPlantExtractions(request: Request, callback: Function): Promise<any> {
+    try {
+      let check = false;
+      let limit = request?.body?.limit ? request.body.limit : parseInt(process.env.DEFAULT_RECORDS_LIMIT);
+
+      //let offset = 0 + (page - 1) * limit;
+      let condition: { [k: string]: any } = {};
+      let whereCondition: { [k: string]: any } = {};
+      let conditionCheck = false;
+
+      let plantForm = request?.body?.plantForm ? request.body.plantForm : '';
+      let plantPart = request?.body?.plantPart ? request.body.plantPart : ''
+
+      condition.limit = limit;
+      condition.order = [["updated_at", "DESC"]];
+
+      condition.attributes = [
+        ["id", "plantExtractionId"],
+        ["plant_id", "plantId"],
+        ["plant_part_id", "plantPart"],
+        ["form_id", "plantForm"],
+        ["plant_sub_part_id", "plantSubPartId"],
+        ["preparation", "preparation"],
+        ["status", "status"],
+        [Sequelize.col("forms.name"), "formName"],
+        [Sequelize.col("plants.name"), "plantName"],
+        [Sequelize.col("subParts.name"), "subPartName"],
+        [Sequelize.col("plantsParts.name"), "plantPartName"],
+      ];
+
+      condition.include = [
+        {
+          model: this.forms,
+          as: "forms",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.subParts,
+          as: "subParts",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.plantsParts,
+          as: "plantsParts",
+          attributes: [],
+          required: true,
+        },
+        {
+          model: this.plants,
+          as: "plants",
+          attributes: [],
+          required: true,
+        }
+      ];
+
+      if (request.body.searchColumnList && request.body.searchString) {
+        let tempArSet = [];
+        request.body.searchColumnList.forEach((columnName) => {
+          let tempData: { [k: string]: any } = {};
+          if (columnName == "preparation") {
+            tempData.preparation = {
+              [Op.like]: "%" + request.body.searchString + "%",
+            };
+          }
+          if (columnName == "plantName") {
+            tempData["$plants.name$"] = {
+              [Op.like]: "%" + request.body.searchString + "%",
+            };
+          }
+          if (Object.keys(tempData).length) tempArSet.push(tempData);
+
+        });
+        if (tempArSet.length) {
+          conditionCheck = true;
+
+          whereCondition = { [Op.or]: tempArSet };
+        }
+      };
+
+      whereCondition.status = IS_ACTIVE;
+
+      if (plantForm && Number.isInteger(plantForm)) {
+        whereCondition.form_id = plantForm;
+      };
+
+      if (plantPart && Number.isInteger(plantPart)) {
+        whereCondition.plant_part_id = plantPart;
+      };
+
+      condition.where = whereCondition;
+
+      let plantData = await this.plantsExtraction.findAll(condition).catch(error => console.log(error));
+
+      plantData = JSON.parse(JSON.stringify(plantData));
+      let plantImgData;
+      //fetch plant image 
+      if (plantData?.plantId) {
+        plantImgData = await this.plantsImages.findOne({
+          attributes: [
+            ["file_name", "fileName"],
+            ["file_path", "filePath"],
+          ],
+          order: [["default", "DESC"]],
+          where: {
+            plant_id: plantData?.plantId,
+            status: IS_ACTIVE,
+            default: 1
+          },
+        }).catch(error => console.log(error));
+
+        plantImgData = JSON.parse(JSON.stringify(plantImgData));
+     }
+      //
+      let dataSet: { [k: string]: any } = {};
+
+      dataSet.totalResultCount = plantData?.length ? plantData.length : 0
+
+      dataSet.rowList = [];
+      if (Object.keys(plantData).length) {
+        plantData.forEach((data: any) => {
+          let tempData: { [k: string]: any } = {};
+
+          tempData.plantName = {
+            value: data?.plantId ? data.plantId : '',
+            label: data?.plantName ? data.plantName : ''
+          };
+
+          tempData.plantPart = {
+            value: data?.plantPart ? data.plantPart : '',
+            label: data?.plantPartName ? data.plantPartName : '',
+          };
+
+          tempData.plantForm = {
+            value: data?.plantForm ? data.plantForm : '',
+            label: data?.formName ? data.formName : '',
+          };
+
+          tempData.plantSubPart = {
+            value: data?.plantSubPartId ? data.plantSubPartId : '',
+            label: data?.subPartName ? data.subPartName : '',
+          };
+
+          tempData.preparation = {
+            label: data?.preparation ? data.preparation : '',
+          };
+
+          tempData.plantImage = {
+            label: plantImgData?.filePath ? plantImgData?.filePath : '',
+
+          }
+
+          dataSet.rowList.push({
+            id: data?.plantExtractionId,
+            data: tempData,
+          });
+        });
+      };
+
+      return callback(check, dataSet);
+    } catch (error) {
+      console.log(error);
+      createLog(
+        error,
+        "getPlantExtractions",
+        {},
+        "plantModel"
+      );
+      return callback(true, null, "PLANT0002");
+    }
+  };
+
+
+
+  public async preparationFiltersList(callback: Function): Promise<any> {
+    try {
+      let check = false;
+      let filterOptionsMap: { [k: string]: any } = {};
+
+      let formData = await this.forms.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      formData = JSON.parse(JSON.stringify(formData));
+
+      if (formData !== null) {
+        filterOptionsMap.plantForm = { options: formData };
+      };
+
+      let plantPartData = await this.plantsParts.findAll({
+        attributes: [
+          ["id", "value"],
+          ["name", "label"],
+        ],
+        where: { status: 1 },
+      });
+
+      plantPartData = JSON.parse(JSON.stringify(plantPartData));
+
+      if (plantPartData !== null) {
+        filterOptionsMap.plantPart = { options: plantPartData };
+      };
+
+      return callback(check, { filterOptionsMap }, "PLANT0040");
+    } catch (error) {
+      console.log(error);
+      createLog(error, "preparationFiltersList", null, "plantModel");
+
+      return callback(true, null, "GEN0007");
     }
   };
 
