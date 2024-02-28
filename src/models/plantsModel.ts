@@ -8436,7 +8436,25 @@ class Plants {
       let plantData = await this.plantsExtraction.findAll(condition).catch(error => console.log(error));
 
       plantData = JSON.parse(JSON.stringify(plantData));
+      let plantImgData;
+      //fetch plant image 
+      if (plantData?.plantId) {
+        plantImgData = await this.plantsImages.findOne({
+          attributes: [
+            ["file_name", "fileName"],
+            ["file_path", "filePath"],
+          ],
+          order: [["default", "DESC"]],
+          where: {
+            plant_id: plantData?.plantId,
+            status: IS_ACTIVE,
+            default: 1
+          },
+        }).catch(error => console.log(error));
 
+        plantImgData = JSON.parse(JSON.stringify(plantImgData));
+     }
+      //
       let dataSet: { [k: string]: any } = {};
 
       dataSet.totalResultCount = plantData?.length ? plantData.length : 0
@@ -8469,6 +8487,11 @@ class Plants {
           tempData.preparation = {
             label: data?.preparation ? data.preparation : '',
           };
+
+          tempData.plantImage = {
+            label: plantImgData?.filePath ? plantImgData?.filePath : '',
+
+          }
 
           dataSet.rowList.push({
             id: data?.plantExtractionId,
