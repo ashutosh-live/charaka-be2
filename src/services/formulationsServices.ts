@@ -42,6 +42,7 @@ class productFormulation {
   private productFormulationLogsFiles;
   private productFormulationLogsTags
   private product;
+  private userProductKpi;
   private users;
   private usersProfiles;
   private productformulationWorkflowLogs;
@@ -62,6 +63,7 @@ class productFormulation {
     this.productFormulation = productModel.productFormulation;
     this.productformulationLogs = productModel.productformulationLogs;
     this.productformulationkpi = productModel.productformulationkpi;
+    this.userProductKpi = productModel.userProductKpi;
     this.productKpiLookup = productModel.productKpiLookup;
     this.productFormulationDetails = productModel.productFormulationDetails;
     this.productAdditives = productModel.productAdditives;
@@ -2210,7 +2212,13 @@ class productFormulation {
         [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "Approved" THEN 1 END')), 'ApprovedCount'],
         [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "Rejected" THEN 1 END')), 'RejectedCount'],
         [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "documentation_complete" THEN 1 END')), 'documentation_completeCount'],
-        [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "trial_complete" THEN 1 END')), 'trial_completeCount'],],
+        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi.id"))), "totalPrimaryKpi"],
+        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("secKpi.id"))), "totalSecondaryKpi"],
+        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("tertKpi.id"))), "totalTertiaryKpi"],
+        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi->primaryKpi.user_product_kpi_lookup_id"))), "passPrimaryKpi"],
+        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("secKpi->secondaryKpi.user_product_kpi_lookup_id"))), "passSecondaryKpi"],
+        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("tertKpi->tertiaryKpi.user_product_kpi_lookup_id"))), "passTertiaryKpi"],
+        [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "trial_complete" THEN 1 END')), 'trial_completeCount'],],        
         condition.where = {
           [Op.and]: [
             {
@@ -2249,7 +2257,82 @@ class productFormulation {
               required: false
             },
           ]
-        }
+        },
+        {
+          model: this.userProductKpi,
+          as: "priKpi",
+          attributes: [],
+          on: {
+            [Op.and]: [
+             Sequelize.where(Sequelize.col("priKpi.user_product_id"), "=", Sequelize.col("user_product_formulations.product_id")),
+             Sequelize.where(Sequelize.col("priKpi.kpi_level"), "=", Sequelize.literal("0"))
+            ]
+          },
+          include: [
+            {
+              model: this.productformulationkpi,
+              as: "primaryKpi",
+              attributes: [],
+              on: {
+                [Op.and]: [
+                 Sequelize.where(Sequelize.col("priKpi->primaryKpi.user_product_kpi_id"), "=", Sequelize.col("priKpi.id")),
+                 Sequelize.where(Sequelize.col("priKpi->primaryKpi.user_product_kpi_lookup_result"), "=", Sequelize.literal("1"))
+                ]
+              },
+            }
+          ]
+          
+        },
+        {
+          model: this.userProductKpi,
+          as: "secKpi",
+          attributes: [],
+          on: {
+            [Op.and]: [
+             Sequelize.where(Sequelize.col("secKpi.user_product_id"), "=", Sequelize.col("user_product_formulations.product_id")),
+             Sequelize.where(Sequelize.col("secKpi.kpi_level"), "=", Sequelize.literal("1"))
+            ]
+          },
+          include: [
+            {
+              model: this.productformulationkpi,
+              as: "secondaryKpi",
+              attributes: [],
+              on: {
+                [Op.and]: [
+                 Sequelize.where(Sequelize.col("secKpi->secondaryKpi.user_product_kpi_id"), "=", Sequelize.col("secKpi.id")),
+                 Sequelize.where(Sequelize.col("secKpi->secondaryKpi.user_product_kpi_lookup_result"), "=", Sequelize.literal("1"))
+                ]
+              },
+            }
+          ]          
+          
+        },
+        {
+          model: this.userProductKpi,
+          as: "tertKpi",
+          attributes: [],
+          on: {
+            [Op.and]: [
+             Sequelize.where(Sequelize.col("tertKpi.user_product_id"), "=", Sequelize.col("user_product_formulations.product_id")),
+             Sequelize.where(Sequelize.col("tertKpi.kpi_level"), "=", Sequelize.literal("2"))
+            ]
+          },
+          include: [
+            {
+              model: this.productformulationkpi,
+              as: "tertiaryKpi",
+              attributes: [],
+              on: {
+                [Op.and]: [
+                 Sequelize.where(Sequelize.col("tertKpi->tertiaryKpi.user_product_kpi_id"), "=", Sequelize.col("tertKpi.id")),
+                 Sequelize.where(Sequelize.col("tertKpi->tertiaryKpi.user_product_kpi_lookup_result"), "=", Sequelize.literal("1"))
+                ]
+              },
+            }
+          ]  
+          
+        },                
       ];
 
       condition.group = ['productId']
@@ -2285,6 +2368,12 @@ class productFormulation {
             RejectedCount: formulation.RejectedCount,
             documentation_completeCount: formulation.documentation_completeCount,
             trial_completeCount: formulation.trial_completeCount,
+            totalPrimaryKpi: formulation.totalPrimaryKpi,
+            totalSecondaryKpi: formulation.totalSecondaryKpi,
+            totalTertiaryKpi: formulation.totalTertiaryKpi,
+            passPrimaryKpi: formulation.passPrimaryKpi,
+            passSecondaryKpi: formulation.passSecondaryKpi,
+            passTertiaryKpi: formulation.passTertiaryKpi,
 
           };
         });
