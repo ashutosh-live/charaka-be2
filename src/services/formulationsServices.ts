@@ -2169,6 +2169,7 @@ class productFormulation {
   public async getCharakaProductFormulationDailyReport(userCondition, callback: Function): Promise<any> {
     try {
       let condition: { [k: string]: any } = {};
+      let countCondition: { [k: string]: any } = {};
       //let userWhereCondition: { [k: string]: any } = {};
 
       const today = new Date();
@@ -2212,13 +2213,17 @@ class productFormulation {
         [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "Approved" THEN 1 END')), 'ApprovedCount'],
         [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "Rejected" THEN 1 END')), 'RejectedCount'],
         [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "documentation_complete" THEN 1 END')), 'documentation_completeCount'],
-        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi.id"))), "totalPrimaryKpi"],
-        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("secKpi.id"))), "totalSecondaryKpi"],
-        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("tertKpi.id"))), "totalTertiaryKpi"],
-        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi->primaryKpi.user_product_kpi_lookup_id"))), "passPrimaryKpi"],
-        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("secKpi->secondaryKpi.user_product_kpi_lookup_id"))), "passSecondaryKpi"],
-        [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("tertKpi->tertiaryKpi.user_product_kpi_lookup_id"))), "passTertiaryKpi"],
-        [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "trial_complete" THEN 1 END')), 'trial_completeCount'],],        
+        [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN workflow_status = "trial_complete" THEN 1 END')), 'trial_completeCount'],],    
+
+        countCondition.attributes = [
+          [Sequelize.col("formulationProductName.id"), "productId"],
+          [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi.id"))), "totalPrimaryKpi"],
+          [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("secKpi.id"))), "totalSecondaryKpi"],
+          [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("tertKpi.id"))), "totalTertiaryKpi"],
+          [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi->primaryKpi.user_product_kpi_lookup_id"))), "passPrimaryKpi"],
+          [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("secKpi->secondaryKpi.user_product_kpi_lookup_id"))), "passSecondaryKpi"],
+          [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("tertKpi->tertiaryKpi.user_product_kpi_lookup_id"))), "passTertiaryKpi"]],  
+
         condition.where = {
           [Op.and]: [
             {
@@ -2237,13 +2242,32 @@ class productFormulation {
             }
           ]
         };
+      
       if (userCondition.productName) {
         condition.where['$formulationProductName.product_name$'] = {
           [Op.like]: `%${userCondition.productName}%`,
         };
       }
 
+      countCondition.where = condition.where ;
       condition.include = [
+        {
+          model: this.product,
+          as: "formulationProductName",
+          attributes: [],
+          required: false,
+          include: [
+            {
+              model: this.users,
+              as: "product_users",
+              attributes: [],
+              required: false
+            },
+          ]
+        },               
+      ];
+
+      countCondition.include = [
         {
           model: this.product,
           as: "formulationProductName",
@@ -2334,21 +2358,27 @@ class productFormulation {
           
         },                
       ];
-
       condition.group = ['productId']
       condition.order = ['productId']
 
+      countCondition.group = ['productId']
+      countCondition.order = ['productId']
+
       if (userCondition && userCondition.limit) {
         condition.limit = userCondition.limit;
+        countCondition.limit = userCondition.limit;
       };
 
       if (userCondition && userCondition.offset) {
         condition.offset = userCondition.offset;
+        countCondition.offset = userCondition.offset;
       }
 
       let formulationData = await this.productFormulation.findAll(condition).catch(err => console.log(err));
+      let countFormulationData = await this.productFormulation.findAll(countCondition).catch(err => console.log(err));
 
       formulationData = JSON.parse(JSON.stringify(formulationData));
+      countFormulationData = JSON.parse(JSON.stringify(countFormulationData));
       let formatedData: { [k: string]: any } = {};
       let i = 0;
 
@@ -2358,16 +2388,20 @@ class productFormulation {
           let passPrimaryKpiPercetage = 0;
           let passSecondaryKpiPercetage = 0;
           let passTertiaryKpiPercetage = 0;
-          if(formulation.totalPrimaryKpi && formulation.passPrimaryKpi ){
-            passPrimaryKpiPercetage = (formulation.passPrimaryKpi/formulation.totalPrimaryKpi)*100;
+          let countFormulation = countFormulationData.filter(fp => {
+            return fp.productId === formulation.productId
+          });
+          countFormulation = countFormulation[0];
+          if(countFormulation.totalPrimaryKpi && countFormulation.passPrimaryKpi ){
+            passPrimaryKpiPercetage = (countFormulation.passPrimaryKpi/countFormulation.totalPrimaryKpi)*100;
           }
 
-          if(formulation.totalSecondaryKpi && formulation.passSecondaryKpi ){
-            passSecondaryKpiPercetage = (formulation.passSecondaryKpi/formulation.totalSecondaryKpi)*100;
+          if(countFormulation.totalSecondaryKpi && countFormulation.passSecondaryKpi ){
+            passSecondaryKpiPercetage = (countFormulation.passSecondaryKpi/countFormulation.totalSecondaryKpi)*100;
           }
 
-          if(formulation.passTertiaryKpi && formulation.passTertiaryKpi ){
-            passTertiaryKpiPercetage = (formulation.passTertiaryKpi/formulation.passTertiaryKpi)*100;
+          if(countFormulation.passTertiaryKpi && countFormulation.passTertiaryKpi ){
+            passTertiaryKpiPercetage = (countFormulation.passTertiaryKpi/countFormulation.passTertiaryKpi)*100;
           }
 
           formatedData[i] = {
@@ -2383,12 +2417,12 @@ class productFormulation {
             RejectedCount: formulation.RejectedCount,
             documentation_completeCount: formulation.documentation_completeCount,
             trial_completeCount: formulation.trial_completeCount,
-            totalPrimaryKpi: formulation.totalPrimaryKpi,
-            totalSecondaryKpi: formulation.totalSecondaryKpi,
-            totalTertiaryKpi: formulation.totalTertiaryKpi,
-            passPrimaryKpi: formulation.passPrimaryKpi,
-            passSecondaryKpi: formulation.passSecondaryKpi,
-            passTertiaryKpi: formulation.passTertiaryKpi,
+            totalPrimaryKpi: countFormulation.totalPrimaryKpi,
+            totalSecondaryKpi: countFormulation.totalSecondaryKpi,
+            totalTertiaryKpi: countFormulation.totalTertiaryKpi,
+            passPrimaryKpi: countFormulation.passPrimaryKpi,
+            passSecondaryKpi: countFormulation.passSecondaryKpi,
+            passTertiaryKpi: countFormulation.passTertiaryKpi,
             passPrimaryKpiPercetage: passPrimaryKpiPercetage,
             passSecondaryKpiPercetage: passSecondaryKpiPercetage,
             passTertiaryKpiPercetage: passTertiaryKpiPercetage,
