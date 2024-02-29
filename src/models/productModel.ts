@@ -57,6 +57,7 @@ class productModel {
   public productTeamMembers;
   public teamMemberRoles;
   public productformulationkpi;
+  public userProductKpi;
   public productKpiLookup;
   public productFeedback;
   public company;
@@ -1665,7 +1666,50 @@ class productModel {
         freezeTableName:true
       }
     );
+    this.userProductKpi = db.define("user_product_kpi", {
+      id: {
+          autoIncrement: true,
+          primaryKey: true,
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
 
+      user_product_kpi_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },  
+      user_product_variant_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        },
+      kpi_level: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },  
+      kpi_value: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },  
+      created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+      updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+      created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+      updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,                
+        },
+        }, {
+          timestamps: false,
+          freezeTableName: true
+        });
     this.productformulationkpi = db.define("user_product_formulation_kpi", {
       id: {
         autoIncrement: true,
@@ -2858,8 +2902,30 @@ class productModel {
       foreignKey: "plant_functionality_id",
     });
 
-
-     
+    this.productFormulation.belongsTo(this.userProductKpi, {
+      as: "priKpi",
+      foreignKey: "user_product_id",
+    });
+    this.productFormulation.belongsTo(this.userProductKpi, {
+      as: "secKpi",
+      foreignKey: "user_product_id",
+    });
+    this.productFormulation.belongsTo(this.userProductKpi, {
+      as: "tertKpi",
+      foreignKey: "user_product_id",
+    });         
+    this.userProductKpi.belongsTo(this.productformulationkpi,{
+      as:"primaryKpi",
+      foreignKey: "user_product_kpi_id",
+    })
+    this.userProductKpi.belongsTo(this.productformulationkpi,{
+      as:"secondaryKpi",
+      foreignKey: "user_product_kpi_id",
+    })
+    this.userProductKpi.belongsTo(this.productformulationkpi,{
+      as:"tertiaryKpi",
+      foreignKey: "user_product_kpi_id",
+    })
     this.productFormulation.belongsTo(this.product, {
       as: "formulationProductName",
       foreignKey: "product_id",

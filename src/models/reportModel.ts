@@ -636,6 +636,35 @@ class ReportModel {
               label: dataSet.lastUpdatedOn ? dataSet.lastUpdatedOn : ''
             };
 
+            data.TotalPrimaryKpi = {
+              label: dataSet.totalPrimaryKpi ? dataSet.totalPrimaryKpi : '0'
+            };
+ 
+            data.TotalSecondaryKpi = {
+              label: dataSet.totalSecondaryKpi ? dataSet.totalSecondaryKpi : '0'
+            };
+
+            data.TotalTertiaryKpi = {
+              label: dataSet.totalTertiaryKpi ? dataSet.totalTertiaryKpi : '0'
+            };
+
+            data.TotalPassPrimaryKpi = {
+              label: dataSet.passPrimaryKpi ? dataSet.passPrimaryKpi : '0'
+            };
+
+            data.TotalPassSecondaryKpi = {
+              label: dataSet.passSecondaryKpi ? dataSet.passSecondaryKpi : '0'
+            };
+            
+            data.TotalPassTertiaryKpi = {
+              label: dataSet.passTertiaryKpi ? dataSet.passTertiaryKpi : '0'
+            };            
+            
+
+            data.PrimaryKpiAcheived = { label: dataSet.passPrimaryKpiPercetage+"%" };  
+            data.SecondaryKpiAcheived = { label: dataSet.passSecondaryKpiPercetage+"%" };  
+            data.TertiaryKpiAcheived = { label: dataSet.passTertiaryKpiPercetage+"%" };   
+
             tempData.rowList.push({
               id: dataSet.formulationId,
               data: data,
