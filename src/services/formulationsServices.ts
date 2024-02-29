@@ -2355,6 +2355,21 @@ class productFormulation {
       if (formulationData && formulationData.length) {
         formulationData.forEach((formulation: any) => {
           i++;
+          let passPrimaryKpiPercetage = 0;
+          let passSecondaryKpiPercetage = 0;
+          let passTertiaryKpiPercetage = 0;
+          if(formulation.totalPrimaryKpi && formulation.passPrimaryKpi ){
+            passPrimaryKpiPercetage = (formulation.passPrimaryKpi/formulation.totalPrimaryKpi)*100;
+          }
+
+          if(formulation.totalSecondaryKpi && formulation.passSecondaryKpi ){
+            passSecondaryKpiPercetage = (formulation.passSecondaryKpi/formulation.totalSecondaryKpi)*100;
+          }
+
+          if(formulation.passTertiaryKpi && formulation.passTertiaryKpi ){
+            passTertiaryKpiPercetage = (formulation.passTertiaryKpi/formulation.passTertiaryKpi)*100;
+          }
+
           formatedData[i] = {
             formulationId: formulation.formulationId,
             productId: formulation.productId,
@@ -2374,6 +2389,9 @@ class productFormulation {
             passPrimaryKpi: formulation.passPrimaryKpi,
             passSecondaryKpi: formulation.passSecondaryKpi,
             passTertiaryKpi: formulation.passTertiaryKpi,
+            passPrimaryKpiPercetage: passPrimaryKpiPercetage,
+            passSecondaryKpiPercetage: passSecondaryKpiPercetage,
+            passTertiaryKpiPercetage: passTertiaryKpiPercetage,
 
           };
         });
