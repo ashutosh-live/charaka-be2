@@ -2904,15 +2904,15 @@ class productModel {
 
     this.productFormulation.belongsTo(this.userProductKpi, {
       as: "priKpi",
-      foreignKey: "user_product_id",
+      foreignKey: "product_id"
     });
     this.productFormulation.belongsTo(this.userProductKpi, {
       as: "secKpi",
-      foreignKey: "user_product_id",
+      foreignKey: "product_id"
     });
     this.productFormulation.belongsTo(this.userProductKpi, {
       as: "tertKpi",
-      foreignKey: "user_product_id",
+      foreignKey: "product_id"
     });         
     this.userProductKpi.belongsTo(this.productformulationkpi,{
       as:"primaryKpi",
