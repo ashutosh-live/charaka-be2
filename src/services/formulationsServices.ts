@@ -2409,7 +2409,7 @@ class productFormulation {
       formulationData = JSON.parse(JSON.stringify(formulationData));
       countFormulationData = JSON.parse(JSON.stringify(countFormulationData));
       mvpData = JSON.parse(JSON.stringify(mvpData));
-
+      console.log(mvpData);
       var mvpProductData = [];
      
       if (mvpData && mvpData.length) {
@@ -2447,7 +2447,6 @@ class productFormulation {
           let mvpCount = mvpProductData.filter(mvp =>{
             return mvp.productId=== formulation.productId
           });
-          console.log(mvpCount);
           if(mvpCount.length){
             mvpCount = mvpCount[0];
             oneMvpCount = mvpCount["totalCount"];
