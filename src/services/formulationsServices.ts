@@ -2170,6 +2170,7 @@ class productFormulation {
     try {
       let condition: { [k: string]: any } = {};
       let countCondition: { [k: string]: any } = {};
+      let mvpCondition: { [k: string]: any } = {};
       //let userWhereCondition: { [k: string]: any } = {};
 
       const today = new Date();
@@ -2223,6 +2224,12 @@ class productFormulation {
           [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi->primaryKpi.user_product_kpi_lookup_id"))), "passPrimaryKpi"],
           [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("secKpi->secondaryKpi.user_product_kpi_lookup_id"))), "passSecondaryKpi"],
           [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("tertKpi->tertiaryKpi.user_product_kpi_lookup_id"))), "passTertiaryKpi"]],  
+         
+        mvpCondition.attributes = [
+            [Sequelize.col("formulationProductName.id"), "productId"],
+            [Sequelize.col("user_product_formulations.formulation_id"), "formulationId"],
+            [Sequelize.fn('COUNT', Sequelize.col("productformulationkpi.id")), "totalKpi"],
+            [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN productformulationkpi.user_product_kpi_lookup_result = "1" THEN 1 END')), 'totalPassKpi']],   
 
         condition.where = {
           [Op.and]: [
@@ -2250,6 +2257,7 @@ class productFormulation {
       }
 
       countCondition.where = condition.where ;
+      mvpCondition.where = condition.where ;
       condition.include = [
         {
           model: this.product,
@@ -2358,27 +2366,71 @@ class productFormulation {
           
         },                
       ];
+
+      mvpCondition.include = [
+        {
+          model: this.product,
+          as: "formulationProductName",
+          attributes: [],
+          required: false,
+        },    
+        {
+          model: this.productformulationkpi,
+          as: "productformulationkpi",
+          attributes: [],
+          required: false,
+        },            
+      ];
       condition.group = ['productId']
       condition.order = ['productId']
 
-      countCondition.group = ['productId']
-      countCondition.order = ['productId']
+      countCondition.group = condition.group
+      countCondition.order = condition.order
+
+      mvpCondition.group = ['productId','productformulationkpi.user_product_formulation_id']
+      mvpCondition.order = condition.order
 
       if (userCondition && userCondition.limit) {
         condition.limit = userCondition.limit;
         countCondition.limit = userCondition.limit;
+        mvpCondition.limit = userCondition.limit;
       };
 
       if (userCondition && userCondition.offset) {
         condition.offset = userCondition.offset;
         countCondition.offset = userCondition.offset;
+        mvpCondition.offset = userCondition.offset;
       }
 
       let formulationData = await this.productFormulation.findAll(condition).catch(err => console.log(err));
       let countFormulationData = await this.productFormulation.findAll(countCondition).catch(err => console.log(err));
+      let mvpData = await this.productFormulation.findAll(mvpCondition).catch(err => console.log(err));
 
       formulationData = JSON.parse(JSON.stringify(formulationData));
       countFormulationData = JSON.parse(JSON.stringify(countFormulationData));
+      mvpData = JSON.parse(JSON.stringify(mvpData));
+
+      var mvpProductData = [];
+     
+      if (mvpData && mvpData.length) {
+          var holder = []; 
+          mvpData.forEach(function(d) {       
+          if(d.totalKpi && d.totalKpi==d.totalPassKpi){
+              if (holder.hasOwnProperty(d.productId)) {
+                    holder[d.productId] = holder[d.productId] + 1;
+                } else {
+                    holder[d.productId] = 1;
+                }
+              }          
+            });
+
+          for (var prop in holder) {
+              mvpProductData.push({ productId: parseInt(prop), totalCount: holder[prop] });
+          }        
+      }
+
+      console.log(mvpProductData);
+
       let formatedData: { [k: string]: any } = {};
       let i = 0;
 
@@ -2388,21 +2440,34 @@ class productFormulation {
           let passPrimaryKpiPercetage = 0;
           let passSecondaryKpiPercetage = 0;
           let passTertiaryKpiPercetage = 0;
+          let oneMvpCount = 0;
           let countFormulation = countFormulationData.filter(fp => {
             return fp.productId === formulation.productId
           });
-          countFormulation = countFormulation[0];
-          if(countFormulation.totalPrimaryKpi && countFormulation.passPrimaryKpi ){
-            passPrimaryKpiPercetage = (countFormulation.passPrimaryKpi/countFormulation.totalPrimaryKpi)*100;
+          let mvpCount = mvpProductData.filter(mvp =>{
+            return mvp.productId=== formulation.productId
+          });
+          console.log(mvpCount);
+          if(mvpCount.length){
+            mvpCount = mvpCount[0];
+            oneMvpCount = mvpCount["totalCount"];
           }
-
-          if(countFormulation.totalSecondaryKpi && countFormulation.passSecondaryKpi ){
-            passSecondaryKpiPercetage = (countFormulation.passSecondaryKpi/countFormulation.totalSecondaryKpi)*100;
+          
+          if(countFormulation.length){
+            countFormulation = countFormulation[0];
+            if(countFormulation.totalPrimaryKpi && countFormulation.passPrimaryKpi ){
+              passPrimaryKpiPercetage = (countFormulation.passPrimaryKpi/countFormulation.totalPrimaryKpi)*100;
+            }
+  
+            if(countFormulation.totalSecondaryKpi && countFormulation.passSecondaryKpi ){
+              passSecondaryKpiPercetage = (countFormulation.passSecondaryKpi/countFormulation.totalSecondaryKpi)*100;
+            }
+  
+            if(countFormulation.passTertiaryKpi && countFormulation.passTertiaryKpi ){
+              passTertiaryKpiPercetage = (countFormulation.passTertiaryKpi/countFormulation.passTertiaryKpi)*100;
+            }
           }
-
-          if(countFormulation.passTertiaryKpi && countFormulation.passTertiaryKpi ){
-            passTertiaryKpiPercetage = (countFormulation.passTertiaryKpi/countFormulation.passTertiaryKpi)*100;
-          }
+          
 
           formatedData[i] = {
             formulationId: formulation.formulationId,
@@ -2426,6 +2491,7 @@ class productFormulation {
             passPrimaryKpiPercetage: passPrimaryKpiPercetage,
             passSecondaryKpiPercetage: passSecondaryKpiPercetage,
             passTertiaryKpiPercetage: passTertiaryKpiPercetage,
+            mvpCount: oneMvpCount,
 
           };
         });
