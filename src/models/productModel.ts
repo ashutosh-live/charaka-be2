@@ -1673,7 +1673,10 @@ class productModel {
           type: DataTypes.INTEGER,
           allowNull: false,
         },
-
+      user_product_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        },  
       user_product_kpi_id: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -2904,7 +2907,8 @@ class productModel {
 
     this.productFormulation.belongsTo(this.userProductKpi, {
       as: "priKpi",
-      foreignKey: "product_id"
+      foreignKey: "product_id",
+      targetKey: "user_product_id"
     });
     this.productFormulation.belongsTo(this.userProductKpi, {
       as: "secKpi",
