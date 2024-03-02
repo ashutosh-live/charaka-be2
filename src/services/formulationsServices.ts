@@ -2228,8 +2228,8 @@ class productFormulation {
         mvpCondition.attributes = [
             [Sequelize.col("formulationProductName.id"), "productId"],
             [Sequelize.col("user_product_formulations.formulation_id"), "formulationId"],
-            [Sequelize.fn('COUNT', Sequelize.col("productformulationkpi.id")), "totalKpi"],
-            [Sequelize.fn('COUNT', Sequelize.literal('CASE WHEN productformulationkpi.user_product_kpi_lookup_result = "1" THEN 1 END')), 'totalPassKpi']],   
+            [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi.id"))), "totalProductKpi"],
+            [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("productformulationkpi.id"))), 'totalPassKpi']],   
 
         condition.where = {
           [Op.and]: [
@@ -2373,12 +2373,25 @@ class productFormulation {
           as: "formulationProductName",
           attributes: [],
           required: false,
+        }, 
+        {
+          model: this.userProductKpi,
+          as: "priKpi",
+          attributes: [],
+          required: false,
+          
         },    
         {
           model: this.productformulationkpi,
           as: "productformulationkpi",
           attributes: [],
           required: false,
+          on: {
+            [Op.and]: [
+             Sequelize.where(Sequelize.col("productformulationkpi.user_product_formulation_id"), "=", Sequelize.col("user_product_formulations.formulation_id")),
+             Sequelize.where(Sequelize.col("productformulationkpi.user_product_kpi_lookup_result"), "=", Sequelize.literal("1"))
+            ]
+          }
         },            
       ];
       condition.group = ['productId']
@@ -2411,11 +2424,10 @@ class productFormulation {
       mvpData = JSON.parse(JSON.stringify(mvpData));
       console.log(mvpData);
       var mvpProductData = [];
-     
       if (mvpData && mvpData.length) {
           var holder = []; 
           mvpData.forEach(function(d) {       
-          if(d.totalKpi && d.totalKpi==d.totalPassKpi){
+          if(d.totalProductKpi && d.totalPassKpi && d.totalProductKpi==d.totalPassKpi){
               if (holder.hasOwnProperty(d.productId)) {
                     holder[d.productId] = holder[d.productId] + 1;
                 } else {
@@ -2423,7 +2435,7 @@ class productFormulation {
                 }
               }          
             });
-
+          console.log(holder);  
           for (var prop in holder) {
               mvpProductData.push({ productId: parseInt(prop), totalCount: holder[prop] });
           }        
