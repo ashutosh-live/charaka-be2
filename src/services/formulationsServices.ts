@@ -3447,6 +3447,7 @@ class productFormulation {
                 sensory_evaluation_kpi_user_id: fetchUser && fetchUser.id,
                 created_by: fetchUser && fetchUser.id,
                 updated_by: fetchUser && fetchUser.id,
+                user_product_formulation_test_result_id: newTestResult.id
               }
             })
             await this.sensoryTrials.bulkCreate(sensoryArray)
@@ -3739,19 +3740,27 @@ class productFormulation {
           attributes: ['user_product_sensory_evaluation_kpi_id', 'sensory_evaluation_kpi_value', 'user_product_formulation_id', 
           [Sequelize.col("sensoryTrialFormulation.formulation_name"), "formulation_name"], 
           [Sequelize.col("kpiName.sensory_evaluation_kpi"), "kpi_name"],
+          [Sequelize.col("sensoryTrialFormulation->formulationProductName.product_name"), "product_name"],
           [Sequelize.fn('AVG', Sequelize.cast(Sequelize.col('sensory_evaluation_kpi_value'), 'FLOAT')), 'averageKpiValue']],
           include: [{
             model: this.productFormulation,
             as: 'sensoryTrialFormulation',
             attributes: [],
             required: true,
+            include:[          
+              {
+              model: this.product,
+              as: 'formulationProductName',
+              attributes: ['product_name'],
+              required: true,
+            },    ]
           },
           {
             model: this.sensoryEvaluationKpi,
             as: 'kpiName',
             attributes: [],
             required: true,
-          },
+          },      
         ],
         group: [
           'user_product_sensory_evaluation_kpi_id', 
@@ -3761,6 +3770,7 @@ class productFormulation {
         ],
         raw: true
         })
+        console.log(averageKpiValueDetails);
         averageKpiValueDetails = averageKpiValueDetails.map(detail => ({
           ...detail,
           code: formulationCodes[detail.user_product_formulation_id] // Attach the code
