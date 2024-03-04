@@ -5188,7 +5188,11 @@ class Additives {
                 replacement_status: additiveSet.replacementStatus,
                 created_by: process.env.SYSTEM_ADMIN,
               };
-
+              await this.additivesReplacements.destroy({
+                where: { additive_id: additiveId["id"], 
+                        plant_functionality_id: additiveSet.plantFunctionalityId,
+                        plant_extraction_id: additiveSet.plantExtractionId,},
+              });
               let additiveData = await this.additivesReplacements.create(dbSet);
 
               obj = {
