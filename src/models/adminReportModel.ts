@@ -67,14 +67,13 @@ class adminReport {
 
 
 	}
-  public async findAllData(userCondition, callback: Function): Promise<any> {
+  public async findLastData(userCondition, callback: Function): Promise<any> {
     
-    let adminData=  await this.adminReport.findAll({  where: {
-      status: 1
-    }}).catch(err => console.log(err));
+    let adminData=  await this.adminReport.findOne(
+      {  where: { status: 1},
+         order: [ [ 'created_at', 'DESC' ]],
+    }).catch(err => console.log(err));
     adminData = JSON.parse(JSON.stringify(adminData));
-    console.log(adminData);
-
     return callback(false, adminData, "ADMiN0028");
   }
 }
