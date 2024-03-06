@@ -1083,6 +1083,12 @@ class productModel {
         least_gelation_concentration: {
           type: DataTypes.INTEGER,
         },
+        chelating_activity: {
+          type: DataTypes.NUMBER,
+        },    
+        titrable_acidity: {
+          type: DataTypes.NUMBER,
+        },               
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
