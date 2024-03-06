@@ -52,7 +52,35 @@ class adminReport {
       total_no_of_replacement: {
         type: DataTypes.INTEGER,
         allowNull: true,
-      },                                                                
+      }, 
+      total_no_of_products: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      }, 
+      total_no_of_formulations: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      }, 
+      total_no_of_ingredients: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      }, 
+      total_no_of_product_replacements: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },    
+      total_no_of_animal_base_upi: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },    
+      total_no_of_data_points_animal_base_upi: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },                
+      total_no_of_animal_base_replacements_upi: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },          
       created_at: {
         type: DataTypes.DATE,
         allowNull: false,
