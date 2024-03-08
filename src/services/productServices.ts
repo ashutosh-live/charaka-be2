@@ -25,6 +25,7 @@ class product {
   private foodCategory;
   private additives;
   private forms;
+  private suppliers;
   private plantsParts
   private plants;
   private productReplacementLogs;
@@ -51,6 +52,7 @@ class product {
     this.foodCategory = productModel.foodCategory;
     this.additives = productModel.additives;
     this.forms = productModel.forms;
+    this.suppliers = productModel.suppliers;
     this.plantsParts = productModel.plantsParts;
     this.plants = productModel.plants;
     this.productReplacementLogs = productModel.productReplacementLogs;
@@ -513,6 +515,20 @@ class product {
                           status: 1,
                         },*/
                         required: false,
+                        include:[
+                          {
+                            model: this.forms,
+                            as: "forms",
+                            attributes: ["name"],
+                            required: false,
+                          },
+                          {
+                            model: this.suppliers,
+                            as: "labSamplesSuppliers",
+                            attributes: ["supplier_name"],
+                            required: false,
+                          }
+                        ]
                       }
                     ]
                   },
@@ -565,6 +581,20 @@ class product {
                           status: 1,
                         },*/
                         required: false,
+                        include:[
+                          {
+                            model: this.forms,
+                            as: "forms",
+                            attributes: ["name"],
+                            required: false,
+                          },
+                          {
+                            model: this.suppliers,
+                            as: "labSamplesSuppliers",
+                            attributes: ["supplier_name"],
+                            required: false,
+                          }
+                        ]
                       }
                     ]
                   },
