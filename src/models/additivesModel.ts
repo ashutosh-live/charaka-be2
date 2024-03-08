@@ -5166,10 +5166,19 @@ class Additives {
         raw: true
       }).catch(err => console.log(err));
       if (additiveSet.additiveId) {
-        let nonTagadditiveId = await db.query("Select id from additives where id !=" + additiveSet.additiveId + " and id not in (Select additive_id from additives_replacements_tag where food_category=" + process.env.FOOD_CATEGORY_REPLACE_ID + ") and functionality_id=" + functionalityData.functionalityId + " ");
+        let nonTagadditiveId = await db.query("Select id from additives where id !=" + additiveSet.additiveId + " and functionality_id=" + functionalityData.functionalityId + "  and id not in (Select additive_id from additives_plant_replacements where plant_extraction_id=" + additiveSet.plantExtractionId + ") ");
+        let additiveIdFoundInReplacemetns = await db.query("Select  additives.id as additive_id,additives_plant_replacements.id as replacement_id"+
+        " from additives"+
+        " left outer join additives_plant_replacements on additives_plant_replacements.additive_id=additives.id"+
+        " left outer join additives_replacements_tag on additives_replacements_tag.additive_id=additives.id"+
+                " and additives_replacements_tag.additives_plant_replacement_id != additives_plant_replacements.id"+      
+        " where  additives.id !=" + additiveSet.additiveId + " and functionality_id=" + functionalityData.functionalityId + 
+         " and additives_plant_replacements.plant_extraction_id = "+ additiveSet.plantExtractionId + " group by additives.id ");
         let nonTagadditiveIds = JSON.parse(JSON.stringify(nonTagadditiveId));
-
-        // additiveSet.foodCategory.length > 0 &&
+        let additiveIdFoundInReplacemetnsIds = JSON.parse(JSON.stringify(additiveIdFoundInReplacemetns));
+        console.log(nonTagadditiveIds);
+        console.log(additiveIdFoundInReplacemetnsIds);
+        // additiveSet.foodCategory.length > 0 &&       
         for (const key of additiveSet.foodCategory) {
 
           if (key.value !== undefined && key.value == process.env.FOOD_CATEGORY_REPLACE_ID) {
@@ -5188,11 +5197,6 @@ class Additives {
                 replacement_status: additiveSet.replacementStatus,
                 created_by: process.env.SYSTEM_ADMIN,
               };
-              await this.additivesReplacements.destroy({
-                where: { additive_id: additiveId["id"], 
-                        plant_functionality_id: additiveSet.plantFunctionalityId,
-                        plant_extraction_id: additiveSet.plantExtractionId,},
-              });
               let additiveData = await this.additivesReplacements.create(dbSet);
 
               obj = {
@@ -5207,6 +5211,24 @@ class Additives {
               };
               tagOutput.push(obj);
             }
+            if(additiveIdFoundInReplacemetnsIds.length && additiveIdFoundInReplacemetnsIds.length>1){
+                for (const nonReplaceAdditiveId of additiveIdFoundInReplacemetnsIds[0]) {
+                  let obj: { [key: string]: any } = {};
+                  obj = {
+                    additive_id: nonReplaceAdditiveId["additive_id"],
+                    additives_plant_replacement_id: nonReplaceAdditiveId["replacement_id"],
+                    food_category: key.value,
+                    comment: key.comment ? key.comment : '',
+                    replacement_status: key.status ? key.status : null,
+                    created_by: process.env.SYSTEM_ADMIN,
+                    updated_by: process.env.SYSTEM_ADMIN,
+    
+                  };
+                  tagOutput.push(obj);
+    
+                }
+            }
+           
             let additiveData = this.additiveReplacementTags.bulkCreate(tagOutput);
           }
 
