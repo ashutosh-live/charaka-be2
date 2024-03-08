@@ -63,6 +63,7 @@ class productModel {
   public company;
   public plantExtractionSample;
   public labSamples;
+  public suppliers;
   public productFile;
   public productFormulationTest;
   public productFormulationTestResult;
@@ -2430,6 +2431,36 @@ class productModel {
         }
       );
 
+      this.suppliers = db.define(
+        "suppliers",
+        {
+          id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+          },
+          supplier_name: {
+            type: DataTypes.TEXT,
+            allowNull: false,
+          },
+          supplier_address: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+          },
+          supplier_category: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+          },
+          status: {
+            type: DataTypes.INTEGER,
+          },
+        },
+        {
+          timestamps: false,
+        }
+      );
+      
       this.productFile = db.define(
         "user_product_file",
         {
@@ -2646,6 +2677,9 @@ class productModel {
 
     this.labSamples.hasOne(this.productFormulationDetails, { foreignKey: "id" });
     this.productFormulationDetails.belongsTo(this.labSamples, { as: "labSamples", foreignKey: "lab_sample_id" });
+
+    this.suppliers.hasOne(this.labSamples, { foreignKey: "supplier_id" });
+    this.labSamples.belongsTo(this.suppliers, {  as: "labSamplesSuppliers", foreignKey: "supplier_id" });
 
     this.labSamples.hasOne(this.forms, {
       as: "forms",

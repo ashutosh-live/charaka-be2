@@ -49,6 +49,8 @@ class productFormulation {
   private teamMemberRoles;
   private plantExtractionSample;
   private labSamples;
+  private forms;
+  private suppliers;
   private compareFormulation;
   private productCategory;
   private productFormulationTest;
@@ -83,6 +85,8 @@ class productFormulation {
     this.teamMemberRoles = productModel.teamMemberRoles;
     this.plantExtractionSample = productModel.plantExtractionSample;
     this.labSamples = productModel.labSamples;
+    this.forms = productModel.forms;  
+    this.suppliers = productModel.suppliers;  
     this.productCategory = productModel.productCategory;
     this.productFormulationTest = productModel.productFormulationTest;
     this.productFormulationTestResult = productModel.productFormulationTestResult;
@@ -535,10 +539,26 @@ class productFormulation {
             model: this.labSamples,
             as: "labSamples",
             attributes: ["sample_name", "sample_no"],
+            required: false,
+            include:[
+              {
+                model: this.forms,
+                as: "forms",
+                attributes: ["name"],
+                required: false,
+              },
+              {
+                model: this.suppliers,
+                as: "labSamplesSuppliers",
+                attributes: ["supplier_name"],
+                required: false,
+              }
+
+            ],
             /*where: {
               status: 1,
             },*/
-            required: false,
+            
           },
           {
             model: this.productAdditives,
