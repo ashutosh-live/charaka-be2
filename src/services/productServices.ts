@@ -646,6 +646,13 @@ class product {
             where: {
               status: 1,
             },
+            include: [
+              {
+                model: this.users,
+                attributes: ["id", "first_name", "last_name"],
+                required:true
+              }
+            ]
           },
           {
             model: this.productPhoto,
