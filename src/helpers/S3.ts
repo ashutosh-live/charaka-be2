@@ -34,7 +34,7 @@ class S3 {
             imgDoc: ['png', 'jpg', 'jpeg', 'tif', 'doc', 'docx', 'odt', 'pdf', 'rtf', 'tex', 'txt'],
             imgVid: ['png', 'jpg', 'jpeg', 'tif', 'avi', 'flv', 'wmv', 'mp4', 'mov', '3gp'], //'asf', 'rm', 'mpg','swf'
             video: ['avi', 'flv', 'wmv', 'mp4', 'mov', '3gp', 'mpg', 'asf', 'rm', 'swf'],
-            addDocs: ['doc','docx','odt', 'pdf', 'rtf', 'xls','xlsx','png','jpeg', 'jfif']
+            productDocs: ['doc','docx','odt', 'pdf', 'rtf','txt','xls','xlsx','png','jpeg', 'jfif']
 
         }
         
