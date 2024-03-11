@@ -1277,7 +1277,7 @@ class ProductsController {
                         const user_id = +request.headers.userId;
                         const roleId = (request.headers.userRole as string[]).map(val => +val);
                         productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
-                            productService.getproductDetail(productDetails.id, function (error, data, code) {
+                            productService.getproductDetail(productDetails.id, user_id, function (error, data, code) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
@@ -6202,7 +6202,7 @@ class ProductsController {
                         if (haveMaxLimitExceededFiles) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         }
-                        s3.uploadProductFileToLocalAndSaveToS3('uploadProductDocs', 'products/Documents', subFolderName, request, response, ['docs'], productId, async function (err: any, docName: any) {
+                        s3.uploadProductFileToLocalAndSaveToS3('uploadProductDocs', 'products/Documents', subFolderName, request, response, ['docs'], productId, async function (err: any, docName: any, originalname: any) {
                             if (err) {
                                 return apiResponse.ErrorResponse(response, "PRODUCT0010");
                             } else {
@@ -6210,6 +6210,7 @@ class ProductsController {
                                 docName.forEach(function (name, index) {
                                     files.push({
                                         "user_product_id": productId,
+                                        "file_name": originalname[index] || "",
                                         "file_path": name,
                                         "status": 1,
                                         "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),

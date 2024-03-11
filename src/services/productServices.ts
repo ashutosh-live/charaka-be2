@@ -376,7 +376,7 @@ class product {
     }
   }
 
-  public async getproductDetail(productId: number, callback: Function): Promise<any> {
+  public async getproductDetail(productId: number,userId, callback: Function): Promise<any> {
     try {
       let check = false;
       let replacementData = await this.productAdditiveReplacements.findAll({
@@ -646,6 +646,13 @@ class product {
             where: {
               status: 1,
             },
+            include: [
+              {
+                model: this.users,
+                attributes: ["id", "first_name", "last_name"],
+                required:true
+              }
+            ]
           },
           {
             model: this.productPhoto,

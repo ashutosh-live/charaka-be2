@@ -132,7 +132,7 @@ class S3 {
         }
     }
 
-    public uploadProductFilesS3(folderPath, localFolderName, subFolderArray, id, callback) {
+    public uploadProductFilesS3(folderPath, localFolderName, subFolderArray, id, originalname, callback) {
         try {
             let mainThis = this;
             let uploadedFiles = [];
@@ -196,7 +196,7 @@ class S3 {
             /* Finished the second series, now we mark the iteration of first series done */
             mainThis.returnProductDocsResultingData(localFolderPathArray);
             return Promise.all(uploadPromises).then(()=>{
-                return callback(null, updatedFileNames, rejectedFiles);
+                return callback(null, updatedFileNames,originalname, rejectedFiles);
             });
            
         } catch (error) {
@@ -325,10 +325,12 @@ class S3 {
             let subFolder3Name; 
             let thisRef; 
             let subFolderArray = []
+            let originalname = [];
             for (let i = 0; i < request.files.length; i++) {
                 const file = request.files[i];
                 var errorObj = null;
                 const parts = file.fieldname.split('/');
+                originalname.push(file?.originalname)
 
                 // Assign values to subFolder2 and subFolder3
                  subFolder2Name = parts[1]; 
@@ -380,11 +382,11 @@ class S3 {
                     }
                 }
             }
-                    thisRef.uploadProductFilesS3(s3BucketFolder, `${localFolderName}/original`, subFolderArray, id, function (err, docName) {
+                    thisRef.uploadProductFilesS3(s3BucketFolder, `${localFolderName}/original`, subFolderArray, id, originalname, function (err, docName, originalname) {
                         if(err){
                             return callback(err, null);
                         }else{
-                            return callback(null, docName);
+                            return callback(null, docName, originalname);
                         }
                     });
         
