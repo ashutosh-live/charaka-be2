@@ -376,7 +376,7 @@ class product {
     }
   }
 
-  public async getproductDetail(productId: number,userId, callback: Function): Promise<any> {
+  public async getproductDetail(productId: number, callback: Function): Promise<any> {
     try {
       let check = false;
       let replacementData = await this.productAdditiveReplacements.findAll({
