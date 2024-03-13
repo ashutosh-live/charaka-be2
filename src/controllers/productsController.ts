@@ -6202,7 +6202,7 @@ class ProductsController {
                         if (haveMaxLimitExceededFiles) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
                         }
-                        s3.uploadProductFileToLocalAndSaveToS3('uploadProductDocs', 'products/Documents', subFolderName, request, response, ['docs'], productId, async function (err: any, docName: any) {
+                        s3.uploadProductFileToLocalAndSaveToS3('uploadProductDocs', 'products/Documents', subFolderName, request, response, ['productDocs'], productId, async function (err: any, docName: any, originalname: any) {
                             if (err) {
                                 return apiResponse.ErrorResponse(response, "PRODUCT0010");
                             } else {
@@ -6210,6 +6210,7 @@ class ProductsController {
                                 docName.forEach(function (name, index) {
                                     files.push({
                                         "user_product_id": productId,
+                                        "file_name": originalname[index] || "",
                                         "file_path": name,
                                         "status": 1,
                                         "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),

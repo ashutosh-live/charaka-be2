@@ -2474,6 +2474,10 @@ class productModel {
             type: DataTypes.INTEGER,
             allowNull: false,
           },
+          file_name:{
+            type: DataTypes.STRING,
+            allowNull: false,
+          },
           file_path: {
             type: DataTypes.STRING,
             allowNull: false,
@@ -2765,6 +2769,17 @@ class productModel {
       foreignKey: "product_category_id",
       as: "product_category",
     });
+
+
+    this.users.hasMany(this.productFile, {
+      as: "userDetails",
+      foreignKey: "created_by",
+    })
+
+    this.productFile.belongsTo(this.users, {
+      foreignKey: "created_by",
+    })
+
 
     this.sharedProduct.belongsTo(this.product, {
       foreignKey: "user_product_id",

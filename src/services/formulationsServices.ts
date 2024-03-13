@@ -889,11 +889,8 @@ class productFormulation {
 
       let updateProductFormulationLogObj: any = {}, productFormulationKPI;
 
-      await this.productformulationkpi.destroy({
-        where: {
-          user_product_formulation_id: formulationId
-        }
-      }).catch(err => console.log(err));
+     let previousFormulationIds =  await this.productformulationkpi.findAll({where:{ user_product_formulation_id: formulationId}});
+     previousFormulationIds = JSON.parse(JSON.stringify(previousFormulationIds));
 
       for (const val of data.formulationKPIData) {
 
@@ -911,6 +908,14 @@ class productFormulation {
         })
       }
 
+      
+      if(previousFormulationIds.length>0)
+      {
+          for (const val of previousFormulationIds) {
+            await this.productformulationkpi.destroy({ where: { id: val.id} }).catch(err => console.log(err));
+          }
+      }
+     
       // const kpisUpdate = data.formulationKPIData.map(val => {
       //   return db.query(
 
