@@ -6208,9 +6208,11 @@ class ProductsController {
                             } else {
                                 let files = [];
                                 docName.forEach(function (name, index) {
+                                    const fileNameDetails = name?.split("/");
+                                    const fileName = fileNameDetails[fileNameDetails?.length-1];
                                     files.push({
                                         "user_product_id": productId,
-                                        "file_name": originalname[index] || "",
+                                        "file_name": originalname[fileName] || "",
                                         "file_path": name,
                                         "status": 1,
                                         "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
