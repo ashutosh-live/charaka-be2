@@ -326,12 +326,11 @@ class S3 {
             let subFolder3Name; 
             let thisRef; 
             let subFolderArray = []
-            let originalname = [];
+            let originalname = {};
             for (let i = 0; i < request.files.length; i++) {
                 const file = request.files[i];
                 var errorObj = null;
                 const parts = file.fieldname.split('/');
-                originalname.push(file?.originalname)
 
                 // Assign values to subFolder2 and subFolder3
                  subFolder2Name = parts[1]; 
@@ -376,6 +375,7 @@ class S3 {
                         if (file.originalname.toLowerCase().indexOf(process.env.BULK_DEFAULT_IMAGE_NAME) != -1) {
                             convFileName = Date.now() + randomstring.generate({ length: 4, charset: 'alphabetic' }) + 'default' + path.extname(file.originalname);
                         }
+                        originalname[convFileName] = file?.originalname;
                         fs.writeFileSync(dir + convFileName, file.buffer);
                     const subFolderPath = `${subFolder2Name}` + "/" +`${subFolder3Name}`+ "/" + subFolderName;
                     if (!subFolderArray.includes(subFolderPath)) {
