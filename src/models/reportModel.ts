@@ -619,9 +619,9 @@ class ReportModel {
             };            
             
 
-            data.PrimaryKpiAcheived = { label: dataSet.passPrimaryKpiPercetage+"%" };  
-            data.SecondaryKpiAcheived = { label: dataSet.passSecondaryKpiPercetage+"%" };  
-            data.TertiaryKpiAcheived = { label: dataSet.passTertiaryKpiPercetage+"%" };   
+            data.PrimaryKpiAcheived = { label: dataSet.passPrimaryKpiPercetage.toFixed(2)+"%" };  
+            data.SecondaryKpiAcheived = { label: dataSet.passSecondaryKpiPercetage.toFixed(2)+"%" };  
+            data.TertiaryKpiAcheived = { label: dataSet.passTertiaryKpiPercetage.toFixed(2)+"%" };   
             data.mvpCount = { label: dataSet.mvpCount };  
 
             tempData.rowList.push({
