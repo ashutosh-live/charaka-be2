@@ -1840,7 +1840,23 @@ const responseCode = {
     'NOTIFICATION0004': {
         code: 'NOTIFICATION0004',
         msg: 'Notification added successfully'
-    }
+    },
+    'VER0001': {
+        code: 'VER0001',
+        msg: `Validation error in get version code`
+    },
+    'VER0002': {
+        code: 'VER0002',
+        msg: `Something went wrong to get version code`
+    },
+    'VER0003': {
+        code: 'VER0003',
+        msg: 'Version Code list displayed successfully'
+    },
+    'VER0004': {
+        code: 'VER0004',
+        msg: 'Something went wrong to get version code in model'
+    },    
     
 }
 
