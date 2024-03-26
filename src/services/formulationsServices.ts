@@ -1098,6 +1098,31 @@ class productFormulation {
       return callback(true, 'GEN0004', null);
     }
   }
+
+  // updateFormulationStatus
+  public async updateProductFormulationStatus(formulationId, userId: number, productId, data, callback: Function): Promise<any> {
+
+    try {
+
+      let updateFormulation = await this.productFormulation.update(data,
+        {
+          where: {
+            product_id: productId,
+            formulation_id: formulationId,
+          }
+        }).catch(err => console.log(err))
+
+      if (!updateFormulation) return callback(true, 'PRODUCT0067', null);
+
+
+      return callback(false,'PRODUCT0068', { "productId": productId, "data": data, "groupId": formulationId });
+    } catch (error) {
+      createLog(error, "updateFormulation",{ "productId": productId, "data": data, "groupId": formulationId }, "productsModel");
+
+      return callback(true, error);
+    }
+  }
+
   public async deleteProductFormulations(formulationId, productId, callback: Function): Promise<any> {
     try {
 
