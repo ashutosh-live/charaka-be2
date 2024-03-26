@@ -190,11 +190,11 @@ class versionCode {
       let check = false;
 
       let versionCodeData = await this.lookupProductFlavor.findAll({
-        attributes: [ "flavor_name", "flavor_code" ],
+        attributes: [ "flavor_name", "flavor_code", "id" ],
         include: [{
 					model: this.lookupProductVarient,
 					as:"productFlavorVarient",
-					attributes:["varient_name","varient_code"],
+					attributes:["varient_name","varient_code", "id"],
 					required:false,
           include: [{
             model: this.lookupProductCategory,
@@ -221,10 +221,12 @@ class versionCode {
         versionCodeData.length && versionCodeData.forEach((dataSet: any) => {
           let tempData: { [k: string]: any } = {};
           tempData.flavor_name = dataSet.flavor_name;
+          tempData.flavor_id = dataSet.id;
           tempData.flavor_code = dataSet.flavor_code;
 
           if(dataSet.productFlavorVarient){
             tempData.varient_name = dataSet.productFlavorVarient.varient_name;
+            tempData.varient_id = dataSet.productFlavorVarient.id;
             tempData.varient_code = dataSet.productFlavorVarient.varient_code;
             if(dataSet.productFlavorVarient.varientCategory ){
               tempData.product_category_name = dataSet.productFlavorVarient.varientCategory.product_category_name;

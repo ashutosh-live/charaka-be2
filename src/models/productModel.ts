@@ -69,6 +69,7 @@ class productModel {
   public productFormulationTestResult;
   public productVariant;
   public productKpi;
+  public productVersion;
   constructor() {
 
     this.product = db.define(
@@ -157,6 +158,53 @@ class productModel {
         timestamps: false,
       }
     );
+
+    this.productVersion = db.define("user_product_version",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        user_product_id : {
+          type: DataTypes.BIGINT,
+          allowNull: false,
+        },
+        lookup_product_category_id : {
+          type: DataTypes.BIGINT,
+          allowNull: false,
+        }, 
+        lookup_product_flavor_id: {
+          type: DataTypes.BIGINT,
+          allowNull: false,
+        },
+        lookup_product_varient_id : {
+          type: DataTypes.BIGINT,
+          allowNull: false,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.BIGINT,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        updated_by: {
+          type: DataTypes.BIGINT,
+        },
+      },
+      {
+        // tableName: 'user_product_version',
+        timestamps: false,
+      }
+        
+    )
 
     this.productAdditives = db.define(
       "user_product_additives",
@@ -2729,6 +2777,10 @@ class productModel {
       as: "product_photos",
     });
     this.productPhoto.belongsTo(this.product, { foreignKey: "id" });
+
+
+    this.product.hasOne(this.productVersion, { foreignKey: "user_product_id" , as: "product_versions"});
+    this.productVersion.belongsTo(this.product, {  as: "version", foreignKey: "id" });
 
     this.product.hasMany(this.productAdditives, {
       foreignKey: "user_product_id",

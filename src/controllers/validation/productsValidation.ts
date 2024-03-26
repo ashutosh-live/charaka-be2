@@ -7,6 +7,8 @@ class AddProduct {
             body("product_category_id").isNumeric().withMessage("Invalid Product Category."),
             body("food_category_id").isNumeric().withMessage("Invalid Food Category."),
             body("product_description").isLength({ max: 5000 }).trim().withMessage("Product description cannot be of more than 5000 chars."),
+            body("product_varient_id").isNumeric().withMessage("Invalid Product Varient."),
+            body("product_flavor_id").isNumeric().withMessage("Invalid Product Flavor."),
 
 
             // Sanitize fields.
@@ -14,6 +16,8 @@ class AddProduct {
             body("product_category_id").escape(),
             body("food_category_id").escape(),
             body("product_description").escape(),
+            body("product_varient_id").escape(),
+            body("product_flavor_id").escape(),
         ]
     }
     public addProductTeamMember() {
