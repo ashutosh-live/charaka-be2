@@ -38,6 +38,7 @@ class product {
   private labSamples;
   private plantsPhysico;
   private productFile;
+  private productVersion;
   constructor() {
     this.product = productModel.product
     this.productPhoto = productModel.productPhoto;
@@ -65,6 +66,7 @@ class product {
     this.labSamples = productModel.labSamples;
     this.plantsPhysico = productModel.plantsPhysico;
     this.productFile = productModel.productFile;
+    this.productVersion = productModel.productVersion;
   }
 
   public async addProduct(product: any, callback: Function) {
@@ -135,6 +137,117 @@ class product {
       return callback(true, null, "GEN0004");
     }
   }
+
+  public async saveProductVersion(
+    user_id: number,
+    productId: number,
+    data: any,
+    callback: Function
+  ) {
+    try {
+      let check = false;
+      const findProduct = await this.product.findOne({
+        where: {
+          [Op.or]: [
+            { user_id },
+            {
+              id: {
+                [Op.in]: Sequelize.literal(
+                  `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                )
+              },
+            }
+          ],
+          [Op.and]: [{ id: productId, status: 1 }]
+        },
+      });
+      if (!findProduct) {
+        check = !findProduct;
+        return callback(check, null, "PRODUCT0007");
+      } else {
+        const versionData = await this.productVersion.create(data);
+        return callback(false, versionData, "PRODUCT0008");
+      }
+    } catch (error) {
+      
+      createLog(error, 'saveFileData', { "userId": user_id, "productId": productId, "data": data }, "productsModel");
+      return callback(true, null, "GEN0004");
+    }
+  }
+
+  public async getVersionData(){
+    try {
+      const data = await this.productVersion.findAll();
+      console.log("data:::::", data);
+      
+    } catch(err:any){
+      throw err;
+    }
+  }
+
+
+  public async saveOrUpdateProductVersion(
+    user_id: number,
+    productId: number,
+    data: any,
+    callback: Function
+  ) {
+    try {
+      let check = false;
+      // Check if the product exists
+      const findProduct = await this.product.findOne({
+        where: {
+          [Op.or]: [
+            { user_id },
+            {
+              id: {
+                [Op.in]: Sequelize.literal(
+                  `(SELECT user_product_id FROM user_product_team_members WHERE user_id=${user_id})`
+                )
+              },
+            }
+          ],
+          [Op.and]: [{ id: productId, status: 1 }]
+        },
+      });
+      if (!findProduct) {
+        check = !findProduct;
+        return callback(check, null, "PRODUCT0007");
+      } else {
+        // Check if the product version exists
+        const existingVersion = await this.productVersion.findOne({
+          where: { user_product_id: productId }
+        });
+  
+        if (existingVersion) {
+          // Update existing product version
+          const versionData = {
+            ...data,
+            updated_by: user_id,
+            updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+          }
+          await this.productVersion.update(data, {
+            where: { user_product_id: productId }
+          });
+          return callback(false, existingVersion, "PRODUCT0009");
+        } else {
+          // Create new product version
+          const versionData = {
+            ...data,
+            created_by: user_id,
+            created_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+            user_product_id: productId
+          }
+          const versionDetails = await this.productVersion.create(versionData);
+          return callback(false, versionDetails, "PRODUCT0008");
+        }
+      }
+    } catch (error) {
+      createLog(error, 'saveOrUpdateProductVersion', { "userId": user_id, "productId": productId, "data": data }, "productsModel");
+      return callback(true, null, "GEN0004");
+    }
+  }
+  
   public async editProduct(product: any, callback: Function): Promise<any> {
     try {
       let error = false;
@@ -546,6 +659,11 @@ class product {
         },
         include: [
           {
+            model: this.productVersion,
+            as: "product_versions",
+            required: false,
+          },
+          {
             model: this.productAdditives,
             as: "product_additives",
             required: false,
@@ -881,6 +999,11 @@ class product {
                 where: { status: 1 },
                 required: false,
               },
+              {
+                model: this.productVersion,
+                as: "product_versions",
+                required: false,
+              },
             ],
             distinct: true,
             order: [
@@ -940,6 +1063,11 @@ class product {
                 model: this.productPhoto,
                 as: "product_photos",
                 where: { status: 1 },
+                required: false,
+              },
+              {
+                model: this.productVersion,
+                as: "product_versions",
                 required: false,
               },
             ],
