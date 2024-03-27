@@ -3948,6 +3948,50 @@ class ProductsController {
             }]
     }
 
+
+    public updateBulkProductFormulations(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        if (request?.body?.length == 0) {
+                            return apiResponse.ErrorResponseWithMsg(response,"GEN0004","Please Update Something.");
+                        } else {
+                            const productId = +request.params.productId;
+                            const userId: number = +request.headers.userId;
+                            let data = request.body
+    
+    
+                            if(data?.length) {
+                                data?.map((formulation:any)=>{
+                                    const formulationId = formulation?.formulationId; 
+                                    const data = {objective : formulation?.objective, inference : formulation?.inference}
+                                    productFormulationService.updateBulkProductFormulation(userId, formulationId, productId, data, function (error: boolean, code: string, data: any) {
+                                        if (error) {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        }
+                                    })
+                                    
+                                })
+                                return apiResponse.successResponseWithData(response, 'PRODUCT0068', data);
+                            }
+    
+                            }
+                        }
+
+                } catch (err) {
+                    createLog(err, 'updateProductFormulation', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+
     /**
  * @swagger
  * /products/{productId}/delete-product-formulation/{formulationId}:
