@@ -350,6 +350,9 @@ class AdditiveReplacement {
                 preparation: {
                     type: DataTypes.STRING,
                 },
+                source_link: {
+                  type: DataTypes.STRING,
+                },
                 status: {
                     type: DataTypes.INTEGER,
                 },

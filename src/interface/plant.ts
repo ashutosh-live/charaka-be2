@@ -35,6 +35,7 @@ interface addPlantExtraction {
     plantSubPartId: number | string,
     preparation: number | string,
     labSample: Array<any>,
+    sourceLink?: string | any,
     status: number,
     createdBy: number | any
 }
@@ -45,6 +46,7 @@ interface updatePlantExtraction {
     plantSubPartId?: number | string,
     preparation?: number | string,
     labSample: Array<any>,
+    sourceLink?: string | any,
     status?: number,
     updatedBy: number | any
 }

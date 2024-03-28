@@ -540,6 +540,9 @@ class Plants {
         status: {
           type: DataTypes.INTEGER,
         },
+        source_link : {
+          type: DataTypes.STRING,
+        },
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
@@ -6122,6 +6125,7 @@ class Plants {
         form_id: plantSet.formId,
         plant_sub_part_id: plantSet.plantSubPartId,
         preparation: plantSet.preparation,
+        source_link: plantSet.sourceLink,
         status: plantSet.status,
         created_by: plantSet.createdBy,
       };
@@ -6409,6 +6413,7 @@ class Plants {
           ["form_id", "formId"],
           ["plant_sub_part_id", "plantSubPartId"],
           ["preparation", "preparation"],
+          ["source_link", "sourceLink"],
           ["status", "status"],
           [Sequelize.col("forms.name"), "formName"],
           [Sequelize.col("subParts.name"), "subPartName"],
@@ -6519,6 +6524,10 @@ class Plants {
 
           tempData.plantExtractionLabSampleStr = {
             label: data.plantExtractionLabSampleStr
+          }
+
+          tempData.sourceLink = {
+            label: data?.sourceLink ? data.sourceLink : ''
           }
 
           dataSet.rowList.push({
@@ -6846,6 +6855,10 @@ class Plants {
 
       if (plantSet.preparation !== null) {
         dbSet.preparation = plantSet.preparation;
+      };
+
+      if (plantSet.sourceLink !== null) {
+        dbSet.source_link = plantSet.sourceLink;
       }
 
       let plantData = await this.plantsExtraction.update(dbSet, {
