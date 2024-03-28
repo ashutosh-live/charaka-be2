@@ -24,7 +24,7 @@ import responseCode from "../helpers/response";
 import { createLog } from "./loggerModel";
 import productModel from "./productModel";
 
-import { PLANT_PROPERTY } from "../helpers/plantMapping";
+import { PLANT_PROPERTY, PLANT_PROPERTY_SOURCE_LINK } from "../helpers/plantMapping";
 import { IS_ACTIVE, IS_INACTIVE } from "../helpers/constant";
 import { json } from "body-parser";
 
@@ -64,7 +64,7 @@ class Plants {
   private geographical;
   public productFormulation;
   public productFormulationDetails;
-
+  private plantPreparationSourceLink;
 
   constructor() {
     this.plants = db.define(
@@ -540,6 +540,9 @@ class Plants {
         status: {
           type: DataTypes.INTEGER,
         },
+        source_link : {
+          type: DataTypes.STRING,
+        },
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
@@ -816,6 +819,9 @@ class Plants {
         },
         titrable_acidity: {
           type: DataTypes.NUMBER,
+        },
+        water_activity: {
+          type: DataTypes.STRING,
         },
         created_at: {
           type: DataTypes.DATE,
@@ -2003,6 +2009,57 @@ class Plants {
         freezeTableName: true
       }
     );
+
+
+    this.plantPreparationSourceLink = db.define(
+      "plants_preparation_source_link",
+      {
+        id: {
+          autoIncrement: true,
+          primaryKey: true,
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        plant_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        plant_extraction_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        property_type: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        field_name: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        source_link:{
+          type: DataTypes.STRING,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
+      })
     
     
     this.plants.hasOne(this.plantsTasks, {
@@ -5433,6 +5490,15 @@ class Plants {
     try {
       let plantProperty: { [k: string]: any } = {};
 
+      let sourceLinkData = await this.plantPreparationSourceLink.findAll({
+        where: {
+          plant_id: plantId,
+          plant_extraction_id: plantExtractionId,
+          status: IS_ACTIVE
+        },
+        raw: true
+      }).catch(err => console.log(err));
+
       if (request.body.physicoChemical) {
         let plantsPhysico = await this.plantsPhysico.findOne({
           attributes: [
@@ -5466,6 +5532,7 @@ class Plants {
             ["hlb", "hlb"],
             ["chelating_activity", "chelating_activity"],
             ["swelling_capacity", "swelling_capacity"],
+            ["water_activity", "waterActivity"],
             "titrable_acidity",
             "relative_sweetness",
             "glycemic_index",
@@ -5486,10 +5553,9 @@ class Plants {
           where: { plant_id: plantId, plant_extraction_id: plantExtractionId },
         });
         plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
-         
-       console.log(plantsPhysico); 
-       if(plantsPhysico){
-           plantsPhysico['swelling_capacity'] = plantsPhysico['swelling_capacity'] || Number.isInteger(plantsPhysico['swelling_capacity']) ? plantsPhysico['swelling_capacity'].toString() : '';
+
+        if (plantsPhysico) {
+          plantsPhysico['swelling_capacity'] = plantsPhysico['swelling_capacity'] || Number.isInteger(plantsPhysico['swelling_capacity']) ? plantsPhysico['swelling_capacity'].toString() : '';
           plantsPhysico['titrable_acidity'] = plantsPhysico['titrable_acidity'] || Number.isInteger(plantsPhysico['titrable_acidity']) ? plantsPhysico['titrable_acidity'].toString() : '';
           plantsPhysico['relative_sweetness'] = plantsPhysico['relative_sweetness'] || Number.isInteger(plantsPhysico['relative_sweetness']) ? plantsPhysico['relative_sweetness'].toString() : '';
           plantsPhysico['glycemic_index'] = plantsPhysico['glycemic_index'] || Number.isInteger(plantsPhysico['glycemic_index']) ? plantsPhysico['glycemic_index'].toString() : '';
@@ -5502,8 +5568,15 @@ class Plants {
               ? moment(plantsPhysico.updatedAt).format("x")
               : plantsPhysico.updatedAt;
           }
-       }
-      
+        }
+
+        sourceLinkData && sourceLinkData.length && sourceLinkData.forEach((data: any) => {
+          let plantIdData = PLANT_PROPERTY_SOURCE_LINK.find((property) => property.DbName == data.field_name);
+          if (plantIdData) {
+            plantsPhysico ? plantsPhysico : plantsPhysico = {};
+            plantsPhysico[plantIdData.ID] = data?.source_link ? data.source_link : '';
+          };
+        });
 
         plantProperty.physicoChemical = plantsPhysico;
       }
@@ -5532,8 +5605,9 @@ class Plants {
           ],
           where: { plant_id: plantId, plant_extraction_id: plantExtractionId },
         });
-
+        
         organoleptic = JSON.parse(JSON.stringify(organoleptic));
+
         if (organoleptic && Object.keys(organoleptic).length) {
           organoleptic.createdAt = organoleptic.createdAt
             ? moment(organoleptic.createdAt).format("x")
@@ -5541,7 +5615,15 @@ class Plants {
           organoleptic.updatedAt = organoleptic.updatedAt
             ? moment(organoleptic.updatedAt).format("x")
             : organoleptic.updatedAt;
-        }
+        };
+
+        sourceLinkData && sourceLinkData.length && sourceLinkData.forEach((data: any) => {
+          let plantIdData = PLANT_PROPERTY_SOURCE_LINK.find((property) => property.DbName == data.field_name);
+          if (plantIdData) {
+            organoleptic ? organoleptic : organoleptic = {};
+            organoleptic[plantIdData.ID] = data.source_link ? data.source_link : '';;
+          };
+        });
 
         plantProperty.organoleptic = organoleptic;
       }
@@ -5577,6 +5659,7 @@ class Plants {
         });
 
         plantsNutrional = JSON.parse(JSON.stringify(plantsNutrional));
+
         if (plantsNutrional && Object.keys(plantsNutrional).length) {
           plantsNutrional.createdAt = plantsNutrional.createdAt
             ? moment(plantsNutrional.createdAt).format("x")
@@ -5584,7 +5667,15 @@ class Plants {
           plantsNutrional.updatedAt = plantsNutrional.updatedAt
             ? moment(plantsNutrional.updatedAt).format("x")
             : plantsNutrional.updatedAt;
-        }
+        };
+
+        sourceLinkData && sourceLinkData.length && sourceLinkData.forEach((data: any) => {
+          let plantIdData = PLANT_PROPERTY_SOURCE_LINK.find((property) => property.DbName == data.field_name);
+          if (plantIdData) {
+            plantsNutrional ? plantsNutrional : plantsNutrional = {};
+            plantsNutrional[plantIdData.ID] = data.source_link ? data.source_link : '';;
+          };
+        });
 
         plantProperty.nutrional = plantsNutrional;
       }
@@ -5607,6 +5698,7 @@ class Plants {
         });
 
         toxicologies = JSON.parse(JSON.stringify(toxicologies));
+
         if (toxicologies && Object.keys(toxicologies).length) {
           toxicologies.createdAt = toxicologies.createdAt
             ? moment(toxicologies.createdAt).format("x")
@@ -5614,7 +5706,15 @@ class Plants {
           toxicologies.updatedAt = toxicologies.updatedAt
             ? moment(toxicologies.updatedAt).format("x")
             : toxicologies.updatedAt;
-        }
+        };
+
+        sourceLinkData && sourceLinkData.length && sourceLinkData.forEach((data: any) => {
+          let plantIdData = PLANT_PROPERTY_SOURCE_LINK.find((property) => property.DbName == data.field_name);
+          if (plantIdData) {
+            toxicologies ? toxicologies : toxicologies = {};
+            toxicologies[plantIdData.ID] = data.source_link ? data.source_link : '';;
+          };
+        });
 
         plantProperty.toxicology = toxicologies;
       }
@@ -5643,6 +5743,7 @@ class Plants {
         });
 
         sustainability = JSON.parse(JSON.stringify(sustainability));
+
         if (sustainability && Object.keys(sustainability).length) {
           sustainability.createdAt = sustainability.createdAt
             ? moment(sustainability.createdAt).format("x")
@@ -5650,7 +5751,15 @@ class Plants {
           sustainability.updatedAt = sustainability.updatedAt
             ? moment(sustainability.updatedAt).format("x")
             : sustainability.updatedAt;
-        }
+        };
+
+        sourceLinkData && sourceLinkData.length && sourceLinkData.forEach((data: any) => {
+          let plantIdData = PLANT_PROPERTY_SOURCE_LINK.find((property) => property.DbName == data.field_name);
+          if (plantIdData) {
+            sustainability ? sustainability : sustainability = {};
+            sustainability[plantIdData.ID] = data.source_link ? data.source_link : '';;
+          };
+        });
 
         plantProperty.sustainability = sustainability;
       }
@@ -5675,6 +5784,7 @@ class Plants {
         });
 
         ayurvedas = JSON.parse(JSON.stringify(ayurvedas));
+
         if (ayurvedas && Object.keys(ayurvedas).length) {
           ayurvedas.createdAt = ayurvedas.createdAt
             ? moment(ayurvedas.createdAt).format("x")
@@ -5682,7 +5792,16 @@ class Plants {
           ayurvedas.updatedAt = ayurvedas.updatedAt
             ? moment(ayurvedas.updatedAt).format("x")
             : ayurvedas.updatedAt;
-        }
+        };
+
+        sourceLinkData && sourceLinkData.length && sourceLinkData.forEach((data: any) => {
+          let plantIdData = PLANT_PROPERTY_SOURCE_LINK.find((property) => property.DbName == data.field_name);
+          if (plantIdData) {
+            ayurvedas ? ayurvedas : ayurvedas = {};
+            ayurvedas[plantIdData.ID] = data.source_link ? data.source_link : '';;
+          };
+        });
+
 
         plantProperty.ayurveda = ayurvedas;
       }
@@ -5706,9 +5825,19 @@ class Plants {
   ): Promise<any> {
     try {
       let check = true;
+      let isSourceLink = false;
+      let plantObject;
 
       let propertyObject = this.getPropertyObject(request?.body?.propertyType);
-      let plantObject = PLANT_PROPERTY.find(plant => plant.DbName == request?.body?.propertyName);
+
+      if (request?.body?.propertyName.includes("sourceLink")) {
+        isSourceLink = true;
+        request.body.propertyName = request.body.propertyName.split("-")[0]
+        plantObject = PLANT_PROPERTY_SOURCE_LINK.find(plant => plant.DbName == request?.body?.propertyName.trim());
+      } else {
+        console.log('1111')
+        plantObject = PLANT_PROPERTY.find(plant => plant.DbName == request?.body?.propertyName);
+      }
 
       if (!plantObject || !propertyObject) {
         return callback(check, "PLANT0071");
@@ -5716,50 +5845,95 @@ class Plants {
 
       let setDb: { [k: string]: any } = {};
 
-      let plantsSet = await propertyObject.findOne({
-        where: {
-          plant_id: request.body.plantId,
-          plant_extraction_id: request.body.plantExtractionId,
-        },
-      });
+      if (isSourceLink) {
+        let sourceLinkData = await this.plantPreparationSourceLink.findOne({
+          where: {
+            plant_id: request?.body?.plantId,
+            plant_extraction_id: request?.body?.plantExtractionId,
+            property_type: request?.body?.propertyType,
+            field_name: request.body?.propertyName.trim()
+          },
+          raw: true
+        }).catch(err => console.log(err));
 
-      if (plantsSet !== null) {
-        setDb[plantObject.DbName] = request.body.propertyValue !== "" ? request.body.propertyValue : null;
-        setDb["updated_by"] = request.headers.userId || 0;
+        if (!sourceLinkData) {
+         let preparationSourceLink = await this.plantPreparationSourceLink.create({
+            plant_id: request?.body?.plantId,
+            plant_extraction_id: request?.body?.plantExtractionId,
+            property_type: request?.body?.propertyType,
+            field_name: request.body?.propertyName.trim(),
+            status: IS_ACTIVE,
+            source_link: request.body?.propertyValue,
+            created_by: request.headers.userId || 0,
+            updated_by: request.headers.userId || 0,
 
-        let conditionSet: { [key: string]: any } = {
-          plant_id: request.body.plantId,
+          }).catch(err => console.log(err));
+
+          if (preparationSourceLink) {
+            check = false;
+          };
+        } 
+        else {
+
+          check = false;
+          await this.plantPreparationSourceLink.update({
+            source_link: request.body?.propertyValue,
+            updated_by: request.headers.userId,
+          }, {
+            where: {
+              id: sourceLinkData?.id
+            }
+          }).catch(err => {
+            console.log(err),
+            check = true;
+          });
         };
 
-        if (request.body.propertyType.toLowerCase() != "sustainability" || request.body.propertyType.toLowerCase() != "ayurveda") {
-          conditionSet.plant_extraction_id = request.body.plantExtractionId;
-        }
-        console.log(setDb,'----->>>>')
-        let returnData = await propertyObject.update(setDb, {
-          where: conditionSet,
-        }).catch(error => console.log(error));
-
-        if (returnData !== null) {
-          check = false;
-        }
       } else {
-        setDb["plant_id"] = request.body.plantId;
+        let plantsSet = await propertyObject.findOne({
+          where: {
+            plant_id: request.body.plantId,
+            plant_extraction_id: request.body.plantExtractionId,
+          },
+        });
 
-        if (
-          request.body.propertyType.toLowerCase() != "sustainability" ||
-          request.body.propertyType.toLowerCase() != "ayurveda"
-        ) {
-          setDb["plant_extraction_id"] = request.body.plantExtractionId;
-        }
+        if (plantsSet !== null) {
+          setDb[plantObject.DbName] = request.body.propertyValue !== "" ? request.body.propertyValue : null;
+          setDb["updated_by"] = request.headers.userId || 0;
 
-        setDb["created_by"] = request.headers.userId || 0;
-        setDb[request.body.propertyName] = request.body.propertyValue;
-        let returnData = await propertyObject.create(setDb);
+          let conditionSet: { [key: string]: any } = {
+            plant_id: request.body.plantId,
+          };
 
-        if (returnData !== null) {
-          check = false;
-        }
-      }
+          if (request.body.propertyType.toLowerCase() != "sustainability" || request.body.propertyType.toLowerCase() != "ayurveda") {
+            conditionSet.plant_extraction_id = request.body.plantExtractionId;
+          }
+
+          let returnData = await propertyObject.update(setDb, {
+            where: conditionSet,
+          }).catch(error => console.log(error));
+
+          if (returnData !== null) {
+            check = false;
+          }
+        } else {
+          setDb["plant_id"] = request.body.plantId;
+
+          if (
+            request.body.propertyType.toLowerCase() != "sustainability" ||
+            request.body.propertyType.toLowerCase() != "ayurveda"
+          ) {
+            setDb["plant_extraction_id"] = request.body.plantExtractionId;
+          }
+
+          setDb["created_by"] = request.headers.userId || 0;
+          setDb[request.body.propertyName] = request.body.propertyValue;
+          let returnData = await propertyObject.create(setDb).catch(err =>console.log(err));
+          if (returnData !== null) {
+            check = false
+          };
+        };
+       }
 
       return callback(check, "GEN0007");
 
@@ -6122,6 +6296,7 @@ class Plants {
         form_id: plantSet.formId,
         plant_sub_part_id: plantSet.plantSubPartId,
         preparation: plantSet.preparation,
+        source_link: plantSet.sourceLink,
         status: plantSet.status,
         created_by: plantSet.createdBy,
       };
@@ -6409,6 +6584,7 @@ class Plants {
           ["form_id", "formId"],
           ["plant_sub_part_id", "plantSubPartId"],
           ["preparation", "preparation"],
+          ["source_link", "sourceLink"],
           ["status", "status"],
           [Sequelize.col("forms.name"), "formName"],
           [Sequelize.col("subParts.name"), "subPartName"],
@@ -6519,6 +6695,10 @@ class Plants {
 
           tempData.plantExtractionLabSampleStr = {
             label: data.plantExtractionLabSampleStr
+          }
+
+          tempData.sourceLink = {
+            label: data?.sourceLink ? data.sourceLink : ''
           }
 
           dataSet.rowList.push({
@@ -6846,6 +7026,10 @@ class Plants {
 
       if (plantSet.preparation !== null) {
         dbSet.preparation = plantSet.preparation;
+      };
+
+      if (plantSet.sourceLink !== null) {
+        dbSet.source_link = plantSet.sourceLink;
       }
 
       let plantData = await this.plantsExtraction.update(dbSet, {

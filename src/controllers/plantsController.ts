@@ -4129,7 +4129,8 @@ class PlantsController {
                             formId: request.body.plantForm,
                             plantSubPartId: request.body.plantSubPart || 0,
                             preparation: request.body.preparation,
-                            labSample: request.body.labSamples ? request.body.labSamples : [], 
+                            labSample: request.body.labSamples ? request.body.labSamples : [],
+                            sourceLink: request?.body?.sourceLink || null,
                             status: 1,
                             createdBy: request.headers.userId
                         };
@@ -4461,6 +4462,7 @@ class PlantsController {
                             plantSubPartId: request.body.plantSubPart !== null ? request.body.plantSubPart : null,
                             preparation: request.body.preparation !== null ? request.body.preparation : null,
                             labSample: request.body.labSamples ? request.body.labSamples : [],
+                            sourceLink: request?.body?.sourceLink ? request.body.sourceLink : null,
                             updatedBy: request.headers.userId
                         };
 
