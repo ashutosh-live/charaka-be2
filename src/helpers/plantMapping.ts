@@ -531,4 +531,603 @@ export const PLANT_PROPERTY = [
         Label: 'Swelling Capacity',
         type: 'number'
     },
+    {
+        ID: 'waterActivity',
+        DbName: 'water_activity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'Water Activity',
+        type: 'number'
+    },
+];
+
+
+export const PLANT_PROPERTY_SOURCE_LINK = [
+    {
+        ID: 'meltingFreezingPointSourceLink',
+        DbName: 'melting_freezing_point',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'meltingFreezingPoint',
+        type: 'number'
+    },
+    {
+        ID: 'boilingPointSourceLink',
+        DbName: 'boiling_point',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'boilingPoint',
+        type: 'number'
+    },
+    {
+        ID: 'pkaSourceLink',
+        DbName: 'pka',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'pka',
+        type: 'number'
+    },
+    {
+        ID: 'phMaximumConcentrationSourceLink',
+        DbName: 'ph_maximum_concentration',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'phMaximumConcentration',
+        type: 'number'
+    },
+    {
+        ID: 'ecSourceLink',
+        DbName: 'ec',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'ec',
+        type: 'number'
+    },
+    {
+        ID: 'hlbSourceLink',
+        DbName: 'hlb',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'hlb',
+        type: 'number'
+    },
+    {
+        ID: 'moistureSourceLink',
+        DbName: 'moisture',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'moisture',
+        type: 'number'
+    },
+    {
+        ID: 'coefficentOfExpansionSourceLink',
+        DbName: 'coefficent_of_expansion',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'coefficentOfExpansion',
+        type: 'number'
+    },
+    {
+        ID: 'porositySourceLink',
+        DbName: 'porosity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'porosity',
+        type: 'number'
+    },
+    {
+        ID: 'densitySourceLink',
+        DbName: 'density',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'density',
+        type: 'number'
+    },
+    {
+        ID: 'flammabilitySourceLink',
+        DbName: 'flammability',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'flammability',
+        type: 'number'
+    },
+    {
+        ID: 'thermalStabilitySourceLink',
+        DbName: 'thermal_stability',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'thermalStability',
+        type: 'number'
+    },
+    {
+        ID: 'viscositySourceLink',
+        DbName: 'viscosity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'viscosity',
+        type: 'string'
+    },
+    {
+        ID: 'gelificationEmulsificationSourceLink',
+        DbName: 'gelification_emulsification',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'gelificationEmulsification',
+        type: 'string'
+    },
+    {
+        ID: 'crystallizationSourceLink',
+        DbName: 'crystallization',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'crystallization',
+        type: 'number'
+    },
+    {
+        ID: 'adhesiveStrengthSourceLink',
+        DbName: 'adhesive_strength',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'adhesiveStrength',
+        type: 'number'
+    },
+    {
+        ID: 'cohesiveStrengthSourceLink',
+        DbName: 'cohesive_strength',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'cohesiveStrength',
+        type: 'number'
+    },
+    {
+        ID: 'leaveningPowerSourceLink',
+        DbName: 'leavening_power',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'leaveningPower',
+        type: 'number'
+    },
+    {
+        ID: 'micMlcMicrobialSourceLink',
+        DbName: 'mic_mlc_microbial',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'micMlcMicrobial',
+        type: 'number'
+    },
+    {
+        ID: 'oxidationSourceLink',
+        DbName: 'oxidation',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'oxidation',
+        type: 'number'
+    },
+    {
+        ID: 'compressiveStrengthSourceLink',
+        DbName: 'compressive_strength',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'compressiveStrength',
+        type: 'number'
+    },
+    {
+        ID: 'tensileStrengthSourceLink',
+        DbName: 'tensile_strength',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'tensileStrength',
+        type: 'number'
+    },
+    {
+        ID: 'shearResistanceSourceLink',
+        DbName: 'shear_resistance',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'shearResistance',
+        type: 'number'
+    },
+    {
+        ID: 'impactSourceLink',
+        DbName: 'impact',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'impact',
+        type: 'number'
+    },
+    {
+        ID: 'antioxidant_acitivitySourceLink',
+        DbName: 'antioxidant_acitivity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'antioxidant_acitivity',
+        type: 'number'
+    },
+    {
+        ID: 'emulsion_stabilitySourceLink',
+        DbName: 'emulsion_stability',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'emulsion_stability',
+        type: 'number'
+    },
+    {
+        ID: 'emulsion_abilitySourceLink',
+        DbName: 'emulsion_ability',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'emulsion_ability',
+        type: 'number'
+    },
+    {
+        ID: 'foam_abilitySourceLink',
+        DbName: 'foam_ability',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'foam_ability',
+        type: 'number'
+    },
+    {
+        ID: 'foam_capacitySourceLink',
+        DbName: 'foam_capacity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'foam_capacity',
+        type: 'number'
+    },
+    {
+        ID: 'water_holding_capacitySourceLink',
+        DbName: 'water_holding_capacity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'water_holding_capacity',
+        type: 'number'  
+    },
+    {
+        ID: 'oil_holding_capacitySourceLink',
+        DbName: 'oil_holding_capacity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'oil_holding_capacity',
+        type: 'number'
+    },
+    {
+        ID: 'least_gelation_concentrationSourceLink',
+        DbName: 'least_gelation_concentration',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'least_gelation_concentration',
+        type: 'number'
+    },
+    {
+        ID: 'othersSourceLink',
+        DbName: 'others',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'others',
+        type: 'number'
+    },
+    {
+        ID: 'zeta_potentialSourceLink',
+        DbName: 'zeta_potential',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'zeta_potential',
+        Type: 'decimalNegativePositive',
+    },
+    {
+        ID: 'formShapeSizeSourceLink',
+        DbName: 'form_shape_size',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'formShapeSize',
+        type: 'string'
+    },
+    {
+        ID: 'tastePurgeTrapSourceLink',
+        DbName: 'taste_purge_trap',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'tastePurgeTrap',
+        type: 'string'
+    },
+    {
+        ID: 'smellSourceLink',
+        DbName: 'smell',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'smell',
+        type: 'string'
+    },
+    {
+        ID: 'soundSourceLink',
+        DbName: 'sound',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'sound',
+        type: 'string'
+    },
+    {
+        ID: 'colorAppearanceSourceLink',
+        DbName: 'color_appearance',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'colorAppearance',
+        type: 'string'
+    },
+    {
+        ID: 'juicinessSourceLink',
+        DbName: 'juiciness',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'juiciness',
+        type: 'number'
+    },
+    {
+        ID: 'greasinessSourceLink',
+        DbName: 'greasiness',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'greasiness',
+        type: 'number'
+    },
+    {
+        ID: 'textureSourceLink',
+        DbName: 'texture',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'texture',
+        type: 'string'
+    },
+    {
+        ID: 'hardnessSourceLink',
+        DbName: 'hardness',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'hardness',
+        type: 'number'
+    },
+    {
+        ID: 'plasticitySourceLink',
+        DbName: 'plasticity',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'plasticity',
+        type: 'string'
+    },
+    {
+        ID: 'elasticitySourceLink',
+        DbName: 'elasticity',
+        DbTable: "plants_organoleptic_sensory_properties",
+        Label: 'elasticity',
+        type: 'number'
+    },
+    {
+        ID: 'caloriesSourceLink',
+        DbName: 'calories',
+        DbTable: "plants_nutrional_properties",
+        Label: 'calories',
+        type: 'number'
+    },
+    {
+        ID: 'proteinsSourceLink',
+        DbName: 'proteins',
+        DbTable: "plants_nutrional_properties",
+        Label: 'proteins',
+        type: 'number'
+    },
+    {
+        ID: 'netCarbohydratesSourceLink',
+        DbName: 'net_carbohydrates',
+        DbTable: "plants_nutrional_properties",
+        Label: 'netCarbohydrates',
+        type: 'number'
+    },
+    {
+        ID: 'freeSugarsSourceLink',
+        DbName: 'free_sugars',
+        DbTable: "plants_nutrional_properties",
+        Label: 'freeSugars',
+        type: 'number'
+    },
+    {
+        ID: 'sodiumSourceLink',
+        DbName: 'sodium',
+        DbTable: "plants_nutrional_properties",
+        Label: 'sodium',
+        type: 'number'
+    },
+    {
+        ID: 'totalFatsSourceLink',
+        DbName: 'total_fats',
+        DbTable: "plants_nutrional_properties",
+        Label: 'totalFats',
+        type: 'number'
+    },
+    {
+        ID: 'saturatedFatsSourceLink',
+        DbName: 'saturated_fats',
+        DbTable: "plants_nutrional_properties",
+        Label: 'saturatedFats',
+        type: 'number'
+    },
+    {
+        ID: 'monoInsaturatedFatsSourceLink',
+        DbName: 'mono_insaturated_fats',
+        DbTable: "plants_nutrional_properties",
+        Label: 'monoInsaturatedFats',
+        type: 'number'
+    },
+    {
+        ID: 'polyInsaturatedFatsSourceLink',
+        DbName: 'poly_insaturated_fats',
+        DbTable: "plants_nutrional_properties",
+        Label: 'polyInsaturatedFats',
+        type: 'number'
+    },
+    {
+        ID: 'transFatsSourceLink',
+        DbName: 'trans_fats',
+        DbTable: "plants_nutrional_properties",
+        Label: 'transFats',
+        type: 'number'
+    },
+    {
+        ID: 'cholesterolSourceLink',
+        DbName: 'cholesterol',
+        DbTable: "plants_nutrional_properties",
+        Label: 'cholesterol',
+        type: 'number'
+    },
+    {
+        ID: 'totalFiberSourceLink',
+        DbName: 'total_fiber',
+        DbTable: "plants_nutrional_properties",
+        Label: 'totalFiber',
+        type: 'number'
+    },
+    {
+        ID: 'solubleFiberSourceLink',
+        DbName: 'soluble_fiber',
+        DbTable: "plants_nutrional_properties",
+        Label: 'solubleFiber',
+        type: 'number'
+    },
+    {
+        ID: 'insolubleFiberSourceLink',
+        DbName: 'insoluble_fiber',
+        DbTable: "plants_nutrional_properties",
+        Label: 'insolubleFiber',
+        type: 'number'
+    },
+    {
+        ID: 'vitaminsSourceLink',
+        DbName: 'vitamins',
+        DbTable: "plants_nutrional_properties",
+        Label: 'vitamins',
+        type: 'string'
+    },
+    {
+        ID: 'mineralsSourceLink',
+        DbName: 'minerals',
+        DbTable: "plants_nutrional_properties",
+        Label: 'minerals',
+        type: 'string'
+    },
+    {
+        ID: 'zoneAvailabilitySourceLink',
+        DbName: 'zone_availability',
+        DbTable: "plants_sustainabilities",
+        Label: 'zoneAvailability',
+        type: 'string'
+    },
+    {
+        ID: 'landConsumptionSourceLink',
+        DbName: 'land_consumption',
+        DbTable: "plants_sustainabilities",
+        Label: 'landConsumption',
+        type: 'number'
+    },
+    {
+        ID: 'waterConsumptionSourceLink',
+        DbName: 'water_consumption',
+        DbTable: "plants_sustainabilities",
+        Label: 'waterConsumption',
+        type: 'number'
+    },
+    {
+        ID: 'energyConsumptionSourceLink',
+        DbName: 'energy_consumption',
+        DbTable: "plants_sustainabilities",
+        Label: 'energyConsumption',
+        type: 'number'
+    },
+    {
+        ID: 'timeConsumptionSourceLink',
+        DbName: 'time_consumption',
+        DbTable: "plants_sustainabilities",
+        Label: 'timeConsumption',
+        type: 'number'
+    },
+    {
+        ID: 'carbonFootprintSourceLink',
+        DbName: 'carbon_footprint',
+        DbTable: "plants_sustainabilities",
+        Label: 'carbonFootprint',
+        type: 'number'
+    },
+    {
+        ID: 'socialConcernsSourceLink',
+        DbName: 'social_concerns',
+        DbTable: "plants_sustainabilities",
+        Label: 'socialConcerns',
+        type: 'number'
+    },
+    {
+        ID: 'socialConcernsExplanationSourceLink',
+        DbName: 'social_concerns_explanation',
+        DbTable: "plants_sustainabilities",
+        Label: 'socialConcernsExplanation',
+        type: 'string'
+    },
+    {
+        ID: 'SourcesOfInfoSourceLink',
+        DbName: 'Sources_of_info',
+        DbTable: "plants_sustainabilities",
+        Label: 'SourcesOfInfo',
+        type: 'string'
+    },
+    {
+        ID: 'rasaSourceLink',
+        DbName: 'rasa',
+        DbTable: "plants_ayurvedas",
+        Label: 'rasa',
+        type: 'string'
+    },
+    {
+        ID: 'gunaSourceLink',
+        DbName: 'guna',
+        DbTable: "plants_ayurvedas",
+        Label: 'guna',
+        type: 'string'
+    },
+    {
+        ID: 'doshaSourceLink',
+        DbName: 'dosha',
+        DbTable: "plants_ayurvedas",
+        Label: 'dosha',
+        type: 'string'
+    },
+    {
+        ID: 'panchabutaSourceLink',
+        DbName: 'panchabuta',
+        DbTable: "plants_ayurvedas",
+        Label: 'panchabuta',
+        type: 'string'
+    },
+    {
+        ID: 'temperatureSourceLink',
+        DbName: 'temperature',
+        DbTable: "plants_ayurvedas",
+        Label: 'temperature',
+        type: 'number'
+    },
+    {
+        ID: 'toxicitySourceLink',
+        DbName: 'toxicity',
+        DbTable: "plants_toxicologies",
+        Label: 'toxicity',
+        type: 'number'
+    },
+    {
+        ID: 'healthRelatedConcernSourceLink',
+        DbName: 'health_related_concern',
+        DbTable: "plants_toxicologies",
+        Label: 'healthRelatedConcern',
+        type: 'string'
+    },
+    {
+        ID: 'explanationSourceLink',
+        DbName: 'explanation',
+        DbTable: "plants_toxicologies",
+        Label: 'explanation',
+        type: 'string'
+    },
+    {
+        ID: 'titrable_aciditySourceLink',
+        DbName: 'titrable_acidity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'titrable_acidity',
+        type: 'number'
+    },
+    {
+        ID: 'relative_sweetnessSourceLink',
+        DbName: 'relative_sweetness',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'relative_sweetness',
+        type: 'number'
+    },
+    {
+        ID: 'glycemic_indexSourceLink',
+        DbName: 'glycemic_index',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'glycemic_index',
+        type: 'number'
+    },
+    {
+        ID: 'chelating_activitySourceLink',
+        DbName: 'chelating_activity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'chelating_activity',
+        type: 'number'
+    },
+    {
+        ID: 'swelling_capacitySourceLink',
+        DbName: 'swelling_capacity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'swelling_capacity',
+        type: 'number'
+    },
+    {
+        ID: 'waterActivitySourceLink',
+        DbName: 'water_activity',
+        DbTable: "plants_physicochemical_properties",
+        Label: 'waterActivity',
+        type: 'number'
+    },
 ];

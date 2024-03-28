@@ -108,7 +108,7 @@ class ProductsController {
                                 return apiResponse.ErrorResponse(response, 'PRODUCT0016');
                             }
                         }
-
+                     
                         productService.addProduct(productData, function (error: boolean, productObj: any, code: string) {
                             if (!error) {
                                 let subFolderName = randomstring.generate({
@@ -129,11 +129,24 @@ class ProductsController {
                                                 "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
                                             });
                                         });
-                                        productService.saveFileData(productObj.user_id, productObj.id, files, function (error: boolean, filesData: any, fileCode: string) {
+                                        const versionData = {
+                                            user_product_id : +productObj.id,
+                                            lookup_product_category_id : +request.body.product_category_id,
+                                            lookup_product_flavor_id : +request.body.product_flavor_id,
+                                            lookup_product_varient_id : +request.body.product_varient_id,
+                                            created_by : +productObj.user_id
+                                        }
+                                        productService.saveProductVersion(productObj.user_id,productObj.id, versionData, function (error: boolean, versionDetails: any, versionCode: string) {
                                             if (!error) {
-                                                return apiResponse.successResponseWithData(response, code, productObj);
+                                                productService.saveFileData(productObj.user_id, productObj.id, files, function (error: boolean, filesData: any, fileCode: string) {
+                                                    if (!error) {
+                                                        return apiResponse.successResponseWithData(response, code, productObj);
+                                                    } else {
+                                                        return apiResponse.ErrorResponse(response, fileCode);
+                                                    }
+                                                });
                                             } else {
-                                                return apiResponse.ErrorResponse(response, fileCode);
+                                                return apiResponse.ErrorResponse(response, versionCode);
                                             }
                                         });
 
@@ -1163,7 +1176,19 @@ class ProductsController {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                return apiResponse.successResponseWithData(response, code, data);
+                                const versionData = {
+                                    lookup_product_category_id : request.body.product_category_id ? +request.body.product_category_id : null,
+                                    lookup_product_flavor_id : request.body.product_flavor_id ? +request.body.product_flavor_id : null,
+                                    lookup_product_varient_id : request.body.product_varient_id ? +request.body.product_varient_id : null,
+                                }
+                                productService.saveOrUpdateProductVersion(+request.headers.userId, +request.params.productId, versionData, function (error: boolean, details: any, code: string) {
+                                    if (!error) {
+                                        return apiResponse.successResponseWithData(response, code, details);
+                                    } else {
+                                        return apiResponse.ErrorResponse(response, code);
+                                    }
+                                });
+                                // return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
                     };
@@ -3892,6 +3917,80 @@ class ProductsController {
             }]
     }
 
+    public updateProductFormulationStatus(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const formulationId = +request.params.formulationId;
+                        const productId = +request.params.productId;
+                        const userId: number = +request.headers.userId;
+                        let data = request.body
+
+                        productFormulationService.updateProductFormulationStatus(formulationId, userId, productId, data, function (error: boolean, code: string, data: any) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'updateProductFormulation', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
+
+    public updateBulkProductFormulations(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        if (request?.body?.length == 0) {
+                            return apiResponse.ErrorResponseWithMsg(response,"GEN0004","Please Update Something.");
+                        } else {
+                            const productId = +request.params.productId;
+                            const userId: number = +request.headers.userId;
+                            let data = request.body
+    
+    
+                            if(data?.length) {
+                                data?.map((formulation:any)=>{
+                                    const formulationId = formulation?.formulationId; 
+                                    const data = {objective : formulation?.objective, inference : formulation?.inference}
+                                    productFormulationService.updateBulkProductFormulation(userId, formulationId, productId, data, function (error: boolean, code: string, data: any) {
+                                        if (error) {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        }
+                                    })
+                                    
+                                })
+                                return apiResponse.successResponseWithData(response, 'PRODUCT0068', data);
+                            }
+    
+                            }
+                        }
+
+                } catch (err) {
+                    createLog(err, 'updateProductFormulation', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
 
     /**
  * @swagger
@@ -6208,9 +6307,11 @@ class ProductsController {
                             } else {
                                 let files = [];
                                 docName.forEach(function (name, index) {
+                                    const fileNameDetails = name?.split("/");
+                                    const fileName = fileNameDetails[fileNameDetails?.length-1];
                                     files.push({
                                         "user_product_id": productId,
-                                        "file_name": originalname[index] || "",
+                                        "file_name": originalname[fileName] || "",
                                         "file_path": name,
                                         "status": 1,
                                         "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
