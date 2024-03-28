@@ -66,6 +66,7 @@ class Products {
         this.router.post("/:productId/create-product-formulation", this.productsController.createFormulation());
         this.router.put("/:productId/:formulationId/update-product-formulation", this.productsController.updateProductFormulation());
         this.router.put("/:productId/:formulationId/update-product-formulation-status", this.productsController.updateProductFormulationStatus());
+        this.router.put("/:productId/update-product-formulations", this.productsController.updateBulkProductFormulations());
         this.router.delete("/:productId/delete-product-formulation/:formulationId", this.productsController.deleteProductFormulation())
         this.router.get('/:productId/get-product-formulation', this.productsController.getFormulationForProduct());
         this.router.post("/:productId/product-formulation-log-add/:formulationId", upload.any(), this.productsController.addLogForProductFormulation());
