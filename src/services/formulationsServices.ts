@@ -2306,6 +2306,7 @@ class productFormulation {
             {
               "$user_product_formulations.status$": 1,
               "$user_product_formulations.created_at$": dateRange,
+              "$user_product_formulations.is_base_formulation$": 0,
             },
             {
               [Op.or]: [
