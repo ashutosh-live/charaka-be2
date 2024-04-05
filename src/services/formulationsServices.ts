@@ -210,7 +210,7 @@ class productFormulation {
         const kpisSelected = data.formulationKPIData.map(val => {
           return {
             user_product_kpi_lookup_id: val.value, user_product_formulation_id: additiveReplacementGroup.formulation_id, user_product_variant_id: val.user_product_variant_id, created_by: userId,
-            updated_by: userId,user_product_kpi_id:val.productkpiId
+            updated_by: userId,user_product_kpi_id:val.user_product_kpi_id
           }
         })
         productFormulationKPI = await this.productformulationkpi.bulkCreate(kpisSelected).catch(err => console.log(err))

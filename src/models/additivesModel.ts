@@ -5176,7 +5176,7 @@ class Additives {
         " left outer join additives_replacements_tag on additives_replacements_tag.additive_id=additives.id"+
                 " and additives_replacements_tag.additives_plant_replacement_id != additives_plant_replacements.id"+      
         " where  additives.id !=" + additiveSet.additiveId + " and functionality_id=" + functionalityData.functionalityId + 
-         " and additives_plant_replacements.plant_extraction_id = "+ additiveSet.plantExtractionId + " group by additives.id ");
+         " and additives_plant_replacements.plant_extraction_id = "+ additiveSet.plantExtractionId + " group by additives.id,replacement_id ");
         let nonTagadditiveIds = JSON.parse(JSON.stringify(nonTagadditiveId));
         let additiveIdFoundInReplacemetnsIds = JSON.parse(JSON.stringify(additiveIdFoundInReplacemetns));
         console.log(nonTagadditiveIds);
