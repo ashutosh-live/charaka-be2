@@ -277,6 +277,13 @@ class productModel {
           allowNull: false,
           defaultValue: 1,
         },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
         created_at: {
           type: DataTypes.DATE,
           allowNull: false,
@@ -2834,13 +2841,27 @@ class productModel {
     this.productFile.belongsTo(this.users, {
       foreignKey: "created_by",
     })
+    // this.sharedProduct.belongsTo(this.product, {
+    //   foreignKey: "user_product_id",
+    //   as: "userProducts",
+    // });
+    // this.sharedProduct.belongsTo(this.users, { targetKey: "id",  foreignKey: "created_by", as: "shared_product_users",});
+    
+    // this.product.hasMany(this.sharedProduct, {
+    //   as: "userProducts",
+    //   foreignKey: "id",
+    // })
+    // this.users.hasMany(this.sharedProduct, {
+    //   as: "shared_product_users",
+    //   foreignKey: "id",
+    // })
 
 
     this.sharedProduct.belongsTo(this.product, {
       foreignKey: "user_product_id",
       as: "userProducts",
     });
-    this.sharedProduct.belongsTo(this.users, { targetKey: "id",  foreignKey: "shared_with", as: "shared_product_users",});
+    this.sharedProduct.belongsTo(this.users, { targetKey: "id",  foreignKey: "created_by", as: "shared_product_users",});
 
     this.additivesPlantReplacements.belongsTo(this.productAdditives, {
       foreignKey: "additive_id",
@@ -4282,6 +4303,8 @@ class productModel {
           user_product_id: productId,
           shared_with: obj.id,
           status: 1,
+          updated_by: user_id,
+          created_by: user_id
         }));
         let userName: string =
           loggedInUserData.first_name + " " + loggedInUserData.last_name;
@@ -4397,6 +4420,11 @@ class productModel {
                 where: {
                   status: 1,
                 },
+              },
+              {
+                model: this.productVersion,
+                as: "product_versions",
+                required: false,
               },
             ],
           }, 

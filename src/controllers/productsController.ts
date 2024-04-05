@@ -1026,7 +1026,21 @@ class ProductsController {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                return apiResponse.successResponseWithData(response, code, data);
+                                
+                                productModel.getSharedProductsList(user_id, product_category_Ids, food_category_id, keyword, page, limit, function (error: boolean, sharedProductDetails: any, code: string) {
+                                    if (error) {
+                                        return apiResponse.ErrorResponse(response, code);
+                                    } else {
+
+                                        const allProducts = {
+                                            count : sharedProductDetails?.count + data?.count,
+                                            rows : [...sharedProductDetails?.rows, ...data?.rows]
+                                        }
+                                        return apiResponse.successResponseWithData(response, code, allProducts);
+                                    }
+                                })
+
+                                // return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
                     }
