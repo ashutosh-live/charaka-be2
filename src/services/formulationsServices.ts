@@ -1143,6 +1143,31 @@ class productFormulation {
     }
   }
 
+  public async updateBulkFormulationKpi(userId:number, formulationId, productId, data, callback:Function): Promise<any> {
+    try {
+      let previousFormulationIds =  await this.productformulationkpi.findAll({where:{ user_product_formulation_id: formulationId}});
+     previousFormulationIds = JSON.parse(JSON.stringify(previousFormulationIds));
+
+      for (const val of data) {
+        const kpisUpdate = await this.productformulationkpi.create(val).catch(err => console.log(err));
+      }
+
+      
+      if(previousFormulationIds.length>0)
+      {
+          for (const val of previousFormulationIds) {
+            await this.productformulationkpi.destroy({ where: { id: val.id} }).catch(err => console.log(err));
+          }
+      }
+
+      return callback(false,'PRODUCT0068', { "formulation": formulationId, "data": data });
+    } catch (error) {
+      createLog(error, "updateFormulation",{ "formulation": formulationId, "data": data}, "productsModel");
+
+      return callback(true, error);
+    }
+  }
+
   public async deleteProductFormulations(formulationId, productId, callback: Function): Promise<any> {
     try {
 
