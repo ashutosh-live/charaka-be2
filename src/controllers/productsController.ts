@@ -3948,7 +3948,7 @@ class ProductsController {
             }]
     }
 
-
+// bulk update for product formulation
     public updateBulkProductFormulations(): any {
         return [
             authenticateJWT,
@@ -3959,31 +3959,56 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                        if (request?.body?.length == 0) {
-                            return apiResponse.ErrorResponseWithMsg(response,"GEN0004","Please Update Something.");
+                        if (!request.body || request.body.length === 0) {
+                            return apiResponse.ErrorResponseWithMsg(response, "GEN0004", "Please Update Something.");
                         } else {
                             const productId = +request.params.productId;
                             const userId: number = +request.headers.userId;
-                            let data = request.body
+                            const data = request.body;
     
-    
-                            if(data?.length) {
-                                data?.map((formulation:any)=>{
-                                    const formulationId = formulation?.formulationId; 
-                                    const data = {objective : formulation?.objective, inference : formulation?.inference}
-                                    productFormulationService.updateBulkProductFormulation(userId, formulationId, productId, data, function (error: boolean, code: string, data: any) {
+                            if (data && data.length) {
+                                for (const formulation of data) {
+                                    const formulationId = formulation.formulationId;
+                                    const formulationDetails = { objective: formulation.objective, inference: formulation.inference };
+                                    
+                                    // Update formulation details
+                                    await productFormulationService.updateBulkProductFormulation(userId, formulationId, productId, formulationDetails, function (error: boolean, code: string, detail: any) {
                                         if (error) {
                                             return apiResponse.ErrorResponse(response, code);
                                         }
-                                    })
-                                    
-                                })
+                                    });
+    
+                                    let kpiDetailsList = [];
+                                    if (formulation?.kpis && formulation?.kpis?.length) {
+                                        for (const kpi of formulation?.kpis) {
+                                            const kpiDetails = {
+                                                observation_log: kpi.observation_log,
+                                                user_product_kpi_lookup_result: kpi.kpi_result,
+                                                user_product_kpi_lookup_id: kpi.kpi_lookup_id,
+                                                user_product_kpi_lookup_value: kpi.kpi_value || '',
+                                                user_product_formulation_id: formulationId,
+                                                user_product_kpi_id: kpi.user_product_kpi_id || '',
+                                                user_product_variant_id: kpi.user_product_variant_id || '',
+                                                is_tested_in_external_lab: kpi.is_tested_in_external_lab || 'n',
+                                                updated_by: userId,
+                                                updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19),
+                                                created_by: userId,
+                                                created_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
+                                            };
+                                            kpiDetailsList.push(kpiDetails);
+                                        }
+                                    }
+                                    // Update kpi details
+                                    await productFormulationService.updateBulkFormulationKpi(userId, formulationId, productId, kpiDetailsList, function (error: boolean, code: string, data: any) {
+                                        if (error) {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        }
+                                    });
+                                }
                                 return apiResponse.successResponseWithData(response, 'PRODUCT0068', data);
                             }
-    
-                            }
                         }
-
+                    }
                 } catch (err) {
                     createLog(err, 'updateProductFormulation', null, "productsController");
                     return apiResponse.ErrorResponse(response, "GEN0004");
