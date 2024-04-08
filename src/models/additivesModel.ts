@@ -2166,6 +2166,11 @@ class Additives {
       sourceKey: "user_id",
     });
     this.users.belongsTo(this.additivesActivityLog, { foreignKey: "user_id" });
+    this.additivesActivityLog.belongsTo(this.users, {  targetKey: 'id', as: 'assigneeUser' });
+    this.additivesActivityLog.belongsTo(this.users, { foreignKey: 'user_id', targetKey: 'id', as: 'assigneeCreatedBy' });
+    this.additivesActivityLog.belongsTo(this.additives, { foreignKey: 'additive_id', targetKey: 'id', as: 'assignedToAdditive' });
+    this.additivesActivityLog.belongsTo(this.researchStages, { foreignKey: 'workStatus', targetKey: 'id', as: 'assigneeResearchStages' });
+    this.additivesActivityLog.belongsTo(this.researchStages, { targetKey: 'id', as: 'assigneePreviousResearchStatus' });
 
     this.additivesActivityLog.hasOne(this.additives, {
       as: "additives",
@@ -8545,6 +8550,152 @@ class Additives {
     }
   };
 
+  public async additiveStatusChanges(userCondition, callback: Function): Promise<any> {
+    try {
+      let condition: { [k: string]: any } = {};
+      let userWhereCondition: { [k: string]: any } = {};
+      let createdAtWhere;
+      let totalResultCount;
+
+      const lastWeekStart = moment().subtract(1, 'weeks').startOf('week').format('YYYY-MM-DD 00:00:00');
+      const lastWeekEnd = moment().subtract(1, 'weeks').endOf('week').format('YYYY-MM-DD 23:59:59');
+
+      if (userCondition && userCondition.startDate && userCondition.endDate) {
+        createdAtWhere = Sequelize.literal(`(date(JSON_EXTRACT(activity_log, "$.createdAt")) >= '${userCondition.startDate + ' ' + '00:00:00'}' AND date(JSON_EXTRACT(activity_log, "$.createdAt")) <= '${userCondition.endDate + ' ' + '23:59:59'}')`)
+      } else {
+        createdAtWhere = Sequelize.literal(`(date(JSON_EXTRACT(activity_log, "$.createdAt")) >= '${lastWeekStart}' AND date(JSON_EXTRACT(activity_log, "$.createdAt")) <= '${lastWeekEnd}')`)
+      };
+      condition.where = {
+        [Op.or]: [
+          Sequelize.where(
+            Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"), 5)
+        ],
+        [Op.and]: [
+          Sequelize.where(
+            Sequelize.literal("JSON_EXTRACT(activity_log, '$.oldStatus')"), 4),
+        ],
+        "$users.id$": {
+          [Op.in]: process.env.REPORTING_USERID_LIST.split(","),
+        }
+      };
+      userWhereCondition.preWorkStatus = Sequelize.literal(`JSON_EXTRACT(activity_log, "$.oldStatus") = ('${userCondition.fromResearchStage}')`) ;
+      userWhereCondition.toWorkStatus = Sequelize.literal(`JSON_EXTRACT(activity_log, "$.newStatus") IN ('${userCondition.toResearchStage}')`) ;
+      //userWhereCondition.status = IS_ACTIVE;
+
+      if (userCondition && userCondition.limit) {
+        condition.limit = userCondition.limit;
+      };
+
+      if (userCondition && userCondition.offset) {
+        condition.offset = userCondition.offset;
+      };
+
+      condition.order = [["ReportingDate", "ASC"]];
+      condition.group = ["ReportingDate", "reviewerId", "additiveId"];
+
+      condition.attributes = [
+        ["id", "id"],
+        [Sequelize.literal('JSON_EXTRACT(activity_log, "$.taskAssignedTo")'), 'reviewerId'],
+        ["additive_id", "additiveId"],
+        [Sequelize.literal('JSON_EXTRACT(activity_log, "$.newStatus")'), 'workStatus'],
+        [Sequelize.literal('JSON_EXTRACT(activity_log, "$.oldStatus")'), 'previousWorkStatus'],
+        ["user_id", "assignedBy"],
+        [Sequelize.literal('DATE_FORMAT(`additives_activity_logs`.`created_at`, "%Y-%m-%d")'), 'ReportingDate'],
+        [Sequelize.col("assignedToAdditive.name"), "additiveName"],
+        [Sequelize.col('assigneeResearchStages.name'), 'workStatusName'],
+        [Sequelize.col('assigneePreviousResearchStatus.name'), 'previousWorkStatusName'],
+        [
+          Sequelize.fn(
+            "CONCAT",
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUser.first_name"), ""),
+            " ",
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeUser.last_name"), "")
+          ),
+          "name",
+        ],
+        [
+          Sequelize.fn(
+            "CONCAT",
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeCreatedBy.first_name"), ""),
+            " ",
+            Sequelize.fn("COALESCE", Sequelize.col("assigneeCreatedBy.last_name"), "")
+          ),
+          "assignedByName",
+        ],
+      ];
+
+      condition.include = [
+        {
+          model: this.users,
+          as: "assigneeUser",
+          attributes: [],
+          required: false,
+          on: [Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, "$.taskAssignedTo")'), "=", Sequelize.col("assigneeUser.id")) ]
+        },
+        {
+          model: this.users,
+          as: "assigneeCreatedBy",
+          attributes: [],
+          required: false,
+        },
+        {
+          model: this.additives,
+          as: "assignedToAdditive",
+          attributes: [],
+          required: false,
+          include: [
+            {
+              model: this.functionalities,
+              as: "functionalities",
+              attributes: [],
+              required: false,
+            },
+          ]
+        },
+        {
+          model: this.researchStages,
+          as: "assigneeResearchStages",
+          attributes: [],
+          required: false,
+          on: [
+            Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, "$.newStatus")'), "=", Sequelize.col("assigneeResearchStages.id"))
+           ]
+        },
+        {
+          model: this.researchStages,
+          as: "assigneePreviousResearchStatus",
+          attributes: [],
+          required: false,
+          on: [
+            Sequelize.where(Sequelize.literal('JSON_EXTRACT(activity_log, "$.oldStatus")'), "=", Sequelize.col("assigneePreviousResearchStatus.id"))
+           ]
+        },
+      ];
+
+      if (userWhereCondition && Object.keys(userWhereCondition).length) {
+        condition.where = { [Op.and]: [userWhereCondition, createdAtWhere] };
+      };
+
+      let researchData = await this.additivesActivityLog.findAll(condition).catch(err => console.log(err));
+      researchData = JSON.parse(JSON.stringify(researchData));
+
+      if (researchData) {
+        totalResultCount = researchData.length;
+      };
+
+      let responseSet = {
+        totalResultCount: totalResultCount ? totalResultCount : 0,
+        researchData: researchData
+      };
+
+      return callback(false, responseSet);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "additiveAssignmentStatusChanges", null, "additivesModel");
+
+      return callback(true, null, "GEN0007");
+    }
+  };
 
   public async getResearchPendingToQualityReviewData(userCondition, callback: Function): Promise<any> {
     try {

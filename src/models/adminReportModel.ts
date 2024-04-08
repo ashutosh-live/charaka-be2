@@ -80,7 +80,19 @@ class adminReport {
       total_no_of_animal_base_replacements_upi: {
         type: DataTypes.INTEGER,
         allowNull: true,
-      },          
+      }, 
+      total_no_of_atcc_data: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      }, 
+      total_no_of_addgene_data: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      }, 
+      total_no_of_snapgene_data: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },                            
       created_at: {
         type: DataTypes.DATE,
         allowNull: false,
