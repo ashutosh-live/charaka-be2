@@ -4,7 +4,7 @@ import db from "../helpers/databaseConfig";
 import { createLog } from "./loggerModel";
 import {
   STATUS_OPTION, PLANT_ACTIVITY_LOG_REPORT, ENERGY_DRINK_REPORT, FORMULATION_REPORT, IS_ACTIVE, PRIMARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL
-  , ADDITIVE_ASSIGNMENT_STATUS_CHANGES, FORMULATION_RESULT_REPORT, RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT,ADMIN_REPORT,
+  , ADDITIVE_ASSIGNMENT_STATUS_CHANGES, ADDITIVE_STATUS_CHANGES, FORMULATION_RESULT_REPORT, RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT,ADMIN_REPORT,
   QUALITY_REVIEW_COMPLETE, REWORK_PENDING_STATUS, QUALITY_REVIEW_PENDING, RESEARCH_PENDING
 } from "../helpers/constant";
 import CronController from "../controllers/cronController";
@@ -141,6 +141,17 @@ class ReportModel {
             }
           });
           break;
+
+          case ADDITIVE_STATUS_CHANGES:
+
+            await this.additiveStatusChanges(condition, function (error: boolean, code: string, reportData: any) {
+              if (!error) {
+                return callback(false, 'REPORT0002', reportData);
+              } else {
+                return callback(true, "REPORT0007", null);
+              }
+            });
+            break;          
 
         case RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT:
 
@@ -809,6 +820,87 @@ class ReportModel {
     }
   };
 
+  public async additiveStatusChanges(condition, callback: Function): Promise<any> {
+    try {
+
+      if (!condition.fromResearchStage || condition.toResearchStage.length == 0) {
+        return callback(true);
+      };
+
+      condition.fromResearchStage = condition.fromResearchStage;
+      condition.toResearchStage = condition.toResearchStage;
+
+      await additivesModel.additiveStatusChanges(condition, function (error: boolean, researchReportData) {
+        if (!error) {
+
+          let reworkReportData = researchReportData.researchData;
+          let tempData: { [k: string]: any } = {};
+          tempData.page = condition.page;
+          tempData.reportSlug = ADDITIVE_STATUS_CHANGES;
+          tempData.startDate = condition.startDate;
+          tempData.endDate = condition.endDate;
+          tempData.totalResultCount = researchReportData.totalResultCount ? researchReportData.totalResultCount : 0;
+          tempData.rowList = [];
+
+          reworkReportData && reworkReportData.length && reworkReportData.forEach((dataSet: any) => {
+            let data: { [k: string]: any } = {};
+
+            data.reportingDate = {
+              label: dataSet.ReportingDate ? dataSet.ReportingDate.toString() : '',
+            };
+
+            data.assignedTo = {
+              value: dataSet.reviewerId ? dataSet.reviewerId : '', // It is user whom task is assigned to; 
+              label: dataSet.name ? dataSet.name : '',
+            };
+
+            data.additive = {
+              value: dataSet.additiveId ? dataSet.additiveId : '',
+              label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
+            };
+
+            data.foodCategory = {
+              value: dataSet.foodCategoryId ? dataSet.foodCategoryId : '',
+              label: dataSet.foodCategoryName ? dataSet.foodCategoryName : ''
+            };
+
+            data.functionality = {
+              value: dataSet.functionalityId ? dataSet.functionalityId : '',
+              label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
+            };
+
+            data.toStatus = {
+              value: dataSet.workStatus ? dataSet.workStatus : '',
+              label: dataSet.workStatusName ? dataSet.workStatusName.toString() : ''
+            };
+
+            data.fromStatus = {
+              value: dataSet.previousWorkStatus ? dataSet.previousWorkStatus : '',
+              label: dataSet.previousWorkStatusName ? dataSet.previousWorkStatusName : '-'
+            };
+
+            data.assignedBy = {
+              value: dataSet.assignedBy ? dataSet.assignedBy : 0,
+              label: dataSet.assignedByName ? dataSet.assignedByName : ''
+            };
+
+            tempData.rowList.push({
+              id: dataSet.id,
+              data: data,
+            });
+          });
+
+          return callback(false, 'REPORT0005', tempData);
+        }
+      });
+
+    } catch (error) {
+      console.log(error);
+      createLog(error, "additiveAssignmentStatusChanges", condition, "reportModel");
+
+      return callback(true, error);
+    }
+  };
   public async getResearchPendingToQualityReviewStatus(condition, callback: Function): Promise<any> {
     try {
 
