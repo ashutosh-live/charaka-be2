@@ -8565,21 +8565,9 @@ class Additives {
       } else {
         createdAtWhere = Sequelize.literal(`(date(JSON_EXTRACT(activity_log, "$.createdAt")) >= '${lastWeekStart}' AND date(JSON_EXTRACT(activity_log, "$.createdAt")) <= '${lastWeekEnd}')`)
       };
-      condition.where = {
-        [Op.or]: [
-          Sequelize.where(
-            Sequelize.literal("JSON_EXTRACT(activity_log, '$.newStatus')"), 5)
-        ],
-        [Op.and]: [
-          Sequelize.where(
-            Sequelize.literal("JSON_EXTRACT(activity_log, '$.oldStatus')"), 4),
-        ],
-        "$users.id$": {
-          [Op.in]: process.env.REPORTING_USERID_LIST.split(","),
-        }
-      };
-      userWhereCondition.preWorkStatus = Sequelize.literal(`JSON_EXTRACT(activity_log, "$.oldStatus") = ('${userCondition.fromResearchStage}')`) ;
-      userWhereCondition.toWorkStatus = Sequelize.literal(`JSON_EXTRACT(activity_log, "$.newStatus") IN ('${userCondition.toResearchStage}')`) ;
+
+      userWhereCondition.preWorkStatus = Sequelize.literal(`JSON_EXTRACT(activity_log, "$.oldStatus") = (${userCondition.fromResearchStage})`) ;
+      userWhereCondition.toWorkStatus = Sequelize.literal(`JSON_EXTRACT(activity_log, "$.newStatus") IN (${userCondition.toResearchStage})`) ;
       //userWhereCondition.status = IS_ACTIVE;
 
       if (userCondition && userCondition.limit) {
@@ -8604,6 +8592,8 @@ class Additives {
         [Sequelize.col("assignedToAdditive.name"), "additiveName"],
         [Sequelize.col('assigneeResearchStages.name'), 'workStatusName'],
         [Sequelize.col('assigneePreviousResearchStatus.name'), 'previousWorkStatusName'],
+        [Sequelize.col("assignedToAdditive->functionalities.id"), "functionalityId"],
+        [Sequelize.col("assignedToAdditive->functionalities.name"), "functionalityName"],
         [
           Sequelize.fn(
             "CONCAT",

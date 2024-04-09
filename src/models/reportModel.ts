@@ -859,11 +859,6 @@ class ReportModel {
               label: dataSet.additiveName ? dataSet.additiveName.toString() : ''
             };
 
-            data.foodCategory = {
-              value: dataSet.foodCategoryId ? dataSet.foodCategoryId : '',
-              label: dataSet.foodCategoryName ? dataSet.foodCategoryName : ''
-            };
-
             data.functionality = {
               value: dataSet.functionalityId ? dataSet.functionalityId : '',
               label: dataSet.functionalityName ? dataSet.functionalityName.toString() : ''
