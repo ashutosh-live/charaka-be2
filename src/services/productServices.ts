@@ -1,7 +1,7 @@
 import { json } from "body-parser";
 import { keys, replace } from "lodash";
 import _ = require("lodash");
-import { DataTypes, Op, or, Sequelize, QueryTypes } from "sequelize";
+import { DataTypes, Op, or, Sequelize, QueryTypes, where } from "sequelize";
 import db from "../helpers/databaseConfig";
 
 import { createLog } from "../models/loggerModel"
@@ -137,6 +137,80 @@ class product {
       return callback(true, null, "GEN0004");
     }
   }
+
+  public async addProductKpiVersions(versionsData: any, callback: Function): Promise<any> {
+    try {
+      const versionsIdMap = [];
+    
+      for (const data of versionsData) {
+          if(data){
+              let version = await this.productVersion.findOne({
+                  where: data
+              });
+  
+              if (!version) {
+                version = await this.productVersion.create(data);
+              }
+  
+              versionsIdMap.push(version);
+          }
+        }
+          
+
+      return callback(false, versionsIdMap);
+      
+    } catch (error) {
+      console.error(error)
+      return callback(true, null, "GEN0004")
+    }
+  }
+
+
+  public async SaveOrUpdateProductKpiVersions(userId,versionsData: any, callback: Function): Promise<any> {
+    try {
+      const versionsIdMap = [];
+    
+      for (const data of versionsData) {
+          if(data){
+            let version = null;
+            if (data?.product_version_id) { 
+              version = await this.productVersion.findOne({
+                where: {id: data?.product_version_id}
+              })
+            }
+
+            const versionDetails = {
+              lookup_product_category_id : data?.lookup_product_category_id,
+              lookup_product_flavor_id : data?.lookup_product_flavor_id,
+              lookup_product_varient_id : data?.lookup_product_varient_id,
+              user_product_id : data?.user_product_id,
+              user_product_kpi_lookup_id : data?.user_product_kpi_lookup_id,
+              updated_by: userId,
+              updated_at : new Date().toISOString().replace('T', ' ').substring(0, 19)
+
+          }
+  
+            version = await this.productVersion.update(versionDetails, {
+              where : {
+                id : data?.product_version_id
+              }
+            }).catch((err)=>{
+              return callback(true, null, "GEN0004")
+            })
+              
+  
+            versionsIdMap.push(data);
+          }
+        }
+          
+
+      return callback(false, versionsIdMap);
+    } catch(error) {
+      console.log(error);
+      return callback(true, null, "GEN0004");
+    }
+  }
+
 
   public async saveProductVersion(
     user_id: number,
