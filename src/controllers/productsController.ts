@@ -129,15 +129,7 @@ class ProductsController {
                                                 "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
                                             });
                                         });
-                                        const versionData = {
-                                            user_product_id : +productObj.id,
-                                            lookup_product_category_id : +request.body.product_category_id,
-                                            lookup_product_flavor_id : +request.body.product_flavor_id,
-                                            lookup_product_varient_id : +request.body.product_varient_id,
-                                            created_by : +productObj.user_id
-                                        }
-                                        productService.saveProductVersion(productObj.user_id,productObj.id, versionData, function (error: boolean, versionDetails: any, versionCode: string) {
-                                            if (!error) {
+
                                                 productService.saveFileData(productObj.user_id, productObj.id, files, function (error: boolean, filesData: any, fileCode: string) {
                                                     if (!error) {
                                                         return apiResponse.successResponseWithData(response, code, productObj);
@@ -145,10 +137,7 @@ class ProductsController {
                                                         return apiResponse.ErrorResponse(response, fileCode);
                                                     }
                                                 });
-                                            } else {
-                                                return apiResponse.ErrorResponse(response, versionCode);
-                                            }
-                                        });
+
 
                                     }
                                 });
@@ -731,33 +720,45 @@ class ProductsController {
                     } else {
                         const { user_product_id, kpi } = request.body;
                         let variantNames = [];
-                        variantNames = kpi.map(k => k.variantName ? k.variantName : null);
-                        productKPIModel.saveVariants(variantNames, +request.headers.userId, async (error, variantIdMap) => {
-                            if (error) {
-                                console.error(error)
-                                return apiResponse.ErrorResponse(response, "GEN0004");
-                            } else {
-                                const kpiData = kpi.map((val) => {
-                                    return {
-                                        user_product_id: parseInt(user_product_id),
-                                        user_product_kpi_lookup_id: parseInt(val.user_product_kpi_lookup_id),
-                                        kpi_level: parseInt(val.kpi_level),
-                                        kpi_value: val.kpi_value,
-                                        user_product_variant_id: val.variantName ? variantIdMap[val.variantName] : null,
-                                        createdBy: request.headers.userId,
-                                        createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
-                                    }
-                                })
-                                productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
-                                    if (error) {
-                                        return apiResponse.ErrorResponse(response, code);
-                                    } else {
-
-                                        return apiResponse.successResponseWithData(response, code, data);
-                                    }
-                                })
+                        // variantNames = kpi.map(k => k.product_team_category ? k.product_team_category : null);
+                        const versionKpiData = kpi?.map((k)=>{
+                            const versionData = {
+                                user_product_id : +user_product_id,
+                                lookup_product_category_id : +k?.product_team_category_id,
+                                lookup_product_flavor_id : +k?.product_flavors,
+                                lookup_product_varient_id : +k?.product_varient,
+                                created_by : +request.headers.userId
                             }
+                            return versionData;
                         })
+                            await productService.addProductKpiVersions(versionKpiData, async (error: boolean, versionDetails: any)=> {
+                                if (error) {
+                                    console.error(error)
+                                    return apiResponse.ErrorResponse(response, "GEN0004");
+                                } else {
+                                    const kpiData = kpi.map((val:any,index:number) => {
+
+                                        return {
+                                            user_product_id: parseInt(user_product_id),
+                                            user_product_kpi_lookup_id: parseInt(val.user_product_kpi_lookup_id),
+                                            kpi_level: parseInt(val.kpi_level),
+                                            kpi_value: val.kpi_value,
+                                            user_product_variant_id: null, // val?.variantName?.length ? versionDetails[val.variantName] : null,
+                                            user_product_version_id : versionDetails[index]?.dataValues?.id,
+                                            createdBy: request.headers.userId,
+                                            createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss")
+                                        }
+                                    })
+                                    await productKPIModel.addProductKPI(kpiData, function (error: boolean, data: any, code: string) {
+                                        if (error) {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        } else {
+    
+                                            return apiResponse.successResponseWithData(response, code, data);
+                                        }
+                                    })
+                                }
+                            })
                     }
 
                 } catch (error) {
@@ -829,11 +830,46 @@ class ProductsController {
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         const { kpiUpdate } = request.body;
-                        productKPIModel.editProductKPI(kpiUpdate, +request.headers.userId, function (error: boolean, data: any, code: string) {
+                        
+                        const versionKpiData = kpiUpdate?.map((kpi:any)=>{
+                            return {
+                                lookup_product_category_id : kpi?.lookup_product_category_id,
+                                lookup_product_flavor_id : kpi?.lookup_product_flavor_id,
+                                lookup_product_varient_id : kpi?.lookup_product_varient_id,
+                                product_version_id : kpi?.product_version_id,
+                                user_product_id : kpi?.user_product_id,
+                                user_product_kpi_lookup_id : kpi?.user_product_kpi_lookup_id,
+                            }
+                        })
+                        
+                        await productService.SaveOrUpdateProductKpiVersions(+request.headers.userId,versionKpiData, async (error: boolean, versionDetails: any)=> {
                             if (error) {
-                                return apiResponse.ErrorResponse(response, code);
+                                console.error(error)
+                                return apiResponse.ErrorResponse(response, "GEN0004");
                             } else {
-                                return apiResponse.successResponseWithData(response, code, data);
+                                const kpiData = kpiUpdate?.map((val:any,index:number) => {
+
+                                    return {
+                                        user_product_id: parseInt(val?.user_product_id),
+                                        user_product_kpi_lookup_id: parseInt(val.user_product_kpi_lookup_id),
+                                        kpi_level: parseInt(val.kpi_level),
+                                        kpi_value: val.kpi_value,
+                                        user_product_variant_id: null, // val?.variantName?.length ? versionDetails[val.variantName] : null,
+                                        user_product_version_id : versionDetails[index]?.product_version_id,
+                                        createdBy: request.headers.userId,
+                                        createdAt: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                        id: val?.id
+                                    }
+                                })
+
+
+                                productKPIModel.editProductKPI(kpiData, +request.headers.userId, function (error: boolean, data: any, code: string) {
+                                    if (error) {
+                                        return apiResponse.ErrorResponse(response, code);
+                                    } else {
+                                        return apiResponse.successResponseWithData(response, code, data);
+                                    }
+                                })
                             }
                         })
                     };
@@ -1190,19 +1226,8 @@ class ProductsController {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {
-                                const versionData = {
-                                    lookup_product_category_id : request.body.product_category_id ? +request.body.product_category_id : null,
-                                    lookup_product_flavor_id : request.body.product_flavor_id ? +request.body.product_flavor_id : null,
-                                    lookup_product_varient_id : request.body.product_varient_id ? +request.body.product_varient_id : null,
-                                }
-                                productService.saveOrUpdateProductVersion(+request.headers.userId, +request.params.productId, versionData, function (error: boolean, details: any, code: string) {
-                                    if (!error) {
-                                        return apiResponse.successResponseWithData(response, code, details);
-                                    } else {
-                                        return apiResponse.ErrorResponse(response, code);
-                                    }
-                                });
-                                // return apiResponse.successResponseWithData(response, code, data);
+                                
+                                return apiResponse.successResponseWithData(response, code, data);
                             }
                         })
                     };

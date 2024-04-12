@@ -1,6 +1,9 @@
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import * as moment from 'moment';
+import productModel from './productModel';
+
+
 
 class productKPI {
 
@@ -10,7 +13,9 @@ class productKPI {
     public productFormulationTrials;
     public sensoryEvaluationKpi;
     private productVariant;
+    private productVersion: any;
     constructor() {
+        this.productVersion = productModel.productVersion;
         this.productKpiLookup = db.define("user_product_kpi_lookup", {
             id: {
                 type: DataTypes.INTEGER,
@@ -53,6 +58,10 @@ class productKPI {
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true
+            },
+            user_product_version_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
             },
             user_product_id: {
                 type: DataTypes.INTEGER,
@@ -225,6 +234,14 @@ class productKPI {
         this.productEvalutionary.belongsTo(this.sensoryEvaluationKpi, { foreignKey: 'sensory_evaluation_kpi_id' });
         this.sensoryEvaluationKpi.hasMany(this.productEvalutionary, { foreignKey: 'sensory_evaluation_kpi_id' });
 
+
+        // this.productVersion.belongsTo(this.productKpi, { foreignKey: "user_product_version_id", as: "productKPIVersion" });
+        this.productKpi.hasOne(this.productVersion, {
+            foreignKey: "id",
+            sourceKey: "user_product_version_id",
+            as: "productKPIVersion",
+        });
+
         this.productKpi.hasOne(this.productVariant, {
             foreignKey: "id",
             sourceKey: "user_product_variant_id",
@@ -321,7 +338,13 @@ class productKPI {
                     as: 'productKPIVariant',
                     required: false,
                     attributes: ["variant_name", "id"],
-                }],
+                },
+                {
+                    model: this.productVersion,
+                    as: "productKPIVersion",
+                    required: false,
+                  },
+            ],
                 where: { user_product_id: id },
             });
             //   let productKPIData = JSON.parse(JSON.stringify(results));
@@ -331,6 +354,8 @@ class productKPI {
             return callback(check, productKPIData, "PRODUCT00139")
 
         } catch (error) {
+            console.log(error,"::::::::error");
+            
             return callback(true, error, "GEN0004")
         }
     }
@@ -366,7 +391,8 @@ class productKPI {
     public async addProductKPI(kpiData: any, callback: Function): Promise<any> {
         try {
             let check = false;
-            let productKPIData = await this.productKpi.bulkCreate(kpiData);
+            let productKPIData = await this.productKpi.bulkCreate(kpiData).then((data)=> data
+            );
             productKPIData = JSON.parse(JSON.stringify(productKPIData));
             if (productKPIData === null) {
                 check = true;

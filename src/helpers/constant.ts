@@ -52,6 +52,7 @@ export const PLANT_ACTIVITY_LOG_REPORT = "logReport"
 export const ENERGY_DRINK_REPORT = "energyDrink"
 export const FORMULATION_REPORT = "formulationReport"
 export const ADDITIVE_ASSIGNMENT_STATUS_CHANGES = "additive-assignment-status-change"
+export const ADDITIVE_STATUS_CHANGES = "additive-status-change"
 export const RESEARCH_PENDING_TO_QUALITY_REVIEW_PENDING_REPORT = "research-pending-to-quality-review-pending"
 export const ADMIN_REPORT = "admin_report"
 
