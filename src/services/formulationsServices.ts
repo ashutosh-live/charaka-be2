@@ -3028,7 +3028,7 @@ class productFormulation {
                 },
                 {
                   model: this.productformulationkpi,
-                  attributes: ["id", "user_product_kpi_lookup_id", "user_product_kpi_lookup_result", "user_product_kpi_lookup_value", "observation_log", "created_at"],
+                  attributes: ["id", "user_product_kpi_lookup_id","user_product_kpi_id","user_product_variant_id", "user_product_kpi_lookup_result", "user_product_kpi_lookup_value", "observation_log", "created_at"],
                   as: "productformulationkpi",
                   required: false,
                   include: [
@@ -3190,6 +3190,8 @@ class productFormulation {
                   formulationData1.map((item: any) => ({
                     kpi_id: item.id,
                     kpi_lookup_id: item.user_product_kpi_lookup_id,
+                    user_product_kpi_id: item.user_product_kpi_id,
+                    user_product_variant_id: item.user_product_variant_id,
                     kpi_name: item.productKpiLookup[0]["name"],
                     kpi_result: item.user_product_kpi_lookup_result,
                     kpi_value: item.user_product_kpi_lookup_value,
