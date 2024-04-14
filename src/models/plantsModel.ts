@@ -376,6 +376,12 @@ class Plants {
         source: {
           type: DataTypes.STRING,
         },
+        functionality_sheet: {
+          type: DataTypes.STRING,
+        },
+        functionality_sheet_path: {
+          type: DataTypes.STRING,
+        },
         comment: {
           type: DataTypes.STRING,
         },
@@ -8524,6 +8530,52 @@ class Plants {
     }
   };
 
+  public async addFunctionalitySheet(plantFunctionalityId: any, files: Array<any>, userId: number, callback: Function): Promise<any> {
+    try {
+
+      let functionalityData = await this.plantsFunctionalities.findOne({
+        where: {
+          id: plantFunctionalityId,
+          status: IS_ACTIVE
+        }
+      });
+
+      functionalityData = JSON.parse(JSON.stringify(functionalityData));
+      if (!functionalityData) {
+        return callback(true, 'LABSAMPLE0003', null);
+      }
+
+      await this.plantsFunctionalities.update({
+        sample_sheet_path: files[0].file,
+        sample_sheet: files[0].originalName,
+        updated_by: userId
+      }, {
+        where: {
+          id: plantFunctionalityId,
+          status: IS_ACTIVE
+        }
+      });
+
+      let response = {
+        id: plantFunctionalityId,
+        sampleSheet: files[0].originalName,
+        sampleSheetPath: process.env.S3_BUCKET_URL + "/" + process.env.PLANT_FUNCTIONALITY_SHEET_URL + plantFunctionalityId + "/" + files[0].file
+      }
+
+      return callback(false, "LABSAMPLE0002", response);
+
+    } catch (error) {
+      createLog(
+        error,
+        "addFunctionalitySheet",
+        {
+          plantFunctionalityId: plantFunctionalityId,
+        },
+        "plantsModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  };
   public async getPlantExtractions(request: Request, callback: Function): Promise<any> {
     try {
       let check = false;
