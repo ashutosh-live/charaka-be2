@@ -8542,7 +8542,7 @@ class Plants {
 
       functionalityData = JSON.parse(JSON.stringify(functionalityData));
       if (!functionalityData) {
-        return callback(true, 'LABSAMPLE0003', null);
+        return callback(true, 'PLANT_FUNCT_LE0003', null);
       }
 
       await this.plantsFunctionalities.update({
@@ -8562,7 +8562,7 @@ class Plants {
         sampleSheetPath: process.env.S3_BUCKET_URL + "/" + process.env.PLANT_FUNCTIONALITY_SHEET_URL + plantFunctionalityId + "/" + files[0].file
       }
 
-      return callback(false, "LABSAMPLE0002", response);
+      return callback(false, "PLANT_FUNCT_LE0002", response);
 
     } catch (error) {
       createLog(
