@@ -5761,7 +5761,7 @@ class PlantsController {
                                     length: 6,
                                     charset: 'alphabetic'
                                 });
-                                s3.uploadFileToLocalAndSaveToS3('uploadfunctionalitySheet', 'functionality/files', subFolderName, request, response, ['files'], plantFunctionalityId, async function (err: any, docName: any) {
+                                s3.uploadFileToLocalAndSaveToS3('uploadfunctionalitySheet', 'plantFunctionality/files', subFolderName, request, response, ['files'], plantFunctionalityId, async function (err: any, docName: any) {
                                     if (err) {
                                         return apiResponse.ErrorResponse(response, "PRODUCT0010");
                                     } else {
