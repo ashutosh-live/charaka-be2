@@ -558,7 +558,14 @@ const responseCode = {
         code: 'LABSAMPLE0003',
         msg: 'Invalid lab sample id'
     },
-
+    'PLANT_FUNCT_LE0002': {
+        code: 'PLANT_FUNCT_LE0002',
+        msg: 'Plants functionality documents updated successfully'
+    },
+    'PLANT_FUNCT_LE0003': {
+        code: 'PLANT_FUNCT_LE0003',
+        msg: 'Invalid Plants functionality id'
+    },    
     'ADTIVE0001': {
         code: 'ADTIVE0001',
         msg: 'Additives saved successfully'
