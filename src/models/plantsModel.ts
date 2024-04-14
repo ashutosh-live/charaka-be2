@@ -4278,6 +4278,8 @@ class Plants {
           "functionality_id",
           "source_id",
           "source_link",
+          "functionality_sheet",
+          "functionality_sheet_path",
           [Sequelize.col("sources.name"), "source_name"],
           [Sequelize.col("functionalities.name"), "plant_functionalities_name"],
           [Sequelize.col("plantsParts.name"), "plant_part_name"],
@@ -4361,6 +4363,12 @@ class Plants {
           tempData.sourceLink = {
             label: data.source_link,
           };
+          tempData.functionality_sheet = {
+            label: data.functionality_sheet,
+          };
+          tempData.functionality_sheet_path = {
+            label: data.functionality_sheet_path,
+          };                    
 
           dataSet.rowList.push({
             id: data.id,
