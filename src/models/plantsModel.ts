@@ -4367,7 +4367,7 @@ class Plants {
             label: data.functionality_sheet,
           };
           tempData.functionality_sheet_path = {
-            label: process.env.S3_BUCKET_URL + "/" + process.env.PLANT_FUNCTIONALITY_SHEET_URL + data.functionality_id + "/" + data.functionality_sheet_path
+            label: data.functionality_sheet_path?process.env.S3_BUCKET_URL + "/" + process.env.PLANT_FUNCTIONALITY_SHEET_URL + data.id + "/" + data.functionality_sheet_path : ""
 
           };                    
 
