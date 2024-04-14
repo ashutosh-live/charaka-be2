@@ -8546,8 +8546,8 @@ class Plants {
       }
 
       await this.plantsFunctionalities.update({
-        sample_sheet_path: files[0].file,
-        sample_sheet: files[0].originalName,
+        functionality_sheet_path: files[0].file,
+        functionality_sheet: files[0].originalName,
         updated_by: userId
       }, {
         where: {
