@@ -376,6 +376,12 @@ class Plants {
         source: {
           type: DataTypes.STRING,
         },
+        functionality_sheet: {
+          type: DataTypes.STRING,
+        },
+        functionality_sheet_path: {
+          type: DataTypes.STRING,
+        },
         comment: {
           type: DataTypes.STRING,
         },
@@ -4272,6 +4278,8 @@ class Plants {
           "functionality_id",
           "source_id",
           "source_link",
+          "functionality_sheet",
+          "functionality_sheet_path",
           [Sequelize.col("sources.name"), "source_name"],
           [Sequelize.col("functionalities.name"), "plant_functionalities_name"],
           [Sequelize.col("plantsParts.name"), "plant_part_name"],
@@ -4355,6 +4363,13 @@ class Plants {
           tempData.sourceLink = {
             label: data.source_link,
           };
+          tempData.functionality_sheet = {
+            label: data.functionality_sheet,
+          };
+          tempData.functionality_sheet_path = {
+            label: data.functionality_sheet_path?process.env.S3_BUCKET_URL + "/" + process.env.PLANT_FUNCTIONALITY_SHEET_URL + data.id + "/" + data.functionality_sheet_path : ""
+
+          };                    
 
           dataSet.rowList.push({
             id: data.id,
@@ -8524,6 +8539,52 @@ class Plants {
     }
   };
 
+  public async addFunctionalitySheet(plantFunctionalityId: any, files: Array<any>, userId: number, callback: Function): Promise<any> {
+    try {
+
+      let functionalityData = await this.plantsFunctionalities.findOne({
+        where: {
+          id: plantFunctionalityId,
+          status: IS_ACTIVE
+        }
+      });
+
+      functionalityData = JSON.parse(JSON.stringify(functionalityData));
+      if (!functionalityData) {
+        return callback(true, 'PLANT_FUNCT_LE0003', null);
+      }
+
+      await this.plantsFunctionalities.update({
+        functionality_sheet_path: files[0].file,
+        functionality_sheet: files[0].originalName,
+        updated_by: userId
+      }, {
+        where: {
+          id: plantFunctionalityId,
+          status: IS_ACTIVE
+        }
+      });
+
+      let response = {
+        id: plantFunctionalityId,
+        sampleSheet: files[0].originalName,
+        sampleSheetPath: process.env.S3_BUCKET_URL + "/" + process.env.PLANT_FUNCTIONALITY_SHEET_URL + plantFunctionalityId + "/" + files[0].file
+      }
+
+      return callback(false, "PLANT_FUNCT_LE0002", response);
+
+    } catch (error) {
+      createLog(
+        error,
+        "addFunctionalitySheet",
+        {
+          plantFunctionalityId: plantFunctionalityId,
+        },
+        "plantsModel"
+      );
+      return callback(true, null, "GEN0004");
+    }
+  };
   public async getPlantExtractions(request: Request, callback: Function): Promise<any> {
     try {
       let check = false;
