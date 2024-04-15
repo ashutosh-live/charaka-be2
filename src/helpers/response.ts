@@ -1495,6 +1495,10 @@ const responseCode = {
         code: 'PRODUCT00123',
         msg: 'Plant Preparation add successfully'
     },
+    'PRODUCT001231': {
+        code: 'PRODUCT00123',
+        msg: 'Additive linked successfully'
+    },    
     'PRODUCT00124': {
         code: 'PRODUCT00124',
         msg: 'Product formulation comparison details fetched successfully.'

@@ -88,6 +88,7 @@ class Products {
         this.router.put("/:productId/product-formulation-workflow-status-add/:formulationId", this.productsController.addWorkflowStatusForProductFormulation());
         this.router.get("/:formulationId/product-formulation-workflow-status-log/:workflowLogId", this.productsController.getWorkflowStatusLogForProductFormulation());
         this.router.put("/:productId/link-product-ingredient/:productAdditiveId", this.productsController.linkPlantPreparation());
+        this.router.put("/:productId/link-product-ingredient-additive/:productAdditiveId", this.productsController.linkAdditivePreparation());        
         this.router.delete("/:productId/delete-product-formulation/:formulationId/kpi/:formulationKpiId", this.productsController.deleteProductFormulationKpiById());
         this.router.post("/:productId/create-base-product-formulation", this.productsController.createBaseProductFormulation());
         this.router.post("/:productId/compare-formulation", this.productsController.compareProductFormulations());
