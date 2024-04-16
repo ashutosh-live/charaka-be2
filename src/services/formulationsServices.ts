@@ -877,6 +877,7 @@ class productFormulation {
         inference: data.inference,
         approved_by_user_id: data.approvedByUserId,
         formulation_result: data.formulationResult,
+        is_control_formulation: data.isControlFormulation,
         total_weight: data.total_weight,
         updated_by: userId,
         updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
