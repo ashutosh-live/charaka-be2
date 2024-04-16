@@ -1904,6 +1904,11 @@ class Plants {
           allowNull: true,
           defaultValue: 0,
         },
+        is_control_formulation: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: 0,
+        },        
         created_by: {
           type: DataTypes.INTEGER,
           allowNull: false,
