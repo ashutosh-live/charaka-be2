@@ -6470,6 +6470,7 @@ class Plants {
           ["form_id", "formId"],
           ["preparation", "preparation"],
           ["status", "status"],
+          ["source_link", "sourceLink"],
           [Sequelize.col("plants.name"), "plantName"],
           [Sequelize.col("plants.scientific_name"), "scientificName"],
           [Sequelize.col("plants.family"), "family"],
