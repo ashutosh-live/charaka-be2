@@ -5624,6 +5624,10 @@ class Additives {
                   replacementData && replacementData.preparation
                     ? replacementData.preparation
                     : "",
+                sourceLink:
+                    replacementData && replacementData.sourceLink
+                      ? replacementData.sourceLink
+                      : "",    
               },
               functionality: {
                 value:
