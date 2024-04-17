@@ -558,7 +558,14 @@ const responseCode = {
         code: 'LABSAMPLE0003',
         msg: 'Invalid lab sample id'
     },
-
+    'PLANT_FUNCT_LE0002': {
+        code: 'PLANT_FUNCT_LE0002',
+        msg: 'Plants functionality documents updated successfully'
+    },
+    'PLANT_FUNCT_LE0003': {
+        code: 'PLANT_FUNCT_LE0003',
+        msg: 'Invalid Plants functionality id'
+    },    
     'ADTIVE0001': {
         code: 'ADTIVE0001',
         msg: 'Additives saved successfully'
@@ -1488,6 +1495,10 @@ const responseCode = {
         code: 'PRODUCT00123',
         msg: 'Plant Preparation add successfully'
     },
+    'PRODUCT001231': {
+        code: 'PRODUCT00123',
+        msg: 'Additive linked successfully'
+    },    
     'PRODUCT00124': {
         code: 'PRODUCT00124',
         msg: 'Product formulation comparison details fetched successfully.'

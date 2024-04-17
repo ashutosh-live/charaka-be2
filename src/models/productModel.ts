@@ -1673,6 +1673,11 @@ class productModel {
           allowNull: true,
           defaultValue: 0,
         },
+        is_control_formulation: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: 0,
+        },           
         created_by: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -4030,6 +4035,71 @@ class productModel {
       return callback(true, null, "GEN0004");
     }
   }
+
+  public async linkPreparationAdditive(
+    user_id: number,
+    productAdditive: any,
+    callback: Function
+  ): Promise<any> {
+    try {
+     const {user_product_id,id ,additive_id,additive_name} = productAdditive
+      let error = false;
+      const findProduct = await this.product.findOne({
+        where: {
+          [Op.or]: [
+            { user_id: user_id },
+            {
+              id: {
+                [Op.in]: Sequelize.literal(
+                  `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                )
+              },
+            }
+          ],
+          [Op.and]: [
+            { id: user_product_id, status: 1 },
+          ],
+        },
+      });
+      const findProductAdditive = await this.productAdditives.findOne({
+        where: {
+          [Op.and]: [
+            { id:id, user_product_id:user_product_id, status: 1 },
+          ],
+        },
+      });
+
+      if (!findProduct) {
+        error = !findProduct;
+        return callback(error, null, "PRODUCT0007");
+      } else if (!findProductAdditive) {
+        error = !findProductAdditive;
+        return callback(error, null, "PRODUCT0038");
+      }else{
+
+        const data =  await this.productAdditives.update(
+          { additive_id: additive_id,},
+          {
+            where: {
+              [Op.and]: [
+                {
+                  id:id,
+                  user_product_id: user_product_id,
+                  status: 1,
+                },
+              ],
+            },
+          }
+        );
+        return callback(false, data, "PRODUCT001231");
+      }
+    } catch (error) {
+      createLog(error, 'link additive preparation', {
+        "userId": user_id, "productAdditive": productAdditive,
+      }, "productsModel");
+      return callback(true, null, "GEN0004");
+    }
+  }  
   public async deleteProductAdditive(
     user_id: number,
     productId: number,

@@ -451,6 +451,7 @@ class productFormulation {
           [Sequelize.col("productFormulation.total_weight"), "total_weight"],
           [Sequelize.col("productFormulation.workflow_status"), "workflowStatus"],
           [Sequelize.col("productFormulation.is_base_formulation"), "is_base_formulation"],
+          [Sequelize.col("productFormulation.is_control_formulation"), "is_control_formulation"],
           [Sequelize.col("productFormulation.approved_by_user_id"), "approvedByUserId"],
           [Sequelize.col("productFormulation.formulation_result"), "formulationResult"],
           [Sequelize.col("productFormulationLogs.productFormulationLogsTags.tag"), "tags"],
@@ -758,6 +759,7 @@ class productFormulation {
                 formulationData: groupData,
                 toggle: true,
                 isBaseformulation: data.is_base_formulation,
+                is_control_formulation: data.is_control_formulation,
                 isBaseFormulationExist: !!data.baseFormulationName,
                 createdBy: data.createdBy,
                 total_weight: data.total_weight,
@@ -789,6 +791,7 @@ class productFormulation {
                 formulationData: groupData,
                 toggle: false,
                 isBaseformulation: data.is_base_formulation,
+                is_control_formulation: data.is_control_formulation,
                 isBaseFormulationExist: !!data.baseFormulationName,
                 createdBy: data.createdBy,
                 total_weight: data.total_weight,
@@ -874,6 +877,7 @@ class productFormulation {
         inference: data.inference,
         approved_by_user_id: data.approvedByUserId,
         formulation_result: data.formulationResult,
+        is_control_formulation: data.isControlFormulation,
         total_weight: data.total_weight,
         updated_by: userId,
         updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
@@ -3028,7 +3032,7 @@ class productFormulation {
                 },
                 {
                   model: this.productformulationkpi,
-                  attributes: ["id", "user_product_kpi_lookup_id", "user_product_kpi_lookup_result", "user_product_kpi_lookup_value", "observation_log", "created_at"],
+                  attributes: ["id", "user_product_kpi_lookup_id","user_product_kpi_id","user_product_variant_id", "user_product_kpi_lookup_result", "user_product_kpi_lookup_value", "observation_log", "created_at"],
                   as: "productformulationkpi",
                   required: false,
                   include: [
@@ -3190,6 +3194,8 @@ class productFormulation {
                   formulationData1.map((item: any) => ({
                     kpi_id: item.id,
                     kpi_lookup_id: item.user_product_kpi_lookup_id,
+                    user_product_kpi_id: item.user_product_kpi_id,
+                    user_product_variant_id: item.user_product_variant_id,
                     kpi_name: item.productKpiLookup[0]["name"],
                     kpi_result: item.user_product_kpi_lookup_result,
                     kpi_value: item.user_product_kpi_lookup_value,

@@ -1752,6 +1752,86 @@ class ProductsController {
         ]
     }
     /**
+      * @swagger
+      * /products/{productId}/link-product-ingredient-additive/{productAdditiveId}:
+      *   put:
+      *     tags:
+      *       - ProductsController
+      *     summary: Update Product Additive
+      *     parameters:
+      *       - in: path
+      *         name: productId
+      *         schema:
+      *           type: integer
+      *         required: true
+      *         description: product ID
+      *       - in: path
+      *         name: productAdditiveId
+      *         schema:
+      *           type: integer
+      *         required: true
+      *         description: product additive ID
+      *       - name: body
+      *         description: object
+      *         in: body
+      *         required: true
+      *         schema:
+      *           type: object
+      *           required:
+      *             - addditive_name
+      *             - extraction_id
+      *             - functionality_id
+      *           properties:
+      *             additive_name:
+      *               type: string
+      *             plant_extraction_id:
+      *               type: number
+      *             functionality_id:
+      *               type: number
+      *       - name: token
+      *         in: header
+      *         type: string
+      *         required: false
+      *         description: token
+      *     responses:
+      *       200:
+      *         description: Plant Preparation Add Successfully.
+      *
+      */    
+    public linkAdditivePreparation(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.updateProductAdditive(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        let productAdditiveData = {
+                            id: parseInt(request.params.productAdditiveId),
+                            user_product_id: parseInt(request.params.productId),
+                            additive_id: request.body.additive_id ? parseInt(request.body.additive_id) : null,
+                            additive_name: request.body.additive_name ? request.body.additive_name : null,
+                        }
+                        productModel.linkPreparationAdditive(user_id, productAdditiveData, function (error: boolean, data: any, code: string) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+                } catch (err) {
+                    createLog(err, 'updateProductAdditive', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+    /**
      * @swagger
      * /products/{productId}/delete-product-additive/{productAdditiveId}:
      *   delete:
