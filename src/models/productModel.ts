@@ -2813,7 +2813,9 @@ class productModel {
     this.additives.belongsTo(this.foodCategory, {
       foreignKey: "food_category_id",
     });
-
+    this.additives.belongsTo(this.plantsExtraction, {
+      foreignKey: "plant_extraction_id",
+    });
     this.additives.belongsTo(this.functionalities, {
       foreignKey: "functionality_id",
       as: "functionalities1"
