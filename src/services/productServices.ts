@@ -169,7 +169,6 @@ class product {
   public async SaveOrUpdateProductKpiVersions(userId,versionsData: any, callback: Function): Promise<any> {
     try {
       const versionsIdMap = [];
-    
       for (const data of versionsData) {
           if(data){
             let version = null;
@@ -189,15 +188,16 @@ class product {
               updated_at : new Date().toISOString().replace('T', ' ').substring(0, 19)
 
           }
-  
-            version = await this.productVersion.update(versionDetails, {
-              where : {
-                id : data?.product_version_id
-              }
-            }).catch((err)=>{
-              return callback(true, null, "GEN0004")
-            })
-              
+          if (data?.product_version_id) { 
+              version = await this.productVersion.update(versionDetails, {
+                where : {
+                  id : data?.product_version_id
+                }
+              }).catch((err)=>{
+                console.log(err);
+                return callback(true, null, "GEN0004")
+              })
+          }
   
             versionsIdMap.push(data);
           }
