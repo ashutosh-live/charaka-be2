@@ -266,6 +266,7 @@ class productFormulation {
             if (key == "additiveProductIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
+              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: 0,
@@ -273,6 +274,7 @@ class productFormulation {
                 user_product_additives_id: objKey ? parseInt(objKey) : 0,
                 additive_id: objValue.additiveId,
                 weight: weight,
+                lab_sample_id: labSampleId,
                 percentage: percent,
                 measurement_type: objValue.measurement_type
               };
@@ -1058,13 +1060,15 @@ class productFormulation {
             if (key == "additiveProductIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
+              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: 0,
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: objKey ? parseInt(objKey) : 0,
-                additive_id: objValue.additiveId,
+                additive_id: objValue.additive_Id,
                 weight: weight,
+                lab_sample_id: labSampleId,
                 percentage: percent,
                 measurement_type: objValue.measurement_type
               };
