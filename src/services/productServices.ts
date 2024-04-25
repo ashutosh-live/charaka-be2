@@ -141,9 +141,9 @@ class product {
   public async addProductKpiVersions(versionsData: any, callback: Function): Promise<any> {
     try {
       const versionsIdMap = [];
-    
       for (const data of versionsData) {
-          if(data){
+          if(data &
+            data.user_product_id && data.lookup_product_category_id && data.lookup_product_flavor_id && data.lookup_product_varient_id){
               let version = await this.productVersion.findOne({
                   where: data
               });
@@ -153,10 +153,11 @@ class product {
               }
   
               versionsIdMap.push(version);
+          }else{
+            versionsIdMap.push(null);
           }
         }
           
-
       return callback(false, versionsIdMap);
       
     } catch (error) {
