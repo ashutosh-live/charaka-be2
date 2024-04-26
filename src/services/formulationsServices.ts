@@ -3627,7 +3627,7 @@ class productFormulation {
         where: {
           user_product_formulation_test_id: getProductFormulationTest.id,
         },
-        attributes: ["id", "selected_formulation_id", "user_product_formulation_test_id", "feedback_type"],
+        attributes: ["id", "selected_formulation_id", "user_product_formulation_test_id", "feedback_type", "comment", "user_name"],
         includes: [{
           model: this.productFormulationTest,
           as: "productTest",
@@ -3716,7 +3716,7 @@ class productFormulation {
         where: {
           user_product_formulation_test_id: getProductFormulationTest.id,
         },
-        attributes: ["id", "selected_formulation_id", "user_product_formulation_test_id", "feedback_type"],
+        attributes: ["id", "selected_formulation_id", "user_product_formulation_test_id", "feedback_type", "comment", "user_name"],
         includes: [{
           model: this.productFormulationTest,
           as: "productTest",
@@ -3888,7 +3888,7 @@ class productFormulation {
         where: {
           user_product_formulation_test_id: getProductFormulationTest.id,
         },
-        attributes: ["id", "selected_formulation_id", "user_product_formulation_test_id", "feedback_type"],
+        attributes: ["id", "selected_formulation_id", "user_product_formulation_test_id", "feedback_type", "comment", "user_name"],
         includes: [{
           model: this.productFormulationTest,
           as: "productTest",
