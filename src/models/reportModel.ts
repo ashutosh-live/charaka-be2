@@ -192,14 +192,11 @@ class ReportModel {
         if (!error) {
           let tempData: { [k: string]: any } = {};
           tempData.page = condition.page;
-          tempData.totalResultCount = adminReportData.length;
+          tempData.totalResultCount = adminReportData?.adminReportDatalength??0;
           tempData.reportSlug = ADMIN_REPORT;
           tempData.startDate = condition.startDate;
           tempData.endDate = condition.endDate;
           tempData.dataSet = adminReportData;
-          console.log(adminReportData);
-
-          console.log(tempData);
           return callback(false, tempData);
 
         };
