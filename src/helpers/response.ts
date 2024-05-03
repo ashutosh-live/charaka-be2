@@ -254,7 +254,19 @@ const responseCode = {
         msg: 'Users already exist'
     },
 
-
+    //dashboard code
+    'DASH0001': {
+        code: 'DASH0001',
+        msg: 'Action failed'
+    },
+    'DASH0002': {
+        code: 'DASH0002',
+        msg: 'Gene list displayed successfully'
+    },
+    'DASH0003': {
+        code: 'DASH0003',
+        msg: 'Atcc list displayed successfully'
+    },    
     // Plant error code
     'PLANT0001': {
         code: 'PLANT0001',
