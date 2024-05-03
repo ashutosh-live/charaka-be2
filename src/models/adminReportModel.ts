@@ -81,14 +81,54 @@ class adminReport {
         type: DataTypes.INTEGER,
         allowNull: true,
       }, 
+      total_no_of_ultraprocessed_ingredients: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },    
+      total_no_of_data_points_ultraprocessed_ingredients: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },                
+      total_no_of_ultraprocessed_with_replacements: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },  
+      total_no_of_animal_based_ingredients: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },    
+      total_no_of_data_points_animal_based_ingredients: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },                
+      total_no_of_animal_based_with_replacements: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },  
+      total_no_of_genes: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },                
+      total_no_of_proteins: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },                      
       total_no_of_atcc_data: {
         type: DataTypes.INTEGER,
         allowNull: true,
       }, 
+      total_no_of_data_points_atcc: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },       
       total_no_of_addgene_data: {
         type: DataTypes.INTEGER,
         allowNull: true,
       }, 
+      total_no_of_data_points_addgene: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },       
       total_no_of_snapgene_data: {
         type: DataTypes.INTEGER,
         allowNull: true,
