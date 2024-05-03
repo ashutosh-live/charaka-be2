@@ -42,14 +42,14 @@ class Dashboard {
           type: DataTypes.STRING,
         },
         constitutive: {
-          type: DataTypes.NUMBER,
+          type: DataTypes.STRING,
         },
         viral: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.STRING,
           defaultValue: 0,
         },
         url: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.STRING,
           allowNull: true,
         },
         created_at: {
@@ -104,22 +104,22 @@ class Dashboard {
           type: DataTypes.STRING,
         },
         Classification: {
-          type: DataTypes.NUMBER,
+          type: DataTypes.STRING,
         },
         StrainDesignation: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.STRING,
           defaultValue: 0,
         },
         Organism: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.STRING,
           allowNull: true,
         },
         Applications: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.STRING,
           allowNull: true,
         },
         description: {
-          type: DataTypes.INTEGER,
+          type: DataTypes.STRING,
           allowNull: true,
         },                
         created_at: {
@@ -188,7 +188,7 @@ class Dashboard {
         data.vendor = {label: dataSet.vendor};
         data.plasmidType = {label: dataSet.plasmidType};
         data.cloningMethod = {label: dataSet.cloningMethod};
-        data.size = {label: dataSet.size};
+        data.size = {label: dataSet.size?dataSet.size.toString():""};
         data.genBank = {label: dataSet.genBank};
         data.stable = {label: dataSet.stable};
         data.constitutive = {label: dataSet.constitutive};
