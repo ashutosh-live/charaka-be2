@@ -3045,6 +3045,12 @@ class productFormulation {
                       attributes: ["id", "name"],
                       as: "productKpiLookup",
                       required: false,
+                    },
+                    {
+                      model: this.userProductKpi,
+                      attributes: ["kpi_value"],
+                      as: "productKpi",
+                      required: false,
                     }
                   ]
                 }
@@ -3135,7 +3141,6 @@ class productFormulation {
             },
           ],
         });
-
         function extractDataAndCompare(data: any, reqParams: any): any {
           const { formulationIds, parameters } = reqParams;
           // Create an object to store data for each unique ingredient name
@@ -3194,6 +3199,7 @@ class productFormulation {
                 formulationResult[parameter]["objective"] = formulationData[0].dataValues.objective;
                 formulationResult[parameter]["inference"] = formulationData[0].dataValues.inference;
                 formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulation"]["productformulationkpi"]))
+                console.log(formulationData1);
                 formulationResult[parameter]["kpis"] =
                   formulationData1.map((item: any) => ({
                     kpi_id: item.id,
@@ -3202,7 +3208,7 @@ class productFormulation {
                     user_product_variant_id: item.user_product_variant_id,
                     kpi_name: item.productKpiLookup[0]["name"],
                     kpi_result: item.user_product_kpi_lookup_result,
-                    kpi_value: item.user_product_kpi_lookup_value,
+                    kpi_value: item.productKpi.kpi_value,
                     observation_log: item.observation_log,
                     created_at: item.created_at
                   })).filter((value: any, index: number, self: any[]) => value.kpi_id !== null && self.findIndex((obj) => obj.kpi_id === value.kpi_id) === index);

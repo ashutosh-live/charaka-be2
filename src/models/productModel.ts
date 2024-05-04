@@ -3060,6 +3060,7 @@ class productModel {
       as:"primaryKpi",
       foreignKey: "user_product_kpi_id",
     })
+    this.productformulationkpi.hasOne(this.userProductKpi, {as: 'productKpi', foreignKey: 'id', sourceKey: 'user_product_kpi_id'});
     this.userProductKpi.belongsTo(this.productformulationkpi,{
       as:"secondaryKpi",
       foreignKey: "user_product_kpi_id",
