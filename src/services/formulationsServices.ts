@@ -2987,6 +2987,7 @@ class productFormulation {
             [Sequelize.col("productFormulation.objective"), "objective"],
             [Sequelize.col("productFormulation.inference"), "inference"],
             [Sequelize.col("productFormulation.created_at"), "createdAt"],
+            [Sequelize.col("productFormulation.total_weight"), "total_weight"],
             // [Sequelize.col("productFormulation.productformulationkpi.id"), "kpi_id"],
             // [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_id"), "kpi_lookup_id"],
             // [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_result"), "kpi_result"],
@@ -3160,8 +3161,9 @@ class productFormulation {
             const formulationName = formulationData[0].dataValues.formulationName; // Extract formulationName once
             let formulationData1;
             for (const parameter of parameters) {
-              if (parameter === "weight") {
-                formulationResult[parameter] = formulationData.map((item: any) => ({
+              if (parameter === "weight") {                
+                formulationResult[parameter] = formulationData.map((item: any) => ({                  
+                  total_weight: item.dataValues.total_weight,        
                   weight: item.dataValues.weight,
                   ingredient_id:
                     item.dataValues.user_product_additives_id ||
