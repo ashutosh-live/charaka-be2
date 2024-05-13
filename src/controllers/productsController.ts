@@ -6416,56 +6416,89 @@ class ProductsController {
                             length: 6,
                             charset: 'alphabetic'
                         });
-                        // Limit number of files
-                        const maxFileLimit = parseInt(process.env.MAX_PRODUCT_DOCUMENTS_LIMIT);
-                        if (+request.files.length > maxFileLimit) {
-                            return apiResponse.ErrorResponse(response, 'PRODUCT00135');
-                        } else {
-                            if (!request.files.length) {
-                                return apiResponse.ErrorResponse(response, 'PRODUCT0016');
-                            }
-                        }
-                        const maxFileSizeLimit = parseInt(process.env.PRODUCT_DOCUMENT_MAX_SIZE_LIMIT);
-                        let haveMaxLimitExceededFiles = false;
-                        for (let i = 0; i < +request.files.length; i++) {
-                            if (request.files[i].size > (+maxFileSizeLimit) * 1024000) {
-                                haveMaxLimitExceededFiles = true;
-                            }
+
+                        let files = [];
+                        const docURLS = request.body.productDocURL? JSON.parse(request.body.productDocURL) : []
+
+                        if(docURLS.length){
+                            docURLS.forEach(function (name, index) {
+                                console.log(name);
+                                
+                                const fileNameDetails = name.name?.split("/");
+                                const fileName = fileNameDetails[fileNameDetails?.length-1];
+                                files.push({
+                                    "user_product_id": productId,
+                                    "file_name": fileName || "",
+                                    "file_path": name.name,
+                                    "status": 1,
+                                    "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                    "created_by": user_id,
+                                    "updated_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                    "updated_by": user_id,
+                                });
+
+                            });
                         }
 
-                        if (haveMaxLimitExceededFiles) {
-                            return apiResponse.ErrorResponse(response, 'PRODUCT0017');
-                        }
-                        s3.uploadProductFileToLocalAndSaveToS3('uploadProductDocs', 'products/Documents', subFolderName, request, response, ['productDocs'], productId, async function (err: any, docName: any, originalname: any) {
-                            if (err) {
-                                return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                        if(request.files.length){
+                            // Limit number of files
+                            const maxFileLimit = parseInt(process.env.MAX_PRODUCT_DOCUMENTS_LIMIT);
+                            if (+request.files.length > maxFileLimit) {
+                                return apiResponse.ErrorResponse(response, 'PRODUCT00135');
                             } else {
-                                let files = [];
-                                docName.forEach(function (name, index) {
-                                    const fileNameDetails = name?.split("/");
-                                    const fileName = fileNameDetails[fileNameDetails?.length-1];
-                                    files.push({
-                                        "user_product_id": productId,
-                                        "file_name": originalname[fileName] || "",
-                                        "file_path": name,
-                                        "status": 1,
-                                        "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
-                                        "created_by": user_id,
-                                        "updated_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
-                                        "updated_by": user_id,
-                                    });
-
-                                });
-
-                                productService.saveFilesDataForProduct(files, function (error: boolean, data: any, code: string) {
-                                    if (!error) {
-                                        return apiResponse.successResponseWithData(response, code, files);
-                                    } else {
-                                        return apiResponse.ErrorResponse(response, code);
-                                    }
-                                });
+                                if (!request.files.length) {
+                                    return apiResponse.ErrorResponse(response, 'PRODUCT0016');
+                                }
                             }
-                        });
+                            const maxFileSizeLimit = parseInt(process.env.PRODUCT_DOCUMENT_MAX_SIZE_LIMIT);
+                            let haveMaxLimitExceededFiles = false;
+                            for (let i = 0; i < +request.files.length; i++) {
+                                if (request.files[i].size > (+maxFileSizeLimit) * 1024000) {
+                                    haveMaxLimitExceededFiles = true;
+                                }
+                            }
+    
+                            if (haveMaxLimitExceededFiles) {
+                                return apiResponse.ErrorResponse(response, 'PRODUCT0017');
+                            }
+                            s3.uploadProductFileToLocalAndSaveToS3('uploadProductDocs', 'products/Documents', subFolderName, request, response, ['productDocs'], productId, async function (err: any, docName: any, originalname: any) {
+                                if (err) {
+                                    return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                } else {
+                                    docName.forEach(function (name, index) {
+                                        const fileNameDetails = name?.split("/");
+                                        const fileName = fileNameDetails[fileNameDetails?.length-1];
+                                        files.push({
+                                            "user_product_id": productId,
+                                            "file_name": originalname[fileName] || "",
+                                            "file_path": name,
+                                            "status": 1,
+                                            "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                            "created_by": user_id,
+                                            "updated_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                                            "updated_by": user_id,
+                                        });
+                                    });
+                                    productService.saveFilesDataForProduct(files, function (error: boolean, data: any, code: string) {
+                                        if (!error) {
+                                            return apiResponse.successResponseWithData(response, code, files);
+                                        } else {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                        else {
+                            productService.saveFilesDataForProduct(files, function (error: boolean, data: any, code: string) {
+                                if (!error) {
+                                    return apiResponse.successResponseWithData(response, code, files);
+                                } else {
+                                    return apiResponse.ErrorResponse(response, code);
+                                }
+                            });
+                        }
+                        
                     }
                 } catch (err) {
                     createLog(err, 'addDocumentProduct', null, "productsController");
