@@ -3258,7 +3258,7 @@ class Plants {
       if (sourceDatabase !== null) {
         filterOptionsMap.sourceDatabase = { options: sourceDatabase };
       }
-
+      filterOptionsMap.isLabValidated = { options: [{"value":"yes", "label":"yes"}] };
       return callback(check, { filterOptionsMap }, "PLANT0039");
     } catch (error) {
       console.log(error);
