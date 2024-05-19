@@ -1695,7 +1695,7 @@ class Plants {
     });
     this.plants.belongsTo(this.labSamples, {
       as: "labSamples",
-      foreignKey: "plant_id",
+      foreignKey: "id",
       targetKey: "plant_id",
     });
 
@@ -3702,6 +3702,12 @@ class Plants {
             attributes: [],
             required: false,
           },
+          {
+            model: this.labSamples,
+            as: "labSamples",
+            attributes: ["id"],
+            required: false,
+          },
         ],
         offset: offset,
         limit: parseInt(limit),
@@ -3800,7 +3806,9 @@ class Plants {
           };
         }
       }
-
+      if (request.body.isLabValidated) {
+        plantWhereCondition["$labSamples.id`$"] ={[Op.ne]: null }
+      }
       if (request.body.lastUpdatedPeriod) {
         request.body.lastUpdatedPeriod =
           request.body.lastUpdatedPeriod.split("-");
