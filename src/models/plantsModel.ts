@@ -1695,7 +1695,7 @@ class Plants {
     });
     this.plants.belongsTo(this.labSamples, {
       as: "labSamples",
-      foreignKey: "plant_id",
+      foreignKey: "id",
       targetKey: "plant_id",
     });
 
@@ -3258,7 +3258,7 @@ class Plants {
       if (sourceDatabase !== null) {
         filterOptionsMap.sourceDatabase = { options: sourceDatabase };
       }
-
+      filterOptionsMap.isLabValidated = { options: [{"value":"yes", "label":"yes"}] };
       return callback(check, { filterOptionsMap }, "PLANT0039");
     } catch (error) {
       console.log(error);
@@ -3702,6 +3702,12 @@ class Plants {
             attributes: [],
             required: false,
           },
+          {
+            model: this.labSamples,
+            as: "labSamples",
+            attributes: ["id"],
+            required: false,
+          },
         ],
         offset: offset,
         limit: parseInt(limit),
@@ -3800,7 +3806,9 @@ class Plants {
           };
         }
       }
-
+      if (request.body.isLabValidated) {
+        plantWhereCondition["$labSamples.id`$"] ={[Op.ne]: null }
+      }
       if (request.body.lastUpdatedPeriod) {
         request.body.lastUpdatedPeriod =
           request.body.lastUpdatedPeriod.split("-");
