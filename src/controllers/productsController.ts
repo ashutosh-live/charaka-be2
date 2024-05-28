@@ -6428,7 +6428,7 @@ class ProductsController {
                                 const fileName = fileNameDetails[fileNameDetails?.length-1];
                                 files.push({
                                     "user_product_id": productId,
-                                    "file_name": fileName || "",
+                                    "file_name": name.file_name || "",
                                     "file_path": name.name,
                                     "status": 1,
                                     "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
