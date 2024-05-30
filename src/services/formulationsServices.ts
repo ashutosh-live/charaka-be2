@@ -2483,7 +2483,12 @@ class productFormulation {
           as: "priKpi",
           attributes: [],
           required: false,
-          
+          on: {
+            [Op.and]: [
+             Sequelize.where(Sequelize.col("user_product_formulations.product_id"), "=", Sequelize.col("priKpi.user_product_id")),
+             Sequelize.where(Sequelize.col("priKpi.user_product_variant_id"), "=", Sequelize.literal("NULL"))
+            ]
+          }          
         },    
         {
           model: this.productformulationkpi,
@@ -2522,16 +2527,27 @@ class productFormulation {
       let formulationData = await this.productFormulation.findAll(condition).catch(err => console.log(err));
       let countFormulationData = await this.productFormulation.findAll(countCondition).catch(err => console.log(err));
       let mvpData = await this.productFormulation.findAll(mvpCondition).catch(err => console.log(err));
+      let [varientCountData]: any = await db.query(`SELECT user_product_variant_id,user_product_formulation_id,count(id) as varientCount FROM user_product_formulation_kpi where user_product_variant_id is not null and user_product_variant_id!="0" group by user_product_variant_id,user_product_formulation_id `).catch(err => console.log(err))
 
       formulationData = JSON.parse(JSON.stringify(formulationData));
       countFormulationData = JSON.parse(JSON.stringify(countFormulationData));
       mvpData = JSON.parse(JSON.stringify(mvpData));
-      console.log(mvpData);
+      varientCountData = JSON.parse(JSON.stringify(varientCountData));
+      //console.log(varientCountData);
       var mvpProductData = [];
+      
       if (mvpData && mvpData.length) {
           var holder = []; 
-          mvpData.forEach(function(d) {       
-          if(d.totalProductKpi && d.totalPassKpi && d.totalProductKpi==d.totalPassKpi){
+          var varientKpiCount = 0;
+          mvpData.forEach(function(d) {    
+            // get varient kpi total
+
+          const varientCountObj = varientCountData.filter(obj=> {return obj.user_product_formulation_id==d.formulationId}); 
+          if(varientCountObj && typeof varientCountObj!==undefined && varientCountObj[0]){
+            varientKpiCount = varientCountObj[0]["varientCount"];
+          }
+          //console.log((d.formulationId));
+          if(d.totalProductKpi && d.totalPassKpi && (d.totalProductKpi+varientKpiCount)==d.totalPassKpi){
               if (holder.hasOwnProperty(d.productId)) {
                     holder[d.productId] = holder[d.productId] + 1;
                 } else {
@@ -2545,7 +2561,7 @@ class productFormulation {
           }        
       }
 
-      console.log(mvpProductData);
+      //console.log(mvpProductData);
 
       let formatedData: { [k: string]: any } = {};
       let i = 0;
