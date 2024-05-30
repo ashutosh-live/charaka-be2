@@ -2974,6 +2974,281 @@ class productFormulation {
     }
   }
 
+  public async singleProductFormulations(productId: number, formulationIds: number[], parameters: string[], callback: Function): Promise<any> {
+    try {
+      if ((formulationIds && formulationIds.length > 0) && (parameters && parameters.length > 0)) {
+        const productFormulationDetailsData = await this.productFormulationDetails.findAll({
+          where: {
+            formulation_id: { [Op.in]: formulationIds }
+          },
+          attributes: [
+            ["formulation_id", "formulationId"],
+            [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
+            [Sequelize.col("productFormulation.objective"), "objective"],
+            [Sequelize.col("productFormulation.inference"), "inference"],
+            [Sequelize.col("productFormulation.created_at"), "createdAt"],
+            [Sequelize.col("productFormulation.total_weight"), "total_weight"],
+            // [Sequelize.col("productFormulation.productformulationkpi.id"), "kpi_id"],
+            // [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_id"), "kpi_lookup_id"],
+            // [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_result"), "kpi_result"],
+            // [Sequelize.col("productFormulation.productformulationkpi.productKpiLookup.name"), "kpi_name"],
+            // [Sequelize.col("productFormulation.productformulationkpi.user_product_kpi_lookup_value"), "kpi_value"],
+            // [Sequelize.col("productFormulation.productformulationkpi.observation_log"), "observation_log"],
+            ["additive_id", "additiveId"],
+            [Sequelize.col("productFormulationLogs.id"),
+              "log_id"],
+            // [Sequelize.col("productFormulationLogs.productFormulationLogsFiles.id"), "file_id"],
+            // [Sequelize.col("productFormulationLogs.productFormulationLogsFiles.file"), "file"],
+            // [Sequelize.col("productFormulationLogs.productFormulationLogsFiles.user_product_formulation_log_id"), "userProductFormulationLogId"],
+            [Sequelize.col("productAdditives.additive_name"), "additiveName"],
+            [Sequelize.col("productAdditives.plant_extraction_id"), "extractionId"],
+            [Sequelize.col("additivesPlantReplacements1.id"), "additivePlantReplacementId"],
+            [Sequelize.col("additivesPlantReplacements1.plantExtractions.plant.name"), "plantReplacementName"],
+            ["lab_sample_id", "labSampleId"],
+            [Sequelize.col("baseFormulation.formulation_name"), "baseFormulationName"],
+            [Sequelize.col("additiveReplacementGroup.group_id"), "groupId"],
+            [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
+            [Sequelize.col("labSamples.sample_name"), "labSampleName"],
+            "percentage",
+            "weight",
+            "user_product_additives_id",
+            ["base_formulation_id", "baseProductFormulationId"],
+          ],
+          include: [
+            {
+              model: this.productFormulation,
+              attributes: ["formulation_id"],
+              as: "productFormulation",
+              required: false,
+              include: [
+                {
+                  model: this.productformulationLogs,
+                  attributes: [],
+                  as: "productFormulationLog",
+                  required: false,
+                  include: [
+                    {
+                      model: this.productFormulationLogsTags,
+                      attributes: [],
+                      as: "productFormulationLogsTags",
+                      required: false,
+                    }
+                  ]
+                },
+                {
+                  model: this.productformulationkpi,
+                  attributes: ["id", "user_product_kpi_lookup_id","user_product_kpi_id","user_product_variant_id", "user_product_kpi_lookup_result", "user_product_kpi_lookup_value", "observation_log", "created_at"],
+                  as: "productformulationkpi",
+                  required: false,
+                  include: [
+                    {
+                      model: this.productKpiLookup,
+                      attributes: ["id", "name"],
+                      as: "productKpiLookup",
+                      required: false,
+                    },
+                    {
+                      model: this.userProductKpi,
+                      attributes: ["kpi_value"],
+                      as: "productKpi",
+                      required: false,
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              model: this.productFormulation,
+              attributes: ["formulation_id"],
+              as: "baseFormulation",
+              required: false,
+            },
+            {
+              model: this.productformulationLogs,
+              attributes: ["id", "user_product_formulation_id"],
+              as: "productFormulationLogs",
+              required: false,
+              include: [
+                {
+                  model: this.productFormulationLogsFiles,
+                  attributes: ["id", "user_product_formulation_log_id", "file"],
+                  as: "productFormulationLogsFiles",
+                  required: false,
+                }
+              ]
+            },
+            {
+              model: this.labSamples,
+              as: "labSamples",
+              attributes: [],
+              required: false,
+            },
+            {
+              model: this.productAdditives,
+              attributes: ["id", "additive_name", "plant_extraction_id"],
+              as: "productAdditives",
+              required: false,
+              include: [
+                {
+                  model: this.additives,
+                  as: "additive",
+                  attributes: [],
+                  required: false,
+                  include: [
+                    {
+                      model: this.foodCategory,
+                      as: "food_category",
+                      attributes: ["name"],
+                      required: false,
+                    },
+                    {
+                      model: this.functionalities,
+                      as: "functionalities1",
+                      attributes: ["name"],
+                      required: false,
+                    },
+                  ]
+                },
+              ]
+
+            },
+            {
+              model: this.additivesPlantReplacements,
+              as: "additivesPlantReplacements1",
+              attributes: [],
+              required: false,
+              include: [
+                {
+                  model: this.plantsExtraction,
+                  as: "plantExtractions",
+                  attributes: [],
+                  required: false,
+                  include: [
+                    {
+                      model: this.plants,
+                      as: "plant",
+                      attributes: [],
+                      required: false,
+                    },
+                  ]
+                },
+              ]
+            },
+            {
+              model: this.additiveReplacementGroup,
+              as: "additiveReplacementGroup",
+              attributes: [],
+              required: false,
+            },
+          ],
+        });
+        function extractDataAndCompare(data: any, reqParams: any): any {
+          const { formulationIds, parameters } = reqParams;
+          // Create an object to store data for each unique ingredient name
+          let result: any = [];
+          for (const formulationId of formulationIds) {
+            // Filter data for the specific formulationId
+            const formulationData = data.filter(
+              (item: any) => item.dataValues.formulationId === formulationId
+            );
+
+            if (formulationData.length === 0) {
+              // No data found for this formulationId, continue to the next one
+              continue;
+            }
+
+            const formulationResult: any = {}; // Create an object to store parameter data
+            const formulationName = formulationData[0].dataValues.formulationName; // Extract formulationName once
+            let formulationData1;
+            for (const parameter of parameters) {
+              if (parameter === "weight") {                
+                formulationResult[parameter] = formulationData.map((item: any) => ({                  
+                  total_weight: item.dataValues.total_weight,        
+                  weight: item.dataValues.weight,
+                  ingredient_id:
+                    item.dataValues.user_product_additives_id ||
+                    item.dataValues.additivePlantReplacementId ||
+                    item.dataValues.baseProductFormulationId ||
+                    item.dataValues.labSampleId ||
+                    item.dataValues.groupId,
+                  ingredient_name:
+                    item.dataValues.additiveName ||
+                    item.dataValues.plantReplacementName ||
+                    item.dataValues.baseFormulationName ||
+                    item.dataValues.replacementGroupName ||
+                    item.dataValues.labSampleName,
+                  created_at: item.dataValues.createdAt
+                }));
+              } else if (parameter === "percentage") {
+                formulationResult[parameter] = formulationData.map((item: any) => ({
+                  [parameter]: item.dataValues.percentage,
+                  ingredient_id:
+                    item.dataValues.user_product_additives_id ||
+                    item.dataValues.additivePlantReplacementId ||
+                    item.dataValues.baseProductFormulationId ||
+                    item.dataValues.labSampleId ||
+                    item.dataValues.groupId,
+                  ingredient_name:
+                    item.dataValues.additiveName ||
+                    item.dataValues.plantReplacementName ||
+                    item.dataValues.baseFormulationName ||
+                    item.dataValues.replacementGroupName ||
+                    item.dataValues.labSampleName,
+                  created_at: item.dataValues.createdAt
+                }));
+              } else if (parameter === "kpi") {
+                formulationResult[parameter] = {};
+                formulationResult[parameter]["objective"] = formulationData[0].dataValues.objective;
+                formulationResult[parameter]["inference"] = formulationData[0].dataValues.inference;
+                formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulation"]["productformulationkpi"]))
+                console.log(formulationData1);
+                formulationResult[parameter]["kpis"] =
+                  formulationData1.map((item: any) => ({
+                    kpi_id: item.id,
+                    kpi_lookup_id: item.user_product_kpi_lookup_id,
+                    user_product_kpi_id: item.user_product_kpi_id,
+                    user_product_variant_id: item.user_product_variant_id,
+                    kpi_name: item.productKpiLookup[0]["name"],
+                    kpi_result: item.user_product_kpi_lookup_result,
+                    kpi_value: item.productKpi.kpi_value,
+                    observation_log: item.observation_log,
+                    created_at: item.created_at
+                  })).filter((value: any, index: number, self: any[]) => value.kpi_id !== null && self.findIndex((obj) => obj.kpi_id === value.kpi_id) === index);
+              } else if (["image", "video"].includes(parameter)) {
+                const validImageExtensions = ['png', 'jpg', 'jpeg', 'webp', 'jfif'];
+                const validVideoExtensions = ['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'];
+                const fileExtensions = parameter === "video" ? validVideoExtensions : parameter === "image" ? validImageExtensions : [];
+                formulationData1 = JSON.parse(JSON.stringify(formulationData[0]["productFormulationLogs"] ? formulationData[0]["productFormulationLogs"]["productFormulationLogsFiles"] : []))
+                const files = formulationData1.map((obj: any) => ({
+                  file_id: obj.id,
+                  file: obj.file,
+                  user_product_formulation_log_id: obj.user_product_formulation_log_id
+                })).filter((value: any, index: number, self: any[]) => {
+                  if (value.file_id !== null) {
+                    const isUnique = self.findIndex((obj) => obj.file_id === value.file_id) === index;
+                    const extension = value.file.split('.').pop();
+                    const isValidExtension = fileExtensions.includes(extension);
+                    return isUnique && isValidExtension;
+                  }
+                });
+                formulationResult[parameter] = files;
+              }
+            }
+            result.push({ formulationId, formulationName, formulationResult });
+          }
+          return result;
+        }
+        const comparisonResult = extractDataAndCompare(productFormulationDetailsData, { formulationIds, parameters });
+        return callback(false, 'PRODUCT00124', comparisonResult);
+      } else {
+        return callback(true, 'PRODUCT00129', null);
+      }
+    } catch (error) {
+      createLog(error, 'compareProductFormulations', { "productId": productId, "formulationIds": formulationIds, "parameters": parameters }, "productsModel");
+      return callback(true, 'GEN0004', "null");
+    }
+  }
+
   public async compareProductFormulations(productId: number, formulationIds: number[], parameters: string[], callback: Function): Promise<any> {
     try {
       if ((formulationIds && formulationIds.length > 1) && (parameters && parameters.length > 0)) {
