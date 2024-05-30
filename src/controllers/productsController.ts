@@ -6059,6 +6059,81 @@ class ProductsController {
        *       200:
        *         description: Compared formulation fetched successfully
        */
+    
+    public singleProductFormulations(): any {
+        return [
+            authenticateJWT,
+            this.productsValidation.compareProductFormulationValidation(),
+            async (request: Request, response: Response) => {
+                try {
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+                        const user_id = +request.headers.userId;
+                        const productId = request.params.productId || null;
+                        const roleId = (request.headers.userRole as string[]).map(val => +val);
+                        const formulationIds: number[] = request.body.formulationIds || [];
+                        const parameters: string[] = request.body.parameters || [];
+                        productService.checkIfProductExistsToUser(user_id, roleId, parseInt(productId)).then((product) => {
+                            productFormulationService.singleProductFormulations(product.id, formulationIds, parameters, function (error: boolean, code: string, data: any) {
+                                if (error) {
+                                    return apiResponse.ErrorResponse(response, code);
+                                } else {
+                                    return apiResponse.successResponseWithData(response, code, data);
+                                }
+                            })
+                        }).catch((err) => {
+                            return apiResponse.ErrorResponse(response, "PRODUCT0007");
+
+                        });
+                    }
+                } catch (err) {
+                    createLog(err, 'createFormulation', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+    /**
+* @swagger
+* /products/{productId}/single-formulations:
+*   post:
+*     tags:
+*       - ProductsController
+*     summary: Get single product formulations
+*     parameters:
+*       - in: path
+*         name: productId
+*         schema:
+*           type: integer
+*         required: true
+*         description: product Id
+*       - in: body
+*         name: body
+*         schema:
+*           type: object
+*           required:
+*             - formulationIds
+*             - parameters
+*           properties:
+*             formulationIds:
+*               type: array
+*               items: 
+*                 type: number
+*             parameters:
+*               type: array
+*               items: 
+*                 type: string
+*       - name: token
+*         in: header
+*         type: string
+*         required: false
+*         description: token
+*     responses:
+*       200:
+*         description: Get single product formulations successfully
+*/
 
     public compareProductFormulations(): any {
         return [
