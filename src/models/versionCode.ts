@@ -180,8 +180,8 @@ class versionCode {
 				timestamps: false       
 		}); 
     this.lookupProductFlavor.belongsTo(this.lookupProductVarient, { as: 'productFlavorVarient', foreignKey: "lookup_product_varient_id", sourceKey: 'id' });
-    this.lookupProductVarient.belongsTo(this.lookupProductCategory, { as: 'varientCategory', foreignKey: "id", sourceKey: 'lookup_product_category_id' });
-    this.lookupProductCategory.belongsTo(this.lookupProductCategoryMap, { as: 'varientCategoryMap', foreignKey: "id", sourceKey: 'lookup_product_category_id' });
+    this.lookupProductVarient.belongsTo(this.lookupProductCategory, { as: 'varientCategory', foreignKey: "lookup_product_category_id", sourceKey: 'id' });
+    this.lookupProductCategory.belongsTo(this.lookupProductCategoryMap, { as: 'varientCategoryMap', foreignKey: 'lookup_product_category_id' });
 
   }
   
@@ -204,8 +204,13 @@ class versionCode {
             include: [{
               model: this.lookupProductCategoryMap,
               as:"varientCategoryMap",
-              attributes:["product_category_id","food_category_id"],
-              required:false
+              attributes:["product_category_id","food_category_id","lookup_product_category_id"],
+              required:false,
+              on: {
+                [Op.and]: [
+                 Sequelize.where(Sequelize.col("productFlavorVarient->varientCategory.id"), "=", Sequelize.col("productFlavorVarient->varientCategory->varientCategoryMap.lookup_product_category_id")),
+                ]
+              }
             }],
           }],
 				}],
