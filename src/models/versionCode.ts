@@ -236,7 +236,7 @@ class versionCode {
             if(dataSet.productFlavorVarient.varientCategory ){
               tempData.product_category_name = dataSet.productFlavorVarient.varientCategory.product_category_name;
               tempData.product_category_code = dataSet.productFlavorVarient.varientCategory.product_category_code;
-              tempData.product_category_id = dataSet.id;
+              tempData.product_team_category_id = dataSet.id;
               if(dataSet.productFlavorVarient.varientCategory.varientCategoryMap ){
                 tempData.product_category_id = dataSet.productFlavorVarient.varientCategory.varientCategoryMap.product_category_id;
                 tempData.food_category_id = dataSet.productFlavorVarient.varientCategory.varientCategoryMap.food_category_id;
