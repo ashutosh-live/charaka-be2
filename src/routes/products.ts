@@ -91,6 +91,7 @@ class Products {
         this.router.put("/:productId/link-product-ingredient-additive/:productAdditiveId", this.productsController.linkAdditivePreparation());        
         this.router.delete("/:productId/delete-product-formulation/:formulationId/kpi/:formulationKpiId", this.productsController.deleteProductFormulationKpiById());
         this.router.post("/:productId/create-base-product-formulation", this.productsController.createBaseProductFormulation());
+        this.router.post("/:productId/single-formulation", this.productsController.singleProductFormulations());
         this.router.post("/:productId/compare-formulation", this.productsController.compareProductFormulations());
         this.router.post("/:productId/save-compared-formulation", this.productsController.saveComparedFormulation());
         this.router.get("/:productId/search-plant-preparation", this.productsController.searchPlantPreparationByKeyword());
