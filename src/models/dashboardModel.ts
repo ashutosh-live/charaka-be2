@@ -1,7 +1,7 @@
 
 import * as _ from "lodash";
 import { Request } from "express";
-import { DataTypes} from "sequelize";
+import { DataTypes, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 import {createLog} from "./loggerModel";
 
@@ -158,10 +158,35 @@ class Dashboard {
 
 
 
-      condition = {
-        offset: offset,
-        limit: parseInt(limit),
+      let geneWhereCondition: { [k: string]: any } = {};
+      let conditionCheck = false;
+
+      if (request.body.searchColumnList && request.body.searchString) {
+        let tempArSet = [];
+        request.body.searchColumnList.forEach((columnName) => {
+
+          let tempData: { [k: string]: any } = {};
+          if (columnName == "name") {
+            tempData.name = {
+              [Op.like]: "%" + request.body.searchString + "%",
+            };
+          }
+
+          if (Object.keys(tempData).length) tempArSet.push(tempData);
+        });
+        if (tempArSet.length) {
+          conditionCheck = true;
+
+          geneWhereCondition = { [Op.or]: tempArSet };
+        }
+      }
+
+      if (Object.keys(geneWhereCondition).length || conditionCheck) {
+        condition.where = geneWhereCondition;
       };
+
+      condition.offset = offset;
+      condition.limit = parseInt(limit);
 
       let geneData = await this.scrapSnapGene.findAll(condition);
 
@@ -222,11 +247,35 @@ class Dashboard {
       let condition: { [k: string]: any } = {};
 
 
+      let whereCondition: { [k: string]: any } = {};
+      let conditionCheck = false;
 
-      condition = {
-        offset: offset,
-        limit: parseInt(limit),
+      if (request.body.searchColumnList && request.body.searchString) {
+        let tempArSet = [];
+        request.body.searchColumnList.forEach((columnName) => {
+
+          let tempData: { [k: string]: any } = {};
+          if (columnName == "title") {
+            tempData.title = {
+              [Op.like]: "%" + request.body.searchString + "%",
+            };
+          }
+
+          if (Object.keys(tempData).length) tempArSet.push(tempData);
+        });
+        if (tempArSet.length) {
+          conditionCheck = true;
+
+          whereCondition = { [Op.or]: tempArSet };
+        }
+      }
+
+      if (Object.keys(whereCondition).length || conditionCheck) {
+        condition.where = whereCondition;
       };
+
+      condition.offset = offset;
+      condition.limit = parseInt(limit);
 
       let geneData = await this.scrapAtcc.findAll(condition);
 
