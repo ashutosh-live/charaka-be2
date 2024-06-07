@@ -1,4 +1,4 @@
-import * as cron from "node-cron";
+/*import * as cron from "node-cron";
 import CronController from "../controllers/cronController";
 
 let cronController = new CronController();
@@ -33,3 +33,4 @@ const dailyFormulationStatusNotification = () => {
 
 
 export default { dailyReportCron, weeklyEnergyDrinkReport, dailyFormulationReports, dailyFormulationStatusNotification };
+*/
