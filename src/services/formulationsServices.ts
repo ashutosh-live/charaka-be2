@@ -2211,7 +2211,8 @@ class productFormulation {
         TEAMLEADNAME: teamLeadName,
         PRODUCTNAME: productName,
         FORMULATIONNAME: formulationName,
-        NEWSTATUS: data.workflowStatus
+        NEWSTATUS: data.workflowStatus,
+        COMMENT:  data.comment
       };
 
       productTeamMembersData.forEach((productTeamMember: any) => {
