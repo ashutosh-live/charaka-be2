@@ -638,6 +638,36 @@ class productKPI {
         }
     }
 
+    public async editDefaultSensoryEvaluation( sensoryEvaluationData: Array<any>, callback: Function): Promise<any> {
+        try {             
+            const updatePromises = sensoryEvaluationData.map(val => {
+                return this.sensoryEvaluationKpi.update({
+                    low: val.low,
+                    mid: val.mid,
+                    high: val.high,
+                    updated_at: moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
+                }, {
+                    where: {
+                        sensory_evaluation_kpi: val.sensory_evaluation_kpi,
+                        // food_category_id: foodCategoryId
+                    }
+                });
+            });
+    
+            let updatedSensoryEvaluationData = await Promise.all(updatePromises);
+            updatedSensoryEvaluationData = JSON.parse(JSON.stringify(updatedSensoryEvaluationData));
+            
+            let check = false;
+            if (updatedSensoryEvaluationData === null) {
+                check = true;
+            }
+            
+            return callback(check, updatedSensoryEvaluationData, "PRODUCT00106");
+        } catch (error) {
+            return callback(true, error, "GEN0004")
+        }
+    }
+
     public async getSensoryEvaluationKpi( callback: Function): Promise<any> {
         try {
                  let check = false;

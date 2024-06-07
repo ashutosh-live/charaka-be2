@@ -5287,6 +5287,38 @@ class ProductsController {
             }]
     }
 
+    public editSensoryEvaluationKpi(): any {
+        return [
+            authenticateJWT,
+            // this.productsValidation.addSensoryEvaluation(),
+            async (request: Request, response: Response) => {
+                try {
+
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                        // Display sanitized values/errors messages.
+                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } else {
+
+                        // const foodCatagoryId: number | null = request.params.foodCatagoryId ? +request.params.foodCatagoryId : null
+                        const payload = request.body;
+
+                        productKPIModel.editDefaultSensoryEvaluation(payload, function (error, data, code) {
+                            if (error) {
+                                return apiResponse.ErrorResponse(response, code);
+                            } else {
+                                return apiResponse.successResponseWithData(response, code, data);
+                            }
+                        })
+                    }
+
+                } catch (err) {
+                    createLog(err, 'getSensoryEvavalution', null, "productsController");
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }]
+    }
+
 
     /**
     * @swagger
