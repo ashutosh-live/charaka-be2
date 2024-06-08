@@ -3542,7 +3542,6 @@ class Plants {
       let queryObject = { id: id, status: 1 };
 
       let categoryData = await this.forms.findOne({
-        logging: console.log,
         where: queryObject,
       });
 
@@ -3551,7 +3550,7 @@ class Plants {
       }
       return callback(check, null);
     } catch (error) {
-      createLog(error, "formIsExist", { plantForm: id }, "plantModel");
+      createLog(error, "formIsExist--", { plantForm: id }, "plantModel");
       return callback(true, error);
     }
   }
