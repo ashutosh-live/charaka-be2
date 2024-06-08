@@ -2214,7 +2214,7 @@ class productFormulation {
         NEWSTATUS: data.workflowStatus,
         COMMENT:  data.comment
       };
-
+      console.log(process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID+"---");
       productTeamMembersData.forEach((productTeamMember: any) => {
         emailTemplate.sendEmailTemplate(
           process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,
