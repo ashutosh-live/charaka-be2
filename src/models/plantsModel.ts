@@ -3542,7 +3542,7 @@ class Plants {
       let queryObject = { id: id, status: 1 };
 
       let categoryData = await this.forms.findOne({
-        logging: console.error,
+        logging: console.log,
         where: queryObject,
       });
 
