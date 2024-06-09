@@ -2216,6 +2216,7 @@ class productFormulation {
       };
       console.log(process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID+"---");
       console.error(process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID+"---");
+      createLog("error","---", process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID+"---","plantModel");
       productTeamMembersData.forEach((productTeamMember: any) => {
         emailTemplate.sendEmailTemplate(
           process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,
