@@ -1,7 +1,7 @@
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import * as mailer from "../helpers/mailer";
-
+import { createLog } from "../models/loggerModel"
 
 class Template{
 
@@ -51,14 +51,13 @@ class Template{
 
     public async sendEmailTemplate(templateId, userEmail, subjectKeys, bodyKeys, callback: Function): Promise<any> {
         try{
-            
+            createLog("error","---", templateId+"---","templateID");
             let templateDetail = await this.emailTemplates.findOne({
                 where:{
                     id: templateId,
                     status: 1
                 }
-            });
-
+            });           
             if(templateDetail === null){
                 return callback(true);
             }
@@ -80,6 +79,7 @@ class Template{
 			});
 
         }catch(error){
+            createLog("error","---", error+"---","error templateID");
              console.log(error);
              
             return callback(true);
