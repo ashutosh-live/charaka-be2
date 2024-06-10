@@ -2215,6 +2215,7 @@ class productFormulation {
         COMMENT:  data.comment
       };
 
+     
       productTeamMembersData.forEach((productTeamMember: any) => {
         emailTemplate.sendEmailTemplate(
           process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,

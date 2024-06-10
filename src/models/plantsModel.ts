@@ -3550,7 +3550,7 @@ class Plants {
       }
       return callback(check, null);
     } catch (error) {
-      createLog(error, "formIsExist", { plantForm: id }, "plantModel");
+      createLog(error, "formIsExist--", { plantForm: id }, "plantModel");
       return callback(true, error);
     }
   }
