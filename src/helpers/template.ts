@@ -51,14 +51,14 @@ class Template{
 
     public async sendEmailTemplate(templateId, userEmail, subjectKeys, bodyKeys, callback: Function): Promise<any> {
         try{
-            
+            createLog("error","---", templateId+"---","templateID");
             let templateDetail = await this.emailTemplates.findOne({
                 where:{
                     id: templateId,
                     status: 1
                 }
             });
-            createLog("error","---", templateDetail+"---","templateID");
+           
             createLog("error","---", templateDetail+"---","templateDetail");
             if(templateDetail === null){
                 return callback(true);
