@@ -58,6 +58,7 @@ class Template{
                     status: 1
                 }
             });
+            createLog("error","---", templateDetail+"---","templateID");
             createLog("error","---", templateDetail+"---","templateDetail");
             if(templateDetail === null){
                 return callback(true);
