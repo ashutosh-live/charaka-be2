@@ -1,7 +1,7 @@
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import db from '../helpers/databaseConfig';
 import * as mailer from "../helpers/mailer";
-
+import { createLog } from "../models/loggerModel"
 
 class Template{
 
@@ -58,7 +58,7 @@ class Template{
                     status: 1
                 }
             });
-
+            createLog("error","---", templateDetail+"---","templateDetail");
             if(templateDetail === null){
                 return callback(true);
             }
