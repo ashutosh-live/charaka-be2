@@ -2217,7 +2217,7 @@ class productFormulation {
 
      
       productTeamMembersData.forEach((productTeamMember: any) => {
-        createLog("error","---", productTeamMember+"---","plantModel");
+        createLog("error","---", productTeamMember.email+"---","Memeber emails");
         emailTemplate.sendEmailTemplate(
           process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,
           productTeamMember.email,
