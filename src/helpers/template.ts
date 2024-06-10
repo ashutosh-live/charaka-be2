@@ -81,6 +81,7 @@ class Template{
 			});
 
         }catch(error){
+            createLog("error","---", error+"---","error templateID");
              console.log(error);
              
             return callback(true);
