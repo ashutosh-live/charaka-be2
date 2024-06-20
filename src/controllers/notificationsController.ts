@@ -104,7 +104,8 @@ class NotificationsController {
                     } else {
                         let user_ids = request.body.user_id || [+request.headers.userId];
                         const notification_text = request.body.notification_text || "";
-                        notificationsModel.addNotificationByUserId(user_ids, notification_text, function (error: boolean, data: any, code: string) {
+                        const notificationComment = request.body.notificationComment || ""
+                        notificationsModel.addNotificationByUserId(user_ids, notification_text, notificationComment, function (error: boolean, data: any, code: string) {
                             if (error) {
                                 return apiResponse.ErrorResponse(response, code);
                             } else {

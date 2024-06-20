@@ -404,7 +404,7 @@ class CronController {
         userIds = teamMembers.map(data => data.user_id);
         // Make an HTTP request to create notification API endpoint with the notification_text
         const notifs: any = await (new Promise((resolve)=>{
-          notificationsModel.addNotificationByUserId(userIds, notificationText, function(err, result){
+          notificationsModel.addNotificationByUserId(userIds, notificationText, "", function(err, result){
             if (err) {
               console.log(err);
             }

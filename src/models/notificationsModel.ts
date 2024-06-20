@@ -24,6 +24,10 @@ class NotificationsModel {
           type: DataTypes.STRING,
           allowNull: true,
         },
+        comment: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
         status: {
           type: DataTypes.INTEGER,
           allowNull: false,
@@ -70,7 +74,7 @@ class NotificationsModel {
     }
   }
 
-  public async addNotificationByUserId(user_ids: number[], notification_text: string, callback: Function): Promise<any> {
+  public async addNotificationByUserId(user_ids: number[], notification_text: string, notificationComment: string, callback: Function): Promise<any> {
     try {
       const notificationObjects = [];
       let notificationCreated =[];
@@ -78,6 +82,7 @@ class NotificationsModel {
         const notificationObj = {
           user_id,
           notification_text,
+          comment:notificationComment,
           status: 1,
           created_by: user_id,
           updated_by: user_id,
