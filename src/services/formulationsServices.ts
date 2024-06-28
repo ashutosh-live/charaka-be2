@@ -3229,7 +3229,7 @@ class productFormulation {
                     user_product_variant_id: item.user_product_variant_id,
                     kpi_name: item.productKpiLookup[0]["name"],
                     kpi_result: item.user_product_kpi_lookup_result,
-                    kpi_value: item.productKpi.kpi_value,
+                    kpi_value: item.productKpi?item.productKpi.kpi_value:"" ,
                     observation_log: item.observation_log,
                     created_at: item.created_at
                   })).filter((value: any, index: number, self: any[]) => value.kpi_id !== null && self.findIndex((obj) => obj.kpi_id === value.kpi_id) === index);
@@ -3504,7 +3504,7 @@ class productFormulation {
                     user_product_variant_id: item.user_product_variant_id,
                     kpi_name: item.productKpiLookup[0]["name"],
                     kpi_result: item.user_product_kpi_lookup_result,
-                    kpi_value: item.productKpi.kpi_value,
+                    kpi_value: item.productKpi?item.productKpi.kpi_value:"" ,
                     observation_log: item.observation_log,
                     created_at: item.created_at
                   })).filter((value: any, index: number, self: any[]) => value.kpi_id !== null && self.findIndex((obj) => obj.kpi_id === value.kpi_id) === index);
