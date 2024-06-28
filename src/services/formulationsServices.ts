@@ -14,6 +14,7 @@ import productModel from "../models/productModel";
 import productKpiModel from "../models/productKpi";
 import { IS_ACTIVE } from "../helpers/constant";
 import productTeamMemberServices from "./productTeamMemberServices";
+import versionCode from "src/models/versionCode";
 
 interface FeedbackCounts {
   good: number;
@@ -60,6 +61,7 @@ class productFormulation {
   private productSensoryEvaluations;
   private sensoryEvaluationKpi;
   private sensoryTrials;
+  private lookupProductVersion;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -142,6 +144,54 @@ class productFormulation {
         freezeTableName: true
       }
     );
+
+    this.lookupProductVersion = db.define("lookup_product_version", {
+      id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        autoIncrement: true,
+        primaryKey: true,
+      },
+      lookup_product_version_name: {
+        type: DataTypes.STRING(50),
+        allowNull: false,
+      },
+      lookup_product_version_code: {
+        type: DataTypes.STRING(8),
+        allowNull: false,
+      },
+      food_category_id: {
+        type: DataTypes.BIGINT,
+        allowNull: false,
+      },
+      status: {
+        type: DataTypes.TINYINT,
+        allowNull: false,
+        defaultValue: 1,
+      },
+      created_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+        defaultValue: DataTypes.NOW,
+      },
+      updated_at: {
+        type: DataTypes.DATE,
+        defaultValue: DataTypes.NOW,
+      },
+      created_by: {
+        type: DataTypes.BIGINT,
+        allowNull: true,
+        defaultValue: null,
+      },
+      updated_by: {
+        type: DataTypes.BIGINT,
+        allowNull: true,
+        defaultValue: null,
+      }
+    }, {
+      timestamps: false,
+      freezeTableName: true,
+    });
 
     this.sensoryTrials.belongsTo(this.productFormulation, {
       foreignKey: 'user_product_formulation_id',
@@ -1003,6 +1053,38 @@ class productFormulation {
           }
         }).catch(err => console.log(err))
       }
+
+      // Find the entry based on food_category_id
+      const version = await this.lookupProductVersion.findOne({
+        where: {
+          food_category_id: data.foodCategoryId
+        }
+      });
+
+      // Check if an entry exists
+      if (version) {
+        // Update the existing entry
+        await this.lookupProductVersion.update(
+          {
+            lookup_product_version_name: data.version.name,
+            lookup_product_version_code: data.version.code
+          },
+          {
+            where: {
+              food_category_id: data.foodCategoryId
+            }
+          }
+        );
+      } else {
+        // Create a new entry
+        await this.lookupProductVersion.create({
+          lookup_product_version_name: data.version.name,
+          lookup_product_version_code: data.version.code,
+          food_category_id: data.foodCategoryId,
+          created_at: new Date(),
+        });
+      }
+
 
 
       let productFormuationArray = [];
@@ -3229,7 +3311,7 @@ class productFormulation {
                     user_product_variant_id: item.user_product_variant_id,
                     kpi_name: item.productKpiLookup[0]["name"],
                     kpi_result: item.user_product_kpi_lookup_result,
-                    kpi_value: item.productKpi.kpi_value,
+                    kpi_value: item.productKpi?item.productKpi.kpi_value:"" ,
                     observation_log: item.observation_log,
                     created_at: item.created_at
                   })).filter((value: any, index: number, self: any[]) => value.kpi_id !== null && self.findIndex((obj) => obj.kpi_id === value.kpi_id) === index);
@@ -3504,7 +3586,7 @@ class productFormulation {
                     user_product_variant_id: item.user_product_variant_id,
                     kpi_name: item.productKpiLookup[0]["name"],
                     kpi_result: item.user_product_kpi_lookup_result,
-                    kpi_value: item.productKpi.kpi_value,
+                    kpi_value: item.productKpi?item.productKpi.kpi_value:"" ,
                     observation_log: item.observation_log,
                     created_at: item.created_at
                   })).filter((value: any, index: number, self: any[]) => value.kpi_id !== null && self.findIndex((obj) => obj.kpi_id === value.kpi_id) === index);
