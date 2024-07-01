@@ -10,6 +10,7 @@ class versionCode {
   private lookupProductCategoryMap;
   private lookupProductVarient;
   private lookupProductFlavor;
+  private lookupProductVersion;
 
 
 	constructor() {
@@ -137,7 +138,6 @@ class versionCode {
 				timestamps: false
 		});
 
-
     this.lookupProductFlavor = db.define("lookup_product_flavor", {
       id: {
         type: DataTypes.INTEGER,
@@ -179,10 +179,59 @@ class versionCode {
 		}, {
 				timestamps: false       
 		}); 
+
+    this.lookupProductVersion = db.define("lookup_product_version", {
+      id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        autoIncrement: true,
+        primaryKey: true,
+      },
+      lookup_product_version_name: {
+        type: DataTypes.STRING(50),
+        allowNull: false,
+      },
+      lookup_product_version_code: {
+        type: DataTypes.STRING(8),
+        allowNull: false,
+      },
+      food_category_id: {
+        type: DataTypes.BIGINT,
+        allowNull: false,
+      },
+      status: {
+        type: DataTypes.TINYINT,
+        allowNull: false,
+        defaultValue: 1,
+      },
+      created_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+        defaultValue: DataTypes.NOW,
+      },
+      updated_at: {
+        type: DataTypes.DATE,
+        defaultValue: DataTypes.NOW,
+      },
+      created_by: {
+        type: DataTypes.BIGINT,
+        allowNull: true,
+        defaultValue: null,
+      },
+      updated_by: {
+        type: DataTypes.BIGINT,
+        allowNull: true,
+        defaultValue: null,
+      }
+    }, {
+      timestamps: false,
+      freezeTableName: true,
+    });
+
     this.lookupProductFlavor.belongsTo(this.lookupProductVarient, { as: 'productFlavorVarient', foreignKey: "lookup_product_varient_id", sourceKey: 'id' });
     this.lookupProductVarient.belongsTo(this.lookupProductCategory, { as: 'varientCategory', foreignKey: "lookup_product_category_id", sourceKey: 'id' });
     this.lookupProductCategory.belongsTo(this.lookupProductCategoryMap, { as: 'varientCategoryMap', foreignKey: 'lookup_product_category_id' });
-
+    this.lookupProductCategoryMap.belongsTo(this.lookupProductVersion, { as: 'productVersion', foreignKey: 'food_category_id', sourceKey: 'id' });
   }
   
   public async getVersionCodeList(callback: Function): Promise<any> {
@@ -210,7 +259,22 @@ class versionCode {
                 [Op.and]: [
                  Sequelize.where(Sequelize.col("productFlavorVarient->varientCategory.id"), "=", Sequelize.col("productFlavorVarient->varientCategory->varientCategoryMap.lookup_product_category_id")),
                 ]
-              }
+              },
+              include: [{
+                model: this.lookupProductVersion,
+                as: "productVersion",
+                attributes: ["lookup_product_version_name", "lookup_product_version_code", "id"],
+                required: false,
+                on: {
+                  [Op.and]: [
+                    Sequelize.where(
+                      Sequelize.col("productFlavorVarient->varientCategory->varientCategoryMap.food_category_id"),
+                      "=",
+                      Sequelize.col("productFlavorVarient->varientCategory->varientCategoryMap->productVersion.food_category_id")
+                    ),
+                  ]
+                }
+              }]
             }],
           }],
 				}],
@@ -240,6 +304,9 @@ class versionCode {
               if(dataSet.productFlavorVarient.varientCategory.varientCategoryMap ){
                 tempData.product_category_id = dataSet.productFlavorVarient.varientCategory.varientCategoryMap.product_category_id;
                 tempData.food_category_id = dataSet.productFlavorVarient.varientCategory.varientCategoryMap.food_category_id;
+                if(dataSet.productFlavorVarient.varientCategory.varientCategoryMap.productVersion)
+                  tempData.version_name = dataSet.productFlavorVarient.varientCategory.varientCategoryMap.productVersion?.lookup_product_version_name
+                  tempData.version_code = dataSet.productFlavorVarient.varientCategory.varientCategoryMap.productVersion?.lookup_product_version_code || 0
               }
             }
           }
