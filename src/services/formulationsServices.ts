@@ -2296,20 +2296,22 @@ class productFormulation {
         NEWSTATUS: data.workflowStatus,
         COMMENT:  data.comment
       };
-
-     
-      productTeamMembersData.forEach((productTeamMember: any) => {
-        emailTemplate.sendEmailTemplate(
-          process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,
-          productTeamMember.email,
-          subjectKeys,
-          {
-            ...templateKeys,
-            NAME: (productTeamMember.first_name || '') + ' ' + (productTeamMember.last_name || ''),
-          },
-          () => { }
-        );
-      });
+      
+     if(data.comment || data.workflowStatus=='documentation_resolved'){
+        productTeamMembersData.forEach((productTeamMember: any) => {
+          emailTemplate.sendEmailTemplate(
+            process.env.FORMULATION_WORKFLOW_STATUS_UPDATE_TEMPLATE_ID,
+            productTeamMember.email,
+            subjectKeys,
+            {
+              ...templateKeys,
+              NAME: (productTeamMember.first_name || '') + ' ' + (productTeamMember.last_name || ''),
+            },
+            () => { }
+          );
+        });
+      }
+      
 
       const newData = JSON.parse(JSON.stringify(productFormulationWorkflowLogObj));
       const formulationWorkflowDetail = { ...newData, formulationName, productName }
