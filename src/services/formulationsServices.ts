@@ -1173,7 +1173,6 @@ class productFormulation {
           })
         });
 
-        console.log(productFormuationArray);
         let updatingFormulationDetails = await this.productFormulationDetails.bulkCreate(productFormuationArray);
 
         if (!updatingFormulationDetails) return callback(true, 'PRODUCT0052', null);
