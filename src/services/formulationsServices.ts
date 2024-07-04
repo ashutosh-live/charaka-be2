@@ -1046,6 +1046,41 @@ class productFormulation {
       }
 
 
+
+    if(data.version && data.version.name){
+            // Find the entry based on food_category_id
+            const version = await this.lookupProductVersion.findOne({
+              where: {
+                food_category_id: data.foodCategoryId
+              }
+            });
+            // Check if an entry exists
+            if (version) {
+              // Update the existing entry
+              await this.lookupProductVersion.update(
+                {
+                  lookup_product_version_name: data.version.name,
+                  lookup_product_version_code: data.version.code
+                },
+                {
+                  where: {
+                    food_category_id: data.foodCategoryId
+                  }
+                }
+              );
+            } else {
+              // Create a new entry
+              await this.lookupProductVersion.create({
+                lookup_product_version_name: data.version.name,
+                lookup_product_version_code: data.version.code,
+                food_category_id: data.foodCategoryId,
+                created_at: new Date(),
+              });
+            }
+    }
+
+
+
       if (data.update) {
         await this.productFormulationDetails.destroy({
           where: {
@@ -1053,42 +1088,7 @@ class productFormulation {
           }
         }).catch(err => console.log(err))
       }
-
-      // Find the entry based on food_category_id
-      const version = await this.lookupProductVersion.findOne({
-        where: {
-          food_category_id: data.foodCategoryId
-        }
-      });
-
-      // Check if an entry exists
-      if (version) {
-        // Update the existing entry
-        await this.lookupProductVersion.update(
-          {
-            lookup_product_version_name: data.version.name,
-            lookup_product_version_code: data.version.code
-          },
-          {
-            where: {
-              food_category_id: data.foodCategoryId
-            }
-          }
-        );
-      } else {
-        // Create a new entry
-        await this.lookupProductVersion.create({
-          lookup_product_version_name: data.version.name,
-          lookup_product_version_code: data.version.code,
-          food_category_id: data.foodCategoryId,
-          created_at: new Date(),
-        });
-      }
-
-
-
       let productFormuationArray = [];
-
       if (data.formulationData && typeof data.formulationData === "object") {
         Object.entries(data.formulationData).forEach(([key, value]: any) => {
 
@@ -1172,7 +1172,6 @@ class productFormulation {
             productFormuationArray.push(obj);
           })
         });
-
 
         let updatingFormulationDetails = await this.productFormulationDetails.bulkCreate(productFormuationArray);
 
