@@ -631,6 +631,7 @@ class ReportModel {
             data.SecondaryKpiAcheived = { label: dataSet.passSecondaryKpiPercetage.toFixed(2)+"%" };  
             data.TertiaryKpiAcheived = { label: dataSet.passTertiaryKpiPercetage.toFixed(2)+"%" };   
             data.mvpCount = { label: dataSet.mvpCount };  
+            data.mvpFormulationsName = dataSet.mvpFormulationsName
 
             tempData.rowList.push({
               id: dataSet.formulationId,
