@@ -2417,6 +2417,7 @@ class productFormulation {
         mvpCondition.attributes = [
             [Sequelize.col("formulationProductName.id"), "productId"],
             [Sequelize.col("user_product_formulations.formulation_id"), "formulationId"],
+            [Sequelize.col("user_product_formulations.formulation_name"), "formulationName"],
             [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi.id"))), "totalProductKpi"],
             [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("productformulationkpi.id"))), 'totalPassKpi']],   
 
@@ -2635,15 +2636,19 @@ class productFormulation {
           //console.log((d.formulationId));
           if(d.totalProductKpi && d.totalPassKpi && (d.totalProductKpi+varientKpiCount)==d.totalPassKpi){
               if (holder.hasOwnProperty(d.productId)) {
-                    holder[d.productId] = holder[d.productId] + 1;
+                holder[d.productId].count = holder[d.productId].count + 1;
+                holder[d.productId].formulationNames.push(d.formulationName);
                 } else {
-                    holder[d.productId] = 1;
+                  holder[d.productId] = {
+                    count: 1,
+                    formulationNames: [d.formulationName]
+                  };
                 }
               }          
             });
           console.log(holder);  
           for (var prop in holder) {
-              mvpProductData.push({ productId: parseInt(prop), totalCount: holder[prop] });
+              mvpProductData.push({ productId: parseInt(prop), totalCount: holder[prop].count, formulationNames: holder[prop].formulationNames});
           }        
       }
 
@@ -2659,6 +2664,7 @@ class productFormulation {
           let passSecondaryKpiPercetage = 0;
           let passTertiaryKpiPercetage = 0;
           let oneMvpCount = 0;
+          let mvpFormualtionName = [];
           let countFormulation = countFormulationData.filter(fp => {
             return fp.productId === formulation.productId
           });
@@ -2668,6 +2674,8 @@ class productFormulation {
           if(mvpCount.length){
             mvpCount = mvpCount[0];
             oneMvpCount = mvpCount["totalCount"];
+            mvpFormualtionName = mvpCount["formulationNames"]
+
           }
           
           if(countFormulation.length){
@@ -2709,7 +2717,7 @@ class productFormulation {
             passSecondaryKpiPercetage: passSecondaryKpiPercetage,
             passTertiaryKpiPercetage: passTertiaryKpiPercetage,
             mvpCount: oneMvpCount,
-
+            mvpFormulationsName: mvpFormualtionName,
           };
         });
 
