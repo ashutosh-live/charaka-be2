@@ -139,6 +139,7 @@ class Plants {
         this.router.post("/save-functionality-sheet/:plantFunctionalityId", upload.any(), this.plantsController.addSheetForfunctionality());
         this.router.post("/get-extractions-list", this.plantsController.getPlantExtractions());
         this.router.get("/extraction-filters-list", this.plantsController.extractionFiltersList());
+        this.router.post("/update-lab-sample-by-sample-ids", this.plantsController.updateLabSampleBySampleIDs())
 
         return this.router;
     }

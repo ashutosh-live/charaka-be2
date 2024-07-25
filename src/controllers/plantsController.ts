@@ -5146,92 +5146,6 @@ class PlantsController {
                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } 
                     else {
-                    if (request.body.id) {
-                        try {
-                            let isError = false
-                            const res:any = await new Promise((resolve, reject) => {
-                                //Fetching samples data to get observation_inputs
-                                plantsModel.getLabSampleBySampleId(request.body.id, request, (error:Error, data:any, code) => {
-                                    if (error) {
-                                        reject(error);
-                                    } else {
-                                        resolve({ data, code });
-                                    }
-                                });
-                            });
-                           
-                            const resData = res.data.rowList;
-                            //Checking if both the ids have required attributes
-                            resData.map((item:any, index:number) => {
-                                const labValidation = resData[index].data.labValidation;
-                                if (
-                                    !labValidation.observation_inputs ||
-                                    !labValidation.observation_inputs.inventory ||
-                                    !labValidation.observation_inputs.inventory.inventoryData ||
-                                    !labValidation.observation_inputs.inventory.totalQuantity === null
-                                ) {
-                                    console.log("Validation failed, sending error response");
-                                    isError = true
-                                }
-                            })
-                            if (isError) {
-                                return apiResponse.ErrorResponse(response, "PLANT0002");
-                            }else{
-                              for (let index = 0; index < resData.length; index++) {
-                                let labValidation = resData[index].data.labValidation;
-
-                                let totalValue = 0;
-                                let sampleData = request.body.sampleData[index];
-                                let inventoryDataArray =labValidation.observation_inputs.inventory.inventoryData;
-                                let nextDataId = inventoryDataArray.length + 1;
-
-                                inventoryDataArray.forEach((obj) => {
-                                  totalValue += obj.quantity * 1;
-                                });
-
-                                sampleData.dataId = nextDataId;
-                                const currentTotalQuantity = totalValue + sampleData.quantity * 1;
-                                inventoryDataArray.push(sampleData);
-
-                                labValidation.observation_inputs.inventory.totalQuantity = currentTotalQuantity;
-
-                                let updatePayload = {
-                                  observation_inputs: labValidation.observation_inputs,
-                                  ph: labValidation.ph,
-                                  ohc: labValidation.ohc,
-                                  dsg: labValidation.dsg,
-                                  whc: labValidation.whc,
-                                  bd: labValidation.bd,
-                                  fc: labValidation.fc,
-                                  fs: labValidation.fs,
-                                  lgc: labValidation.lgc,
-                                  ec: labValidation.ec,
-                                  es: labValidation.es,
-                                  moisture: labValidation.moisture,
-                                  analysisStatus: labValidation.analysis_status,
-                                  disposalStatus: labValidation.disposal_status,
-                                  updatedBy: request.headers.userId,
-                                };
-
-                                // updating labSampleValidation Data
-                                plantsModel.updateLabSampleValidation(
-                                  labValidation.id,
-                                  updatePayload,
-                                  () => {}
-                                );
-                              }
-                              return apiResponse.successResponseWithData(
-                                response,
-                                "LABSAMPLE0002",
-                                res.data
-                              );
-                            }
-                        } catch (error) {
-                            console.error("Error occurred:", error);
-                            return apiResponse.ErrorResponse(response, "PLANT0002");
-                        }
-                    }
-                    else{
                         let labSampleData = {
                             sampleNo: request.body.sampleNo ?? null,
                             plantPartId: request.body.plantPart ? request.body.plantPart : null,
@@ -5271,8 +5185,116 @@ class PlantsController {
                         })
                         return apiResponse.successResponseWithData(response, "LABSAMPLE0002", {message: "this is here working tesrt"});
                     }
-                }
 
+                } catch (error) {
+                    //throw error in json response with status 500.
+                    return apiResponse.ErrorResponse(response, "GEN0004");
+                }
+            }
+        ]
+    }
+
+    public  updateLabSampleBySampleIDs(): any {
+        return [
+            authenticateJWT,
+            //this.plantsValidation.addPlantExtraction(),
+            async (request: Request, response: Response) => {
+                try {
+                    // Extract the validation errors from a request.
+                    const errors = validationResult(request);
+                    if (!errors.isEmpty()) {
+                    // Display sanitized values/errors messages.
+                       return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
+                    } 
+                    else {
+                        if (request.body.id) {
+                            try {
+                                let isError = false
+                                const res:any = await new Promise((resolve, reject) => {
+                                    //Fetching samples data to get observation_inputs
+                                    plantsModel.getLabSampleBySampleId(request.body.id, request, (error:Error, data:any, code) => {
+                                        if (error) {
+                                            reject(error);
+                                        } else {
+                                            resolve({ data, code });
+                                        }
+                                    });
+                                });
+                            
+                                const resData = res.data.rowList;
+                                //Checking if both the ids have required attributes
+                                resData.map((item:any, index:number) => {
+                                    const labValidation = resData[index].data.labValidation;
+                                    if (
+                                        !labValidation.observation_inputs ||
+                                        !labValidation.observation_inputs.inventory ||
+                                        !labValidation.observation_inputs.inventory.inventoryData ||
+                                        !labValidation.observation_inputs.inventory.totalQuantity === null
+                                    ) {
+                                        console.log("Validation failed, sending error response");
+                                        isError = true
+                                    }
+                                })
+                                if (isError) {
+                                    return apiResponse.ErrorResponse(response, "PLANT0002");
+                                }else{
+                                    for (let index = 0; index < resData.length; index++) {
+                                        let labValidation = resData[index].data.labValidation;
+
+                                        let totalValue = 0;
+                                        let sampleData = request.body.sampleData[index];
+                                        let inventoryDataArray =labValidation.observation_inputs.inventory.inventoryData;
+                                        let nextDataId = inventoryDataArray.length + 1;
+
+                                        inventoryDataArray.forEach((obj) => {
+                                        totalValue += obj.quantity * 1;
+                                        });
+
+                                        sampleData.dataId = nextDataId;
+                                        const currentTotalQuantity = totalValue + sampleData.quantity * 1;
+                                        inventoryDataArray.push(sampleData);
+
+                                        labValidation.observation_inputs.inventory.totalQuantity = currentTotalQuantity;
+
+                                        let updatePayload = {
+                                        observation_inputs: labValidation.observation_inputs,
+                                        ph: labValidation.ph,
+                                        ohc: labValidation.ohc,
+                                        dsg: labValidation.dsg,
+                                        whc: labValidation.whc,
+                                        bd: labValidation.bd,
+                                        fc: labValidation.fc,
+                                        fs: labValidation.fs,
+                                        lgc: labValidation.lgc,
+                                        ec: labValidation.ec,
+                                        es: labValidation.es,
+                                        moisture: labValidation.moisture,
+                                        analysisStatus: labValidation.analysis_status,
+                                        disposalStatus: labValidation.disposal_status,
+                                        updatedBy: request.headers.userId,
+                                        };
+
+                                        // updating labSampleValidation Data
+                                        plantsModel.updateLabSampleValidation(
+                                        labValidation.id,
+                                        updatePayload,
+                                        () => {}
+                                        );
+                                    }
+                                    return apiResponse.successResponseWithData(
+                                        response,
+                                        "LABSAMPLE0002",
+                                        res.data
+                                    );
+                                }
+                            } catch (error) {
+                                console.error("Error occurred:", error);
+                                return apiResponse.ErrorResponse(response, "PLANT0002");
+                            }
+                        }else{
+                            return apiResponse.ErrorResponse(response, "GEN0007")
+                        }
+                    }
                 } catch (error) {
                     //throw error in json response with status 500.
                     return apiResponse.ErrorResponse(response, "GEN0004");
