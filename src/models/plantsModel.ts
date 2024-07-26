@@ -7984,7 +7984,51 @@ class Plants {
       return callback(true, null, "PLANT0002");
     }
   }
+  
+ public async getLabSampleBySampleId(
+    sampleIds: number[],
+    request: Request,
+    callback: Function
+  ): Promise<any> {
 
+    try {
+      let check = false;
+      let dataSet: { [k: string]: any } = {};
+      dataSet.rowList = [];
+
+      let rowListPromises = sampleIds.map(async (sampleId) => {
+      let labSampleData = await this.labSamples.findAll({
+        include: [
+          {
+            model: this.labSamplesValidation,
+          },
+        ],
+        order: [["id", "DESC"]],
+        where: { id: sampleId },
+      });
+
+      labSampleData = JSON.parse(JSON.stringify(labSampleData));
+      let tempData: { [k: string]: any } = {};
+
+      if (Object.keys(labSampleData).length) {
+        labSampleData.forEach((data) => {
+          tempData.labValidation = data.lab_samples_validation;
+          dataSet.rowList.push({
+            id: data.id,
+            data: tempData,
+          });
+        });
+      }
+    })
+      await Promise.all(rowListPromises);
+      return callback(check, dataSet, "PLANT0063");
+    } catch (error) {
+      
+      console.log(error);
+      return callback(true, null, "PLANT0002");
+    }
+  }
+  
   public async addLabSample(
     labSampleSet: addLabSample,
     callback: Function
