@@ -1232,6 +1232,39 @@ class productFormulation {
     }
   }
 
+  // productFormulationService.ts
+  public async updateBulkFormulationDetails(userId: number, formulationId: number, productId: number, details: any[], callback: Function): Promise<any> {
+    try {
+        for (const detail of details) {
+            const updateObject: any = {
+                updated_by: userId,
+                updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19),
+            };
+
+            if (detail.weight) {
+                updateObject.weight = detail.weight;
+            }
+
+            if (detail.percentage) {
+                updateObject.percentage = detail.percentage;
+            }
+
+            await this.productFormulationDetails.update(updateObject, {
+              where: {
+                  formulation_id: formulationId,
+                  [Op.or]: [
+                      { user_product_additives_id: detail.ingredient_id },
+                      { additives_plant_replacement_id: detail.ingredient_id }
+                  ]
+              }
+          }).catch(err => console.log(err));
+        }
+        return callback(false, 'PRODUCT0068', null);
+    } catch (error) {
+        createLog(error, "updateBulkFormulationDetails", { formulationId, details }, "productFormulationService");
+        return callback(true, 'ERROR', error);
+    }
+}
   public async updateBulkFormulationKpi(userId:number, formulationId, productId, data, callback:Function): Promise<any> {
     try {
       let previousFormulationIds =  await this.productformulationkpi.findAll({where:{ user_product_formulation_id: formulationId}});
@@ -3540,7 +3573,7 @@ class productFormulation {
             for (const parameter of parameters) {
               if (parameter === "weight") {                
                 formulationResult[parameter] = formulationData.map((item: any) => ({                  
-                  total_weight: item.dataValues.total_weight,        
+                  // total_weight: item.dataValues.total_weight,        
                   weight: item.dataValues.weight,
                   ingredient_id:
                     item.dataValues.user_product_additives_id ||

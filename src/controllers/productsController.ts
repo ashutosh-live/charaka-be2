@@ -4079,10 +4079,26 @@ class ProductsController {
                             if (data && data.length) {
                                 for (const formulation of data) {
                                     const formulationId = formulation.formulationId;
-                                    const formulationDetails = { objective: formulation.objective, inference: formulation.inference };
+                                    const formulationDetails = { formulation_name: formulation.formulationName, objective: formulation.objective, inference: formulation.inference };
                                     
                                     // Update formulation details
                                     await productFormulationService.updateBulkProductFormulation(userId, formulationId, productId, formulationDetails, function (error: boolean, code: string, detail: any) {
+                                        if (error) {
+                                            return apiResponse.ErrorResponse(response, code);
+                                        }
+                                    });
+
+                                    // Update weight and percentage details
+                                    const combinedDetails = formulation.weight.map((weight: any) => {
+                                        const correspondingPercentage = formulation.percentage.find((percentage: any) => percentage.ingredient_id === weight.ingredient_id);
+                                        return {
+                                            ingredient_id: weight.ingredient_id,
+                                            weight: weight.weight,
+                                            percentage: correspondingPercentage ? correspondingPercentage.percentage : undefined,
+                                        };
+                                    });
+
+                                    await productFormulationService.updateBulkFormulationDetails(userId, formulationId, productId, combinedDetails, function (error: boolean, code: string, detail: any) {
                                         if (error) {
                                             return apiResponse.ErrorResponse(response, code);
                                         }
