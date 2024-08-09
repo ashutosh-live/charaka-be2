@@ -56,7 +56,7 @@ class Plants {
   private usersRoles;
   private plantsActivityLog;
   private plantsPartsSubParts;
-  private labSamplesValidation;
+  public labSamplesValidation;
   private suppliers;
   private additives;
   public labSamples;

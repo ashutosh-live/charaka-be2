@@ -63,6 +63,7 @@ class productModel {
   public company;
   public plantExtractionSample;
   public labSamples;
+  public labSamplesValidation;
   public suppliers;
   public productFile;
   public productFormulationTest;
@@ -2494,6 +2495,93 @@ class productModel {
         }
       );
 
+      this.labSamplesValidation = db.define(
+        "lab_samples_validations",
+        {
+          id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+          },
+          observation_inputs: {
+            type: DataTypes.JSON,
+            allowNull: true,
+          },
+          ph: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          ohc: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          dsg: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          whc: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          bd: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          fc: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          fs: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          lgc: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          ec: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          es: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          moisture: {
+            type: DataTypes.FLOAT,
+            allowNull: true,
+          },
+          analysis_status: {
+            type: DataTypes.INTEGER,
+          },
+          disposal_status: {
+            type: DataTypes.INTEGER,
+          },
+          total_quantity: {
+            type: DataTypes.FLOAT,
+          },
+          created_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+          },
+          created_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW,
+          },
+          updated_by: {
+            type: DataTypes.BIGINT.UNSIGNED,
+          },
+        },
+        {
+          timestamps: false,
+        }
+      );
+  
+
       this.suppliers = db.define(
         "suppliers",
         {
@@ -2738,6 +2826,15 @@ class productModel {
 
     this.plantsExtraction.hasMany(this.plantExtractionSample, { as: "extractionSample", foreignKey: "plant_extraction_id" });
     this.plantExtractionSample.belongsTo(this.plantsExtraction, { foreignKey: "id" });
+
+    this.labSamples.hasOne(this.labSamplesValidation, {
+      foreignKey: "lab_sample_id",
+      as: 'lab_samples_validation',
+    });
+    this.labSamplesValidation.belongsTo(this.labSamples, {
+      foreignKey: "lab_sample_id",
+      as: 'lab_samples_validation',
+    });
 
     this.plantExtractionSample.hasMany(this.labSamples, { as: "labSamples", foreignKey: "id",sourceKey: "lab_sample_id" });
     this.labSamples.belongsTo(this.plantExtractionSample, { foreignKey: "lab_sample_id" });
