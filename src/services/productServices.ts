@@ -7,6 +7,7 @@ import db from "../helpers/databaseConfig";
 import { createLog } from "../models/loggerModel"
 import * as moment from 'moment';
 import productModel from "../models/productModel";
+import plantsModel from "../models/productModel";
 
 
 
@@ -36,6 +37,7 @@ class product {
   private company;
   private plantExtractionSample;
   private labSamples;
+  private labSamplesValidation;
   private plantsPhysico;
   private productFile;
   private productVersion;
@@ -64,6 +66,7 @@ class product {
     this.company = productModel.company;
     this.plantExtractionSample= productModel.plantExtractionSample;
     this.labSamples = productModel.labSamples;
+    this.labSamplesValidation = plantsModel.labSamplesValidation
     this.plantsPhysico = productModel.plantsPhysico;
     this.productFile = productModel.productFile;
     this.productVersion = productModel.productVersion;
@@ -715,7 +718,13 @@ class product {
                             as: "labSamplesSuppliers",
                             attributes: ["supplier_name"],
                             required: false,
-                          }
+                          },
+                          {
+                            model: this.labSamplesValidation,
+                            as: "lab_samples_validation",
+                            attributes: ["observation_inputs"],
+                            required: false,
+                          },
                         ]
                       }
                     ]
