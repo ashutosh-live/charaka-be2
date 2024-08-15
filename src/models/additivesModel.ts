@@ -2929,15 +2929,11 @@ class Additives {
 
       if (request.body.isUltraprocessed || request.params && request.params.type == "ultra-processed") {
         additiveWhereCondition.is_ultraprocessed = request.body && request.body.isUltraprocessed ? request.body.isUltraprocessed : additiveWhereCondition.is_ultraprocessed = 1;
-      }else{
-        additiveWhereCondition.is_ultraprocessed = 0;
-      }
+      };
 
       if (request.body.isAnimalBased || request.params && request.params.type == "animal-based") {
         additiveWhereCondition.is_animal_based = request.body && request.body.isAnimalBased ? request.body.isAnimalBased : additiveWhereCondition.is_animal_based = 1;
-      }else{
-        additiveWhereCondition.isAnimalBased = 0;
-      }
+      };
 
       if (Object.keys(assignmentWhereCondition).length > 0) {
         assignmentWhereCondition.status = 1;
