@@ -78,6 +78,7 @@ class Additives {
   private plantExtractionSample;
   private labSamples;
   private plantsImages;
+  private additivesReplacementsComments;
 
   constructor() {
     this.additives = db.define(
@@ -2025,6 +2026,47 @@ class Additives {
       },
       {
         timestamps: false,
+      }
+    );
+
+    this.additivesReplacementsComments = db.define(
+      "additives_plant_replacements_comments",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        additives_plant_replacement_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        comment: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        }
+      },
+      {
+        timestamps: false,
+        freezeTableName: true,
       }
     );
 
@@ -5348,6 +5390,14 @@ class Additives {
                   id: additiveData.id,
                 }
               }).catch((err) => console.log(err));
+
+             await this.additivesReplacementsComments.create({
+              additives_plant_replacement_id: +additiveData?.id,
+              comment: additiveSet?.comment,
+              status: IS_ACTIVE,
+              created_by: additiveSet.createdBy,
+              updated_by: additiveSet.createdBy
+             }).catch((err) => console.log(err));
             }
 
             await this.additiveReplacementTags

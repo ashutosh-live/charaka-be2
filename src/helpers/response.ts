@@ -266,6 +266,10 @@ const responseCode = {
     'DASH0003': {
         code: 'DASH0003',
         msg: 'Atcc list displayed successfully'
+    },
+    'DASH0004': {
+        code: 'DASH0004',
+        msg: 'Gene detail displayed successfully'
     },    
     // Plant error code
     'PLANT0001': {

@@ -7,7 +7,7 @@ import { Request, Response } from "express";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import additivesModel from "./additivesModel";
 import plantModel from "./plantsModel";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant"
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, IS_ACTIVE } from "../helpers/constant"
 
 
 class AdditiveReplacement {
@@ -29,6 +29,7 @@ class AdditiveReplacement {
   private forms;
   private plantParts;
   private functionalities;
+  public additivesReplacementsComments;
 
     constructor() {
 
@@ -682,6 +683,48 @@ class AdditiveReplacement {
               timestamps: false,
             }
           );
+
+      this.additivesReplacementsComments = db.define(
+        "additives_plant_replacements_comments",
+        {
+          id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+          },
+          additives_plant_replacement_id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          comment: {
+            type: DataTypes.STRING,
+            allowNull: false,
+          },
+          status: {
+            type: DataTypes.INTEGER,
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+          },
+          created_at: {
+            type: DataTypes.DATE,
+          },
+          created_by: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          updated_by: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          }
+        },
+        {
+          timestamps: false,
+          freezeTableName: true,
+        }
+      );
+
 
       this.functionalities = additivesModel.functionalities;
       this.foodCategory = additivesModel.foodCategory;
@@ -2440,6 +2483,14 @@ class AdditiveReplacement {
                   additive_id: additiveId,
                 }
               });
+
+              await this.additivesReplacementsComments.create({
+                additives_plant_replacement_id: +replacementId,
+                comment: dataSet?.comment,
+                status: IS_ACTIVE,
+                created_by: userId,
+                updated_by: userId
+              }).catch(err => console.log(err));
             };
 
             if (dataSet.productCategory.length || dataSet.foodCategory.length) {

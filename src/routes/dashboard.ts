@@ -19,6 +19,9 @@ class Dashboard {
         this.router.post("/get-gene-list", this.dashboardController.getGeneList());
         this.router.post("/get-atcc-list", this.dashboardController.getAtccList());
 
+        //Detail page
+        this.router.get("/get-gene-detail/:geneId", this.dashboardController.getGeneDetail());
+
         return this.router;
     }
 }
