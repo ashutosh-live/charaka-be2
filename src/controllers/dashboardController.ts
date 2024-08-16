@@ -158,7 +158,7 @@ class DashboardController {
         /**
      * @swagger
      * /dashboard/get-gene-detail/{geneId}:
-     *   post:
+     *   get:
      *     tags:
      *       - DashboardController
      *     description:
