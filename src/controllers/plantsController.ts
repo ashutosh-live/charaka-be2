@@ -5183,7 +5183,6 @@ class PlantsController {
                             }
                             return apiResponse.ErrorResponse(response, "PLANT0002");
                         })
-                        return apiResponse.successResponseWithData(response, "LABSAMPLE0002", {message: "this is here working tesrt"});
                     }
 
                 } catch (error) {
