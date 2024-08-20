@@ -1010,6 +1010,10 @@ const responseCode = {
         code: 'ADTIVE0107',
         msg: 'Preparation unlinked successfully.'
     },
+    'ADTIVE0108': {
+        code: 'ADTIVE0108',
+        msg: 'Additive replacement comment history displayed successfully.'
+    },
 
     //
     'REGION0001': {

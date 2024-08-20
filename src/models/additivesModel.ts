@@ -9452,6 +9452,31 @@ class Additives {
       );
       return callback(true, "GEN0007", null);
     }
+  };
+
+
+  public async getAdditiveReplacementCommentHistory(additiveReplacementId: number, callback: Function): Promise<any> {
+    try {
+
+      let replacementCommentData = await this.additivesReplacementsComments.findAll({
+        attributes: [
+          ["id", "value"],
+          ["comment", "label"]
+        ],
+        where: {
+          additives_plant_replacement_id: +additiveReplacementId,
+          status: IS_ACTIVE
+        },
+        raw: true
+      }).catch(err => console.log(err));
+
+      return callback(false, "ADTIVE0108", replacementCommentData);
+    } catch (error) {
+      console.log(error);
+
+      createLog(error, "getAdditiveReplacementCommentHistory", { additiveReplacementId: additiveReplacementId }, "additivesModel");
+      return callback(true, "GEN0007", null);
+    }
   }
 
 }
