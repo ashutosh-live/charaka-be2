@@ -567,7 +567,7 @@ class product {
     }
   }
 
-  public async getproductDetail(productId: number, callback: Function): Promise<any> {
+  public async getproductDetail(productId: number, userId, callback: Function): Promise<any> {
     try {
       let check = false;
       let replacementData = await this.productAdditiveReplacements.findAll({
@@ -978,6 +978,16 @@ class product {
 
       productData["productAdditivePicklist"] = dataSet
       productData["replacementData"] = replacementData;
+
+      const sharedProduct = await this.sharedProduct.findOne({
+        where: {
+            user_product_id: productId,
+            shared_with: userId,
+            status: 1,
+        },
+    });   
+    const isSharedProduct = sharedProduct ? true : false;
+    productData["isSharedProduct"] = isSharedProduct;
 
       return callback(
         check,

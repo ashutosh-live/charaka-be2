@@ -1332,7 +1332,7 @@ class ProductsController {
                         const user_id = +request.headers.userId;
                         const roleId = (request.headers.userRole as string[]).map(val => +val);
                         productService.checkIfProductExistsToUser(user_id, roleId, parseInt(request.params.productId)).then((productDetails) => {
-                            productService.getproductDetail(productDetails.id, function (error, data, code) {
+                            productService.getproductDetail(productDetails.id, user_id, function (error, data, code) {
                                 if (error) {
                                     return apiResponse.ErrorResponse(response, code);
                                 } else {
