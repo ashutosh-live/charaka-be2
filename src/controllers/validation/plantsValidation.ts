@@ -677,8 +677,7 @@ class AddPlants {
 					});
 				});
 			}),
-			body("preparation").isLength({ min: 1 }).withMessage("Preparation is required Field.")
-
+			body("preparation").notEmpty().withMessage('Preparation field cannot be empty.').isLength({ min: 20}).withMessage("Preparation field should be more than 20 character.")
 		];
 	}
 
@@ -705,8 +704,8 @@ class AddPlants {
 						}
 					});
 				});
-			})
-
+			}),
+			body("preparation").notEmpty().withMessage('Preparation field cannot be empty.').isLength({ min: 20}).withMessage("Preparation field should be more than 20 character.")
 		];
 	}
 

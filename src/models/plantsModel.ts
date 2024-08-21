@@ -26,7 +26,6 @@ import productModel from "./productModel";
 
 import { PLANT_PROPERTY, PLANT_PROPERTY_SOURCE_LINK } from "../helpers/plantMapping";
 import { IS_ACTIVE, IS_INACTIVE } from "../helpers/constant";
-import { json } from "body-parser";
 
 class Plants {
   private plants;

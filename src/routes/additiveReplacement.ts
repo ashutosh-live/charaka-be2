@@ -32,6 +32,7 @@ class AdditiveReplacement {
         this.router.post("/replacement-group-properties/:replacementGroupId/:functionalityId",this.replacementController.getReplacementGroupProperties());
         this.router.put("/update-replacement-group-properties/:replacementGroupId/:functionalityId",this.replacementController.updateReplacementGroupProperties());
         this.router.get("/get-other-additives/:additiveReplacementId", this.replacementController.getOtherReplacements());
+        this.router.get("/get-replacements-comment-history/:additiveReplacementId",this.replacementController.getAdditiveReplacementCommentHistory());
 
         return this.router;
     }

@@ -266,6 +266,10 @@ const responseCode = {
     'DASH0003': {
         code: 'DASH0003',
         msg: 'Atcc list displayed successfully'
+    },
+    'DASH0004': {
+        code: 'DASH0004',
+        msg: 'Gene detail displayed successfully'
     },    
     // Plant error code
     'PLANT0001': {
@@ -1005,6 +1009,10 @@ const responseCode = {
     'ADTIVE0107': {
         code: 'ADTIVE0107',
         msg: 'Preparation unlinked successfully.'
+    },
+    'ADTIVE0108': {
+        code: 'ADTIVE0108',
+        msg: 'Additive replacement comment history displayed successfully.'
     },
 
     //
