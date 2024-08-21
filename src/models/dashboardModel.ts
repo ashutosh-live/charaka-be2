@@ -222,7 +222,7 @@ class Dashboard {
         data.url = {label: dataSet.url};
 
         tempData.rowList.push({
-          id: dataSet.plantId,
+          id: dataSet.id,
           data: data,
         });
       });
@@ -313,7 +313,7 @@ class Dashboard {
         data.description = {label: dataSet.description};
 
         tempData.rowList.push({
-          id: dataSet.plantId,
+          id: dataSet.id,
           data: data,
         });
       });
