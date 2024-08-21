@@ -87,7 +87,6 @@ class Additives {
         this.router.put("/update-replacements/:additiveReplacementId",this.additivesController.updateAdditiveReplacement());
         this.router.post("/get-replacements-list/:additiveId",this.additivesController.getAdditiveReplacement());
         this.router.delete("/replacements/:additiveReplacementId",this.additivesController.deleteReplacementById());
-        this.router.get("/get-replacements-comment-history/:additiveReplacementId",this.additivesController.getAdditiveReplacementCommentHistory());
 
         this.router.post("/add-replacements-regions",this.additivesController.addReplacementRegions());
         this.router.get("/get-replacements-regions/:id",this.additivesController.getAdditiveReplacementRegions());

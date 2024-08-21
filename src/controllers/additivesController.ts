@@ -4811,57 +4811,6 @@ class AdditivesController {
             }
         ]
     };
-
-     /**
-     * @swagger
-     * /additives/get-replacements-comment-history/{additiveReplacementId}:
-     *   get:
-     *     tags:
-     *       - AdditivesController
-     *     summary: Get a additives replacement comment history list by additive replacement id
-     *     parameters:
-     *       - in: path
-     *         name: additiveReplacementId
-     *         schema:
-     *           type: integer
-     *         required: true
-     *       - name: token
-     *         in: header
-     *         type: string
-     *         required: true
-     *         description: Get a additives replacement comment history.
-     *     responses:
-     *       200:
-     *         description: Additives replacement comment history list display Successfully
-     *
-     */
-
-    public getAdditiveReplacementCommentHistory(): any {
-        return [
-            authenticateJWT,
-            async (request: Request, response: Response) => {
-                try {
-                    const errors = validationResult(request);
-                    if (!errors.isEmpty()) {
-                        // Display sanitized values/errors messages.
-                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
-                    } else {
-
-                        additivesModel.getAdditiveReplacementCommentHistory(parseInt(request.params.additiveReplacementId), function (error: boolean, code: string, data: any) {
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, code, data);
-                            }
-
-                            return apiResponse.ErrorResponse(response, "GEN0007");
-                        })
-                    }
-                } catch (err) {
-                    createLog(err, 'getAdditiveReplacementCommentHistory', null, "additivesController");
-                    return apiResponse.ErrorResponse(response, "GEN0004");
-                }
-            }
-        ]
-    };
 };
 
 export default AdditivesController;
