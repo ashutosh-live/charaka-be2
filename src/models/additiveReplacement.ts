@@ -7,7 +7,7 @@ import { Request, Response } from "express";
 import { REPLACEMENT_FUNCTIONALITY_PROPERTIES } from "../helpers/additiveGroupMapping";
 import additivesModel from "./additivesModel";
 import plantModel from "./plantsModel";
-import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL } from "../helpers/constant"
+import { REWORK_PENDING_STATUS, COMPLETED_STATUS, PRIMARY_REPLACEMENT_TYPE, SECONDARY_REPLACEMENT_TYPE, PRIMARY_REPLACEMENT_TYPE_LABEL, SECONDARY_REPLACEMENT_TYPE_LABEL, IS_ACTIVE } from "../helpers/constant"
 
 
 class AdditiveReplacement {
@@ -29,6 +29,8 @@ class AdditiveReplacement {
   private forms;
   private plantParts;
   private functionalities;
+  public additivesReplacementsComments;
+  private users;
 
     constructor() {
 
@@ -683,6 +685,104 @@ class AdditiveReplacement {
             }
           );
 
+      this.additivesReplacementsComments = db.define(
+        "additives_plant_replacements_comments",
+        {
+          id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+          },
+          additives_plant_replacement_id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          comment: {
+            type: DataTypes.STRING,
+            allowNull: false,
+          },
+          status: {
+            type: DataTypes.INTEGER,
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+          },
+          created_at: {
+            type: DataTypes.DATE,
+          },
+          created_by: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          },
+          updated_by: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+          }
+        },
+        {
+          timestamps: false,
+          freezeTableName: true,
+        }
+      );
+
+
+    this.users = db.define(
+      "users",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        email: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        first_name: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        last_name: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        password: {
+          type: DataTypes.STRING,
+          allowNull: false,
+        },
+        status: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+        company_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+      },
+      {
+        timestamps: false,
+      }
+    );
+
+
       this.functionalities = additivesModel.functionalities;
       this.foodCategory = additivesModel.foodCategory;
       this.productCategory = additivesModel.productCategory;
@@ -764,6 +864,11 @@ class AdditiveReplacement {
         foreignKey: 'additive_id',
         targetKey: 'id',
         as: 'additiveReplacementFunctionality'
+      });
+
+      this.additivesReplacementsComments.belongsTo(this.users, {
+        as: "additivesReplacementsUsersComments",
+        foreignKey: "created_by",
       });
       
     }
@@ -2440,6 +2545,14 @@ class AdditiveReplacement {
                   additive_id: additiveId,
                 }
               });
+
+              await this.additivesReplacementsComments.create({
+                additives_plant_replacement_id: +replacementId,
+                comment: dataSet?.comment,
+                status: IS_ACTIVE,
+                created_by: userId,
+                updated_by: userId
+              }).catch(err => console.log(err));
             };
 
             if (dataSet.productCategory.length || dataSet.foodCategory.length) {
@@ -2730,6 +2843,40 @@ class AdditiveReplacement {
       return callback(true, null, "GEN0004");
     }
   };
+
+  public async getAdditiveReplacementCommentHistory(additiveReplacementId: number, callback: Function): Promise<any> {
+    try {
+
+      let replacementCommentData = await this.additivesReplacementsComments.findAll({
+        attributes: [
+          ["comment", "comment"],
+          [Sequelize.fn("CONCAT", Sequelize.col("additivesReplacementsUsersComments.first_name"), " ", Sequelize.col("additivesReplacementsUsersComments.last_name")), "addedBy",],
+          [Sequelize.literal('DATE_FORMAT(`additives_plant_replacements_comments`.`created_at`, "%m-%d-%Y")'), 'addedOn'],
+        ],
+        include: [
+          {
+            model: this.users,
+            as: "additivesReplacementsUsersComments",
+            attributes: [],
+            required: true,
+          },
+        ],
+        where: {
+          additives_plant_replacement_id: +additiveReplacementId,
+          status: IS_ACTIVE
+        },
+        order: [["id", "Desc"]],
+        raw: true
+      }).catch(err => console.log(err));
+
+      return callback(false, "ADTIVE0108", replacementCommentData);
+    } catch (error) {
+      console.log(error);
+
+      createLog(error, "getAdditiveReplacementCommentHistory", { additiveReplacementId: additiveReplacementId }, "additiveReplacementModel");
+      return callback(true, "GEN0007", null);
+    }
+  }
 
 }
 

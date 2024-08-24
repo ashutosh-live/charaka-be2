@@ -4810,7 +4810,7 @@ class AdditivesController {
                 }
             }
         ]
-    }
-}
+    };
+};
 
 export default AdditivesController;

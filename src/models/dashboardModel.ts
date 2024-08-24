@@ -4,6 +4,7 @@ import { Request } from "express";
 import { DataTypes, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 import {createLog} from "./loggerModel";
+import * as moment from "moment";
 
 class Dashboard {
   private scrapSnapGene;
@@ -221,7 +222,7 @@ class Dashboard {
         data.url = {label: dataSet.url};
 
         tempData.rowList.push({
-          id: dataSet.plantId,
+          id: dataSet.id,
           data: data,
         });
       });
@@ -312,7 +313,7 @@ class Dashboard {
         data.description = {label: dataSet.description};
 
         tempData.rowList.push({
-          id: dataSet.plantId,
+          id: dataSet.id,
           data: data,
         });
       });
@@ -324,6 +325,52 @@ class Dashboard {
       return callback(true, error);
     }
   }
+
+
+  public async getGeneDetails(geneId: number, callback: Function): Promise<any> {
+    try {
+    
+      let geneData = await this.scrapSnapGene.findOne({
+        attributes: [
+          ["id", "id"],
+          ["name", "name"],
+          ["vendor", "vendor"],
+          ["plasmidType", "plasmidType"],
+          ["cloningMethod", "cloningMethod"],
+          ["size", "size"],
+          ["genBank", "genBank"],
+          ["stable", "stable"],
+          ["constitutive", "constitutive"],
+          ["viral", "viral"],
+          ["url", "url"],
+          ["created_at", "createdAt"],
+          ["created_by", "createdBy"],
+          ["updated_at", "updatedAt"],
+          ["updated_by", "updatedBy"]
+        ],
+        where: {
+          id: geneId,
+        }
+      }).catch(err => console.log(err));
+
+      geneData = JSON.parse(JSON.stringify(geneData));
+
+      geneData.createdAt = geneData.createdAt
+      ? moment(geneData.createdAt).format("x")
+      : geneData.createdAt;
+    geneData.updatedAt = geneData.updatedAt
+      ? moment(geneData.updatedAt).format("x")
+      : geneData.updatedAt;
+
+
+      return callback(false, geneData);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getGeneDetails", geneId, "dashboardModel");
+      return callback(true, error);
+    }
+  }
+
 }
 
 export default new Dashboard();
