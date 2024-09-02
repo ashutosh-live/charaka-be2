@@ -1148,7 +1148,7 @@ class productFormulation {
                 replacement_group_id: 0,
                 additives_plant_replacement_id: 0,
                 user_product_additives_id: objKey ? parseInt(objKey) : 0,
-                additive_id: objValue.additive_Id,
+                additive_id: objValue.additiveId,
                 weight: weight,
                 lab_sample_id: labSampleId,
                 percentage: percent,
