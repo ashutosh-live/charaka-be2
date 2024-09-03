@@ -2745,10 +2745,7 @@ class Additives {
     }
   }
 
-  public async getAdditiveTaskList(
-    request: Request,
-    callback: Function
-  ): Promise<any> {
+  public async getAdditiveTaskList(request: Request, callback: Function): Promise<any> {
     try {
       let limit = request.body.limit
         ? request.body.limit
@@ -2971,8 +2968,36 @@ class Additives {
 
       if (request.body.isUltraprocessed || request.params && request.params.type == "ultra-processed") {
         additiveWhereCondition.is_ultraprocessed = request.body && request.body.isUltraprocessed ? request.body.isUltraprocessed : additiveWhereCondition.is_ultraprocessed = 1;
-      }else{
-        additiveWhereCondition.is_ultraprocessed = 0;
+      } else {
+        let ultraProcessed = {
+          [Op.or]: [
+            { is_ultraprocessed: 0 },
+            {
+              [Op.and]: [
+                { is_ultraprocessed: 1 },
+                { enumber: { [Op.not]: null } }
+              ]
+            }
+          ]
+        }
+
+
+        if (additiveWhereCondition[Op.or as any]) {
+          additiveWhereCondition = {
+            [Op.and]: [
+              {
+                [Op.or]: additiveWhereCondition[Op.or as any]
+              },
+              ultraProcessed
+            ]
+          }
+          delete additiveWhereCondition[Op.or as any];
+        } else {
+          additiveWhereCondition = {
+            ...additiveWhereCondition,
+            ...ultraProcessed
+          };
+        }
       }
       if (request.body.isAnimalBased || request.params && request.params.type == "animal-based") {
         additiveWhereCondition.is_animal_based = request.body && request.body.isAnimalBased ? request.body.isAnimalBased : additiveWhereCondition.is_animal_based = 1;
