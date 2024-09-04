@@ -147,14 +147,14 @@ export const PLANT_PROPERTY = [
         type: 'number'
     },
     {
-        ID: 'foam_ability',
+        ID: 'foamAbility',
         DbName: 'foam_ability',
         DbTable: "plants_physicochemical_properties",
         Label: 'Foam Stability (%)',
         type: 'number'
     },
     {
-        ID: 'foam_capacity',
+        ID: 'foamCapacity',
         DbName: 'foam_capacity',
         DbTable: "plants_physicochemical_properties",
         Label: 'Foam Capacity (%)',
@@ -711,56 +711,56 @@ export const PLANT_PROPERTY_SOURCE_LINK = [
         type: 'number'
     },
     {
-        ID: 'antioxidant_acitivitySourceLink',
+        ID: 'antioxidantAcitivitySourceLink',
         DbName: 'antioxidant_acitivity',
         DbTable: "plants_physicochemical_properties",
         Label: 'antioxidant_acitivity',
         type: 'number'
     },
     {
-        ID: 'emulsion_stabilitySourceLink',
+        ID: 'emulsionStabilitySourceLink',
         DbName: 'emulsion_stability',
         DbTable: "plants_physicochemical_properties",
         Label: 'emulsion_stability',
         type: 'number'
     },
     {
-        ID: 'emulsion_abilitySourceLink',
+        ID: 'emulsionAbilitySourceLink',
         DbName: 'emulsion_ability',
         DbTable: "plants_physicochemical_properties",
         Label: 'emulsion_ability',
         type: 'number'
     },
     {
-        ID: 'foam_abilitySourceLink',
+        ID: 'foamAbilitySourceLink',
         DbName: 'foam_ability',
         DbTable: "plants_physicochemical_properties",
         Label: 'foam_ability',
         type: 'number'
     },
     {
-        ID: 'foam_capacitySourceLink',
+        ID: 'foamCapacitySourceLink',
         DbName: 'foam_capacity',
         DbTable: "plants_physicochemical_properties",
         Label: 'foam_capacity',
         type: 'number'
     },
     {
-        ID: 'water_holding_capacitySourceLink',
+        ID: 'waterHoldingCapacitySourceLink',
         DbName: 'water_holding_capacity',
         DbTable: "plants_physicochemical_properties",
         Label: 'water_holding_capacity',
         type: 'number'  
     },
     {
-        ID: 'oil_holding_capacitySourceLink',
+        ID: 'oilHoldingCapacitySourceLink',
         DbName: 'oil_holding_capacity',
         DbTable: "plants_physicochemical_properties",
         Label: 'oil_holding_capacity',
         type: 'number'
     },
     {
-        ID: 'least_gelation_concentrationSourceLink',
+        ID: 'leastGelationConcentrationSourceLink',
         DbName: 'least_gelation_concentration',
         DbTable: "plants_physicochemical_properties",
         Label: 'least_gelation_concentration',
@@ -774,7 +774,7 @@ export const PLANT_PROPERTY_SOURCE_LINK = [
         type: 'number'
     },
     {
-        ID: 'zeta_potentialSourceLink',
+        ID: 'zetaPotentialSourceLink',
         DbName: 'zeta_potential',
         DbTable: "plants_physicochemical_properties",
         Label: 'zeta_potential',
@@ -1089,35 +1089,35 @@ export const PLANT_PROPERTY_SOURCE_LINK = [
         type: 'string'
     },
     {
-        ID: 'titrable_aciditySourceLink',
+        ID: 'titrableAciditySourceLink',
         DbName: 'titrable_acidity',
         DbTable: "plants_physicochemical_properties",
         Label: 'titrable_acidity',
         type: 'number'
     },
     {
-        ID: 'relative_sweetnessSourceLink',
+        ID: 'relativeSweetnessSourceLink',
         DbName: 'relative_sweetness',
         DbTable: "plants_physicochemical_properties",
         Label: 'relative_sweetness',
         type: 'number'
     },
     {
-        ID: 'glycemic_indexSourceLink',
+        ID: 'glycemicIndexSourceLink',
         DbName: 'glycemic_index',
         DbTable: "plants_physicochemical_properties",
         Label: 'glycemic_index',
         type: 'number'
     },
     {
-        ID: 'chelating_activitySourceLink',
+        ID: 'chelatingActivitySourceLink',
         DbName: 'chelating_activity',
         DbTable: "plants_physicochemical_properties",
         Label: 'chelating_activity',
         type: 'number'
     },
     {
-        ID: 'swelling_capacitySourceLink',
+        ID: 'swellingCapacitySourceLink',
         DbName: 'swelling_capacity',
         DbTable: "plants_physicochemical_properties",
         Label: 'swelling_capacity',
