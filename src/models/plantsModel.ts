@@ -5557,21 +5557,21 @@ class Plants {
             ["impact", "impact"],
             ["others", "others"],
             ["hlb", "hlb"],
-            ["chelating_activity", "chelating_activity"],
-            ["swelling_capacity", "swelling_capacity"],
+            ["chelating_activity", "chelatingActivity"],
+            ["swelling_capacity", "swellingCapacity"],
             ["water_activity", "waterActivity"],
-            "titrable_acidity",
-            "relative_sweetness",
-            "glycemic_index",
-            "antioxidant_acitivity",
-            "emulsion_stability",
-            "emulsion_ability",
-            "foam_ability",
-            "foam_capacity",
-            "water_holding_capacity",
-            "oil_holding_capacity",
-            "least_gelation_concentration",
-            "zeta_potential",
+            ["titrable_acidity", "titrableAcidity"],
+            ["relative_sweetness", "relativeSweetness"],
+            ["glycemic_index", "glycemicIndex"],
+            ["antioxidant_acitivity", "antioxidantAcitivity"],
+            ["emulsion_stability", "emulsionStability"],
+            ["emulsion_ability", "emulsionAbility"],
+            ["foam_ability", "foamAbility"],
+            ["foam_capacity", "foamCapacity"],
+            ["water_holding_capacity", "waterHoldingCapacity"],
+            ["oil_holding_capacity", "oilHoldingCapacity"],
+            ["least_gelation_concentration", "leastGelationConcentration"],
+            ["zeta_potential", "zetaPotential"],
             ["created_at", "createdAt"],
             ["updated_at", "updatedAt"],
             ["created_by", "createdBy"],
@@ -5582,11 +5582,11 @@ class Plants {
         plantsPhysico = JSON.parse(JSON.stringify(plantsPhysico));
 
         if (plantsPhysico) {
-          plantsPhysico['swelling_capacity'] = plantsPhysico['swelling_capacity'] || Number.isInteger(plantsPhysico['swelling_capacity']) ? plantsPhysico['swelling_capacity'].toString() : '';
-          plantsPhysico['titrable_acidity'] = plantsPhysico['titrable_acidity'] || Number.isInteger(plantsPhysico['titrable_acidity']) ? plantsPhysico['titrable_acidity'].toString() : '';
-          plantsPhysico['relative_sweetness'] = plantsPhysico['relative_sweetness'] || Number.isInteger(plantsPhysico['relative_sweetness']) ? plantsPhysico['relative_sweetness'].toString() : '';
-          plantsPhysico['glycemic_index'] = plantsPhysico['glycemic_index'] || Number.isInteger(plantsPhysico['glycemic_index']) ? plantsPhysico['glycemic_index'].toString() : '';
-          plantsPhysico['chelating_activity'] = plantsPhysico['chelating_activity'] || Number.isInteger(plantsPhysico['chelating_activity']) ? plantsPhysico['chelating_activity'].toString() : '';
+          plantsPhysico['swellingCapacity'] = plantsPhysico['swellingCapacity'] || Number.isInteger(plantsPhysico['swellingCapacity']) ? plantsPhysico['swellingCapacity'].toString() : '';
+          plantsPhysico['titrableAcidity'] = plantsPhysico['titrableAcidity'] || Number.isInteger(plantsPhysico['titrableAcidity']) ? plantsPhysico['titrableAcidity'].toString() : '';
+          plantsPhysico['relativeSweetness'] = plantsPhysico['relativeSweetness'] || Number.isInteger(plantsPhysico['relativeSweetness']) ? plantsPhysico['relativeSweetness'].toString() : '';
+          plantsPhysico['glycemicIndex'] = plantsPhysico['glycemicIndex'] || Number.isInteger(plantsPhysico['glycemicIndex']) ? plantsPhysico['glycemicIndex'].toString() : '';
+          plantsPhysico['chelatingActivity'] = plantsPhysico['chelatingActivity'] || Number.isInteger(plantsPhysico['chelatingActivity']) ? plantsPhysico['chelatingActivity'].toString() : '';
           if (plantsPhysico && Object.keys(plantsPhysico).length) {
             plantsPhysico.createdAt = plantsPhysico.createdAt
               ? moment(plantsPhysico.createdAt).format("x")
