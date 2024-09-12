@@ -2965,43 +2965,62 @@ class Additives {
         assignmentWhereCondition.assigned_to = request.body.foodCategoryAssignedTo;
         //console.log('food category assign to', request.body.foodCategoryAssignedTo)
       }
+  
+      if (request.params && request.params.type == "ultra-processed") {
+        additiveWhereCondition.is_ultraprocessed = 1;
+      } 
 
-      if (request.body.isUltraprocessed || request.params && request.params.type == "ultra-processed") {
-        additiveWhereCondition.is_ultraprocessed = request.body && request.body.isUltraprocessed ? request.body.isUltraprocessed : additiveWhereCondition.is_ultraprocessed = 1;
-      } else {
-        let ultraProcessed = {
-          [Op.or]: [
-            { is_ultraprocessed: 0 },
-            {
-              [Op.and]: [
-                { is_ultraprocessed: 1 },
-                { enumber: { [Op.not]: null } }
-              ]
-            }
-          ]
-        }
-
-
-        if (additiveWhereCondition[Op.or as any]) {
-          additiveWhereCondition = {
-            [Op.and]: [
-              {
-                [Op.or]: additiveWhereCondition[Op.or as any]
-              },
-              ultraProcessed
-            ]
-          }
-          delete additiveWhereCondition[Op.or as any];
-        } else {
-          additiveWhereCondition = {
-            ...additiveWhereCondition,
-            ...ultraProcessed
-          };
-        }
+      if (request.body && request.body.isUltraprocessed && request.body.isUltraprocessed === 1) {
+        additiveWhereCondition.is_ultraprocessed = 1;
+        additiveWhereCondition.enumber = {
+          [Op.not]:null
+        };
+      } 
+      if (request.body && request.body.isUltraprocessed === 0) {
+        additiveWhereCondition.is_ultraprocessed = 0;
       }
-      if (request.body.isAnimalBased || request.params && request.params.type == "animal-based") {
-        additiveWhereCondition.is_animal_based = request.body && request.body.isAnimalBased ? request.body.isAnimalBased : additiveWhereCondition.is_animal_based = 1;
-      }else{
+      // else {
+      //   let ultraProcessed = {
+      //     [Op.or]: [
+      //       { is_ultraprocessed: 0 },
+      //       {
+      //         [Op.and]: [
+      //           { is_ultraprocessed: 1 },
+      //           { enumber: { [Op.not]: null } }
+      //         ]
+      //       }
+      //     ]
+      //   }
+
+
+      //   if (additiveWhereCondition[Op.or as any]) {
+      //     additiveWhereCondition = {
+      //       [Op.and]: [
+      //         {
+      //           [Op.or]: additiveWhereCondition[Op.or as any]
+      //         },
+      //         ultraProcessed
+      //       ]
+      //     }
+      //     delete additiveWhereCondition[Op.or as any];
+      //   } else {
+      //     additiveWhereCondition = {
+      //       ...additiveWhereCondition,
+      //       ...ultraProcessed
+      //     };
+      //   }
+      // }
+      // if (request.body.isAnimalBased || request.params && request.params.type == "animal-based") {
+      //   additiveWhereCondition.is_animal_based = request.body && request.body.isAnimalBased ? request.body.isAnimalBased : additiveWhereCondition.is_animal_based = 1;
+      // }
+      if (request.params && request.params.type == "animal-based") {
+        additiveWhereCondition.is_animal_based = 1;
+      } 
+
+      if (request.body && request.body.isAnimalBased && request.body.isAnimalBased === 1) {
+        additiveWhereCondition.is_animal_based = 1;
+      } 
+      if (request.body && request.body.isAnimalBased === 0) {
         additiveWhereCondition.is_animal_based = 0;
       }
 
