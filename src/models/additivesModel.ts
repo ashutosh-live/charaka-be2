@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { DataTypes, INTEGER, Op, Sequelize } from "sequelize";
+import { DataTypes, INTEGER, Op, Sequelize,QueryTypes } from "sequelize";
 import db from "../helpers/databaseConfig";
 import {
   AddFunctionalities,
@@ -12,6 +12,7 @@ import {
   AdditiveReplacement,
   AdditiveReplacementRegions,
   AddAdditives,
+  PlantExtractionValidate
 } from "../interface/additives";
 import { addAdditiveRegions } from "../interface/region";
 import * as moment from "moment";
@@ -1536,8 +1537,7 @@ class Additives {
         },
       },
       {
-        timestamps: false,
-        freezeTableName: true
+        timestamps: false
       }
     );
 
@@ -5363,16 +5363,18 @@ class Additives {
           raw: true
         }).catch(error => console.log(error));
 
-        let plantExtractionValidate = await this.plantsExtraction.findOne({
-          attributes: ["id", "preparation"],
-          where: {
-            id: +additiveSet?.plantExtractionId,
-          },
-          raw:true
-        }).catch(err => console.log(err));
 
-        if (!plantExtractionValidate || plantExtractionValidate?.preparation.length < 20) {
-            return reject({ code: 'ADTIVE0109'});
+        let plantExtractionValidate = await db.query(
+          `SELECT id, preparation FROM plants_extractions WHERE id = ? LIMIT 1`,
+          {
+            replacements: [additiveSet?.plantExtractionId],
+            type: QueryTypes.SELECT,
+            plain: true
+          }
+        ) as PlantExtractionValidate;
+
+        if (!plantExtractionValidate || (plantExtractionValidate.preparation?.length || 0) < 20) {
+          return reject({ code: 'ADTIVE0109' });
         }
 
         let dbSet = {

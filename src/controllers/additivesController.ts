@@ -2736,7 +2736,7 @@ class AdditivesController {
 
                         additivesModel.addReplacement(additiveData).then(() => {
                             additivesModel.addBulkReplacement(additiveData, function (subError: boolean,subData: any) {
-                                console.log(subError);
+                                // console.log(subError);
                                 if (!subError) {
                                     return apiResponse.successResponseWithData(response, "ADTIVE0028",additiveData);
                                 }else{
