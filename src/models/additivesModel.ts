@@ -1537,6 +1537,7 @@ class Additives {
       },
       {
         timestamps: false,
+        freezeTableName: true
       }
     );
 
