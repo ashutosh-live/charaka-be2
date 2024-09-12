@@ -1485,7 +1485,7 @@ class Additives {
     );
 
     this.plantsExtraction = db.define(
-      "plants_extraction",
+      "plants_extractions",
       {
         id: {
           type: DataTypes.INTEGER,
@@ -5364,17 +5364,15 @@ class Additives {
         }).catch(error => console.log(error));
 
         let plantExtractionValidate = await this.plantsExtraction.findOne({
+          attributes: ["id", "preparation"],
           where: {
             id: +additiveSet?.plantExtractionId,
-            preparation: {
-              [Op.gte]: Sequelize.literal('LENGTH(preparation) >= 20')
-            }
           },
           raw:true
         }).catch(err => console.log(err));
 
-        if (!plantExtractionValidate) {
-          return reject({ code: 'ADTIVE0109'});
+        if (!plantExtractionValidate || plantExtractionValidate?.preparation.length < 20) {
+            return reject({ code: 'ADTIVE0109'});
         }
 
         let dbSet = {
