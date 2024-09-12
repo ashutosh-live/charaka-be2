@@ -2743,6 +2743,8 @@ class AdditivesController {
                                     return apiResponse.unauthorizedResponse(response, "GEN0007");
                                 }
                             })
+                         }).catch((error) => {
+                            return apiResponse.ErrorResponse(response, error.code ? error.code : "GEN0007");
                          })
 
 

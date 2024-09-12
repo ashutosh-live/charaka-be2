@@ -5362,6 +5362,20 @@ class Additives {
           raw: true
         }).catch(error => console.log(error));
 
+        let plantExtractionValidate = await this.plantsExtraction.findOne({
+          where: {
+            id: +additiveSet?.plantExtractionId,
+            preparation: {
+              [Op.gte]: Sequelize.literal('LENGTH(preparation) >= 20')
+            }
+          },
+          raw:true
+        }).catch(err => console.log(err));
+
+        if (!plantExtractionValidate) {
+          return reject({ code: 'ADTIVE0109'});
+        }
+
         let dbSet = {
           additive_id: additiveSet.additiveId,
           plant_functionality_id: additiveSet.plantFunctionalityId,
