@@ -2974,7 +2974,7 @@ class Additives {
       if (request.body && request.body.isUltraprocessed && request.body.isUltraprocessed === 1) {
         additiveWhereCondition.is_ultraprocessed = 1;
         additiveWhereCondition.enumber = {
-          [Op.not]:null
+          [Op.ne]: ''
         };
       } 
       if (request.body && request.body.isUltraprocessed === 0) {
