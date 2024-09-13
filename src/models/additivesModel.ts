@@ -2958,6 +2958,9 @@ class Additives {
 
       // Need to add the filter for the food category and assign To as per the food category 
       let assignmentWhereCondition: { [k: string]: any } = {};
+      additiveWhereCondition.enumber = {
+        [Op.ne]: ''
+      };
       if (request.body.foodCategory) {
         assignmentWhereCondition.food_category_id = request.body.foodCategory;
         //console.log('food category', request.body.foodCategory)
@@ -2973,9 +2976,6 @@ class Additives {
 
       if (request.body && request.body.isUltraprocessed && request.body.isUltraprocessed === 1) {
         additiveWhereCondition.is_ultraprocessed = 1;
-        additiveWhereCondition.enumber = {
-          [Op.ne]: ''
-        };
       } 
       if (request.body && request.body.isUltraprocessed === 0) {
         additiveWhereCondition.is_ultraprocessed = 0;
