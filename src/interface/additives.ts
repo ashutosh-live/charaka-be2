@@ -107,5 +107,10 @@ interface AdditivesMapWithFoodCat{
     createdAt: string
 }
 
+interface PlantExtractionValidate {
+    id: number;
+    preparation: string;
+}
 
-export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities, AdditiveUpdateReplacement, updateAdditivesynonyms,addAdditivesynonyms,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat,AdditiveReplacement,AdditiveReplacementRegions};
+
+export {AddAdditives,AdditivesMapWithFoodCat,UpdateAdditives,AddFunctionalities, AdditiveUpdateReplacement, updateAdditivesynonyms,addAdditivesynonyms,UpdateFunctionalities,AdditiveProductCat,AdditiveFoodCat,AdditiveReplacement,AdditiveReplacementRegions, PlantExtractionValidate};

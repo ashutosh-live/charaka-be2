@@ -1014,6 +1014,10 @@ const responseCode = {
         code: 'ADTIVE0108',
         msg: 'Additive replacement comment history displayed successfully.'
     },
+    'ADTIVE0109': {
+        code: 'ADTIVE0109',
+        msg: 'Preparation is less than 20 characters.'
+    },
 
     //
     'REGION0001': {
