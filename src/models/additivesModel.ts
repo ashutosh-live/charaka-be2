@@ -1486,7 +1486,7 @@ class Additives {
     );
 
     this.plantsExtraction = db.define(
-      "plants_extractions",
+      "plants_extraction",
       {
         id: {
           type: DataTypes.INTEGER,
@@ -5373,7 +5373,7 @@ class Additives {
           }
         ) as PlantExtractionValidate;
 
-        if (!plantExtractionValidate || (plantExtractionValidate.preparation?.length || 0) < 20) {
+        if (!plantExtractionValidate || (plantExtractionValidate.preparation?.length || 0) <= 20) {
           return reject({ code: 'ADTIVE0109' });
         }
 

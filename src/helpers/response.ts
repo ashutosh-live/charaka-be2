@@ -1016,7 +1016,7 @@ const responseCode = {
     },
     'ADTIVE0109': {
         code: 'ADTIVE0109',
-        msg: 'Preparation is less than 20 characters or may be Generic Preparation.'
+        msg: 'Preparation is less than 20 characters.'
     },
 
     //
