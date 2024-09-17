@@ -922,6 +922,16 @@ class product {
               user_product_id: productId,
             },
           },
+          {
+            model: this.productTeamMembers,
+            as: "shared_team_members",
+            attributes: ['user_id'],
+            where: {
+              user_product_id: productId,
+              user_id: userId,
+            },
+            required: false,
+          },
         ],
         order: [
           ["product_photos", "default_image", "DESC"],
