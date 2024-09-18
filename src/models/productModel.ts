@@ -3202,6 +3202,16 @@ class productModel {
       as: "product_files",
     });
     this.productFile.belongsTo(this.product, { foreignKey: "id" });
+
+    this.product.hasMany(this.productTeamMembers, {
+      foreignKey: 'user_product_id',
+      as: 'shared_team_members'
+    });
+    
+    this.productTeamMembers.belongsTo(this.product, {
+      foreignKey: 'user_product_id',
+      as: 'product'
+    });
   }
 
 
