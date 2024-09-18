@@ -997,7 +997,12 @@ class product {
         },
     });   
     const isSharedProduct = sharedProduct ? true : false;
-    productData["isSharedProduct"] = isSharedProduct;
+
+    const isOwnerTeammemberShared = !isSharedProduct ||
+    productData?.user_id === userId ||
+    productData?.shared_team_members?.some(member => member.user_id === userId);
+
+    productData["isOwnerTeammemberSshared"] = isOwnerTeammemberShared;
 
       return callback(
         check,
