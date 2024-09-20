@@ -7816,6 +7816,9 @@ class Plants {
       if (Object.keys(labSampleData).length) {
         labSampleData.forEach((data) => {
           let tempData: { [k: string]: any } = {};
+          data?.lab_samples_validation?.observation_inputs?.inventory?.inventoryData.forEach((invertory: any) => {
+            invertory.savedInDb = true;
+          });
 
           tempData.labSampleInfo = {
             sampleNo: data?.sample_no,            
@@ -8209,6 +8212,9 @@ class Plants {
       }
 
       if (labSampleValidationSet.observation_inputs !== null) {
+        labSampleValidationSet.observation_inputs?.inventory?.inventoryData.map((inventory: any) => {
+          inventory.savedInDb = true;
+        });
         dbSet.observation_inputs = labSampleValidationSet.observation_inputs;
 
         if (labSampleValidationSet.observation_inputs && labSampleValidationSet.observation_inputs.inventory &&
@@ -8848,6 +8854,38 @@ class Plants {
       createLog(error, "preparationFiltersList", null, "plantModel");
 
       return callback(true, null, "GEN0007");
+    }
+  };
+
+  public async getLabValidationFromId(labSampleId: number, callback: Function): Promise<any> {
+    try {
+      let labValidationData = await this.labSamplesValidation.findOne({
+        attributes: [["observation_inputs", "observationInputs"]],
+        where: {
+          lab_sample_id: labSampleId
+        }
+      }).catch(error => console.log(error));
+      labValidationData = JSON.parse(JSON.stringify(labValidationData));
+      return callback(labValidationData ? false : true, labValidationData);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "getLabValidationFromId", null, "plantModel");
+      return callback(true, null, "PLANT0002");
+    }
+  };
+
+  public async updateLabSampleInventoryValidation(labSampleId: number, inventoryObservationData: any, callback: Function): Promise<any> {
+    try {
+      let labValidationData = await this.labSamplesValidation.update({ observation_inputs: inventoryObservationData }, {
+        where: {
+          lab_sample_id: labSampleId
+        }
+      }).catch(error => console.log(error));
+      return callback(labValidationData ? false : true);
+    } catch (error) {
+      console.log(error);
+      createLog(error, "updateLabSampleInventoryValidation", null, "plantModel");
+      return callback(true, null, "PLANT0002");
     }
   };
 
