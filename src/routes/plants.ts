@@ -140,6 +140,7 @@ class Plants {
         this.router.post("/get-extractions-list", this.plantsController.getPlantExtractions());
         this.router.get("/extraction-filters-list", this.plantsController.extractionFiltersList());
         this.router.post("/update-lab-sample-by-sample-ids", this.plantsController.updateLabSampleBySampleIDs())
+        this.router.post("/save-inventory-documents/:labSampleId", upload.any(), this.plantsController.saveInventoryDocuments());
 
         return this.router;
     }
