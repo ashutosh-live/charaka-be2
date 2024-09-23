@@ -25,7 +25,7 @@ import { createLog } from "./loggerModel";
 import productModel from "./productModel";
 
 import { PLANT_PROPERTY, PLANT_PROPERTY_SOURCE_LINK } from "../helpers/plantMapping";
-import { IS_ACTIVE, IS_INACTIVE } from "../helpers/constant";
+import { IS_ACTIVE, IS_INACTIVE, CREDIT, DEBIT } from "../helpers/constant";
 
 class Plants {
   private plants;
@@ -64,6 +64,7 @@ class Plants {
   public productFormulation;
   public productFormulationDetails;
   private plantPreparationSourceLink;
+  private labSamplesValidationInventory;
 
   constructor() {
     this.plants = db.define(
@@ -1655,6 +1656,61 @@ class Plants {
       }
     );
 
+    this.labSamplesValidationInventory = db.define(
+      "lab_samples_inventory",
+      {
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+        },
+        lab_sample_validation_id  : {
+          type: DataTypes.INTEGER,
+        },
+        price: {
+          type: DataTypes.STRING,
+        },
+        price_unit: {
+          type: DataTypes.STRING,
+        },
+        quantity: {
+          type: DataTypes.STRING,
+        },
+        quantity_unit: {
+          type: DataTypes.STRING,
+        },
+        order_date: {
+          type: DataTypes.STRING,
+        },
+        file_path: {
+          type: DataTypes.STRING,
+        },
+        inventory_flag: {
+          type: DataTypes.ENUM(CREDIT, DEBIT),
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_by: {
+          type: DataTypes.INTEGER,
+        },
+      },
+      {
+        timestamps: false,
+        freezeTableName: true
+      }
+    );
+
     this.suppliers.hasOne(this.labSamples, { foreignKey: "supplier_id" });
     this.labSamples.belongsTo(this.suppliers, { foreignKey: "supplier_id" });
 
@@ -2423,6 +2479,8 @@ class Plants {
 
     this.productFormulationDetails.belongsTo(this.productFormulation, { foreignKey: 'formulation_id', targetKey: "formulation_id", as: "productFormulation" });
 
+    this.labSamplesValidation.hasMany(this.labSamplesValidationInventory, { as: "labSamplesValidationInventory", foreignKey: "lab_sample_validation_id" });
+    this.labSamplesValidationInventory.belongsTo(this.labSamplesValidation, { foreignKey: "id" });
   }
 
   public async addPlants(plantSet: AddPlant, callback: Function): Promise<any> {
@@ -7758,6 +7816,23 @@ class Plants {
           },
           {
             model: this.labSamplesValidation,
+            include: [
+              {
+                model: this.labSamplesValidationInventory,
+                as: "labSamplesValidationInventory",
+                attributes: [
+                  ["id", "id"],
+                  ["price", "price"],
+                  ["price_unit", "priceUnit"],
+                  ["quantity", "quantity"],
+                  ["quantity_unit", "quantityUnit"],
+                  ["order_date", "orderDate"],
+                  ["file_path", "filePath"]
+                ],
+                required: false,
+                order: [["id", "ASC"]]
+              }
+            ]
           },
           {
             model: this.forms,
@@ -7806,7 +7881,14 @@ class Plants {
       });
 
       labSampleData = JSON.parse(JSON.stringify(labSampleData));
-      // console.log("labSampleData", JSON.stringify(labSampleData[0]));
+
+      labSampleData && labSampleData.length && labSampleData.forEach(labSample => {
+        if (labSample?.lab_samples_validation && labSample.lab_samples_validation.labSamplesValidationInventory) {
+          labSample.lab_samples_validation.labSamplesValidationInventory.sort((a, b) => Number(a.id) - Number(b.id));
+        }
+      });
+
+      
       let dataSet: { [k: string]: any } = {};
       dataSet.page = page;
       dataSet.totalResultCount = await this.labSamples.count({
@@ -7816,9 +7898,18 @@ class Plants {
       if (Object.keys(labSampleData).length) {
         labSampleData.forEach((data) => {
           let tempData: { [k: string]: any } = {};
-          data?.lab_samples_validation?.observation_inputs?.inventory?.inventoryData.forEach((invertory: any) => {
-            invertory.savedInDb = true;
-          });
+          // data?.lab_samples_validation?.observation_inputs?.inventory?.inventoryData.forEach((invertory: any) => {
+          //   invertory.savedInDb = true;
+          // });
+
+          let count = 0;
+          let totalQuantity = 0;
+          data?.lab_samples_validation?.labSamplesValidationInventory.forEach(labSample => {
+            labSample.dataId = count + 1;
+            labSample.savedInDb = true;
+            totalQuantity = totalQuantity + parseInt(labSample?.quantity) || 0;
+            count ++
+          })
 
           tempData.labSampleInfo = {
             sampleNo: data?.sample_no,            
@@ -7970,7 +8061,14 @@ class Plants {
             value: data.sample_sheet_path ? String(process.env.S3_BUCKET_URL + "/" + process.env.LAB_SAMPLE_SHEET_URL + `${data.id}` + "/" + data.sample_sheet_path) : '',
           };
 
+          data.lab_samples_validation.observation_inputs.inventory = {
+            inventoryData: data?.lab_samples_validation?.labSamplesValidationInventory,
+            totalQuantity: totalQuantity
+          };
+
           tempData.labValidation = data.lab_samples_validation;
+
+          delete data?.lab_samples_validation?.labSamplesValidationInventory;
 
           dataSet.rowList.push({
             id: data.id,
@@ -8212,9 +8310,51 @@ class Plants {
       }
 
       if (labSampleValidationSet.observation_inputs !== null) {
+        let inventoryDataInsert = [];
+        let inventoryDataUpdate = [];
+
         labSampleValidationSet.observation_inputs?.inventory?.inventoryData.map((inventory: any) => {
           inventory.savedInDb = true;
+
+          if (inventory?.id) {
+            inventoryDataUpdate.push(
+              this.labSamplesValidationInventory.update({
+                price: inventory?.price || null,
+                price_unit: inventory?.priceUnit || null,
+                quantity: inventory?.quantity || null,
+                quantity_unit: inventory?.quantityUnit || null,
+                order_date: inventory?.orderDate || null,
+                file_path: inventory?.sampleDocument || null,
+                updated_by: labSampleValidationSet.updatedBy
+              }, {
+                where: { id: +inventory.id }
+              })
+            )
+
+          } else {
+            inventoryDataInsert.push({
+              lab_sample_validation_id: labSampleValidationId,
+              price: inventory?.price || null,
+              price_unit: inventory?.priceUnit || null,
+              quantity: inventory?.quantity || null,
+              quantity_unit: inventory?.quantityUnit || null,
+              order_date: inventory?.orderDate || null,
+              file_path: inventory?.sampleDocument || null,
+              inventory_flag: CREDIT,
+              created_by: labSampleValidationSet.updatedBy,
+              updated_by: labSampleValidationSet.updatedBy
+            });
+          }
         });
+
+        if (inventoryDataUpdate.length > 0) {
+          await Promise.all(inventoryDataUpdate).catch(err => console.log(err));
+        };
+
+        if (inventoryDataInsert.length > 0) {
+          await this.labSamplesValidationInventory.bulkCreate(inventoryDataInsert).catch(err => console.log(err));
+        };
+        
         dbSet.observation_inputs = labSampleValidationSet.observation_inputs;
 
         if (labSampleValidationSet.observation_inputs && labSampleValidationSet.observation_inputs.inventory &&

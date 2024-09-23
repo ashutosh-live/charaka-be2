@@ -5175,7 +5175,7 @@ class PlantsController {
                             updatedBy: request.headers.userId
                         }
     
-                        plantsModel.updateLabSampleValidation(request.body.labValidation.id,labValidation,()=>{})
+                        plantsModel.updateLabSampleValidation(request.body.labValidation.id,labValidation, ()=>{})
     
                         plantsModel.updateLabSample(request.body.labSampleId, labSampleData, function (error: boolean, data: any) {
                             if (!error) {
