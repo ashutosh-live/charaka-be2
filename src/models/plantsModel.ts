@@ -7887,7 +7887,6 @@ class Plants {
           labSample.lab_samples_validation.labSamplesValidationInventory.sort((a, b) => Number(a.id) - Number(b.id));
         }
       });
-
       
       let dataSet: { [k: string]: any } = {};
       dataSet.page = page;
@@ -7906,8 +7905,14 @@ class Plants {
           let totalQuantity = 0;
           data?.lab_samples_validation?.labSamplesValidationInventory.forEach(labSample => {
             labSample.dataId = count + 1;
-            labSample.savedInDb = true;
-            totalQuantity = totalQuantity + parseInt(labSample?.quantity) || 0;
+            labSample.price = labSample.price ? labSample.price : '';
+            labSample.priceUnit = labSample.priceUnit ? labSample.priceUnit : '';
+            labSample.quantity = labSample.quantity ? labSample.quantity : '';
+            labSample.quantityUnit = labSample.quantityUnit ? labSample.quantityUnit : '';
+            labSample.orderDate = labSample.orderDate ? labSample.orderDate : '';
+            labSample.filePath = labSample.filePath ? labSample.filePath : '';
+
+            totalQuantity = totalQuantity + (parseInt(labSample?.quantity) || 0);
             count ++
           })
 
@@ -8319,12 +8324,12 @@ class Plants {
           if (inventory?.id) {
             inventoryDataUpdate.push(
               this.labSamplesValidationInventory.update({
-                price: inventory?.price || null,
-                price_unit: inventory?.priceUnit || null,
-                quantity: inventory?.quantity || null,
-                quantity_unit: inventory?.quantityUnit || null,
-                order_date: inventory?.orderDate || null,
-                file_path: inventory?.sampleDocument || null,
+                price: inventory?.price || "",
+                price_unit: inventory?.priceUnit || "",
+                quantity: inventory?.quantity || "",
+                quantity_unit: inventory?.quantityUnit || "",
+                order_date: inventory?.orderDate || "",
+                file_path: inventory?.sampleDocument || "",
                 updated_by: labSampleValidationSet.updatedBy
               }, {
                 where: { id: +inventory.id }
