@@ -155,7 +155,8 @@ interface UpdateLabSampleValidation {
     moisture: number | string,
     analysisStatus: number | string,
     disposalStatus: number | string,
-    updatedBy: number | any
+    updatedBy: number | any,
+    labSampleId? : number | any
 }
 
 
