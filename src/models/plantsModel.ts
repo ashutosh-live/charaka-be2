@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { DataTypes, Op, Sequelize } from "sequelize";
+import { DataTypes, INTEGER, Op, Sequelize } from "sequelize";
 import db from "../helpers/databaseConfig";
 import {
   AddPlant,
@@ -7886,7 +7886,7 @@ class Plants {
 
       labSampleData && labSampleData.length && labSampleData.forEach(labSample => {
         if (labSample && labSample?.labSamplesValidationInventory) {
-          labSample.labSamplesValidationInventory.sort((a, b) => Number(a.id) - Number(b.id));
+          labSample.labSamplesValidationInventory.sort((a, b) => Number(a.dataId) - Number(b.dataId));
         }
       });
         
@@ -7903,7 +7903,6 @@ class Plants {
           //   invertory.savedInDb = true;
           // });
 
-          let count = 0;
           let totalQuantity = 0;
           data?.labSamplesValidationInventory.forEach(labSample => {
             //labSample.dataId = count + 1;
@@ -7918,7 +7917,6 @@ class Plants {
             labSample.savedInDb = true;
 
             totalQuantity = totalQuantity + (parseInt(labSample?.quantity) || 0);
-            count ++
           })
 
           tempData.labSampleInfo = {
@@ -8308,6 +8306,7 @@ class Plants {
   ): Promise<any> {
     try {
       let error = true;
+      let inventory = [];
 
       let dbSet: { [k: string]: any } = {
         updated_by: labSampleValidationSet.updatedBy,
@@ -8324,11 +8323,12 @@ class Plants {
       if (labSampleValidationSet.observation_inputs !== null) {
         let inventoryDataInsert = [];
         let inventoryDataUpdate = [];
+        let dataIdArray = [];
 
         labSampleValidationSet.observation_inputs?.inventory?.inventoryData.map((inventory: any) => {
           inventory.savedInDb = true;
 
-          if (inventory?.id) {
+          if (inventory?.dataId && typeof inventory?.dataId == "number") {
             inventoryDataUpdate.push(
               this.labSamplesValidationInventory.update({
                 price: inventory?.price || null,
@@ -8339,11 +8339,13 @@ class Plants {
                 sample_original_document: inventory?.sampleOriginalDocument || null,
                 updated_by: labSampleValidationSet.updatedBy
               }, {
-                where: { id: +inventory.id }
+                where: { id: +inventory?.dataId }
               })
             )
+          }
 
-          } else {
+          if (inventory?.dataId && typeof inventory?.dataId == "string" && inventory?.dataId.startsWith("dt")) {
+            dataIdArray.push(inventory?.dataId);
             inventoryDataInsert.push({
               lab_sample_id: labSampleValidationSet.labSampleId,
               price: inventory?.price || null,
@@ -8356,17 +8358,30 @@ class Plants {
               created_by: labSampleValidationSet.updatedBy,
               updated_by: labSampleValidationSet.updatedBy
             });
-          }
+          } 
         });
 
         if (inventoryDataUpdate.length > 0) {
           await Promise.all(inventoryDataUpdate).catch(err => console.log(err));
         };
 
+        let newInventoryIds;
         if (inventoryDataInsert.length > 0) {
-          await this.labSamplesValidationInventory.bulkCreate(inventoryDataInsert).catch(err => console.log(err));
+          newInventoryIds = await this.labSamplesValidationInventory.bulkCreate(inventoryDataInsert)
+            .then(records => records.map(record => record.id))
+            .catch(err => {
+              console.log(err);
+              return [];
+            });
+
+          newInventoryIds.length && newInventoryIds.forEach((id, index) => {
+            inventory.push({
+              dataId: dataIdArray[index],
+              dbId: +id
+            })
+          })
         };
-        
+
         dbSet.observation_inputs = labSampleValidationSet.observation_inputs;
 
         if (labSampleValidationSet.observation_inputs && labSampleValidationSet.observation_inputs.inventory &&
@@ -8432,7 +8447,7 @@ class Plants {
         error = false;
       }
 
-      return callback(error, labSampleValidationData.id);
+      return callback(error, {inventory});
     } catch (error) {
       return callback(true, error);
     }

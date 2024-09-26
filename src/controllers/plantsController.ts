@@ -5176,13 +5176,14 @@ class PlantsController {
                             labSampleId: request.body.labSampleId
                         }
 
-                        plantsModel.updateLabSampleValidation(request.body.labValidation.id,labValidation, ()=>{})
-    
-                        plantsModel.updateLabSample(request.body.labSampleId, labSampleData, function (error: boolean, data: any) {
-                            if (!error) {
-                                return apiResponse.successResponseWithData(response, "LABSAMPLE0002", data);
-                            }
-                            return apiResponse.ErrorResponse(response, "PLANT0002");
+                        plantsModel.updateLabSampleValidation(request.body.labValidation.id,labValidation, (error: boolean, inventory: any)=>{
+                            if (error) return apiResponse.ErrorResponse(response, "PLANT0002");
+                            plantsModel.updateLabSample(request.body.labSampleId, labSampleData, function (error: boolean, data: any) {
+                                if (!error) {
+                                    return apiResponse.successResponseWithData(response, "LABSAMPLE0002", inventory);
+                                }
+                                return apiResponse.ErrorResponse(response, "PLANT0002");
+                            })
                         })
                     }
 
