@@ -7863,7 +7863,7 @@ class Plants {
             model: this.labSamplesValidationInventory,
             as: "labSamplesValidationInventory",
             attributes: [
-              ["id", "id"],
+              ["id", "dataId"],
               ["price", "price"],
               ["price_unit", "priceUnit"],
               ["quantity", "quantity"],
@@ -7906,7 +7906,8 @@ class Plants {
           let count = 0;
           let totalQuantity = 0;
           data?.labSamplesValidationInventory.forEach(labSample => {
-            labSample.dataId = count + 1;
+            //labSample.dataId = count + 1;
+            //labSample.dataId = labSample.id;
             labSample.price = labSample.price ? labSample.price : '';
             labSample.priceUnit = labSample.priceUnit ? labSample.priceUnit : '';
             labSample.quantity = labSample.quantity ? labSample.quantity : '';
