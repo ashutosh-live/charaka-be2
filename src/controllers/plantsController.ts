@@ -6047,7 +6047,7 @@ class PlantsController {
      *         description: File uploaded Successfully
      * 
      */
-      public saveInventoryDocuments(): any {
+    public saveInventoryDocuments(): any {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
@@ -6057,46 +6057,70 @@ class PlantsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-                       
+
                         if (+request.files.length > 0) {
                             let labSampleId = +request.params.labSampleId;
-                                let filedIds = Array.isArray(request.files) && request.files.map((file) => {
-                                    return parseInt(file.fieldname)
+                            let filedIds = Array.isArray(request.files) && request.files.map((file) => {
+                                return file.fieldname
+                            });
+                            let inventoryIds = [];
+
+                            if (filedIds.length) {
+                                if (typeof request.body.inventory === 'string') {
+                                    request.body.inventory = JSON.parse(request.body.inventory);
+                                }
+
+                                const inventoryMap = new Map();
+                                request.body?.inventory.forEach(data => {
+                                    inventoryMap.set(data.dataId, data.dbId);
                                 });
-                                let subFolderName = randomstring.generate({
-                                    length: 6,
-                                    charset: 'alphabetic'
-                                });
-                                s3.uploadFileToLocalAndSaveToS3('uploadLabSampleSheet', process.env.INVENTORY_FILE_URL, subFolderName, request, response, ['files'], labSampleId, async function (err: any, docName: any) {
-                                    if (err) {
-                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
+
+                                inventoryIds = filedIds.map(id => {
+                                    if (id.startsWith('dt')) {
+                                        const dbId = inventoryMap.get(id);
+                                        if (dbId !== undefined) {
+                                            return parseInt(dbId);
+                                        }
                                     } else {
-                                        plantsModel.getLabValidationFromId(labSampleId, function (error: boolean, inventoryData: any) {
-                                            if (!error) {
-
-                                                inventoryData?.map((inventory: any) => {
-                                                    let fileDataId = filedIds.length && filedIds.find((fieldId: number) => fieldId == inventory.id);
-                                                    if (Number.isInteger(fileDataId)) {
-                                                        let fieldIndex = filedIds.findIndex((fieldId: number) => fieldId == fileDataId)
-                                                        if (fieldIndex !== -1 && docName[fieldIndex]) {
-                                                            inventory.sampleDocument = docName[fieldIndex];
-                                                        };
-                                                        //inventory.sampleDocument = request.files[fieldIndex].originalname;
-                                                    }
-                                                }); 
-
-                                                let updatedBy = +request.headers.userId || 0;
-                                                plantsModel.updateLabSampleInventoryValidation(labSampleId, inventoryData, updatedBy, function (error: boolean) {
-                                                    if (!error) {
-                                                        return apiResponse.successResponse(response, "LABSAMPLE0002");
-                                                    } else {
-                                                        return apiResponse.ErrorResponse(response, "GEN0004");
-                                                    }
-                                                })
-                                            };
-                                        });
+                                        return parseInt(id);
                                     }
+                                    return id;
                                 });
+                            };
+
+                            let subFolderName = randomstring.generate({
+                                length: 6,
+                                charset: 'alphabetic'
+                            });
+                            s3.uploadFileToLocalAndSaveToS3('uploadLabSampleSheet', process.env.INVENTORY_FILE_URL, subFolderName, request, response, ['files'], labSampleId, async function (err: any, docName: any) {
+                                if (err) {
+                                    return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                } else {
+                                    plantsModel.getLabValidationFromId(labSampleId, function (error: boolean, inventoryData: any) {
+                                        if (!error) {
+
+                                            inventoryData?.map((inventory: any) => {
+                                                let fileDataId = inventoryIds.length && inventoryIds.find((fieldId: number) => fieldId == inventory.id);
+                                                if (Number.isInteger(fileDataId)) {
+                                                    let fieldIndex = inventoryIds.findIndex((fieldId: number) => fieldId == fileDataId)
+                                                    if (fieldIndex !== -1 && docName[fieldIndex]) {
+                                                        inventory.sampleDocument = docName[fieldIndex];
+                                                    };
+                                                }
+                                            }); 
+
+                                            let updatedBy = +request.headers.userId || 0;
+                                            plantsModel.updateLabSampleInventoryValidation(labSampleId, inventoryData, updatedBy, function (error: boolean) {
+                                                if (!error) {
+                                                    return apiResponse.successResponse(response, "LABSAMPLE0002");
+                                                } else {
+                                                    return apiResponse.ErrorResponse(response, "GEN0004");
+                                                }
+                                            })
+                                        };
+                                    });
+                                }
+                            });
                         } else {
                             return apiResponse.ErrorResponse(response, "PLANT0069");
                         }
