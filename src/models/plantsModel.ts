@@ -8317,7 +8317,11 @@ class Plants {
         let stock_quantity = 0;
         labSampleValidationSet.observation_inputs?.inventory?.inventoryData.map((inventory: any) => {
           inventory.savedInDb = true;
-          stock_quantity = stock_quantity + (inventory.quantity ? Number(inventory.quantity) : 0);
+          if (inventory.inventoryFlag == DEBIT) {
+            stock_quantity = stock_quantity - (inventory.quantity ? Number(inventory.quantity) : 0);
+          } else if (inventory.inventoryFlag == CREDIT) {
+            stock_quantity = stock_quantity + (inventory.quantity ? Number(inventory.quantity) : 0);
+          }
           if (inventory?.dataId && typeof inventory?.dataId == "number") {
             inventoryDataUpdate.push(
               this.labSamplesValidationInventory.update({
