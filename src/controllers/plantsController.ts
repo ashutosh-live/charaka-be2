@@ -5753,9 +5753,6 @@ class PlantsController {
      *         description: File uploaded Successfully
      * 
      */
-
-
-
     public addSheetForLabSamples(): any {
         return [
             authenticateJWT,
@@ -5844,9 +5841,6 @@ class PlantsController {
      *         description: File uploaded Successfully
      * 
      */
-
-
-
        public addSheetForfunctionality(): any {
         return [
             authenticateJWT,
