@@ -922,6 +922,16 @@ class product {
               user_product_id: productId,
             },
           },
+          {
+            model: this.productTeamMembers,
+            as: "shared_team_members",
+            attributes: ['user_id'],
+            where: {
+              user_product_id: productId,
+              user_id: userId,
+            },
+            required: false,
+          },
         ],
         order: [
           ["product_photos", "default_image", "DESC"],
@@ -987,7 +997,12 @@ class product {
         },
     });   
     const isSharedProduct = sharedProduct ? true : false;
-    productData["isSharedProduct"] = isSharedProduct;
+
+    const isOwnerTeammemberShared = !isSharedProduct ||
+    productData?.user_id === userId ||
+    productData?.shared_team_members?.some(member => member.user_id === userId);
+
+    productData["isOwnerTeammemberSshared"] = isOwnerTeammemberShared;
 
       return callback(
         check,
