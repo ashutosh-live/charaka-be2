@@ -2300,6 +2300,8 @@ class Additives {
     });
 
     this.additivesReplacements.belongsTo(this.status, { foreignKey: 'replacement_status', targetKey: 'id', as: 'additiveReplacementStatus' });
+    this.additivesReplacements.belongsTo(this.users, { foreignKey: 'created_by', targetKey: 'id', as: 'additiveReplacementCreatedByUsers' });
+
     this.additivesReplacements.belongsTo(this.additiveReplacementTags, { foreignKey: 'id', targetKey: 'additives_plant_replacement_id', as: 'additiveReplacementTags1' });
 
     this.additivesReplacements.belongsTo(this.additives, { foreignKey: 'additive_id', targetKey: 'id', as: 'additiveTaskAssigneAdditives' });
@@ -5643,6 +5645,14 @@ class Additives {
           ["replacement_type", "replacement_type"],
           ["replacement_status", "status"],
           [Sequelize.col("additiveReplacementStatus.name"), "replacement_status"],
+          [Sequelize.fn(
+            "CONCAT",
+              Sequelize.fn("COALESCE", Sequelize.col("additiveReplacementCreatedByUsers.first_name"), ""),
+              " ",
+              Sequelize.fn("COALESCE", Sequelize.col("additiveReplacementCreatedByUsers.last_name"), "")
+            ),
+            "userName",
+          ],
           ["updated_at", "updated_at"],
           ["created_by", "created_by"],
           ["updated_by", "updated_by"],
@@ -5660,7 +5670,13 @@ class Additives {
             as: "additiveReplacementTags1",
             attributes: [],
             required: false
-          }
+          },
+          {
+            model: this.users,
+            as: "additiveReplacementCreatedByUsers",
+            attributes: [],
+            required: false,
+          },
         ],
         where: {
           additive_id: additiveId,
@@ -5849,6 +5865,11 @@ class Additives {
                   replacementData && replacementData.subPartName
                     ? replacementData.subPartName
                     : "",
+              },
+              createdBy: {
+                label:
+                  additiveReplacement[key] && additiveReplacement[key].created_by && additiveReplacement[key].created_by == process.env.SYSTEM_ADMIN
+                   ? "Admin" : additiveReplacement[key].userName,
               },
             },
           });
