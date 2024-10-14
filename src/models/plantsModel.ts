@@ -7981,8 +7981,7 @@ class Plants {
 
       return callback(check, dataSet, "PLANT0063");
     } catch (error) {
-      console.log(error);
-
+      createLog(error,"getLabSampleByPlantId",request,"plantModel");
       return callback(true, null, "PLANT0002");
     }
   }
