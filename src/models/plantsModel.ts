@@ -7806,6 +7806,7 @@ class Plants {
       });
 
       labSampleData = JSON.parse(JSON.stringify(labSampleData));
+      createLog("error--","getLabSampleByPlantId",labSampleData,"plantModel");
       // console.log("labSampleData", JSON.stringify(labSampleData[0]));
       let dataSet: { [k: string]: any } = {};
       dataSet.page = page;
@@ -7981,7 +7982,7 @@ class Plants {
 
       return callback(check, dataSet, "PLANT0063");
     } catch (error) {
-      createLog(error,"getLabSampleByPlantId",request,"plantModel");
+      createLog(error,"getLabSampleByPlantId",{ "plant_id": plantId },"plantModel");
       return callback(true, null, "PLANT0002");
     }
   }
