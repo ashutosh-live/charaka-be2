@@ -1,0 +1,20 @@
+CREATE TABLE `lab_samples_inventory` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `lab_sample_id` bigint NOT NULL,
+  `price` decimal(10,2) DEFAULT NULL,
+  `price_unit` varchar(45) DEFAULT NULL,
+  `quantity` int DEFAULT NULL,
+  `quantity_unit` varchar(45) DEFAULT NULL,
+  `order_date` bigint DEFAULT NULL,
+  `sample_original_document` varchar(99) DEFAULT NULL,
+  `file_path` varchar(99) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` bigint DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_by` bigint DEFAULT NULL,
+  `inventory_flag` enum('credit','debit') DEFAULT NULL,
+  `formulation_id` bigint DEFAULT NULL,
+  `description` text,
+  `stock_quantity` int DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
