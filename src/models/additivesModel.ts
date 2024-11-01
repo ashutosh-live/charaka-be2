@@ -5268,7 +5268,7 @@ class Additives {
         raw: true
       }).catch(err => console.log(err));
       if (additiveSet.additiveId) {
-        let nonTagadditiveId = await db.query("Select id from additives where is_animal_based = '0'  and is_ultraprocessed = '0'  and id !=" + additiveSet.additiveId + " and functionality_id=" + functionalityData.functionalityId + "  and id not in (Select additive_id from additives_plant_replacements where plant_extraction_id=" + additiveSet.plantExtractionId + ") ");
+        let nonTagadditiveId = await db.query("Select id from additives where id !=" + additiveSet.additiveId + " and functionality_id=" + functionalityData.functionalityId + "  and id not in (Select additive_id from additives_plant_replacements where plant_extraction_id=" + additiveSet.plantExtractionId + ") ");
         let additiveIdFoundInReplacemetns = await db.query("Select  additives.id as additive_id,additives_plant_replacements.id as replacement_id"+
         " from additives"+
         " left outer join additives_plant_replacements on additives_plant_replacements.additive_id=additives.id"+
