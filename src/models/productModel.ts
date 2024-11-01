@@ -3422,7 +3422,8 @@ class productModel {
         let whereSynonymsCondition;
         projectModel.getProjectSetting (appName, flagName, async (error: boolean, projectSetting: any, code: string) => {
           if (flagName && projectSetting[0].flag_value === 1) {
-
+             var replacedIngredients =  ingredients.map(str => str.replace("E",""));
+             replacedIngredients =  ingredients.map(str => str.replace("INS",""));
               whereCondition = {
                 [Op.or]: [
                   {
@@ -3443,6 +3444,9 @@ class productModel {
                   },
                   {
                     enumber: { [Op.in]: ingredients, },
+                  },
+                  {
+                    enumber: { [Op.in]: replacedIngredients, },
                   },
                 ],
               };
