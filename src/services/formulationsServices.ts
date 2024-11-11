@@ -30,6 +30,7 @@ class productFormulation {
   private productFormulation;
   private productformulationLogs;
   private productformulationkpi;
+  private productEvalutionary;
   private productKpiLookup;
   private productFormulationDetails;
   private productAdditives;
@@ -67,6 +68,7 @@ class productFormulation {
     this.productFormulation = productModel.productFormulation;
     this.productformulationLogs = productModel.productformulationLogs;
     this.productformulationkpi = productModel.productformulationkpi;
+    this.productEvalutionary = productModel.productEvalutionary;
     this.userProductKpi = productModel.userProductKpi;
     this.productKpiLookup = productModel.productKpiLookup;
     this.productFormulationDetails = productModel.productFormulationDetails;
@@ -2451,7 +2453,8 @@ class productFormulation {
             [Sequelize.col("formulationProductName.id"), "productId"],
             [Sequelize.col("user_product_formulations.formulation_id"), "formulationId"],
             [Sequelize.col("user_product_formulations.formulation_name"), "formulationName"],
-            [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi.id"))), "totalProductKpi"],
+            [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("productSensorykpi.id"))), "totalProductKpi"],
+            [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("priKpi.user_product_id"))), "totalProductSensoryKpi"],
             [Sequelize.fn('COUNT', Sequelize.fn('DISTINCT',Sequelize.col("productformulationkpi.id"))), 'totalPassKpi']],   
 
         condition.where = {
@@ -2621,7 +2624,13 @@ class productFormulation {
              Sequelize.where(Sequelize.col("productformulationkpi.user_product_kpi_lookup_result"), "=", Sequelize.literal("1"))
             ]
           }
-        },            
+        },    
+        {
+          model: this.productEvalutionary,
+          as: "productSensorykpi",
+          attributes: [],
+          required: false
+        },                   
       ];
       condition.group = ['productId']
       condition.order = ['productId']
@@ -2666,8 +2675,8 @@ class productFormulation {
           if(varientCountObj && typeof varientCountObj!==undefined && varientCountObj[0]){
             varientKpiCount = varientCountObj[0]["varientCount"];
           }
-          //console.log((d.formulationId));
-          if(d.totalProductKpi && d.totalPassKpi && (d.totalProductKpi+varientKpiCount)==d.totalPassKpi){
+          //console.log((d.formulationId)); totalProductSensoryKpi
+          if(d.totalProductKpi && d.totalPassKpi && (d.totalProductKpi+varientKpiCount)==d.totalPassKpi && (d.totalProductSensoryKpi && d.totalProductSensoryKpi>0)){
               if (holder.hasOwnProperty(d.productId)) {
                 holder[d.productId].count = holder[d.productId].count + 1;
                 holder[d.productId].formulationNames.push(d.formulationName);
