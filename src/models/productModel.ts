@@ -57,6 +57,7 @@ class productModel {
   public productTeamMembers;
   public teamMemberRoles;
   public productformulationkpi;
+  public productEvalutionary;
   public userProductKpi;
   public productKpiLookup;
   public productFeedback;
@@ -1843,7 +1844,42 @@ class productModel {
       timestamps: false,
       freezeTableName: true
     })
-
+    this.productEvalutionary = db.define('user_product_sensory_evaluation_kpi', {
+      id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true
+      },
+      user_product_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false
+      },
+      sensory_evaluation_kpi_id: {
+          // type: DataTypes.STRING(100),
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          // comment: 'This column will contain names of KPI like "creaminess" etc.'
+      },
+      created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW
+      },
+      created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+      },
+      updated_at: {
+          type: DataTypes.DATE
+      },
+      updated_by: {
+          type: DataTypes.INTEGER,
+      },
+  },{
+      timestamps: false,
+      freezeTableName: true
+  })
     this.productKpiLookup = db.define("user_product_kpi_lookup", {
       id: {
           type: DataTypes.INTEGER,
@@ -3100,7 +3136,8 @@ class productModel {
     this.productformulationkpi.hasOne(this.productFormulation, {as: 'productFormulation', foreignKey: 'formulation_id', sourceKey: 'user_product_formulation_id'});
     this.productFormulation.hasMany(this.productformulationkpi, { as: 'productformulationkpi', foreignKey: 'user_product_formulation_id', targetKey: 'formulation_id' });
     // this.productformulationkpi.belongsTo(this.productFormulation, {as: 'productformulationkpi', foreignKey: 'user_product_formulation_id'});
-    
+    this.productFormulation.hasMany(this.productEvalutionary, { as: 'productSensorykpi', foreignKey: 'user_product_id', targetKey: 'product_id' });
+
     this.productformulationkpi.hasMany(this.productKpiLookup, {as: 'productKpiLookup', foreignKey: 'id', sourceKey: 'user_product_kpi_lookup_id'});
     // this.productKpiLookup.belongsTo(this.productformulationkpi, {as: 'productKpiLookup', foreignKey: 'user_product_kpi_lookup_id'});
 
