@@ -3748,13 +3748,7 @@ class Plants {
             as: "sources",
             attributes: [],
             required: false,
-          },
-          {
-            model: this.labSamples,
-            as: "labSamples",
-            attributes: ["id"],
-            required: false,
-          },
+          }
         ],
         offset: offset,
         limit: parseInt(limit),
