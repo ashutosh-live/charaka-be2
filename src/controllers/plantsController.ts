@@ -5213,7 +5213,7 @@ class PlantsController {
                                 let isError = false
                                 const res:any = await new Promise((resolve, reject) => {
                                     //Fetching samples data to get observation_inputs
-                                    plantsModel.getLabSampleBySampleId(request.body.id, request, (error:Error, data:any, code) => {
+                                    plantsModel.getLabInventoryBySampleId(request.body.id, request, (error:Error, data:any, code) => {
                                         if (error) {
                                             reject(error);
                                         } else {
@@ -5221,10 +5221,11 @@ class PlantsController {
                                         }
                                     });
                                 });
+                                console.log(res.data);
                             
-                                const resData = res.data.rowList;
+                                //const resData = res.data.rowList;
                                 //Checking if both the ids have required attributes
-                                resData.map((item:any, index:number) => {
+                                /**resData.map((item:any, index:number) => {
                                     const labValidation = resData[index].data.labValidation;
                                     if (
                                         !labValidation.observation_inputs ||
@@ -5235,10 +5236,21 @@ class PlantsController {
                                         console.log("Validation failed, sending error response");
                                         isError = true
                                     }
-                                })
+                                })**/
+                                if(!res.data || res.data.stock_quantity<request.body.sampleData[0].quantity){
+                                    isError = true
+                                }
                                 if (isError) {
                                     return apiResponse.ErrorResponse(response, "PLANT0002");
                                 }else{
+                                    console.log("res.data.stock_quantity");
+                                    request.body.sampleData[0].stock_quantity =   parseInt(res.data.stock_quantity, 10) - parseInt(request.body.sampleData[0].quantity, 10);
+                                    console.log(parseInt(request.body.sampleData[0].quantity, 10));
+                                    console.log(parseInt(res.data.stock_quantity, 10));
+                                    console.log(request.body.sampleData[0].stock_quantity );
+                                    plantsModel.updateLabInventoryBySampleId(request.body.id, request, (error:Error, data:any, code) => {
+                                       });
+                                    /**   
                                     for (let index = 0; index < resData.length; index++) {
                                         let labValidation = resData[index].data.labValidation;
 
@@ -5281,7 +5293,7 @@ class PlantsController {
                                         updatePayload,
                                         () => {}
                                         );
-                                    }
+                                    }**/
                                     return apiResponse.successResponseWithData(
                                         response,
                                         "LABSAMPLE0002",
