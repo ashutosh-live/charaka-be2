@@ -8122,7 +8122,56 @@ class Plants {
       return callback(true, null, "PLANT0002");
     }
   }
-  
+  public async getLabInventoryBySampleId(
+    sampleId: number[],
+    request: Request,
+    callback: Function
+  ): Promise<any> {
+
+    try {
+      let check = false;
+      let labSampleData = await this.labSamplesValidationInventory.findOne({
+        order: [["id", "DESC"]],
+        where: { lab_sample_id: sampleId },
+      });
+      labSampleData = JSON.parse(JSON.stringify(labSampleData));
+
+      return callback(check, labSampleData, "PLANT0063");
+    } catch (error) {      
+      console.log(error);
+      return callback(true, null, "PLANT0002");
+    }
+  }
+  public async updateLabInventoryBySampleId(
+    sampleId: number[],
+    request: Request,
+    callback: Function
+  ): Promise<any> {
+
+
+      let inventoryDataInsert = [];
+        inventoryDataInsert.push({
+        lab_sample_id: sampleId,
+        price:  null,
+        price_unit: null,
+        quantity: request.body.sampleData[0].quantity,
+        quantity_unit:  null,
+        order_date: request.body.sampleData[0]?.orderDate || null,
+        inventory_flag: DEBIT,
+        sample_original_document:  null,
+        stock_quantity: request.body.sampleData[0].stock_quantity|| null,
+        created_by: request.headers.userId,
+        updated_by: request.headers.userId
+      });
+     
+
+     let newInventoryIds = await this.labSamplesValidationInventory.bulkCreate(inventoryDataInsert)
+      .catch(err => {
+        console.log(err);
+        return [newInventoryIds];
+      });
+
+  }  
   public async addLabSample(
     labSampleSet: addLabSample,
     callback: Function
