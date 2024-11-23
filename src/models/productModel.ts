@@ -3457,13 +3457,14 @@ class productModel {
           await this.findBulkProductAdditivesUsingArray(productId, ingredients);
         let whereCondition;
         let whereSynonymsCondition;
+        var eNumberArr  =  ingredients.map(str => str.match(/\d+/g));
+        var replacedIngredients = ingredients;
+        if(eNumberArr && eNumberArr.length==1 ){
+         replacedIngredients =  eNumberArr[0];
+        }
         projectModel.getProjectSetting (appName, flagName, async (error: boolean, projectSetting: any, code: string) => {
           if (flagName && projectSetting[0].flag_value === 1) {
-             var eNumberArr  =  ingredients.map(str => str.match(/\d+/g));
-             var replacedIngredients = ingredients;
-             if(eNumberArr && eNumberArr.length==1 ){
-              replacedIngredients =  eNumberArr[0];
-             }
+             console.log(replacedIngredients);
               whereCondition = {
                 [Op.or]: [
                   {
@@ -3543,7 +3544,12 @@ class productModel {
                     [Op.and]: [
                       { product_category_id: findProduct.product_category_id, },
                       { food_category_id: findProduct.food_category_id },
-                      { enumber: { [Op.in]: ingredients, }, },
+                      {  [Op.or]: [
+                             {enumber: { [Op.in]: ingredients, }, },
+                             {enumber: { [Op.in]: replacedIngredients, },},
+                      ]
+                        
+                      },
                     ]
                   },
                 ],
@@ -3606,6 +3612,7 @@ class productModel {
             let lowerCaseNames = CheckNotSearchedAdditives.map((obj: any) =>
               obj.toLowerCase()
             );
+            lowerCaseNames = lowerCaseNames.concat(ingredients.map(str => str.match(/\d+/g))[0]);
             let filterExistedNames = SearchedAdditives.map((obj: any) =>
               obj.name.toLowerCase());
 
@@ -3633,9 +3640,8 @@ class productModel {
               is_plant_linked: is_plant_linked ? is_plant_linked : null
             }));
             let FilterExistInDatabse = SearchedAdditives.filter((obj: any) =>
-              lowerCaseNames.includes(obj.name.toLowerCase()) ||
-              (obj.enumber && lowerCaseNames.includes(obj.enumber.toLowerCase())
-              )
+              lowerCaseNames.includes(obj.name.toLowerCase())||
+              lowerCaseNames.includes(obj.enumber.toLowerCase()) 
             ).map((obj: any) => ({
               user_product_id: productId,
               additive_name: obj.name,
