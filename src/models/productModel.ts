@@ -3640,8 +3640,7 @@ class productModel {
               is_plant_linked: is_plant_linked ? is_plant_linked : null
             }));
             let FilterExistInDatabse = SearchedAdditives.filter((obj: any) =>
-              lowerCaseNames.includes(obj.name.toLowerCase())||
-              lowerCaseNames.includes(obj.enumber.toLowerCase()) 
+              lowerCaseNames.includes(obj.name.toLowerCase())|| (obj.enumber &&lowerCaseNames.includes(obj.enumber.toLowerCase()) )
             ).map((obj: any) => ({
               user_product_id: productId,
               additive_name: obj.name,
