@@ -5321,6 +5321,7 @@ class Additives {
                     additive_id: nonReplaceAdditiveId["additive_id"],
                     additives_plant_replacement_id: nonReplaceAdditiveId["replacement_id"],
                     food_category: key.value,
+                    product_category: process.env.PRODUCT_CATEGORY_REPLACE_ID,
                     comment: key.comment ? key.comment : '',
                     replacement_status: key.status ? key.status : null,
                     created_by: process.env.SYSTEM_ADMIN,
