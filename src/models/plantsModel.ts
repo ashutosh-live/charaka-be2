@@ -1523,6 +1523,9 @@ class Plants {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
         },
+        avg_price: {
+          type: DataTypes.NUMBER,
+        },        
         created_by: {
           type: DataTypes.BIGINT.UNSIGNED,
           allowNull: false,
@@ -8277,6 +8280,9 @@ class Plants {
       if (labSampleSet.geographicalArea !== null) {
         dbSet.geographical_area_id = labSampleSet.geographicalArea;
       };
+
+      dbSet.avg_price = labSampleSet.avgPrice;
+
 
       let labSampleData = await this.labSamples.update(dbSet, {
         where: {
