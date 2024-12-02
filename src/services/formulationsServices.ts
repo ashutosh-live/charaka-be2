@@ -289,10 +289,11 @@ class productFormulation {
           Object.entries(value).length > 0 && Object.entries(value).forEach(([objKey, objValue]: any) => {
             let obj: { [k: string]: any } = {};
             const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
-            let labSamplePrice = null;
-            labSamplePriceObj.forEach((entry) => { if(entry.id === labSampleId) { labSamplePrice =entry.avg_price } });
+            const weight = objValue.weight ? objValue.weight : null;
+            let samplePrice = null;
+            labSamplePriceObj.forEach((entry) => { if(entry.id === labSampleId) { samplePrice =entry.avg_price } });
+            let labSamplePrice = samplePrice? parseFloat(samplePrice)*parseFloat(weight):null;
             if (key == "groupIds" && objKey != null) {
-              const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
@@ -305,7 +306,6 @@ class productFormulation {
               };
             }
             if (key == "additivePlantReplacementIds" && objKey != null) {
-              const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
@@ -320,7 +320,6 @@ class productFormulation {
               };
             }
             if (key == "userProductadditiveIds" && objKey != null) {
-              const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
@@ -335,7 +334,6 @@ class productFormulation {
               };
             }
             if (key == "additiveProductIds" && objKey != null) {
-              const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
@@ -351,7 +349,6 @@ class productFormulation {
               };
             }
             if (key == "baseProductFormulationIds" && objKey != null) {
-              const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
@@ -1137,10 +1134,11 @@ class productFormulation {
           Object.entries(value).length > 0 && Object.entries(value).forEach(([objKey, objValue]: any) => {
             let obj: { [k: string]: any } = {};
             const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
-            let labSamplePrice = null;
-            labSamplePriceObj.forEach((entry) => { if(entry.id === labSampleId) { labSamplePrice =entry.avg_price } });
+            const weight = objValue.weight ? objValue.weight : null;
+            let samplePrice = null;
+            labSamplePriceObj.forEach((entry) => { if(entry.id === labSampleId) { samplePrice =entry.avg_price } });
+            let labSamplePrice = samplePrice? parseFloat(samplePrice)*parseFloat(weight):null;
             if (key == "groupIds" && objKey != null) {
-              const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
               obj = {
                 formulation_id: formulationId,
@@ -1154,7 +1152,6 @@ class productFormulation {
 
             }
             if (key == "additivePlantReplacementIds" && objKey != null) {
-              const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
               obj = {
                 formulation_id: formulationId,
@@ -1170,7 +1167,6 @@ class productFormulation {
 
             }
             if (key == "userProductadditiveIds" && objKey != null) {
-              const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
               obj = {
                 formulation_id: formulationId,
@@ -1185,7 +1181,6 @@ class productFormulation {
               };
             }
             if (key == "additiveProductIds" && objKey != null) {
-              const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
               obj = {
                 formulation_id: formulationId,
@@ -1201,7 +1196,6 @@ class productFormulation {
               };
             }
             if (key == "baseProductFormulationIds" && objKey != null) {
-              const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
               obj = {
                 formulation_id: formulationId,
