@@ -5146,6 +5146,21 @@ class PlantsController {
                        return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } 
                     else {
+                        // Extract inventory data
+                        const inventoryData = request.body.labValidation.observation_inputs.inventory.inventoryData;
+
+                        // Calculate average price
+                        let totalPrice = 0;
+                        let count = 0;
+                        inventoryData.forEach((item) => {
+                            const price = parseFloat(item.price);
+                            if (!isNaN(price)) {
+                              totalPrice += price;
+                              count++;
+                            }
+                          });  
+                        const averagePrice = count > 0 ? totalPrice / count : 0
+                        console.log(averagePrice);  
                         let labSampleData = {
                             sampleNo: request.body.sampleNo ?? null,
                             plantPartId: request.body.plantPart ? request.body.plantPart : null,
@@ -5154,6 +5169,7 @@ class PlantsController {
                             preparation: request.body.preparation,
                             geographicalArea: request.body.geographicalArea ? request.body.geographicalArea : null,
                             supplierId: request.body.supplierId ?? null,
+                            avgPrice: averagePrice,
                             updatedBy: request.headers.userId,
                         };
     

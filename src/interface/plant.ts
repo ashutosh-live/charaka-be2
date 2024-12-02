@@ -119,6 +119,7 @@ interface updateLabSample {
     preparation: number | string,
     geographicalArea: string,
     supplierId: number | string,
+    avgPrice: number | string,
     //status: number,
     updatedBy: number | any
 }
