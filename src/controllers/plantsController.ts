@@ -5147,20 +5147,21 @@ class PlantsController {
                     } 
                     else {
                         // Extract inventory data
-                        const inventoryData = request.body.labValidation.observation_inputs.inventory.inventoryData;
+                        let averagePrice = 0;
+                        if(request.body.labValidation.observation_inputs.inventory && request.body.labValidation.observation_inputs.inventory){
+                            const inventoryData = request.body.labValidation.observation_inputs.inventory.inventoryData;
 
-                        // Calculate average price
-                        let totalPrice = 0;
-                        let count = 0;
-                        inventoryData.forEach((item) => {
-                            const price = parseFloat(item.price);
-                            if (!isNaN(price)) {
-                              totalPrice += price;
-                              count++;
-                            }
-                          });  
-                        const averagePrice = count > 0 ? totalPrice / count : 0
-                        console.log(averagePrice);  
+                            // Calculate average price
+                            let totalPrice = 0;
+                            inventoryData.forEach((item) => {
+                                const price = parseFloat(item.price);
+                                if (!isNaN(price)) { totalPrice += price; }
+                              });  
+                              
+                             averagePrice =  totalPrice / parseInt(request.body.labValidation.observation_inputs.inventory.totalQuantity);
+                            console.log(averagePrice);       
+                        }
+                          
                         let labSampleData = {
                             sampleNo: request.body.sampleNo ?? null,
                             plantPartId: request.body.plantPart ? request.body.plantPart : null,
