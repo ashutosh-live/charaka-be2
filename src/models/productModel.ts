@@ -1961,6 +1961,9 @@ class productModel {
         lab_sample_id: {
           type: DataTypes.INTEGER,
         },
+        lab_sample_price: {
+          type: DataTypes.DECIMAL,
+        },        
       },
       {
         timestamps: false,

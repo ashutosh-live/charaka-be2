@@ -266,12 +266,31 @@ class productFormulation {
           }
         })
         productFormulationKPI = await this.productformulationkpi.bulkCreate(kpisSelected).catch(err => console.log(err))
+        const sampleIds = [];
+        const formulationData = data.formulationData;
 
+        Object.keys(formulationData).forEach((key) => {
+          const data = (formulationData as any)[key]; // Cast to 'any' to bypass type checks
+          if (typeof data === "object" && data !== null) {
+            Object.values(data).forEach((item: any) => {
+              if (item.sample_id !== undefined) {
+                sampleIds.push(item.sample_id);
+              }
+            });
+          }
+        });
+        let labSamplePriceObj = await this.labSamples.findAll({
+          attributes: [ "id","avg_price"],
+          where: { id:{ [Op.in]: sampleIds}}
+        })
+        labSamplePriceObj = JSON.parse(JSON.stringify(labSamplePriceObj));
         Object.entries(data.formulationData).forEach(([key, value]: any) => {
 
           Object.entries(value).length > 0 && Object.entries(value).forEach(([objKey, objValue]: any) => {
             let obj: { [k: string]: any } = {};
-
+            const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
+            let labSamplePrice = null;
+            labSamplePriceObj.forEach((entry) => { if(entry.id === labSampleId) { labSamplePrice =entry.avg_price } });
             if (key == "groupIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
@@ -288,12 +307,12 @@ class productFormulation {
             if (key == "additivePlantReplacementIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
-              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: 0,
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
                 lab_sample_id: labSampleId,
+                lab_sample_price: labSamplePrice? labSamplePrice: null,
                 user_product_additives_id: 0,
                 weight: weight,
                 percentage: percent,
@@ -303,7 +322,6 @@ class productFormulation {
             if (key == "userProductadditiveIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
-              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: 0,
@@ -312,13 +330,13 @@ class productFormulation {
                 weight: weight,
                 percentage: percent,
                 lab_sample_id: labSampleId,
+                lab_sample_price: labSamplePrice? labSamplePrice: null,
                 measurement_type: objValue.measurement_type
               };
             }
             if (key == "additiveProductIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
-              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: additiveReplacementGroup.formulation_id,
                 replacement_group_id: 0,
@@ -327,6 +345,7 @@ class productFormulation {
                 additive_id: objValue.additiveId,
                 weight: weight,
                 lab_sample_id: labSampleId,
+                lab_sample_price: labSamplePrice? labSamplePrice: null,
                 percentage: percent,
                 measurement_type: objValue.measurement_type
               };
@@ -526,6 +545,7 @@ class productFormulation {
           [Sequelize.col("additiveReplacementGroup.group_name"), "replacementGroupName"],
           "percentage",
           "weight",
+          "lab_sample_price",
           "measurement_type",
           "user_product_additives_id",
           ["base_formulation_id", "baseProductFormulationId"],
@@ -1090,12 +1110,35 @@ class productFormulation {
           }
         }).catch(err => console.log(err))
       }
+
+      const sampleIds = [];
+      const formulationData = data.formulationData;
+
+      Object.keys(formulationData).forEach((key) => {
+        const data = (formulationData as any)[key]; // Cast to 'any' to bypass type checks
+        if (typeof data === "object" && data !== null) {
+          Object.values(data).forEach((item: any) => {
+            if (item.sample_id !== undefined) {
+              sampleIds.push(item.sample_id);
+            }
+          });
+        }
+      });
+      let labSamplePriceObj = await this.labSamples.findAll({
+        attributes: [ "id","avg_price"],
+        where: { id:{ [Op.in]: sampleIds}}
+      })
+      labSamplePriceObj = JSON.parse(JSON.stringify(labSamplePriceObj));
+
       let productFormuationArray = [];
       if (data.formulationData && typeof data.formulationData === "object") {
         Object.entries(data.formulationData).forEach(([key, value]: any) => {
 
           Object.entries(value).length > 0 && Object.entries(value).forEach(([objKey, objValue]: any) => {
             let obj: { [k: string]: any } = {};
+            const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
+            let labSamplePrice = null;
+            labSamplePriceObj.forEach((entry) => { if(entry.id === labSampleId) { labSamplePrice =entry.avg_price } });
             if (key == "groupIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
@@ -1113,12 +1156,12 @@ class productFormulation {
             if (key == "additivePlantReplacementIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
-              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: 0,
                 additives_plant_replacement_id: objKey ? parseInt(objKey) : 0,
                 lab_sample_id: labSampleId,
+                lab_sample_price: labSamplePrice? labSamplePrice: null,
                 user_product_additives_id: 0,
                 weight: weight,
                 percentage: percent,
@@ -1129,7 +1172,6 @@ class productFormulation {
             if (key == "userProductadditiveIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
-              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: 0,
@@ -1138,13 +1180,13 @@ class productFormulation {
                 weight: weight,
                 percentage: percent,
                 lab_sample_id: labSampleId,
+                lab_sample_price: labSamplePrice? labSamplePrice: null,
                 measurement_type: objValue.measurement_type
               };
             }
             if (key == "additiveProductIds" && objKey != null) {
               const weight = objValue.weight ? objValue.weight : null;
               const percent = objValue.percent ? objValue.percent : 0;
-              const labSampleId = objValue.sample_id ? objValue.sample_id : 0;
               obj = {
                 formulation_id: formulationId,
                 replacement_group_id: 0,
@@ -1153,6 +1195,7 @@ class productFormulation {
                 additive_id: objValue.additiveId,
                 weight: weight,
                 lab_sample_id: labSampleId,
+                lab_sample_price: labSamplePrice? labSamplePrice: null,
                 percentage: percent,
                 measurement_type: objValue.measurement_type
               };
