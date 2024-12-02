@@ -5153,12 +5153,19 @@ class PlantsController {
 
                             // Calculate average price
                             let totalPrice = 0;
+                            let totalQuantity= 0;
                             inventoryData.forEach((item) => {
-                                const price = parseFloat(item.price);
-                                if (!isNaN(price)) { totalPrice += price; }
+                                
+                                if(item.inventoryFlag=="credit"){
+                                    const price = parseFloat(item.price);
+                                    const quantity = parseFloat(item.quantity);
+                                    if (!isNaN(price)) { totalPrice += price; }
+                                    if (!isNaN(quantity)) { totalQuantity += quantity; }
+                                }
+                                
                               });  
                               
-                             averagePrice =  totalPrice / parseInt(request.body.labValidation.observation_inputs.inventory.totalQuantity);
+                             averagePrice =  totalPrice / totalQuantity;
                             console.log(averagePrice);       
                         }
                           
