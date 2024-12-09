@@ -7895,7 +7895,7 @@ class Additives {
     }
   }
 
-  public async getPreAdditiveTaskAssignee(additiveId: Number, food_category_id: Number, workStatus: Number, callback: Function): Promise<any> {
+  public async getPreAdditiveTaskAssignee(additiveId: Number, food_category_id: [], workStatus: Number, callback: Function): Promise<any> {
     let preAdditiveTaskAssignee = await this.additiveTaskAssignee.findOne({
       attributes: [
         ["workStatus", "workStatus"],
@@ -7904,7 +7904,7 @@ class Additives {
       ],
       where: {
         additive_id: additiveId,
-        food_category_id: food_category_id,
+        food_category_id:{ [Op.in]:food_category_id} ,
         workStatus: {
           [Op.ne]: workStatus
         }
@@ -7943,35 +7943,40 @@ class Additives {
           };
 
           if (element.workStatus == QUALITY_REVIEW_COMPLETE) {
-            insertData.push({
-              additive_id: element.additiveId,
-              food_category_id: element.foodCategory ? element.foodCategory : null,
-              assigned_to: request.headers.userId || 0,
-              comments: element.comment ? element.comment : null,
-              due_date: Date.now(),
-              workStatus: element.workStatus ? element.workStatus : null,
-              previous_workStatus: previous_workStatus ? previous_workStatus : null,
-              status: IS_ACTIVE,
-              created_by: request.headers.userId,
-              updated_by: request.headers.userId
-            });
+            for (const oneFoodCategory of element.foodCategory) {
+              insertData.push({
+                additive_id: element.additiveId,
+                food_category_id: oneFoodCategory ? oneFoodCategory : null,
+                assigned_to: request.headers.userId || 0,
+                comments: element.comment ? element.comment : null,
+                due_date: Date.now(),
+                workStatus: element.workStatus ? element.workStatus : null,
+                previous_workStatus: previous_workStatus ? previous_workStatus : null,
+                status: IS_ACTIVE,
+                created_by: request.headers.userId,
+                updated_by: request.headers.userId
+              });
+            }
+            
           } else {
             if (!element.assignedTo || !element.workStatus || !element.foodCategory) {
               return callback(true, "ADTIVE0102")
             };
-
-            insertData.push({
-              additive_id: element.additiveId,
-              food_category_id: element.foodCategory ? element.foodCategory : null,
-              assigned_to: element.assignedTo,
-              comments: element.comment ? element.comment : null,
-              workStatus: element.workStatus,
-              previous_workStatus: previous_workStatus ? previous_workStatus : null,
-              status: IS_ACTIVE,
-              due_date: element.dueDate ? element.dueDate : null,
-              created_by: request.headers.userId,
-              updated_by: request.headers.userId
-            });
+            for (const oneFoodCategory of element.foodCategory) {
+              insertData.push({
+                additive_id: element.additiveId,
+                food_category_id: oneFoodCategory ? oneFoodCategory : null,
+                assigned_to: element.assignedTo,
+                comments: element.comment ? element.comment : null,
+                workStatus: element.workStatus,
+                previous_workStatus: previous_workStatus ? previous_workStatus : null,
+                status: IS_ACTIVE,
+                due_date: element.dueDate ? element.dueDate : null,
+                created_by: request.headers.userId,
+                updated_by: request.headers.userId
+              });
+            }
+            
           }
           additiveIds.push(element.additiveId)
           foodCategory = element.foodCategory
@@ -8007,7 +8012,7 @@ class Additives {
         //Need to update the status as 0 for older assigneement for the same food category
         await this.additiveTaskAssignee.update({ 'status': 0 }, {
           where: {
-            food_category_id: foodCategory,
+            food_category_id:{ [Op.in]:foodCategory} ,
             additive_id: {
               [Op.in]: _.uniq(additiveIds),
             },
