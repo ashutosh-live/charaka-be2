@@ -15,7 +15,6 @@ import productKpiModel from "../models/productKpi";
 import { IS_ACTIVE } from "../helpers/constant";
 import productTeamMemberServices from "./productTeamMemberServices";
 import versionCode from "src/models/versionCode";
-import { any } from "async";
 
 interface FeedbackCounts {
   good: number;
