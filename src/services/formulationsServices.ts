@@ -63,6 +63,7 @@ class productFormulation {
   private sensoryEvaluationKpi;
   private sensoryTrials;
   private lookupProductVersion;
+  private nutrionalMapTable;
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
@@ -204,6 +205,22 @@ class productFormulation {
       foreignKey: 'user_product_sensory_evaluation_kpi_id',
       as: 'kpiName', 
     });
+    this.nutrionalMapTable = [ { "column":"calories","name":"Energy (kcal)", "value":0},
+                               { "column":"proteins","name":"Protein (g)", "value":0},
+                               { "column":"totalFat","name":"Total Fat (g)", "value":0},
+                               { "column":"saturatedFats","name":"Saturated Fat (g)", "value":0},
+                               { "column":"monounsaturatedFats","name":"Monounsaturated Fats (g)", "value":0},
+                               { "column":"polyunsaturatedFats","name":"Polyunsaturated Fats (g)", "value":0},
+                               { "column":"cholesterol","name":"Cholesterol (mg)", "value":0},
+                               { "column":"transFats","name":"Trans fat (g)", "value":0},
+                               { "column":"carbohydrates","name":"Total Carbohydrate (g)", "value":0},
+                               { "column":"fiber","name":"Dietary fiber (g)", "value":0},
+                               { "column":"sugar","name":"Total Sugars (g)", "value":0},
+                               { "column":"sugarAlcohols","name":"Sugar Alcohols (Polyols) (g)", "value":0},
+                               { "column":"addedSugars","name":"Added Sugars (g)", "value":0},
+                               { "column":"netCarbohydrates","name":"Net Carbohydrates(g)", "value":0},
+                               { "column":"sodium","name":"Sodium (mg)", "value":0},
+                          ];
 
     //this.productFormulation.hasMany(this.sensoryTrials, { as: 'formulationKpis', foreignKey: 'user_product_formulation_id', targetKey: 'formulation_id' });
   }
@@ -757,6 +774,62 @@ class productFormulation {
         }
         return productFormulation;
       })
+      let nutrionalResultDict: any = {};
+      if(productFormulationList.length){
+        let [nutrionalDataRows]: any = await db.query(
+          `select user_product_formulation_details.formulation_id, user_product_formulation_details.lab_sample_id, user_product_formulation_details.weight,lab_samples_validations.observation_inputs
+          from user_product_formulation_details 
+          left join lab_samples_validations on lab_samples_validations.lab_sample_id = user_product_formulation_details.lab_sample_id
+          where user_product_formulation_details.lab_sample_id is not null and user_product_formulation_details.lab_sample_id!=0 and ${`formulation_id IN (${productFormulationList.map(val => val.formulationId)})` } `
+        ).catch(err => console.log(err))
+
+        
+        let nutrionalDbRow: any = {};
+        let nutrionalRow=[] ;
+        let servingSize = 100;
+        //console.log(nutrionalDataRows);
+        nutrionalDataRows.forEach((nutrionalData: any) => {
+          if(nutrionalData.observation_inputs){
+            nutrionalDbRow = nutrionalData.observation_inputs.nutritional;  
+            // initialize arr
+            let localMap = _.cloneDeep(this.nutrionalMapTable);
+            if(nutrionalResultDict[nutrionalData.formulation_id]) {
+              nutrionalRow =  nutrionalResultDict[nutrionalData.formulation_id];
+            }
+
+            // calulate for each row
+            let allNutrionData=[];
+            localMap.forEach((nutrionData:any)=>{
+              let prevVal = 0;
+              if(nutrionalRow.length){
+                let nt = nutrionalRow.filter(nt => { return nt["column"] === nutrionData["column"] });
+                //console.log(nt);  
+                if(nt && nt.length){ prevVal = nt[0]["value"];}
+              }
+             
+              if(nutrionalDbRow && nutrionalDbRow[nutrionData["column"]] && nutrionalDbRow[nutrionData["column"]]>0 
+                && nutrionalData.weight && nutrionalData.weight>0){               
+                 nutrionData["value"] = (parseFloat(nutrionalData.weight)*parseFloat(nutrionalDbRow[nutrionData["column"]])) + prevVal;
+              }
+                // assign previous stored values nt
+                allNutrionData.push(nutrionData);
+              
+            })
+            nutrionalResultDict[nutrionalData.formulation_id] =  allNutrionData;
+          }
+          
+
+        })
+      }
+      //console.log(nutrionalResultDict);
+
+      productFormulationList = productFormulationList.map((productFormulation) => {
+
+        if (productFormulation.formulationId && nutrionalResultDict[productFormulation.formulationId]) {
+          productFormulation["nutrional_data"] = nutrionalResultDict[productFormulation.formulationId];
+        }
+        return productFormulation;
+      })  
 
       let productFormulationOutput = []
       if (productFormulationList.length > 0) {
