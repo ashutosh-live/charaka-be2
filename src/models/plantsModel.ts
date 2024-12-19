@@ -915,6 +915,9 @@ class Plants {
         minerals: {
           type: DataTypes.STRING,
         },
+        sourceLink: {
+          type: DataTypes.STRING,
+        },        
         created_at: {
           type: DataTypes.DATE,
           defaultValue: DataTypes.NOW,
@@ -5722,6 +5725,7 @@ class Plants {
             ["insoluble_fiber", "insolubleFiber"],
             ["vitamins", "vitamins"],
             ["minerals", "minerals"],
+            ["sourceLink", "sourceLink"],
             ["created_at", "createdAt"],
             ["updated_at", "updatedAt"],
             ["created_by", "createdBy"],
@@ -5902,15 +5906,16 @@ class Plants {
 
       let propertyObject = this.getPropertyObject(request?.body?.propertyType);
 
-      if (request?.body?.propertyName.includes("sourceLink")) {
+      if (request?.body?.propertyName.includes("sourceLink") && request.body.propertyType.toLowerCase() != "nutrional") {
         isSourceLink = true;
         request.body.propertyName = request.body.propertyName.split("-")[0]
         plantObject = PLANT_PROPERTY_SOURCE_LINK.find(plant => plant.DbName == request?.body?.propertyName.trim());
       } else {
-        console.log('1111')
+        console.log('source link not found')
         plantObject = PLANT_PROPERTY.find(plant => plant.DbName == request?.body?.propertyName);
       }
-
+      console.log(plantObject);
+      console.log(propertyObject)
       if (!plantObject || !propertyObject) {
         return callback(check, "PLANT0071");
       };
@@ -5946,7 +5951,6 @@ class Plants {
           };
         } 
         else {
-
           check = false;
           await this.plantPreparationSourceLink.update({
             source_link: request.body?.propertyValue,
@@ -5970,6 +5974,7 @@ class Plants {
         });
 
         if (plantsSet !== null) {
+          console.log(plantObject);
           setDb[plantObject.DbName] = request.body.propertyValue !== "" ? request.body.propertyValue : null;
           setDb["updated_by"] = request.headers.userId || 0;
 
@@ -5980,6 +5985,7 @@ class Plants {
           if (request.body.propertyType.toLowerCase() != "sustainability" || request.body.propertyType.toLowerCase() != "ayurveda") {
             conditionSet.plant_extraction_id = request.body.plantExtractionId;
           }
+          console.log(setDb)
 
           let returnData = await propertyObject.update(setDb, {
             where: conditionSet,
