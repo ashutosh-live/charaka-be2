@@ -5914,8 +5914,7 @@ class Plants {
         console.log('source link not found')
         plantObject = PLANT_PROPERTY.find(plant => plant.DbName == request?.body?.propertyName);
       }
-      console.log(plantObject);
-      console.log(propertyObject)
+
       if (!plantObject || !propertyObject) {
         return callback(check, "PLANT0071");
       };
@@ -5974,7 +5973,6 @@ class Plants {
         });
 
         if (plantsSet !== null) {
-          console.log(plantObject);
           setDb[plantObject.DbName] = request.body.propertyValue !== "" ? request.body.propertyValue : null;
           setDb["updated_by"] = request.headers.userId || 0;
 
@@ -5985,7 +5983,6 @@ class Plants {
           if (request.body.propertyType.toLowerCase() != "sustainability" || request.body.propertyType.toLowerCase() != "ayurveda") {
             conditionSet.plant_extraction_id = request.body.plantExtractionId;
           }
-          console.log(setDb)
 
           let returnData = await propertyObject.update(setDb, {
             where: conditionSet,
