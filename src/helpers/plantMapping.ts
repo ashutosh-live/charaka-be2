@@ -378,6 +378,13 @@ export const PLANT_PROPERTY = [
         type: 'string'
     },
     {
+        ID: 'sourceLink',
+        DbName: 'sourceLink',
+        DbTable: "plants_nutrional_properties",
+        Label: 'Source Link',
+        type: 'string'
+    },    
+    {
         ID: 'zoneAvailability',
         DbName: 'zone_availability',
         DbTable: "plants_sustainabilities",
