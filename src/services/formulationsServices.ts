@@ -529,6 +529,7 @@ class productFormulation {
           ["formulation_id", "formulationId"],
           [Sequelize.col("productFormulation.formulation_name"), "formulationName"],
           [Sequelize.col("productFormulation.prepared_by_user_id"), "preparedByUserId"],
+          [Sequelize.col("productFormulation.servingSize"), "servingSize"],
           [Sequelize.col("productFormulation.created_at"), "createAt"],
           [Sequelize.col("productFormulation.created_by"), "createdBy"],
           [Sequelize.col("productFormulation.conducted_by_user_id"), "conductedByUserId"],
@@ -1023,6 +1024,7 @@ class productFormulation {
         formulation_result: data.formulationResult,
         is_control_formulation: data.isControlFormulation,
         total_weight: data.total_weight,
+        servingSize: data.servingSize,
         updated_by: userId,
         updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
       },
