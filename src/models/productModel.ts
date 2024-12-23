@@ -1731,7 +1731,11 @@ class productModel {
         workflow_status: {
           type: DataTypes.STRING,
           allowNull: true,  
-        }
+        },
+        servingSize: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },        
       },
       {
         timestamps: false,
