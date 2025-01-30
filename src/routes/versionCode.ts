@@ -11,6 +11,7 @@ class VersionCode {
     }
     public route(): any {
         this.router.get("/get-version-codes", this.versionCodeController.versionCodeList());
+        this.router.post("/get-smart-search", this.versionCodeController.getSmartSearch());
         
         return this.router;
     }
