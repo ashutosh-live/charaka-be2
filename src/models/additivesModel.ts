@@ -5609,9 +5609,9 @@ class Additives {
       if (request && request.body.replacementType !== undefined && request.body.replacementType !== null) {
         additiveWhereCondition.replacement_type = request.body.replacementType;
       };
-
+      createLog("error", "getAdditiveReplacement", { additiveId: additiveId }, "additivesModel" );
       const { productCategoryIds, foodCategoryIds } = await this.getProductAndFoodCategoryIds(additiveId, request);
-
+      createLog("error", "getAdditiveReplacement foodCategoryIds", { additiveId: additiveId }, "additivesModel" );
       if (request?.body?.productCategory !== undefined && request?.body?.foodCategory !== undefined) {
         const commonIds = foodCategoryIds.filter((foodId) => productCategoryIds.includes(foodId));
         check = true
@@ -5635,7 +5635,7 @@ class Additives {
       condition.group = ['id'];
       limit ? condition.limit = parseInt(limit) : '';
       offset ? condition.offset = offset : '';
-
+      createLog("error", "getAdditiveReplacement additiveReplacement", { additiveId: additiveId }, "additivesModel" );
       additiveReplacement = await this.additivesReplacements.findAll({
         attributes: [
           ["id", "id"],
@@ -5687,7 +5687,7 @@ class Additives {
         group: ["id"],
         ...condition
       });
-
+      createLog("error", "getAdditiveReplacement additiveReplacement done", { additiveId: additiveId }, "additivesModel" );
       additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
 
       condition.offset ? delete condition.offset : '';
@@ -5702,11 +5702,12 @@ class Additives {
 
       if (additiveReplacement !== null) {
         for (const key in additiveReplacement) {
+          createLog("error", "getAdditiveReplacement "+ additiveReplacement[key].plant_extraction_id, { additiveId: additiveId }, "additivesModel" );
           let replacementData = await plantsModel.getReplacementDataFromPlant(
             additiveReplacement[key].plant_extraction_id
           );
           replacementData = JSON.parse(JSON.stringify(replacementData));
-
+          createLog("error", "getAdditiveReplacement functionalityData "+ additiveReplacement[key].plant_extraction_id, { additiveId: additiveId }, "additivesModel" );  
           let functionalityData =
             await plantsModel.getReplacementfunctionalityData(
               additiveReplacement[key].plant_functionality_id
@@ -5876,6 +5877,7 @@ class Additives {
           });
         }
       }
+      createLog("error", "getAdditiveReplacement All done ", { additiveId: additiveId }, "additivesModel" );  
 
       return callback(false, responseData);
     } catch (error) {
