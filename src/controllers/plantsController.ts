@@ -1395,7 +1395,6 @@ class PlantsController {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
                         // Display sanitized values/errors messages.
-                        createLog(errors, 'addFunctionalities', errors, "plantsController");
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
                         let functionalitiesData = {
