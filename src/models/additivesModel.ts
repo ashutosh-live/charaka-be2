@@ -5594,6 +5594,7 @@ class Additives {
 
   public async getAdditiveReplacement(additiveId: number, request: Request, callback: Function
   ): Promise<any> {
+    console.log("getAdditiveReplacement Start --- ");
     try {
       let limit = request && request.body.limit ? request.body.limit : 0;
       let page = request && request.body.page || 1;
@@ -5605,7 +5606,7 @@ class Additives {
       let additiveWhereCondition: { [key: string]: any } = {};
       let replacementIds = [];
       let check = false;
-
+      console.log("getAdditiveReplacement try --- ");
       if (request && request.body.replacementType !== undefined && request.body.replacementType !== null) {
         additiveWhereCondition.replacement_type = request.body.replacementType;
       };
