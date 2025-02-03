@@ -5594,7 +5594,6 @@ class Additives {
 
   public async getAdditiveReplacement(additiveId: number, request: Request, callback: Function
   ): Promise<any> {
-    console.log("getAdditiveReplacement Start --- ");
     try {
       let limit = request && request.body.limit ? request.body.limit : 0;
       let page = request && request.body.page || 1;
@@ -5606,15 +5605,13 @@ class Additives {
       let additiveWhereCondition: { [key: string]: any } = {};
       let replacementIds = [];
       let check = false;
-      console.log("getAdditiveReplacement try --- ");
+
       if (request && request.body.replacementType !== undefined && request.body.replacementType !== null) {
         additiveWhereCondition.replacement_type = request.body.replacementType;
       };
-      console.log("getAdditiveReplacement foodCategoryIds --- ");
-      createLog("error", "getAdditiveReplacement", { additiveId: additiveId }, "additivesModel" );
+
       const { productCategoryIds, foodCategoryIds } = await this.getProductAndFoodCategoryIds(additiveId, request);
-      console.log("getAdditiveReplacement foodCategoryIds ++ ");
-      createLog("error", "getAdditiveReplacement foodCategoryIds", { additiveId: additiveId }, "additivesModel" );
+
       if (request?.body?.productCategory !== undefined && request?.body?.foodCategory !== undefined) {
         const commonIds = foodCategoryIds.filter((foodId) => productCategoryIds.includes(foodId));
         check = true
@@ -5638,8 +5635,7 @@ class Additives {
       condition.group = ['id'];
       limit ? condition.limit = parseInt(limit) : '';
       offset ? condition.offset = offset : '';
-      console.log("getAdditiveReplacement additiveReplacement ++ ");
-      createLog("error", "getAdditiveReplacement additiveReplacement", { additiveId: additiveId }, "additivesModel" );
+
       additiveReplacement = await this.additivesReplacements.findAll({
         attributes: [
           ["id", "id"],
@@ -5691,8 +5687,7 @@ class Additives {
         group: ["id"],
         ...condition
       });
-      console.log("getAdditiveReplacement additiveReplacement done ");
-      createLog("error", "getAdditiveReplacement additiveReplacement done", { additiveId: additiveId }, "additivesModel" );
+
       additiveReplacement = JSON.parse(JSON.stringify(additiveReplacement));
 
       condition.offset ? delete condition.offset : '';
@@ -5707,14 +5702,11 @@ class Additives {
 
       if (additiveReplacement !== null) {
         for (const key in additiveReplacement) {
-          console.log("getAdditiveReplacement  "+ additiveReplacement[key].plant_extraction_id);
-          createLog("error", "getAdditiveReplacement "+ additiveReplacement[key].plant_extraction_id, { additiveId: additiveId }, "additivesModel" );
           let replacementData = await plantsModel.getReplacementDataFromPlant(
             additiveReplacement[key].plant_extraction_id
           );
           replacementData = JSON.parse(JSON.stringify(replacementData));
-          console.log("getAdditiveReplacement functionalityData "+ additiveReplacement[key].plant_extraction_id);
-          createLog("error", "getAdditiveReplacement functionalityData "+ additiveReplacement[key].plant_extraction_id, { additiveId: additiveId }, "additivesModel" );  
+
           let functionalityData =
             await plantsModel.getReplacementfunctionalityData(
               additiveReplacement[key].plant_functionality_id
@@ -5884,8 +5876,6 @@ class Additives {
           });
         }
       }
-      console.log("getAdditiveReplacement All done ");
-      createLog("error", "getAdditiveReplacement All done ", { additiveId: additiveId }, "additivesModel" );  
 
       return callback(false, responseData);
     } catch (error) {
