@@ -1735,7 +1735,10 @@ class productModel {
         servingSize: {
           type: DataTypes.INTEGER,
           allowNull: true,
-        },        
+        },    
+        form_id: {
+          type: DataTypes.INTEGER,
+        },            
       },
       {
         timestamps: false,

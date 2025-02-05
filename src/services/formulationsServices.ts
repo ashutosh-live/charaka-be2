@@ -1026,6 +1026,7 @@ class productFormulation {
         total_weight: data.total_weight,
         servingSize: data.servingSize,
         updated_by: userId,
+        form_id: data.formId,
         updated_at: new Date().toISOString().replace('T', ' ').substring(0, 19)
       },
         {
