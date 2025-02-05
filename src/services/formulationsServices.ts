@@ -532,6 +532,7 @@ class productFormulation {
           [Sequelize.col("productFormulation.servingSize"), "servingSize"],
           [Sequelize.col("productFormulation.created_at"), "createAt"],
           [Sequelize.col("productFormulation.created_by"), "createdBy"],
+          [Sequelize.col("productFormulation.formId"), "formId"],
           [Sequelize.col("productFormulation.conducted_by_user_id"), "conductedByUserId"],
           [Sequelize.col("productFormulation.prepration_steps"), "preparationSteps"],
           [Sequelize.col("productFormulation.objective"), "objective"],
