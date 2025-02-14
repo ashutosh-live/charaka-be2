@@ -58,6 +58,7 @@ class productModel {
   public teamMemberRoles;
   public productformulationkpi;
   public productEvalutionary;
+  public servingSizeMap;
   public userProductKpi;
   public productKpiLookup;
   public productFeedback;
@@ -1739,6 +1740,37 @@ class productModel {
         form_id: {
           type: DataTypes.INTEGER,
         },            
+      },
+      {
+        timestamps: false,
+        freezeTableName:true
+      }
+    );
+    this.servingSizeMap = db.define( "serving_size_map",{
+        id: {
+          autoIncrement: true,
+          primaryKey: true,
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        food_category_id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },
+        serving_size: {
+          type: DataTypes.INTEGER,
+        },
+        serving_size_type: {
+          type: DataTypes.STRING(2048),
+          allowNull: true,
+        },
+        form_id: {
+          type: DataTypes.INTEGER,
+        },             
+        created_by: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+        },         
       },
       {
         timestamps: false,
