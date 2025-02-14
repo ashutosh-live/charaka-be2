@@ -28,6 +28,7 @@ interface FormulationResult extends FeedbackCounts {
 
 class productFormulation {
   private productFormulation;
+  private servingSizeMap;
   private productformulationLogs;
   private productformulationkpi;
   private productEvalutionary;
@@ -67,6 +68,7 @@ class productFormulation {
 
   constructor() {
     this.productFormulation = productModel.productFormulation;
+    this.servingSizeMap = productModel.servingSizeMap;
     this.productformulationLogs = productModel.productformulationLogs;
     this.productformulationkpi = productModel.productformulationkpi;
     this.productEvalutionary = productModel.productEvalutionary;
@@ -246,7 +248,21 @@ class productFormulation {
 
       let productFormulationArray = [];
       let formulationDetailsData, productFormulationKPI;
+      const product = await this.product.findOne({
+        where: {
+          id: productId,
+          status: 1
+        },
+      }).catch(err => console.log(err));
+      let foodCatagoryId = product.food_category_id;
 
+      const servingSizeMap = await this.servingSizeMap.findOne({
+        where: {food_category_id: foodCatagoryId }
+      });
+      let serving_size = null;
+      if (servingSizeMap){
+        serving_size = servingSizeMap.serving_size;
+      }
       if (data.formulationData && typeof data.formulationData === "object") {
 
         let additiveReplacementGroup = await this.productFormulation.create(
@@ -259,6 +275,7 @@ class productFormulation {
             prepration_steps: data.preparationSteps,
             approved_by_user_id: data.approvedByUserId,
             formulation_result: data.formulationResult,
+            servingSize: serving_size,
             created_by: userId,
             updated_by: userId,
             workflow_status: "Draft",
@@ -410,12 +427,7 @@ class productFormulation {
       let teamLeadProfile = productTeamMembersData.find(productTeamMember => productTeamMember.team_member_role_id === productTeamLeadRoleId.id);
       let teamLeadName = (teamLeadProfile.first_name || '') + ' ' + (teamLeadProfile.last_name || '');
       let userName = (userProfile.first_name || '') + ' ' + (userProfile.last_name || '');
-      const product = await this.product.findOne({
-        where: {
-          id: productId,
-          status: 1
-        },
-      }).catch(err => console.log(err));
+      
       let productName = product.product_name;
       let formulationId = formulationDetailsData[0].formulation_id
       let formulationDetails = await this.productFormulation.findOne({
