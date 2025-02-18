@@ -1029,13 +1029,48 @@ class productFormulation {
 
       if (!checkIfFormuationNameExists) return callback(true, "PRODUCT0063", null);
 
+
+      if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
+
+      let updateProductFormulationLogObj: any = {}, productFormulationKPI;
+
+     let previousFormulationIds =  await this.productformulationkpi.findAll({where:{ user_product_formulation_id: formulationId}});
+     previousFormulationIds = JSON.parse(JSON.stringify(previousFormulationIds));
+     let isAllKPiPass =  true;
+
+      for (const val of data.formulationKPIData) {
+        if(!val.user_product_kpi_lookup_result){
+          isAllKPiPass =  false;
+        }
+
+        const kpisUpdate = await this.productformulationkpi.create({
+          user_product_formulation_id: formulationId,
+          user_product_kpi_id: val.user_product_kpi_id,
+          user_product_variant_id: val.user_product_variant_id || "",
+          user_product_kpi_lookup_id: val.user_product_kpi_lookup_id,
+          user_product_kpi_lookup_value: val.user_product_kpi_lookup_value || '',
+          user_product_kpi_lookup_result: val.user_product_kpi_lookup_result,
+          observation_log: val.observation_log || '',
+          is_tested_in_external_lab: val.is_tested_in_external_lab || 'n',
+          created_by: userId,
+          updated_by: userId
+        })
+      }
+
+      let inference = data.inference.replace("The inference conforms with objective.", "");
+      inference = inference.replace.replace("The inference  contradict the objective.", "");
+      if(isAllKPiPass){
+        inference = "The inference conforms with objective." + inference;
+      }else{
+        inference = "The inference  contradict the objective." + inference;
+      }
       let updateFormulationName = await this.productFormulation.update({
         formulation_name: data.formulationName,
         prepared_by_user_id: data.preparedByUserId,
         conducted_by_user_id: data.conductedByUserId,
         prepration_steps: data.preparationSteps,
         objective: data.objective,
-        inference: data.inference,
+        inference: inference,
         approved_by_user_id: data.approvedByUserId,
         formulation_result: data.formulationResult,
         is_control_formulation: data.isControlFormulation,
@@ -1051,29 +1086,6 @@ class productFormulation {
             formulation_id: formulationId,
           }
         }).catch(err => console.log(err))
-
-      if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
-
-      let updateProductFormulationLogObj: any = {}, productFormulationKPI;
-
-     let previousFormulationIds =  await this.productformulationkpi.findAll({where:{ user_product_formulation_id: formulationId}});
-     previousFormulationIds = JSON.parse(JSON.stringify(previousFormulationIds));
-
-      for (const val of data.formulationKPIData) {
-
-        const kpisUpdate = await this.productformulationkpi.create({
-          user_product_formulation_id: formulationId,
-          user_product_kpi_id: val.user_product_kpi_id,
-          user_product_variant_id: val.user_product_variant_id || "",
-          user_product_kpi_lookup_id: val.user_product_kpi_lookup_id,
-          user_product_kpi_lookup_value: val.user_product_kpi_lookup_value || '',
-          user_product_kpi_lookup_result: val.user_product_kpi_lookup_result,
-          observation_log: val.observation_log || '',
-          is_tested_in_external_lab: val.is_tested_in_external_lab || 'n',
-          created_by: userId,
-          updated_by: userId
-        })
-      }
 
       
       if(previousFormulationIds.length>0)
