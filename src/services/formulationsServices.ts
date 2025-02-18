@@ -1029,10 +1029,7 @@ class productFormulation {
 
       if (!checkIfFormuationNameExists) return callback(true, "PRODUCT0063", null);
 
-
-      if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
-
-      let updateProductFormulationLogObj: any = {}, productFormulationKPI;
+     let updateProductFormulationLogObj: any = {}, productFormulationKPI;
 
      let previousFormulationIds =  await this.productformulationkpi.findAll({where:{ user_product_formulation_id: formulationId}});
      previousFormulationIds = JSON.parse(JSON.stringify(previousFormulationIds));
@@ -1086,7 +1083,7 @@ class productFormulation {
             formulation_id: formulationId,
           }
         }).catch(err => console.log(err))
-
+      if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
       
       if(previousFormulationIds.length>0)
       {
