@@ -1061,7 +1061,6 @@ class productFormulation {
             await this.productformulationkpi.destroy({ where: { id: val.id} }).catch(err => console.log(err));
           }
       }
-console.log(allKpiResult);
       let updateFormulationName = await this.productFormulation.update({
         formulation_name: data.formulationName,
         prepared_by_user_id: data.preparedByUserId,
