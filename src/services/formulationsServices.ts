@@ -1031,13 +1031,15 @@ class productFormulation {
 
      let updateProductFormulationLogObj: any = {}, productFormulationKPI;
 
-     let previousFormulationIds =  await this.productformulationkpi.findAll({where:{ user_product_formulation_id: formulationId}});
+     let previousFormulationIds =  await this.productformulationkpi.findAll({ where:{ user_product_formulation_id: formulationId}} );
      previousFormulationIds = JSON.parse(JSON.stringify(previousFormulationIds));
-     let isAllKPiPass =  true;
+     let allKpiResult =  '';
 
       for (const val of data.formulationKPIData) {
-        if(!val.user_product_kpi_lookup_result){
-          isAllKPiPass =  false;
+        if(val.user_product_kpi_lookup_result){
+          allKpiResult += val.kpi_name+' kpi has been pased! \n'
+        }else{
+          allKpiResult += val.kpi_name+' kpi has been failed! \n'
         }
 
         const kpisUpdate = await this.productformulationkpi.create({
@@ -1053,21 +1055,20 @@ class productFormulation {
           updated_by: userId
         })
       }
-
-      let inference = data.inference.replace("The inference conforms with objective.", "");
-      inference = inference.replace.replace("The inference  contradict the objective.", "");
-      if(isAllKPiPass){
-        inference = "The inference conforms with objective." + inference;
-      }else{
-        inference = "The inference  contradict the objective." + inference;
+      if(previousFormulationIds.length>0)
+      {
+          for (const val of previousFormulationIds) {
+            await this.productformulationkpi.destroy({ where: { id: val.id} }).catch(err => console.log(err));
+          }
       }
+console.log(allKpiResult);
       let updateFormulationName = await this.productFormulation.update({
         formulation_name: data.formulationName,
         prepared_by_user_id: data.preparedByUserId,
         conducted_by_user_id: data.conductedByUserId,
         prepration_steps: data.preparationSteps,
         objective: data.objective,
-        inference: inference,
+        inference: allKpiResult,
         approved_by_user_id: data.approvedByUserId,
         formulation_result: data.formulationResult,
         is_control_formulation: data.isControlFormulation,
@@ -1084,13 +1085,8 @@ class productFormulation {
           }
         }).catch(err => console.log(err))
       if (!updateFormulationName) return callback(true, 'PRODUCT0067', null);
-      
-      if(previousFormulationIds.length>0)
-      {
-          for (const val of previousFormulationIds) {
-            await this.productformulationkpi.destroy({ where: { id: val.id} }).catch(err => console.log(err));
-          }
-      }
+
+
      
       // const kpisUpdate = data.formulationKPIData.map(val => {
       //   return db.query(
