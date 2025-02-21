@@ -8,6 +8,7 @@ const openAi = require('openai');
 //const { Configuration, OpenAIApi } = require('openai');
     const openai = new OpenAI({
       apiKey: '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',
+      //apiKey:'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',
     });
 
     const express = require('express');
@@ -68,7 +69,7 @@ class VersionCodeController {
         return [
             authenticateJWT,
             async (request: Request, res: Response) => {
-                const { prompt, maxTokens = 150, temperature = 0.7 } = request.body;
+                const { prompt, maxTokens = 2048, temperature = 0.7 } = request.body;
 
                 if (!prompt) {
                   return res.status(400).json({ error: 'Prompt is required' });
