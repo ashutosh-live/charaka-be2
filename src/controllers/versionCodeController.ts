@@ -78,7 +78,7 @@ class VersionCodeController {
                 try {
                     const response = await openai.chat.completions.create({
                       model: 'gpt-4o-mini', // Ensure you're using the correct model
-                      messages: [{ role: 'user', content: prompt }],
+                      messages: [ {"role": "system", "content": "You are an AI assistant who specializes in precision fermentation and food Science, and its market."},{ role: 'user', content: prompt }],
                       max_tokens: maxTokens,
                       temperature,
                     });
