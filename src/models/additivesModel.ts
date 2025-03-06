@@ -2301,6 +2301,7 @@ class Additives {
 
     this.additivesReplacements.belongsTo(this.status, { foreignKey: 'replacement_status', targetKey: 'id', as: 'additiveReplacementStatus' });
     this.additivesReplacements.belongsTo(this.users, { foreignKey: 'created_by', targetKey: 'id', as: 'additiveReplacementCreatedByUsers' });
+    this.additivesReplacements.belongsTo(this.users, { foreignKey: 'updated_by', targetKey: 'id', as: 'additiveReplacementUpdatedByUsers' });
 
     this.additivesReplacements.belongsTo(this.additiveReplacementTags, { foreignKey: 'id', targetKey: 'additives_plant_replacement_id', as: 'additiveReplacementTags1' });
 
@@ -5654,6 +5655,14 @@ class Additives {
             ),
             "userName",
           ],
+          [Sequelize.fn(
+            "CONCAT",
+              Sequelize.fn("COALESCE", Sequelize.col("additiveReplacementUpdatedByUsers.first_name"), ""),
+              " ",
+              Sequelize.fn("COALESCE", Sequelize.col("additiveReplacementUpdatedByUsers.last_name"), "")
+            ),
+            "UpdatedByUserName",
+          ],          
           ["updated_at", "updated_at"],
           ["created_by", "created_by"],
           ["updated_by", "updated_by"],
@@ -5678,6 +5687,12 @@ class Additives {
             attributes: [],
             required: false,
           },
+          {
+            model: this.users,
+            as: "additiveReplacementUpdatedByUsers",
+            attributes: [],
+            required: false,
+          },          
         ],
         where: {
           additive_id: additiveId,
@@ -5872,6 +5887,11 @@ class Additives {
                   additiveReplacement[key] && additiveReplacement[key].created_by && additiveReplacement[key].created_by == process.env.SYSTEM_ADMIN
                    ? "Admin" : additiveReplacement[key].userName,
               },
+              updatedBy: {
+                label:
+                  additiveReplacement[key] && additiveReplacement[key].updated_by && additiveReplacement[key].updated_by == process.env.SYSTEM_ADMIN
+                   ? "Admin" : additiveReplacement[key].UpdatedByUserName,
+              },              
             },
           });
         }
