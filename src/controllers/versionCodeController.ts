@@ -3,6 +3,7 @@ import { validationResult } from "express-validator";
 import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import versionCodeModel from '../models/versionCode';
+import aiSearchLogModel from "../models/aiSearchLogModel";
 import OpenAI from "openai";
 const openAi = require('openai');
 //const { Configuration, OpenAIApi } = require('openai');
@@ -19,7 +20,10 @@ const openAi = require('openai');
     const app = express();
     app.use(bodyParser.json());    
 class VersionCodeController {
-    constructor() {}
+    private aiSearchLogModel;
+    constructor() {
+        this.aiSearchLogModel = aiSearchLogModel.searchLog;
+    }
     /**
      * @swagger
      * /versionCode/get-version-codes:
@@ -82,7 +86,14 @@ class VersionCodeController {
                       max_tokens: maxTokens,
                       temperature,
                     });
-                
+                    let searchLog: {[key: string]: any} = {};
+                    searchLog.question = prompt;
+                    searchLog.answer = response.choices[0].message.content.trim();
+                    searchLog.module = "Smart Search";
+                    searchLog.created_by =  request.headers.userId || 0
+                    let userDetail = await this.aiSearchLogModel.create(searchLog);
+                    
+			
                     res.status(200).json({
                       success: true,
                       data: response.choices[0].message.content.trim(),
