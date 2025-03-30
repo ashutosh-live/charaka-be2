@@ -92,6 +92,10 @@ class productModel {
           type: DataTypes.STRING,
           allowNull: false,
         },
+        product_group: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },        
         product_category_id: {
           type: DataTypes.INTEGER,
           allowNull: false,
