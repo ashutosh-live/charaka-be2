@@ -3644,12 +3644,10 @@ class productModel {
                 ],
               }
             }
-            console.log(whereCondition);
             const SearchedAdditives = await this.additives.findAll({
             where: whereCondition,
             attributes: ["id", "name", "enumber"],
           });
-          console.log("whereCondition");
           const SearchedSynonyms = await this.additivesSynonyms.findAll({
             include: [{
               model: this.additives,
