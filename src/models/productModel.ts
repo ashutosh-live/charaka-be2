@@ -3473,7 +3473,7 @@ class productModel {
             { id: productId, status: 1 },
           ],
         },
-        attributes: ["id", "product_category_id", "food_category_id"],
+        attributes: ["id", "product_category_id", "food_category_id","product_group"],
       });
       if (!findProduct) {
         error = !findProduct;
@@ -3505,7 +3505,7 @@ class productModel {
         let whereSynonymsCondition;
         var eNumberArr  =  ingredients.map(str => str.match(/\d+/g));
         var replacedIngredients = ingredients;
-        if(eNumberArr && eNumberArr.length==1 ){
+        if (eNumberArr?.length === 1 && eNumberArr[0] !== null) {
          replacedIngredients =  eNumberArr[0];
         }
         projectModel.getProjectSetting (appName, flagName, async (error: boolean, projectSetting: any, code: string) => {
@@ -3561,59 +3561,73 @@ class productModel {
 
               whereCondition = {
                 [Op.or]: [
+                  // First condition
                   {
                     [Op.and]: [
-                      { product_category_id: findProduct.product_category_id, },
-                      { food_category_id: findProduct.food_category_id },
-                      { name: { [Op.in]: ingredients, }, },
+                      ...(findProduct.product_group === "foodscience" ? [
+                        { product_category_id: findProduct.product_category_id },
+                        { food_category_id: findProduct.food_category_id },
+                      ] : []),
+                      { name: { [Op.in]: ingredients } }
                     ]
                   },
+                  // Second condition
                   {
                     [Op.and]: [
-                      { product_category_id: findProduct.product_category_id, },
-                      { food_category_id: findProduct.food_category_id },
-                      { name: { [Op.in]: ingredientsSpace, }, },
+                      ...(findProduct.product_group === "foodscience" ? [
+                        { product_category_id: findProduct.product_category_id },
+                        { food_category_id: findProduct.food_category_id },
+                      ] : []),
+                      { name: { [Op.in]: ingredientsSpace } }
                     ]
                   },
+                  // Third condition (unchanged)
                   {
                     [Op.and]: [
                       {
                         [Op.or]: [
-                          { is_ultraprocessed: 1, },
+                          { is_ultraprocessed: 1 },
                           { is_animal_based: 1 },
                         ]
                       },
-                      { name: { [Op.in]: ingredients, }, },
+                      { name: { [Op.in]: ingredients } }
                     ]
                   },
+                  // Fourth condition
                   {
                     [Op.and]: [
-                      { product_category_id: findProduct.product_category_id, },
-                      { food_category_id: findProduct.food_category_id },
-                      {  [Op.or]: [
-                             {enumber: { [Op.in]: ingredients, }, },
-                             {enumber: { [Op.in]: replacedIngredients, },},
-                      ]
-                        
-                      },
+                      ...(findProduct.product_group === "foodscience" ? [
+                        { product_category_id: findProduct.product_category_id },
+                        { food_category_id: findProduct.food_category_id },
+                      ] : []),
+                      {
+                        [Op.or]: [
+                          { enumber: { [Op.in]: ingredients } },
+                          { enumber: { [Op.in]: replacedIngredients } },
+                        ]
+                      }
                     ]
-                  },
-                ],
+                  }
+                ]
               };
             
               whereSynonymsCondition = {
                 [Op.or]: [
                   {
                     [Op.and]: [
-                      { '$additives.product_category_id$': findProduct.product_category_id, },
-                      { '$additives.food_category_id$': findProduct.food_category_id },
+                      ...(findProduct.product_group === "foodscience" ? [
+                        { '$additives.product_category_id$': findProduct.product_category_id, },
+                        { '$additives.food_category_id$': findProduct.food_category_id },
+                      ] : []),
                       { name: { [Op.in]: ingredients, }, },
                     ]
                   },
                   {
                     [Op.and]: [
-                      { '$additives.product_category_id$': findProduct.product_category_id, },
-                      { '$additives.food_category_id$': findProduct.food_category_id },
+                      ...(findProduct.product_group === "foodscience" ? [
+                        { '$additives.product_category_id$': findProduct.product_category_id, },
+                        { '$additives.food_category_id$': findProduct.food_category_id },
+                      ] : []),
                       { name: { [Op.in]: ingredientsSpace, }, },
                     ]
                   },
@@ -3630,13 +3644,12 @@ class productModel {
                 ],
               }
             }
+            console.log(whereCondition);
             const SearchedAdditives = await this.additives.findAll({
             where: whereCondition,
             attributes: ["id", "name", "enumber"],
-            logging: message => {
-              console.log(message);
-            }
           });
+          console.log("whereCondition");
           const SearchedSynonyms = await this.additivesSynonyms.findAll({
             include: [{
               model: this.additives,
