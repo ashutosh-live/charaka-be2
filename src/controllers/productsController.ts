@@ -143,7 +143,11 @@ class ProductsController {
                                     });
                                 
                             } else {
-                                return apiResponse.ErrorResponse(response, code);
+                                if (error ){
+                                    return apiResponse.ErrorResponse(response, code);
+                                }else{
+                                    return apiResponse.successResponseWithData(response, code, productObj);
+                                }
                             }
                         });
                     }
