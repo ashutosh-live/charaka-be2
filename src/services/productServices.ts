@@ -454,39 +454,42 @@ class product {
           });
           whereQuery = {
             [Op.and]: [
-              {
-                id: productId,
-                [Op.or]: {
-                  user_id: userId,
-                  id: {
-                    [Op.in]: sharedProductId,
-                  },
-                },
-                product_category_id: {
-                  [Op.in]: userAuthorisedCategories
-                },
-                status: 1,
+              { id: productId },
+              { // First OR condition
+                [Op.or]: [
+                  { user_id: userId },
+                  { id: { [Op.in]: sharedProductId } }
+                ]
               },
-            ],
+              { // Second OR condition
+                [Op.or]: [
+                  { product_category_id: { [Op.in]: userAuthorisedCategories } },
+                  { product_group: { [Op.not]: 'foodscience' } }
+                ]
+              },
+              { status: 1 }
+            ]
           };
         } else {
           whereQuery = {
-            id: productId,
-            [Op.or]: [
-              { user_id: userId },
-              {
-                id: {
-                  [Op.in]: Sequelize.literal(
+            [Op.and]: [
+              { id: productId },
+              { // First OR condition
+                [Op.or]: [
+                  { user_id: userId },
+                  { id: { [Op.in]: Sequelize.literal(
                     `( SELECT user_product_id FROM user_product_team_members where user_id=${userId})`
-                  )
-                },
-
-              }
-            ],
-            product_category_id: {
-              [Op.in]: userAuthorisedCategories
-            },
-            status: 1,
+                  ) } }
+                ]
+              },
+              { // Second OR condition
+                [Op.or]: [
+                  { product_category_id: { [Op.in]: userAuthorisedCategories } },
+                  { product_group: { [Op.not]: 'foodscience' } }
+                ]
+              },
+              { status: 1 }
+            ]
           };
         }
 
