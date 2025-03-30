@@ -1093,70 +1093,84 @@ class product {
           }
       const queryCheck = keyword || filterByproductCategoryids.length >0 || food_category_id
         ? {
-            where: {
-              [Op.or]: [
-                ...(isCharakaAdmin ? [{
-                  [Op.or]: [
-                    {is_test: null},
-                    {is_test: 0}
+          where: {
+            [Op.or]: [
+              // Admin/non-admin conditions remain unchanged
+              ...(isCharakaAdmin ? [{
+                [Op.or]: [
+                  { is_test: null },
+                  { is_test: 0 }
+                ]
+              }] : [
+                ...(isTest === false ? [{
+                  [Op.and]: [
+                    {
+                      [Op.or]: [
+                        { user_id },
+                        { 
+                          id: {
+                            [Op.in]: Sequelize.literal(
+                              `(SELECT user_product_id FROM user_product_team_members WHERE user_id=${user_id})`
+                            )
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      [Op.or]: [
+                        { is_test: null },
+                        { is_test: 0 }
+                      ]
+                    }
                   ]
                 }] : [
-                  ...(isTest === false ? [{
-                    [Op.and]: [
-                      {
-                        [Op.or]: [
-                          {user_id},
-                    {id: {
-                      [Op.in]:  Sequelize.literal(
-                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                  { user_id },
+                  { 
+                    id: {
+                      [Op.in]: Sequelize.literal(
+                        `(SELECT user_product_id FROM user_product_team_members WHERE user_id=${user_id})`
                       )
-                    },
+                    }
                   }
-                        ]
-                      },
-                      {[Op.or]: [
-                        {is_test: null},
-                      {is_test: 0}
-                      ]}
-                    ]
-                  }]: [{user_id},
-                    {id: {
-                      [Op.in]:  Sequelize.literal(
-                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
-                      )
-                    },
-                  }]),
-                  ]),
-              // ...(isTest === false ? [{
-              //   is_test: {
-              //     [Op.ne]: 1,
-              //   }
-              // }]: [])
+                ])
+              ])
             ],
-              [Op.and]: [
-                {
-                  ...(
-                    keyword ?{
-                      product_name: {
-                        [Op.like]: `%${keyword}%`,
-                      }
-                    } : {}
-                  ),
-                  status: 1,
-                  ...(userAuthorisedCategories.length || filterByproductCategoryids.length ? {
-                    product_category_id: {
-                      [Op.in]: filterByproductCategoryids.length>0 ? filterByproductCategoryids : userAuthorisedCategories,
-                    },
-                  }: {}),
-                  ...(food_category_id ? 
-                    {
-                      food_category_id: {
-                        [Op.eq]: food_category_id
-                      },
-                    }:{})
-                },
-              ],
-            },
+            [Op.and]: [
+              {
+                ...(keyword && { 
+                  product_name: { 
+                    [Op.like]: `%${keyword}%` 
+                  } 
+                }),
+                status: 1,
+                [Op.or]: [
+                  // Either it's a not foodscience product (no category checks needed)
+                  { product_group:  { [Op.not]: 'foodscience' } },
+                  
+                  // OR it's  foodscience and must meet category requirements
+                  {
+                    [Op.and]: [
+                      // Product category requirement
+                      ...(userAuthorisedCategories.length || filterByproductCategoryids.length ? [{
+                        product_category_id: {
+                          [Op.in]: filterByproductCategoryids.length > 0 
+                            ? filterByproductCategoryids 
+                            : userAuthorisedCategories
+                        }
+                      }] : []),
+                      
+                      // Food category requirement if specified
+                      ...(food_category_id ? [{
+                        food_category_id: {
+                          [Op.eq]: food_category_id
+                        }
+                      }] : [])
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
             include: [
               {
                 model: this.productPhoto,
@@ -1179,50 +1193,73 @@ class product {
             offset,
           }
         : {
-            where: {
-              [Op.or]: [
-                  ...(isCharakaAdmin ? [{
-                    [Op.or]: [
-                      {is_test: null},
-                      {is_test: 0}
-                    ]
-                  }]  : 
-                  
-                  [
-                    ...(isTest === false ? [{
-                      [Op.and]: [
-                        {
-                          [Op.or]: [
-                            {user_id},
-                      {id: {
-                        [Op.in]:  Sequelize.literal(
-                          `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+          where: {
+            [Op.and]: [ // Wrap all conditions in AND
+              // Existing admin/non-admin OR conditions
+              {
+                [Op.or]: [
+                  ...(isCharakaAdmin 
+                    ? [{
+                        [Op.or]: [
+                          { is_test: null },
+                          { is_test: 0 }
+                        ]
+                      }]
+                    : [
+                        ...(isTest === false 
+                          ? [{
+                              [Op.and]: [
+                                {
+                                  [Op.or]: [
+                                    { user_id },
+                                    { 
+                                      id: {
+                                        [Op.in]: Sequelize.literal(
+                                          `(SELECT user_product_id FROM user_product_team_members WHERE user_id=${user_id})`
+                                        )
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  [Op.or]: [
+                                    { is_test: null },
+                                    { is_test: 0 }
+                                  ]
+                                }
+                              ]
+                            }]
+                          : [
+                              { user_id },
+                              { 
+                                id: {
+                                  [Op.in]: Sequelize.literal(
+                                    `(SELECT user_product_id FROM user_product_team_members WHERE user_id=${user_id})`
+                                  )
+                                }
+                              }
+                            ]
                         )
-                      },
-                    }
-                          ]
-                        },
-                        {[Op.or]: [
-                          {is_test: null},
-                        {is_test: 0}
-                        ]}
                       ]
-                    }]: [{user_id},
-                      {id: {
-                        [Op.in]:  Sequelize.literal(
-                          `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
-                        )
-                      },
-                    }]),
-                    ]),
-              ],
-              status: 1,
-              ...(userAuthorisedCategories.length ? {
-                product_category_id: {
-                  [Op.in]: userAuthorisedCategories,
-                },
-              }: {}),
-            },
+                  )
+                ]
+              },
+              
+              // Status condition
+              { status: 1 },
+              
+              // Category/product_group logic
+              {
+                [Op.or]: [
+                  { product_group: { [Op.not]: 'foodscience' } },
+                  ...(userAuthorisedCategories.length 
+                    ? [{ product_category_id: { [Op.in]: userAuthorisedCategories } }] 
+                    : []
+                  )
+                ]
+              }
+            ]
+          },
             include: [
               {
                 model: this.productPhoto,
