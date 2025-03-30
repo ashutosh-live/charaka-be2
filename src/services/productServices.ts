@@ -86,14 +86,17 @@ class product {
         },
       });
       if (findProduct.length === 0) {
+        console.log(product.product_group);
         const productObj = await this.product.create({
           product_name: product.product_name,
+          product_group: product.product_group,
           product_category_id: product.product_category_id,
           food_category_id: product.food_category_id,
           user_id: product.user_id,
           description: product.description,
           status: product.status,
         });
+        console.log("productObj", productObj);
         return callback(false, productObj, "PRODUCT0001");
       } else {
         return callback(true, null, "PRODUCT0003");

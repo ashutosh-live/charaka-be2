@@ -88,9 +88,11 @@ class ProductsController {
                         // Display sanitized values/errors messages.
                         return apiResponse.validationErrorWithData(response, "GEN0003", errors.array());
                     } else {
-
+                        // Safely handle request.files
+                    const files = request.files || []; // Default to an empty array if undefined
                         let productData = {
                             user_id: +request.headers.userId,
+                            product_group: request.body.product_group,
                             product_category_id: +request.body.product_category_id,
                             food_category_id: +request.body.food_category_id,
                             product_name: request.body.product_name,
@@ -101,46 +103,45 @@ class ProductsController {
 
                         // Limit number of files
                         const maxFileLimit = parseInt(process.env.MAX_PRODUCT_IMAGES_LIMIT);
-                        if (+request.files.length > maxFileLimit) {
+                        if (request.files && (+request.files.length > maxFileLimit)) {
                             return apiResponse.ErrorResponse(response, 'PRODUCT0017');
-                        } else {
-                            if (!request.files.length) {
-                                return apiResponse.ErrorResponse(response, 'PRODUCT0016');
-                            }
-                        }
-                     
+                        } 
                         productService.addProduct(productData, function (error: boolean, productObj: any, code: string) {
-                            if (!error) {
-                                let subFolderName = randomstring.generate({
-                                    length: 6,
-                                    charset: 'alphabetic'
-                                });
-                                s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productObj.id, async function (err: any, docName: any) {
-                                    if (err) {
-                                        return apiResponse.ErrorResponse(response, "PRODUCT0010");
-                                    } else {
-                                        let files = [];
-                                        docName.forEach(function (name, index) {
-                                            files.push({
-                                                "user_product_id": productObj.id,
-                                                "photo_path": name,
-                                                "default_image": request.files[index].fieldname === 'default_image' ? true : false,
-                                                "status": 1,
-                                                "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
-                                            });
-                                        });
-
-                                                productService.saveFileData(productObj.user_id, productObj.id, files, function (error: boolean, filesData: any, fileCode: string) {
-                                                    if (!error) {
-                                                        return apiResponse.successResponseWithData(response, code, productObj);
-                                                    } else {
-                                                        return apiResponse.ErrorResponse(response, fileCode);
-                                                    }
+                            if (!error && files.length ) {
+                                    console.log(request.files);
+                                    console.log(request.files.length);
+                                    let subFolderName = randomstring.generate({
+                                        length: 6,
+                                        charset: 'alphabetic'
+                                    });
+                                    
+                                    s3.uploadFileToLocalAndSaveToS3('uploadProductDocs', 'products/images', subFolderName, request, response, ['images'], productObj.id, async function (err: any, docName: any) {
+                                        if (err) {
+                                            return apiResponse.ErrorResponse(response, "PRODUCT0010");
+                                        } else {
+                                            let files = [];
+                                            docName.forEach(function (name, index) {
+                                                files.push({
+                                                    "user_product_id": productObj.id,
+                                                    "photo_path": name,
+                                                    "default_image": request.files[index].fieldname === 'default_image' ? true : false,
+                                                    "status": 1,
+                                                    "created_at": moment(new Date()).format("YYYY-MM-DD HH:mm:ss"),
                                                 });
-
-
-                                    }
-                                });
+                                            });
+    
+                                                    productService.saveFileData(productObj.user_id, productObj.id, files, function (error: boolean, filesData: any, fileCode: string) {
+                                                        if (!error) {
+                                                            return apiResponse.successResponseWithData(response, code, productObj);
+                                                        } else {
+                                                            return apiResponse.ErrorResponse(response, fileCode);
+                                                        }
+                                                    });
+    
+    
+                                        }
+                                    });
+                                
                             } else {
                                 return apiResponse.ErrorResponse(response, code);
                             }
