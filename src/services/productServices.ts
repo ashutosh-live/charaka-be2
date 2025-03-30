@@ -86,14 +86,17 @@ class product {
         },
       });
       if (findProduct.length === 0) {
+        console.log(product.product_group);
         const productObj = await this.product.create({
           product_name: product.product_name,
+          product_group: product.product_group,
           product_category_id: product.product_category_id,
           food_category_id: product.food_category_id,
           user_id: product.user_id,
           description: product.description,
           status: product.status,
         });
+        console.log("productObj", productObj);
         return callback(false, productObj, "PRODUCT0001");
       } else {
         return callback(true, null, "PRODUCT0003");
@@ -451,39 +454,42 @@ class product {
           });
           whereQuery = {
             [Op.and]: [
-              {
-                id: productId,
-                [Op.or]: {
-                  user_id: userId,
-                  id: {
-                    [Op.in]: sharedProductId,
-                  },
-                },
-                product_category_id: {
-                  [Op.in]: userAuthorisedCategories
-                },
-                status: 1,
+              { id: productId },
+              { // First OR condition
+                [Op.or]: [
+                  { user_id: userId },
+                  { id: { [Op.in]: sharedProductId } }
+                ]
               },
-            ],
+              { // Second OR condition
+                [Op.or]: [
+                  { product_category_id: { [Op.in]: userAuthorisedCategories } },
+                  { product_group: { [Op.not]: 'foodscience' } }
+                ]
+              },
+              { status: 1 }
+            ]
           };
         } else {
           whereQuery = {
-            id: productId,
-            [Op.or]: [
-              { user_id: userId },
-              {
-                id: {
-                  [Op.in]: Sequelize.literal(
+            [Op.and]: [
+              { id: productId },
+              { // First OR condition
+                [Op.or]: [
+                  { user_id: userId },
+                  { id: { [Op.in]: Sequelize.literal(
                     `( SELECT user_product_id FROM user_product_team_members where user_id=${userId})`
-                  )
-                },
-
-              }
-            ],
-            product_category_id: {
-              [Op.in]: userAuthorisedCategories
-            },
-            status: 1,
+                  ) } }
+                ]
+              },
+              { // Second OR condition
+                [Op.or]: [
+                  { product_category_id: { [Op.in]: userAuthorisedCategories } },
+                  { product_group: { [Op.not]: 'foodscience' } }
+                ]
+              },
+              { status: 1 }
+            ]
           };
         }
 
@@ -1087,70 +1093,84 @@ class product {
           }
       const queryCheck = keyword || filterByproductCategoryids.length >0 || food_category_id
         ? {
-            where: {
-              [Op.or]: [
-                ...(isCharakaAdmin ? [{
-                  [Op.or]: [
-                    {is_test: null},
-                    {is_test: 0}
+          where: {
+            [Op.or]: [
+              // Admin/non-admin conditions remain unchanged
+              ...(isCharakaAdmin ? [{
+                [Op.or]: [
+                  { is_test: null },
+                  { is_test: 0 }
+                ]
+              }] : [
+                ...(isTest === false ? [{
+                  [Op.and]: [
+                    {
+                      [Op.or]: [
+                        { user_id },
+                        { 
+                          id: {
+                            [Op.in]: Sequelize.literal(
+                              `(SELECT user_product_id FROM user_product_team_members WHERE user_id=${user_id})`
+                            )
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      [Op.or]: [
+                        { is_test: null },
+                        { is_test: 0 }
+                      ]
+                    }
                   ]
                 }] : [
-                  ...(isTest === false ? [{
-                    [Op.and]: [
-                      {
-                        [Op.or]: [
-                          {user_id},
-                    {id: {
-                      [Op.in]:  Sequelize.literal(
-                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+                  { user_id },
+                  { 
+                    id: {
+                      [Op.in]: Sequelize.literal(
+                        `(SELECT user_product_id FROM user_product_team_members WHERE user_id=${user_id})`
                       )
-                    },
+                    }
                   }
-                        ]
-                      },
-                      {[Op.or]: [
-                        {is_test: null},
-                      {is_test: 0}
-                      ]}
-                    ]
-                  }]: [{user_id},
-                    {id: {
-                      [Op.in]:  Sequelize.literal(
-                        `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
-                      )
-                    },
-                  }]),
-                  ]),
-              // ...(isTest === false ? [{
-              //   is_test: {
-              //     [Op.ne]: 1,
-              //   }
-              // }]: [])
+                ])
+              ])
             ],
-              [Op.and]: [
-                {
-                  ...(
-                    keyword ?{
-                      product_name: {
-                        [Op.like]: `%${keyword}%`,
-                      }
-                    } : {}
-                  ),
-                  status: 1,
-                  ...(userAuthorisedCategories.length || filterByproductCategoryids.length ? {
-                    product_category_id: {
-                      [Op.in]: filterByproductCategoryids.length>0 ? filterByproductCategoryids : userAuthorisedCategories,
-                    },
-                  }: {}),
-                  ...(food_category_id ? 
-                    {
-                      food_category_id: {
-                        [Op.eq]: food_category_id
-                      },
-                    }:{})
-                },
-              ],
-            },
+            [Op.and]: [
+              {
+                ...(keyword && { 
+                  product_name: { 
+                    [Op.like]: `%${keyword}%` 
+                  } 
+                }),
+                status: 1,
+                [Op.or]: [
+                  // Either it's a not foodscience product (no category checks needed)
+                  { product_group:  { [Op.not]: 'foodscience' } },
+                  
+                  // OR it's  foodscience and must meet category requirements
+                  {
+                    [Op.and]: [
+                      // Product category requirement
+                      ...(userAuthorisedCategories.length || filterByproductCategoryids.length ? [{
+                        product_category_id: {
+                          [Op.in]: filterByproductCategoryids.length > 0 
+                            ? filterByproductCategoryids 
+                            : userAuthorisedCategories
+                        }
+                      }] : []),
+                      
+                      // Food category requirement if specified
+                      ...(food_category_id ? [{
+                        food_category_id: {
+                          [Op.eq]: food_category_id
+                        }
+                      }] : [])
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
             include: [
               {
                 model: this.productPhoto,
@@ -1173,50 +1193,73 @@ class product {
             offset,
           }
         : {
-            where: {
-              [Op.or]: [
-                  ...(isCharakaAdmin ? [{
-                    [Op.or]: [
-                      {is_test: null},
-                      {is_test: 0}
-                    ]
-                  }]  : 
-                  
-                  [
-                    ...(isTest === false ? [{
-                      [Op.and]: [
-                        {
-                          [Op.or]: [
-                            {user_id},
-                      {id: {
-                        [Op.in]:  Sequelize.literal(
-                          `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
+          where: {
+            [Op.and]: [ // Wrap all conditions in AND
+              // Existing admin/non-admin OR conditions
+              {
+                [Op.or]: [
+                  ...(isCharakaAdmin 
+                    ? [{
+                        [Op.or]: [
+                          { is_test: null },
+                          { is_test: 0 }
+                        ]
+                      }]
+                    : [
+                        ...(isTest === false 
+                          ? [{
+                              [Op.and]: [
+                                {
+                                  [Op.or]: [
+                                    { user_id },
+                                    { 
+                                      id: {
+                                        [Op.in]: Sequelize.literal(
+                                          `(SELECT user_product_id FROM user_product_team_members WHERE user_id=${user_id})`
+                                        )
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  [Op.or]: [
+                                    { is_test: null },
+                                    { is_test: 0 }
+                                  ]
+                                }
+                              ]
+                            }]
+                          : [
+                              { user_id },
+                              { 
+                                id: {
+                                  [Op.in]: Sequelize.literal(
+                                    `(SELECT user_product_id FROM user_product_team_members WHERE user_id=${user_id})`
+                                  )
+                                }
+                              }
+                            ]
                         )
-                      },
-                    }
-                          ]
-                        },
-                        {[Op.or]: [
-                          {is_test: null},
-                        {is_test: 0}
-                        ]}
                       ]
-                    }]: [{user_id},
-                      {id: {
-                        [Op.in]:  Sequelize.literal(
-                          `( SELECT user_product_id FROM user_product_team_members where user_id=${user_id})`
-                        )
-                      },
-                    }]),
-                    ]),
-              ],
-              status: 1,
-              ...(userAuthorisedCategories.length ? {
-                product_category_id: {
-                  [Op.in]: userAuthorisedCategories,
-                },
-              }: {}),
-            },
+                  )
+                ]
+              },
+              
+              // Status condition
+              { status: 1 },
+              
+              // Category/product_group logic
+              {
+                [Op.or]: [
+                  { product_group: { [Op.not]: 'foodscience' } },
+                  ...(userAuthorisedCategories.length 
+                    ? [{ product_category_id: { [Op.in]: userAuthorisedCategories } }] 
+                    : []
+                  )
+                ]
+              }
+            ]
+          },
             include: [
               {
                 model: this.productPhoto,

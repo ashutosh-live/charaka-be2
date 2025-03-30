@@ -4,8 +4,8 @@ class AddProduct {
     public addProduct() {
         return [
             body("product_name").isLength({ min: 1, max: 50 }).trim().withMessage("Product name cannot be empty."),
-            body("product_category_id").isNumeric().withMessage("Invalid Product Category."),
-            body("food_category_id").isNumeric().withMessage("Invalid Food Category."),
+            //body("product_category_id").isNumeric().withMessage("Invalid Product Category."),
+            //body("food_category_id").isNumeric().withMessage("Invalid Food Category."),
             body("product_description").isLength({ max: 5000 }).trim().withMessage("Product description cannot be of more than 5000 chars."),
             // body("product_varient_id").isNumeric().withMessage("Invalid Product Varient."),
             // body("product_flavor_id").isNumeric().withMessage("Invalid Product Flavor."),
