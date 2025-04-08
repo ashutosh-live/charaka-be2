@@ -3733,11 +3733,14 @@ class productModel {
                 }
               );
             }else{
-              await this.deleteProductAdditive(
-                user_id,
-                productId,
-                productAdditiveId
-              );
+              if((productAdditiveId)){
+                await this.deleteProductAdditive(
+                  user_id,
+                  productId,
+                  productAdditiveId
+                );
+              }
+
               newUserProductAdditives = await this.productAdditives.bulkCreate(
                 InsertBulkNotSearchedProductAdditives
               );
