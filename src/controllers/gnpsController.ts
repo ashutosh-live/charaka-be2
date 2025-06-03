@@ -3,7 +3,7 @@ import { validationResult } from "express-validator";
 import apiResponse from "../helpers/apiResponse";
 import { authenticateJWT } from "../middlewares/jwt";
 import axios from 'axios';
-import { Formula } from 'molecular-formula'; // npm install molecular-formula
+//import { Formula } from 'molecular-formula'; // npm install molecular-formula
 //const { calculateMolecularMass } = require('molecular-mass');
 
 // Custom molecular formula parser
