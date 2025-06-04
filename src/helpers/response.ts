@@ -1892,7 +1892,26 @@ const responseCode = {
         code: 'VER0004',
         msg: 'Something went wrong to get version code in model'
     },    
-    
+    'GNPS0001': {
+        code: 'GNPS0001',
+        msg: `Validation error in get GNPS library`
+    },
+    'GNPS0004' : {
+        code: 'GNPS0004',
+        msg: 'GNPS displayed successfully'
+    },
+    'GNP0001' : {
+        code: 'GNP0001',
+        msg: 'Validation error in get GNP'
+    },   
+    'GNP0002' : {
+        code: 'GNP0002',
+        msg: 'GNPS displayed successfully'
+    }, 
+    'GNP0003' : {
+        code: 'GNP0003',
+        msg: 'Server error in get GNP'
+    },         
 }
 
 // add below code for maintain response message formatting

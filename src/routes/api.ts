@@ -12,6 +12,7 @@ import AdditiveReplacement from './additiveReplacement';
 import ReportRouter from './report';
 import NotificationsRouter from './notifications';
 import VersionCodeRouter from './versionCode';
+import GnosRouter from './gnpsCode';
 
 /* GET home page. */
 
@@ -28,8 +29,8 @@ class Api{
 	private additiveReplacementRouter : AdditiveReplacement;
 	private reportRouter : ReportRouter;
 	private notificationsRouter : NotificationsRouter;
-	private versionCodeRouter : VersionCodeRouter;	
-
+	private versionCodeRouter : VersionCodeRouter;
+	private gnpsRouter : GnosRouter;
 
 	private app: express.Application
 	constructor(){
@@ -46,6 +47,7 @@ class Api{
 		this.reportRouter = new ReportRouter();
 		this.notificationsRouter = new NotificationsRouter();
 		this.versionCodeRouter = new VersionCodeRouter();
+		this.gnpsRouter = new GnosRouter();
 		this.app = express();
 	}
 	public route(): express.Application{
@@ -64,6 +66,7 @@ class Api{
 		this.app.use("/report/", this.reportRouter.route());
 		this.app.use("/notifications/", this.notificationsRouter.route());
 		this.app.use("/versionCode/", this.versionCodeRouter.route());
+		this.app.use("/gnps/", this.gnpsRouter.route());
 
 		return this.app;
 	}
