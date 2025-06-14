@@ -12,6 +12,7 @@ class Gnps {
     public route(): any {
         this.router.post("/search-by-usi", this.gnpsController.searchByUSI());
         this.router.post("/find-strains-by-formula", this.gnpsController.findStrainsByFormula());
+        this.router.post("/find-strains-by-smiles", this.gnpsController.findStrainsBySmiles());
 
         return this.router;
     }

@@ -417,6 +417,96 @@ class GnpsController {
     /* ########################################################################################################################
          ##########
          */
+public findStrainsBySmiles(): any {
+    return [
+        authenticateJWT,
+        async (request: Request, response: Response) => {
+            try {
+                const errors = validationResult(request);
+                if (!errors.isEmpty()) {
+                    return apiResponse.validationErrorWithData(response, "GNP0001", errors.array());
+                }
+                console.log("Received request body:", request);
+                console.log("Received request body:", request.body);
+                const { smiles } = request.body;
+                
+                // Validate SMILES format
+                if (!smiles || typeof smiles !== 'string' || !smiles.trim()) {
+                    return apiResponse.validationErrorWithData(
+                        response, 
+                        "GNP0004", 
+                        ["Invalid SMILES format. Provide a valid SMILES string"]
+                    );
+                }
+                
+                // Convert SMILES to InChIKey
+                const inchikey = await this.convertSmilesToInChIKey(smiles.trim());
+                if (!inchikey) {
+                    return apiResponse.ErrorResponse(response, "GNP0005");
+                }
+                
+                // Find ALL compounds using InChIKey
+                const compounds = await this.findCompoundsByInChIKey(inchikey);
+                if (!compounds || compounds.length === 0) {
+                    return apiResponse.ErrorResponse(response, "GNP0006");
+                }
+                
+                // Extract strains from all compounds
+                const results = compounds.map(compound => ({
+                    compoundName: compound.original_name,
+                    npaid: compound.npaid,
+                    strain: this.extractMicrobialStrain(compound) || 'No microbial strain identified'
+                }));
+                
+                return apiResponse.successResponseWithData(response, "GNP0002", {
+                    smiles,
+                    inchikey,
+                    compounds: results
+                });
+
+            } catch (error: any) {
+                console.error(error);
+                return apiResponse.ErrorResponse(response, "GNP0003");
+            }
+        }
+    ]
+}
+
+// Updated helper method to return all compounds
+private async findCompoundsByInChIKey(inchikey: string): Promise<NPAtlasCompound[]> {
+    try {
+        const response = await axios.get(
+            'https://www.npatlas.org/api/v1/compounds',
+            {
+                params: { q: inchikey },
+                timeout: 10000
+            }
+        );
+        
+        // Return all matching compounds
+        return response.data || [];
+    } catch (error) {
+        console.error('NPAtlas search by InChIKey error:', error);
+        return [];
+    }
+}
+// New helper methods
+private async convertSmilesToInChIKey(smiles: string): Promise<string | null> {
+    try {
+        const response = await axios.get(
+            `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/${encodeURIComponent(smiles)}/property/InChIKey/JSON`,
+            { timeout: 10000 }
+        );
+        
+        const result = response.data?.PropertyTable?.Properties?.[0]?.InChIKey;
+        return result || null;
+    } catch (error) {
+        console.error('PubChem conversion error:', error);
+        return null;
+    }
+}
+
+
 public findStrainsByFormula(): any {
         return [
             authenticateJWT,
