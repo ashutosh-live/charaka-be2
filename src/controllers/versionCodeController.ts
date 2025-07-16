@@ -174,7 +174,7 @@ public getSmartSearch(): any {
 
         // Step 4: Use GPT-4o to evaluate and pick the best
         const evalPrompt = `
-You are an expert evaluator. Given three AI-generated responses to the same question, select the one that is most informative, accurate, and clearly written. Return only the best response without labeling or explanation.
+You are an expert evaluator. Given three AI-generated responses to the same question, Create the one that is most informative, accurate, and clearly written from given responses. Return only the best response without labeling or explanation.
 
 Question: "${prompt}"
 
