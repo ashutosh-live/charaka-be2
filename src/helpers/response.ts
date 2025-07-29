@@ -1912,6 +1912,164 @@ const responseCode = {
         code: 'GNP0003',
         msg: 'Server error in get GNP'
     },         
+
+    'STRAIN0001': {
+        code: 'STRAIN0001',
+        msg: "Validation error in PubChem request"
+    },
+    'STRAIN0002': {
+        code: 'STRAIN0002',
+        msg: "Lipid name is required for PubChem search"
+    },
+    'STRAIN0003': {
+        code: 'STRAIN0003',
+        msg: "PubChem data retrieved from cache"
+    },
+    'STRAIN0004': {
+        code: 'STRAIN0004',
+        msg: "PubChem data retrieved successfully"
+    },
+    'STRAIN0005': {
+        code: 'STRAIN0005',
+        msg: "Error fetching data from PubChem API"
+    },
+    'STRAIN0006': {
+        code: 'STRAIN0006',
+        msg: "Validation error in UniProt request"
+    },
+    'STRAIN0007': {
+        code: 'STRAIN0007',
+        msg: "Lipid name is required for UniProt search"
+    },
+    'STRAIN0008': {
+        code: 'STRAIN0008',
+        msg: "UniProt data retrieved from cache"
+    },
+    'STRAIN0009': {
+        code: 'STRAIN0009',
+        msg: "UniProt data retrieved successfully"
+    },
+    'STRAIN0010': {
+        code: 'STRAIN0010',
+        msg: "Error fetching data from UniProt API"
+    },
+    'STRAIN0011': {
+        code: 'STRAIN0011',
+        msg: "Validation error in literature request"
+    },
+    'STRAIN0012': {
+        code: 'STRAIN0012',
+        msg: "Lipid name is required for literature search"
+    },
+    'STRAIN0013': {
+        code: 'STRAIN0013',
+        msg: "Literature data retrieved from cache"
+    },
+    'STRAIN0014': {
+        code: 'STRAIN0014',
+        msg: "Literature data retrieved successfully"
+    },
+    'STRAIN0015': {
+        code: 'STRAIN0015',
+        msg: "Error fetching data from CrossRef API"
+    },
+    'STRAIN0016': {
+        code: 'STRAIN0016',
+        msg: "Validation error in literature search request"
+    },
+    'STRAIN0017': {
+        code: 'STRAIN0017',
+        msg: "Query is required for literature search"
+    },
+    'STRAIN0018': {
+        code: 'STRAIN0018',
+        msg: "Literature search completed successfully"
+    },
+    'STRAIN0019': {
+        code: 'STRAIN0019',
+        msg: "Error performing literature search"
+    },
+    'STRAIN0020': {
+        code: 'STRAIN0020',
+        msg: "Validation error in pathway search request"
+    },
+    'STRAIN0021': {
+        code: 'STRAIN0021',
+        msg: "Query is required for pathway search"
+    },
+    'STRAIN0022': {
+        code: 'STRAIN0022',
+        msg: "Pathway search completed successfully"
+    },
+    'STRAIN0023': {
+        code: 'STRAIN0023',
+        msg: "Error performing pathway search"
+    },
+    'STRAIN0024': {
+        code: 'STRAIN0024',
+        msg: "API health check completed successfully"
+    },
+    'STRAIN0025': {
+        code: 'STRAIN0025',
+        msg: "Error performing API health check"
+    },
+    'STRAIN0026': {
+        code: 'STRAIN0026',
+        msg: "Validation error in find matching strains request"
+    },
+    'STRAIN0027': {
+        code: 'STRAIN0027',
+        msg: "Lipid name is required for strain matching"
+    },
+    'STRAIN0028': {
+        code: 'STRAIN0028',
+        msg: "Matching strains data retrieved from cache"
+    },
+    'STRAIN0029': {
+        code: 'STRAIN0029',
+        msg: "Matching strains search completed successfully"
+    },
+    'STRAIN0030': {
+        code: 'STRAIN0030',
+        msg: "Error finding matching strains"
+    },
+    'STRAIN0031': {
+        code: 'STRAIN0031',
+        msg: "Validation error in comprehensive search request"
+    },
+    'STRAIN0032': {
+        code: 'STRAIN0032',
+        msg: "Query is required for comprehensive search"
+    },
+    'STRAIN0033': {
+        code: 'STRAIN0033',
+        msg: "Comprehensive search data retrieved from cache"
+    },
+    'STRAIN0034': {
+        code: 'STRAIN0034',
+        msg: "Comprehensive search completed successfully"
+    },
+    'STRAIN0035': {
+        code: 'STRAIN0035',
+        msg: "Error performing comprehensive search"
+    },
+    'STRAIN0036': {
+        code: 'STRAIN0036',
+        msg: "Validation error in get recommendations request"
+    },
+    'STRAIN0037': {
+        code: 'STRAIN0037',
+        msg: "Search results are required for generating recommendations"
+    },
+    'STRAIN0038': {
+        code: 'STRAIN0038',
+        msg: "Recommendations generated successfully"
+    },
+    'STRAIN0039': {
+        code: 'STRAIN0039',
+        msg: "Error generating recommendations"
+    }
+
 }
 
 // add below code for maintain response message formatting

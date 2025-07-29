@@ -12,6 +12,8 @@ import AdditiveReplacement from './additiveReplacement';
 import ReportRouter from './report';
 import NotificationsRouter from './notifications';
 import VersionCodeRouter from './versionCode';
+import strainApiRoutes from './strainApiRoutes';
+import strainSearchRoutes from './strainSearchRoutes';
 import GnosRouter from './gnpsCode';
 
 /* GET home page. */
@@ -30,6 +32,8 @@ class Api{
 	private reportRouter : ReportRouter;
 	private notificationsRouter : NotificationsRouter;
 	private versionCodeRouter : VersionCodeRouter;
+	private strainApiRouter : strainApiRoutes;
+	private strainSearchRouter : strainSearchRoutes;
 	private gnpsRouter : GnosRouter;
 
 	private app: express.Application
@@ -47,6 +51,8 @@ class Api{
 		this.reportRouter = new ReportRouter();
 		this.notificationsRouter = new NotificationsRouter();
 		this.versionCodeRouter = new VersionCodeRouter();
+		this.strainApiRouter = new strainApiRoutes();
+		this.strainSearchRouter = new strainSearchRoutes();
 		this.gnpsRouter = new GnosRouter();
 		this.app = express();
 	}
@@ -66,6 +72,8 @@ class Api{
 		this.app.use("/report/", this.reportRouter.route());
 		this.app.use("/notifications/", this.notificationsRouter.route());
 		this.app.use("/versionCode/", this.versionCodeRouter.route());
+		this.app.use("/strain-api/", this.strainApiRouter.route());
+		this.app.use("/strain-search/", this.strainSearchRouter.route());
 		this.app.use("/gnps/", this.gnpsRouter.route());
 
 		return this.app;
