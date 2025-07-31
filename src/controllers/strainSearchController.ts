@@ -129,7 +129,7 @@ class strainSearchController {
                             }
                         });
                     });
-                    */
+                   
 
                     if (cachedResult) {
                         createLog(`Cache hit for lipid search: ${lipidName}`, 'findMatchingStrains', null, "strainSearchController");
@@ -138,7 +138,7 @@ class strainSearchController {
                             cached: true,
                             timestamp: new Date().toISOString()
                         });
-                    }
+                    } */
 
                     createLog(`Starting comprehensive search for lipid: ${lipidName}`, 'findMatchingStrains', null, "strainSearchController");
 
