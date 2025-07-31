@@ -180,7 +180,7 @@ class strainSearchController {
 
                     // Generate recommendations
                     results.recommendations = await this.generateRecommendations(results);
-
+                    /*
                     // Cache results for 1 hour
                     await new Promise((resolve, reject) => {
                         this.redis.saveDataInCache(
@@ -199,7 +199,7 @@ class strainSearchController {
                                 resolve(savedData);
                             }
                         );
-                    });
+                    });*/
 
                     createLog(`Search completed for ${lipidName}. Found ${results.matchingStrains.length} matching strains`, 'findMatchingStrains', null, "strainSearchController");
 
