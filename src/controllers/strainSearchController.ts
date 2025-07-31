@@ -113,6 +113,8 @@ class strainSearchController {
 
                     const cacheKey = `search_${lipidName}_${JSON.stringify(request.body)}`;
 
+                    const cachedResult = false;
+                    /*
                     // Check cache first
                     const cachedResult = await new Promise<SearchResults | null>((resolve, reject) => {
                         this.redis.getChatRoomFromCache(cacheKey, (error, result) => {
@@ -127,6 +129,7 @@ class strainSearchController {
                             }
                         });
                     });
+                    */
 
                     if (cachedResult) {
                         createLog(`Cache hit for lipid search: ${lipidName}`, 'findMatchingStrains', null, "strainSearchController");
@@ -266,7 +269,8 @@ class strainSearchController {
                     }
 
                     const cacheKey = `comprehensive_${query}_${JSON.stringify(filters)}`;
-
+                    const cachedResult = false;
+                    /*
                     // Check cache first
                     const cachedResult = await new Promise((resolve, reject) => {
                         this.redis.getChatRoomFromCache(cacheKey, (error, result) => {
@@ -281,7 +285,7 @@ class strainSearchController {
                             }
                         });
                     });
-
+                    */
                     if (cachedResult) {
                         createLog(`Cache hit for comprehensive search: ${query}`, 'comprehensiveSearch', null, "strainSearchController");
                         return apiResponse.successResponseWithData(response, "STRAIN0033", {
