@@ -160,6 +160,8 @@ class strainApiController {
 
                     const cacheKey = `pubchem_${lipidName}`;
                     
+                    const cachedData = false;
+                    /*
                     // Try to get from cache using Redis
                     const cachedData = await new Promise((resolve, reject) => {
                         this.redis.getChatRoomFromCache(cacheKey, (error, result) => {
@@ -169,7 +171,7 @@ class strainApiController {
                                 resolve(result[0]);
                             }
                         });
-                    });
+                    });*/
 
                     if (cachedData) {
                         let msg = `PubChem data retrieved from cache for: ${lipidName}`;
@@ -266,7 +268,8 @@ class strainApiController {
                     }
 
                     const cacheKey = `uniprot_${lipidName}`;
-                    
+                    const cachedData = false;
+                    /*
                     // Try to get from cache
                     const cachedData = await new Promise((resolve, reject) => {
                         this.redis.getChatRoomFromCache(cacheKey, (error, result) => {
@@ -276,7 +279,7 @@ class strainApiController {
                                 resolve(JSON.parse(result[0].message));
                             }
                         });
-                    });
+                    });*/
 
                     if (cachedData) {
                         createLog(`UniProt data retrieved from cache for ${lipidName}`, 'addRetryInterceptors', null, "strainApiController");
@@ -373,7 +376,8 @@ class strainApiController {
                     }
 
                     const cacheKey = `crossref_${lipidName}`;
-                    
+                    const cachedData = false;
+                    /*
                     // Try to get from cache
                     const cachedData = await new Promise((resolve, reject) => {
                         this.redis.getChatRoomFromCache(cacheKey, (error, result) => {
@@ -384,6 +388,7 @@ class strainApiController {
                             }
                         });
                     });
+                    */
 
                     if (cachedData) {
                         createLog(`Literature data retrieved from cache for: ${lipidName}`, 'addRetryInterceptors', null, "strainApiController");
