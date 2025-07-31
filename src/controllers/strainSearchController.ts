@@ -351,6 +351,7 @@ class strainSearchController {
 
                     searchResults.summary.searchTime = Date.now() - searchResults.summary.searchTime;
 
+                    /*
                     // Cache for 30 minutes
                     await new Promise((resolve, reject) => {
                         this.redis.saveDataInCache(
@@ -369,7 +370,7 @@ class strainSearchController {
                                 resolve(savedData);
                             }
                         );
-                    });
+                    }); */
 
                     createLog(`Comprehensive search completed. Total results: ${searchResults.summary.totalResults}`, 'comprehensiveSearch', null, "strainSearchController");
 

@@ -196,6 +196,7 @@ class strainApiController {
                         retrievedAt: new Date().toISOString()
                     };
 
+                    /*
                     // Save to cache using Redis
                     await new Promise((resolve, reject) => {
                         this.redis.saveDataInCache(
@@ -214,7 +215,7 @@ class strainApiController {
                                 resolve(savedData);
                             }
                         );
-                    });
+                    }); */
 
                     createLog(`Successfully retrieved PubChem data for ${lipidName}`, 'addRetryInterceptors', null, "strainApiController");
                     return apiResponse.successResponseWithData(response, "STRAIN0004", result);
@@ -301,7 +302,8 @@ class strainApiController {
                         totalResults: apiResponse2.data.results?.length || 0,
                         retrievedAt: new Date().toISOString()
                     };
-
+                    
+                    /*
                     // Save to cache
                     await new Promise((resolve, reject) => {
                         this.redis.saveDataInCache(
@@ -320,7 +322,7 @@ class strainApiController {
                                 resolve(savedData);
                             }
                         );
-                    });
+                    }); */
 
                     createLog(`Successfully retrieved UniProt data for ${lipidName} (${result.totalResults} proteins)`, 'addRetryInterceptors', null, "strainApiController");
                     return apiResponse.successResponseWithData(response, "STRAIN0009", result);
@@ -412,6 +414,7 @@ class strainApiController {
                         retrievedAt: new Date().toISOString()
                     };
 
+                    /*
                     // Save to cache
                     await new Promise((resolve, reject) => {
                         this.redis.saveDataInCache(
@@ -431,7 +434,7 @@ class strainApiController {
                                 resolve(savedData);
                             }
                         );
-                    });
+                    }); */
 
                     createLog(`Successfully retrieved literature data for ${lipidName} (${result.recentPapers.length} papers)`, 'addRetryInterceptors', null, "strainApiController");
                     return apiResponse.successResponseWithData(response, "STRAIN0014", result);
