@@ -165,27 +165,22 @@ public getSmartSearch(): any {
           temperature,
         });
         const gptAnswer = gptResponse.choices[0].message.content.trim();
-
+        console.log("got GPT-4o Answer:");
         // Step 2: Get DeepSeek response
         const deepSeekAnswer = await this.runDeepSeekSearch(prompt, userId);
+        console.log("got DeepSeek Answer:");
 
         // Step 3: Get Claude response
         const claudeAnswer = await this.runClaudeSearch(prompt, userId);
+        console.log("got Claude Answer:");
 
         // Step 4: Use GPT-4o to evaluate and pick the best
         const evalPrompt = `
 You are an expert evaluator. Given three AI-generated responses to the same question, Create the one that is most informative, accurate, and clearly written from given responses. Return only the best response without labeling or explanation.
-
 Question: "${prompt}"
-
-Response A (GPT-4o):
-${gptAnswer}
-
-Response B (DeepSeek):
-${deepSeekAnswer}
-
-Response C (Claude):
-${claudeAnswer}
+Response A (GPT-4o): ${gptAnswer}
+Response B (DeepSeek): ${deepSeekAnswer}
+Response C (Claude): ${claudeAnswer}
         `;
 
         const evalResponse = await openai.chat.completions.create({
