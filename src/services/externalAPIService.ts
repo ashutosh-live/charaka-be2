@@ -16,6 +16,7 @@ import lipidDataService from "./lipidDataService";
     }
 
     public async fetchPubChemData(lipidName: string): Promise<any> {
+       
         try {
             const pubchemClient = axios.create({
                 baseURL: 'https://pubchem.ncbi.nlm.nih.gov/rest/pug',
@@ -29,7 +30,8 @@ import lipidDataService from "./lipidDataService";
             const response = await pubchemClient.get(
                 `/compound/name/${encodeURIComponent(lipidName)}/property/MolecularFormula,MolecularWeight,InChI,CanonicalSMILES/JSON`
             );
-
+             console.log("Received response body:", response);
+            console.log(`PubChem response: ${JSON.stringify(response.data)}`, 'fetchPubChemData', null, "ExternalAPIService");
             const properties = response.data.PropertyTable?.Properties?.[0];
             return {
                 source: 'PubChem',
