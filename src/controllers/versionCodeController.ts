@@ -194,7 +194,7 @@ Response C (Claude): ${claudeAnswer}
         });
         console.log("got eval response");
         const finalAnswer = evalResponse.choices[0].message.content.trim();
-        console.log("Final selected answer:", finalAnswer);
+        console.log("Final selected answer:");
         // Step 5: Save final selected answer
       /*  await this.aiSearchLogModel.create({
           question: prompt,
