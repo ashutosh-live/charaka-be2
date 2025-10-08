@@ -182,7 +182,7 @@ Response A (GPT-4o): ${gptAnswer}
 Response B (DeepSeek): ${deepSeekAnswer}
 Response C (Claude): ${claudeAnswer}
         `;
-
+        console.log("created eval prompt");
         const evalResponse = await openai.chat.completions.create({
           model: 'gpt-4o-mini',
           messages: [
@@ -192,9 +192,9 @@ Response C (Claude): ${claudeAnswer}
           max_tokens: maxTokens,
           temperature: 0.3,
         });
-
+        console.log("got eval response");
         const finalAnswer = evalResponse.choices[0].message.content.trim();
-
+        console.log("Final selected answer:", finalAnswer);
         // Step 5: Save final selected answer
       /*  await this.aiSearchLogModel.create({
           question: prompt,
