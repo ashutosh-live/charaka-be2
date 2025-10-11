@@ -69,198 +69,66 @@ class VersionCodeController {
         ]
     };
 
- /*   public getSmartSearch(): any {
-  return [
-    authenticateJWT,
-    async (request: Request, res: Response) => {
-      const { prompt, maxTokens = 2048, temperature = 0.7 } = request.body;
-
-      if (!prompt) {
-        return res.status(400).json({ error: 'Prompt is required' });
-      }
-
-      try {
-        // Step 1: Get GPT-4o-mini response
-        const gptResponse = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: "system", content: "You are an AI assistant who specializes in precision fermentation and food science, and its market." },
-            { role: "user", content: prompt }
-          ],
-          max_tokens: maxTokens,
-          temperature,
-        });
-        const gptAnswer = gptResponse.choices[0].message.content.trim();
-
-        // Step 2: Get DeepSeek response
-        const deepSeekAnswer = await this.runDeepSeekSearch(prompt, request.headers.userId);
-
-        // Step 3: Ask GPT-4o to evaluate both and select the best one
-        const evalPrompt = `
-You are an AI evaluator. Compare the two responses below to the same question and decide which one gives a better, clearer, and more insightful answer. Return only the better answer, nothing else.
-
-Question: "${prompt}"
-
-Response A:
-${gptAnswer}
-
-Response B:
-${deepSeekAnswer}
-        `;
-
-        const evalResponse = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: "system", content: "You are an AI that selects the best answer from two responses." },
-            { role: "user", content: evalPrompt }
-          ],
-          max_tokens: maxTokens,
-          temperature: 0.3
-        });
-
-        const finalAnswer = evalResponse.choices[0].message.content.trim();
-
-        // Log final response
-        await this.aiSearchLogModel.create({
-          question: prompt,
-          answer: finalAnswer,
-          module: "Smart Search (AI Ranked)",
-          created_by: request.headers.userId || 0
-        });
-
-        res.status(200).json({
-          success: true,
-          data: finalAnswer
-        });
-
-      } catch (error) {
-        console.error('Error during smart search with comparison:', error.message);
-        res.status(500).json({ error: 'Smart search failed' });
-      }
-    }
-  ];
-}*/
-
-public getSmartSearch(): any {
-  return [
-    authenticateJWT,
-    async (request: Request, res: Response) => {
-      const { prompt, maxTokens = 2048, temperature = 0.7 } = request.body;
-
-      if (!prompt) {
-        return res.status(400).json({ error: 'Prompt is required' });
-      }
-
-      try {
-        const userId = request.headers.userId || 0;
-
-        // Step 1: Get GPT-4o-mini response
-        const gptResponse = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: "system", content: "You are an AI assistant who specializes in precision fermentation and food science, and its market." },
-            { role: "user", content: prompt }
-          ],
-          max_tokens: maxTokens,
-          temperature,
-        });
-        const gptAnswer = gptResponse.choices[0].message.content.trim();
-        console.log("got GPT-4o Answer:");
-        // Step 2: Get DeepSeek response
-        const deepSeekAnswer = await this.runDeepSeekSearch(prompt, userId);
-        console.log("got DeepSeek Answer:");
-
-        // Step 3: Get Claude response
-        const claudeAnswer = await this.runClaudeSearch(prompt, userId);
-        console.log("got Claude Answer:");
-
-        // Step 4: Use GPT-4o to evaluate and pick the best
-        const evalPrompt = `
-You are an expert evaluator. Given three AI-generated responses to the same question, Create the one that is most informative, accurate, and clearly written from given responses. Return only the best response without labeling or explanation.
-Question: "${prompt}"
-Response A (GPT-4o): ${gptAnswer}
-Response B (DeepSeek): ${deepSeekAnswer}
-Response C (Claude): ${claudeAnswer}
-        `;
-        console.log("created eval prompt");
-        const evalResponse = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: "system", content: "You are an AI assistant that selects the best answer among multiple responses." },
-            { role: "user", content: evalPrompt }
-          ],
-          max_tokens: maxTokens,
-          temperature: 0.3,
-        });
-        console.log("got eval response");
-        const finalAnswer = evalResponse.choices[0].message.content.trim();
-        console.log("Final selected answer:", finalAnswer);
-        // Step 5: Save final selected answer
-      /*  await this.aiSearchLogModel.create({
-          question: prompt,
-          answer: finalAnswer,
-          module: "Smart Search (Ranked: GPT + DeepSeek + Claude)",
-          created_by: userId,
-        });*/
-
-        res.status(200).json({
-          success: true,
-          data: finalAnswer,
-        });
-
-      } catch (error) {
-        console.error('Error during smart search with Claude:', error.message);
-        res.status(500).json({ error: 'Smart search failed' });
-      }
-    }
-  ];
-}
-
-/*
     public getSmartSearch(): any {
         return [
             authenticateJWT,
             async (request: Request, res: Response) => {
+                res.setTimeout(120000); // 120 seconds
                 const { prompt, maxTokens = 2048, temperature = 0.7 } = request.body;
-
                 if (!prompt) {
                   return res.status(400).json({ error: 'Prompt is required' });
                 }
-              
                 try {
-                    const response = await openai.chat.completions.create({
-                      model: 'gpt-4o-mini', // Ensure you're using the correct model
-                      messages: [ {"role": "system", "content": "You are an AI assistant who specializes in precision fermentation and food Science, and its market."},{ role: 'user', content: prompt }],
-                      max_tokens: maxTokens,
-                      temperature,
+                    const userId = request.headers.userId || 0;
+                    // Step 1, Step 2, Step 3: Run all three calls in parallel
+                    console.log("Running GPT-4o Search...");
+                    const [gptResponse, deepSeekAnswer, claudeAnswer] = await Promise.all([
+                        openai.chat.completions.create({
+                            model: 'gpt-4o-mini',
+                            messages: [
+                                { role: "system", content: "You are an AI assistant who specializes in precision fermentation and food science, and its market." },
+                                { role: "user", content: prompt }
+                            ],
+                            max_tokens: maxTokens,
+                            temperature,
+                        }),
+                        console.log("Running DeepSeek Search..."),
+                        this.runDeepSeekSearch(prompt, userId),
+                        console.log("Running Claude Search..."),
+                        this.runClaudeSearch(prompt)
+                    ]);
+                    const gptAnswer = gptResponse.choices[0].message.content.trim();
+                    // Step 4: Ask GPT-4o to evaluate all three and select the best one
+                    const evalPrompt = `\nYou are an AI evaluator. Compare the three responses below to the same question and decide which one gives a better, clearer, and more insightful answer. Return only the better answer, nothing else.\nQuestion: "${prompt}"\nResponse A:\n${gptAnswer}\nResponse B:\n${deepSeekAnswer}\nResponse C:\n${claudeAnswer}\n        `;
+                    const evalResponse = await openai.chat.completions.create({
+                        model: 'gpt-4o-mini',
+                        messages: [
+                            { role: "system", content: "You are an AI that selects the best answer from two responses." },
+                            { role: "user", content: evalPrompt }
+                        ],
+                        max_tokens: maxTokens,
+                        temperature: 0.3
                     });
-                    
-                    const deepSeekAnswer = await this.runDeepSeekSearch(prompt, request.headers.userId);
-                    console.log("DeepSeek Answer:", deepSeekAnswer);
-                   /* let searchLog: {[key: string]: any} = {};
-                    searchLog.question = prompt;
-                    searchLog.answer = response.choices[0].message.content.trim();
-                    searchLog.module = "Smart Search";
-                    searchLog.created_by =  request.headers.userId || 0
-                    let userDetail = await this.aiSearchLogModel.create(searchLog);
-                    */
-                     /* 
+                    const finalAnswer = evalResponse.choices[0].message.content.trim();
+                    // Log final response
+                    /*await this.aiSearchLogModel.create({
+                        question: prompt,
+                        answer: finalAnswer,
+                        module: "Smart Search (AI Ranked)",
+                        created_by: userId
+                    }); */   
                     res.status(200).json({
-                      success: true,
-                      data: response.choices[0].message.content.trim(),
+                        success: true,
+                        data: finalAnswer
                     });
-                  } catch (error) {
-                    console.error('Error creating OpenAI agent:', error.message);
-                    res.status(500).json({ error: 'Failed to create OpenAI agent' });
-                  }
-        }
-    ]    
-
-
-
-
-    /**/
-private async runClaudeSearch(prompt: string, userId: any): Promise<string> {
+                } catch (error) {
+                    console.error('Error during smart search with comparison:', error.message);
+                    res.status(500).json({ error: 'Smart search failed' });
+                }
+            }
+        ];
+    }
+private async runClaudeSearch(prompt: string): Promise<string> {
   const Anthropic = require("@anthropic-ai/sdk");
   const anthropic = new Anthropic({
     apiKey: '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' // 🔐 Replace with your actual Claude API key
@@ -295,7 +163,50 @@ private async runClaudeSearch(prompt: string, userId: any): Promise<string> {
 
   return answer;
 }
+/*
+    public getSmartSearch(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, res: Response) => {
+                const { prompt, maxTokens = 2048, temperature = 0.7 } = request.body;
 
+                if (!prompt) {
+                  return res.status(400).json({ error: 'Prompt is required' });
+                }
+              
+                try {
+                    const response = await openai.chat.completions.create({
+                      model: 'gpt-4o-mini', // Ensure you're using the correct model
+                      messages: [ {"role": "system", "content": "You are an AI assistant who specializes in precision fermentation and food Science, and its market."},{ role: 'user', content: prompt }],
+                      max_tokens: maxTokens,
+                      temperature,
+                    });
+                    
+                    const deepSeekAnswer = await this.runDeepSeekSearch(prompt, request.headers.userId);
+                    console.log("DeepSeek Answer:", deepSeekAnswer);
+                   /* let searchLog: {[key: string]: any} = {};
+                    searchLog.question = prompt;
+                    searchLog.answer = response.choices[0].message.content.trim();
+                    seCreate the one = "Smart Search";
+                    searchLog.created from given responses_by =  request.headers.userId || 0
+                    let userDetail = await this.aiSearchLogModel.create(searchLog);
+                    */
+                     /* 
+                    res.status(200).json({
+                      success: true,
+                      data: response.choices[0].message.content.trim(),
+                    });
+                  } catch (error) {
+                    console.error('Error creating OpenAI agent:', error.message);
+                    res.status(500).json({ error: 'Failed to create OpenAI agent' });
+                  }
+        }
+    ]    
+
+
+
+
+    /**/
     private async runDeepSeekSearch(prompt: string, userId: any): Promise<string> {
     const openai = new OpenAI({
         baseURL: 'https://api.deepseek.com',
@@ -367,7 +278,7 @@ private async runClaudeSearch(prompt: string, userId: any): Promise<string> {
                     searchLog.answer = completion.choices[0].message.content.trim();
                     searchLog.module = "DeepSeek Search";
                     searchLog.created_by = request.headers.userId || 0;
-                    /*await this.aiSearchLogModel.create(searchLog);*/
+                    //await this.aiSearchLogModel.create(searchLog);
                     res.status(200).json({
                         success: true,
                         data: completion.choices[0].message.content.trim(),
@@ -402,14 +313,11 @@ private async runClaudeSearch(prompt: string, userId: any): Promise<string> {
      *       200:
      *         description: Claude AI search result.
      */
-    public getClaudeSearch(): any {
+    public getClaudeSearch(prompt: string): any {
         return [
             authenticateJWT,
             async (request: Request, res: Response) => {
-                const { prompt } = request.body;
-                if (!prompt) {
-                    return res.status(400).json({ error: 'Prompt is required' });
-                }
+                
                 try {
                     const Anthropic = require("@anthropic-ai/sdk");
                     const anthropic = new Anthropic();
@@ -430,12 +338,12 @@ private async runClaudeSearch(prompt: string, userId: any): Promise<string> {
                             }
                         ]
                     });
-                    let searchLog: {[key: string]: any} = {};
+                    /*let searchLog: {[key: string]: any} = {};
                     searchLog.question = prompt;
                     searchLog.answer = msg.content[0]?.text?.trim() || "";
                     searchLog.module = "Claude Search";
-                    searchLog.created_by = request.headers.userId || 0;
-                    /*await this.aiSearchLogModel.create(searchLog);*/
+                    searchLog.created_by = userId || 0;
+                    //await this.aiSearchLogModel.create(searchLog);*/
                     res.status(200).json({
                         success: true,
                         data: msg.content[0]?.text?.trim() || "",
