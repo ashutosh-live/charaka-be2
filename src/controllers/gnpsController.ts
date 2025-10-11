@@ -426,8 +426,8 @@ public findStrainsBySmiles(): any {
                 if (!errors.isEmpty()) {
                     return apiResponse.validationErrorWithData(response, "GNP0001", errors.array());
                 }
-                console.log("Received request body:", request);
-                console.log("Received request body:", request.body);
+               // console.log("Received request body:", request);
+               // console.log("Received request body:", request.body);
                 const { smiles } = request.body;
                 
                 // Validate SMILES format
@@ -438,7 +438,7 @@ public findStrainsBySmiles(): any {
                         ["Invalid SMILES format. Provide a valid SMILES string"]
                     );
                 }
-                
+                 console.log("convertSmilesToInChIKey:");
                 // Convert SMILES to InChIKey
                 const inchikey = await this.convertSmilesToInChIKey(smiles.trim());
                 if (!inchikey) {
@@ -497,7 +497,7 @@ private async convertSmilesToInChIKey(smiles: string): Promise<string | null> {
             `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/${encodeURIComponent(smiles)}/property/InChIKey/JSON`,
             { timeout: 10000 }
         );
-        
+       console.error(`PubChem response: ${JSON.stringify(response.data)}`, 'convertSmilesToInChIKey', null, "GNPSController");
         const result = response.data?.PropertyTable?.Properties?.[0]?.InChIKey;
         return result || null;
     } catch (error) {

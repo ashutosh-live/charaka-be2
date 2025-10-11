@@ -99,6 +99,7 @@ class strainSearchController {
         return [
             authenticateJWT,
             async (request: Request, response: Response) => {
+               
                 try {
                     const errors = validationResult(request);
                     if (!errors.isEmpty()) {
@@ -114,6 +115,7 @@ class strainSearchController {
                     const cacheKey = `search_${lipidName}_${JSON.stringify(request.body)}`;
 
                     const cachedResult = false;
+                     
                     /*
                     // Check cache first
                     const cachedResult = await new Promise<SearchResults | null>((resolve, reject) => {
@@ -154,7 +156,9 @@ class strainSearchController {
                         externalAPIService.fetchLiteratureData(lipidName),
                         lipidDataService.findProductionOrganisms(lipidName, { application, purityRequirement })
                     ]);
-
+                    console.log("Received responses:", [
+                        biologicalData
+                    ]);
                     // Process results
                     const results: SearchResults = {
                         lipidName,
