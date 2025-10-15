@@ -92,11 +92,15 @@ class VersionCodeController {
                             max_tokens: maxTokens,
                             temperature,
                         }),
+                        
                         console.log("Running DeepSeek Search..."),
                         this.runDeepSeekSearch(prompt, userId),
                         console.log("Running Claude Search..."),
                         this.runClaudeSearch(prompt)
                     ]);
+                    console.log("GPT-4o Search response:", gptResponse);
+                    console.log("DeepSeek Answer:", deepSeekAnswer);
+                    console.log("Claude Answer:", claudeAnswer);
                     const gptAnswer = gptResponse.choices[0].message.content.trim();
                     // Step 4: Ask GPT-4o to evaluate all three and select the best one
                     const evalPrompt = `\nYou are an AI evaluator. Compare the three responses below to the same question and decide which one gives a better, clearer, and more insightful answer. Return only the better answer, nothing else.\nQuestion: "${prompt}"\nResponse A:\n${gptAnswer}\nResponse B:\n${deepSeekAnswer}\nResponse C:\n${claudeAnswer}\n        `;
