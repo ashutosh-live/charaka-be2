@@ -73,7 +73,7 @@ class VersionCodeController {
         return [
             authenticateJWT,
             async (request: Request, res: Response) => {
-                res.setTimeout(120000); // 120 seconds
+                res.setTimeout(240000); // 120 seconds
                 const { prompt, maxTokens = 2048, temperature = 0.7 } = request.body;
                 if (!prompt) {
                   return res.status(400).json({ error: 'Prompt is required' });
@@ -83,29 +83,18 @@ class VersionCodeController {
                     // Step 1, Step 2, Step 3: Run all three calls in parallel
                     console.log("Running GPT-4o Search...");
                     const [gptResponse, deepSeekAnswer, claudeAnswer] = await Promise.all([
-                        openai.chat.completions.create({
-                            model: 'gpt-4o-mini',
-                            messages: [
-                                { role: "system", content: "You are an AI assistant who specializes in precision fermentation and food science, and its market." },
-                                { role: "user", content: prompt }
-                            ],
-                            max_tokens: maxTokens,
-                            temperature,
-                        }),
-                        
-                        console.log("Running DeepSeek Search..."),
-                        this.getDeepSeekSearch(prompt),
-                        console.log("Running Claude Search..."),
+                        this.runChatGptSearch(prompt, maxTokens, temperature),
+                        this.runDeepSeekSearch(prompt, userId),
                         this.runClaudeSearch(prompt)
                     ]);
-                    const gptAnswer = gptResponse.choices[0].message.content.trim();
 
-                    console.log("GPT-4o Search response:", gptAnswer);
-                    console.log("DeepSeek Answer:", deepSeekAnswer);
-                    console.log("Claude Answer:", claudeAnswer);
+                   // console.log("GPT-4o Search response:--", gptAnswer);
+                   // console.log("DeepSeek Answer:--", deepSeekAnswer);
+                    //console.log("Claude Answer:--", claudeAnswer);
                     
                     // Step 4: Ask GPT-4o to evaluate all three and select the best one
-                    const evalPrompt = `\nYou are an AI evaluator. Compare the three responses below to the same question and decide which one gives a better, clearer, and more insightful answer. Return only the better answer, nothing else.\nQuestion: "${prompt}"\nResponse A:\n${gptAnswer}\nResponse B:\n${deepSeekAnswer}\nResponse C:\n${claudeAnswer}\n        `;
+                    console.log("Running GPT-4o Summary...");
+                    const evalPrompt = `\nYou are an AI evaluator. Compare the three responses below to the same question and decide which one gives a better, clearer, and more insightful answer. Return only the better answer, nothing else.\nQuestion: "${prompt}"\nResponse A:\n${gptResponse}\nResponse B:\n${deepSeekAnswer}\nResponse C:\n${claudeAnswer}\n        `;
                     const evalResponse = await openai.chat.completions.create({
                         model: 'gpt-4o-mini',
                         messages: [
@@ -115,17 +104,14 @@ class VersionCodeController {
                         max_tokens: maxTokens,
                         temperature: 0.3
                     });
-                    const finalAnswer = evalResponse.choices[0].message.content.trim();
-                    // Log final response
-                    /*await this.aiSearchLogModel.create({
-                        question: prompt,
-                        answer: finalAnswer,
-                        module: "Smart Search (AI Ranked)",
-                        created_by: userId
-                    }); */   
+                    console.log("Running GPT-4o Summary done..");
+                    console.log("GPT-4o Summary response:--", evalResponse.choices[0].message.content.trim().length);
+                    //console.log("GPT-4o Summary response:--", evalResponse.choices[0].message.content.trim());
+                    //const finalAnswer = evalResponse.choices[0].message.content.trim();
+  
                     res.status(200).json({
                         success: true,
-                        data: finalAnswer
+                        data: evalResponse.choices[0].message.content.trim()
                     });
                 } catch (error) {
                     console.error('Error during smart search with comparison:', error.message);
@@ -134,12 +120,27 @@ class VersionCodeController {
             }
         ];
     }
+private async runChatGptSearch(prompt: string, maxTokens: number, temperature: number): Promise<string> {
+    console.log("Running ChatGPT Search...");
+    const response = await openai.chat.completions.create({
+                            model: 'gpt-4o-mini',
+                            messages: [
+                                { role: "system", content: "You are an AI assistant who specializes in precision fermentation and food science, and its market." },
+                                { role: "user", content: prompt }
+                            ],
+                            max_tokens: maxTokens,
+                            temperature,
+                        });
+    console.log("ChatGPT Search response:", response.choices[0].message.content.trim());
+    return response.choices[0].message.content.trim();
+}
 private async runClaudeSearch(prompt: string): Promise<string> {
+      console.log("In runClaudeSearch");
   const Anthropic = require("@anthropic-ai/sdk");
   const anthropic = new Anthropic({
     apiKey: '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' // 🔐 Replace with your actual Claude API key
   });
-
+  
   const msg = await anthropic.messages.create({
     model: "claude-opus-4-20250514",
     max_tokens: 1000,
@@ -157,7 +158,7 @@ private async runClaudeSearch(prompt: string): Promise<string> {
       }
     ]
   });
-
+    console.log("Claude Search response:", msg.content[0]?.text?.trim() || "");
   const answer = msg.content[0]?.text?.trim() || "";
 
  /*await this.aiSearchLogModel.create({
@@ -214,6 +215,7 @@ private async runClaudeSearch(prompt: string): Promise<string> {
 
     /**/
     private async runDeepSeekSearch(prompt: string, userId: any): Promise<string> {
+    console.log("Running DeepSeek Search...");
     const openai = new OpenAI({
         baseURL: 'https://api.deepseek.com',
         apiKey: 'sk-e5462a9e080c42b0831953b94478e7df'
@@ -226,7 +228,7 @@ private async runClaudeSearch(prompt: string): Promise<string> {
         ],
         model: "deepseek-chat",
     });
-
+    console.log("DeepSeek Search response:",  completion.choices[0].message.content);
     const answer = completion.choices[0].message.content.trim();
 
     /*await this.aiSearchLogModel.create({
