@@ -12,7 +12,11 @@ class VersionCode {
     public route(): any {
         this.router.get("/get-version-codes", this.versionCodeController.versionCodeList());
         this.router.post("/get-smart-search", this.versionCodeController.getSmartSearch());
-        
+        this.router.post("/get-smart-search/chatGpt", this.versionCodeController.callChatGpt());
+        this.router.post("/get-smart-search/deepSeek", this.versionCodeController.callDeepSeek());
+        this.router.post("/get-smart-search/claude", this.versionCodeController.callClaude());
+        this.router.post("/summarize", this.versionCodeController.getSummarizeSearch());
+
         return this.router;
     }
 }

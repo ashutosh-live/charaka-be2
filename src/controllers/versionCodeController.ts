@@ -69,6 +69,43 @@ class VersionCodeController {
         ]
     };
 
+    public getSummarizeSearch(): any {
+        return [
+            authenticateJWT, 
+            async (request: Request, res: Response) => {
+                res.setTimeout(240000); // 120 seconds
+                const { prompt, maxTokens = 2048, temperature = 0.7, gptAnswer, deepSeekAnswer, claudeAnswer } = request.body;
+                if (!prompt) {
+                  return res.status(400).json({ error: 'Prompt is required' });
+                }
+                try {                
+                    // Step 4: Ask GPT-4o to evaluate all three and select the best one
+                    console.log("Running GPT-4o Summary...");
+                    const evalPrompt = `\nYou are an AI evaluator. Compare the three responses below to the same question and decide which one gives a better, clearer, and more insightful answer. Return only the better answer, nothing else.\nQuestion: "${prompt}"\nResponse A:\n${gptAnswer}\nResponse B:\n${deepSeekAnswer}\nResponse C:\n${claudeAnswer}\n        `;
+                    const evalResponse = await openai.chat.completions.create({
+                        model: 'gpt-4o-mini',
+                        messages: [
+                            { role: "system", content: "You are an AI that selects the best answer from three responses." },
+                            { role: "user", content: evalPrompt }
+                        ],
+                        max_tokens: maxTokens,
+                        temperature: 0.3
+                    });
+                    console.log("Running GPT-4o Summary done..");
+                    console.log("GPT-4o Summary response:--", evalResponse.choices[0].message.content.trim().length);
+                    
+                    res.status(200).json({
+                        success: true,
+                        data: evalResponse.choices[0].message.content.trim()
+                    });
+                } catch (error) {
+                    console.error('Error during smart search with comparison:', error.message);
+                    res.status(500).json({ error: 'Smart search failed' });
+                }
+            }
+        ];
+    }
+
     public getSmartSearch(): any {
         return [
             authenticateJWT,
@@ -120,11 +157,90 @@ class VersionCodeController {
             }
         ];
     }
-private async runChatGptSearch(prompt: string, maxTokens: number, temperature: number): Promise<string> {
-    console.log("Running ChatGPT Search...");
-    const response = await openai.chat.completions.create({
-                            model: 'gpt-4o-mini',
-                            messages: [
+
+    public callChatGpt(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, res: Response) => {
+                res.setTimeout(240000); // 120 seconds
+                const { prompt, maxTokens = 2048, temperature = 0.7 } = request.body;
+                if (!prompt) {
+                  return res.status(400).json({ error: 'Prompt is required' });
+                }
+                try {
+                    const userId = request.headers.userId || 0;
+                    // Step 1: Run the ChatGPT call
+                    console.log("Running GPT-4o Search...");
+                    const gptResponse = await this.runChatGptSearch(prompt, maxTokens, temperature);
+
+                    res.status(200).json({
+                        success: true,
+                        data: gptResponse.trim()
+                    });
+                } catch (error) {
+                    console.error('Error during smart search with comparison:', error.message);
+                    res.status(500).json({ error: 'Smart search failed' });
+                }
+            }
+        ];
+    }  
+    public callDeepSeek(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, res: Response) => {
+                res.setTimeout(240000); // 120 seconds
+                const { prompt } = request.body;
+                if (!prompt) {
+                  return res.status(400).json({ error: 'Prompt is required' });
+                }
+                try {
+                    const userId = request.headers.userId || 0;
+                    // Step 1: Run the DeepSeek call
+                    console.log("Running DeepSeek Search...");
+                    const deepSeekAnswer = await this.runDeepSeekSearch(prompt, userId);
+
+                    res.status(200).json({
+                        success: true,
+                        data: deepSeekAnswer.trim()
+                    });
+                } catch (error) {
+                    console.error('Error during DeepSeek search:', error.message);
+                    res.status(500).json({ error: 'DeepSeek search failed' });
+                }
+            }
+        ];
+    }  
+    public callClaude(): any {
+        return [
+            authenticateJWT,
+            async (request: Request, res: Response) => {
+                res.setTimeout(240000); // 120 seconds
+                const { prompt } = request.body;
+                if (!prompt) {
+                  return res.status(400).json({ error: 'Prompt is required' });
+                }
+                try {
+                    const userId = request.headers.userId || 0;
+                    // Step 1: Run the Claude call
+                    console.log("Running Claude Search...");
+                    const claudeAnswer = await this.runClaudeSearch(prompt);
+
+                    res.status(200).json({
+                        success: true,
+                        data: claudeAnswer.trim()
+                    });
+                } catch (error) {
+                    console.error('Error during Claude search:', error.message);
+                    res.status(500).json({ error: 'Claude search failed' });
+                }
+            }
+        ];   
+    }
+    private async runChatGptSearch(prompt: string, maxTokens: number, temperature: number): Promise<string> {
+        console.log("Running ChatGPT Search...");
+        const response = await openai.chat.completions.create({
+                                model: 'gpt-4o-mini',
+                                messages: [
                                 { role: "system", content: "You are an AI assistant who specializes in precision fermentation and food science, and its market." },
                                 { role: "user", content: prompt }
                             ],
