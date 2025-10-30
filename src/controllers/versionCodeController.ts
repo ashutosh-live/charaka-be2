@@ -75,6 +75,7 @@ class VersionCodeController {
             async (request: Request, res: Response) => {
                 res.setTimeout(240000); // 120 seconds
                 const { prompt, maxTokens = 2048, temperature = 0.7, gptAnswer, deepSeekAnswer, claudeAnswer } = request.body;
+                const userId = request.headers.userId || 0;
                 if (!prompt) {
                   return res.status(400).json({ error: 'Prompt is required' });
                 }
@@ -91,16 +92,22 @@ class VersionCodeController {
                         max_tokens: maxTokens,
                         temperature: 0.3
                     });
+                    let answer = evalResponse.choices[0].message.content.trim();
                     console.log("Running GPT-4o Summary done..");
-                    console.log("GPT-4o Summary response:--", evalResponse.choices[0].message.content.trim().length);
-                    
+                    console.log("GPT-4o Summary response:--", answer.length);
+                    await this.aiSearchLogModel.create({
+                            question: prompt,
+                            answer,
+                            module: "Summary Secondary Search",
+                            created_by: userId || 0,
+                        });
                     res.status(200).json({
                         success: true,
-                        data: evalResponse.choices[0].message.content.trim()
+                        data: answer
                     });
                 } catch (error) {
-                    console.error('Error during smart search with comparison:', error.message);
-                    res.status(500).json({ error: 'Smart search failed' });
+                    console.error('Error during summary search with comparison:', error.message);
+                    res.status(500).json({ error: 'Summary search failed' });
                 }
             }
         ];
