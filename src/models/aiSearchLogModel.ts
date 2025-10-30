@@ -13,6 +13,10 @@ class AiSearchLogModel{
 				autoIncrement:true,
 				primaryKey: true
 			},
+			search_term:{
+				type: DataTypes.STRING,
+				allowNull: false,
+			},
 			question:{
 				type: DataTypes.STRING,
 				allowNull: false,
