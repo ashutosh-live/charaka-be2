@@ -74,7 +74,7 @@ class VersionCodeController {
             authenticateJWT, 
             async (request: Request, res: Response) => {
                 res.setTimeout(240000); // 120 seconds
-                const { prompt, maxTokens = 2048, temperature = 0.7, gptAnswer, deepSeekAnswer, claudeAnswer } = request.body;
+                const { prompt, maxTokens = 2048, temperature = 0.7, gptAnswer, deepSeekAnswer, claudeAnswer,searchTerm } = request.body;
                 const userId = request.headers.userId || 0;
                 if (!prompt) {
                   return res.status(400).json({ error: 'Prompt is required' });
@@ -96,6 +96,7 @@ class VersionCodeController {
                     console.log("Running GPT-4o Summary done..");
                     console.log("GPT-4o Summary response:--", answer.length);
                     await this.aiSearchLogModel.create({
+                            search_term: searchTerm || '',
                             question: prompt,
                             answer,
                             module: "Summary Secondary Search",
