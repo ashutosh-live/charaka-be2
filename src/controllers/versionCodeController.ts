@@ -5,6 +5,7 @@ import { authenticateJWT } from "../middlewares/jwt";
 import versionCodeModel from '../models/versionCode';
 import aiSearchLogModel from "../models/aiSearchLogModel";
 import OpenAI from "openai";
+import { Op } from 'sequelize';
 const openAi = require('openai');
 //const { Configuration, OpenAIApi } = require('openai');
     const openai = new OpenAI({
@@ -69,6 +70,62 @@ class VersionCodeController {
         ]
     };
 
+    public getSearchTerm(): any {
+        return [
+            authenticateJWT, 
+            async (request: Request, res: Response) => {
+                const userId = request.headers.userId || 0;
+                if (!userId) {
+                  return res.status(400).json({ error: 'User ID is required' });
+                }
+                try {                
+                    // Step 4: Ask GPT-4o to evaluate all three and select the best one
+                    let allSearchTerms = await this.aiSearchLogModel.findAll({
+                        attributes: ["id", "search_term"],
+                        where: {created_by: userId, 
+                                search_term: { [Op.not]: null }
+                            }
+                    });
+                    allSearchTerms = JSON.parse(JSON.stringify(allSearchTerms));
+                    res.status(200).json({
+                        success: true,
+                        data: allSearchTerms
+                    });
+                } catch (error) {
+                    console.error('Error during getSearchTerm:', error.message);
+                    res.status(500).json({ error: 'getSearchTerm failed' });
+                }
+            }
+        ];
+    }
+
+    public getSummarizeResult(): any {
+        return [
+            authenticateJWT, 
+            async (request: Request, res: Response) => {
+                const { searchId } = request.body;
+                const userId = request.headers.userId || 0;
+                if (!userId) {
+                  return res.status(400).json({ error: 'User ID is required' });
+                }
+                try {                
+                    // Step 4: Ask GPT-4o to evaluate all three and select the best one
+                    let allSearchTerms = await this.aiSearchLogModel.findAll({
+                        attributes: ["id", "answer"],
+                        where: {id: searchId}
+                    });
+                    allSearchTerms = JSON.parse(JSON.stringify(allSearchTerms));
+                    res.status(200).json({
+                        success: true,
+                        data: allSearchTerms
+                    });
+                } catch (error) {
+                    console.error('Error during getSummarizeResult:', error.message);
+                    res.status(500).json({ error: 'getSummarizeResult failed' });
+                }
+            }
+        ];
+    }
     public getSummarizeSearch(): any {
         return [
             authenticateJWT, 
