@@ -17,6 +17,9 @@ class VersionCode {
         this.router.post("/get-smart-search/claude", this.versionCodeController.callClaude());
         this.router.post("/summarize", this.versionCodeController.getSummarizeSearch());
 
+        this.router.get("/get-search-term", this.versionCodeController.getSearchTerm());
+        this.router.post("/get-summarize-results", this.versionCodeController.getSummarizeResult());
+
         return this.router;
     }
 }
